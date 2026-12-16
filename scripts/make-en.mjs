@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, posix } from 'node:path';
 
-const DIST = 'dist';
+const DIST = process.env.DIST_DIR || 'dist';
 const onlyMissing = process.argv.includes('--missing');
 const dict = new Map(JSON.parse(readFileSync('src/content/i18n/en.json', 'utf8')).pairs.map((p) => [norm(p.ar), p.en]));
 const AR = /[\u0600-\u06FF]/;

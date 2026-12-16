@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from '
 import { join, dirname, resolve, extname, basename } from 'node:path';
 import sharp from 'sharp';
 
-const DIST = 'dist', WIDTHS = [480, 800, 1200, 1600], SIZES = '(min-width: 900px) 50vw, 100vw';
+const DIST = process.env.DIST_DIR || 'dist', WIDTHS = [480, 800, 1200, 1600], SIZES = '(min-width: 900px) 50vw, 100vw';
 const SITE = process.env.SITE_URL, BASE = SITE ? new URL(SITE).pathname.replace(/\/?$/, '/') : null;
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"');
