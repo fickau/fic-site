@@ -1,0 +1,31 @@
+---
+// الألبومات: ألبوم صور لكل فعالية سابقة (قرار اجتماع 8 ديسمبر). كل بطاقة تفتح صفحة الفعالية على ألبومها.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { getCollection } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, todayRiyadh } from '../lib/format';
+import { loadEvents, type EventItem } from '../lib/events';
+const path = Astro.url.pathname;
+const t = +todayRiyadh();
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
+const count = (e: EventItem) => photos.filter((p) => p.event === e.slug).length;
+const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
+---
+<Base title="الألبومات" description="صور فعاليات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ألبوم لكل فعالية.">
+  <PageHead text="الألبومات" stretched="الألبومات" lead="صور فعاليات النادي، ألبوم لكل فعالية." />
+  <section class="band">
+    <div class="wrap">
+      <div class="albs pk-albs">
+        {past.map((e) => (
+          <a class="alb" href={page(`events/${e.slug}`, path) + (count(e) ? '#album' : '')}>
+            {cover(e) ? <img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /> : <span class="ph" aria-hidden="true"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" /></span>}
+            <span class="tx"><b>{e.title}</b><small>{[arDate(e.date), e.place].filter(Boolean).join('، ')}</small><em>{count(e) ? 'افتح الألبوم' : 'صفحة الفعالية'}</em></span>
+          </a>
+        ))}
+      </div>
+      {past.some((e) => !count(e)) && <p class="todo" style="margin-top:1.25rem">[صور باقي الفعاليات: ترفعها لجنة الإعلام من «صور النادي» في لوحة التحرير، وتطلع في ألبوم الفعالية تلقائيًا]</p>}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,30 @@
+---
+// البحث داخل الموقع: نافذة أوامر مثل Command في shadcn/ui (من الروابط اللي أرسلتها رسيل).
+// تفتح من زر «ابحث» في الرأس، أو Ctrl+K (⌘K في ماك)، أو «/» (الاختصار ما يُكتب على الزر، بطلب عبدالرحمن). الأسهم تتنقل، Enter يفتح، Esc يقفل.
+// الفهرس من src/lib/search.ts ويُكتب في الصفحة نفسها (بلا طلبات شبكة)، حتى يشتغل في المعاينة وبعد الإطلاق.
+import { searchIndex } from '../lib/search';
+import { prefix, base } from '../lib/url';
+import Icon from './Icon.astro';
+import searchJs from '../scripts/search.js?raw';
+const path = Astro.url.pathname;
+const hits = await searchIndex();
+---
+<button class="srch-btn" type="button" aria-haspopup="dialog" aria-controls="srch" data-srch-open>
+  <Icon name="search" /><span class="srch-l">ابحث</span>
+</button>
+<dialog id="srch" class="srch" aria-label="البحث في الموقع" data-root={prefix(path)} data-ext={base ? '' : '.html'} data-home={base ? base : prefix(path) + 'index.html'}>
+  <div class="srch-box">
+    <div class="srch-bar" role="search">
+      <Icon name="search" />
+      <input type="search" class="srch-in" placeholder="ابحث عن فعالية، مقال، عضوية، اسم…" autocomplete="off" spellcheck="false" enterkeyhint="go"
+        role="combobox" aria-expanded="true" aria-controls="srch-list" aria-autocomplete="list" aria-label="ابحث في الموقع" />
+      <button class="srch-x" type="button" data-srch-close aria-label="أغلق البحث"><kbd aria-hidden="true">Esc</kbd></button>
+    </div>
+    <ul id="srch-list" class="srch-list" role="listbox" aria-label="النتائج"></ul>
+    <p class="srch-empty" hidden></p>
+    <p class="srch-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> للتنقل</span><span><kbd>Enter</kbd> للفتح</span><span><kbd>Esc</kbd> للإغلاق</span></p>
+    <p class="vh" role="status" aria-live="polite" data-srch-count></p>
+  </div>
+</dialog>
+<script type="application/json" id="srch-data" set:html={JSON.stringify(hits)}></script>
+<script is:inline set:html={searchJs}></script>

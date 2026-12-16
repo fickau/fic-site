@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ShareBar from '../../components/ShareBar.astro';
+import { getCollection } from 'astro:content';
+import { page, asset } from '../../lib/url';
+import { arDate } from '../../lib/format';
+import { articleLd } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const issues = await getCollection('newsletter');
+  return issues.map((e) => ({ params: { issue: String(e.data.issue) }, props: { n: e.data } }));
+}
+const { n } = Astro.props;
+const path = Astro.url.pathname;
+const isNum = (c: string) => /^[+\-−]?[\d.,$]+[%BKM]?$/.test(c.trim());
+const tone = (c: string) => (/^[-−]/.test(c.trim()) ? 'neg' : /^\+/.test(c.trim()) ? 'pos' : '');
+const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
+---
+<Base progress title={`العدد ${n.issue}: ${n.title}`} description={n.summary} image={n.shareImage} type="article" kicker={`النشرة الأسبوعية، العدد ${n.issue}`} shareTitle={n.title} shareLine={arDate(n.date)} ld={[articleLd({ title: `العدد ${n.issue}: ${n.title}`, date: n.date, summary: n.summary })]}>
+  <PageHead text={n.title} stretched={n.title} parent={{ l: 'النشرة الأسبوعية', t: 'newsletter' }}>
+    <p>النشرة الأسبوعية، العدد {n.issue}، {arDate(n.date)}</p>
+  </PageHead>
+
+  <section class="band">
+    <div class="wrap stack light">
+      <ul class="stats">
+        {n.stats.map((s) => (
+          <li>
+            <span class="k">{s.label}</span>
+            <span class="v">{s.value}</span>
+            {s.note && <span class={`n ${s.trend}`}>{arrow(s.trend)}{s.note}</span>}
+          </li>
+        ))}
+      </ul>
+
+      {n.highlight && (
+        <div class="callout">
+          <div class="big">▼ {n.highlight.value}</div>
+          <div><p><strong>{n.highlight.title}</strong></p><p class="why">لماذا يهمك: {n.highlight.why}</p></div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {n.sections.map((s, i) => (
+    <>
+      <section class="band">
+        <div class="wrap stack">
+          <h2 class="h2"><span>{s.heading}</span></h2>
+          <ul class="items prose">
+            {s.items.map((it) => <li>{it.title && <strong>{it.title}</strong>}{it.body}</li>)}
+          </ul>
+        </div>
+      </section>
+      {n.tables[i] && (
+        <section class="band">
+          <div class="wrap stack">
+            <h2 class="h2"><span>{n.tables[i].heading}</span></h2>
+            <div class="tablebox">
+              <table>
+                {n.tables[i].caption && <caption>{n.tables[i].caption}</caption>}
+                <thead><tr>{n.tables[i].columns.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+                <tbody>
+                  {n.tables[i].rows.map((r) => (
+                    <tr>{r.map((c, ci) => ci === 0 ? <th scope="row">{c}</th> : <td class={`${isNum(c) ? 'n' : ''} ${tone(c)}`}>{c}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {n.tables[i].note && <p class="note">{n.tables[i].note}</p>}
+          </div>
+        </section>
+      )}
+    </>
+  ))}
+
+  <section class="band">
+    <div class="wrap stack">
+      {n.question && (
+        <div class="question"><p class="k">سؤال الأسبوع</p><p class="q">{n.question}</p></div>
+      )}
+      {n.pdf && <div><a class="btn dark" href={asset(n.pdf, path)}>افتح العدد بصيغة PDF</a></div>}
+      <ShareBar noun="العدد" title={`العدد ${n.issue}: ${n.title}`} />
+      <p class="note">هذا العدد محتوى تعليمي وتوعوي من نادٍ طلابي، وليس توصية أو مشورة استثمارية. الأرقام كما وردت في العدد بتاريخ {arDate(n.date)}.</p>
+    </div>
+  </section>
+</Base>

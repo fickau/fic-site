@@ -1,0 +1,25 @@
+---
+// «يحصل العضو على»: من لوحة التحرير («من نحن» ← «يحصل العضو على»). يختفي لو القائمة فاضية.
+// chips: شكل مختصر للرئيسية (كبسولات في سطر)، وبدونه قائمة لصفحة العضويات.
+import { getEntry } from 'astro:content';
+interface Props { chips?: boolean }
+const { chips = false } = Astro.props;
+const gets = (await getEntry('about', 'index'))?.data.memberGets ?? [];
+---
+{gets.length > 0 && (
+  <div class:list={['gets', { chips }]}>
+    <p class="gets-k">يحصل العضو على</p>
+    <ul>{gets.map((g) => <li>{g}</li>)}</ul>
+  </div>
+)}
+<style>
+  .gets { display: grid; gap: .6rem; }
+  .gets-k { margin: 0; font-weight: 500; color: var(--head); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  li { position: relative; padding-inline-start: 1.6rem; line-height: 1.7; }
+  li::before { content: ""; position: absolute; inset-inline-start: .15rem; top: .45em; width: .7rem; height: .38rem; border-left: 2px solid var(--vivid); border-bottom: 2px solid var(--vivid); transform: rotate(-45deg); }
+  .chips { margin-bottom: 1.75rem; }
+  .chips ul { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .chips li { padding: .3rem .8rem .3rem .85rem; padding-inline-start: 1.85rem; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-size: .9375rem; line-height: 1.5; }
+  .chips li::before { inset-inline-start: .75rem; top: .78em; }
+</style>

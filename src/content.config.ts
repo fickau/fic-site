@@ -1,0 +1,215 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const yaml = (dir: string) => glob({ base: `./src/content/${dir}`, pattern: '**/[^_]*.yaml' });
+
+const trend = z.enum(['up', 'down', 'flat']).default('flat');
+
+const newsletter = defineCollection({
+  loader: yaml('newsletter'),
+  schema: z.object({
+    issue: z.number(),
+    date: z.coerce.date(),
+    title: z.string().min(5).max(120),
+    summary: z.string().min(15).max(200),
+    pdf: z.string().optional(),
+    shareImage: z.string().optional(),
+    stats: z.array(z.object({ label: z.string(), value: z.string(), note: z.string().optional(), trend })).default([]),
+    highlight: z.object({ value: z.string(), title: z.string(), why: z.string() }).optional(),
+    sections: z.array(z.object({
+      heading: z.string(),
+      items: z.array(z.object({ title: z.string().optional(), body: z.string() })),
+    })).default([]),
+    tables: z.array(z.object({
+      heading: z.string(),
+      caption: z.string().optional(),
+      columns: z.array(z.string()),
+      rows: z.array(z.array(z.string())),
+      note: z.string().optional(),
+    })).default([]),
+    question: z.string().optional(),
+  }),
+});
+
+const team = defineCollection({
+  loader: yaml('team'),
+  schema: z.object({
+    unit: z.string(),
+    group: z.enum(['supervisor', 'leadership', 'committee', 'students', 'female-students']),
+    mandate: z.string().optional(),
+    order: z.number().default(0),
+    members: z.array(z.object({ role: z.string(), name: z.string() })),
+  }),
+});
+
+const membership = defineCollection({
+  loader: yaml('membership'),
+  schema: z.object({
+    name: z.string(),
+    code: z.string(),
+    order: z.number().default(0),
+    audience: z.string(),
+    points: z.array(z.string()),
+    open: z.boolean().default(false),
+    formUrl: z.string().url().optional(),
+    members: z.number().optional(),
+  }),
+});
+
+const about = defineCollection({
+  loader: yaml('about'),
+  schema: z.object({
+    intro: z.string(),
+    tagline: z.string().optional(),
+    base: z.string().optional(),
+    milestones: z.array(z.string()).default([]),
+    vision: z.string(),
+    mission: z.string(),
+    goals: z.array(z.string()),
+    fields: z.array(z.object({ title: z.string(), body: z.string() })),
+    channels: z.array(z.object({ title: z.string(), body: z.string() })),
+    // «يحصل العضو على»: ما يقدمه النادي فعلًا لأعضائه، سطر قصير لكل ميزة (صفحة العضويات والرئيسية).
+    memberGets: z.array(z.string()).default([]),
+    partnerValue: z.array(z.object({ title: z.string(), body: z.string() })),
+    series: z.array(z.string()).default([]),
+    strategy: z.object({
+      period: z.string(),
+      intro: z.string().optional(),
+      figures: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+      pillars: z.array(z.object({ title: z.string(), body: z.string(), goal: z.string().optional(), programs: z.array(z.string()).default([]) })).default([]),
+    }).optional(),
+    partnerTypes: z.array(z.string()).default([]),
+    partnerSectors: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
+    partnerSteps: z.array(z.string()).default([]),
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+  }),
+});
+const record = defineCollection({
+  loader: yaml('record'),
+  schema: z.object({
+    year: z.number(),
+    meetings: z.array(z.object({ title: z.string(), count: z.number() })).default([]),
+  }),
+});
+
+const news = defineCollection({
+  loader: yaml('news'),
+  schema: z.object({ title: z.string(), date: z.coerce.date(), summary: z.string(), body: z.string().optional() }),
+});
+
+const events = defineCollection({
+  loader: yaml('events'),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    time: z.string().optional(),
+    place: z.string().optional(),
+    section: z.enum(['الطلاب', 'الطالبات', 'الجميع']).optional(),
+    summary: z.string(),
+    speaker: z.string().optional(),
+    image: z.string().optional(),
+    clip: z.string().nullish(),
+    registrationOpen: z.boolean().default(false),
+    registerUrl: z.string().optional(),
+    shareImage: z.string().optional(),
+    mapUrl: z.string().optional(),
+    details: z.string().optional(),
+    audience: z.string().optional(),
+    rules: z.string().optional(),
+  }),
+});
+
+const articles = defineCollection({
+  loader: yaml('articles'),
+  schema: z.object({
+    title: z.string().min(5).max(120),
+    kind: z.enum(['بحث', 'تقرير', 'مقال']).default('مقال'),
+    date: z.coerce.date(),
+    author: z.string().optional(),
+    // طلب رئيس النادي (12 ديسمبر): روابط لحسابات كتّاب البحث، وخانة لقادة النادي.
+    authors: z.array(z.object({ name: z.string(), url: z.string().nullish() })).default([]),
+    supervisors: z.array(z.object({ name: z.string(), url: z.string().nullish() })).default([]),
+    leaders: z.array(z.object({ name: z.string(), role: z.string(), url: z.string().nullish(), word: z.string().nullish() })).default([]),
+    summary: z.string().min(15).max(200),
+    readingMinutes: z.number().optional(),
+    pdf: z.string().optional(),
+    body: z.string().optional(),
+  }),
+});
+
+const programs = defineCollection({
+  loader: yaml('programs'),
+  schema: z.object({
+    name: z.string(),
+    order: z.number().default(0),
+    summary: z.string(),
+  }),
+});
+
+const partners = defineCollection({
+  loader: yaml('partners'),
+  schema: z.object({
+    name: z.string(),
+    order: z.number().default(0),
+    relation: z.string().optional(),
+    logo: z.string().optional(),
+    showName: z.boolean().default(false),
+    url: z.string().optional(),
+  }),
+});
+
+const site = defineCollection({
+  loader: yaml('site'),
+  schema: z.object({
+    showDraftBanner: z.boolean().default(false),
+    look: z.enum(['peak', 'modern', 'photo', 'bold', 'formal', 'calm', 'pro']).default('peak'), // pro: الاسم القديم لـ«خارج الإطار»
+    social: z.object({ x: z.string().optional(), instagram: z.string().optional(), tiktok: z.string().optional(), linkedin: z.string().optional() }).default({}),
+    newsletterSignupUrl: z.string().optional(),
+    contactFormUrl: z.string().optional(),
+    notifyUrl: z.string().optional(),
+    stats: z.array(z.object({ value: z.string(), label: z.string(), labelEn: z.string().nullish() })).default([]),
+  }),
+});
+
+const photos = defineCollection({
+  loader: yaml('photos'),
+  schema: z.object({
+    caption: z.string(),
+    image: z.string(),
+    order: z.number().default(0),
+    event: z.string().nullish(),
+    clip: z.string().nullish(),
+  }),
+});
+
+// «قالوا عن النادي»: كلام حقيقي فقط، ولا يظهر إلا بموافقة صاحبه (consent).
+const quotes = defineCollection({
+  loader: yaml('quotes'),
+  schema: z.object({
+    quote: z.string().min(10).max(320),
+    name: z.string(),
+    role: z.string().nullish(),
+    event: z.string().nullish(),
+    consent: z.boolean().default(false),
+    order: z.number().default(0),
+  }),
+});
+
+// اختبار «وين أنت على الخط؟»: الأسئلة، والمحطات الأربع، والخطوة التالية لكل محطة.
+export const quizTargets = ['newsletter', 'events', 'knowledge', 'programs', 'membership', 'team', 'calc', 'contact'] as const;
+const quiz = defineCollection({
+  loader: yaml('quiz'),
+  schema: z.object({
+    title: z.string(),
+    lead: z.string(),
+    note: z.string().optional(),
+    questions: z.array(z.object({ text: z.string(), options: z.array(z.object({ text: z.string(), points: z.number().min(0) })).min(2) })).min(1),
+    levels: z.array(z.object({
+      word: z.string(), title: z.string(), text: z.string(), about: z.string(),
+      steps: z.array(z.object({ label: z.string(), to: z.enum(quizTargets) })).default([]),
+    })).length(4),
+  }),
+});
+
+export const collections = { newsletter, team, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz };

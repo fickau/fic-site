@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { getCollection } from 'astro:content';
+import { arDate } from '../lib/format';
+const news = (await getCollection('news')).map((e) => e.data).sort((a, b) => +b.date - +a.date);
+---
+<Base title="الأخبار" description="أخبار نادي التمويل والاستثمار بجامعة الملك عبدالعزيز وإعلاناته.">
+  <PageHead text="أخبار النادي" stretched="أخبـــار النـــادي" lead="إعلانات النادي وما يستجد من أنشطته." />
+  <section class="band">
+    <div class="wrap stack">
+      {news.length === 0 && <p class="note">لا توجد أخبار منشورة حاليًا. تُضاف الأخبار من لوحة التحرير وتظهر هنا.</p>}
+      <ul class="archive">
+        {news.map((n) => (
+          <li><span class="i">{arDate(n.date)}</span><span><strong>{n.title}</strong><br />{n.summary}</span><span></span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

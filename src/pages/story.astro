@@ -1,0 +1,60 @@
+---
+// «قصة التأسيس»: معنى شعار النادي، ومن أسّسه (قرار اجتماع 8 ديسمبر).
+// معنى الشعار من دليل هوية النادي (FIC_Design_Kit_v5)، وأجزاؤه الثلاثة صور مقصوصة من الدليل نفسه.
+// المؤسسان من «كلمة القيادة» في تقرير لجنة الأبحاث (10 ديسمبر 2026). سنة التأسيس ما وصلت، فمكانها معلَّم.
+// «صنّاع الموقع» مؤجل بطلب مسؤول المشروع (12 ديسمبر).
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { asset } from '../lib/url';
+const path = Astro.url.pathname;
+const parts = [
+  { img: 'brand/logo-idea/support.png', w: 497, h: 263, t: 'الدعم' },
+  { img: 'brand/logo-idea/resistance.png', w: 528, h: 444, t: 'المقاومة' },
+  { img: 'brand/logo-idea/launch.png', w: 543, h: 693, t: 'الانطلاق' },
+];
+const founders = [
+  { n: 'محمد بن عبدالله آل عبدالرحيم', r: 'المؤسس والمشرف العام على نادي التمويل والاستثمار' },
+  { n: 'حازم بن خالد نياز', r: 'المؤسس ورئيس نادي التمويل والاستثمار' },
+];
+---
+<Base title="قصة التأسيس" description="معنى شعار نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ومن أسّسه.">
+  <PageHead text="قصة التأسيس" stretched="قصة التأسيس" lead="معنى شعار النادي، ومن أسّسه." />
+  <section class="band">
+    <div class="wrap story">
+      <h2 class="h2">معنى الشعار</h2>
+      <p class="lead">يمتزج شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.</p>
+      <figure class="logo-idea">
+        <div class="parts" dir="ltr">
+          {parts.map((p, i) => (
+            <><div class="part" data-rv style={`--i:${i}`}><img src={asset(p.img, path)} alt="" width={p.w} height={p.h} loading="lazy" /><span>{p.t}</span></div>{i < parts.length - 1 && <span class="op" aria-hidden="true">+</span>}</>
+          ))}
+        </div>
+        <div class="eq" aria-hidden="true"><i></i><span>=</span><i></i></div>
+        <img class="whole" data-rv="scale" src={asset('brand/arrow_mark_color.png', path)} alt="" width="160" height="160" loading="lazy" />
+        <figcaption class="vh">فكرة شعار النادي: الدعم، ثم المقاومة، ثم الانطلاق، تكوّن معًا السهم الصاعد</figcaption>
+      </figure>
+
+      <h2 class="h2">المؤسسون</h2>
+      <ul class="founders">
+        {founders.map((f) => <li data-rv><p class="fn">{f.n}</p><p class="fr">{f.r}</p></li>)}
+      </ul>
+      <p class="todo">[سنة تأسيس النادي]</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .logo-idea { margin: 1.5rem 0 3rem; background: var(--mint); padding: 2rem 1.5rem; display: grid; justify-items: center; gap: 1.25rem; }
+  .parts { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+  .part { display: grid; justify-items: center; gap: .6rem; }
+  .part img { width: clamp(64px, 9vw, 104px); height: auto; }
+  .part span { font-weight: 700; color: #033d24; }
+  .op { font-family: "Montserrat", var(--text); font-size: 1.75rem; color: var(--muted); padding-bottom: 2.4rem; }
+  .eq { display: flex; align-items: center; gap: 1rem; width: min(100%, 26rem); }
+  .eq i { flex: 1; height: 1px; background: #D3E6BE; }
+  .eq span { font-family: "Montserrat", var(--text); font-size: 1.75rem; color: var(--muted); }
+  .whole { width: clamp(120px, 18vw, 180px); height: auto; }
+  .founders { list-style: none; margin: 1rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+  .founders li { background: var(--card); border: 1px solid var(--line); border-top: 4px solid #86C242; padding: 1rem 1.25rem; }
+  .fn { margin: 0; font-weight: 700; font-size: 1.1875rem; color: #033d24; }
+  .fr { margin: .25rem 0 0; color: var(--muted); font-size: .9375rem; }
+</style>

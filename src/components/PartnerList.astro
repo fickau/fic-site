@@ -1,0 +1,28 @@
+---
+// شريط «جهات تعاون معها النادي»: شعارات فقط بلا مربعات ولا أسماء لقاءات.
+// الجهة التي لها شعار يظهر شعارها، وغيرها يظهر اسمها نصًا. «نوع العلاقة» يظهر تلميحًا عند التأشير فقط.
+import { getCollection } from 'astro:content';
+import { asset } from '../lib/url';
+import { dims } from '../lib/img';
+const path = Astro.url.pathname;
+const partners = await Promise.all((await getCollection('partners')).map((e) => e.data).sort((a, b) => a.order - b.order).map(async (x) => ({ ...x, size: await dims(x.logo) })));
+// توازن بصري: كل الشعارات تأخذ مساحة متقاربة، فالشعار العريض يقصر والمربع يطول (بين 2.2 و4 rem).
+const optical = (s: { width?: number; height?: number }) => {
+  if (!s.width || !s.height) return undefined;
+  const h = Math.sqrt(15 / (s.width / s.height));
+  return `--lh:${Math.min(4, Math.max(2.2, h)).toFixed(2)}rem`;
+};
+---
+{partners.length > 0 && (
+  <ul class="partners">
+    {partners.map((x) => {
+      const inner = (
+        <>
+          {x.logo ? <img src={asset(x.logo, path)} alt={`شعار ${x.name}`} width={x.size.width} height={x.size.height} style={optical(x.size)} loading="lazy" /> : <span class="pn">{x.name}</span>}
+          {x.logo && x.showName && <span class="pn sm">{x.name}</span>}
+        </>
+      );
+      return <li class:list={{ 'has-logo': !!x.logo }}>{x.url ? <a href={x.url} rel="noopener" title={x.relation || undefined}>{inner}</a> : inner}</li>;
+    })}
+  </ul>
+)}

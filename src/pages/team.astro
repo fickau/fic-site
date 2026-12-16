@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { getCollection } from 'astro:content';
+const all = (await getCollection('team')).map((e) => e.data).sort((a, b) => a.order - b.order);
+const lead = all.find((u) => u.group === 'leadership')!;
+const [president, vpStudents, vpFemale] = lead.members;
+const supervisor = all.find((u) => u.group === 'supervisor')?.members[0];
+const of = (g: string) => all.filter((u) => u.group === g);
+// شريط بأسماء الأقسام واللجان يمشي مع تمرير الزائر (طلب 12 ديسمبر). الحركة بيد الزائر، وتوقف مع «تقليل الحركة».
+const units = [...of('students'), ...of('female-students'), ...of('committee')].map((u) => u.unit);
+const strip = [...units, ...units, ...units];
+---
+<Base title="الفريق" description="الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، اللجان، والأقسام في شطري الطلاب والطالبات.">
+  <PageHead text="فريق النادي" stretched="فريـــق النـــادي" lead="الهيكلة الإدارية للنادي: القيادة، اللجان، والأقسام." />
+  <section class="band">
+    <div class="wrap org">
+      <div class="top">
+        {supervisor && <><div class="person sup"><span class="r">{supervisor.role}</span><span class="n">{supervisor.name}</span></div><div class="stem" aria-hidden="true"></div></>}
+        <div class="person"><span class="r">{president.role}</span><span class="n">{president.name}</span></div>
+        <div class="stem" aria-hidden="true"></div>
+      </div>
+      <div class="org-strip" aria-hidden="true"><div class="org-strip-in" data-strip>{strip.map((n) => <span>{n}</span>)}</div></div>
+      <div class="branches">
+        <section class="branch" aria-label={vpStudents.role}>
+          <div class="person"><span class="r">{vpStudents.role}</span><span class="n">{vpStudents.name}</span></div>
+          {of('students').map((u) => (
+            <div class="unit"><h2>{u.unit}</h2>{u.mandate && <p class="mand">{u.mandate}</p>}<dl>{u.members.map((m) => (<><dt>{m.role}</dt><dd>{m.name}</dd></>))}</dl></div>
+          ))}
+        </section>
+        <section class="branch" aria-label={vpFemale.role}>
+          <div class="person"><span class="r">{vpFemale.role}</span><span class="n">{vpFemale.name}</span></div>
+          {of('female-students').map((u) => (
+            <div class="unit"><h2>{u.unit}</h2>{u.mandate && <p class="mand">{u.mandate}</p>}<dl>{u.members.map((m) => (<><dt>{m.role}</dt><dd>{m.name}</dd></>))}</dl></div>
+          ))}
+        </section>
+        <section class="branch" aria-label="اللجان">
+          <div class="bl">لجان ترتبط برئيس النادي</div>
+          {of('committee').map((u) => (
+            <div class="unit"><h2>{u.unit}</h2>{u.mandate && <p class="mand">{u.mandate}</p>}<dl>{u.members.map((m) => (<><dt>{m.role}</dt><dd>{m.name}</dd></>))}</dl></div>
+          ))}
+        </section>
+      </div>
+    </div>
+  </section>
+  <script is:inline>
+    (function () {
+      var el = document.querySelector('[data-strip]');
+      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var box = el.parentNode, ticking = false;
+      function move() {
+        ticking = false;
+        var r = box.getBoundingClientRect(), vh = window.innerHeight || 1;
+        var p = (vh - r.top) / (vh + r.height);
+        p = Math.max(0, Math.min(1, p));
+        el.style.transform = 'translate3d(' + (p * (el.offsetWidth / 3)) + 'px,0,0)';
+      }
+      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(move); } }, { passive: true });
+      window.addEventListener('resize', move);
+      move();
+    })();
+  </script>
+</Base>

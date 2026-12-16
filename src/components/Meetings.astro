@@ -1,0 +1,48 @@
+---
+// حالات الحضور في لقاءات السنة، بنفس شكل الرسم في وثيقة استراتيجية النادي. البيانات من لوحة التحرير: «أرقام اللقاءات».
+import { getEntry } from 'astro:content';
+interface Props { tone?: 'mint' | 'white'; }
+const { tone = 'mint' } = Astro.props;
+const rec = (await getEntry('record', 'index'))?.data;
+const items = rec?.meetings ?? [];
+const total = items.reduce((s, m) => s + m.count, 0);
+const max = Math.max(1, ...items.map((m) => m.count));
+const avg = items.length ? Math.round(total / items.length) : 0;
+const word = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : n === 2 ? 'لقاءين' : n === 1 ? 'لقاء' : 'لقاءً');
+---
+{rec && items.length > 0 && (
+  <figure class={`mt ${tone}`}>
+    <figcaption>حالات الحضور في لقاءات {rec.year}</figcaption>
+    <ul>
+      {items.map((m) => (
+        <li>
+          <span class="n">{m.title}</span>
+          <span class="t" aria-hidden="true"><i style={`width:${Math.round((m.count / max) * 100)}%`}></i></span>
+          <b>{m.count}</b>
+        </li>
+      ))}
+    </ul>
+    <p class="sum">
+      <span><b data-count>{total}</b> حالة حضور في {items.length} {word(items.length)}</span>
+      <span><b data-count>{avg}</b> متوسط الحضور للقاء</span>
+    </p>
+  </figure>
+)}
+<style>
+  .mt { margin: 0; background: var(--mint); border-radius: 8px; padding: clamp(1.1rem, .9rem + 1vw, 1.75rem); display: grid; gap: 1rem; min-width: 0; }
+  .mt.white { background: var(--card); }
+  figcaption { font-weight: 500; color: var(--head); font-size: 1.1875rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 2.6rem; gap: .9rem; align-items: center; }
+  .n { font-weight: 500; line-height: 1.5; }
+  .t { height: .85rem; background: rgba(5, 89, 52, .1); border-radius: 3px; display: flex; overflow: hidden; }
+  .mt.mint .t { background: rgba(5, 89, 52, .12); }
+  .t i { display: block; height: 100%; background: var(--vivid); border-radius: 3px; }
+  li b { font-family: var(--latin); font-weight: 500; color: var(--head); font-variant-numeric: tabular-nums; direction: ltr; text-align: start; }
+  .sum { margin: .25rem 0 0; padding-top: 1rem; border-top: 1px dashed rgba(5, 89, 52, .3); display: flex; flex-wrap: wrap; gap: .35rem 2.5rem; color: var(--ink); }
+  .sum b { font-family: var(--latin); font-weight: 500; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); color: var(--link); line-height: 1; margin-inline-end: .35rem; direction: ltr; display: inline-block; }
+  @media (max-width: 620px) {
+    li { grid-template-columns: minmax(0, 1fr) 2.6rem; gap: .2rem .75rem; }
+    .n { grid-column: 1 / -1; }
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { page } from '../../lib/url';
+import { arDate } from '../../lib/format';
+const path = Astro.url.pathname;
+const signup = (await getEntry('site', 'index'))?.data.newsletterSignupUrl;
+const issues = (await getCollection('newsletter')).map((e) => e.data).sort((a, b) => b.issue - a.issue);
+---
+<Base title="النشرة الأسبوعية" description="أرشيف النشرة الأسبوعية لنادي التمويل والاستثمار: قراءة تعليمية لأسواق المال كل أسبوع.">
+  <PageHead text="النشرة الأسبوعية" stretched="النشـــرة الأسبوعيـــة" lead="قراءة تعليمية أسبوعية لحركة السوق، بلغة تناسب المبتدئ." />
+  <section class="band">
+    <div class="wrap stack">
+      {signup
+        ? <div class="signup"><div><h2>اشترك في النشرة</h2><p>يوصلك كل عدد جديد على بريدك أول ما ينشر.</p></div><a class="btn" href={signup} rel="noopener">اشترك بالبريد</a></div>
+        : <p class="todo"><strong>يُضاف قبل الإطلاق:</strong> رابط الاشتراك بالبريد في النشرة. يوضع من لوحة التحرير، قسم إعدادات الموقع.</p>}
+      <h2 class="h2"><span>الأعداد</span></h2>
+      <ul class="archive">
+        {issues.map((i) => (
+          <li>
+            <span class="i">العدد {i.issue}</span>
+            <a href={page(`newsletter/${i.issue}`, path)}>{i.title}</a>
+            <span class="d">{arDate(i.date)}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="todo"><strong>يُضاف قبل الإطلاق:</strong> الأعداد من 1 إلى 18 وما بعد العدد 19. كل عدد يُرفع من لوحة التحرير ويظهر هنا تلقائيًا.</p>
+      <p class="note">النشرة محتوى تعليمي وتوعوي، وليست توصية أو مشورة استثمارية.</p>
+    </div>
+  </section>
+</Base>

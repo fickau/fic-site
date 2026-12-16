@@ -1,0 +1,25 @@
+---
+// زر «نبّهني لما يفتح التقديم»: يظهر فقط والتقديم مغلق في كل المسارات.
+// لو في الإعدادات رابط نموذج تنبيه يفتحه، وإلا يفتح رسالة بريد جاهزة إلى بريد النادي.
+import { getCollection, getEntry } from 'astro:content';
+import { CLUB_EMAIL } from '../lib/club';
+interface Props { tone?: 'main' | 'dark' }
+const { tone = 'main' } = Astro.props;
+const anyOpen = (await getCollection('membership')).some((t) => t.data.open && t.data.formUrl);
+const formUrl = (await getEntry('site', 'index'))?.data.notifyUrl;
+const subject = 'نبّهني لما يفتح التقديم على العضوية';
+const body = [
+  'السلام عليكم،',
+  'أرغب أن تنبّهوني عند فتح التقديم على عضوية النادي.',
+  '',
+  'الاسم: ',
+  'المسار الذي يهمّني (الأساسية، الخريجين، الخبراء): ',
+].join('\n');
+const href = formUrl || `mailto:${CLUB_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+---
+{!anyOpen && (
+  <a class:list={['btn', 'notify', tone === 'dark' && 'dark']} href={href} rel={formUrl ? 'noopener' : undefined}>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2.2 2.2 0 0 0 4 0" /></svg>
+    <span>نبّهني لما يفتح التقديم</span>
+  </a>
+)}

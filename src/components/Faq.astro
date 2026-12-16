@@ -1,0 +1,29 @@
+---
+// أسئلة شائعة قرب نهاية الرئيسية. تُعدَّل من لوحة التحرير: «من نحن» ثم «أسئلة شائعة».
+import { getEntry } from 'astro:content';
+interface Props { tone?: 'white' | 'mint'; more?: number }
+// more: يظهر أول عدد من الأسئلة وتحتها زر «كل الأسئلة» (src/scripts/tabs.js). بدون جافاسكربت تظهر كلها.
+const { tone = 'white', more } = Astro.props;
+const faq = (await getEntry('about', 'index'))!.data.faq;
+---
+{faq.length > 0 && (
+  <div class={`faq ${tone}`} data-more={more && faq.length > more + 1 ? more : undefined} data-more-label={`كل الأسئلة (${faq.length})`}>
+    {faq.map((x) => (
+      <details>
+        <summary>{x.q}</summary>
+        <p>{x.a}</p>
+      </details>
+    ))}
+  </div>
+)}
+<style>
+  .faq { display: grid; gap: .6rem; max-width: 52rem; }
+  details { background: var(--card); border-radius: 8px; }
+  .mint details { background: var(--mint); }
+  summary { cursor: pointer; list-style: none; padding: 1rem 1.25rem; font-weight: 500; color: var(--head); display: flex; justify-content: space-between; align-items: center; gap: 1rem; line-height: 1.5; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-family: var(--latin); font-weight: 600; font-size: 1.5rem; line-height: 1; color: var(--vivid); flex: none; }
+  details[open] summary::after { content: "−"; }
+  summary:focus-visible { outline: 3px solid var(--citrus); outline-offset: 2px; border-radius: 8px; }
+  details p { margin: 0; padding: 0 1.25rem 1.1rem; max-width: 46rem; }
+</style>

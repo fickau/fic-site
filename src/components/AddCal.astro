@@ -1,0 +1,27 @@
+---
+// «أضف لتقويمك»: قائمة صغيرة تفتح بلا جافاسكربت، فيها تقويم Google وملف لتقويم آبل وأوتلوك.
+import Icon from './Icon.astro';
+import { asset } from '../lib/url';
+import { gcal, type CalEvent } from '../lib/cal';
+interface Props { e: CalEvent; tone?: 'light' | 'dark'; }
+const { e, tone = 'light' } = Astro.props;
+const path = Astro.url.pathname;
+---
+<details class={`addcal ${tone}`} data-upcoming>
+  <summary><Icon name="calendar" />أضف لتقويمك</summary>
+  <div class="opts">
+    <a href={gcal(e)} target="_blank" rel="noopener">تقويم Google</a>
+    <a href={asset(`events/${e.slug}.ics`, path)}>آبل وأوتلوك</a>
+  </div>
+</details>
+<style>
+  .addcal { position: relative; display: inline-block; }
+  summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; font-weight: 500; color: var(--link); padding-block: .4rem; text-decoration: underline; text-underline-offset: .2em; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--head); }
+  .dark summary { color: var(--white); }
+  .dark summary:hover { color: var(--pastel); }
+  .opts { position: absolute; z-index: 5; inset-inline-start: 0; top: 100%; min-width: 11.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .35rem; display: grid; box-shadow: 0 10px 30px rgba(5, 89, 52, .14); }
+  .opts a { display: block; padding: .55rem .8rem; border-radius: 8px; text-decoration: none; color: var(--head); font-weight: 500; white-space: nowrap; }
+  .opts a:hover { background: var(--mint); }
+</style>

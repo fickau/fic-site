@@ -1,0 +1,7 @@
+unit: قسم الأنشطة والفعاليات
+group: female-students
+order: 1
+mandate: تخطيط فعاليات النادي وتنفيذها
+members:
+  - { role: القائد, name: البراء باسودان }
+  - { role: النائبة, name: رغد الزهراني }

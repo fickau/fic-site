@@ -1,0 +1,28 @@
+---
+// ركائز استراتيجية النادي. مرقّمة لأن الوثيقة نفسها ترقّمها وتربط كل ركيزة بهدف.
+import { getEntry } from 'astro:content';
+import { two } from '../lib/home';
+interface Props { full?: boolean; white?: boolean; }
+const { full = false, white = false } = Astro.props;
+const st = (await getEntry('about', 'index'))!.data.strategy;
+---
+{st && st.pillars.length > 0 && (
+  <div class="cols3 pl">
+    {st.pillars.map((x, i) => (
+      <div class:list={['mc', { solid: i === 0, w: white && i !== 0 }]}>
+        <span class="pl-n" aria-hidden="true">{two(i + 1)}</span>
+        <h3>{x.title}</h3>
+        <p>{x.body}</p>
+        {full && x.goal && <p class="pl-g"><strong>الهدف:</strong> {x.goal}</p>}
+        {full && x.programs.length > 0 && <p class="pl-p">{x.programs.join('، ')}</p>}
+      </div>
+    ))}
+  </div>
+)}
+<style>
+  .pl { gap: .75rem; }
+  .pl-n { font-family: var(--latin); font-weight: 500; font-size: 1.75rem; line-height: 1; color: var(--vivid); direction: ltr; text-align: end; }
+  .solid .pl-n { color: var(--citrus); }
+  .pl-g { margin-top: .35rem !important; padding-top: .7rem; border-top: 1px solid rgba(5, 89, 52, .2); }
+  .solid .pl-g { border-top-color: rgba(211, 230, 190, .35); }
+</style>

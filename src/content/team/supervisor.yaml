@@ -1,0 +1,5 @@
+unit: الإشراف
+group: supervisor
+order: 0
+members:
+  - { role: مشرف النادي, name: أ. محمد بن عبدالله آل عبدالرحيم }

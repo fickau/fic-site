@@ -1,0 +1,22 @@
+---
+// عنوان الصفحة بخط العناوين مع الكشيدة حسب هوية النادي. القارئ الآلي يقرأ النص بلا كشيدة.
+// parent: القسم الأب للصفحات الداخلية (مثل «الفعاليات» لصفحة فعالية)، ليظهر في مسار التنقل.
+interface Props { text: string; stretched: string; lead?: string; parent?: { l: string; t: string }; }
+import RiseLine from './RiseLine.astro';
+import { page } from '../lib/url';
+const { text, stretched, lead, parent } = Astro.props;
+const path = Astro.url.pathname;
+---
+<div class="pagehead">
+  <div class="wrap">
+    <RiseLine />
+    <nav class="crumbs" aria-label="مسار الصفحة">
+      <a href={page('', path)}>الرئيسية</a><span aria-hidden="true">/</span>
+      {parent && <><a href={page(parent.t, path)}>{parent.l}</a><span aria-hidden="true">/</span></>}
+      <span class="here" aria-current="page">{text}</span>
+    </nav>
+    <h1 class="title" aria-label={text}><span aria-hidden="true" class="tw">{stretched}</span><span aria-hidden="true" class="tp">{text}</span></h1>
+    {lead && <p>{lead}</p>}
+    <slot />
+  </div>
+</div>

@@ -1,0 +1,152 @@
+---
+// اختبار «وين أنت على الخط؟»: أسئلة قصيرة تحدد محطة الزائر على خط النادي (وعي، ادخار، استثمار، ازدهار) وتقترح خطوته التالية.
+// الأسئلة والمحطات والخطوات تُعدَّل من لوحة التحرير: «اختبار وين أنت على الخط؟». النتيجة تُحسب تلقائيًا من مجموع النقاط.
+// لا يُحفظ شيء ولا يُرسل: الحساب كله في متصفح الزائر (src/scripts/quiz.js).
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Mark from '../components/Mark.astro';
+import { getEntry } from 'astro:content';
+import { page } from '../lib/url';
+import { risePoints, riseSpots } from '../lib/home';
+import quizJs from '../scripts/quiz.js?raw';
+const path = Astro.url.pathname;
+const quiz = (await getEntry('quiz', 'index'))!.data;
+const N = quiz.questions.length;
+const stretched = quiz.title === 'وين أنت على الخط؟' ? 'ويـــن أنـــت علـــى الخـــط؟' : quiz.title;
+// وجهات «خطوتك التالية»
+const TO: Record<string, string> = {
+  newsletter: page('newsletter', path), events: page('events', path), knowledge: page('knowledge', path), programs: page('about', path) + '#programs',
+  membership: page('membership', path), team: page('team', path), calc: page('', path) + '#calc', contact: page('contact', path),
+};
+// مواضع المحطات الأربع على الخط الصاعد (نفس مواضعها في واجهة الرئيسية)
+const stopIdx = [3, 11, 20, 29];
+const stops = quiz.levels.map((l, k) => ({ ...l, k, x: riseSpots[stopIdx[k]][0].toFixed(2), y: riseSpots[stopIdx[k]][1].toFixed(2), last: k === quiz.levels.length - 1 }));
+const pts = risePoints(1200, 400);
+const marks = ['bulb', 'coins', 'bars', 'trend'];
+const spots = JSON.stringify(riseSpots.map(([x, y]) => [+x.toFixed(2), +y.toFixed(2)]));
+---
+<Base title={quiz.title} description="اختبار قصير من نادي التمويل والاستثمار: خمسة أسئلة تحدد محطتك بين الوعي والازدهار، وتقترح خطوتك التالية." kicker="اختبار قصير" shareLine={quiz.lead}>
+  <PageHead text={quiz.title} stretched={stretched} lead={quiz.lead} />
+  <section class="band">
+    <div class="wrap">
+      <div class="quiz" id="quiz" data-quiz data-spots={spots} data-stops={JSON.stringify(stopIdx)}>
+        <div class="qz-body">
+          <noscript><p class="note">فعّل الجافاسكربت في متصفحك ليُحسب موقعك على الخط. الأسئلة والمحطات معروضة هنا للقراءة.</p></noscript>
+          <ol class="qz-qs">
+            {quiz.questions.map((q, i) => (
+              <li class="qz-q">
+                <p class="qz-n">السؤال {i + 1} من {N}</p>
+                <h2 class="qz-t" tabindex="-1">{q.text}</h2>
+                <div class="qz-opts">{q.options.map((o) => <button type="button" data-pts={o.points}>{o.text}</button>)}</div>
+              </li>
+            ))}
+          </ol>
+          <div class="qz-res" hidden>
+            {quiz.levels.map((l, k) => (
+              <article data-level={k} data-say={`أنا عند محطة «${l.word}» على خط نادي التمويل والاستثمار. وأنت وين؟`} hidden>
+                <h2 class="qz-t" tabindex="-1">{l.title}</h2>
+                <p class="qz-p">{l.text}</p>
+                {l.steps.length > 0 && <h3 class="qz-h3">خطوتك التالية</h3>}
+                {l.steps.length > 0 && <p class="qz-go">{l.steps.map((s, j) => <a class:list={[j === 0 ? 'btn dark' : 'qz-link']} href={TO[s.to]}>{s.label}</a>)}</p>}
+              </article>
+            ))}
+            <p class="qz-acts"><button type="button" class="qz-btn" data-share>شارك نتيجتك</button><button type="button" class="qz-btn" data-again>أعد الاختبار</button></p>
+            <p class="qz-ok" role="status"><span hidden>نُسخت نتيجتك مع رابط الاختبار.</span></p>
+          </div>
+          <p class="qz-nav"><button type="button" class="qz-btn" data-back hidden>السؤال السابق</button></p>
+        </div>
+        <div class="qz-line" aria-hidden="true"><div class="qz-plot">
+          <svg class="qz-svg" viewBox="0 0 1200 400" preserveAspectRatio="none">
+            <polyline points={pts} fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          </svg>
+          <svg class="qz-svg qz-lit" viewBox="0 0 1200 400" preserveAspectRatio="none">
+            <defs><linearGradient id="qz-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86C242" stop-opacity=".34" /><stop offset="1" stop-color="#86C242" stop-opacity="0" /></linearGradient></defs>
+            <polygon points={`20,400 ${pts} 1150,400`} fill="url(#qz-fill)" />
+            <polyline points={pts} fill="none" stroke="#86C242" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          </svg>
+          {stops.map((s) => <i class:list={['qz-stop', { side: s.last }]} style={`left:${s.x}%;top:${s.y}%`}><b>{s.word}</b></i>)}
+          <i class="qz-me start" style={`left:${riseSpots[0][0].toFixed(2)}%;top:${riseSpots[0][1].toFixed(2)}%`}><b>أنت هنا</b></i>
+        </div></div>
+      </div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap stack">
+      <h2 class="h2"><span>محطات الخط الأربع</span></h2>
+      <ol class="cols4 gap-s qz-four">
+        {quiz.levels.map((l, k) => <li class="mc"><Mark name={marks[k] ?? 'trend'} /><h3>{l.word}</h3><p>{l.about}</p></li>)}
+      </ol>
+      {quiz.note && <p class="note">{quiz.note}</p>}
+    </div>
+  </section>
+  <script is:inline set:html={quizJs}></script>
+</Base>
+
+<style>
+  .quiz { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 1.25rem clamp(1.5rem, 1rem + 3vw, 3.5rem); align-items: stretch; }
+  .quiz [hidden] { display: none !important; }
+  .qz-body { display: grid; align-content: start; gap: 1.1rem; min-width: 0; padding-block: .5rem; }
+  .qz-qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.25rem; }
+  .qz-q, .qz-res article { display: grid; gap: .9rem; }
+  .qz-n { margin: 0; color: var(--muted); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  .qz-t { margin: 0; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem); font-weight: 500; color: var(--head); line-height: 1.5; text-wrap: balance; }
+  .qz-t:focus { outline: none; }
+  .qz-t:focus-visible { outline: 3px solid var(--citrus); outline-offset: 4px; }
+  .qz-opts { display: grid; gap: .6rem; margin-top: .2rem; }
+  .qz-opts button { font: inherit; text-align: start; line-height: 1.6; color: var(--ink); background: var(--mint); border: 0; border-radius: 10px; padding: .85rem 1.15rem; min-height: 3.4rem; cursor: pointer; touch-action: manipulation; }
+  .qz-opts button:hover { background: var(--pastel); color: var(--emerald); }
+  .qz-opts button[aria-pressed="true"] { background: var(--emerald); color: var(--white); }
+  :global(.dm) .qz-opts button:hover { background: var(--line); color: var(--head); }
+  :global(.dm) .qz-opts button[aria-pressed="true"] { background: var(--green); color: var(--white); }
+  .qz-p { margin: 0; font-size: 1.125rem; max-width: 34rem; }
+  .qz-h3 { margin: .6rem 0 0; font-size: 1rem; font-weight: 500; color: var(--muted); }
+  .qz-go { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+  .qz-link { font-weight: 500; }
+  .qz-acts, .qz-nav { margin: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+  .qz-acts { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .qz-btn { font: inherit; font-weight: 500; color: var(--link); background: none; border: 0; padding: .55rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .25em; touch-action: manipulation; }
+  .qz-btn:hover { color: var(--head); }
+  .qz-ok { margin: 0; color: var(--muted); font-size: .9375rem; }
+  .quiz:not(.on) .qz-opts button { cursor: default; }
+
+  /* لوحة الخط: المؤشر يصعد مع كل إجابة، والجزء المقطوع من الطريق يضيء */
+  .qz-line { position: relative; isolation: isolate; overflow: hidden; direction: ltr; min-height: 23rem; border-radius: 22px; color: var(--white); background: radial-gradient(95% 120% at 12% -10%, #0B7F52 0%, var(--emerald) 55%, #03381F 100%); }
+  .qz-plot { position: absolute; inset: 1rem 1.5rem 1.75rem 2rem; }
+  .qz-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .qz-lit { clip-path: inset(0 calc(100% - var(--mx, 0%)) 0 0); }
+  .qz-stop { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: rgba(255, 255, 255, .6); }
+  .qz-stop b { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); font-style: normal; font-weight: 500; font-size: 1.0625rem; white-space: nowrap; color: rgba(255, 255, 255, .78); text-shadow: 0 1px 10px rgba(3, 40, 23, .8); }
+  .qz-stop.side b { bottom: auto; top: 50%; left: auto; right: 18px; transform: translateY(-50%); }
+  .qz-stop.lit { background: var(--citrus); box-shadow: 0 0 0 4px rgba(134, 194, 66, .25); }
+  .qz-stop.lit b { color: var(--white); }
+  .qz-stop.on b { color: var(--citrus); }
+  .qz-me { position: absolute; z-index: 2; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--white); border: 4px solid var(--citrus); box-shadow: 0 0 0 5px rgba(134, 194, 66, .28); }
+  .qz-me b { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-style: normal; font-weight: 500; font-size: .8125rem; line-height: 1.7; white-space: nowrap; padding: 0 .65rem; background: var(--citrus); color: var(--on-citrus); border-radius: 4px; }
+  .qz-me.start b { left: -6px; transform: none; }
+  .qz-me.end b { left: auto; right: -6px; transform: none; }
+
+  /* الشكلان */
+  :global(html.look-modern) .qz-line { border-radius: 0; clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px)); }
+  :global(html.look-modern) .qz-opts button { border-radius: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+  :global(html.look-modern) .qz-opts button:focus-visible { clip-path: none; }
+  :global(html.look-modern) .qz-me b { border-radius: 0; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+  :global(.lk-alt) .qz-line { border-radius: 12px; }
+  :global(.lk-alt) .qz-opts button { border-radius: 8px; }
+  .qz-four { list-style: none; margin: 0; padding: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .quiz.on .qz-q:not([hidden]), .quiz.on .qz-res:not([hidden]) article:not([hidden]) { animation: qz-in .38s cubic-bezier(.16, 1, .3, 1) both; }
+    @keyframes qz-in { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+    .qz-opts button { transition: background-color .15s, color .15s; }
+    .qz-stop, .qz-stop b { transition: background-color .3s, color .3s, box-shadow .3s; }
+    .quiz.done .qz-me { animation: qz-land .55s cubic-bezier(.34, 1.56, .64, 1) .6s both; }
+    @keyframes qz-land { from { transform: scale(1); } 50% { transform: scale(1.45); } to { transform: scale(1); } }
+  }
+  @media (max-width: 860px) {
+    .quiz { grid-template-columns: minmax(0, 1fr); }
+    .qz-line { order: -1; min-height: 0; aspect-ratio: 16 / 8.5; border-radius: 18px; }
+    .qz-plot { inset: .75rem 1rem 1.9rem 1.25rem; }
+    .qz-stop b { font-size: .875rem; bottom: 12px; }
+    .qz-me b { font-size: .75rem; }
+  }
+</style>

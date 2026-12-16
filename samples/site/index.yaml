@@ -1,0 +1,13 @@
+showDraftBanner: true
+social:
+  x: https://x.com/FIC_KAU
+  instagram: https://www.instagram.com/fic_kau
+  tiktok: https://www.tiktok.com/@fic_kau
+  linkedin: https://www.linkedin.com/company/finance-investment-club
+newsletterSignupUrl: https://example.com
+contactFormUrl: https://example.com
+stats:
+  - { value: "151", label: عضوًا في 2026, labelEn: "members in 2026" }
+  - { value: "9", label: لقاءات موثقة, labelEn: "documented meetings" }
+  - { value: "855", label: حالة حضور, labelEn: "attendances" }
+  - { value: "+1,000", label: مهتم ببرامج النادي, labelEn: "people interested in the club's programs" }

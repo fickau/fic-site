@@ -1,0 +1,22 @@
+---
+// بعد مرور تاريخ الفعالية يتغيّر وسمها إلى «انتهت» ويختفي زر التسجيل وزر التقويم وبطاقة «الفعالية القادمة»، حتى لو ما انبنى الموقع من جديد.
+// وقبل موعدها يتحدّث العدّ («بعد 9 أيام»، «غدًا»، «اليوم») كل يوم من نفسه.
+---
+<script is:inline>
+  (function () {
+    var n = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+    document.querySelectorAll('[data-date]').forEach(function (el) {
+      var d = el.getAttribute('data-date');
+      if (d >= n) {
+        var days = Math.round((Date.parse(d) - Date.parse(n)) / 864e5);
+        el.querySelectorAll('[data-in]').forEach(function (t) {
+          t.textContent = days <= 0 ? 'اليوم' : days === 1 ? 'غدًا' : days === 2 ? 'بعد يومين' : days <= 10 ? 'بعد ' + days + ' أيام' : 'بعد ' + days + ' يومًا';
+        });
+        return;
+      }
+      if (el.hasAttribute('data-next')) { el.hidden = true; return; }
+      var b = el.querySelector('[data-badge]'); if (b) { b.textContent = 'انتهت'; b.className = 'badge done'; }
+      el.querySelectorAll('[data-register], [data-upcoming]').forEach(function (r) { r.hidden = true; });
+    });
+  })();
+</script>

@@ -1,0 +1,379 @@
+---
+import '../styles/global.css';
+import '../styles/looks.css';
+import '../styles/peak.css';
+import { getCollection, getEntry } from 'astro:content';
+import { page, asset, isCurrent } from '../lib/url';
+import Icon from '../components/Icon.astro';
+import { CLUB_EMAIL } from '../lib/club';
+import motionJs from '../scripts/motion.js?raw';
+import lightboxJs from '../scripts/lightbox.js?raw';
+import clipsJs from '../scripts/clips.js?raw';
+import tabsJs from '../scripts/tabs.js?raw';
+import navJs from '../scripts/nav.js?raw';
+import readbarJs from '../scripts/readbar.js?raw';
+import odometerJs from '../scripts/odometer.js?raw';
+import { LOOKS, lookOf } from '../lib/looks';
+import Search from '../components/Search.astro';
+import { mainCta } from '../lib/cta';
+
+// image: صورة مشاركة يرفعها المحرر (اختياري). بدونها تُولَّد صورة تلقائيًا من: shareTitle (أو العنوان)، kicker (سطر صغير فوق العنوان)، shareLine و shareLine2 (سطر تحت العنوان).
+// ld: بيانات منظّمة تضيفها الصفحة (فعالية أو مقال) من src/lib/seo.ts. noindex: صفحة لا تُفهرس (مثل صفحة الخطأ).
+interface Props { title?: string; description: string; image?: string; kicker?: string; shareTitle?: string; shareLine?: string; shareLine2?: string; ld?: Record<string, unknown>[]; type?: 'website' | 'article'; noindex?: boolean; theme?: 'official' | 'editorial' | 'dark' | 'poster' | 'modern'; homeVariant?: 1 | 2 | 3 | 4 | 5 | 6; lang?: 'ar' | 'en'; progress?: boolean; }
+const { title, description, image, kicker, shareTitle, shareLine, shareLine2, ld = [], type = 'website', noindex = false, theme = 'modern', homeVariant, lang = 'ar', progress = false } = Astro.props;
+const en = lang === 'en';
+const cta = en ? null : await mainCta();
+// أشكال الرئيسية المقترحة. بعد اختيار واحد منها تُحذف الصفحات الأخرى وهذا الشريط.
+const lightHead = theme === 'editorial' || theme === 'poster' || theme === 'modern';
+const path = Astro.url.pathname;
+const siteName = en ? 'Finance & Investment Club' : 'نادي التمويل والاستثمار';
+const fullTitle = title ? `${title} | ${siteName}` : siteName;
+
+// الأقسام اللي ما فيها محتوى ما تظهر في القائمة. أول ما ينضاف خبر أو فعالية يظهر قسمها تلقائيًا.
+const [news, events, articles] = await Promise.all([getCollection('news'), getCollection('events'), getCollection('articles')]);
+const settings = (await getEntry('site', 'index'))?.data;
+// شكل الموقع: خمسة أشكال (src/lib/looks.ts). في نسخة المعاينة (الشريط العلوي ظاهر) يبدّل الزائر بينها ويُحفظ اختياره في متصفحه.
+// «فيديو» (modern) وحده بحركته الكاملة وزواياه المقصوصة. الأربعة الباقية عليها الصنف lk-alt: زوايا مستقيمة وبلا حركة.
+const look = lookOf(settings?.look);
+const htmlClass = look === 'modern' ? 'look-modern' : `lk-alt look-${look}`;
+const hasSamples = [...events, ...articles].some((e) => e.data.title.startsWith('(مثال)'));
+const social = [
+  { l: 'منصة X', u: settings?.social.x },
+  { l: 'إنستقرام', u: settings?.social.instagram },
+  { l: 'تيك توك', u: settings?.social.tiktok },
+  { l: 'لينكدإن', u: settings?.social.linkedin },
+].filter((s) => s.u);
+// نصوص القالب بالعربية والإنجليزية. الصفحة الإنجليزية صفحة واحدة مختصرة (src/pages/en.astro).
+const T = en
+  ? { aff: 'King Abdulaziz University, Deanship of Student Affairs', dark: 'Dark mode', light: 'Light mode', other: 'العربية', otherTo: '', otherLang: 'ar', join: 'Join the club', joinTo: 'membership', menu: 'Menu', skip: 'Skip to content', navLabel: 'Sections', home: 'Finance & Investment Club, home',
+      foot: 'A central student club under the Deanship of Student Affairs at King Abdulaziz University, bringing together students interested in finance and investment.', legal1: 'Content on this website is educational and is not investment advice or a recommendation.', legal2: 'Finance & Investment Club, King Abdulaziz University.', draft: 'Preview draft. Most of the website is in Arabic.' }
+  : { aff: 'جامعة الملك عبدالعزيز، عمادة شؤون الطلاب', dark: 'الوضع الداكن', light: 'الوضع الفاتح', other: 'English', otherTo: 'en', otherLang: 'en', join: 'انضم للنادي', joinTo: 'membership', menu: 'القائمة', skip: 'انتقل إلى المحتوى', navLabel: 'أقسام الموقع', home: 'نادي التمويل والاستثمار، الصفحة الرئيسية',
+      foot: 'نادٍ طلابي مركزي تابع لعمادة شؤون الطلاب بجامعة الملك عبدالعزيز، يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.', legal1: 'المحتوى المنشور في هذا الموقع تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.', legal2: 'نادي التمويل والاستثمار، جامعة الملك عبدالعزيز.', draft: '' };
+const navEn = [
+  { t: 'en', l: 'Overview' },
+  { t: 'en', h: '#offer', l: 'What we offer' },
+  { t: 'en', h: '#membership', l: 'Membership' },
+  { t: 'en', h: '#partners', l: 'Partners' },
+  { t: 'en', h: '#contact', l: 'Contact' },
+];
+const navAr: { t: string; l: string; h?: string }[] = [
+  { t: '', l: 'الرئيسية' },
+  { t: 'about', l: 'من نحن' },
+  { t: 'team', l: 'الفريق' },
+  ...(events.length ? [{ t: 'events', l: 'الفعاليات' }] : []),
+  ...(news.length ? [{ t: 'news', l: 'الأخبار' }] : []),
+  ...(articles.length ? [{ t: 'knowledge', l: 'المعرفة' }] : []),
+  { t: 'newsletter', l: 'النشرة الأسبوعية' },
+  { t: 'membership', l: 'العضويات' },
+  { t: 'contact', l: 'التواصل والشراكات' },
+];
+const nav = en ? navEn : navAr;
+// الشكل 4 «قمة داكنة» (المعتمد): قائمة جانبية يمين بدل الرأس العلوي، تنفتح وتنقفل. بنودها حرفيًا من مواصفة الشكل في مستند مساحة العمل.
+// على الرئيسية جزؤها الأعلى شفاف فوق القمة الداكنة، وفي باقي الصفحات بيضاء. التذييل يبقى فيه كل الروابط حتى ما تضيع صفحة.
+const peak = look === 'peak' && !en;
+const peakHome = peak && isCurrent('', path);
+const sideNav: { t: string; l: string; h?: string }[] = [
+  { t: '', l: 'الرئيسية' },
+  { t: 'events', l: 'الفعاليات' },
+  { t: 'albums', l: 'الألبومات' },
+  { t: 'knowledge', l: 'مكتبة المعرفة' },
+  { t: 'team', l: 'الهيكل التنظيمي' },
+  { t: 'membership', l: 'العضوية' },
+  { t: 'contact', h: '#partners', l: 'الرعاة' },
+];
+const sideMore = [{ t: 'behind', l: 'بدون رتوش' }, { t: 'story', l: 'قصة التأسيس' }, { t: 'quiz', l: 'وين أنت على الخط؟' }];
+
+// قبل ربط الدومين: نسخة معاينة لا تُفهرس في محركات البحث.
+const live = Boolean(process.env.SITE_URL);
+const clean = path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^index$/, '');
+const abs = (file: string) => new URL(file.replace(/^\/+/, ''), Astro.site).href;
+const canonical = live && !noindex ? abs(clean) : null;
+// الصفحات التي لها نسخة إنجليزية (النشرة والمعرفة والأخبار عربية فقط). نفس القاعدة في scripts/make-en.mjs.
+const enUrl = canonical && !/^(newsletter|knowledge|news|albums|behind|story)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
+// صورة المشاركة في واتساب وغيره: صورة يرفعها المحرر للعدد أو الفعالية إن وُجدت، وإلا صورة تُولَّد لكل صفحة وقت البناء
+// (scripts/make-share.mjs) فيها عنوان الصفحة وخط النادي الصاعد.
+const shareFile = image || `images/share/${(clean || 'index').replace(/\//g, '-')}.jpg`;
+const shareUrl = live ? abs(shareFile) : asset(shareFile, path);
+// بيانات منظّمة لقوقل (بعد ربط الدومين فقط): النادي، الموقع، هذه الصفحة ومسارها، وما تضيفه الصفحة نفسها (فعالية أو مقال).
+const root = abs(''), orgId = `${root}#org`, siteId = `${root}#website`;
+const sections: Record<string, string> = { events: 'الفعاليات', knowledge: 'المعرفة', newsletter: 'النشرة الأسبوعية' };
+const seg = clean.split('/');
+const trail = clean ? [{ name: 'الرئيسية', item: root }, ...(seg.length > 1 && sections[seg[0]] ? [{ name: sections[seg[0]], item: abs(seg[0]) }] : []), { name: title ?? siteName, item: canonical }] : [];
+const graph = canonical ? [
+  { '@type': 'Organization', '@id': orgId, name: siteName, alternateName: 'Finance & Investment Club', url: root, logo: abs('brand/arrow_mark_large.png'), email: CLUB_EMAIL, parentOrganization: { '@type': 'CollegeOrUniversity', name: 'جامعة الملك عبدالعزيز' }, sameAs: social.map((s) => s.u) },
+  { '@type': 'WebSite', '@id': siteId, url: root, name: siteName, inLanguage: ['ar', 'en'], publisher: { '@id': orgId } },
+  { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: fullTitle, description, inLanguage: 'ar', isPartOf: { '@id': siteId }, about: { '@id': orgId }, primaryImageOfPage: { '@type': 'ImageObject', url: shareUrl }, ...(trail.length ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}) },
+  ...(trail.length ? [{ '@type': 'BreadcrumbList', '@id': `${canonical}#breadcrumb`, itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: t.item })) }] : []),
+  ...ld.map(({ _image, ...n }) => ({
+    '@id': `${canonical}#${String(n['@type']).toLowerCase()}`, url: canonical, mainEntityOfPage: { '@id': `${canonical}#webpage` }, image: [_image ? abs(String(_image)) : shareUrl],
+    ...(n['@type'] === 'Event' ? { organizer: { '@id': orgId } } : { publisher: { '@id': orgId }, author: { '@id': orgId } }), ...n,
+  })),
+] : [];
+const ldJson = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+const f = (file: string) => asset(`fonts/${file}`, path);
+const fontCss = `
+@font-face{font-family:"DIN Next";font-weight:400;font-display:swap;src:url("${f('din-Regular.woff2')}") format("woff2")}
+@font-face{font-family:"DIN Next";font-weight:500;font-display:swap;src:url("${f('din-Medium.woff2')}") format("woff2")}
+@font-face{font-family:"DIN Next";font-weight:700;font-display:swap;src:url("${f('din-Bold.woff2')}") format("woff2")}
+@font-face{font-family:"Handicrafts";font-weight:700;font-display:swap;src:url("${f('handicrafts-bold.woff2')}") format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:400 800;font-display:swap;src:url("${f('montserrat.woff2')}") format("woff2")}`;
+---
+<!doctype html>
+<html lang={lang} dir={en ? 'ltr' : 'rtl'} class={htmlClass}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#055934" />
+    <link rel="preload" as="font" type="font/woff2" href={f('din-Regular.woff2')} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={f('din-Medium.woff2')} crossorigin />
+    {!en && <link rel="preload" as="font" type="font/woff2" href={f('handicrafts-bold.woff2')} crossorigin />}
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+    {canonical && <meta name="robots" content="max-snippet:-1, max-image-preview:large, max-video-preview:-1" />}
+    {enUrl && <link rel="alternate" hreflang="ar" href={canonical} />}
+    {enUrl && <link rel="alternate" hreflang="en" href={enUrl} />}
+    {enUrl && <link rel="alternate" hreflang="x-default" href={canonical} />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content="ar_SA" />
+    <meta property="og:site_name" content={siteName} />
+    {!noindex && <meta property="og:image" content={shareUrl} />}
+    {!image && !noindex && <meta property="og:image:width" content="1200" />}
+    {!image && !noindex && <meta property="og:image:height" content="630" />}
+    {!image && !noindex && <meta property="og:image:type" content="image/jpeg" />}
+    {!noindex && <meta property="og:image:alt" content={shareTitle ?? title ?? siteName} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {!image && !noindex && <meta name="fic:share" content={shareTitle ?? title ?? siteName} data-kicker={kicker} data-line={shareLine ?? description} data-line2={shareLine2} />}
+    {canonical && <link rel="alternate" type="application/rss+xml" title={`جديد ${siteName}`} href={abs('rss.xml')} />}
+    {canonical && <script is:inline type="application/ld+json" set:html={ldJson}></script>}
+    <link rel="icon" type="image/png" href={asset('brand/arrow_mark_color.png', path)} />
+    <link rel="manifest" href={asset('manifest.json', path)} />
+    <link rel="apple-touch-icon" href={asset('brand/icons/apple-180.png', path)} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content={en ? 'Finance Club' : 'نادي التمويل'} />
+    <style is:inline set:html={fontCss}></style>
+  </head>
+  <body>
+    <div class={`site t-${theme}${en ? ' en' : ''}`} lang={lang} dir={en ? 'ltr' : 'rtl'} style={`--bg-hex:url(${asset('brand/bg_hexagons.jpg', path)});--shot:url(${asset('images/photos/intro-meeting/image.jpg', path)})`}>
+      <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=${settings?.showDraftBanner && look !== 'peak' ? "localStorage.getItem('fic-look')" : 'null'};if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${peak ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : ''}})();`}></script>
+      <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (!d.classList.contains('look-peak') && (v === 'dark' || (v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
+        window.addEventListener('pagereveal', function (e) { if (e.viewTransition) document.documentElement.classList.add('vt-in'); });
+        // الحركة الكاملة لشكل «فيديو». الأشكال الأربعة الباقية «هادية» (still): بلا حركة تشتغل لحالها، لكن التأشير والضغط
+        // يتجاوبان (ألوان، مقاطع الصور عند التأشير)، ولكل شكل لمسة حركة وحدة مقصودة. طلب رسيل «حركة أقل»، وأمر عبدالرحمن: «قلل لا تمنع».
+        // ومن طلب «تقليل الحركة» من جهازه ما تتحرك له حتى «فيديو».
+        try { try { localStorage.removeItem('fic-motion'); } catch (e) {}
+          var dd = document.documentElement;
+          if (!dd.classList.contains('look-modern') && !dd.classList.contains('look-peak')) dd.classList.add('still');
+          else if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) dd.classList.add('js-motion'); } catch (e) {}</script>
+      <a class="skip" href="#main">{T.skip}</a>
+      {settings?.showDraftBanner && <div class="draft"><div class="wrap"><span>نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع.{hasSamples && ' كل ما كُتب عليه «(مثال)» محتوى تجريبي لعرض الشكل فقط.'}</span>
+        {look !== 'peak' && <span class="looks" hidden>الشكل: {LOOKS.map((l) => <button type="button" data-look={l.key}>{l.label}</button>)}</span>}</div></div>}
+      {settings?.showDraftBanner && <script is:inline>
+        (function () {
+          var box = document.querySelector('.looks'), r = document.documentElement;
+          if (!box) return;
+          var btns = box.querySelectorAll('button');
+          function mark() { Array.prototype.forEach.call(btns, function (b) { b.setAttribute('aria-pressed', String(r.classList.contains('look-' + b.getAttribute('data-look')))); }); }
+          var secs = function () { return Array.prototype.filter.call(document.querySelectorAll('main > section, main > div'), function (x) { return x.getBoundingClientRect().height > 0; }); };
+          // التبديل يعيد تحميل الصفحة: الحركة والواجهة تختلف من شكل لشكل. نحفظ القسم الظاهر أمام الزائر ونرجع له بعد التحميل.
+          Array.prototype.forEach.call(btns, function (b) { b.addEventListener('click', function () {
+            // القسم يُعرف بأول عنوان فيه، لأن واجهة كل شكل غير الثاني فترتيب الأقسام يختلف.
+            var k = b.getAttribute('data-look'), list = secs(), keep = null, top = 0;
+            if (window.scrollY > 50) for (var i = 0; i < list.length; i++) { var q = list[i].getBoundingClientRect(); if (q.bottom > 120) { var hh = list[i].querySelector('h2, h3'); keep = hh ? hh.textContent.trim() : null; top = q.top; break; } }
+            try { localStorage.setItem('fic-look', k); sessionStorage.setItem('fic-keep', JSON.stringify({ h: keep, top: top })); } catch (e) {}
+            try { history.scrollRestoration = 'manual'; } catch (e) {}
+            location.reload();
+          }); });
+          window.addEventListener('load', function () {
+            var v = null; try { v = JSON.parse(sessionStorage.getItem('fic-keep') || 'null'); sessionStorage.removeItem('fic-keep'); } catch (e) {}
+            try { history.scrollRestoration = 'auto'; } catch (e) {}
+            if (!v || !v.h) return;
+            var el = null; secs().some(function (x) { var hh = x.querySelector('h2, h3'); if (hh && hh.textContent.trim() === v.h) { el = x; return true; } return false; });
+            if (el) requestAnimationFrame(function () { window.scrollBy(0, el.getBoundingClientRect().top - v.top); });
+          });
+          box.hidden = false; mark();
+        })();
+      </script>}
+      {!peak && <><div class="util">
+        <div class="wrap">
+          <span class="util-aff">{T.aff}</span>
+          <div class="util-act">
+            <button class="mode" type="button" aria-pressed="false" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
+            <a class="lang" href={page(T.otherTo, path)} lang={T.otherLang} hreflang={T.otherLang}>{T.other}</a>
+          </div>
+        </div>
+      </div>
+      <header class="head">
+        <div class="wrap">
+          <a class="logo" href={page('', path)}>
+            {lightHead && <img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt={T.home} width="520" height="144" sizes="164px" />}
+            <img class:list={{ alt: lightHead }} src={asset('brand/club_horizontal_white.png', path)} alt={lightHead ? '' : T.home} width="520" height="144" sizes="164px" loading={lightHead ? 'lazy' : undefined} />
+          </a>
+          <div class="head-act">
+            {!en && <Search />}
+            {cta
+              ? <a class="head-cta" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a>
+              : <a class="head-cta" href={page(en ? 'en' : 'membership', path) + (en ? '#membership' : '')}>{T.join}</a>}
+            <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden><Icon name="menu" />{T.menu}</button>
+          </div>
+          <nav id="nav" aria-label={T.navLabel}>
+            <ul class="nav">
+              {nav.map((n) => (
+                <li><a href={page(n.t, path) + (n.h ?? '')} aria-current={!n.h && (homeVariant ? n.t === '' : isCurrent(n.t, path)) ? 'page' : undefined}>{n.l}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        {progress && <div class="rb" aria-hidden="true" hidden><i></i></div>}
+      </header></>}
+      <script is:inline>
+        (function () {
+          var m = document.querySelector('.site .util .mode'), root = document.documentElement;
+          // الطباعة دائمًا على ورق أبيض بألوان الوضع الفاتح حتى لو الموقع داكن، ورابط الصفحة يُكتب في آخر الورقة
+          var wasDark = false;
+          var fillUrl = function () { var pu = document.querySelector('[data-print-url]'); if (pu) { var cn = document.querySelector('link[rel="canonical"]'); pu.textContent = (cn && cn.href) || location.href.split('#')[0]; } };
+          document.addEventListener('DOMContentLoaded', fillUrl);
+          window.addEventListener('beforeprint', function () { wasDark = root.classList.contains('dm'); root.classList.remove('dm'); fillUrl(); });
+          window.addEventListener('afterprint', function () { if (wasDark) root.classList.add('dm'); });
+          if (m) {
+            var set = function (on) { root.classList.toggle('dm', on); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', on ? '#04130C' : '#055934'); m.setAttribute('aria-pressed', String(on)); var l = m.getAttribute(on ? 'data-light' : 'data-dark'); m.querySelector('.mode-l').textContent = l; };
+            var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+            m.hidden = false; set(root.classList.contains('dm'));
+            m.addEventListener('click', function () { var on = !root.classList.contains('dm'); set(on); try { if (mq && mq.matches === on) localStorage.removeItem('fic-mode'); else localStorage.setItem('fic-mode', on ? 'dark' : 'light'); } catch (e) {} });
+            if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { var sv = null; try { sv = localStorage.getItem('fic-mode'); } catch (x) {} if (sv !== 'dark' && sv !== 'light') set(e.matches); });
+          }
+          var b = document.querySelector('.head .menu'), n = document.getElementById('nav');
+          if (!b || !n) return;
+          b.hidden = false; n.classList.add('fold');
+          b.addEventListener('click', function () { b.setAttribute('aria-expanded', String(n.classList.toggle('open'))); });
+        })();
+      </script>
+      <div class:list={['pk-shell', { pk: peak, home: peakHome }]}>
+      {peak && <>
+        <aside class="side" id="side" aria-label="القائمة">
+          <div class="side-in">
+            <div class="dk">
+              <div class="x">
+                <a class="logo" href={page('', path)}><img class="lg-w" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /><img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt={T.home} width="520" height="144" /></a>
+                <button class="side-x" type="button" aria-controls="side" hidden>إغلاق</button>
+              </div>
+              <nav aria-label={T.navLabel}>
+                {sideNav.map((n, i) => <a href={page(n.t, path) + (n.h ?? '')} style={`--n:${i}`} aria-current={!n.h && isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a>)}
+              </nav>
+            </div>
+            <div class="lt">
+              <p class="side-h">من النادي</p>
+              {sideMore.map((n) => <a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a>)}
+              <div class="side-tools">
+                {cta && !peakHome && <a class="side-cta" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a>}
+                <Search />
+                <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
+              </div>
+            </div>
+          </div>
+        </aside>
+        <header class="pk-top">
+          <a class="logo" href={page('', path)}><img class="lg-w" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /><img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt={T.home} width="520" height="144" /></a>
+          <button class="side-o" type="button" aria-controls="side" aria-expanded="false" hidden>القائمة</button>
+        </header>
+        <script is:inline>
+          (function () {
+            var r = document.documentElement, s = document.getElementById('side'), o = document.querySelector('.pk-top .side-o'), x = s && s.querySelector('.side-x');
+            if (!s || !o || !x) return;
+            var mq = window.matchMedia('(max-width: 900px)');
+            o.hidden = false; x.hidden = false;
+            var save = function (v) { try { if (v) localStorage.setItem('fic-side', v); else localStorage.removeItem('fic-side'); } catch (e) {} };
+            function open() {
+              if (mq.matches) r.classList.add('side-open'); else { r.classList.remove('side-off'); save(''); }
+              o.setAttribute('aria-expanded', 'true');
+              var f = s.querySelector('nav a'); if (f) f.focus();
+            }
+            function close() {
+              if (mq.matches) r.classList.remove('side-open'); else { r.classList.add('side-off'); save('off'); }
+              o.setAttribute('aria-expanded', 'false'); o.focus();
+            }
+            o.addEventListener('click', open);
+            x.addEventListener('click', close);
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && r.classList.contains('side-open')) close(); });
+            document.addEventListener('click', function (e) { if (r.classList.contains('side-open') && !s.contains(e.target) && !o.contains(e.target)) close(); });
+            if (mq.addEventListener) mq.addEventListener('change', function () { r.classList.remove('side-open'); });
+          })();
+        </script>
+      </>}
+      <div class="pk-b">
+      <main id="main">
+        <slot />
+        <div class="print-only"><p><strong>{siteName}</strong></p><p>{T.aff}</p><p class="pu" dir="ltr" data-print-url></p></div>
+      </main>
+      <footer class="foot">
+        <div class="wrap">
+          <div class="cols">
+            <div>
+              {!peak && theme === 'modern' && <img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt="" width="520" height="144" sizes="200px" loading="lazy" />}
+              {!peak && <img class:list={{ alt: theme === 'modern' }} src={asset('brand/club_horizontal_white.png', path)} alt="" width="520" height="144" sizes="200px" loading="lazy" />}
+              <p>{T.foot}</p>
+              <p class="pill" aria-hidden="true"><b>Finance &amp; Investment Club</b><i></i></p>
+              {social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
+            </div>
+            <nav aria-label="روابط التذييل">
+              <ul>
+                {nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
+              </ul>
+            </nav>
+          </div>
+          <div class="legal">
+            <p>{T.legal1}</p>
+            <p>{T.legal2}</p>
+          </div>
+        </div>
+      </footer>
+      </div>
+      </div>
+      {/* تنبيه صغير أسفل الشاشة (Toast في shadcn/ui): «تم نسخ الرابط»، «نزل ملف التقويم». الاستعمال: window.ficToast('النص') */}
+      <script is:inline set:html={odometerJs}></script>
+      <script is:inline>
+        // زر «سجّل في الفعالية» (src/lib/cta.ts) يرجع «انضم للنادي» بعد مرور تاريخ الفعالية، حتى لو ما انبنى الموقع من جديد.
+        (function () {
+          var n = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10), en = document.documentElement.lang === 'en';
+          document.querySelectorAll('[data-cta-date]').forEach(function (a) {
+            if (a.getAttribute('data-cta-date') >= n) return;
+            a.textContent = en ? 'Join the club' : 'انضم للنادي';
+            a.href = a.href.replace(/events\/[^\/?#]+?(\.html)?$/, 'membership$1');
+            a.removeAttribute('data-cta-date');
+          });
+        })();
+      </script>
+      <div class="toaster" role="status" aria-live="polite" aria-atomic="true"></div>
+      <script is:inline>
+        window.ficToast = function (msg) {
+          var t = document.querySelector('.toaster'); if (!t) return;
+          clearTimeout(window.ficToast._t); t.textContent = ''; t.classList.remove('on');
+          requestAnimationFrame(function () { t.textContent = msg; t.classList.add('on'); });
+          window.ficToast._t = setTimeout(function () { t.classList.remove('on'); }, 3200);
+        };
+        // ملف التقويم (.ics): نقول للزائر وش يسوي فيه بعد ما ينزل
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('a[href$=".ics"]');
+          if (a) window.ficToast(document.documentElement.lang === 'en' ? 'Calendar file downloaded. Open it to add the event.' : 'نزل ملف التقويم. افتحه ويضيف الموعد لتقويمك');
+        });
+      </script>
+      {!en && !peak && (
+        <nav class="dock" aria-label="تنقل سريع">
+          <a href={page('', path)} aria-current={isCurrent('', path) ? 'page' : undefined}><Icon name="home" /><span>الرئيسية</span></a>
+          {events.length > 0 && <a href={page('events', path)} aria-current={isCurrent('events', path) ? 'page' : undefined}><Icon name="calendar" /><span>الفعاليات</span></a>}
+          <a href={page('newsletter', path)} aria-current={isCurrent('newsletter', path) ? 'page' : undefined}><Icon name="doc" /><span>النشرة</span></a>
+          <a href={page('membership', path)} aria-current={isCurrent('membership', path) ? 'page' : undefined}><Icon name="users" /><span>العضويات</span></a>
+        </nav>
+      )}
+      <script is:inline set:html={motionJs}></script>
+      <script is:inline set:html={lightboxJs}></script>
+      <script is:inline set:html={clipsJs}></script>
+      <script is:inline set:html={tabsJs}></script>
+      <script is:inline set:html={navJs}></script>
+      {progress && <script is:inline set:html={readbarJs}></script>}
+    </div>
+  </body>
+</html>

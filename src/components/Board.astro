@@ -1,0 +1,80 @@
+---
+// لوحة «جديد النادي»: عنوان واحد يتبدّل كل بضع ثوانٍ، مع أزرار السابق والتالي والإيقاف.
+// العناوين تُجمع من محتوى الموقع (src/lib/fresh.ts). بدون جافاسكربت تظهر كقائمة عادية.
+import { loadFresh } from '../lib/fresh';
+import { page } from '../lib/url';
+interface Props { skip?: string }
+const { skip } = Astro.props;
+const path = Astro.url.pathname;
+const items = await loadFresh(skip);
+---
+{items.length > 0 && (
+  <section class="board" aria-label="جديد النادي" data-board>
+    <span class="board-k">جديد النادي</span>
+    <ol class="board-list">
+      {items.map((it, i) => (
+        <li class:list={{ on: i === 0 }}>
+          <span class="tg">{it.tag}</span>
+          {it.href ? <a href={page(it.href, path)}>{it.text}</a> : <span class="tx">{it.text}</span>}
+        </li>
+      ))}
+    </ol>
+    <div class="board-ctl">
+      <span class="board-n" aria-hidden="true"><b>1</b> / {items.length}</span>
+      <button type="button" class="board-btn" data-go="-1" aria-label="العنوان السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      <button type="button" class="board-btn" data-go="1" aria-label="العنوان التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button type="button" class="board-btn" data-toggle aria-label="إيقاف التبديل التلقائي" aria-pressed="false">
+        <svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></svg>
+        <svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+      </button>
+    </div>
+  </section>
+)}
+<script is:inline>
+  (function () {
+    var HOLD = 5000;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-board]:not(.live)'), function (board) {
+      var items = board.querySelectorAll('.board-list li');
+      if (items.length < 2) return;
+      var auto = document.documentElement.classList.contains('js-motion');
+      var at = 0, timer = 0, paused = !auto, hover = false;
+      var num = board.querySelector('.board-n b'), toggle = board.querySelector('[data-toggle]');
+      board.classList.add('live');
+      board.style.setProperty('--hold', HOLD + 'ms');
+      if (!auto) toggle.hidden = true;
+      function links() { Array.prototype.forEach.call(items, function (li, i) { var a = li.querySelector('a'); if (a) a.tabIndex = i === at ? 0 : -1; }); }
+      function arm(first) {
+        clearTimeout(timer);
+        board.classList.remove('run');
+        if (paused || hover || document.hidden) return;
+        // إعادة تشغيل شريط العدّ تحتاج قراءة التخطيط، إلا في أول مرة (وقت تحميل الصفحة) فلا حاجة لها
+        if (first !== true) void board.offsetWidth;
+        board.classList.add('run');
+        timer = setTimeout(function () { go(1); }, HOLD);
+      }
+      function go(d) {
+        var prev = items[at];
+        at = (at + d + items.length) % items.length;
+        prev.classList.remove('on'); prev.classList.add('out');
+        setTimeout(function () { prev.classList.remove('out'); }, 520);
+        items[at].classList.add('on');
+        num.textContent = at + 1;
+        links(); arm();
+      }
+      Array.prototype.forEach.call(board.querySelectorAll('[data-go]'), function (b) { b.addEventListener('click', function () { go(+b.getAttribute('data-go')); }); });
+      toggle.addEventListener('click', function () {
+        paused = !paused;
+        board.classList.toggle('paused', paused);
+        toggle.setAttribute('aria-pressed', String(paused));
+        toggle.setAttribute('aria-label', paused ? 'تشغيل التبديل التلقائي' : 'إيقاف التبديل التلقائي');
+        arm();
+      });
+      board.addEventListener('pointerenter', function () { hover = true; arm(); });
+      board.addEventListener('pointerleave', function () { hover = false; arm(); });
+      board.addEventListener('focusin', function () { hover = true; arm(); });
+      board.addEventListener('focusout', function () { hover = false; arm(); });
+      document.addEventListener('visibilitychange', arm);
+      links(); arm(true);
+    });
+  })();
+</script>

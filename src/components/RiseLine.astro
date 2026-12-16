@@ -1,0 +1,20 @@
+---
+// الخط الصاعد الحي: رمز السهم في شعار النادي. يرسم نفسه مرة، ثم تمشي عليه نقطة ضوء بلا توقف.
+// خلفه خطّان خافتان من نفس الشكل (زخرفة، ليست بيانات سوق). يُستخدم في واجهة الرئيسية ورؤوس كل الصفحات.
+// area: تعبئة خفيفة تحت الخط (للرئيسية).
+import { risePoints, ghostPoints, runKeyframes } from '../lib/home';
+// uid: يميّز تعبئة هذه النسخة لو ظهر الخط أكثر من مرة في الصفحة.
+interface Props { area?: boolean; uid?: string }
+const { area = false, uid = 'a' } = Astro.props;
+const pts = risePoints(1200, 400);
+---
+<svg class="rise" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+  {area && <defs><linearGradient id={`rise-fill-${uid}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86C242" stop-opacity=".2" /><stop offset="1" stop-color="#86C242" stop-opacity="0" /></linearGradient></defs>}
+  {area && <polygon class="rise-area" points={`20,400 ${pts} 1150,400`} fill={`url(#rise-fill-${uid})`} />}
+  <polyline class="rise-ghost" points={ghostPoints(0)} pathLength="1" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+  <polyline class="rise-ghost g2" points={ghostPoints(1)} pathLength="1" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+  <polyline class="rise-stroke" points={pts} pathLength="1" fill="none" stroke="#86C242" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+</svg>
+<i class="rise-run" aria-hidden="true"><b></b></i>
+<i class="rise-dot" aria-hidden="true"></i>
+<style is:inline set:html={runKeyframes()}></style>

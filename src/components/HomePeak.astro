@@ -1,0 +1,91 @@
+---
+// الرئيسية بالشكل 4 «قمة داكنة» (المعتمد). المرجع: plans/looks5/look-4.html ومواصفة الشكل في مستند مساحة العمل.
+// القمة الداكنة أعلى الرئيسية فقط: مكانها فيديو يجمع مقتطفات فعاليات الترم، والحين صورة ورشة الضرائب مكانه كمثال.
+// تحتها قسم فاتح «الفعاليات وألبوماتها» بتبويب القادمة والسابقة، وآخر الصفحة بطاقتا «بدون رتوش» و«قصة التأسيس».
+// خط «الحرف اليدوية» للعنوان الرئيسي فقط (قاعدة الهوية)، وباقي العناوين DIN.
+import { asset, page } from '../lib/url';
+import { arDate, todayRiyadh } from '../lib/format';
+import { loadHome, months } from '../lib/home';
+import { loadEvents, type EventItem } from '../lib/events';
+import { getCollection } from 'astro:content';
+import RiseLine from './RiseLine.astro';
+const path = Astro.url.pathname;
+const { latest, nextEvent, pastEvents } = await loadHome();
+const t = +todayRiyadh();
+const upcoming = (await loadEvents()).filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
+// صورة الألبوم: صورة الفعالية، وإلا أول صورة مربوطة بها من «صور النادي».
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
+// مقطع قصير يشتغل لما يأشّر الزائر على الألبوم (src/scripts/clips.js): مقطع الفعالية، وإلا مقطع من صورها.
+const clipOf = (e: EventItem) => e.clip || photos.find((p) => p.event === e.slug && p.clip)?.clip;
+const words = 'جيلٌ واعٍ، اقتصادٌ مزدهر'.split(' ');
+const albums = pastEvents.filter((e) => cover(e)).slice(0, 4);
+const day = (d: Date) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', timeZone: 'UTC' }).format(d);
+const open = nextEvent && nextEvent.registrationOpen && nextEvent.registerUrl;
+const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].filter(Boolean).join('، ') : '';
+---
+<section class="pk-hero">
+  <div class="pk-rise" aria-hidden="true"><RiseLine area uid="pk" /></div>
+  <img class="pk-shot" src={asset('images/photos/tax-workshop-audience/image.jpg', path)} alt="" width="800" height="450" fetchpriority="high" />
+  <div class="in">
+    <p class="vid"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg></i>هنا فيديو واحد يجمع مقتطفات فعاليات الترم (مثال: الصورة مكانه)</p>
+    <h1 class="title" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{words.map((w, i) => <><span class="w" style={`--w:${i}`} aria-hidden="true">{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}</h1>
+    <p class="lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+    {nextEvent ? (
+      <div class="bar">
+        <p class="d"><b data-count>{nextEvent.date.getUTCDate()}</b><small>{months[nextEvent.date.getUTCMonth()]}</small></p>
+        <div>
+          <p class="k">الفعالية القادمة</p>
+          <h2><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h2>
+          <p class="w">{when}</p>
+        </div>
+        {open
+          ? <a class="go" href={nextEvent.registerUrl} rel="noopener">سجّل في الفعالية</a>
+          : <a class="go" href={page(`events/${nextEvent.slug}`, path)}>تفاصيل الفعالية</a>}
+      </div>
+    ) : latest ? (
+      <div class="bar">
+        <p class="d"><b>{latest.issue}</b><small>العدد</small></p>
+        <div>
+          <p class="k">أحدث عدد من النشرة</p>
+          <h2><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
+          <p class="w">{arDate(latest.date)}</p>
+        </div>
+        <a class="go" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a>
+      </div>
+    ) : <div class="bar"><p class="todo">[الفعالية القادمة]</p></div>}
+  </div>
+</section>
+
+<section class="pk-sec">
+  <div class="pk-wrap" data-tabs>
+    <div class="hd" data-rv>
+      <h2>الفعاليات وألبوماتها</h2>
+      <div class="sw" role="tablist" aria-label="الفعاليات">
+        <a role="tab" href="#ev-up" id="ev-up-t" aria-controls="ev-up" aria-selected="false">القادمة</a>
+        <a role="tab" href="#ev-past" id="ev-past-t" aria-controls="ev-past" aria-selected="true">السابقة</a>
+      </div>
+    </div>
+    <div class="albs" role="tabpanel" id="ev-up" aria-labelledby="ev-up-t">
+      {upcoming.length ? upcoming.slice(0, 4).map((e) => (
+        <a class="alb" href={page(`events/${e.slug}`, path)} data-rv="scale">
+          {cover(e) ? <span class="im"><img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /></span> : <span class="ph" aria-hidden="true"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" /></span>}
+          <span class="tx"><b>{e.title}</b><small>{[arDate(e.date), e.place].filter(Boolean).join('، ')}</small><em>تفاصيل الفعالية</em></span>
+        </a>
+      )) : <p class="todo">[الفعاليات القادمة]</p>}
+    </div>
+    <div class="albs" role="tabpanel" id="ev-past" aria-labelledby="ev-past-t">
+      {albums.map((e) => (
+        <a class="alb" href={page(`events/${e.slug}`, path) + '#album'} data-rv="scale" data-clip-host>
+          <span class="im"><img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" />{clipOf(e) && <video class="clip" data-clip={asset(clipOf(e)!, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}</span>
+          <span class="tx"><b>{e.title}</b><small>{[arDate(e.date), e.place].filter(Boolean).join('، ')}</small><em>افتح الألبوم</em></span>
+        </a>
+      ))}
+    </div>
+    <p class="all" data-rv="fade"><a href={page('albums', path)}>كل الألبومات</a></p>
+    <div class="two">
+      <a href={page('behind', path)} data-rv><img src={asset('images/photos/riyadiyoon-booth/image.jpg', path)} alt="" width="220" height="220" loading="lazy" /><span><b>بدون رتوش</b><span>كيف تُجهَّز فعاليات النادي من خلف الكواليس.</span></span></a>
+      <a href={page('story', path)} data-rv><img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="220" height="220" loading="lazy" /><span><b>قصة التأسيس</b><span>معنى شعار النادي، ومن أسّسه.</span></span></a>
+    </div>
+  </div>
+</section>

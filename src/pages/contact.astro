@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { getEntry, getCollection } from 'astro:content';
+import { asset } from '../lib/url';
+import Icon from '../components/Icon.astro';
+import PartnerList from '../components/PartnerList.astro';
+import { CLUB_EMAIL } from '../lib/club';
+const a = (await getEntry('about', 'index'))!.data;
+const settings = (await getEntry('site', 'index'))?.data;
+const formUrl = settings?.contactFormUrl;
+// حسابات النادي تُقرأ من إعدادات الموقع، حتى لا يبقى حساب قديم مكتوبًا باليد.
+const accounts = [{ l: 'منصة X', u: settings?.social.x }, { l: 'إنستقرام', u: settings?.social.instagram }, { l: 'تيك توك', u: settings?.social.tiktok }].filter((s) => s.u);
+const handle = (u: string) => '@' + u.replace(/\/+$/, '').split('/').pop()!.replace(/^@/, '');
+const partners = (await getCollection('partners')).map((e) => e.data).sort((x, y) => x.order - y.order);
+const path = Astro.url.pathname;
+---
+<Base title="التواصل والشراكات" description="تواصل مع نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، وتعرّف على قيمة الشراكة مع النادي.">
+  <PageHead text="التواصل والشراكات" stretched="التواصـــل والشراكـــات" lead="للاستفسارات، التعاون، ورعاية برامج النادي." />
+  <section class="band">
+    <div class="wrap cols2">
+      <div class="stack">
+        <h2 class="h2"><span>قنوات التواصل</span></h2>
+        <div>
+          {accounts.map((s) => <div class="kv"><h3 class="h3">{s.l}</h3><p><a href={s.u} rel="noopener"><span class="handle">{handle(s.u!)}</span></a></p></div>)}
+          {settings?.social.linkedin && <div class="kv"><h3 class="h3">لينكدإن</h3><p><a href={settings.social.linkedin} rel="noopener"><span class="handle">صفحة النادي على لينكدإن</span></a></p></div>}
+          <div class="kv"><h3 class="h3">البريد</h3><p><a href={`mailto:${CLUB_EMAIL}`}><span class="handle">{CLUB_EMAIL}</span></a></p></div>
+        </div>
+      </div>
+      <div class="stack">
+        <h2 class="h2"><span>نموذج التواصل</span></h2>
+        {formUrl
+          ? <div class="stack"><p class="prose">اكتب رسالتك في النموذج، وتوصل مباشرة لبريد النادي.</p><div><a class="btn dark" href={formUrl} rel="noopener">افتح نموذج التواصل</a></div></div>
+          : <p class="todo"><strong>يُضاف قبل الإطلاق:</strong> رابط نموذج التواصل. يوضع من لوحة التحرير، قسم إعدادات الموقع.</p>}
+      </div>
+    </div>
+  </section>
+  {(a.partnerSectors.length > 0 || a.partnerSteps.length > 0) && (
+    <section class="sec white">
+      <div class="wrap">
+        <header class="st"><h2><Icon name="up-right" />الشراكات وقطاعاتها</h2><p>الجهات التي يتعاون معها النادي، وطريقة التعاون</p></header>
+        {settings && settings.stats.length >= 2 && <ul class="tiles" style="margin-bottom:.75rem">{settings.stats.map((s) => <li><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>}
+        {/* القطاعات وأنواع العلاقة وخطوات التعاون في تبويبات (ملاحظة رسيل: كلام كثير في قسم واحد). بدون جافاسكربت تظهر الثلاثة تحت بعض. */}
+        <div data-tabs>
+          <div class="cats" role="tablist" aria-label="الشراكات">
+            {a.partnerSectors.length > 0 && <a role="tab" href="#sectors" id="sectors-t" aria-controls="sectors" aria-selected="true">القطاعات</a>}
+            {a.partnerTypes.length > 0 && <a role="tab" href="#types" id="types-t" aria-controls="types" aria-selected="false">أنواع العلاقة</a>}
+            {a.partnerSteps.length > 0 && <a role="tab" href="#steps" id="steps-t" aria-controls="steps" aria-selected="false">آلية التعاون</a>}
+          </div>
+          {a.partnerSectors.length > 0 && (
+            <div class="ptab" role="tabpanel" id="sectors" aria-labelledby="sectors-t">
+              <h3 class="h3 vh-tabs">قطاعات الشراكة</h3>
+              <div class="cols4 gap-s">{a.partnerSectors.map((x, i) => <div class:list={['mc', { solid: i === 0 }]}><h4 class="h4">{x.title}</h4><p>{x.body}</p></div>)}</div>
+            </div>
+          )}
+          {a.partnerTypes.length > 0 && <div class="ptab" role="tabpanel" id="types" aria-labelledby="types-t"><h3 class="h3 vh-tabs">أنواع العلاقة</h3><ul class="types">{a.partnerTypes.map((x) => <li>{x}</li>)}</ul></div>}
+          {a.partnerSteps.length > 0 && <div class="ptab" role="tabpanel" id="steps" aria-labelledby="steps-t"><h3 class="h3 vh-tabs">{a.partnerSteps.length === 5 ? 'آلية التعاون في خمس خطوات' : 'آلية التعاون'}</h3><ol class="steps">{a.partnerSteps.map((x) => <li>{x}</li>)}</ol></div>}
+        </div>
+      </div>
+    </section>
+  )}
+  {partners.length > 0 && (
+    <section class="band" id="partners">
+      <div class="wrap">
+        <h2 class="h2"><span>جهات تعاون معها النادي</span></h2>
+        <PartnerList />
+      </div>
+    </section>
+  )}
+  <section class="band mint">
+    <div class="wrap">
+      <h2 class="h2"><span>القيمة المضافة للشريك الاستراتيجي</span></h2>
+      <div class="cols3">{a.partnerValue.map((x) => <div class="corner"><h3 class="h3">{x.title}</h3><p>{x.body}</p></div>)}</div>
+      <div style="margin-top:2rem"><a class="btn dark" href={asset('files/club-profile.pdf', Astro.url.pathname)}>افتح الملف التعريفي للنادي</a></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ptab { display: grid; gap: 1rem; padding-top: 1.5rem; }
+  .ptab .h3 { margin: 0; }
+  :global(.tabs-on) .vh-tabs { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ptab .types { max-width: 44rem; }
+  .ptab .mc .h4 { color: inherit; }
+  .ptab .mc:not(.solid) .h4 { color: var(--head); }
+</style>

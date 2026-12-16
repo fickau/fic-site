@@ -1,0 +1,7 @@
+unit: قسم الموارد البشرية
+group: female-students
+order: 2
+mandate: شؤون الأعضاء والحضور والتقييم
+members:
+  - { role: القائدة, name: تاله الشريف }
+  - { role: النائبة, name: راما الزهراني }

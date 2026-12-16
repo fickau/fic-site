@@ -1,0 +1,74 @@
+---
+// صفحة مستقلة لكل فعالية برابط خاص يُرسل في واتساب و X: التفاصيل، التسجيل، إضافة الموعد للتقويم، وموقع المكان.
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import AddCal from '../../components/AddCal.astro';
+import Dated from '../../components/Dated.astro';
+import { loadEvents } from '../../lib/events';
+import { page, asset } from '../../lib/url';
+import { arDate, todayRiyadh, iso } from '../../lib/format';
+import { inDays } from '../../lib/cal';
+import { eventLd } from '../../lib/seo';
+import { dims } from '../../lib/img';
+import Photos from '../../components/Photos.astro';
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() {
+  return (await loadEvents()).map((e) => ({ params: { slug: e.slug }, props: { e } }));
+}
+const { e } = Astro.props;
+const path = Astro.url.pathname;
+const today = todayRiyadh();
+const past = +e.date < +today;
+const open = !past && e.registrationOpen && e.registerUrl;
+const poster = await dims(e.image);
+// ألبوم الفعالية: صورها من «صور النادي» المربوطة بها (قرار اجتماع 8 ديسمبر: ألبوم صور لكل فعالية).
+const albumCount = (await getCollection('photos')).filter((p) => p.data.event === e.slug).length;
+const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+---
+<Base title={e.title} description={e.summary} image={e.shareImage} kicker="فعالية" shareLine={arDate(e.date)} shareLine2={e.place} ld={[eventLd(e)]}>
+  <PageHead text={e.title} stretched={e.title} parent={{ l: 'الفعاليات', t: 'events' }}>
+  </PageHead>
+  <section class="band">
+    <div class="wrap evpage" data-date={iso(e.date)}>
+      <div class="evmain">
+        {e.image && <a class="evzoom" data-clip-host href={asset(e.image, path)} data-lb="poster" data-cap={e.title} aria-label={`كبّر صورة الفعالية: ${e.title}`}><img class="evposter" src={asset(e.image, path)} alt="" width={poster.width} height={poster.height} fetchpriority="high" />{e.clip && <video class="clip" data-clip={asset(e.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}</a>}
+        <p class="lead">{e.summary}</p>
+        {paras(e.details).map((p) => <p class="prose">{p}</p>)}
+        {e.audience && <div class="evblock"><h2 class="h3">لمن هذه الفعالية</h2><p>{e.audience}</p></div>}
+        {e.rules && <div class="evblock"><h2 class="h3">ضوابط الحضور</h2>{paras(e.rules).map((p) => <p>{p}</p>)}</div>}
+      </div>
+      <aside class="evside" aria-label="موعد الفعالية والتسجيل">
+        <p class="evstate">
+          <span class={`badge ${past ? 'done' : open ? 'open' : 'closed'}`} data-badge>{past ? 'انتهت' : open ? 'التسجيل مفتوح' : 'التسجيل مغلق'}</span>
+          {!past && <span class="evin" data-in data-upcoming>{inDays(e.date, today)}</span>}
+        </p>
+        <ul class="evfacts">
+          <li><Icon name="calendar" /><span>{arDate(e.date)}</span></li>
+          {e.time && <li><Icon name="clock" /><span>{e.time}</span></li>}
+          {e.place && <li><Icon name="pin" /><span>{e.place}</span></li>}
+          {e.speaker && <li><Icon name="mic" /><span>{e.speaker}</span></li>}
+          {e.section && <li><Icon name="users" /><span>الحضور: {e.section}</span></li>}
+        </ul>
+        {open && <a class="btn dark" data-register href={e.registerUrl} rel="noopener">سجّل في الفعالية</a>}
+        <div class="evlinks">
+          {!past && <AddCal e={e} />}
+          {e.mapUrl && <a class="evlink" href={e.mapUrl} target="_blank" rel="noopener"><Icon name="pin" />الموقع على الخريطة</a>}
+          <a class="evlink" href="#" data-share data-title={e.title} hidden><Icon name="up-right" />شارك الفعالية</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+  {albumCount > 0 && <section class="band mint" id="album"><div class="wrap"><h2 class="h2">ألبوم الفعالية</h2><Photos event={e.slug} /></div></section>}
+  <Dated />
+  <script is:inline>
+    (function () {
+      var s = document.querySelector('[data-share]');
+      if (!s) return;
+      var t = s.getAttribute('data-title') + ' ' + location.href;
+      s.href = 'https://wa.me/?text=' + encodeURIComponent(t);
+      s.target = '_blank'; s.rel = 'noopener'; s.hidden = false;
+      if (navigator.share) s.addEventListener('click', function (ev) { ev.preventDefault(); navigator.share({ title: s.getAttribute('data-title'), url: location.href }).catch(function () {}); });
+    })();
+  </script>
+</Base>

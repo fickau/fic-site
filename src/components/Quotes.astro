@@ -1,0 +1,46 @@
+---
+// «قالوا عن النادي»: كلام حقيقي من حضور الفعاليات والأعضاء والشركاء (قسم «إثبات اجتماعي» في واجهات Mobbin).
+// تُضاف من لوحة التحرير: «قالوا عن النادي». القسم كله مخفي ما دام ما فيه كلام عليه علامة «وافق صاحبه على النشر».
+// لا يُكتب هنا كلام مؤلَّف أو باسم شخص ما قاله.
+import { getCollection } from 'astro:content';
+import { page } from '../lib/url';
+const path = Astro.url.pathname;
+const list = (await getCollection('quotes')).map((e) => e.data).filter((q) => q.consent).sort((a, b) => a.order - b.order).slice(0, 6);
+const eventIds = new Set((await getCollection('events')).map((e) => e.id));
+---
+{list.length > 0 && (
+  <section class="m-sec quotes-sec" lang="ar" dir="rtl" aria-labelledby="quotes-h">
+    <div class="wrap">
+      <h2 class="m-h2" id="quotes-h">قالوا عن النادي</h2>
+      <ul class:list={['quotes', { one: list.length === 1 }]}>
+        {list.map((q) => (
+          <li>
+            <figure>
+              <blockquote><p>«{q.quote}»</p></blockquote>
+              <figcaption>
+                <b>{q.name}</b>
+                {q.role && <span>{q.role}</span>}
+                {q.event && eventIds.has(q.event) && <a href={page(`events/${q.event}`, path)}>عن الفعالية</a>}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+<style>
+  .quotes { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+  .quotes.one { max-width: 44rem; }
+  figure { margin: 0; height: 100%; display: grid; align-content: space-between; gap: 1.25rem; padding: 1.4rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  blockquote { margin: 0; }
+  blockquote p { margin: 0; font-size: 1.0625rem; line-height: 1.9; color: var(--ink); text-wrap: pretty; }
+  figcaption { display: grid; gap: .1rem; font-size: .9375rem; }
+  figcaption b { color: var(--head); font-weight: 500; }
+  figcaption span { color: var(--muted); }
+  figcaption a { justify-self: start; margin-top: .3rem; color: var(--link); font-size: .875rem; }
+  :global(html.look-formal) figure, :global(html.look-bold) figure { border-radius: 2px; }
+  :global(html.look-bold) figure { border-inline-start: 3px solid var(--citrus); }
+  :global(html.look-formal) blockquote p { font-size: 1rem; }
+  :global(html.look-photo) figure { border-radius: 18px; }
+</style>

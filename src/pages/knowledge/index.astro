@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { getCollection } from 'astro:content';
+import { page } from '../../lib/url';
+import { arDate, minutesRead } from '../../lib/format';
+const path = Astro.url.pathname;
+const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
+const kinds = [['بحث', 'الأبحاث', 'research'], ['تقرير', 'التقارير', 'reports'], ['مقال', 'المقالات', 'articles']] as const;
+const used = kinds.filter(([k]) => all.some((a) => a.data.kind === k));
+---
+<Base title="المعرفة" description="أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.">
+  <PageHead text="المعرفة" stretched="المعرفـــة" lead="أبحاث وتقارير ومقالات يكتبها أعضاء النادي." />
+  {all.length === 0 && <section class="band"><div class="wrap"><p class="note">لا يوجد محتوى منشور حاليًا.</p></div></section>}
+  {used.length > 1 && (
+    <div class="wrap catbar" data-tabs>
+      <div class="cats" role="tablist" aria-label="فئات المعرفة">
+        <a role="tab" href="#all" aria-selected="true" aria-controls={used.map(([, , id]) => `kind-${id}`).join(' ')}>الكل <span class="num">{all.length}</span></a>
+        {used.map(([k, label, id]) => <a role="tab" href={`#kind-${id}`} aria-selected="false" aria-controls={`kind-${id}`}>{label} <span class="num">{all.filter((a) => a.data.kind === k).length}</span></a>)}
+      </div>
+    </div>
+  )}
+  {kinds.map(([k, label, id]) => {
+    const items = all.filter((a) => a.data.kind === k);
+    return items.length > 0 && (
+      <section class="band" id={`kind-${id}`}>
+        <div class="wrap stack">
+          <h2 class="h2"><span>{label}</span></h2>
+          <div class="kgrid">
+            {items.map(({ id, data: a }) => (
+              <article class="kc">
+                <span class="kind">{a.kind}</span>
+                <h3><a href={page(`knowledge/${id}`, path)}>{a.title}</a></h3>
+                <p>{a.summary}</p>
+                <p class="meta">
+                  {a.author && <span>{a.author}</span>}
+                  <span>{arDate(a.date)}</span>
+                  {a.readingMinutes && <span>{minutesRead(a.readingMinutes)}</span>}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+  <section class="band"><div class="wrap stack">
+    <p class="also"><strong>استكشف أيضًا:</strong> <a href={page('newsletter', path)}>النشرة الأسبوعية</a>، <a href={page('events', path)}>الفعاليات</a></p>
+    <p class="note">المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.</p>
+  </div></section>
+</Base>

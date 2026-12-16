@@ -1,0 +1,44 @@
+---
+// شريط المشاركة والطباعة لصفحات القراءة الطويلة (عدد النشرة ومقال المعرفة). يظهر بالجافاسكربت فقط، فبدونه لا يظهر شيء.
+// noun: ما يُشارَك («العدد» أو «الصفحة»). title: العنوان الذي يُرسل مع الرابط.
+import Icon from './Icon.astro';
+interface Props { noun: string; title: string; }
+const { noun, title } = Astro.props;
+---
+<div class="sharebar" data-title={title} hidden>
+  <p class="sb-t">شارك {noun}</p>
+  <div class="sb-r">
+    <a class="evlink" data-sb="wa" href="#" target="_blank" rel="noopener"><Icon name="up-right" />واتساب</a>
+    <a class="evlink" data-sb="x" href="#" target="_blank" rel="noopener"><Icon name="up-right" />منصة X</a>
+    <a class="evlink" data-sb="in" href="#" target="_blank" rel="noopener"><Icon name="up-right" />لينكدإن</a>
+    <button class="evlink" type="button" data-sb="copy" data-done="تم نسخ الرابط"><Icon name="link" /><span>انسخ الرابط</span></button>
+    <button class="evlink" type="button" data-sb="print"><Icon name="print" />اطبع {noun}</button>
+  </div>
+  <span class="vh" role="status" aria-live="polite"></span>
+</div>
+<script is:inline>
+  (function () {
+    var bar = document.querySelector('.sharebar');
+    if (!bar) return;
+    var cn = document.querySelector('link[rel="canonical"]');
+    var url = (cn && cn.href) || location.href.split('#')[0];
+    var title = bar.getAttribute('data-title') || document.title, q = encodeURIComponent;
+    var one = function (k) { return bar.querySelector('[data-sb="' + k + '"]'); };
+    one('wa').href = 'https://wa.me/?text=' + q(title + ' ' + url);
+    one('x').href = 'https://x.com/intent/tweet?text=' + q(title) + '&url=' + q(url);
+    one('in').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + q(url);
+    var copy = one('copy'), say = bar.querySelector('[role="status"]'), t = 0;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      copy.addEventListener('click', function () {
+        navigator.clipboard.writeText(url).then(function () {
+          var l = copy.querySelector('span'), was = l.getAttribute('data-was') || l.textContent;
+          l.setAttribute('data-was', was); l.textContent = copy.getAttribute('data-done');
+          if (window.ficToast) window.ficToast(copy.getAttribute('data-done')); else say.textContent = copy.getAttribute('data-done');
+          clearTimeout(t); t = setTimeout(function () { l.textContent = was; say.textContent = ''; }, 2600);
+        }, function () {});
+      });
+    } else copy.hidden = true;
+    one('print').addEventListener('click', function () { window.print(); });
+    bar.hidden = false;
+  })();
+</script>

@@ -1,0 +1,29 @@
+---
+import { asset, page } from '../lib/url';
+import { arDate, todayRiyadh, iso } from '../lib/format';
+import AddCal from './AddCal.astro';
+interface Props { e: any; }
+const { e } = Astro.props;
+const path = Astro.url.pathname;
+const past = +e.date < +todayRiyadh();
+const open = !past && e.registrationOpen && e.registerUrl;
+const href = page(`events/${e.slug}`, path);
+---
+<article class="ev" data-date={iso(e.date)} data-clip-host>
+  {e.image && <a class="evimg" href={href} tabindex="-1" aria-hidden="true"><img src={asset(e.image, path)} alt="" width="640" height="360" loading="lazy" />{e.clip && <video class="clip" data-clip={asset(e.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}</a>}
+  <div class="evb">
+    <span class={`badge ${past ? 'done' : open ? 'open' : 'closed'}`} data-badge>{past ? 'انتهت' : open ? 'التسجيل مفتوح' : 'التسجيل مغلق'}</span>
+    <h3><a href={href}>{e.title}</a></h3>
+    <p>{e.summary}</p>
+    <dl>
+      <dt>التاريخ</dt><dd>{arDate(e.date)}{e.time ? `، ${e.time}` : ''}</dd>
+      {e.place && <><dt>المكان</dt><dd>{e.place}{e.mapUrl && <> <a class="maplink" href={e.mapUrl} target="_blank" rel="noopener">الخريطة</a></>}</dd></>}
+      {e.speaker && <><dt>الضيف</dt><dd>{e.speaker}</dd></>}
+      {e.section && <><dt>الحضور</dt><dd>{e.section}</dd></>}
+    </dl>
+    <div class="evact">
+      {open && <a class="btn dark" data-register href={e.registerUrl} rel="noopener">سجّل في الفعالية</a>}
+      {!past && <AddCal e={e} />}
+    </div>
+  </div>
+</article>
