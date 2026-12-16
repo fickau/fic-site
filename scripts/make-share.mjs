@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import sharp from 'sharp';
 
-const DIST = 'dist', OUT = 'images/share', W = 1200, H = 630, PAD = 72;
+const DIST = process.env.DIST_DIR || 'dist', OUT = 'images/share', W = 1200, H = 630, PAD = 72;
 const FONT = (f) => join('scripts', 'fonts', f);
 const FACE = {
   title: { ar: { font: 'The Year of Handicrafts Bold', file: 'handicrafts-bold.ttf' }, en: { font: 'Montserrat SemiBold', file: 'montserrat-semibold.ttf' } },

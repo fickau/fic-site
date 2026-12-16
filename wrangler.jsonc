@@ -7,6 +7,8 @@
 	// بإعداده الافتراضي (html_handling: auto-trailing-slash)، فلا تغيّر هذا الإعداد. والرابط القديم about.html يتحوّل لها تلقائيًا.
 	"name": "fic-kau",
 	"compatibility_date": "2026-12-02",
+	// روابط المعاينة لكل فرع وطلب دمج (npx wrangler preview) تحتاج هذا القسم، ولو فاضي.
+	"previews": {},
 	"assets": {
 		"directory": "./dist",
 		"not_found_handling": "404-page"

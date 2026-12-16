@@ -13,6 +13,8 @@ export default defineConfig({
   // يتغيّر بعد شراء الدومين. منه تُحسب الروابط الأساسية وخريطة الموقع.
   site: process.env.SITE_URL || 'https://fic.example',
   output: 'static',
+  // نسخة «شكل الفيديو» تُبنى في مجلد ثاني (scripts/build-video.mjs)، والأساسية في dist.
+  outDir: process.env.DIST_DIR || 'dist',
   build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [
     ...(withCms ? [react(), markdoc(), keystatic()] : []),

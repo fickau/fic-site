@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 
-const DIST = 'dist';
+const DIST = process.env.DIST_DIR || 'dist';
 if (!existsSync(DIST)) { console.log('check: لا يوجد مجلد dist. شغّل npm run build أولًا.'); process.exit(0); }
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const pages = walk(DIST).filter((f) => f.endsWith('.html'));

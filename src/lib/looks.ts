@@ -11,7 +11,9 @@ export const LOOKS = [
 ] as const;
 export type LookKey = (typeof LOOKS)[number]['key'];
 // «الاحترافي» القديم (pro) صار «خارج الإطار».
+// SITE_LOOK (متغير بيئة وقت البناء) يغلب الإعداد: به تُبنى نسخة «شكل الفيديو» في /video للمقارنة.
 export const lookOf = (v?: string | null): LookKey => {
-  const k = v === 'pro' ? 'bold' : v;
+  const env = typeof process !== 'undefined' ? process.env.SITE_LOOK : undefined;
+  const k = env || (v === 'pro' ? 'bold' : v);
   return (LOOKS.find((l) => l.key === k)?.key ?? 'peak') as LookKey;
 };

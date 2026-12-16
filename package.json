@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/make-en.mjs && node scripts/make-images.mjs && node scripts/make-share.mjs && node scripts/check-site.mjs",
+    "build": "astro build && node scripts/make-en.mjs && node scripts/make-images.mjs && node scripts/make-share.mjs && node scripts/check-site.mjs && node scripts/build-video.mjs",
     "preview": "astro preview",
     "check": "node scripts/check-site.mjs"
   },
