@@ -2675,6 +2675,22 @@
   {
    "ar": "اكتب رقم جوال سعودي يبدأ بـ {}",
    "en": "Enter a Saudi mobile number starting with {1}"
+  },
+  {
+   "ar": "الجوال",
+   "en": "Mobile"
+  },
+  {
+   "ar": "القسم",
+   "en": "Department"
+  },
+  {
+   "ar": "جا من",
+   "en": "Came from"
+  },
+  {
+   "ar": "بريد",
+   "en": "Email"
   }
  ]
 }
