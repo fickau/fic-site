@@ -2627,6 +2627,34 @@
   {
    "ar": "النشرة الأسبوعية، {}",
    "en": "Weekly newsletter, {1}"
+  },
+  {
+   "ar": "نزّلها",
+   "en": "Put it down"
+  },
+  {
+   "ar": "اكتب اسمك أول، والنقش يترسم منه",
+   "en": "Type your name first, and the engraving is drawn from it"
+  },
+  {
+   "ar": "ورقة-",
+   "en": "note-"
+  },
+  {
+   "ar": "نزلت ورقتك. اصرفها.",
+   "en": "Your note is downloaded. Spend it."
+  },
+  {
+   "ar": "لقاءات النادي في {}",
+   "en": "Club meetings in {1}"
+  },
+  {
+   "ar": "الأسبوع",
+   "en": "Week"
+  },
+  {
+   "ar": "العدد {}",
+   "en": "Issue {1}"
   }
  ]
 }

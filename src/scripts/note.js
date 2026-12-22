@@ -29,7 +29,7 @@
   }
   // أرضية: موجات أفقية متداخلة
   function field(g, w, h, text, color, gap, shift) {
-    var r = rnd(text + 'أ'), f1 = 1.5 + r() * 2.5, f2 = 3 + r() * 5, a1 = 16 + r() * 16, a2 = 5 + r() * 9, tw = 0.05 + r() * 0.07;
+    var r = rnd(text + 'f'), f1 = 1.5 + r() * 2.5, f2 = 3 + r() * 5, a1 = 16 + r() * 16, a2 = 5 + r() * 9, tw = 0.05 + r() * 0.07;
     g.strokeStyle = color; g.lineWidth = 0.8;
     for (var i = -8; i * gap < h + 60; i++) {
       g.beginPath();
