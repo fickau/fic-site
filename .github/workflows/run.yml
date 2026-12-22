@@ -1,0 +1,67 @@
+name: نفّذ
+
+# أي طلب من نماذج الفريق، أو تعليق تعديل عليه، يبدأ تنفيذه على طول بأداة Claude حقت المالك.
+# يحتاج سرّين في إعدادات المستودع (Settings > Secrets and variables > Actions): CLAUDE_FIRE_URL و CLAUDE_FIRE_TOKEN.
+# بدونهم ما يسوي شي. يرسل رقم المهمة بس، وما يرسل نصها.
+# التعليقات اللي تبدأ بالرموز ✅ ❓ 📨 ⚙️ أو فيها fic-bot يكتبها المنفّذ نفسه، فما تشغّله مرة ثانية.
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: run-${{ github.event.issue.number }}
+
+jobs:
+  run:
+    if: >-
+      github.event.issue.state == 'open' && github.event.sender.type != 'Bot' && (
+        contains(github.event.issue.labels.*.name, 'محتوى') ||
+        contains(github.event.issue.labels.*.name, 'شكل') ||
+        contains(github.event.issue.labels.*.name, 'تقني') ||
+        (github.event.issue.pull_request && contains(github.event.issue.body, 'Closes #'))
+      ) && (github.event_name == 'issues' || !(
+        startsWith(github.event.comment.body, '✅') || startsWith(github.event.comment.body, '❓') ||
+        startsWith(github.event.comment.body, '📨') || startsWith(github.event.comment.body, '⚙') ||
+        contains(github.event.comment.body, 'fic-bot')
+      ))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      N: ${{ github.event.issue.number }}
+      WHO: ${{ github.event.sender.login }}
+      COMMENT: ${{ github.event.comment.id }}
+      FIRE_URL: ${{ secrets.CLAUDE_FIRE_URL }}
+      FIRE_TOKEN: ${{ secrets.CLAUDE_FIRE_TOKEN }}
+    steps:
+      - name: ابدأ التنفيذ
+        run: |
+          if [ -z "$FIRE_URL" ] || [ -z "$FIRE_TOKEN" ]; then echo "السرّين ما انحطوا للحين، ما سوينا شي."; exit 0; fi
+          case "$FIRE_URL" in https://api.anthropic.com/v1/claude_code/routines/trig_*/fire) ;; *) echo "CLAUDE_FIRE_URL مو الرابط الصحيح."; exit 1;; esac
+          # المستودع عام، فالتنفيذ للي عنده صلاحية تعديل بس
+          ROLE=$(gh api "repos/$REPO/collaborators/$WHO/permission" --jq .permission || echo none)
+          case "$ROLE" in admin|write) ;; *) echo "الحساب ما عنده صلاحية تعديل ($ROLE)، ما سوينا شي."; exit 0;; esac
+          CODE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 -X POST "$FIRE_URL" \
+            -H "Authorization: Bearer $FIRE_TOKEN" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "Content-Type: application/json" \
+            -d "{\"text\":\"issue=$N\"}" || true)
+          echo "النتيجة: $CODE"
+          if [ "$CODE" != 200 ]; then
+            gh api "repos/$REPO/issues/$N/comments" -f body="⚙️ وصل طلبك، بس ما قدر يبدأ الحين. بيتنفذ في الجولة الجاية، وما عليك شي." > /dev/null
+            exit 1
+          fi
+          if [ -n "$COMMENT" ]; then
+            gh api "repos/$REPO/issues/comments/$COMMENT/reactions" -f content=eyes > /dev/null || true
+          else
+            gh api "repos/$REPO/issues/$N/comments" -f body="⚙️ بدأ التنفيذ. رابط المعاينة يوصلك هنا أول ما يجهز." > /dev/null || true
+          fi
