@@ -26,6 +26,7 @@ import { arDate, iso, todayRiyadh } from '../lib/format';
 import { loadHome, months, riseSpots, riseAt, iconFor } from '../lib/home';
 import { inDays } from '../lib/cal';
 import { lookOf } from '../lib/looks';
+import HomeNote from '../components/HomeNote.astro';
 import HomePeak from '../components/HomePeak.astro';
 import Leader from '../components/Leader.astro';
 const path = Astro.url.pathname;
@@ -61,7 +62,8 @@ const has = (k: string) => preview || look === k;
 ---
 <Base description="نادٍ طلابي بجامعة الملك عبدالعزيز يجمع المهتمين بالمال والاستثمار: نشرة أسبوعية، برامج، وعضويات للطلاب والخريجين والخبراء." shareTitle="جيل واعٍ، اقتصاد مزدهر" shareLine="نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.">
   {look === 'peak' && <HomePeak />}
-  {look !== 'peak' && <>
+  {look === 'note' && <HomeNote />}
+  {look !== 'peak' && look !== 'note' && <>
   <style is:inline set:html={stopKf}></style>
   {showMod && <><section class="m-hero mod">
     <div class="m-panel">

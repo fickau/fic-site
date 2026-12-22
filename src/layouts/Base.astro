@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import '../styles/looks.css';
 import '../styles/peak.css';
+import '../styles/note.css';
+import noteJs from '../scripts/note.js?raw';
 import { getCollection, getEntry } from 'astro:content';
 import { page, asset, isCurrent } from '../lib/url';
 import Icon from '../components/Icon.astro';
@@ -69,8 +71,10 @@ const navAr: { t: string; l: string; h?: string }[] = [
 const nav = en ? navEn : navAr;
 // الشكل 4 «قمة داكنة» (المعتمد): قائمة جانبية يمين بدل الرأس العلوي، تنفتح وتنقفل. بنودها حرفيًا من مواصفة الشكل في مستند مساحة العمل.
 // على الرئيسية جزؤها الأعلى شفاف فوق القمة الداكنة، وفي باقي الصفحات بيضاء. التذييل يبقى فيه كل الروابط حتى ما تضيع صفحة.
-const peak = look === 'peak' && !en;
-const peakHome = peak && isCurrent('', path);
+// الشكل الثالث «الورقة» ياخذ نفس هيكل الشكل 4 (القائمة الجانبية يمين) برئيسية ونقوش مختلفة
+const note = look === 'note' && !en;
+const peak = (look === 'peak' || note) && !en;
+const peakHome = peak && !note && isCurrent('', path);
 const sideNav: { t: string; l: string; h?: string }[] = [
   { t: '', l: 'الرئيسية' },
   { t: 'events', l: 'الفعاليات' },
@@ -159,28 +163,28 @@ const fontCss = `
   <body>
     <div class={`site t-${theme}${en ? ' en' : ''}`} lang={lang} dir={en ? 'ltr' : 'rtl'} style={`--bg-hex:url(${asset('brand/bg_hexagons.jpg', path)});--shot:url(${asset('images/photos/intro-meeting/image.jpg', path)})`}>
       <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${peak ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : ''}})();`}></script>
-      <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (v === 'dark' || (!d.classList.contains('look-peak') && v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
+      <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (!d.classList.contains('look-note') && (v === 'dark' || (!d.classList.contains('look-peak') && v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
         window.addEventListener('pagereveal', function (e) { if (e.viewTransition) document.documentElement.classList.add('vt-in'); });
         // الحركة الكاملة لشكل «فيديو». الأشكال الأربعة الباقية «هادية» (still): بلا حركة تشتغل لحالها، لكن التأشير والضغط
         // يتجاوبان (ألوان، مقاطع الصور عند التأشير)، ولكل شكل لمسة حركة وحدة مقصودة. طلب رسيل «حركة أقل»، وأمر عبدالرحمن: «قلل لا تمنع».
         // ومن طلب «تقليل الحركة» من جهازه ما تتحرك له حتى «فيديو».
         try { try { localStorage.removeItem('fic-motion'); } catch (e) {}
           var dd = document.documentElement;
-          if (!dd.classList.contains('look-modern') && !dd.classList.contains('look-peak')) dd.classList.add('still');
+          if (!dd.classList.contains('look-modern') && !dd.classList.contains('look-peak') && !dd.classList.contains('look-note')) dd.classList.add('still');
           else if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) dd.classList.add('js-motion'); } catch (e) {}</script>
       <a class="skip" href="#main">{T.skip}</a>
       {settings?.showDraftBanner && <div class="draft"><div class="wrap"><span>نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع.{hasSamples && ' كل ما كُتب عليه «(مثال)» محتوى تجريبي لعرض الشكل فقط.'}</span>
-        <span class="lk2" hidden>قارن الشكلين: <a href="#" data-to="peak">قمة داكنة</a><a href="#" data-to="modern">شكل الفيديو</a></span></div></div>}
+        <span class="lk2" hidden>قارن الأشكال: <a href="#" data-to="peak">قمة داكنة</a><a href="#" data-to="modern">شكل الفيديو</a><a href="#" data-to="note">الورقة</a></span></div></div>}
       {settings?.showDraftBanner && <script is:inline>
         // مبدّل المقارنة بين الشكلين المعتمدين: الشكل 4 على جذر الموقع، وشكل الفيديو نسخة كاملة تحت /video (scripts/build-video.mjs).
         // يفتح نفس الصفحة بالشكل الثاني. ينشال مع شريط «نسخة أولية» قبل الإطلاق.
         (function () {
           var box = document.querySelector('.lk2'); if (!box) return;
-          var p = location.pathname, inV = /^\/video(\/|$)/.test(p), base = inV ? (p.replace(/^\/video/, '') || '/') : p;
-          var cur = document.documentElement.classList.contains('look-modern') ? 'modern' : 'peak';
+          var p = location.pathname, dirs = { peak: '', modern: '/video', note: '/note' }, base = p.replace(/^\/(video|note)(?=\/|$)/, '') || '/';
+          var rc = document.documentElement.classList, cur = rc.contains('look-modern') ? 'modern' : rc.contains('look-note') ? 'note' : 'peak';
           Array.prototype.forEach.call(box.querySelectorAll('a'), function (a) {
             var to = a.getAttribute('data-to');
-            a.href = (to === 'modern' ? '/video' + (base === '/' ? '/' : base) : base) + location.search + location.hash;
+            a.href = dirs[to] + base + location.search + location.hash;
             if (to === cur) a.setAttribute('aria-current', 'page');
           });
           box.hidden = false;
@@ -260,7 +264,7 @@ const fontCss = `
             var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
             m.hidden = false; set(root.classList.contains('dm'));
             m.addEventListener('click', function () { var on = !root.classList.contains('dm'); set(on); try { if (!root.classList.contains('look-peak') && mq && mq.matches === on) localStorage.removeItem('fic-mode'); else localStorage.setItem('fic-mode', on ? 'dark' : 'light'); } catch (e) {} });
-            if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { var sv = null; try { sv = localStorage.getItem('fic-mode'); } catch (x) {} if (!root.classList.contains('look-peak') && sv !== 'dark' && sv !== 'light') set(e.matches); });
+            if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { var sv = null; try { sv = localStorage.getItem('fic-mode'); } catch (x) {} if (!root.classList.contains('look-peak') && !root.classList.contains('look-note') && sv !== 'dark' && sv !== 'light') set(e.matches); });
           };
           if (m) modeInit(); else document.addEventListener('DOMContentLoaded', modeInit);
           var b = document.querySelector('.head .menu'), n = document.getElementById('nav');
@@ -368,6 +372,7 @@ const fontCss = `
           });
         })();
       </script>
+      {note && <script is:inline set:html={noteJs}></script>}
       <div class="toaster" role="status" aria-live="polite" aria-atomic="true"></div>
       <script is:inline>
         window.ficToast = function (msg) {
