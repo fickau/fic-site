@@ -958,3 +958,16 @@ html.look-modern .rb i { clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%); }
 .head { top: var(--util-h); }
 .site [id], [id] { scroll-margin-top: calc(5.5rem + var(--util-h)); }
 .evside { top: calc(6rem + var(--util-h)); }
+
+/* زر القائمة على اليمين في الجوال (مثل الشكل 4)، وبعده الشعار */
+@media (max-width: 860px) {
+  .site.t-modern .head .wrap { column-gap: .4rem; }
+  .site.t-modern .head .head-act { display: contents; }
+  .site.t-modern .head .menu { order: -1; }
+  .site.t-modern .head .logo { margin-inline-end: auto; }
+  .site.t-modern .head nav { order: 3; }
+}
+@media (max-width: 380px) {
+  .site.t-modern .head .logo img { width: 104px; }
+  .site.t-modern .head .head-cta { padding-inline: 12px; font-size: .875rem; }
+}
