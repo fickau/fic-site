@@ -11,6 +11,7 @@ import { asset } from '../lib/url';
 import { iconFor } from '../lib/home';
 const a = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
+const whyIcons = ['flask', 'users', 'route', 'trend'];
 const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y) => x.order - y.order);
 ---
 <Base title="من نحن" description="نبذة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: الرؤية، الرسالة، الأهداف، ومجالات العمل.">
@@ -29,6 +30,12 @@ const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y
           </aside>
         )}
       </div>
+      {a.whyJoin.length > 0 && (
+        <div class="why">
+          <h2>لماذا تنضم إلينا؟</h2>
+          <ul>{a.whyJoin.map((x, i) => <li><Mark name={whyIcons[i % whyIcons.length]} /><h3>{x.title}</h3><p>{x.body}</p></li>)}</ul>
+        </div>
+      )}
       {/* الرؤية والرسالة والأهداف في تبويبات (ملاحظة رسيل: كلام كثير في قسم واحد). بدون جافاسكربت تظهر الثلاثة تحت بعض. */}
       <div class="vmg" data-tabs>
         <div class="cats" role="tablist" aria-label="الرؤية والرسالة والأهداف">
@@ -100,6 +107,14 @@ const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y
 
 <style>
   /* الرؤية والرسالة والأهداف، وكيف يعمل النادي: تبويبات بخط سفلي (نفس تبويبات العضويات) */
+  .why { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  .why h2 { margin: 0 0 1.1rem; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); line-height: 1.35; font-weight: 700; color: var(--head); }
+  .why ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .why li { background: var(--mint); border-top: 3px solid var(--vivid); padding: 1.25rem 1.25rem 1.4rem; display: grid; gap: .4rem; align-content: start; }
+  .why h3 { margin: .35rem 0 0; font-size: 1.25rem; line-height: 1.4; font-weight: 700; color: var(--head); }
+  .why p { margin: 0; line-height: 1.75; }
+  @media (max-width: 1080px) { .why ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .why ul { grid-template-columns: minmax(0, 1fr); gap: .75rem; } }
   .vmg { margin-top: 2rem; display: grid; gap: 1.25rem; }
   .vmg-p { display: grid; gap: .6rem; max-width: 46rem; }
   .vmg-p p { margin: 0; font-size: 1.125rem; }

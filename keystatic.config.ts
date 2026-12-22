@@ -243,6 +243,7 @@ export default config({
       format: { data: 'yaml' },
       schema: {
         intro: fields.text({ label: 'نبذة عن النادي', multiline: true }),
+        whyJoin: pair('لماذا تنضم إلينا؟', 'الوصف'),
         tagline: fields.text({ label: 'وصف النادي في سطر' }),
         base: fields.text({ label: 'المقر والإشراف', multiline: true }),
         milestones: fields.array(fields.text({ label: 'محطة' }), { label: 'محطات أولى', itemLabel: (p) => p.value }),

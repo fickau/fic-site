@@ -61,6 +61,8 @@ const about = defineCollection({
   loader: yaml('about'),
   schema: z.object({
     intro: z.string(),
+    // «لماذا تنضم إلينا؟» في صفحة من نحن، بعد النبذة. يختفي لو القائمة فاضية.
+    whyJoin: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
     tagline: z.string().optional(),
     base: z.string().optional(),
     milestones: z.array(z.string()).default([]),
