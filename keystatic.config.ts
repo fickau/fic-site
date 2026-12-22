@@ -229,7 +229,7 @@ export default config({
       format: { data: 'yaml' },
       schema: {
         showDraftBanner: fields.checkbox({ label: 'إظهار شريط «نسخة أولية»', defaultValue: false }),
-        look: fields.select({ label: 'شكل الموقع', description: 'قمة داكنة: الشكل 4 المعتمد (قائمة جانبية يمين، والداكن أعلى الرئيسية فقط). الأشكال القديمة باقية مؤقتًا: فيديو: لوحة خضراء وفيديو خافت وحركة. بدون فيديو: صورة كبيرة من لقاءات النادي. خارج الإطار: داكن مثل شاشة تداول. رسمي: أبيض ومتناظر مثل الجهات الرسمية. عادي: بسيط وهادئ. في نسخة المعاينة يقدر الزائر يبدّل بينها من الشريط العلوي.', options: [{ label: 'قمة داكنة (المعتمد)', value: 'peak' }, { label: 'فيديو (العصري)', value: 'modern' }, { label: 'بدون فيديو (صورة)', value: 'photo' }, { label: 'خارج الإطار (شاشة التداول)', value: 'bold' }, { label: 'رسمي', value: 'formal' }, { label: 'عادي', value: 'calm' }], defaultValue: 'peak' }),
+        look: fields.select({ label: 'شكل الموقع', description: 'قمة داكنة: الشكل 4. فيديو: الشكل العصري.', options: [{ label: 'قمة داكنة', value: 'peak' }, { label: 'فيديو', value: 'modern' }], defaultValue: 'peak' }),
         social: fields.object({ x: fields.url({ label: 'حساب X' }), instagram: fields.url({ label: 'حساب إنستقرام' }), tiktok: fields.url({ label: 'حساب تيك توك' }), linkedin: fields.url({ label: 'حساب لينكدإن' }) }, { label: 'حسابات النادي' }),
         newsletterSignupUrl: fields.url({ label: 'رابط الاشتراك بالبريد في النشرة' }),
         contactFormUrl: fields.url({ label: 'رابط نموذج التواصل' }),

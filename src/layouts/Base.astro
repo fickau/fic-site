@@ -190,32 +190,6 @@ const fontCss = `
           box.hidden = false;
         })();
       </script>}
-      {settings?.showDraftBanner && <script is:inline>
-        (function () {
-          var box = document.querySelector('.looks'), r = document.documentElement;
-          if (!box) return;
-          var btns = box.querySelectorAll('button');
-          function mark() { Array.prototype.forEach.call(btns, function (b) { b.setAttribute('aria-pressed', String(r.classList.contains('look-' + b.getAttribute('data-look')))); }); }
-          var secs = function () { return Array.prototype.filter.call(document.querySelectorAll('main > section, main > div'), function (x) { return x.getBoundingClientRect().height > 0; }); };
-          // التبديل يعيد تحميل الصفحة: الحركة والواجهة تختلف من شكل لشكل. نحفظ القسم الظاهر أمام الزائر ونرجع له بعد التحميل.
-          Array.prototype.forEach.call(btns, function (b) { b.addEventListener('click', function () {
-            // القسم يُعرف بأول عنوان فيه، لأن واجهة كل شكل غير الثاني فترتيب الأقسام يختلف.
-            var k = b.getAttribute('data-look'), list = secs(), keep = null, top = 0;
-            if (window.scrollY > 50) for (var i = 0; i < list.length; i++) { var q = list[i].getBoundingClientRect(); if (q.bottom > 120) { var hh = list[i].querySelector('h2, h3'); keep = hh ? hh.textContent.trim() : null; top = q.top; break; } }
-            try { localStorage.setItem('fic-look', k); sessionStorage.setItem('fic-keep', JSON.stringify({ h: keep, top: top })); } catch (e) {}
-            try { history.scrollRestoration = 'manual'; } catch (e) {}
-            location.reload();
-          }); });
-          window.addEventListener('load', function () {
-            var v = null; try { v = JSON.parse(sessionStorage.getItem('fic-keep') || 'null'); sessionStorage.removeItem('fic-keep'); } catch (e) {}
-            try { history.scrollRestoration = 'auto'; } catch (e) {}
-            if (!v || !v.h) return;
-            var el = null; secs().some(function (x) { var hh = x.querySelector('h2, h3'); if (hh && hh.textContent.trim() === v.h) { el = x; return true; } return false; });
-            if (el) requestAnimationFrame(function () { window.scrollBy(0, el.getBoundingClientRect().top - v.top); });
-          });
-          box.hidden = false; mark();
-        })();
-      </script>}
       {!hasSide && <><div class="util">
         <div class="wrap">
           <span class="util-aff">{T.aff}</span>

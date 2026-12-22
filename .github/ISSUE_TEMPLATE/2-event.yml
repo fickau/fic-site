@@ -1,0 +1,62 @@
+name: فعالية قادمة
+description: فعالية مؤكدة تنعرض في الموقع والتسجيل فيها
+title: "فعالية: "
+labels: ["محتوى"]
+body:
+  - type: markdown
+    attributes:
+      value: "عبّ الخانات واضغط الزر الأخضر. هذي الصفحة عامة، فلا تحط أرقام جوالات ولا رسائل خاصة."
+  - type: input
+    id: name
+    attributes:
+      label: اسم الفعالية
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: التاريخ
+      placeholder: مثل 2027-01-25
+    validations:
+      required: true
+  - type: input
+    id: time
+    attributes:
+      label: الوقت
+      placeholder: مثل 2:00 إلى 4:00 مساءً
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: المكان
+    validations:
+      required: true
+  - type: dropdown
+    id: section
+    attributes:
+      label: لمين
+      options:
+        - الجميع
+        - الطلاب
+        - الطالبات
+    validations:
+      required: true
+  - type: input
+    id: speaker
+    attributes:
+      label: الضيف أو الجهة
+    validations:
+      required: false
+  - type: textarea
+    id: about
+    attributes:
+      label: سطر أو سطرين عن الفعالية
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: رابط التسجيل
+    validations:
+      required: false

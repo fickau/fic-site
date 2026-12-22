@@ -4,7 +4,7 @@
 // من طلب «تقليل الحركة»، أو قبل ما يشتغل السكربت، يبان الرقم ثابتًا كما هو.
 (function () {
   var r = document.documentElement;
-  if (!(r.classList.contains('look-bold') || r.classList.contains('js-motion')) || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!r.classList.contains('js-motion') || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var els = Array.prototype.filter.call(document.querySelectorAll('[data-count]'), function (el) { return /\d/.test(el.textContent) && !el.querySelector('*'); });
   if (!els.length) return;
   els.forEach(function (el) {

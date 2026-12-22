@@ -1,0 +1,27 @@
+name: تعديل على الموقع
+description: كلمة غلط، اسم ناقص، أو شي ما يشتغل
+title: "تعديل: "
+labels: ["محتوى"]
+body:
+  - type: markdown
+    attributes:
+      value: "عبّ الخانات واضغط الزر الأخضر. هذي الصفحة عامة، فلا تحط أرقام جوالات ولا رسائل خاصة."
+  - type: input
+    id: page
+    attributes:
+      label: في أي صفحة
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: وش الغلط، ووش الصح
+    validations:
+      required: true
+  - type: textarea
+    id: shot
+    attributes:
+      label: صورة من الشاشة
+      description: اختياري
+    validations:
+      required: false
