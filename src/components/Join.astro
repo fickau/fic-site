@@ -1,0 +1,80 @@
+---
+// نموذج التسجيل في النادي: يتعبّى وينرسل من الموقع نفسه (worker/index.js يستقبله ويحفظه).
+// المصدر ينسجّل لحاله: من الرابط (?from=x) لو موجود، وإلا من الموقع اللي جا منه الزائر. الروابط الجاهزة في docs/JOIN.md.
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+const std = (await getCollection('membership')).find((t) => t.data.code === 'STD')!.data;
+const units = ['الأنشطة والفعاليات', 'الموارد البشرية', 'الإعلام', 'العلاقات العامة', 'الإدارة المالية', 'الأبحاث'];
+---
+<section class="band jn-band" id="join">
+  <div class="wrap jn">
+    <div class="jn-h">
+      <h2>سجّل في النادي</h2>
+      <p>لطلاب وطالبات جامعة الملك عبدالعزيز من أي تخصص.</p>
+      {!std.open && <p class="jn-t">نسخة تجربة: التقديم الرسمي يفتح مع بداية الترم، واللي ينرسل الحين ينحسب تجربة.</p>}
+    </div>
+    <form class="jn-f" data-join data-trial={std.open ? undefined : '1'} novalidate>
+      <p class="f"><label for="j-name">الاسم الكامل</label><input id="j-name" name="name" type="text" autocomplete="name" maxlength="80" required /><span class="e" id="j-name-e">اكتب اسمك الأول واسم العائلة</span></p>
+      <p class="f"><label for="j-uid">الرقم الجامعي</label><input id="j-uid" name="uid" type="text" inputmode="numeric" autocomplete="off" maxlength="12" dir="ltr" required /><span class="e" id="j-uid-e">الرقم الجامعي 7 أرقام</span></p>
+      <p class="f"><label for="j-phone">رقم الجوال</label><input id="j-phone" name="phone" type="tel" autocomplete="tel" maxlength="18" placeholder="05…" dir="ltr" required /><span class="e" id="j-phone-e">اكتب رقم جوال سعودي يبدأ بـ 05</span></p>
+      <p class="f"><label for="j-email">البريد الإلكتروني</label><input id="j-email" name="email" type="email" autocomplete="email" maxlength="120" spellcheck="false" dir="ltr" required /><span class="e" id="j-email-e">تأكد من كتابة البريد</span></p>
+      <p class="f"><label for="j-major">التخصص</label><input id="j-major" name="major" type="text" autocomplete="off" maxlength="60" required /><span class="e" id="j-major-e">اكتب تخصصك</span></p>
+      <p class="f"><label for="j-unit">القسم اللي تبي تنضم له</label><select id="j-unit" name="unit" required><option value="">اختر القسم</option>{units.map((u) => <option value={u} data-u>{u}</option>)}</select><span class="e" id="j-unit-e">اختر قسم</span></p>
+      <p class="hp" aria-hidden="true"><label for="j-website">اترك هذي الخانة فاضية</label><input id="j-website" name="website" type="text" tabindex="-1" autocomplete="off" /></p>
+      <div class="go"><button class="btn" type="submit"><span data-send>أرسل طلبك</span><span data-wait hidden>جاري الإرسال…</span></button><p class="pv">نستخدم بياناتك لمراجعة طلبك والتواصل معك بس.</p></div>
+      <p class="er" role="alert" data-fail hidden>ما وصل طلبك. تأكد من الاتصال وأرسله مرة ثانية.</p>
+    </form>
+    <div class="jn-ok" data-ok hidden tabindex="-1"><Icon name="check" /><h3>وصل طلبك</h3><p>رقم طلبك <b data-id dir="ltr"></b></p><p>نراجعه ونتواصل معك على جوالك أو بريدك لموعد المقابلة.</p></div>
+  </div>
+</section>
+<script is:inline>
+  (function () {
+    var f = document.querySelector('[data-join]'); if (!f) return;
+    var src = 'direct', el = f.elements; try { src = sessionStorage.getItem('fic-from') || src; } catch (e) {} // src/scripts/from.js
+    var show = function (n, bad) { var i = el[n], e = document.getElementById('j-' + n + '-e'); e.classList.toggle('on', bad); if (bad) { i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', e.id); } else { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); } };
+    var num = function (s) { return s.replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }); };
+    var ok = {
+      name: function (v) { return v.trim().split(/\s+/).length > 1; }, uid: function (v) { return /^\d{7}$/.test(num(v).replace(/\s/g, '')); },
+      phone: function (v) { return /^(05|5|\+?9665|009665)\d{8}$/.test(num(v).replace(/[\s-]/g, '')); }, email: function (v) { return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(v.trim()); },
+      major: function (v) { return v.trim().length > 1; }, unit: function (v) { return !!v; }
+    };
+    Object.keys(ok).forEach(function (n) { el[n].addEventListener('change', function () { show(n, !!el[n].value && !ok[n](el[n].value)); }); });
+    var busy = false, btn = f.querySelector('button'), fail = f.querySelector('[data-fail]');
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault(); if (busy) return;
+      var bad = Object.keys(ok).filter(function (n) { var b = !ok[n](el[n].value); show(n, b); return b; });
+      if (bad.length) { el[bad[0]].focus(); return; }
+      var d = { src: src, page: location.pathname, trial: !!f.dataset.trial, website: el.website.value }; Object.keys(ok).forEach(function (n) { d[n] = el[n].value; });
+      var wait = function (on) { busy = on; btn.setAttribute('aria-busy', String(on)); btn.querySelector('[data-send]').hidden = on; btn.querySelector('[data-wait]').hidden = !on; };
+      wait(true); fail.hidden = true;
+      fetch('/api/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) })
+        .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+        .then(function (r) {
+          wait(false);
+          if (r.s === 422 && ok[r.j.field]) { show(r.j.field, true); el[r.j.field].focus(); return; }
+          if (!r.j.ok) { fail.hidden = false; return; }
+          var o = document.querySelector('[data-ok]'); o.querySelector('[data-id]').textContent = 'FIC-' + ('000' + r.j.id).slice(-4); f.hidden = true; o.hidden = false; o.focus();
+        }).catch(function () { wait(false); fail.hidden = false; });
+    });
+  })();
+</script>
+<style>
+  .jn-band { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) !important; background: var(--card); scroll-margin-top: 4rem; }
+  .jn { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .jn-h h2 { margin: 0 0 .5rem; font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem); line-height: 1.35; color: var(--head); } .jn-h p { margin: 0; color: var(--muted); font-size: 1.125rem; }
+  .jn-h .jn-t { margin-top: 1rem; padding: .6rem .9rem; background: var(--pastel); color: var(--on-citrus); font-size: .9375rem; }
+  .jn-f { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.5rem; align-items: start; } .jn-f[hidden] { display: none; }
+  .f { margin: 0; display: grid; gap: .35rem; } label { font-weight: 700; color: var(--head); }
+  input, select { width: 100%; background: var(--card); min-height: 50px; padding: 0 .9rem; font: inherit; font-size: 1.0625rem; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 0; }
+  input[dir="ltr"] { text-align: right; } :global(html[lang="en"]) input[dir="ltr"] { text-align: left; }
+  input:focus-visible, select:focus-visible { outline: 3px solid var(--citrus); outline-offset: 0; border-color: var(--green); }
+  [aria-invalid="true"] { border-color: var(--down); } .e { visibility: hidden; } .e.on { visibility: visible; } /* مكان الرسالة محجوز: لو اختفت وتحرك الزر وقت الضغط تضيع الضغطة */
+  .e { min-height: 1.6em; line-height: 1.6; } .e, .er { color: var(--down); font-size: .9375rem; font-weight: 500; } :global(html.dm) :is(.e, .er) { color: var(--down-on-dark); }
+  :global(.site) .go .btn, :global(.site) .go .btn:hover { background: var(--green); color: var(--white); } :global(.site) .go .btn:hover { background: var(--emerald); } :global(html.dm .site) .go .btn:hover { background: var(--green-hi); }
+  .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; } .go .btn { min-height: 50px; min-width: 11rem; border: 0; font: inherit; font-weight: 700; cursor: pointer; } .pv { margin: 0; color: var(--muted); font-size: .9375rem; } .er { grid-column: 1 / -1; margin: 0; }
+  .jn-ok { padding: 2rem; background: var(--mint); outline: none; } .jn-ok[hidden] { display: none; } .jn-ok h3 { margin: .5rem 0; font-size: 1.75rem; color: var(--head); } .jn-ok p { margin: 0 0 .35rem; } .jn-ok b { font-family: var(--latin); color: var(--link); } .jn-ok :global(svg) { width: 2.5rem; height: 2.5rem; color: var(--link); }
+  @media (max-width: 860px) { .jn { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .jn-f { grid-template-columns: minmax(0, 1fr); } .go .btn { width: 100%; } }
+  @media print { .jn-band { display: none; } }
+</style>

@@ -55,6 +55,7 @@ const open = nextEvent && nextEvent.registrationOpen && nextEvent.registerUrl;
 // «نسخة أولية» تُبنى قطع الشكل المختار وحدها. والعنوان الرئيسي (h1) واحد في الصفحة دائمًا: الواجهة الثانية عنوانها فقرة بدور عنوان.
 const look = lookOf(settings?.look);
 const preview = Boolean(settings?.showDraftBanner);
+const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
 const showMod = preview || look === 'modern', showPro = preview || look !== 'modern';
 const HMod = look === 'modern' ? 'h1' : 'p', HPro = look === 'modern' ? 'p' : 'h1';
 const has = (k: string) => preview || look === k;
@@ -70,7 +71,7 @@ const has = (k: string) => preview || look === k;
       <RiseLine area uid="m" />
       <div class="m-vol" aria-hidden="true">{vol.map((b) => <i style={`--h:${b.h}%;--d:${b.d}s;--w:${b.w}s`}></i>)}</div>
       {stops.filter((x) => !x.last).map((x) => <i class="m-pin" aria-hidden="true" style={`left:${x.x}%;top:${x.y}%;animation-name:m-stop${x.k}`}></i>)}
-      {stops.map((x) => <i class:list={['m-stop', { side: x.last }]} aria-hidden="true" style={`left:${x.x}%;top:${x.y}%`}><b style={`animation-name:m-stop${x.k}`}>{x.word}</b></i>)}
+      {stops.map((x) => <i class:list={['m-stop', { 'm-last': x.last }]} aria-hidden="true" style={`left:${x.x}%;top:${x.y}%`}><b style={`animation-name:m-stop${x.k}`}>{x.word}</b></i>)}
       <div class="m-top">
         <HMod class="title m-h1" role={HMod === 'p' ? 'heading' : undefined} aria-level={HMod === 'p' ? '1' : undefined} aria-label="جيل واعٍ، اقتصاد مزدهر">
           <span aria-hidden="true">جيـــلٌ واعٍ،</span>
@@ -141,7 +142,7 @@ const has = (k: string) => preview || look === k;
             <RiseLine area uid="p" />
             <div class="m-vol" aria-hidden="true">{vol.map((b) => <i style={`--h:${b.h}%;--d:${b.d}s;--w:${b.w}s`}></i>)}</div>
             {stopsP.filter((x) => !x.last).map((x) => <i class="m-pin" aria-hidden="true" style={`left:${x.x}%;top:${x.y}%;animation-name:m-pst${x.k}`}></i>)}
-            {stopsP.map((x) => <i class:list={['m-stop', { side: x.last }]} aria-hidden="true" style={`left:${x.x}%;top:${x.y}%`}><b style={`animation-name:m-pst${x.k}`}>{x.word}</b></i>)}
+            {stopsP.map((x) => <i class:list={['m-stop', { 'm-last': x.last }]} aria-hidden="true" style={`left:${x.x}%;top:${x.y}%`}><b style={`animation-name:m-pst${x.k}`}>{x.word}</b></i>)}
             <i class="m-cross v" aria-hidden="true"></i><i class="m-cross h" aria-hidden="true"></i>
           </div>
         </figure>}
@@ -266,7 +267,7 @@ const has = (k: string) => preview || look === k;
       </div>
       <Gets chips />
       <Tracks compact />
-      <p class="m-after"><Notify /><a class="btn dark" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
+      <p class="m-after">{preview || joinOpen ? <a class="btn" href={page('membership', path) + '#join'}>سجّل في النادي</a> : <Notify />}<a class="btn dark" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
     </div>
   </section>
 
@@ -321,7 +322,7 @@ const has = (k: string) => preview || look === k;
   .m-vol i { flex: 1; height: var(--h); border-radius: 3px 3px 0 0; background: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .015)); transform-origin: bottom; }
   .m-pin { position: absolute; z-index: -1; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--citrus); box-shadow: 0 0 0 4px rgba(134, 194, 66, .22); display: none; }
   .m-stop { position: absolute; z-index: -1; pointer-events: none; transform: translate(-50%, -100%); padding-bottom: 16px; display: none; }
-  .m-stop.side { transform: translate(-100%, 40%); padding: 0 20px 0 0; }
+  .m-stop.m-last { transform: translate(-100%, 40%); padding: 0 20px 0 0; }
   .m-stop b { display: block; font-style: normal; font-weight: 500; font-size: 1.0625rem; color: rgba(255, 255, 255, .95); white-space: nowrap; text-shadow: 0 1px 12px rgba(3, 40, 23, .7); }
   @media (min-width: 1200px) { .m-pin, .m-stop { display: block; } }
   .m-top { position: relative; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }

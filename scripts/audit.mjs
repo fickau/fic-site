@@ -49,7 +49,7 @@ for (const a of added) if (secret.test(a.text)) errors.push(`شي يشبه كل�
 // ٤. الترجمة: نص عربي جديد بلا ترجمة في src/content/i18n/en.json
 if (existsSync('dist')) {
   // صفحات عربية فقط (نفس قائمة SKIP في make-en.mjs)، ما تحتاج ترجمة
-  const ARONLY = /^src\/(pages\/(newsletter|knowledge|news|albums|behind|story)|content\/(newsletter|articles|news))/;
+  const ARONLY = /^src\/(pages\/(newsletter|knowledge|news|albums|behind|story|requests)|content\/(newsletter|articles|news))/;
   let missing = [];
   try { missing = JSON.parse(sh('node scripts/make-en.mjs --missing')); } catch { missing = []; }
   const newText = added.filter((a) => /^src\//.test(a.file) && !a.file.endsWith('en.json') && !ARONLY.test(a.file)).map((a) => a.text).join('\n');

@@ -1,0 +1,53 @@
+---
+// صفحة المسؤول: طلبات التسجيل، ومن وين جا كل طلب، وتنزيلها ملف Excel. ما تعرض شي إلا بالرمز (worker/index.js)، وما لها رابط في الموقع.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+---
+<Base title="طلبات التسجيل" description="صفحة خاصة بمسؤولي التسجيل في نادي التمويل والاستثمار، تعرض الطلبات ومن وين جا كل طلب." noindex>
+  <PageHead text="طلبات التسجيل" stretched="طلبات التسجيـــل" lead="للمسؤولين عن التسجيل في النادي بس." />
+  <section class="band"><div class="wrap stack" data-rq>
+    <form class="rq-l" data-login><label for="rq-key">رمز الدخول</label><input id="rq-key" type="password" autocomplete="current-password" required /><button class="btn" type="submit">اعرض الطلبات</button><p class="rq-e" role="alert" data-err hidden></p></form>
+    <div data-out hidden class="stack">
+      <ul class="rq-s" data-src></ul>
+      <div class="rq-b"><button class="btn" type="button" data-csv>نزّلها ملف Excel</button><label><input type="checkbox" data-trial /> اعرض طلبات التجربة</label><p data-n></p></div>
+      <div class="tablebox"><table><thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>الاسم</th><th>الرقم الجامعي</th><th>الجوال</th><th>البريد</th><th>التخصص</th><th>القسم</th><th>جا من</th></tr></thead><tbody data-rows></tbody></table></div>
+    </div>
+  </div></section>
+</Base>
+<script is:inline>
+  (function () {
+    var $ = function (s) { return document.querySelector(s); }, all = [], view = [];
+    var S = { x: 'منصة X', instagram: 'إنستقرام', tiktok: 'تيك توك', linkedin: 'لينكدإن', whatsapp: 'واتساب', telegram: 'تيليجرام', google: 'قوقل', event: 'فعالية', email: 'بريد', direct: 'دخل مباشرة', other: 'رابط ثاني' };
+    var E = { key: 'الرمز غلط', closed: 'ما انضبط رمز الدخول للحين في Cloudflare', slow: 'محاولات كثيرة، جرّب بعد دقيقة' };
+    var when = function (s) { return new Date(s).toLocaleString('en-GB', { timeZone: 'Asia/Riyadh', dateStyle: 'short', timeStyle: 'short' }); };
+    var cells = function (r) { return ['FIC-' + ('000' + r.id).slice(-4), when(r.at), r.name, r.uid, r.phone, r.email, r.major, r.unit, S[r.src] || r.src]; };
+    function draw() {
+      var t = $('[data-trial]').checked; view = all.filter(function (r) { return t || !r.trial; });
+      var c = {}, b = $('[data-rows]'), u = $('[data-src]'); b.textContent = ''; u.textContent = '';
+      var seen = {}; view.forEach(function (r) { c[r.src] = (c[r.src] || 0) + 1; seen[r.uid] = 1; var tr = b.insertRow(); cells(r).forEach(function (v, i) { var d = tr.insertCell(); d.textContent = v; if (i !== 2 && i < 6) d.dir = 'ltr'; }); });
+      Object.keys(c).sort(function (a, z) { return c[z] - c[a]; }).forEach(function (k) { var li = document.createElement('li'), n = document.createElement('b'), l = document.createElement('span'); n.textContent = c[k]; l.textContent = S[k] || k; li.append(n, l); u.append(li); });
+      $('[data-n]').textContent = view.length + ' طلب من ' + Object.keys(seen).length + ' شخص';
+    }
+    $('[data-login]').addEventListener('submit', function (e) {
+      e.preventDefault(); var err = $('[data-err]'); err.hidden = true;
+      fetch('/api/requests', { headers: { authorization: 'Bearer ' + $('#rq-key').value } }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.rows) { err.textContent = E[j.error] || 'صار خطأ، جرّب مرة ثانية'; err.hidden = false; return; }
+        all = j.rows; $('#rq-key').value = ''; $('[data-login]').hidden = true; $('[data-out]').hidden = false; if (!all.some(function (r) { return !r.trial; }) && all.length) $('[data-trial]').checked = true; draw();
+      }).catch(function () { err.textContent = 'صار خطأ، جرّب مرة ثانية'; err.hidden = false; });
+    });
+    $('[data-trial]').addEventListener('change', draw);
+    $('[data-csv]').addEventListener('click', function () {
+      var h = Array.prototype.map.call(document.querySelectorAll('thead th'), function (x) { return x.textContent; });
+      // نص يبدأ برموز المعادلات ينكتب نصًا عاديًا عشان ما يشتغل داخل Excel
+      var q = function (v) { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+      var csv = '\ufeff' + [h].concat(view.map(cells)).map(function (r) { return r.map(q).join(','); }).join('\r\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'fic-requests.csv'; document.body.appendChild(a); a.click(); a.remove();
+    });
+  })();
+</script>
+<style>
+  :global(.site) :is(.rq-l, .rq-b) .btn, :global(.site) :is(.rq-l, .rq-b) .btn:hover { background: var(--green); color: var(--white); } :global(.site) :is(.rq-l, .rq-b) .btn:hover { background: var(--emerald); }
+  .rq-l { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; } .rq-l[hidden] { display: none; } .rq-l label { font-weight: 700; } .rq-l input { min-height: 48px; padding: 0 .9rem; font: inherit; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); min-width: min(20rem, 100%); } .rq-l .btn, .rq-b .btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; min-height: 48px; } .rq-e { color: var(--down); margin: 0; flex-basis: 100%; }
+  .rq-s { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; } .rq-s :global(li) { display: grid; } .rq-s :global(b) { font: 800 2.25rem/1.1 var(--latin); color: var(--link); }
+  .rq-b { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; } .rq-b p { margin: 0; } table { border-collapse: collapse; width: 100%; font-size: .9375rem; } th, .tablebox :global(td) { padding: .6rem .8rem; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; } .tablebox :global(td[dir="ltr"]) { text-align: right; }
+</style>

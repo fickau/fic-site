@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/looks.css';
 import '../styles/peak.css';
+import fromJs from '../scripts/from.js?raw';
 import { getCollection, getEntry } from 'astro:content';
 import { page, asset, isCurrent } from '../lib/url';
 import Icon from '../components/Icon.astro';
@@ -71,6 +72,9 @@ const nav = en ? navEn : navAr;
 // على الرئيسية جزؤها الأعلى شفاف فوق القمة الداكنة، وفي باقي الصفحات بيضاء. التذييل يبقى فيه كل الروابط حتى ما تضيع صفحة.
 const peak = look === 'peak' && !en;
 const peakHome = peak && isCurrent('', path);
+// الشكل العصري (شكل الفيديو) قائمته يمين مثل الشكل 4 (طلب 22 ديسمبر)، والباقي من شكله كما هو
+const mside = look === 'modern' && !en;
+const hasSide = peak || mside;
 const sideNav: { t: string; l: string; h?: string }[] = [
   { t: '', l: 'الرئيسية' },
   { t: 'events', l: 'الفعاليات' },
@@ -89,7 +93,7 @@ const clean = path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^in
 const abs = (file: string) => new URL(file.replace(/^\/+/, ''), Astro.site).href;
 const canonical = live && !noindex ? abs(clean) : null;
 // الصفحات التي لها نسخة إنجليزية (النشرة والمعرفة والأخبار عربية فقط). نفس القاعدة في scripts/make-en.mjs.
-const enUrl = canonical && !/^(newsletter|knowledge|news|albums|behind|story)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
+const enUrl = canonical && !/^(newsletter|knowledge|news|albums|behind|story|requests)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
 // صورة المشاركة في واتساب وغيره: صورة يرفعها المحرر للعدد أو الفعالية إن وُجدت، وإلا صورة تُولَّد لكل صفحة وقت البناء
 // (scripts/make-share.mjs) فيها عنوان الصفحة وخط النادي الصاعد.
 const shareFile = image || `images/share/${(clean || 'index').replace(/\//g, '-')}.jpg`;
@@ -158,7 +162,7 @@ const fontCss = `
   </head>
   <body>
     <div class={`site t-${theme}${en ? ' en' : ''}`} lang={lang} dir={en ? 'ltr' : 'rtl'} style={`--bg-hex:url(${asset('brand/bg_hexagons.jpg', path)});--shot:url(${asset('images/photos/intro-meeting/image.jpg', path)})`}>
-      <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${peak ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : ''}})();`}></script>
+      <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${hasSide ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : ''}})();`}></script>
       <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (v === 'dark' || (!d.classList.contains('look-peak') && v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
         window.addEventListener('pagereveal', function (e) { if (e.viewTransition) document.documentElement.classList.add('vt-in'); });
         // الحركة الكاملة لشكل «فيديو». الأشكال الأربعة الباقية «هادية» (still): بلا حركة تشتغل لحالها، لكن التأشير والضغط
@@ -212,7 +216,7 @@ const fontCss = `
           box.hidden = false; mark();
         })();
       </script>}
-      {!peak && <><div class="util">
+      {!hasSide && <><div class="util">
         <div class="wrap">
           <span class="util-aff">{T.aff}</span>
           <div class="util-act">
@@ -269,8 +273,8 @@ const fontCss = `
           b.addEventListener('click', function () { b.setAttribute('aria-expanded', String(n.classList.toggle('open'))); });
         })();
       </script>
-      <div class:list={['pk-shell', { pk: peak, home: peakHome }]}>
-      {peak && <>
+      <div class:list={['pk-shell', { pk: peak, home: peakHome, 'pk-m': mside }]}>
+      {hasSide && <>
         <aside class="side" id="side" aria-label="القائمة">
           <div class="side-in">
             <div class="dk">
@@ -284,14 +288,15 @@ const fontCss = `
                 <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
               </div>
               <nav aria-label={T.navLabel}>
-                {sideNav.map((n, i) => <a href={page(n.t, path) + (n.h ?? '')} style={`--n:${i}`} aria-current={!n.h && isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a>)}
+                {(mside ? nav : sideNav).map((n, i) => <a href={page(n.t, path) + (n.h ?? '')} style={`--n:${i}`} aria-current={!n.h && isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a>)}
               </nav>
             </div>
             <div class="lt">
               <p class="side-h">من النادي</p>
-              {sideMore.map((n) => <a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a>)}
+              {(mside ? sideMore.filter((x) => !nav.some((n) => n.t === x.t)) : sideMore).map((n) => <a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a>)}
               <div class="side-tools">
                 {cta && !peakHome && <a class="side-cta" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a>}
+                {!cta && mside && <a class="side-cta" href={page('membership', path)}>{T.join}</a>}
                 <Search />
               </div>
             </div>
@@ -326,6 +331,7 @@ const fontCss = `
         </script>
       </>}
       <div class="pk-b">
+      {mside && progress && <div class="rb pk-rb" aria-hidden="true" hidden><i></i></div>}
       <main id="main">
         <slot />
         <div class="print-only"><p><strong>{siteName}</strong></p><p>{T.aff}</p><p class="pu" dir="ltr" data-print-url></p></div>
@@ -390,6 +396,7 @@ const fontCss = `
           <a href={page('membership', path)} aria-current={isCurrent('membership', path) ? 'page' : undefined}><Icon name="users" /><span>العضويات</span></a>
         </nav>
       )}
+      <script is:inline set:html={fromJs}></script>
       <script is:inline set:html={motionJs}></script>
       <script is:inline set:html={lightboxJs}></script>
       <script is:inline set:html={clipsJs}></script>

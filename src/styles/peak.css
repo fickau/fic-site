@@ -257,3 +257,22 @@ html.side-off .pk-hero .in { padding-top: 76px; padding-inline-start: 56px; }
 .site .pk.home .side .pk-q :is(.mode, .lang) { color: #fff; border-color: rgba(255, 255, 255, .4); }
 @media (max-width: 900px) { html.side-open .site .pk.home .side .pk-q :is(.mode, .lang) { color: var(--pk-ink); border-color: var(--line); } }
 .site .pk-q :is(.mode, .lang):hover { border-color: var(--citrus); }
+
+/* ===== الشكل العصري بقائمة يمين ===== نفس هيكل القائمة، وزوايا العصري الدائرية */
+.pk-m { --side: 236px; --pk-ink: var(--head); --lime: var(--citrus); display: grid; grid-template-columns: var(--side) minmax(0, 1fr); position: relative; flex: 1; }
+.pk-m .side { border: 0; }
+.site .pk-m .side nav a, .site .pk-m .side .lt > a { border: 0; border-radius: 12px; padding: 9px 14px; margin-inline: -4px; }
+.pk-m .side nav { gap: 2px; margin-top: 18px; }
+.site .pk-m .side a[aria-current="page"] { background: var(--mint); color: var(--link); }
+.site .pk-m .side nav a:hover, .site .pk-m .side .lt > a:hover { background: var(--mint); }
+.pk-m .side .side-h { padding-inline: 10px; }
+.site .pk-m .side :is(.side-x, .mode, .lang), .site .pk-m .side .side-cta, .site .pk-m .pk-top .side-o { border-radius: 999px; }
+.site .pk-m .side .side-cta { justify-self: stretch; text-align: center; padding-block: 11px; }
+.pk-m .pk-top { position: sticky; top: 0; z-index: 40; }
+.pk-rb { position: fixed; inset-inline: 0; top: 0; z-index: 50; }
+@media (max-width: 900px) { .pk-m { display: block; } }
+html.side-off .pk-m { display: block; }
+.site .pk-m .side nav a::after { content: none; }
+.dm .pk-m :is(.side, .pk-top) .logo .lg-w { display: block; } .dm .pk-m :is(.side, .pk-top) .logo .lg-c { display: none; }
+.dm .site .pk-m .side a[aria-current="page"] { color: var(--citrus); }
+@media print { .pk-m { display: block; } }

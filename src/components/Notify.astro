@@ -5,7 +5,7 @@ import { getCollection, getEntry } from 'astro:content';
 import { CLUB_EMAIL } from '../lib/club';
 interface Props { tone?: 'main' | 'dark' }
 const { tone = 'main' } = Astro.props;
-const anyOpen = (await getCollection('membership')).some((t) => t.data.open && t.data.formUrl);
+const anyOpen = (await getCollection('membership')).some((t) => t.data.open);
 const formUrl = (await getEntry('site', 'index'))?.data.notifyUrl;
 const subject = 'نبّهني لما يفتح التقديم على العضوية';
 const body = [
