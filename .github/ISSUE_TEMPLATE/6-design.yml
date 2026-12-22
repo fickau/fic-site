@@ -1,0 +1,40 @@
+name: فكرة تصميم
+description: شكل قسم أو صفحة، ألوان، ترتيب، أو حركة. تتنفذ وتشوفها في رابط معاينة
+title: "تصميم: "
+labels: ["شكل"]
+body:
+  - type: markdown
+    attributes:
+      value: "ما تحتاج موافقة قبل ما ترسل. فكرتك تتنفذ على الشكل اللي تختاره بس، ويوصلك رابط تشوفها فيه وتعدّل عليها. هذي المهمة عامة ويشوفها الكل."
+  - type: dropdown
+    id: look
+    attributes:
+      label: على أي شكل؟
+      description: بدّل بين الثلاثة من الشريط الأخضر أعلى الموقع.
+      options:
+        - قمة داكنة
+        - شكل الفيديو
+        - الورقة
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: أي صفحة أو قسم؟
+      placeholder: مثل الرئيسية، قسم الفعاليات
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: وش تبي يصير؟
+      description: اوصفه كأنك تشرحه لشخص قدامك. وش يشوف الزائر، ووش يتغير عن الحين.
+    validations:
+      required: true
+  - type: textarea
+    id: ref
+    attributes:
+      label: مثال يشبه فكرتك
+      description: اختياري. رابط موقع، أو صورة، أو رسمة بيدك. اسحبها هنا.
+    validations:
+      required: false
