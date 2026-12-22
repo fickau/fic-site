@@ -15,7 +15,7 @@
 .side .dk { padding: 24px 20px 18px; }
 .side .x { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .side .logo img { width: 150px; height: auto; display: block; }
-.side .lg-w, .pk-top .lg-w { display: none; }
+.side .logo .lg-w, .pk-top .logo .lg-w { display: none; }
 .site .side .side-x { background: none; border: 1px solid var(--line); color: var(--pk-ink); font: inherit; font-size: .875rem; padding: 3px 10px; cursor: pointer; }
 .side nav { display: grid; margin-top: 26px; }
 .site .side nav a, .site .side .lt > a { text-decoration: none; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 1.0625rem; color: var(--pk-ink); font-weight: 500; }
@@ -236,10 +236,10 @@ html.side-off .pk-hero .in { padding-top: 76px; padding-inline-start: 56px; }
 .leaders details p { font-size: .9375rem; margin: .5rem 0 0; }
 
 /* زر الوضع الداكن في القائمة الجانبية، وألوان الشكل 4 لما الزائر يختار الداكن */
-.site .side-tools .mode { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; padding: 0; font: inherit; font-size: .9375rem; color: var(--muted); cursor: pointer; }
-.site .side-tools .mode[hidden] { display: none; }
-.side-tools .mode .i-sun, .dm .side-tools .mode .i-moon { display: none; }
-.dm .side-tools .mode .i-sun { display: block; }
+.site .side-q .mode { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; padding: 0; font: inherit; font-size: .9375rem; color: var(--muted); cursor: pointer; }
+.site .side-q .mode[hidden] { display: none; }
+.side-q .mode .i-sun, .dm .side-q .mode .i-moon { display: none; }
+.dm .side-q .mode .i-sun { display: block; }
 .dm .pk { --pk-ink: #E6EEE8; --pk-bg: #0A1711; }
 .site .pk-none { grid-column: 1 / -1; margin: 0; color: var(--muted); }
 /* «أضف لتقويمك» في شريط الفعالية القادمة: يفتح لفوق عشان ما ينقص تحت القمة */
@@ -249,3 +249,11 @@ html.side-off .pk-hero .in { padding-top: 76px; padding-inline-start: 56px; }
 .dm .pk .alb em, .dm .pk .bar .k, .dm .pk .bar .d b { color: var(--link); }
 .dm .site .pk .side a[aria-current="page"], .dm .site .pk .side a:hover { color: var(--lime); }
 .dm .site .pk .side .side-cta:hover, .dm .site .pk .bar .go:hover { background: var(--green-hi); }
+
+/* الوضع الداكن والإنجليزي تحت الشعار */
+.side-q { display: flex; gap: .5rem; margin: 1.25rem 0 0; } .side .side-q + nav { margin-top: 10px; }
+.site .side-q .mode, .site .side-q .lang { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: 0 .5rem; border: 1px solid var(--line); font-size: .9375rem; font-weight: 500; color: var(--pk-ink); text-decoration: none; white-space: nowrap; }
+.site .side-q .mode[hidden] { display: none; }
+.site .pk.home .side .side-q :is(.mode, .lang) { color: #fff; border-color: rgba(255, 255, 255, .4); }
+@media (max-width: 900px) { html.side-open .site .pk.home .side .side-q :is(.mode, .lang) { color: var(--pk-ink); border-color: var(--line); } }
+.site .side-q :is(.mode, .lang):hover { border-color: var(--citrus); }

@@ -9,6 +9,7 @@ import { loadHome, months } from '../lib/home';
 import { loadEvents, type EventItem } from '../lib/events';
 import { getCollection } from 'astro:content';
 import RiseLine from './RiseLine.astro';
+import Leader from './Leader.astro';
 import AddCal from './AddCal.astro';
 const path = Astro.url.pathname;
 const { latest, nextEvent, pastEvents } = await loadHome();
@@ -57,6 +58,8 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
     ) : <div class="bar"><p class="todo">[الفعالية القادمة]</p></div>}
   </div>
 </section>
+
+<Leader />
 
 <section class="pk-sec">
   <div class="pk-wrap" data-tabs>

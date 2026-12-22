@@ -358,7 +358,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .person.sup .r { color: var(--head); }
 .unit .mand { margin: -.25rem 0 .65rem; color: var(--muted); font-size: .9375rem; line-height: 1.6; }
 .about-top { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: start; }
-.about-top .side { gap: 1.4rem; } .about-top .side > div { display: grid; gap: .35rem; }
+.about-top .a-side { gap: 1.4rem; } .about-top .a-side > div { display: grid; gap: .35rem; }
 .about-top .main { display: grid; gap: 1.5rem; }
 .gap-s { gap: .75rem; }
 @media (max-width: 900px) { .about-top { grid-template-columns: minmax(0, 1fr); } }

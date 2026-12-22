@@ -249,6 +249,13 @@ export default config({
         vision: fields.text({ label: 'الرؤية', multiline: true }),
         mission: fields.text({ label: 'الرسالة', multiline: true }),
         goals: fields.array(fields.text({ label: 'هدف' }), { label: 'أهداف النادي العامة', itemLabel: (p) => p.value }),
+        leader: fields.object({
+          quote: fields.text({ label: 'نص الكلمة', description: 'حرفيًا من مصدرها، بلا تعديل.', multiline: true }),
+          mark: fields.text({ label: 'الكلمات المميزة داخل النص' }),
+          name: fields.text({ label: 'الاسم' }),
+          role: fields.text({ label: 'الصفة' }),
+          image: fields.text({ label: 'مسار الصورة' }),
+        }, { label: 'كلمة ولي العهد (الرئيسية)' }),
         fields: pair('المجال', 'الوصف'),
         channels: pair('القناة', 'الوصف'),
         memberGets: fields.array(fields.text({ label: 'الميزة' }), { label: 'يحصل العضو على', description: 'سطر قصير لكل ميزة، يظهر في صفحة العضويات والرئيسية. اكتب فقط ما يقدمه النادي فعلًا (مثل شهادة حضور أو ساعات تطوعية لو كانت تُعطى).', itemLabel: (p) => p.value }),
