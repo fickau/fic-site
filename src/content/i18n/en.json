@@ -2551,6 +2551,130 @@
   {
    "ar": "ولي العهد رئيس مجلس الوزراء، حفظه الله",
    "en": "Crown Prince and Prime Minister"
+  },
+  {
+   "ar": "سجّل في النادي",
+   "en": "Join the club"
+  },
+  {
+   "ar": "لطلاب وطالبات جامعة الملك عبدالعزيز من أي تخصص.",
+   "en": "For King Abdulaziz University students of any major."
+  },
+  {
+   "ar": "نسخة تجربة: التقديم الرسمي يفتح مع بداية الترم، واللي ينرسل الحين ينحسب تجربة.",
+   "en": "Trial version: applications officially open at the start of the term. Anything sent now counts as a test."
+  },
+  {
+   "ar": "الاسم الكامل",
+   "en": "Full name"
+  },
+  {
+   "ar": "اكتب اسمك الأول واسم العائلة",
+   "en": "Enter your first and last name"
+  },
+  {
+   "ar": "الرقم الجامعي 7 أرقام",
+   "en": "The university ID has 7 digits"
+  },
+  {
+   "ar": "رقم الجوال",
+   "en": "Mobile number"
+  },
+  {
+   "ar": "اكتب رقم جوال سعودي يبدأ بـ 05",
+   "en": "Enter a Saudi mobile number starting with 05"
+  },
+  {
+   "ar": "تأكد من كتابة البريد",
+   "en": "Check the email address"
+  },
+  {
+   "ar": "التخصص",
+   "en": "Major"
+  },
+  {
+   "ar": "اكتب تخصصك",
+   "en": "Enter your major"
+  },
+  {
+   "ar": "القسم اللي تبي تنضم له",
+   "en": "Department you want to join"
+  },
+  {
+   "ar": "اختر القسم",
+   "en": "Choose a department"
+  },
+  {
+   "ar": "اختر قسم",
+   "en": "Choose a department"
+  },
+  {
+   "ar": "الأنشطة والفعاليات",
+   "en": "Activities and events"
+  },
+  {
+   "ar": "الموارد البشرية",
+   "en": "Human resources"
+  },
+  {
+   "ar": "الإعلام",
+   "en": "Media"
+  },
+  {
+   "ar": "العلاقات العامة",
+   "en": "Public relations"
+  },
+  {
+   "ar": "الإدارة المالية",
+   "en": "Finance"
+  },
+  {
+   "ar": "الأبحاث",
+   "en": "Research"
+  },
+  {
+   "ar": "اترك هذي الخانة فاضية",
+   "en": "Leave this field empty"
+  },
+  {
+   "ar": "أرسل طلبك",
+   "en": "Send your application"
+  },
+  {
+   "ar": "جاري الإرسال…",
+   "en": "Sending…"
+  },
+  {
+   "ar": "نستخدم بياناتك لمراجعة طلبك والتواصل معك بس.",
+   "en": "We only use your details to review your application and contact you."
+  },
+  {
+   "ar": "ما وصل طلبك. تأكد من الاتصال وأرسله مرة ثانية.",
+   "en": "Your application didn't go through. Check your connection and send it again."
+  },
+  {
+   "ar": "وصل طلبك",
+   "en": "We got your application"
+  },
+  {
+   "ar": "رقم طلبك",
+   "en": "Your application number is"
+  },
+  {
+   "ar": "نراجعه ونتواصل معك على جوالك أو بريدك لموعد المقابلة.",
+   "en": "We'll review it and contact you by phone or email to set an interview."
+  },
+  {
+   "ar": "لا. تعبّي نموذج التسجيل في صفحة العضويات، وتُراجع الطلبات وتُجرى مقابلات قبل القبول.",
+   "en": "No. Fill in the form on the membership page. We review applications and hold interviews before accepting members."
+  },
+  {
+   "ar": "الرقم الجامعي {} أرقام",
+   "en": "The university ID has {1} digits"
+  },
+  {
+   "ar": "اكتب رقم جوال سعودي يبدأ بـ {}",
+   "en": "Enter a Saudi mobile number starting with {1}"
   }
  ]
 }

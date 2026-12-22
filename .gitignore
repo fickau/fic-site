@@ -6,3 +6,5 @@ shots
 .env
 dist-video
 audit-report.md
+.wrangler
+.dev.vars

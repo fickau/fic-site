@@ -5,16 +5,19 @@ import Tracks from '../components/Tracks.astro';
 import Notify from '../components/Notify.astro';
 import Dots from '../components/Dots.astro';
 import Gets from '../components/Gets.astro';
+import Join from '../components/Join.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import { getCollection, getEntry } from 'astro:content';
 import { page } from '../lib/url';
 const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const total = tracks.reduce((s, t) => s + (t.members ?? 0), 0);
 const year = (await getEntry('record', 'index'))?.data.year;
-const anyOpen = (await getCollection('membership')).some((t) => t.data.open && t.data.formUrl);
+const anyOpen = (await getCollection('membership')).some((t) => t.data.open);
 const settings = (await getEntry('site', 'index'))?.data;
 const social = settings?.social;
-const fields = ['الاسم', 'البريد الإلكتروني', 'الرقم الجامعي', 'حساب لينكدإن', 'حسابات أخرى إن وُجدت', 'نبذة تعريفية قصيرة', 'القسم المفضّل في النادي'];
+// النموذج يظهر والتقديم مفتوح، وفي النسخة الأولية يظهر للتجربة (الطلبات تنوسم «تجربة»)
+const std = tracks.find((t) => t.code === 'STD');
+const showForm = Boolean(std?.open || settings?.showDraftBanner);
 ---
 <Base title="العضويات" description="مسارات العضوية في نادي التمويل والاستثمار: العضوية الأساسية للطلبة، عضوية الخريجين، وعضوية الخبراء، وطريقة التقديم.">
   <PageHead text="العضويات" stretched="العضويـــات" lead="ثلاثة مسارات: للطلبة، للخريجين، وللخبراء. اختر المسار المناسب لك." />
@@ -26,7 +29,7 @@ const fields = ['الاسم', 'البريد الإلكتروني', 'الرقم �
       {/* البطاقات مختصرة: إجراءات كل مسار في تبويبات «التقديم حسب المسار» تحت، فما نكررها هنا (ملاحظة رسيل) */}
       <Tracks compact />
       <p class="note">ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية. <a href={page('quiz', Astro.url.pathname)}>ابدأ الاختبار</a></p>
-      {!anyOpen && (
+      {!anyOpen && !showForm && (
         <div class="nextstep">
           <p>
             التقديم مغلق حاليًا. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.
@@ -40,6 +43,7 @@ const fields = ['الاسم', 'البريد الإلكتروني', 'الرقم �
       )}
     </div>
   </section>
+  {showForm && <Join />}
   <section class="band">
     <div class="wrap stack" data-tabs>
       <h2 class="h2"><span>التقديم حسب المسار</span></h2>
@@ -51,17 +55,15 @@ const fields = ['الاسم', 'البريد الإلكتروني', 'الرقم �
           <div class="stack">
             <h3 class="h3">{t.name}</h3>
             <p>{t.audience}</p>
-            <p><span class={`badge ${t.open && t.formUrl ? 'open' : 'closed'}`}>{t.open && t.formUrl ? 'التقديم مفتوح' : 'التقديم مغلق حاليًا'}</span></p>
+            <p><span class={`badge ${t.open ? 'open' : 'closed'}`}>{t.open ? 'التقديم مفتوح' : 'التقديم مغلق حاليًا'}</span></p>
             {t.open && t.formUrl && <p><a class="btn" href={t.formUrl} rel="noopener">قدّم على {t.name}</a></p>}
           </div>
           <div class="stack">
             <h4 class="h4">إجراءات الانضمام</h4>
             <ul class="list">{t.points.map((p) => <li>{p}</li>)}</ul>
-            {t.code === 'STD' && <><h4 class="h4">بيانات نموذج التقديم</h4><ul class="list">{fields.map((f) => <li>{f}</li>)}</ul></>}
           </div>
         </div>
       ))}
-      <p class="note">لا تحتاج إلى إنشاء حساب في الموقع، والموقع لا يستقبل طلبات ولا بيانات شخصية. عند فتح التقديم يظهر هنا رابط نموذج التقديم، وتُراجع الطلبات ويتواصل النادي مع المتقدمين عبر البريد الإلكتروني.</p>
     </div>
   </section>
 </Base>

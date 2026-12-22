@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/looks.css';
 import '../styles/peak.css';
+import fromJs from '../scripts/from.js?raw';
 import { getCollection, getEntry } from 'astro:content';
 import { page, asset, isCurrent } from '../lib/url';
 import Icon from '../components/Icon.astro';
@@ -92,7 +93,7 @@ const clean = path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^in
 const abs = (file: string) => new URL(file.replace(/^\/+/, ''), Astro.site).href;
 const canonical = live && !noindex ? abs(clean) : null;
 // الصفحات التي لها نسخة إنجليزية (النشرة والمعرفة والأخبار عربية فقط). نفس القاعدة في scripts/make-en.mjs.
-const enUrl = canonical && !/^(newsletter|knowledge|news|albums|behind|story)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
+const enUrl = canonical && !/^(newsletter|knowledge|news|albums|behind|story|requests)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
 // صورة المشاركة في واتساب وغيره: صورة يرفعها المحرر للعدد أو الفعالية إن وُجدت، وإلا صورة تُولَّد لكل صفحة وقت البناء
 // (scripts/make-share.mjs) فيها عنوان الصفحة وخط النادي الصاعد.
 const shareFile = image || `images/share/${(clean || 'index').replace(/\//g, '-')}.jpg`;
@@ -395,6 +396,7 @@ const fontCss = `
           <a href={page('membership', path)} aria-current={isCurrent('membership', path) ? 'page' : undefined}><Icon name="users" /><span>العضويات</span></a>
         </nav>
       )}
+      <script is:inline set:html={fromJs}></script>
       <script is:inline set:html={motionJs}></script>
       <script is:inline set:html={lightboxJs}></script>
       <script is:inline set:html={clipsJs}></script>
