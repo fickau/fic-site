@@ -87,6 +87,7 @@
 6. **أي نص عربي جديد** يحتاج ترجمته في `src/content/i18n/en.json`. الصفحات العربية فقط تنضاف لـ `SKIP` في `scripts/make-en.mjs`.
 7. **الوصولية:** نص بديل لكل صورة، تباين ألوان كافي، وعناصر تفاعلية حقيقية (`button`، `a`).
 8. **الجوال أول.** جرّب عرض 390 بكسل.
+9. **كلمة ولي العهد وصورته تبقى** في الرئيسية بكل الأشكال، ومعها أي شكل جديد (`src/components/Leader.astro`). نصها وصورتها واسمه ومنصبه ما تتغيّر. مكانها في الصفحة يتغيّر عادي.
 
 ## ملفات تقرأها قبل تعديل الشكل
 `src/layouts/Base.astro` · `src/components/HomePeak.astro` · `src/styles/peak.css` · `src/styles/global.css` · `src/lib/looks.ts`
