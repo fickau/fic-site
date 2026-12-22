@@ -1,7 +1,7 @@
 ---
 // «قصة التأسيس»: معنى شعار النادي، ومن أسّسه (قرار اجتماع 8 ديسمبر).
 // معنى الشعار من دليل هوية النادي (FIC_Design_Kit_v5)، وأجزاؤه الثلاثة صور مقصوصة من الدليل نفسه.
-// المؤسسان من «كلمة القيادة» في تقرير لجنة الأبحاث (10 ديسمبر 2026). سنة التأسيس ما وصلت، فمكانها معلَّم.
+// المؤسسان من «كلمة القيادة» في تقرير لجنة الأبحاث (10 ديسمبر 2026). القصة وسنة التأسيس من سنا، صاحبة الصفحة (مهمة 42).
 // «صنّاع الموقع» مؤجل بطلب مسؤول المشروع (12 ديسمبر).
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
@@ -18,9 +18,24 @@ const founders = [
 ];
 ---
 <Base title="قصة التأسيس" description="معنى شعار نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ومن أسّسه.">
-  <PageHead text="قصة التأسيس" stretched="قصة التأسيس" lead="معنى شعار النادي، ومن أسّسه." />
+  <PageHead text="قصة التأسيس" stretched="قصة التأسيس" lead="لكل أثر بداية، ولكل طموح حكاية." />
   <section class="band">
     <div class="wrap story">
+      <h2 class="h2">كيف بدأ النادي</h2>
+      <div class="tale">
+        <p>من شغف فردي إلى طموح مشترك، بدأت رحلة نادي التمويل والاستثمار.</p>
+        <p>كان حازم نياز يبحث عن مساحة يتبادل فيها المعرفة مع من يشاركونه اهتمامه بالمال والاستثمار. وبعد نحو عشرين رسالة ولقاء استمر قرابة ست ساعات، بدأت رحلة امتدت عامًا من البحث والتحليل.</p>
+        <p>ومع تنظيم ورشة جمعت الطلاب والأكاديميين، أدرك أن هذا الشغف يمكن أن يتحول إلى مجتمع يجمع المهتمين بالمجال.</p>
+        <p>وبموافقة إدارة الجامعة وعمادة شؤون الطلاب، أصبحت الفكرة حقيقة، ونشأ نادي التمويل والاستثمار ليكون مساحة للتعلم والتطور وصناعة الفرص.</p>
+        <p class="src">المصدر: سلسلة «أثر قائد»، جمعية الأندية الطلابية الجامعية.</p>
+        <p class="yr">سنة التأسيس: <b>2026</b></p>
+      </div>
+
+      <h2 class="h2">المؤسسون</h2>
+      <ul class="founders">
+        {founders.map((f) => <li data-rv><p class="fn">{f.n}</p><p class="fr">{f.r}</p></li>)}
+      </ul>
+
       <h2 class="h2">معنى الشعار</h2>
       <p class="lead">يمتزج شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.</p>
       <figure class="logo-idea">
@@ -33,28 +48,16 @@ const founders = [
         <img class="whole" data-rv="scale" src={asset('brand/arrow_mark_color.png', path)} alt="" width="160" height="160" loading="lazy" />
         <figcaption class="vh">فكرة شعار النادي: الدعم، ثم المقاومة، ثم الانطلاق، تكوّن معًا السهم الصاعد</figcaption>
       </figure>
-
-      <h2 class="h2">كيف بدأ النادي</h2>
-      <div class="tale">
-        <p>بدأت الفكرة من طالب مهتم بالمال والاستثمار، يدور في الجامعة على أحد يناقشه. تنقّل حازم نياز بين مكاتب أعضاء هيئة التدريس، وبعد قرابة عشرين رسالة حصل على لقاء امتد نحو ست ساعات.</p>
-        <p>بعده قضى سنة كاملة في البحث والتحليل، ثم جمع أكاديميين وطلابًا في ورشة عرض فيها ما وصل إليه. وقتها اتضح له أن الجامعة تحتاج مكانًا يجمع المهتمين بهذا المجال.</p>
-        <p>قدّم طلب التأسيس إلى إدارة الجامعة وعمادة شؤون الطلاب، وجاءت الموافقة، وصار النادي مفتوحًا لكل طالب يحمل الشغف نفسه.</p>
-        <p class="src">المصدر: سلسلة «أثر قائد»، جمعية الأندية الطلابية الجامعية.</p>
-      </div>
-
-      <h2 class="h2">المؤسسون</h2>
-      <ul class="founders">
-        {founders.map((f) => <li data-rv><p class="fn">{f.n}</p><p class="fr">{f.r}</p></li>)}
-      </ul>
-      <p class="todo">[سنة تأسيس النادي]</p>
     </div>
   </section>
 </Base>
 <style>
   .tale { max-width: 42rem; margin: 1rem 0 3rem; display: grid; gap: 1rem; line-height: 1.9; }
   .tale p { margin: 0; }
+  .tale .yr { justify-self: start; border-inline-start: 4px solid var(--vivid); background: var(--mint); padding: .6rem 1.1rem; font-weight: 500; color: var(--head); }
+  .tale .yr b { font-weight: 800; font-size: 1.25rem; }
   .tale .src { color: var(--muted); font-size: .9375rem; }
-  .logo-idea { margin: 1.5rem 0 3rem; background: var(--mint); padding: 2rem 1.5rem; display: grid; justify-items: center; gap: 1.25rem; }
+  .logo-idea { margin: 1.5rem 0 0; background: var(--mint); padding: 2rem 1.5rem; display: grid; justify-items: center; gap: 1.25rem; }
   .parts { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; flex-wrap: wrap; }
   .part { display: grid; justify-items: center; gap: .6rem; }
   .part img { width: clamp(64px, 9vw, 104px); height: auto; }
@@ -64,7 +67,7 @@ const founders = [
   .eq i { flex: 1; height: 1px; background: #D3E6BE; }
   .eq span { font-family: "Montserrat", var(--text); font-size: 1.75rem; color: var(--muted); }
   .whole { width: clamp(120px, 18vw, 180px); height: auto; }
-  .founders { list-style: none; margin: 1rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+  .founders { list-style: none; margin: 1rem 0 3rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
   .founders li { background: var(--card); border: 1px solid var(--line); border-top: 4px solid #86C242; padding: 1rem 1.25rem; }
   .fn { margin: 0; font-weight: 700; font-size: 1.1875rem; color: var(--pk-ink, var(--head)); }
   .fr { margin: .25rem 0 0; color: var(--muted); font-size: .9375rem; }
