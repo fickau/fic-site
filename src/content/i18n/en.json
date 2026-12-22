@@ -2851,6 +2851,50 @@
   {
    "ar": "لجنة الأبحاث تنشر بحث «تكافل الراجحي»",
    "en": "The Research Committee publishes a paper on Al Rajhi Takaful"
+  },
+  {
+   "ar": "البريد الجامعي",
+   "en": "University email"
+  },
+  {
+   "ar": "اكتب بريدك الجامعي، وينتهي بـ stu.kau.edu.sa",
+   "en": "Enter your university email. It ends with stu.kau.edu.sa"
+  },
+  {
+   "ar": "طلبك واصلنا من قبل بنفس الرقم الجامعي أو البريد، فما يحتاج ترسله مرة ثانية. لو ما كنت أنت اللي أرسلته، راسلنا من صفحة التواصل.",
+   "en": "We already have an application with this university ID or email, so there is no need to send it again. If it wasn't you, reach us through the contact page."
+  },
+  {
+   "ar": "محاولات كثيرة. انتظر شوي وجرّب مرة ثانية.",
+   "en": "Too many attempts. Wait a little and try again."
+  },
+  {
+   "ar": "باقي خطوة: أكّد بريدك",
+   "en": "One step left: confirm your email"
+  },
+  {
+   "ar": "أرسلنا رمز على بريدك الجامعي. اكتبه هنا عشان نتأكد إن الطلب منك.",
+   "en": "We sent a code to your university email. Enter it here so we know the application is yours."
+  },
+  {
+   "ar": "رمز التأكيد",
+   "en": "Confirmation code"
+  },
+  {
+   "ar": "الرمز غلط. تأكد منه وجرّب مرة ثانية.",
+   "en": "That code is wrong. Check it and try again."
+  },
+  {
+   "ar": "انتهى الرمز. ارجع للنموذج وأرسله من جديد، ويوصلك رمز ثاني.",
+   "en": "The code has expired. Go back to the form and send it again to get a new one."
+  },
+  {
+   "ar": "أكّد طلبك",
+   "en": "Confirm application"
+  },
+  {
+   "ar": "ارجع للنموذج",
+   "en": "Back to the form"
   }
  ]
 }

@@ -16,10 +16,36 @@
 
 رابط بلا إضافة يشتغل عادي، والموقع يحاول يعرف المصدر لحاله.
 
-## كيف نشوف الطلبات
-صفحة `/requests`، وتفتح برمز سري. فيها كل الطلبات، وعدد اللي جا من كل مكان، وتنزيل ملف Excel.
+## التأكد من الطالب ومنع التكرار
+- التسجيل بالبريد الجامعي بس (`@stu.kau.edu.sa`)، ويوصله رمز يكتبه في الصفحة. الرمز يثبت إن صاحب الطلب طالب في الجامعة ويملك هذا البريد. الرقم الجامعي نفسه ينتأكد منه ببطاقته في المقابلة، لأن ما عندنا ربط مع أنظمة الجامعة.
+- كل رقم جامعي وبريد له طلب واحد. يقدر يقدّم من جديد لو اعتذرنا منه، أو مرّ 150 يوم على طلبه وما انقبل.
 
-الرمز يحطه المالك (Owner) في Cloudflare: Workers ثم fic-kau ثم Settings ثم Variables and Secrets. الاسم `ADMIN_KEY`، والنوع Secret، و12 حرف على الأقل.
+## كيف نشوف الطلبات
+صفحة `/requests`. كل طلب له قرار: مقابلة، أو قبول، أو اعتذار، ومعه رسالة جاهزة للطالب تتعدّل قبل الإرسال، واسم المسؤول اللي قرر.
+للتجربة بدون رمز وببيانات وهمية: `/requests?demo`.
+
+- **رمز المالك:** يحطه المالك (Owner) في Cloudflare: Workers ثم fic-kau ثم Settings ثم Variables and Secrets. الاسم `ADMIN_KEY`، والنوع Secret، و12 حرف على الأقل.
+- **رمز كل مسؤول:** المالك يدخل برمزه، وتحت في «المسؤولون» يضيف الاسم، ويطلع رمز خاص فيه مرة وحدة. ولو طلع من الفريق يوقف رمزه لحاله.
+
+## تشغيل الرسائل (مرة وحدة، من حساب بريد النادي)
+بدون هذي الخطوة التسجيل يشتغل عادي، بس بلا رمز تأكيد وبلا رسائل. ما تحتاج اشتراك مدفوع. حساب Gmail العادي له حد يومي 100 مستلم تقريبًا؛ لو انتهى، الطلب ينحفظ ويتعلّم «ما تأكد».
+
+1. من حساب النادي افتح https://script.google.com وسوّ مشروع جديد، والصق هذا:
+
+```js
+function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  var ok = d.key === PropertiesService.getScriptProperties().getProperty('KEY');
+  if (ok) MailApp.sendEmail({ to: d.to, subject: d.subject, body: d.body, name: 'نادي التمويل والاستثمار' });
+  return ContentService.createTextOutput(JSON.stringify({ ok: ok })).setMimeType(ContentService.MimeType.JSON);
+}
+```
+
+2. من Project Settings ثم Script Properties أضف `KEY` وقيمته كلمة سر طويلة عشوائية.
+3. من Deploy ثم New deployment ثم Web app: Execute as «Me»، و Who has access «Anyone». وافق على الصلاحية وانسخ الرابط.
+4. في Cloudflare (نفس مكان `ADMIN_KEY`) أضف كـ Secret: `MAIL_HOOK_URL` (الرابط)، و`MAIL_HOOK_KEY` (نفس كلمة السر). واختياري `NOTIFY_EMAIL` لو تبون التنبيه يوصل بريد غير بريد النادي.
+
+تنبيه الطلبات الجديدة يوصل رسالة وحدة كل نصف ساعة بالكثير، وفيها العدد والرابط بس.
 
 ## فتح التقديم
 في `src/content/membership/standard.yaml` غيّر `open: false` إلى `open: true`. قبلها النموذج يظهر للتجربة بس، والطلبات تنوسم «تجربة».

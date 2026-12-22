@@ -17,12 +17,22 @@ const units = ['الأنشطة والفعاليات', 'الموارد البشر
       <p class="f"><label for="j-name">الاسم الكامل</label><input id="j-name" name="name" type="text" autocomplete="name" maxlength="80" required /><span class="e" id="j-name-e">اكتب اسمك الأول واسم العائلة</span></p>
       <p class="f"><label for="j-uid">الرقم الجامعي</label><input id="j-uid" name="uid" type="text" inputmode="numeric" autocomplete="off" maxlength="12" dir="ltr" required /><span class="e" id="j-uid-e">الرقم الجامعي 7 أرقام</span></p>
       <p class="f"><label for="j-phone">رقم الجوال</label><input id="j-phone" name="phone" type="tel" autocomplete="tel" maxlength="18" placeholder="05…" dir="ltr" required /><span class="e" id="j-phone-e">اكتب رقم جوال سعودي يبدأ بـ 05</span></p>
-      <p class="f"><label for="j-email">البريد الإلكتروني</label><input id="j-email" name="email" type="email" autocomplete="email" maxlength="120" spellcheck="false" dir="ltr" required /><span class="e" id="j-email-e">تأكد من كتابة البريد</span></p>
+      <p class="f"><label for="j-email">البريد الجامعي</label><input id="j-email" name="email" type="email" autocomplete="email" maxlength="120" spellcheck="false" placeholder="@stu.kau.edu.sa" dir="ltr" required /><span class="e" id="j-email-e">اكتب بريدك الجامعي، وينتهي بـ stu.kau.edu.sa</span></p>
       <p class="f"><label for="j-major">التخصص</label><input id="j-major" name="major" type="text" autocomplete="off" maxlength="60" required /><span class="e" id="j-major-e">اكتب تخصصك</span></p>
       <p class="f"><label for="j-unit">القسم اللي تبي تنضم له</label><select id="j-unit" name="unit" required><option value="">اختر القسم</option>{units.map((u) => <option value={u} data-u>{u}</option>)}</select><span class="e" id="j-unit-e">اختر قسم</span></p>
       <p class="hp" aria-hidden="true"><label for="j-website">اترك هذي الخانة فاضية</label><input id="j-website" name="website" type="text" tabindex="-1" autocomplete="off" /></p>
       <div class="go"><button class="btn" type="submit"><span data-send>أرسل طلبك</span><span data-wait hidden>جاري الإرسال…</span></button><p class="pv">نستخدم بياناتك لمراجعة طلبك والتواصل معك بس.</p></div>
       <p class="er" role="alert" data-fail hidden>ما وصل طلبك. تأكد من الاتصال وأرسله مرة ثانية.</p>
+      <p class="er" role="alert" data-dup hidden>طلبك واصلنا من قبل بنفس الرقم الجامعي أو البريد، فما يحتاج ترسله مرة ثانية. لو ما كنت أنت اللي أرسلته، راسلنا من صفحة التواصل.</p>
+      <p class="er" role="alert" data-slow hidden>محاولات كثيرة. انتظر شوي وجرّب مرة ثانية.</p>
+    </form>
+    <form class="jn-ok jn-v" data-verify hidden novalidate>
+      <h3>باقي خطوة: أكّد بريدك</h3>
+      <p>أرسلنا رمز على بريدك الجامعي. اكتبه هنا عشان نتأكد إن الطلب منك.</p>
+      <p class="f"><label for="j-code">رمز التأكيد</label><input id="j-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" dir="ltr" required /></p>
+      <p class="er" role="alert" data-code hidden>الرمز غلط. تأكد منه وجرّب مرة ثانية.</p>
+      <p class="er" role="alert" data-expired hidden>انتهى الرمز. ارجع للنموذج وأرسله من جديد، ويوصلك رمز ثاني.</p>
+      <div class="go"><button class="btn" type="submit">أكّد طلبك</button><button class="lk" type="button" data-back>ارجع للنموذج</button></div>
     </form>
     <div class="jn-ok" data-ok hidden tabindex="-1"><Icon name="check" /><h3>وصل طلبك</h3><p>رقم طلبك <b data-id dir="ltr"></b></p><p>نراجعه ونتواصل معك على جوالك أو بريدك لموعد المقابلة.</p></div>
   </div>
@@ -35,26 +45,38 @@ const units = ['الأنشطة والفعاليات', 'الموارد البشر
     var num = function (s) { return s.replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }); };
     var ok = {
       name: function (v) { return v.trim().split(/\s+/).length > 1; }, uid: function (v) { return /^\d{7}$/.test(num(v).replace(/\s/g, '')); },
-      phone: function (v) { return /^(05|5|\+?9665|009665)\d{8}$/.test(num(v).replace(/[\s-]/g, '')); }, email: function (v) { return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(v.trim()); },
+      phone: function (v) { return /^(05|5|\+?9665|009665)\d{8}$/.test(num(v).replace(/[\s-]/g, '')); }, email: function (v) { return /^[a-z0-9._%+-]+@stu\.kau\.edu\.sa$/i.test(v.trim()); },
       major: function (v) { return v.trim().length > 1; }, unit: function (v) { return !!v; }
     };
     Object.keys(ok).forEach(function (n) { el[n].addEventListener('change', function () { show(n, !!el[n].value && !ok[n](el[n].value)); }); });
-    var busy = false, btn = f.querySelector('button'), fail = f.querySelector('[data-fail]');
+    var busy = false, btn = f.querySelector('button'), fail = f.querySelector('[data-fail]'), dup = f.querySelector('[data-dup]'), slow = f.querySelector('[data-slow]'), vf = document.querySelector('[data-verify]'), cur = {};
+    var done = function () { var o = document.querySelector('[data-ok]:not(form)'); o.querySelector('[data-id]').textContent = 'FIC-' + ('000' + cur.id).slice(-4); f.hidden = true; vf.hidden = true; o.hidden = false; o.focus(); };
     f.addEventListener('submit', function (ev) {
       ev.preventDefault(); if (busy) return;
       var bad = Object.keys(ok).filter(function (n) { var b = !ok[n](el[n].value); show(n, b); return b; });
       if (bad.length) { el[bad[0]].focus(); return; }
       var d = { src: src, page: location.pathname, trial: !!f.dataset.trial, website: el.website.value }; Object.keys(ok).forEach(function (n) { d[n] = el[n].value; });
       var wait = function (on) { busy = on; btn.setAttribute('aria-busy', String(on)); btn.querySelector('[data-send]').hidden = on; btn.querySelector('[data-wait]').hidden = !on; };
-      wait(true); fail.hidden = true;
+      wait(true); fail.hidden = dup.hidden = slow.hidden = true;
       fetch('/api/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) })
         .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
         .then(function (r) {
           wait(false);
           if (r.s === 422 && ok[r.j.field]) { show(r.j.field, true); el[r.j.field].focus(); return; }
-          if (!r.j.ok) { fail.hidden = false; return; }
-          var o = document.querySelector('[data-ok]'); o.querySelector('[data-id]').textContent = 'FIC-' + ('000' + r.j.id).slice(-4); f.hidden = true; o.hidden = false; o.focus();
+          if (!r.j.ok) { (r.s === 409 ? dup : r.s === 429 ? slow : fail).hidden = false; return; }
+          cur = r.j; if (!cur.token) { done(); return; }
+          f.hidden = true; vf.hidden = false; vf.elements.code.value = ''; vf.elements.code.focus();
         }).catch(function () { wait(false); fail.hidden = false; });
+    });
+    var bc = vf.querySelector('[data-code]'), be = vf.querySelector('[data-expired]'), vb = vf.querySelector('button'), sending = false;
+    vf.querySelector('[data-back]').addEventListener('click', function () { vf.hidden = true; f.hidden = false; bc.hidden = be.hidden = true; el.name.focus(); });
+    vf.addEventListener('submit', function (ev) {
+      ev.preventDefault(); if (sending || !vf.elements.code.value.trim()) return;
+      sending = true; vb.setAttribute('aria-busy', 'true'); bc.hidden = be.hidden = true;
+      var end = function () { sending = false; vb.removeAttribute('aria-busy'); };
+      fetch('/api/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: cur.id, token: cur.token, code: vf.elements.code.value }) })
+        .then(function (r) { return r.json(); }).then(function (j) { end(); if (j.ok) done(); else (j.error === 'expired' ? be : bc).hidden = false; })
+        .catch(function () { end(); bc.hidden = false; });
     });
   })();
 </script>
@@ -74,6 +96,7 @@ const units = ['الأنشطة والفعاليات', 'الموارد البشر
   .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .go { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; } .go .btn { min-height: 50px; min-width: 11rem; border: 0; font: inherit; font-weight: 700; cursor: pointer; } .pv { margin: 0; color: var(--muted); font-size: .9375rem; } .er { grid-column: 1 / -1; margin: 0; }
   .jn-ok { padding: 2rem; background: var(--mint); outline: none; } .jn-ok[hidden] { display: none; } .jn-ok h3 { margin: .5rem 0; font-size: 1.75rem; color: var(--head); } .jn-ok p { margin: 0 0 .35rem; } .jn-ok b { font-family: var(--latin); color: var(--link); } .jn-ok :global(svg) { width: 2.5rem; height: 2.5rem; color: var(--link); }
+  .jn-v .f { max-width: 16rem; margin-block: 1rem; } .lk { background: none; border: 0; padding: .75rem 0; font: inherit; color: var(--link); text-decoration: underline; cursor: pointer; }
   @media (max-width: 860px) { .jn { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 520px) { .jn-f { grid-template-columns: minmax(0, 1fr); } .go .btn { width: 100%; } }
   @media print { .jn-band { display: none; } }
