@@ -1,0 +1,32 @@
+name: تطوير تقني
+description: التسجيل، زر أو نموذج، تنبيه، أو أي شي يشتغل في الموقع. تكتبه بكلامك ويتنفذ
+title: "تقني: "
+labels: ["تقني"]
+body:
+  - type: markdown
+    attributes:
+      value: "اكتب وش تبي بكلامك العادي، بدون مصطلحات. بيوصلك رابط تجرّب فيه وتعدّل لين يعجبك، وبعدها يروح للنشر. هذي المهمة عامة ويشوفها الكل، فلا تحط أرقام جوالات ولا كلمات سر ولا بيانات طلاب."
+  - type: input
+    id: page
+    attributes:
+      label: أي صفحة؟
+      placeholder: مثل العضوية والتسجيل
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: وش تبي يصير؟
+      description: لو أكثر من شي، اكتب كل واحد في سطر، والأهم أول.
+      placeholder: |
+        1. نفس الطالب ما يقدر يسجل مرتين.
+        2. نضيف سؤال: وش تبي تتعلم من النادي؟
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: كيف تعرف إنه ضبط؟
+      description: اختياري. وش بتجرّب، ووش المفروض يطلع لك.
+    validations:
+      required: false
