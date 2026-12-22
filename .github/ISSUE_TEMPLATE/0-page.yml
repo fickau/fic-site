@@ -1,0 +1,63 @@
+name: محتوى صفحة كاملة
+description: تكتب محتوى صفحة من الموقع من أولها لآخرها، أو تقترح صفحة جديدة
+title: "صفحة: "
+labels: ["محتوى"]
+body:
+  - type: markdown
+    attributes:
+      value: "اكتب الصفحة زي ما تبيها تطلع للزائر، ولا تتقيد بالموجود الحين. هذي المهمة عامة ويشوفها الكل، فلا تحط أرقام جوالات ولا شي خاص."
+  - type: dropdown
+    id: page
+    attributes:
+      label: أي صفحة؟
+      options:
+        - الرئيسية
+        - من نحن
+        - قصة التأسيس
+        - الفريق
+        - الفعاليات
+        - الألبومات
+        - المعرفة
+        - النشرة الأسبوعية
+        - أخبار النادي
+        - العضوية والتسجيل
+        - التواصل والشراكات
+        - بدون رتوش
+        - وين أنت على الخط؟
+        - صفحة جديدة
+    validations:
+      required: true
+  - type: input
+    id: goal
+    attributes:
+      label: وش يستفيد الزائر من الصفحة؟
+      placeholder: مثل يعرف كيف ينضم للنادي ويسجل
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: نص الصفحة كامل
+      description: اكتب عنوان كل قسم، وتحته نصه جاهز للنشر.
+      placeholder: |
+        القسم الأول: عنوانه
+        نصه
+
+        القسم الثاني: عنوانه
+        نصه
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: من وين المعلومات؟
+      description: لو فيه أرقام أو تواريخ أو أسماء، اكتب من وين جبتها.
+    validations:
+      required: false
+  - type: textarea
+    id: files
+    attributes:
+      label: الصور والملفات
+      description: اسحبها هنا. ولا ترفع صورة شخص ما وافق على النشر.
+    validations:
+      required: false
