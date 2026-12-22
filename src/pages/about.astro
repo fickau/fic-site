@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import Mark from '../components/Mark.astro';
 import Pillars from '../components/Pillars.astro';
 import Photos from '../components/Photos.astro';
+import Values from '../components/Values.astro';
 import { getEntry, getCollection } from 'astro:content';
 import { asset } from '../lib/url';
 import { iconFor } from '../lib/home';
@@ -41,6 +42,8 @@ const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y
       </div>
     </div>
   </section>
+
+  <Values />
 
   <section class="sec paper">
     <div class="wrap">

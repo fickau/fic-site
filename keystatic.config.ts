@@ -256,6 +256,7 @@ export default config({
           role: fields.text({ label: 'الصفة' }),
           image: fields.text({ label: 'مسار الصورة' }),
         }, { label: 'كلمة ولي العهد (الرئيسية)' }),
+        values: pair('القيمة', 'الوصف'),
         fields: pair('المجال', 'الوصف'),
         channels: pair('القناة', 'الوصف'),
         memberGets: fields.array(fields.text({ label: 'الميزة' }), { label: 'يحصل العضو على', description: 'سطر قصير لكل ميزة، يظهر في صفحة العضويات والرئيسية. اكتب فقط ما يقدمه النادي فعلًا (مثل شهادة حضور أو ساعات تطوعية لو كانت تُعطى).', itemLabel: (p) => p.value }),

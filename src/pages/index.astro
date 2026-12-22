@@ -28,6 +28,7 @@ import { inDays } from '../lib/cal';
 import { lookOf } from '../lib/looks';
 import HomePeak from '../components/HomePeak.astro';
 import Leader from '../components/Leader.astro';
+import Values from '../components/Values.astro';
 const path = Astro.url.pathname;
 const { about, latest, settings, nextEvent, partners, programs, offers } = await loadHome();
 const cta = await mainCta();
@@ -181,6 +182,8 @@ const joinOpen = (await getCollection('membership')).some((t) => t.data.code ===
       <Photos feature />
     </div>
   </section>
+
+  <Values />
 
   <Quotes />
 
