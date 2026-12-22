@@ -10,6 +10,7 @@ import { loadEvents, type EventItem } from '../lib/events';
 import { getCollection } from 'astro:content';
 import RiseLine from './RiseLine.astro';
 import Leader from './Leader.astro';
+import Values from './Values.astro';
 import AddCal from './AddCal.astro';
 const path = Astro.url.pathname;
 const { latest, nextEvent, pastEvents } = await loadHome();
@@ -93,3 +94,5 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
     </div>
   </div>
 </section>
+
+<Values />

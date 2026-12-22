@@ -774,10 +774,6 @@ html.lb-open { overflow: hidden; }
 
 /* اختيار الشكل في شريط المعاينة */
 .draft .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; }
-.looks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .4rem; max-width: 100%; }
-.looks button { white-space: nowrap; }
-.looks button { font: inherit; font-weight: 500; color: var(--on-citrus); background: transparent; border: 1.5px solid var(--on-citrus); border-radius: 6px; padding: 0 .7rem; line-height: 1.7; cursor: pointer; }
-.looks button[aria-pressed="true"] { background: var(--emerald); color: var(--white); }
 
 /* v2.3: من مراجعة إرشادات الواجهات */
 .dm { color-scheme: dark; }

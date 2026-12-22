@@ -1,0 +1,46 @@
+name: لقاء سابق
+description: لقاء أو ورشة صارت، تنضاف لها صفحة وصور
+title: "لقاء: "
+labels: ["محتوى"]
+body:
+  - type: markdown
+    attributes:
+      value: "عبّ الخانات واضغط الزر الأخضر. هذي الصفحة عامة، فلا تحط أرقام جوالات ولا رسائل خاصة."
+  - type: input
+    id: name
+    attributes:
+      label: اسم اللقاء
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: التاريخ
+      placeholder: مثل 2026-10-30
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: المكان
+    validations:
+      required: true
+  - type: input
+    id: speaker
+    attributes:
+      label: الضيف أو الجهة
+    validations:
+      required: false
+  - type: textarea
+    id: about
+    attributes:
+      label: سطر أو سطرين عن اللقاء
+    validations:
+      required: true
+  - type: textarea
+    id: photos
+    attributes:
+      label: الصور
+      description: اسحب الصور هنا. لا تصورون أحد ما وافق ينشر.
+    validations:
+      required: true

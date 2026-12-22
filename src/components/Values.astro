@@ -1,0 +1,24 @@
+---
+// قيم النادي الأربع، من استراتيجية 2027–2029. تتعدل من «من نحن» في لوحة التحرير.
+import { getEntry } from 'astro:content';
+const v = (await getEntry('about', 'index'))!.data.values;
+---
+{v.length > 0 && (
+  <section class="vals" id="values">
+    <div class="wrap">
+      <h2>قيمنا</h2>
+      <dl>{v.map((x) => <div><dt>{x.title}</dt><dd>{x.body}</dd></div>)}</dl>
+    </div>
+  </section>
+)}
+<style>
+  .vals { background: var(--emerald); color: var(--white); padding-block: clamp(2.75rem, 2rem + 4vw, 5rem); }
+  h2 { margin: 0 0 1.75rem; font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.3; font-weight: 700; color: var(--white); }
+  dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.25rem, 2.5vw, 2.25rem); }
+  dl > div { border-top: 3px solid var(--citrus); padding-top: 1rem; }
+  dt { font-size: clamp(1.25rem, 1.05rem + .7vw, 1.625rem); font-weight: 700; line-height: 1.4; color: var(--citrus); }
+  dd { margin: .4rem 0 0; line-height: 1.8; color: var(--pastel); }
+  @media (max-width: 1080px) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { dl { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+  @media print { .vals { background: none; } h2, dt, dd { color: #000; } }
+</style>

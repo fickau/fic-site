@@ -1,0 +1,91 @@
+---
+// الرئيسية بالشكل الثالث «الورقة»: الموقع ورقة نقدية يصدرها النادي.
+// النقش (الجيوشيه: خطوط دقيقة متشابكة مثل نقش الأوراق النقدية) يُرسم رياضيًا في src/scripts/note.js، ويتغير باسم الزائر.
+// كل رقم هنا من محتوى الموقع: الأعضاء من إعدادات الموقع، والفئات من العضويات، والمجموع من سجل اللقاءات.
+import { asset, page } from '../lib/url';
+import { arDate } from '../lib/format';
+import { loadHome, months } from '../lib/home';
+import type { EventItem } from '../lib/events';
+import { getCollection, getEntry } from 'astro:content';
+import AddCal from './AddCal.astro';
+import Leader from './Leader.astro';
+const path = Astro.url.pathname;
+const { latest, nextEvent, pastEvents } = await loadHome();
+const rec = (await getEntry('record', 'index'))!.data;
+const total = rec.meetings.reduce((s, m) => s + m.count, 0);
+const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
+const members = tracks.reduce((s, t) => s + (t.members ?? 0), 0);
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
+const spent = pastEvents.filter((e) => cover(e)).slice(0, 5);
+const canJoin = nextEvent && nextEvent.registrationOpen && nextEvent.registerUrl;
+---
+<section class="nt-hero" data-note>
+  <div class="nt-bill" data-bill>
+    <canvas class="nt-field" data-field aria-hidden="true"></canvas>
+    <div class="nt-wm" aria-hidden="true"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="400" height="400" /></div>
+    <div class="nt-face">
+      <p class="nt-by">يصدرها نادي التمويل والاستثمار، جامعة الملك عبدالعزيز</p>
+      <h1 class="title nt-title"><span>المعرفة عملة.</span> <span>اصرفها وتزيد.</span></h1>
+      <p class="nt-holder"><span>حاملها</span><b data-holder>كل طالب وطالبة</b></p>
+    </div>
+    <div class="nt-seal">
+      <canvas data-rosette aria-hidden="true"></canvas>
+      <p><b>{members}</b><span>عضوًا يضمنون قيمتها</span></p>
+      <p class="nt-serial" data-serial dir="ltr" aria-hidden="true">FIC {rec.year}</p>
+    </div>
+  </div>
+  <form class="nt-desk" data-desk>
+    <label for="nt-name">اكتب اسمك، والنقش يترسم منه</label>
+    <input id="nt-name" name="nt-name" type="text" maxlength="28" autocomplete="off" placeholder="مثل: نورة الحربي…" />
+    <button type="submit" class="nt-btn">حمّل ورقتك</button>
+    <button type="button" class="nt-lamp" data-lamp aria-pressed="false">ارفعها للنور</button>
+    <p class="nt-priv">اسمك يبقى في جهازك، ما ينحفظ ولا يوصلنا.</p>
+  </form>
+</section>
+
+{nextEvent && (
+  <section class="nt-next">
+    <p class="d"><b>{nextEvent.date.getUTCDate()}</b><span>{months[nextEvent.date.getUTCMonth()]}</span></p>
+    <div><p>الفعالية القادمة</p><h2><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h2><p>{[nextEvent.time, nextEvent.place].filter(Boolean).join('، ')}</p></div>
+    <div class="go"><AddCal e={nextEvent} /><a class="nt-btn" href={canJoin ? nextEvent.registerUrl : page(`events/${nextEvent.slug}`, path)}>{canJoin ? 'سجّل في الفعالية' : 'تفاصيل الفعالية'}</a></div>
+  </section>
+)}
+
+<div class="nt-ldr"><Leader /></div>
+
+<section class="nt-sec nt-kinds">
+  <div class="nt-hd"><h2>ثلاث فئات، وكلها أصلية</h2><p>اختر الفئة اللي تناسبك وانضم للنادي.</p></div>
+  <ul class="nt-fan">
+    {tracks.map((t) => (
+      <li class={`k-${t.code.toLowerCase()}`}><a href={page('membership', path) + `#track-${t.code}`}>
+        <canvas data-mini={t.name} aria-hidden="true"></canvas>
+        <b class="n">{t.members}</b>
+        <span class="t"><strong>{t.name}</strong><span>{t.audience}</span></span>
+      </a></li>
+    ))}
+  </ul>
+</section>
+
+<section class="nt-sec nt-spent">
+  <div class="nt-hd"><h2>وين صرفناها</h2><p>لقاءات النادي في {rec.year}.</p></div>
+  <ol class="nt-rows">
+    {spent.map((e) => (
+      <li><a href={page(`events/${e.slug}`, path) + '#album'}>
+        <img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" />
+        <span class="x"><b>{e.title}</b><small>{arDate(e.date)}</small></span>
+      </a></li>
+    ))}
+  </ol>
+  <p class="nt-total"><span>المجموع</span><b>{total}</b><span>{`حالة حضور في ${rec.meetings.length} لقاءات`}</span><a href={page('albums', path)}>كل الألبومات</a></p>
+</section>
+
+{latest && (
+  <section class="nt-sec nt-news">
+    <canvas data-band={`العدد ${latest.issue}`} aria-hidden="true"></canvas>
+    <div class="nt-news-in">
+      <p class="i"><b>{latest.issue}</b></p>
+      <div><p>{`النشرة الأسبوعية، ${arDate(latest.date)}`}</p><h2><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2><p>{latest.summary}</p><a class="nt-btn" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a></div>
+    </div>
+  </section>
+)}

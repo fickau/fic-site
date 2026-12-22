@@ -1,196 +1,13 @@
-/* ===== v3.0: الأشكال الخمسة (طلب حازم 3 ديسمبر: «5 أمثلة، كل مثال مختلف عن الثاني») =====
-   فيديو (look-modern): الشكل العصري كما هو، بحركته الكاملة. قواعده في global.css.
-   الأشكال الأربعة الباقية عليها lk-alt (زوايا مستقيمة وبلا حركة، من global.css) ومعها صنفها:
-   look-photo «بدون فيديو» · look-bold «خارج الإطار» · look-formal «رسمي» · look-calm «عادي».
-   واجهة الرئيسية لكل شكل في src/pages/index.astro. هذا الملف للقطع المشتركة في كل الصفحات:
-   الألوان، الشريط العلوي، الرأس، رؤوس الصفحات، العناوين، البطاقات، الأزرار، التذييل. */
+/* قطع مشتركة بين الشكلين: البحث، التنبيه، الأرقام المتحركة، ومبدّل المقارنة. */
 
 /* زر «عرض الكل» تحت القوائم الطويلة (src/scripts/tabs.js) */
 .more-row { margin: 1.5rem 0 0; }
 
 /* العنوان المشدود بالكشيدة (tw) والعادي (tp): الشكلان «رسمي» و«عادي» يكتبان العنوان بلا كشيدة وبخط النص */
 .tp { display: none; }
-html.look-calm .tw, html.look-formal .tw { display: none; }
-html.look-calm .tp, html.look-formal .tp { display: inline; }
 
 /* الأشكال الأربعة: بلا الوهج الأخضر خلف اللوحات، وبلا الخط الصاعد في رؤوس الصفحات (ما عدا «خارج الإطار») */
 html.lk-alt .m-panel::before, html.lk-alt .m-endp::before, html.lk-alt .t-modern .pagehead .wrap::before { content: none; }
-html.look-calm .pagehead :is(.rise, .rise-dot, .rise-run), html.look-formal .pagehead :is(.rise, .rise-dot, .rise-run), html.look-photo .pagehead :is(.rise, .rise-dot, .rise-run) { display: none; }
-
-/* ==================== «عادي» (look-calm): أبيض ورمادي هادئ، حدود رفيعة، وأخضر النادي للأزرار والروابط ==================== */
-html.look-calm { --paper: #FAFAF9; --card: #FFFFFF; --mint: #F3F5F4; --line: #E3E7E4; --ink: #1D2521; --muted: #66706B; --head: #131B17; --link: #017F55; --display: var(--text); }
-html.look-calm.dm { --paper: #0B0F0D; --card: #111614; --mint: #181E1B; --line: #29322D; --ink: #E5EBE7; --muted: #9AA6A0; --head: #F1F5F2; --link: #7FD3A0; }
-html.look-calm .util { background: var(--paper); color: var(--muted); box-shadow: inset 0 -1px 0 var(--line); }
-html.look-calm .site .util a.lang, html.look-calm .util .mode { color: var(--ink); }
-html.look-calm .site .util a.lang:hover, html.look-calm .util .mode:hover { color: var(--link); }
-html.look-calm .t-modern .head { background: var(--card); box-shadow: 0 1px 0 var(--line); }
-html.look-calm .site.t-modern .nav { gap: 2px; }
-html.look-calm .site.t-modern .nav a { color: var(--muted); font-weight: 500; font-size: .9375rem; padding: 6px 10px; border-bottom: 0; border-radius: 6px; }
-html.look-calm .site.t-modern .nav a:hover, html.look-calm .site.t-modern .nav a[aria-current="page"] { color: var(--head); background: var(--mint); }
-html.look-calm .site.t-modern .btn, html.look-calm .site.t-modern .head-cta, html.look-calm .site .btn.dark { border-radius: 8px; background: var(--emerald); border: 1px solid var(--emerald); color: #FFFFFF; font-size: .9375rem; padding: 9px 18px; }
-html.look-calm .site.t-modern .btn:hover, html.look-calm .site.t-modern .head-cta:hover, html.look-calm .site .btn.dark:hover { background: var(--green); border-color: var(--green); color: #FFFFFF; }
-html.look-calm .site.t-modern .btn.ghost, html.look-calm .site.t-modern .m-endp .end-b { background: var(--card); color: var(--head); border-color: var(--line); }
-html.look-calm .site.t-modern .btn.ghost:hover, html.look-calm .site.t-modern .m-endp .end-b:hover { background: var(--mint); color: var(--head); border-color: var(--line); }
-html.look-calm .site.t-modern .head .menu { border-radius: 8px; border: 1px solid var(--line); }
-html.look-calm.dm .site.t-modern .btn, html.look-calm.dm .site.t-modern .head-cta, html.look-calm.dm .site .btn.dark { background: var(--green); border-color: var(--green); }
-html.look-calm.dm .site.t-modern .btn.ghost { background: transparent; }
-html.look-calm .t-modern .pagehead { background: var(--card); padding: 0; color: var(--head); box-shadow: 0 1px 0 var(--line); }
-html.look-calm .t-modern .pagehead .wrap { background: none; max-width: var(--w); border-radius: 0; padding-block: clamp(2rem, 1.5rem + 3vw, 3.5rem) clamp(1.5rem, 1rem + 2vw, 2.5rem); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
-html.look-calm .pagehead .title { color: var(--head); font-weight: 700; font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem); letter-spacing: -.01em; }
-html.look-calm .t-modern .pagehead p { color: var(--muted); }
-html.look-calm .crumbs { color: var(--muted); }
-html.look-calm .site .crumbs a { color: var(--muted); }
-html.look-calm .site .crumbs a:hover { color: var(--head); }
-html.look-calm .crumbs .here { color: var(--ink); }
-html.look-calm :is(.m-h2, .t-modern .h2, .t-modern .st h2, .cmp-intro h2) { font-weight: 700; color: var(--head); letter-spacing: -.01em; }
-html.look-calm :is(.sec.paper, .sec.mint, .band.mint, .m-sec.tint, .t-modern .sec.paper) { background: var(--paper); }
-html.look-calm .site.t-modern :is(.panel:not(.dark), .unit, .ev, .kc, .prog, .person, .tablebox, .mc, .tiles li, .nextstep, .viz, .types li, .evside, .m-card, .track, .corner) { background: var(--card) !important; border: 1px solid var(--line); border-radius: 12px !important; box-shadow: 0 1px 2px rgba(16, 24, 20, .04); }
-html.look-calm .site.t-modern .corner { padding: 1.1rem 1.25rem; }
-/* اللوحات الداكنة (العدد، الرقم البارز، سؤال الأسبوع، الاشتراك) تبقى خضراء في «عادي»: هي اللمسة الملونة الوحيدة، ونصها أبيض */
-html.look-calm .site.t-modern :is(.issue, .callout, .question, .signup, .panel.dark) { border-radius: 12px !important; }
-html.look-calm .corner::before, html.look-calm .mc :is(h2, h3)::after { content: none; }
-html.look-calm .site.t-modern .photos figure { border-radius: 12px !important; }
-html.look-calm .mc.solid, html.look-calm .mc.solid :is(h2, h3) { color: var(--ink); }
-html.look-calm .mc.solid :is(h2, h3) { color: var(--head); }
-html.look-calm .mc.solid > .ico, html.look-calm .mc.solid .mark, html.look-calm .solid .pl-n { color: var(--link); }
-html.look-calm .mc.solid .pl-p { color: var(--muted); }
-html.look-calm .solid .pl-g { border-top-color: var(--line); }
-html.look-calm .tiles b, html.look-calm .m-nums b, html.look-calm .m-big b { color: var(--head); }
-html.look-calm .site.t-modern .track { color: var(--ink); background-image: none !important; border-top: 3px solid var(--std); }
-html.look-calm .site.t-modern .track.EXP { border-top-color: var(--exp); }
-html.look-calm .site.t-modern .track.ALM { border-top-color: var(--alm); }
-html.look-calm .track .code { color: var(--muted); opacity: 1; }
-html.look-calm .track h3 { color: var(--head); }
-html.look-calm .site.t-modern .track .state { background: var(--mint); color: var(--muted); }
-html.look-calm .track .list li::before { background: var(--muted); }
-html.look-calm .note, html.look-calm .nextstep { border-inline-start-color: var(--line); }
-html.look-calm .site.t-modern .nextstep { border-inline-start: 1px solid var(--line); }
-html.look-calm .t-modern .foot { background: var(--paper); box-shadow: inset 0 1px 0 var(--line); }
-html.look-calm .m-event .addcal.dark summary { color: var(--link); }
-
-/* ==================== «رسمي» (look-formal): أبيض ومتناظر مثل مواقع الجهات الرسمية ==================== */
-html.look-formal { --paper: #F6F7F4; --card: #FFFFFF; --mint: #F0F4EE; --line: #D5DDD6; --ink: #222B26; --muted: #56615B; --head: #055934; --display: var(--text); }
-html.look-formal.dm { --paper: #0A1410; --card: #0F1D17; --mint: #14241C; --line: #2A3F33; --ink: #E4ECE7; --muted: #A3B4AA; --head: #D8ECCB; }
-html.look-formal .t-modern .head { background: var(--card); box-shadow: 0 1px 0 var(--line), 0 3px 0 var(--emerald); }
-html.look-formal .site.t-modern .nav a { color: var(--ink); font-weight: 500; padding: 10px 2px; border-bottom: 3px solid transparent; }
-html.look-formal .site.t-modern .nav a:hover { color: var(--head); border-bottom-color: var(--line); }
-html.look-formal .site.t-modern .nav a[aria-current="page"] { color: var(--head); border-bottom-color: var(--emerald); }
-html.look-formal.dm .site.t-modern .nav a[aria-current="page"] { border-bottom-color: var(--citrus); }
-@media (min-width: 1100px) {
-  /* شعار النادي في الوسط، والقائمة تحته في سطر مستقل */
-  html.look-formal .t-modern .head .wrap { position: relative; flex-direction: column; gap: .35rem; padding-block: .9rem 0; }
-  html.look-formal .t-modern .head .logo img { width: 196px; }
-  html.look-formal .t-modern .head nav { order: 2; width: 100%; justify-content: center; box-shadow: 0 -1px 0 var(--line); }
-  html.look-formal .site.t-modern .head .nav { gap: 0 2rem; justify-content: center; }
-  html.look-formal .t-modern .head-act { position: absolute; inset-inline-end: max(16px, env(safe-area-inset-right, 0px)); top: 1.15rem; }
-  html.look-formal [id] { scroll-margin-top: calc(8rem + var(--util-h)); }
-}
-html.look-formal .site.t-modern .btn, html.look-formal .site.t-modern .head-cta, html.look-formal .site.t-modern .head .menu, html.look-formal .site .btn.dark { border-radius: 2px; }
-html.look-formal .site.t-modern .btn, html.look-formal .site.t-modern .head-cta, html.look-formal .site .btn.dark { background: var(--emerald); border: 1px solid var(--emerald); color: #FFFFFF; padding: 10px 26px; }
-html.look-formal .site.t-modern .head-cta { padding: 7px 18px; }
-html.look-formal .site.t-modern .btn:hover, html.look-formal .site.t-modern .head-cta:hover, html.look-formal .site .btn.dark:hover { background: #03381F; border-color: #03381F; color: #FFFFFF; }
-html.look-formal .site.t-modern .btn.ghost { background: transparent; color: var(--head); border-color: var(--head); }
-html.look-formal .site.t-modern .btn.ghost:hover { background: var(--mint); color: var(--head); }
-html.look-formal.dm .site.t-modern .btn, html.look-formal.dm .site.t-modern .head-cta, html.look-formal.dm .site .btn.dark { background: var(--green); border-color: var(--green); }
-html.look-formal.dm .site.t-modern .btn.ghost { background: transparent; border-color: var(--head); }
-html.look-formal .t-modern .pagehead { background: var(--mint); padding: 0; box-shadow: 0 1px 0 var(--line); }
-html.look-formal .t-modern .pagehead .wrap { background: none; max-width: var(--w); border-radius: 0; justify-items: center; text-align: center; gap: .75rem; padding-block: clamp(2.25rem, 1.5rem + 3vw, 3.75rem); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
-html.look-formal .pagehead .title { color: var(--head); font-weight: 700; font-size: clamp(2rem, 1.4rem + 2.6vw, 3rem); }
-html.look-formal .pagehead .title::after { content: ""; display: block; width: 56px; height: 3px; background: var(--citrus); margin: .85rem auto 0; }
-html.look-formal .t-modern .pagehead p { color: var(--muted); margin-inline: auto; }
-html.look-formal .crumbs { justify-content: center; color: var(--muted); }
-html.look-formal .site .crumbs a { color: var(--link); }
-html.look-formal .crumbs .here { color: var(--ink); }
-html.look-formal :is(.m-h2, .t-modern .h2, .t-modern .st h2, .cmp-intro h2) { font-weight: 700; color: var(--head); }
-html.look-formal .t-modern .h2 { text-align: center; }
-html.look-formal .t-modern .h2::after, html.look-formal .m-h2::after { content: ""; display: block; width: 48px; height: 3px; background: var(--citrus); margin: .7rem auto 0; }
-html.look-formal .m-h2::after { margin-inline: 0; }
-html.look-formal .t-modern .st { justify-items: center; text-align: center; }
-html.look-formal .t-modern .st h2 { flex-direction: column; gap: .7rem; }
-html.look-formal .t-modern .st h2::after { content: ""; width: 48px; height: 3px; background: var(--citrus); }
-html.look-formal :is(.sec.mint, .band.mint, .m-sec.tint, .t-modern .sec.paper, .sec.paper) { background: var(--paper); }
-html.look-formal .site.t-modern :is(.panel, .unit, .ev, .kc, .prog, .issue, .callout, .question, .signup, .person, .tablebox, .mc, .tiles li, .nextstep, .viz, .types li, .evside, .m-card, .track) { border-radius: 2px !important; }
-html.look-formal .site.t-modern :is(.ev, .kc, .prog, .person, .tablebox, .mc:not(.solid), .tiles li, .types li, .evside, .m-card) { background: var(--card) !important; border: 1px solid var(--line); }
-html.look-formal .site.t-modern .photos figure { border-radius: 2px !important; }
-html.look-formal .mc :is(h2, h3)::after { border-color: var(--citrus); }
-html.look-formal .site.t-modern :is(.m-in, .track .state, .badge, .tab) { border-radius: 2px !important; }
-html.look-formal .t-modern .foot { background: var(--emerald); color: #FFFFFF; }
-html.look-formal .t-modern .foot p { color: var(--pastel); }
-html.look-formal .site.t-modern .foot a { color: #FFFFFF; }
-html.look-formal .site.t-modern .foot a:hover { color: var(--citrus); }
-html.look-formal .t-modern .foot .legal { border-top-color: rgba(211, 230, 190, .28); }
-html.look-formal .site .foot img.lg-c { display: none; }
-html.look-formal .site .foot img.alt { display: block; }
-html.look-formal.dm .t-modern .foot { background: #04130C; }
-html.look-formal .m-event .addcal.dark summary { color: var(--link); }
-
-/* ==================== «بدون فيديو» (look-photo): صورة كبيرة من لقاءات النادي بدل الفيديو، وأزرار كبسولية ==================== */
-html.look-photo .site.t-modern .btn, html.look-photo .site.t-modern .head-cta, html.look-photo .site.t-modern .head .menu, html.look-photo .site .btn.dark { border-radius: 99px; }
-html.look-photo .site.t-modern .btn { padding: 11px 26px; }
-html.look-photo .site.t-modern .head-cta { background: var(--citrus); color: var(--on-citrus); }
-html.look-photo .site.t-modern .head-cta:hover { background: var(--emerald); color: #FFFFFF; }
-html.look-photo .t-modern .pagehead { padding: 0; background: #03281A var(--shot) center 38% / cover no-repeat; }
-html.look-photo .t-modern .pagehead .wrap { border-radius: 0; background: linear-gradient(0deg, rgba(3, 30, 18, .94) 0%, rgba(3, 40, 23, .72) 55%, rgba(3, 40, 23, .5) 100%); padding-block: clamp(3.5rem, 2rem + 7vw, 7rem) clamp(2rem, 1.5rem + 2vw, 3rem); }
-html.look-photo :is(.m-h2, .t-modern .h2, .t-modern .st h2, .cmp-intro h2) { color: var(--head); }
-html.look-photo .m-h2::before, html.look-photo .t-modern .h2::before, html.look-photo .cmp-intro h2::before { content: ""; display: block; width: 2.5rem; height: 4px; border-radius: 2px; background: var(--citrus); margin-bottom: .7rem; }
-html.look-photo .t-modern .st h2 { flex-direction: column; align-items: flex-start; gap: .7rem; }
-html.look-photo .t-modern .st h2::before { content: ""; width: 2.5rem; height: 4px; border-radius: 2px; background: var(--citrus); }
-html.look-photo .site.t-modern :is(.panel, .unit, .ev, .kc, .prog, .issue, .callout, .question, .signup, .person, .tablebox, .mc, .tiles li, .nextstep, .viz, .types li, .evside, .m-card, .track) { border-radius: 18px !important; }
-html.look-photo .site.t-modern .photos figure { border-radius: 18px !important; }
-html.look-photo .site.t-modern :is(.m-in, .track .state, .badge, .tab) { border-radius: 99px !important; }
-html.look-photo .t-modern .foot { background: #03281A; color: #FFFFFF; }
-html.look-photo .t-modern .foot p { color: var(--pastel); }
-html.look-photo .site.t-modern .foot a { color: #FFFFFF; }
-html.look-photo .site.t-modern .foot a:hover { color: var(--citrus); }
-html.look-photo .t-modern .foot .legal { border-top-color: rgba(211, 230, 190, .25); }
-html.look-photo .site .foot img.lg-c { display: none; }
-html.look-photo .site .foot img.alt { display: block; }
-html.look-photo.dm .t-modern .foot { background: #04130C; }
-
-/* ==================== «خارج الإطار» (look-bold): شاشة تداول. رأس وتذييل داكنان، ورق شبكي، وأرقام بخط آلة ==================== */
-html.look-bold { --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; --term: #04130C; --tline: rgba(134, 194, 66, .22); --grid: rgba(5, 89, 52, .07); --paper: #F3F6F1; --line: #CBD8CD; }
-html.look-bold.dm { --grid: rgba(134, 194, 66, .06); --paper: #07110C; --card: #0C1A13; --line: #22402D; }
-html.look-bold .site.t-modern { background: var(--paper); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 32px 32px; }
-html.look-bold :is(.sec.white, .sec.paper, .sec.mint, .band.mint, .m-sec.tint, .t-modern .sec.paper) { background: transparent; }
-html.look-bold .util { background: #020805; color: rgba(134, 194, 66, .85); box-shadow: inset 0 -1px 0 var(--tline); }
-html.look-bold .t-modern .head, html.look-bold.dm .site.t-modern .head { background: var(--term); color: #FFFFFF; box-shadow: 0 1px 0 var(--tline); }
-html.look-bold .site.t-modern .nav a { color: rgba(255, 255, 255, .78); }
-html.look-bold .site.t-modern .nav a:hover { color: #FFFFFF; border-bottom-color: var(--tline); }
-html.look-bold .site.t-modern .nav a[aria-current="page"] { color: var(--citrus); border-bottom-color: var(--citrus); }
-html.look-bold .site .head img.lg-c { display: none; }
-html.look-bold .site .head img.alt { display: block; }
-html.look-bold .site.t-modern .head .menu { color: #FFFFFF; }
-@media (max-width: 860px) {
-  html.look-bold .site.t-modern .head nav.fold .nav a { border-bottom-color: var(--tline); }
-  html.look-bold .site.t-modern .head nav.fold .nav a[aria-current="page"] { border-bottom-color: var(--citrus); }
-}
-html.look-bold .site.t-modern .btn, html.look-bold .site.t-modern .head-cta, html.look-bold .site.t-modern .head .menu, html.look-bold .site .btn.dark { border-radius: 0; }
-html.look-bold .site.t-modern .head-cta { background: var(--citrus); color: var(--on-citrus); }
-html.look-bold .site.t-modern .head-cta:hover { background: #FFFFFF; color: var(--term); }
-html.look-bold .site .btn.dark { background: var(--term); border-color: var(--term); color: var(--citrus); }
-html.look-bold .site .btn.dark:hover { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); }
-html.look-bold.dm .site .btn.dark { border-color: var(--tline); }
-html.look-bold .t-modern .pagehead { padding: 0; background: var(--term); }
-html.look-bold .t-modern .pagehead .wrap { border-radius: 0; background: var(--term); background-image: linear-gradient(rgba(134, 194, 66, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(134, 194, 66, .07) 1px, transparent 1px); background-size: 40px 40px; box-shadow: inset 0 -1px 0 var(--tline); }
-html.look-bold .crumbs { font-family: var(--mono), var(--text); color: rgba(134, 194, 66, .75); }
-html.look-bold .site .crumbs a { color: var(--citrus); }
-html.look-bold .t-modern .pagehead .rise { opacity: .6; }
-html.look-bold :is(.m-h2, .t-modern .h2, .t-modern .st h2, .cmp-intro h2)::before { content: ""; display: inline-block; width: .5em; height: .85em; margin-inline-end: .35em; vertical-align: -.06em; background: var(--citrus); }
-html.look-bold .t-modern .st h2::before { margin-inline-end: 0; }
-html.look-bold :is(.tiles b, .m-nums b, .m-big b, .dots figcaption b, .track .cnt b, .steps li::before, .pl-n, .m-day b, .board-n, .num, .m-bars b) { font-family: var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-html.look-bold .site.t-modern :is(.panel, .unit, .ev, .kc, .prog, .issue, .callout, .question, .signup, .person, .tablebox, .mc, .tiles li, .nextstep, .viz, .types li, .evside, .m-card, .track, .corner) { border-radius: 0 !important; }
-html.look-bold .site.t-modern :is(.ev, .kc, .prog, .person, .tablebox, .mc:not(.solid), .tiles li, .types li, .evside, .m-card, .nextstep) { background: var(--card) !important; border: 1px solid var(--line); }
-html.look-bold .site.t-modern .mc.solid { background: var(--term) !important; border: 1px solid var(--tline); }
-html.look-bold .mc.solid :is(h2, h3) { color: var(--citrus); }
-html.look-bold .site.t-modern .photos figure { border-radius: 0 !important; }
-html.look-bold .site.t-modern :is(.m-in, .track .state, .badge, .tab) { border-radius: 0 !important; }
-html.look-bold .t-modern .foot { background: var(--term); color: #FFFFFF; box-shadow: inset 0 1px 0 var(--tline); }
-html.look-bold .t-modern .foot p { color: rgba(211, 230, 190, .8); }
-html.look-bold .site.t-modern .foot a { color: #FFFFFF; }
-html.look-bold .site.t-modern .foot a:hover { color: var(--citrus); }
-html.look-bold .t-modern .foot .legal { border-top-color: var(--tline); }
-html.look-bold .site .foot img.lg-c { display: none; }
-html.look-bold .site .foot img.alt { display: block; }
 
 /* ===== v3.1: من مكوّنات shadcn/ui (اقتراح رسيل) ===== */
 /* البحث داخل الموقع (Command): زر في الرأس ونافذة في وسط الشاشة. يأخذ ألوان كل شكل من متغيراته. */
@@ -200,15 +17,9 @@ html.look-bold .site .foot img.alt { display: block; }
 .srch kbd { font-family: var(--latin), var(--text); font-size: .75rem; line-height: 1; padding: .25rem .4rem; border-radius: 5px; border: 1px solid var(--line); background: var(--mint); color: var(--muted); direction: ltr; }
 @media (max-width: 1100px) { .site .srch-btn { width: 2.35rem; padding: 0; justify-content: center; } .site .srch-btn .srch-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 html.look-modern .site .srch-btn { border-radius: 99px; }
-html.look-formal .site .srch-btn, html.look-bold .site .srch-btn { border-radius: 2px; }
-html.look-bold .site .srch-btn { background: transparent; border-color: var(--tline); color: rgba(255, 255, 255, .8); }
-html.look-bold .site .srch-btn:hover { color: var(--citrus); border-color: var(--citrus); }
-html.look-bold .srch-btn kbd { background: transparent; border-color: var(--tline); color: rgba(255, 255, 255, .7); }
-html.look-photo .site .srch-btn { border-radius: 99px; }
 .srch { width: min(40rem, calc(100% - 2rem)); max-height: min(34rem, calc(100% - 6rem)); margin: clamp(3rem, 12vh, 7rem) auto auto; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: 0 24px 60px -12px rgba(3, 20, 12, .35); overflow: hidden; }
 .srch::backdrop { background: rgba(3, 20, 12, .45); }
 html.dm .srch::backdrop { background: rgba(0, 0, 0, .6); }
-html.look-formal .srch, html.look-bold .srch { border-radius: 2px; }
 .srch[open] { display: flex; }
 .srch-box { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; width: 100%; min-height: 0; }
 .srch-bar { display: flex; align-items: center; gap: .6rem; padding: .35rem .9rem; border-bottom: 1px solid var(--line); }
@@ -225,7 +36,6 @@ html.look-formal .srch, html.look-bold .srch { border-radius: 2px; }
 .srch-list [role="option"] b { font-weight: 500; color: var(--head); }
 .srch-list [role="option"] span { font-size: .875rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .srch-list [role="option"][aria-selected="true"] a, .srch-list [role="option"] a:hover { background: var(--mint); }
-html.look-bold .srch-list [role="option"][aria-selected="true"] a { box-shadow: inset 3px 0 0 var(--citrus); }
 .srch-empty { margin: 0; padding: 2rem 1.25rem; text-align: center; color: var(--muted); }
 .srch-foot { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0; padding: .55rem .9rem; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--muted); }
 .srch-foot kbd { margin-inline-end: .2rem; }
@@ -237,16 +47,10 @@ html.srch-on { overflow: hidden; }
 .toaster { position: fixed; z-index: 70; left: 50%; bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 8px); width: max-content; max-width: calc(100% - 2rem); padding: .7rem 1.15rem; border-radius: 10px; background: var(--head); color: var(--card); font-size: .9375rem; line-height: 1.6; text-align: center; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .35); opacity: 0; visibility: hidden; pointer-events: none; }
 .toaster.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 html.look-modern .toaster { transition: opacity .2s, transform .2s, visibility .2s; }
-html.look-formal .toaster, html.look-bold .toaster { border-radius: 2px; }
-html.look-photo .toaster { border-radius: 99px; }
-html.look-bold .toaster { background: var(--term); color: var(--citrus); box-shadow: 0 0 0 1px var(--tline), 0 12px 32px -8px rgba(0, 0, 0, .45); }
 @media (max-width: 860px) { .toaster { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); } }
 @media print { .toaster, .srch, .srch-btn { display: none !important; } }
 
 /* التبويبات في «عادي»: مقطع بخلفية رمادية والتبويب المختار أبيض (Tabs في shadcn/ui) */
-html.look-calm :is(.cats, .cmp-tabs) { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; border: 0; border-radius: 10px; background: var(--mint); }
-html.look-calm .site :is(.cats, .cmp-tabs) a { padding: .4rem .9rem; margin: 0; border: 0; border-radius: 7px; font-size: .9375rem; }
-html.look-calm .site :is(.cats, .cmp-tabs) a[aria-selected="true"] { background: var(--card); color: var(--head); box-shadow: 0 1px 2px rgba(16, 24, 20, .1); }
 
 /* الحالة الفاضية (Empty): أيقونة وعنوان وسطر يقول وش يسوي الزائر، وزر */
 .empty { display: grid; justify-items: center; gap: .6rem; text-align: center; padding: clamp(2rem, 1.5rem + 3vw, 3.5rem) 1.25rem; border: 1px dashed var(--line); border-radius: 12px; background: var(--card); }
@@ -255,7 +59,6 @@ html.look-calm .site :is(.cats, .cmp-tabs) a[aria-selected="true"] { background:
 .empty h3 { margin: .3rem 0 0; font-size: 1.1875rem; font-weight: 500; color: var(--head); }
 .empty p { margin: 0; max-width: 34rem; color: var(--muted); }
 .empty .actions { margin-top: .5rem; }
-html.look-formal .empty, html.look-bold .empty { border-radius: 2px; }
 
 /* ===== v3.2: أفكار من React Bits بحركة قليلة (رسيل: «قلّل، لا تمنع») ===== */
 /* زاوية الضوء في حدّ «الفعالية القادمة» (src/pages/index.astro). المتصفح اللي ما يعرف @property يعرض الحد ثابتًا. */
@@ -272,14 +75,9 @@ html.look-modern.js-motion .badge.open { background-image: linear-gradient(110de
 @keyframes badge-shine { 0% { background-position: 160% 0; } 55%, 100% { background-position: -60% 0; } }
 
 /* ومضة ضوء تعبر الصورة لما يأشّر عليها الزائر في «بدون فيديو» (Glare Hover) */
-@media (hover: hover) and (pointer: fine) {
-  html.look-photo .photos figure::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .26) 50%, transparent 62%); transform: translateX(-110%); }
-  html.look-photo .photos figure:hover::after { transform: translateX(110%); transition: transform .8s cubic-bezier(.16, 1, .3, 1); }
-}
 @media (prefers-reduced-motion: reduce) {
   html.look-modern.js-motion .badge.open { animation: none; background-image: none; }
   .odo-r { transition: none; }
-  html.look-photo .photos figure::after { content: none; }
 }
 
 /* مبدّل المقارنة بين الشكلين في شريط «نسخة أولية» (Base.astro: .lk2). */

@@ -276,3 +276,15 @@ html.side-off .pk-m { display: block; }
 .dm .pk-m :is(.side, .pk-top) .logo .lg-w { display: block; } .dm .pk-m :is(.side, .pk-top) .logo .lg-c { display: none; }
 .dm .site .pk-m .side a[aria-current="page"] { color: var(--citrus); }
 @media print { .pk-m { display: block; } }
+
+/* ===== طابع الشكل 4 على أقسام الصفحات الداخلية ===== زوايا مستقيمة، وعناوين أقسام بخط داكن تحته علامة ليمونية مثل الرئيسية */
+html.look-peak .pk main :is(.mc, .tiles li, .panel, .unit, .ev, .kc, .track, .callout, .note, .nextstep, .tablebox, .photos figure, .badge, .btn, .chip, .stats li, .person, .evside, .question, .kind, details, input, select) { border-radius: 0; }
+html.look-peak .pk main .photos figure :is(img, video, .open) { border-radius: 0; }
+html.look-peak .pk main :is(.st, .sec > .wrap > h2, .band > .wrap > .h2, .ahead) { position: relative; border-bottom: 2px solid var(--pk-ink); padding-bottom: .6rem; margin-bottom: 1.75rem; }
+html.look-peak .pk main :is(.st, .sec > .wrap > h2, .band > .wrap > .h2, .ahead)::after { content: ''; position: absolute; inset-inline-start: 0; bottom: -2px; width: 120px; height: 4px; background: var(--lime); }
+html.look-peak .pk main .h2 span { background: none; padding: 0; margin: 0; }
+html.look-peak .pk main .h2, html.look-peak .pk main .st h2 { color: var(--pk-ink); font-weight: 700; font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); }
+html.look-peak .pk main .st h2 .ico { display: none; }
+html.look-peak .pk main :is(.sec.mint, .band.mint, .sec.paper) { background: var(--pk-bg); }
+html.look-peak .pk main :is(.sec.mint, .sec.paper) .mc.w { background: var(--card); }
+html.look-peak .pk main .cats a[aria-selected="true"] { border-bottom-color: var(--lime); font-weight: 700; }

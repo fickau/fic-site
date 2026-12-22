@@ -1,0 +1,33 @@
+name: صور أو مقطع
+description: صور ومقاطع للموقع
+title: "صور: "
+labels: ["محتوى"]
+body:
+  - type: markdown
+    attributes:
+      value: "عبّ الخانات واضغط الزر الأخضر. هذي الصفحة عامة، فلا تحط أرقام جوالات ولا رسائل خاصة."
+  - type: dropdown
+    id: where
+    attributes:
+      label: وين تنحط
+      options:
+        - مقطع مقتطفات الترم في الواجهة
+        - صفحة بدون رتوش
+        - صور لقاء موجود
+        - صور لجدة أو للمال والأعمال
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: الملفات
+      description: اسحب الصور هنا. لا تصورون أحد ما وافق ينشر. لو المقطع أكبر من 10 ميجا، حط رابطه من Drive.
+    validations:
+      required: true
+  - type: textarea
+    id: caption
+    attributes:
+      label: وش فيها
+      description: سطر لكل صورة
+    validations:
+      required: true

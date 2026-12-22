@@ -39,8 +39,4 @@ const eventIds = new Set((await getCollection('events')).map((e) => e.id));
   figcaption b { color: var(--head); font-weight: 500; }
   figcaption span { color: var(--muted); }
   figcaption a { justify-self: start; margin-top: .3rem; color: var(--link); font-size: .875rem; }
-  :global(html.look-formal) figure, :global(html.look-bold) figure { border-radius: 2px; }
-  :global(html.look-bold) figure { border-inline-start: 3px solid var(--citrus); }
-  :global(html.look-formal) blockquote p { font-size: 1rem; }
-  :global(html.look-photo) figure { border-radius: 18px; }
 </style>
