@@ -12,9 +12,7 @@ const issues = (await getCollection('newsletter')).map((e) => e.data).sort((a, b
   <PageHead text="النشرة الأسبوعية" stretched="النشـــرة الأسبوعيـــة" lead="قراءة تعليمية أسبوعية لحركة السوق، بلغة تناسب المبتدئ." />
   <section class="band">
     <div class="wrap stack">
-      {signup
-        ? <div class="signup"><div><h2>اشترك في النشرة</h2><p>يوصلك كل عدد جديد على بريدك أول ما ينشر.</p></div><a class="btn" href={signup} rel="noopener">اشترك بالبريد</a></div>
-        : <p class="todo"><strong>يُضاف قبل الإطلاق:</strong> رابط الاشتراك بالبريد في النشرة. يوضع من لوحة التحرير، قسم إعدادات الموقع.</p>}
+      {signup && <div class="signup"><div><h2>اشترك في النشرة</h2><p>يوصلك كل عدد جديد على بريدك أول ما ينشر.</p></div><a class="btn" href={signup} rel="noopener">اشترك بالبريد</a></div>}
       <h2 class="h2"><span>الأعداد</span></h2>
       <ul class="archive">
         {issues.map((i) => (
@@ -25,7 +23,6 @@ const issues = (await getCollection('newsletter')).map((e) => e.data).sort((a, b
           </li>
         ))}
       </ul>
-      <p class="todo"><strong>يُضاف قبل الإطلاق:</strong> الأعداد من 1 إلى 18 وما بعد العدد 19. كل عدد يُرفع من لوحة التحرير ويظهر هنا تلقائيًا.</p>
       <p class="note">النشرة محتوى تعليمي وتوعوي، وليست توصية أو مشورة استثمارية.</p>
     </div>
   </section>

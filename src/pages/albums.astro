@@ -25,7 +25,6 @@ const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.d
           </a>
         ))}
       </div>
-      {past.some((e) => !count(e)) && <p class="todo" style="margin-top:1.25rem">[صور باقي الفعاليات: ترفعها لجنة الإعلام من «صور النادي» في لوحة التحرير، وتطلع في ألبوم الفعالية تلقائيًا]</p>}
     </div>
   </section>
 </Base>

@@ -53,7 +53,6 @@ const navEn = [
   { t: 'en', l: 'Overview' },
   { t: 'en', h: '#offer', l: 'What we offer' },
   { t: 'en', h: '#membership', l: 'Membership' },
-  { t: 'en', h: '#partners', l: 'Partners' },
   { t: 'en', h: '#contact', l: 'Contact' },
 ];
 const navAr: { t: string; l: string; h?: string }[] = [
@@ -79,9 +78,10 @@ const sideNav: { t: string; l: string; h?: string }[] = [
   { t: 'knowledge', l: 'مكتبة المعرفة' },
   { t: 'team', l: 'الهيكل التنظيمي' },
   { t: 'membership', l: 'العضوية' },
-  { t: 'contact', h: '#partners', l: 'الرعاة' },
+  { t: 'contact', l: 'التواصل والشراكات' },
 ];
-const sideMore = [{ t: 'behind', l: 'بدون رتوش' }, { t: 'story', l: 'قصة التأسيس' }, { t: 'quiz', l: 'وين أنت على الخط؟' }];
+// «بدون رتوش» ترجع هنا لما يوصل محتواها (المهمة 13)
+const sideMore = [{ t: 'story', l: 'قصة التأسيس' }, { t: 'quiz', l: 'وين أنت على الخط؟' }];
 
 // قبل ربط الدومين: نسخة معاينة لا تُفهرس في محركات البحث.
 const live = Boolean(process.env.SITE_URL);
@@ -159,7 +159,7 @@ const fontCss = `
   <body>
     <div class={`site t-${theme}${en ? ' en' : ''}`} lang={lang} dir={en ? 'ltr' : 'rtl'} style={`--bg-hex:url(${asset('brand/bg_hexagons.jpg', path)});--shot:url(${asset('images/photos/intro-meeting/image.jpg', path)})`}>
       <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${peak ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : ''}})();`}></script>
-      <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (!d.classList.contains('look-peak') && (v === 'dark' || (v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
+      <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (v === 'dark' || (!d.classList.contains('look-peak') && v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
         window.addEventListener('pagereveal', function (e) { if (e.viewTransition) document.documentElement.classList.add('vt-in'); });
         // الحركة الكاملة لشكل «فيديو». الأشكال الأربعة الباقية «هادية» (still): بلا حركة تشتغل لحالها، لكن التأشير والضغط
         // يتجاوبان (ألوان، مقاطع الصور عند التأشير)، ولكل شكل لمسة حركة وحدة مقصودة. طلب رسيل «حركة أقل»، وأمر عبدالرحمن: «قلل لا تمنع».
@@ -253,13 +253,16 @@ const fontCss = `
           document.addEventListener('DOMContentLoaded', fillUrl);
           window.addEventListener('beforeprint', function () { wasDark = root.classList.contains('dm'); root.classList.remove('dm'); fillUrl(); });
           window.addEventListener('afterprint', function () { if (wasDark) root.classList.add('dm'); });
-          if (m) {
+          // في الشكل 4 الزر داخل القائمة الجانبية، وهي بعد هذا السكربت في الصفحة، فننتظر اكتمالها
+          var modeInit = function () {
+            m = m || document.querySelector('.site .side-tools .mode'); if (!m) return;
             var set = function (on) { root.classList.toggle('dm', on); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', on ? '#04130C' : '#055934'); m.setAttribute('aria-pressed', String(on)); var l = m.getAttribute(on ? 'data-light' : 'data-dark'); m.querySelector('.mode-l').textContent = l; };
             var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
             m.hidden = false; set(root.classList.contains('dm'));
-            m.addEventListener('click', function () { var on = !root.classList.contains('dm'); set(on); try { if (mq && mq.matches === on) localStorage.removeItem('fic-mode'); else localStorage.setItem('fic-mode', on ? 'dark' : 'light'); } catch (e) {} });
-            if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { var sv = null; try { sv = localStorage.getItem('fic-mode'); } catch (x) {} if (sv !== 'dark' && sv !== 'light') set(e.matches); });
-          }
+            m.addEventListener('click', function () { var on = !root.classList.contains('dm'); set(on); try { if (!root.classList.contains('look-peak') && mq && mq.matches === on) localStorage.removeItem('fic-mode'); else localStorage.setItem('fic-mode', on ? 'dark' : 'light'); } catch (e) {} });
+            if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { var sv = null; try { sv = localStorage.getItem('fic-mode'); } catch (x) {} if (!root.classList.contains('look-peak') && sv !== 'dark' && sv !== 'light') set(e.matches); });
+          };
+          if (m) modeInit(); else document.addEventListener('DOMContentLoaded', modeInit);
           var b = document.querySelector('.head .menu'), n = document.getElementById('nav');
           if (!b || !n) return;
           b.hidden = false; n.classList.add('fold');
@@ -285,6 +288,7 @@ const fontCss = `
               <div class="side-tools">
                 {cta && !peakHome && <a class="side-cta" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a>}
                 <Search />
+                <button class="mode" type="button" aria-pressed="false" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
                 <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
               </div>
             </div>

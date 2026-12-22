@@ -34,6 +34,14 @@ const founders = [
         <figcaption class="vh">فكرة شعار النادي: الدعم، ثم المقاومة، ثم الانطلاق، تكوّن معًا السهم الصاعد</figcaption>
       </figure>
 
+      <h2 class="h2">كيف بدأ النادي</h2>
+      <div class="tale">
+        <p>بدأت الفكرة من طالب مهتم بالمال والاستثمار، يدور في الجامعة على أحد يناقشه. تنقّل حازم نياز بين مكاتب أعضاء هيئة التدريس، وبعد قرابة عشرين رسالة حصل على لقاء امتد نحو ست ساعات.</p>
+        <p>بعده قضى سنة كاملة في البحث والتحليل، ثم جمع أكاديميين وطلابًا في ورشة عرض فيها ما وصل إليه. وقتها اتضح له أن الجامعة تحتاج مكانًا يجمع المهتمين بهذا المجال.</p>
+        <p>قدّم طلب التأسيس إلى إدارة الجامعة وعمادة شؤون الطلاب، وجاءت الموافقة، وصار النادي مفتوحًا لكل طالب يحمل الشغف نفسه.</p>
+        <p class="src">المصدر: سلسلة «أثر قائد»، جمعية الأندية الطلابية الجامعية.</p>
+      </div>
+
       <h2 class="h2">المؤسسون</h2>
       <ul class="founders">
         {founders.map((f) => <li data-rv><p class="fn">{f.n}</p><p class="fr">{f.r}</p></li>)}
@@ -43,11 +51,14 @@ const founders = [
   </section>
 </Base>
 <style>
+  .tale { max-width: 42rem; margin: 1rem 0 3rem; display: grid; gap: 1rem; line-height: 1.9; }
+  .tale p { margin: 0; }
+  .tale .src { color: var(--muted); font-size: .9375rem; }
   .logo-idea { margin: 1.5rem 0 3rem; background: var(--mint); padding: 2rem 1.5rem; display: grid; justify-items: center; gap: 1.25rem; }
   .parts { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; flex-wrap: wrap; }
   .part { display: grid; justify-items: center; gap: .6rem; }
   .part img { width: clamp(64px, 9vw, 104px); height: auto; }
-  .part span { font-weight: 700; color: #033d24; }
+  .part span { font-weight: 700; color: var(--pk-ink, var(--head)); }
   .op { font-family: "Montserrat", var(--text); font-size: 1.75rem; color: var(--muted); padding-bottom: 2.4rem; }
   .eq { display: flex; align-items: center; gap: 1rem; width: min(100%, 26rem); }
   .eq i { flex: 1; height: 1px; background: #D3E6BE; }
@@ -55,6 +66,6 @@ const founders = [
   .whole { width: clamp(120px, 18vw, 180px); height: auto; }
   .founders { list-style: none; margin: 1rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
   .founders li { background: var(--card); border: 1px solid var(--line); border-top: 4px solid #86C242; padding: 1rem 1.25rem; }
-  .fn { margin: 0; font-weight: 700; font-size: 1.1875rem; color: #033d24; }
+  .fn { margin: 0; font-weight: 700; font-size: 1.1875rem; color: var(--pk-ink, var(--head)); }
   .fr { margin: .25rem 0 0; color: var(--muted); font-size: .9375rem; }
 </style>

@@ -28,10 +28,10 @@ const path = Astro.url.pathname;
         </div>
       </div>
       <div class="stack">
-        <h2 class="h2"><span>نموذج التواصل</span></h2>
+        <h2 class="h2"><span>{formUrl ? 'نموذج التواصل' : 'راسلنا'}</span></h2>
         {formUrl
           ? <div class="stack"><p class="prose">اكتب رسالتك في النموذج، وتوصل مباشرة لبريد النادي.</p><div><a class="btn dark" href={formUrl} rel="noopener">افتح نموذج التواصل</a></div></div>
-          : <p class="todo"><strong>يُضاف قبل الإطلاق:</strong> رابط نموذج التواصل. يوضع من لوحة التحرير، قسم إعدادات الموقع.</p>}
+          : <div class="stack"><p class="prose">اكتب لنا على بريد النادي، واذكر اسمك وجهتك وموضوع رسالتك.</p><div><a class="btn dark" href={`mailto:${CLUB_EMAIL}`}>راسلنا على البريد</a></div></div>}
       </div>
     </div>
   </section>

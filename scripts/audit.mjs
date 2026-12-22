@@ -48,9 +48,11 @@ for (const a of added) if (secret.test(a.text)) errors.push(`شي يشبه كل�
 
 // ٤. الترجمة: نص عربي جديد بلا ترجمة في src/content/i18n/en.json
 if (existsSync('dist')) {
+  // صفحات عربية فقط (نفس قائمة SKIP في make-en.mjs)، ما تحتاج ترجمة
+  const ARONLY = /^src\/(pages\/(newsletter|knowledge|news|albums|behind|story)|content\/(newsletter|articles|news))/;
   let missing = [];
   try { missing = JSON.parse(sh('node scripts/make-en.mjs --missing')); } catch { missing = []; }
-  const newText = added.filter((a) => /^src\//.test(a.file) && !a.file.endsWith('en.json')).map((a) => a.text).join('\n');
+  const newText = added.filter((a) => /^src\//.test(a.file) && !a.file.endsWith('en.json') && !ARONLY.test(a.file)).map((a) => a.text).join('\n');
   // النص ناقص الترجمة ويخص هذا الطلب: كل أجزائه (بين أماكن الأرقام {}) موجودة في الأسطر المضافة
   const miss = missing.filter((ar) => { const parts = ar.split('{}').map((s) => s.trim()).filter((s) => s.length > 1); return parts.length && parts.every((p) => newText.includes(p)); });
   for (const ar of miss.slice(0, 30)) errors.push(`نص عربي جديد بلا ترجمة: «${ar}». أضف ترجمته في src/content/i18n/en.json.`);
@@ -69,11 +71,14 @@ if (existsSync('dist')) {
 
 // تنبيهات
 const basePeak = (() => { try { return sh(`git show ${BASE}:src/styles/peak.css`); } catch { return ''; } })();
+// الصنف المستخدم أصلًا في أي مكان بالموقع مو جديد
+const seen = new Set();
+const known = (c) => { if (seen.has(c) || basePeak.includes('.' + c)) return true; seen.add(c); try { sh(`git grep -qwF -- '${c}' ${BASE} -- src`); return true; } catch { return false; } };
 for (const a of added) {
   if (a.file === 'src/styles/peak.css') {
     for (const m of a.text.matchAll(/(^|[\s,>+~(])\.([a-zA-Z][\w-]*)/g)) {
       const cls = m[2];
-      if (!cls.startsWith('pk-') && !basePeak.includes('.' + cls)) warns.push(`صنف جديد \`.${cls}\` في peak.css ما يبدأ بـ pk- (${at(a)}). ممكن يتعارض مع أصناف قديمة.`);
+      if (!cls.startsWith('pk-') && !known(cls)) warns.push(`صنف جديد \`.${cls}\` في peak.css ما يبدأ بـ pk- (${at(a)}). ممكن يتعارض مع أصناف قديمة.`);
     }
   }
   if (/^src\/content\//.test(a.file || '') && a.text.includes('(مثال)')) warns.push(`محتوى تجريبي «(مثال)» جديد في ${at(a)}. يتبدّل بالحقيقي قبل الإطلاق.`);
