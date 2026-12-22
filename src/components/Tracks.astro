@@ -1,5 +1,6 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
+import { page } from '../lib/url';
 const tracks = (await getCollection('membership')).sort((a, b) => a.data.order - b.data.order);
 const year = (await getEntry('record', 'index'))?.data.year;
 interface Props { compact?: boolean; }
@@ -13,8 +14,8 @@ const { compact = false } = Astro.props;
       <p>{t.audience}</p>
       {t.members && <p class="cnt"><b data-count>{t.members}</b> {t.members >= 3 && t.members <= 10 ? 'أعضاء' : 'عضوًا'}{year ? ` في ${year}` : ''}</p>}
       {!compact && <ul class="list">{t.points.map((p) => <li>{p}</li>)}</ul>}
-      {t.open && t.formUrl
-        ? <a class="btn" href={t.formUrl} rel="noopener">قدّم على {t.name}</a>
+      {t.open && (t.formUrl || t.code === 'STD')
+        ? <a class="btn" href={t.formUrl ?? page('membership', Astro.url.pathname) + '#join'}>قدّم على {t.name}</a>
         : <span class="state">التقديم مغلق حاليًا</span>}
     </article>
   ))}

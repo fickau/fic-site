@@ -1,16 +1,22 @@
 {
-	// إعداد النشر على Cloudflare Workers (ملفات ثابتة). الموقع يُبنى كصفحات جاهزة، فلا يحتاج محوّلًا ولا كود Worker.
+	// إعداد النشر على Cloudflare Workers (ملفات ثابتة). الموقع يُبنى كصفحات جاهزة، ومعه خادم صغير لنموذج التسجيل بس (worker/index.js).
 	// النشر وقت الإطلاق (والدومين مكان example):
 	//   SITE_URL=https://example.sa npm run build
 	//   npx wrangler@latest deploy
 	// مع SITE_URL تُبنى الروابط نظيفة من جذر الموقع (/about بدل about.html). هذه الصيغة يخدمها Cloudflare مباشرة
 	// بإعداده الافتراضي (html_handling: auto-trailing-slash)، فلا تغيّر هذا الإعداد. والرابط القديم about.html يتحوّل لها تلقائيًا.
 	"name": "fic-kau",
+	"main": "worker/index.js",
 	"compatibility_date": "2026-12-02",
+	// تخزين طلبات التسجيل. نسخ المعاينة لها تخزينها المنفصل، فالتجارب ما تدخل مع الطلبات الحقيقية.
+	"durable_objects": { "bindings": [{ "name": "REQUESTS", "class_name": "Requests" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Requests"] }],
 	// روابط المعاينة لكل فرع وطلب دمج (npx wrangler preview) تحتاج هذا القسم، ولو فاضي.
-	"previews": {},
+	"previews": { "durable_objects": { "bindings": [{ "name": "REQUESTS", "class_name": "Requests" }] } },
 	"assets": {
 		"directory": "./dist",
+		"binding": "ASSETS",
+		"run_worker_first": ["/api/*"],
 		"not_found_handling": "404-page"
 	}
 }
