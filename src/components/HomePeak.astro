@@ -9,6 +9,8 @@ import { loadHome, months } from '../lib/home';
 import { loadEvents, type EventItem } from '../lib/events';
 import { getCollection } from 'astro:content';
 import RiseLine from './RiseLine.astro';
+import Leader from './Leader.astro';
+import AddCal from './AddCal.astro';
 const path = Astro.url.pathname;
 const { latest, nextEvent, pastEvents } = await loadHome();
 const t = +todayRiyadh();
@@ -28,7 +30,6 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
   <div class="pk-rise" aria-hidden="true"><RiseLine area uid="pk" /></div>
   <img class="pk-shot" src={asset('images/photos/tax-workshop-audience/image.jpg', path)} alt="" width="800" height="450" fetchpriority="high" />
   <div class="in">
-    <p class="vid"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg></i>هنا فيديو واحد يجمع مقتطفات فعاليات الترم (مثال: الصورة مكانه)</p>
     <h1 class="title" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{words.map((w, i) => <><span class="w" style={`--w:${i}`} aria-hidden="true">{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}</h1>
     <p class="lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
     {nextEvent ? (
@@ -38,6 +39,7 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
           <p class="k">الفعالية القادمة</p>
           <h2><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h2>
           <p class="w">{when}</p>
+          <AddCal e={nextEvent} />
         </div>
         {open
           ? <a class="go" href={nextEvent.registerUrl} rel="noopener">سجّل في الفعالية</a>
@@ -57,6 +59,8 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
   </div>
 </section>
 
+<Leader />
+
 <section class="pk-sec">
   <div class="pk-wrap" data-tabs>
     <div class="hd" data-rv>
@@ -72,7 +76,7 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
           {cover(e) ? <span class="im"><img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /></span> : <span class="ph" aria-hidden="true"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" /></span>}
           <span class="tx"><b>{e.title}</b><small>{[arDate(e.date), e.place].filter(Boolean).join('، ')}</small><em>تفاصيل الفعالية</em></span>
         </a>
-      )) : <p class="todo">[الفعاليات القادمة]</p>}
+      )) : <p class="pk-none">ما فيه فعاليات قادمة معلنة الحين</p>}
     </div>
     <div class="albs" role="tabpanel" id="ev-past" aria-labelledby="ev-past-t">
       {albums.map((e) => (
@@ -84,7 +88,7 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
     </div>
     <p class="all" data-rv="fade"><a href={page('albums', path)}>كل الألبومات</a></p>
     <div class="two">
-      <a href={page('behind', path)} data-rv><img src={asset('images/photos/riyadiyoon-booth/image.jpg', path)} alt="" width="220" height="220" loading="lazy" /><span><b>بدون رتوش</b><span>كيف تُجهَّز فعاليات النادي من خلف الكواليس.</span></span></a>
+      <a href={page('membership', path)} data-rv><img src={asset('images/photos/riyadiyoon-booth/image.jpg', path)} alt="" width="220" height="220" loading="lazy" /><span><b>انضم للنادي</b><span>ثلاثة مسارات: للطلبة، للخريجين، وللخبراء.</span></span></a>
       <a href={page('story', path)} data-rv><img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="220" height="220" loading="lazy" /><span><b>قصة التأسيس</b><span>معنى شعار النادي، ومن أسّسه.</span></span></a>
     </div>
   </div>

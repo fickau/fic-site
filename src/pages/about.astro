@@ -22,7 +22,7 @@ const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y
           {settings && settings.stats.length >= 2 && <ul class="tiles two">{settings.stats.map((s) => <li><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>}
         </div>
         {(a.base || a.milestones.length > 0) && (
-          <aside class="mc side">
+          <aside class="mc a-side">
             {a.base && <div><h2>المقر والإشراف</h2><p>{a.base}</p></div>}
             {a.milestones.length > 0 && <div><h2>محطات أولى</h2><ul class="plain">{a.milestones.map((m) => <li>{m}</li>)}</ul></div>}
           </aside>

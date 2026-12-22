@@ -68,6 +68,8 @@ const about = defineCollection({
     mission: z.string(),
     goals: z.array(z.string()),
     fields: z.array(z.object({ title: z.string(), body: z.string() })),
+    // كلمة ولي العهد في الرئيسية (src/components/Leader.astro). mark: الكلمات المميزة داخل النص.
+    leader: z.object({ quote: z.string(), mark: z.string().optional(), name: z.string(), role: z.string(), image: z.string().optional() }).optional(),
     channels: z.array(z.object({ title: z.string(), body: z.string() })),
     // «يحصل العضو على»: ما يقدمه النادي فعلًا لأعضائه، سطر قصير لكل ميزة (صفحة العضويات والرئيسية).
     memberGets: z.array(z.string()).default([]),

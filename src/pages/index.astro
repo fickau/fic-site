@@ -27,6 +27,7 @@ import { loadHome, months, riseSpots, riseAt, iconFor } from '../lib/home';
 import { inDays } from '../lib/cal';
 import { lookOf } from '../lib/looks';
 import HomePeak from '../components/HomePeak.astro';
+import Leader from '../components/Leader.astro';
 const path = Astro.url.pathname;
 const { about, latest, settings, nextEvent, partners, programs, offers } = await loadHome();
 const cta = await mainCta();
@@ -184,6 +185,7 @@ const has = (k: string) => preview || look === k;
     </div>
   </section>}
 
+  <Leader />
   <section class="m-sec">
     <div class="wrap"><Compass /></div>
   </section>
