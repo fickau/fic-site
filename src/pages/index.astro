@@ -31,7 +31,6 @@ import HomeLuxe from '../components/HomeLuxe.astro';
 import HomeCity from '../components/HomeCity.astro';
 import HomeCrowd from '../components/HomeCrowd.astro';
 import HomeRise from '../components/HomeRise.astro';
-import HomeDeep from '../components/HomeDeep.astro';
 import HomeGame from '../components/HomeGame.astro';
 import HomeLine from '../components/HomeLine.astro';
 import HomePeak from '../components/HomePeak.astro';
@@ -74,10 +73,9 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   {look === 'city' && <HomeCity />}
   {look === 'crowd' && <HomeCrowd />}
   {look === 'rise' && <HomeRise />}
-  {look === 'deep' && <HomeDeep />}
   {look === 'game' && <HomeGame />}
   {look === 'line' && <HomeLine />}
-  {look !== 'peak' && look !== 'note' && look !== 'luxe' && look !== 'city' && look !== 'crowd' && look !== 'rise' && look !== 'deep' && look !== 'game' && look !== 'line' && <>
+  {look !== 'peak' && look !== 'note' && look !== 'luxe' && look !== 'city' && look !== 'crowd' && look !== 'rise' && look !== 'game' && look !== 'line' && <>
   <style is:inline set:html={stopKf}></style>
   {ideas && <Notice look="modern" />}
   <section class="m-hero mod">
