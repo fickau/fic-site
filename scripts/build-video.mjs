@@ -1,5 +1,5 @@
 // يبني نسخة كاملة من الموقع لكل شكل نقارنه مع الشكل 4، في نفس الرابط:
-// الشكل 4 على الجذر، وشكل الفيديو (modern) تحت /video، والشكل الثالث «الورقة» (note) تحت /note، والرابع «فخم» (luxe) تحت /luxe، والسادس «الحي» (city) تحت /city، والسادس «الحشد» (crowd) تحت /crowd، و«السهم» (rise) تحت /rise، والخامس «الأعماق» (deep) تحت /deep، و«اللعبة» (game) تحت /game.
+// الشكل 4 على الجذر، وشكل الفيديو (modern) تحت /video، والشكل الثالث «الورقة» (note) تحت /note، والرابع «فخم» (luxe) تحت /luxe، و«الحي» (city) تحت /city، و«الحشد» (crowd) تحت /crowd، و«السهم» (rise) تحت /rise، و«الأعماق» (deep) تحت /deep، و«اللعبة» (game) تحت /game.
 // يشتغل آخر `npm run build` بعد بناء النسخة الأساسية. ينشال قبل الإطلاق مع شريط «نسخة أولية».
 import { execSync } from 'node:child_process';
 import { cpSync, rmSync } from 'node:fs';

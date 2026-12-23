@@ -1,4 +1,5 @@
 // @ts-check
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import markdoc from '@astrojs/markdoc';
@@ -9,11 +10,21 @@ import sitemap from '@astrojs/sitemap';
 // البناء للنشر يطلع موقعًا ثابتًا بلا لوحة.
 const withCms = process.env.ASTRO_ENABLE_KEYSTATIC === 'true';
 
-// نسخة «الحي» ما تستخدم تنسيقات «الورقة» و«فخم» (كل أصنافها محصورة فيهما)، فما تنزل مع صفحاتها. باقي النسخ ما يتغير فيها شي.
-const cityOnly = {
-  name: 'city-css', enforce: /** @type {'pre'} */ ('pre'),
+// كل صفحة تنزل معها تنسيقات شكلها بس. الشكل الحالي ينحسب مثل lookOf في src/lib/looks.ts: متغير البيئة SITE_LOOK، وبدونه «شكل الموقع» في الإعدادات.
+// - تنسيقات الأشكال الخمسة الجديدة: كل ملف ينزل مع شكله فقط.
+// - «الحي» و«السهم» ما يستخدمون تنسيقات «الورقة» و«فخم»، فما تنزل معهم. باقي الأشكال ما يتغير فيها شي.
+const look = process.env.SITE_LOOK || readFileSync(new URL('./src/content/site/index.yaml', import.meta.url), 'utf8').match(/^look:\s*["']?(\w+)/m)?.[1] || 'peak';
+const OWN_CSS = ['city', 'crowd', 'rise', 'deep', 'game'];
+const NO_NOTE_LUXE = ['city', 'rise'];
+const lookCss = {
+  name: 'look-css', enforce: /** @type {'pre'} */ ('pre'),
   /** @param {string} id */
-  load(id) { if (process.env.SITE_LOOK === 'city' && /\/styles\/(note|luxe)\.css$/.test(id)) return ''; },
+  load(id) {
+    const css = id.match(/\/src\/styles\/(\w+)\.css$/)?.[1];
+    if (!css) return;
+    if (OWN_CSS.includes(css) && css !== look) return '';
+    if ((css === 'note' || css === 'luxe') && NO_NOTE_LUXE.includes(look)) return '';
+  },
 };
 
 export default defineConfig({
@@ -23,7 +34,7 @@ export default defineConfig({
   // نسخة «شكل الفيديو» تُبنى في مجلد ثاني (scripts/build-video.mjs)، والأساسية في dist.
   outDir: process.env.DIST_DIR || 'dist',
   build: { format: 'file', inlineStylesheets: 'always' },
-  vite: { plugins: [cityOnly] },
+  vite: { plugins: [lookCss] },
   integrations: [
     ...(withCms ? [react(), markdoc(), keystatic()] : []),
     ...(process.env.SITE_URL ? [sitemap({ filter: (page) => !/\/(404|requests)(\.html)?\/?$/.test(page) })] : []),

@@ -95,11 +95,12 @@ const EMB = [
 
     <div class="gm-hud">
       <p class="vh">{total} حالة حضور في {meets.length} {plural(meets.length)}</p>
+      {/* الرقم في عنصر لحاله: «من» هنا ترجمتها of، و«من {تاريخ}» في «الحي» و«السهم» ترجمتها From */}
       <div class="gm-hb" aria-hidden="true">
         <svg class="gm-ci" viewBox="-12 -12 24 24"><use href="#gm-c" /></svg>
-        <span class="gm-hs"><b data-gm-sum>0</b> <span>{`من ${total}`}</span></span>
+        <span class="gm-hs"><b data-gm-sum>0</b> <span>من <span>{total}</span></span></span>
         <span class="gm-hp"><i data-gm-bar></i>{S.map((m, i) => <u style={`--f:${(i + 1) / S.length}`}></u>)}</span>
-        <span class="gm-hl"><span>المرحلة</span> <b data-gm-at>1</b> <span>{`من ${meets.length}`}</span></span>
+        <span class="gm-hl"><span>المرحلة</span> <b data-gm-at>1</b> <span>من <span>{meets.length}</span></span></span>
       </div>
       <a class="gm-skip" href="#gm-rest">تجاوز الرحلة</a>
     </div>
