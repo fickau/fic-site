@@ -1,0 +1,39 @@
+---
+// نافذة الشخص، ومعها تنسيق البطاقات وكود الفتح. تنحط مرة وحدة في الصفحة وقبل البطاقات، حتى يوصل التنسيق قبلها.
+// التنسيق والكود هنا بدل Base.astro: ينزلون مع صفحات الأشخاص بس، و«فخم» ما ينزل معه شي منهم.
+import PersonPhoto from './PersonPhoto.astro';
+import { ideasOn } from '../lib/looks';
+import type { PersonGroup } from '../lib/people';
+import raw from '../styles/people.css?raw';
+import js from '../scripts/people.js?raw';
+interface Props { groups: PersonGroup[]; label: string }
+const { groups, label } = Astro.props;
+const css = ideasOn() ? raw : raw.replace(/\/\* ideas-only[\s\S]*?\/\* ideas-end \*\/\n?/g, '');
+let k = 0;
+const people = groups.flatMap((g) => g.members.map((m, j) => ({ m, g, j, i: k++ })));
+---
+<style is:inline set:html={css}></style>
+<dialog class="pp-dlg" data-pp-dlg aria-label={label}>
+  <button type="button" class="pp-b pp-x" data-pp-close aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  <div class="pp-in" data-pp-in aria-live="polite">
+    {people.map(({ m, g, j, i }) => (
+      <article class:list={['pp-p', !m.photo && 'pp-no']} data-pp-g={groups.indexOf(g)} aria-labelledby={`pp-n-${i}`} hidden>
+        <figure class="pp-ph"><PersonPhoto photo={m.photo} alt={m.name} kind={g.kind} sizes="(min-width: 760px) 24rem, 100vw" /></figure>
+        <div class="pp-tx">
+          <p class="pp-g"><span>{g.title}</span>{g.members.length > 1 && <span class="pp-c" dir="ltr">{j + 1} / {g.members.length}</span>}</p>
+          <h2 class="pp-n" id={`pp-n-${i}`}>{m.name}</h2>
+          {m.role && <p class="pp-r">{m.role}</p>}
+          <p class="pp-bio">{m.bio ?? 'تُضاف السيرة الذاتية بعد اعتمادها.'}</p>
+          {[{ t: 'الشهادات المهنية', l: m.certs }, { t: 'التراخيص المهنية', l: m.licenses }].map(({ t, l }) => l && l.length > 0 && (
+            <div class="pp-cr"><h3>{t}</h3><ul>{l.map((c) => <li><b>{c.title}</b>{c.issuer && <span>{c.issuer}</span>}</li>)}</ul></div>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="pp-nav" data-pp-nav>
+    <button type="button" class="pp-b" data-pp-go="-1" aria-label="الشخص السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+    <button type="button" class="pp-b" data-pp-go="1" aria-label="الشخص التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+  </div>
+</dialog>
+<script is:inline set:html={js}></script>

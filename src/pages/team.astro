@@ -4,15 +4,15 @@ import PageHead from '../components/PageHead.astro';
 import { getCollection, getEntry } from 'astro:content';
 import { lookOf, ideasOn } from '../lib/looks';
 import TeamLuxe from '../components/TeamLuxe.astro';
-import CrowdFace from '../components/CrowdFace.astro';
-import PeopleCards from '../components/PeopleCards.astro';
+import TeamSections from '../components/TeamSections.astro';
+import PersonCard from '../components/PersonCard.astro';
+import PeopleDialog from '../components/PeopleDialog.astro';
+import { isPair, numbered } from '../lib/people';
 // الشكل الرابع «فخم» له صفحة فريق خاصة بنفس أقسام «من نحن» (src/components/TeamLuxe.astro)
 const look = lookOf((await getEntry('site', 'index'))?.data.look);
 const luxe = look === 'luxe';
-// الشكل السادس «الحشد»: صورة لكل قيادي، ومن ما له صورة يقف مكانه مجسم بلا وجه (src/components/CrowdFace.astro)
-const crowd = look === 'crowd';
-// نسخ «مع الأفكار الإبداعية»: بطاقات بالصور بدل المخطط (src/components/PeopleCards.astro)
-const cards = ideasOn() && !luxe;
+// نسخ «مع الأفكار الإبداعية»: أقسام بالبطاقات بدل المخطط، ومعها الخبراء والخريجون (src/components/TeamSections.astro)
+const sections = ideasOn() && !luxe;
 const all = (await getCollection('team')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const lead = all.find((u) => u.group === 'leadership')!;
 const [president, vpStudents, vpFemale] = lead.members;
@@ -21,38 +21,49 @@ const of = (g: string) => all.filter((u) => u.group === g);
 // شريط بأسماء الأقسام واللجان يمشي مع تمرير الزائر (طلب 12 ديسمبر). الحركة بيد الزائر، وتوقف مع «تقليل الحركة».
 const units = [...of('students'), ...of('female-students'), ...of('committee')].map((u) => u.unit);
 const strip = [...units, ...units, ...units];
+// كل شخص له بطاقة تفتح نافذته، والتنقل داخل مجموعته: القيادة، أو قسمه، أو مجلسه (src/lib/people.ts)
+const leaders = [...(supervisor ? [supervisor] : []), ...lead.members];
+const branches = [
+  { title: vpStudents.role, vp: vpStudents, units: of('students') },
+  { title: vpFemale.role, vp: vpFemale, units: of('female-students') },
+  { title: 'لجان ترتبط برئيس النادي', vp: undefined, units: of('committee') },
+];
+const tiers = sections ? (await getCollection('membership')).map((m) => m.data) : [];
+const boards = sections ? (await getCollection('boards')).map((b) => b.data).sort((a, b) => a.order - b.order)
+  .map((b) => ({ ...b, count: tiers.find((t) => t.code === b.code)?.members, id: b.code === 'EXP' ? 'experts' : 'alumni', kind: b.code === 'EXP' ? 'exp' as const : 'alm' as const })) : [];
+const people = [
+  { title: 'قيادة النادي', members: leaders },
+  ...branches.flatMap((b) => b.units.map((u) => ({ title: u.unit, members: u.members.filter(isPair) }))),
+  ...boards.map((b) => ({ title: b.title, kind: b.kind, members: b.members })),
+].filter((g) => g.members.length);
+const no = numbered(people);
 ---
 <Base title="الفريق" description="الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، اللجان، والأقسام في شطري الطلاب والطالبات.">
   {luxe ? <TeamLuxe /> : <>
   <PageHead text="فريق النادي" stretched="فريـــق النـــادي" lead="الهيكلة الإدارية للنادي: القيادة، اللجان، والأقسام." />
-  {cards ? <PeopleCards /> : <>
+  <PeopleDialog groups={people} label="فريق النادي" />
+  {sections ? <TeamSections leaders={leaders} boards={boards} no={no} groups={branches.filter((b) => b.units.length).map((b) => ({ title: b.title, name: b.vp?.name, units: b.units }))} /> : <>
   <section class="band">
     <div class="wrap org">
       <div class="top">
-        {supervisor && <><div class="person sup">{crowd && <CrowdFace photo={supervisor.photo} />}<span class="r">{supervisor.role}</span><span class="n">{supervisor.name}</span></div><div class="stem" aria-hidden="true"></div></>}
-        <div class="person">{crowd && <CrowdFace photo={president.photo} />}<span class="r">{president.role}</span><span class="n">{president.name}</span></div>
+        {supervisor && <><PersonCard m={supervisor} i={no(supervisor)} size="lead" /><div class="stem" aria-hidden="true"></div></>}
+        <PersonCard m={president} i={no(president)} size="lead" />
         <div class="stem" aria-hidden="true"></div>
       </div>
       <div class="org-strip" aria-hidden="true"><div class="org-strip-in" data-strip>{strip.map((n) => <span>{n}</span>)}</div></div>
       <div class="branches">
-        <section class="branch" aria-label={vpStudents.role}>
-          <div class="person">{crowd && <CrowdFace photo={vpStudents.photo} />}<span class="r">{vpStudents.role}</span><span class="n">{vpStudents.name}</span></div>
-          {of('students').map((u) => (
-            <div class="unit"><h2>{u.unit}</h2>{u.mandate && <p class="mand">{u.mandate}</p>}<dl>{u.members.map((m) => (<><dt>{m.role}</dt><dd>{m.name}</dd></>))}</dl></div>
-          ))}
-        </section>
-        <section class="branch" aria-label={vpFemale.role}>
-          <div class="person">{crowd && <CrowdFace photo={vpFemale.photo} />}<span class="r">{vpFemale.role}</span><span class="n">{vpFemale.name}</span></div>
-          {of('female-students').map((u) => (
-            <div class="unit"><h2>{u.unit}</h2>{u.mandate && <p class="mand">{u.mandate}</p>}<dl>{u.members.map((m) => (<><dt>{m.role}</dt><dd>{m.name}</dd></>))}</dl></div>
-          ))}
-        </section>
-        <section class="branch" aria-label="اللجان">
-          <div class="bl">لجان ترتبط برئيس النادي</div>
-          {of('committee').map((u) => (
-            <div class="unit"><h2>{u.unit}</h2>{u.mandate && <p class="mand">{u.mandate}</p>}<dl>{u.members.map((m) => (<><dt>{m.role}</dt><dd>{m.name}</dd></>))}</dl></div>
-          ))}
-        </section>
+        {branches.map((b) => (
+          <section class="branch" aria-label={b.vp ? b.title : 'اللجان'}>
+            {b.vp ? <PersonCard m={b.vp} i={no(b.vp)} size="row" /> : <div class="bl">{b.title}</div>}
+            {b.units.map((u) => (
+              <div class="unit">
+                <h2>{u.unit}</h2>{u.mandate && <p class="mand">{u.mandate}</p>}
+                <ul class="pp-list pp-two">{u.members.filter(isPair).map((m) => <li><PersonCard m={m} i={no(m)} size="sm" /></li>)}</ul>
+                {u.members.some((m) => !isPair(m)) && <dl class="pp-more">{u.members.filter((m) => !isPair(m)).map((m) => <div><dt>{m.role}</dt><dd>{m.name}</dd></div>)}</dl>}
+              </div>
+            ))}
+          </section>
+        ))}
       </div>
     </div>
   </section>

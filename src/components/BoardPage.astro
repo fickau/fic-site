@@ -8,18 +8,22 @@ import { asset, page } from '../lib/url';
 import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import PersonDialog from './PersonDialog.astro';
-import CrowdFace from './CrowdFace.astro';
+import PersonCard from './PersonCard.astro';
+import PeopleDialog from './PeopleDialog.astro';
 interface Props { code: 'EXP' | 'ALM'; stretched: string }
 const { code, stretched } = Astro.props;
 const path = Astro.url.pathname;
 const b = (await getCollection('boards')).map((e) => e.data).find((x) => x.code === code)!;
 const tier = (await getCollection('membership')).map((m) => m.data).find((t) => t.code === code);
-// في شكل «فخم» البطاقات تنضغط وتفتح النبذة والشهادات (src/components/PersonDialog.astro)
+// البطاقات تنضغط وتفتح النبذة والشهادات: PersonCard.astro و PeopleDialog.astro.
+// في شكل «فخم» لها ملفاته (والتنسيق آخر هذا الملف له، يبقى كما هو). البطاقات تنضغط وتفتح النبذة والشهادات (src/components/PersonDialog.astro)
 const look = lookOf((await getEntry('site', 'index'))?.data.look);
 const luxe = look === 'luxe';
+const kind = code === 'EXP' ? 'exp' : 'alm';
 ---
 <Base title={b.title} description={`${b.title} في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.`}>
   <PageHead text={b.title} stretched={stretched} lead={b.lead} parent={{ l: 'من نحن', t: 'about' }} />
+  {!luxe && b.members.length > 0 && <PeopleDialog groups={[{ title: b.title, kind, members: b.members }]} label={b.title} />}
   <section class="sec">
     <div class="wrap">
       {luxe && b.members.length > 0 ? (
@@ -34,14 +38,7 @@ const luxe = look === 'luxe';
           ))}
         </ul>
       ) : b.members.length > 0 ? (
-        <ul class:list={['bd', code === 'EXP' ? 'exp' : 'alm']}>
-          {b.members.map((m) => (
-            <li>
-              <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="600" height="750" loading="lazy" /> : look === 'crowd' ? <CrowdFace kind={code === 'EXP' ? 'exp' : 'alm'} /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
-              <span class="tx"><b>{m.name}</b>{m.role && <small>{m.role}</small>}</span>
-            </li>
-          ))}
-        </ul>
+        <ul class="pp-list">{b.members.map((m, i) => <li><PersonCard m={m} i={i} kind={kind} /></li>)}</ul>
       ) : <p class="bd-none">تُضاف أسماء الأعضاء هنا بعد اعتمادها.</p>}
       {tier?.members && b.members.length < tier.members && b.members.length > 0 && <p class="bd-none">يُضاف باقي الأعضاء بعد اعتماد أسمائهم.</p>}
       <p class="bd-more"><a href={page('membership', path)}>عن {tier?.name ?? 'العضويات'}</a></p>

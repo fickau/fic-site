@@ -11,6 +11,7 @@
 - شكل `rise` («السهم»، `/rise`): سهم النادي شريط مطوي فوق حي مرسوم، ارتفاع كل نقطة منه حضور لقاء، وتحتها برج نوافذه بعدد الحضور. الرسم ينحسب وقت البناء في `src/lib/rise.ts`، وملفاته `src/components/HomeRise.astro` و`src/components/RiseArt.astro` (رؤوس الصفحات) و`src/styles/rise.css` (أصنافه تبدأ بـ `rs-`) و`src/scripts/rise.js`.
 - شكل `game` («اللعبة»، `/game`): ترم النادي مرحلة يمشيها الزائر مع التمرير، وكل عملة حضور واحد. الأعداد والرسم من `src/lib/game.ts` وقت البناء، وملفاته `src/components/HomeGame.astro` و`src/components/GameArt.astro` و`src/components/GameDefs.astro` و`src/styles/game.css` (أصنافه تبدأ بـ `gm-`) و`src/scripts/game.js`.
 - الشكل الخامس `line` («الخط»، `/line`): الرئيسية مرسومة بخط واحد متصل يمشي مع التمرير. ملفاته `src/components/HomeLine.astro` و`src/styles/line.css` (أصنافه تبدأ بـ `ln-`) و`src/scripts/line.js`.
+- بطاقات الأشخاص (الفريق والخبراء والخريجون) وحدة في كل الأشكال ما عدا «فخم»: صورة أبيض وأسود تتلوّن وتكبر مع التأشير، والضغط يفتح نافذة الشخص. ملفاتها `src/components/PersonCard.astro` و`PeopleDialog.astro` و`src/styles/people.css` (أصنافها تبدأ بـ `pp-`، ولمسة كل شكل في قسمه) و`src/scripts/people.js`. الشكل الجديد ياخذها جاهزة. «فخم» له ملفاته (`PeopleLuxe.astro` و`PersonDialog.astro`).
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.
