@@ -1,0 +1,150 @@
+---
+// الرئيسية بالشكل الرابع «فخم» (luxe، ربى). مستوحى من srmg.com: واجهة سينمائية تملأ الشاشة، والعنوان ثابت والمشاهد تتبدّل خلفه مع التمرير،
+// ثم أقسام هادئة بمسافات واسعة. كل المحتوى من ملفات النادي (من نحن، الإعدادات، الفعاليات، الصور). الحركة كلها في src/scripts/luxe.js و luxe.css،
+// ومن طلب «تقليل الحركة» يشوف الصفحة ثابتة كاملة.
+// خط «الحرف اليدوية» للعنوان الرئيسي فقط، بكشيدة متوسطة، وباقي العناوين DIN.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, todayRiyadh } from '../lib/format';
+import { loadHome, months } from '../lib/home';
+import { loadEvents, type EventItem } from '../lib/events';
+import Leader from './Leader.astro';
+const path = Astro.url.pathname;
+const about = (await getEntry('about', 'index'))!.data;
+const settings = (await getEntry('site', 'index'))?.data;
+const { nextEvent, pastEvents } = await loadHome();
+const t = +todayRiyadh();
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const tiers = (await getCollection('membership')).map((m) => m.data).sort((a, b) => a.order - b.order);
+const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
+// مشاهد الواجهة: فيديو مقتطفات الترم، ثم ثلاث صور من فعاليات النادي بتعليقاتها كما هي في «صور النادي».
+const scenes = photos.filter((p) => p.image).slice(0, 3);
+const albums = pastEvents.filter((e) => cover(e)).slice(0, 6);
+const upcoming = (await loadEvents()).filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
+const next = nextEvent ?? upcoming[0];
+const open = next && next.registrationOpen && next.registerUrl;
+const stats = settings?.stats ?? [];
+const fields = about.fields ?? [];
+const motto = 'جيلٌ واعٍ، اقتصادٌ مزدهر';
+---
+<section class="lx-story" data-lx-story style={`--n:${scenes.length + 1}`} aria-labelledby="lx-title">
+  <div class="lx-stage">
+    <div class="lx-layer on" data-lx-scene="0">
+      <img src={asset('images/hero/poster.webp', path)} alt="" width="480" height="270" fetchpriority="high" />
+      <video data-lx-video data-src={asset('images/hero/loop.mp4', path)} data-src-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+    </div>
+    {scenes.map((s, i) => (
+      <div class="lx-layer" data-lx-scene={i + 1}>
+        <img src={asset(s.image, path)} alt="" width="1600" height="900" loading="lazy" />
+      </div>
+    ))}
+    <div class="lx-veil" aria-hidden="true"></div>
+    <div class="lx-copy">
+      <p class="lx-kick"><i aria-hidden="true"></i>نادي التمويل والاستثمار · جامعة الملك عبدالعزيز</p>
+      <h1 class="lx-title" id="lx-title" aria-label={motto}>
+        <span class="l" aria-hidden="true">جيـــلٌ واعٍ،</span>
+        <span class="l" aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
+      </h1>
+      {about.tagline && <p class="lx-lead">{about.tagline}</p>}
+    </div>
+    <ol class="lx-caps" aria-hidden="true">
+      <li class="on" data-lx-cap="0">{motto}</li>
+      {scenes.map((s, i) => <li data-lx-cap={i + 1}>{s.caption}</li>)}
+    </ol>
+    <div class="lx-rail" aria-hidden="true"><i data-lx-rail></i></div>
+    <p class="lx-cue" aria-hidden="true"><span>مرّر للأسفل</span><i></i></p>
+  </div>
+</section>
+
+<section class="lx-sec lx-statement" aria-labelledby="lx-about">
+  <div class="lx-wrap">
+    <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>عن النادي</p>
+    <p class="lx-big" data-lx-words>{about.vision}</p>
+    <a class="lx-more" href={page('about', path)}>اعرف أكثر عن النادي</a>
+  </div>
+</section>
+
+{stats.length > 0 && (
+  <section class="lx-sec lx-nums" aria-labelledby="lx-nums">
+    <div class="lx-wrap">
+      <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>بالأرقام</p>
+      <ul class="lx-stats">
+        {stats.map((s) => <li data-lx-rv><b dir="ltr">{s.value}</b><span>{s.label}</span></li>)}
+      </ul>
+    </div>
+    <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 6 }, () => <span>{motto}<i></i></span>)}</div></div>
+  </section>
+)}
+
+{fields.length > 0 && (
+  <section class="lx-sec lx-fields" aria-labelledby="lx-fields">
+    <div class="lx-wrap lx-split">
+      <div class="lx-side">
+        <p class="lx-k" id="lx-fields"><i aria-hidden="true"></i>مجالاتنا</p>
+        {about.mission && <p class="lx-note">{about.mission}</p>}
+      </div>
+      <ol class="lx-rows">
+        {fields.map((f, i) => (
+          <li data-lx-rv>
+            <span class="lx-n" dir="ltr">{String(i + 1).padStart(2, '0')}</span>
+            <h2>{f.title}</h2>
+            <p>{f.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+
+<section class="lx-sec lx-events" aria-labelledby="lx-events">
+  <div class="lx-wrap">
+    <div class="lx-hd">
+      <p class="lx-k" id="lx-events"><i aria-hidden="true"></i>من فعالياتنا</p>
+      <a class="lx-more" href={page('albums', path)}>كل الألبومات</a>
+    </div>
+    {next && (
+      <div class="lx-next" data-lx-rv>
+        <p class="d"><b dir="ltr">{next.date.getUTCDate()}</b><small>{months[next.date.getUTCMonth()]}</small></p>
+        <div>
+          <p class="k">الفعالية القادمة</p>
+          <h2><a href={page(`events/${next.slug}`, path)}>{next.title}</a></h2>
+          {next.place && <p class="w">{next.place}</p>}
+        </div>
+        {open
+          ? <a class="lx-btn" href={next.registerUrl} rel="noopener">سجّل في الفعالية</a>
+          : <a class="lx-btn ghost" href={page(`events/${next.slug}`, path)}>تفاصيل الفعالية</a>}
+      </div>
+    )}
+  </div>
+  <ul class="lx-albs">
+    {albums.map((e) => (
+      <li data-lx-rv>
+        <a href={page(`events/${e.slug}`, path) + '#album'}>
+          <span class="im"><img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /></span>
+          <span class="tx"><b>{e.title}</b><small>{[arDate(e.date), e.place].filter(Boolean).join('، ')}</small></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<Leader />
+
+<section class="lx-join" aria-labelledby="lx-join">
+  <img class="bg" src={asset('images/photos/riyadiyoon-booth/image.jpg', path)} alt="" width="1600" height="900" loading="lazy" />
+  <div class="lx-wrap">
+    <p class="lx-k"><i aria-hidden="true"></i>العضويات</p>
+    <h2 id="lx-join">انضم للنادي</h2>
+    <ul class="lx-tiers">
+      {tiers.map((m) => (
+        <li data-lx-rv>
+          <a href={page('membership', path)}>
+            <span class="c" dir="ltr">{m.code}</span>
+            <b>{m.name}</b>
+            <small>{m.audience}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
