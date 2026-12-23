@@ -18,6 +18,15 @@ export type LookKey = (typeof LOOKS)[number]['key'];
 // فيها الأفكار الجديدة بهوية كل شكل، والأشكال الأصلية تبقى كما هي للمقارنة. أي فكرة جديدة تظهر فقط لما ideasOn() صحيحة،
 // وتنسيقها تحت html.ideas. لما تنعتمد الفكرة ينشال الشرط.
 export const ideasOn = (): boolean => typeof process !== 'undefined' && process.env.SITE_IDEAS === '1';
+// شريط المقارنة الأخضر (Base.astro): ثلاثة صفوف في رابط واحد. dir: مجلد النسخة (scripts/build-video.mjs). شكل جديد ينضاف في الصف الأخير.
+const BASE_ROW: { look: LookKey; label: string; dir: string }[] = [
+  { look: 'peak', label: 'قمة داكنة', dir: '' }, { look: 'modern', label: 'شكل الفيديو', dir: 'video' }, { look: 'note', label: 'الورقة', dir: 'note' }, { look: 'luxe', label: 'فخم', dir: 'luxe' },
+];
+export const BAR: { title: string; ideas: boolean; items: typeof BASE_ROW }[] = [
+  { title: 'الأساس:', ideas: false, items: BASE_ROW },
+  { title: 'مع الأفكار الإبداعية:', ideas: true, items: BASE_ROW.map((l) => ({ ...l, dir: l.dir ? `plus-${l.dir}` : 'plus' })) },
+  { title: 'الجديدة:', ideas: false, items: (['city', 'crowd', 'rise', 'deep', 'game', 'line'] as const).map((k) => ({ look: k, label: LOOKS.find((l) => l.key === k)!.label, dir: k })) },
+];
 // SITE_LOOK (متغير بيئة وقت البناء) يغلب الإعداد: به تُبنى نسخة «شكل الفيديو» في /video للمقارنة.
 export const lookOf = (v?: string | null): LookKey => {
   const env = typeof process !== 'undefined' ? process.env.SITE_LOOK : undefined;

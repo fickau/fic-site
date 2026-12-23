@@ -289,6 +289,7 @@ html.look-peak .pk main :is(.sec.mint, .band.mint, .sec.paper) { background: var
 html.look-peak .pk main :is(.sec.mint, .sec.paper) .mc.w { background: var(--card); }
 html.look-peak .pk main .cats a[aria-selected="true"] { border-bottom-color: var(--lime); font-weight: 700; }
 
+/* ideas-only: من هنا لـ ideas-end ينزل في نسخ «مع الأفكار الإبداعية» بس (astro.config.mjs) */
 /* ===== «إعلان الواجهة» و«لوحة الشهر» في قمة داكنة (نسخة «مع الأفكار الإبداعية» فقط) =====
    الإعلان شريط داكن فوق القمة بعرض الصفحة، والقائمة الجانبية الشفافة تمر فوقه (ارتفاعه --spot-an من src/scripts/spot.js). */
 html.ideas.look-peak .pk-an { position: relative; margin-inline-start: calc(-1 * var(--side)); padding: 14px 56px 19px; padding-inline-start: calc(var(--side) + 56px); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 26px; align-items: center; background: var(--on-citrus); color: var(--white); }
@@ -337,3 +338,4 @@ html.ideas.look-peak .pk-hn-card.lead .k { background: var(--citrus); }
   html.ideas.look-peak.js-motion .pk-an::after { animation: pk-draw 1s .3s cubic-bezier(.65, 0, .35, 1) both; }
   html.ideas.look-peak .site .pk-an .go, html.ideas.look-peak .pk-hn-nav button { transition: background-color .25s, color .25s; }
 }
+/* ideas-end */

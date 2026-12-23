@@ -91,6 +91,7 @@ html.look-note .pk .pagehead .wrap { position: relative; }
   .site .nt-btn, .site .nt-lamp { transition: background-color .2s; }
 }
 
+/* ideas-only: من هنا لـ ideas-end ينزل في نسخ «مع الأفكار الإبداعية» بس (astro.config.mjs) */
 /* ===== «إعلان الواجهة» و«لوحة الشهر» في الورقة (نسخة «مع الأفكار الإبداعية» فقط) =====
    الإعلان كعب ينقص من الورقة (خط تثقيب)، وكل شخص تصدر له ورقة: صورته في إطار بيضاوي فوق نقش يترسم من اسمه. */
 html.ideas.look-note .nt-an { margin: clamp(1rem, 2.4vw, 2.25rem) clamp(1rem, 2.4vw, 2.25rem) 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; background: var(--white); color: var(--ink); }
@@ -136,3 +137,4 @@ html.ideas.look-note .site.en .nt-hn-card .s { left: auto; right: 1.5rem; }
 @media (prefers-reduced-motion: no-preference) {
   html.ideas.look-note .site .nt-an .go, html.ideas.look-note .nt-hn-nav button { transition: background-color .2s; }
 }
+/* ideas-end */

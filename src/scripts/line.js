@@ -236,6 +236,7 @@
     if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(again); }).observe(home); else window.addEventListener('resize', again);
   };
   if (calm.addEventListener) calm.addEventListener('change', build);
+  window.addEventListener('fic:bar', build); // انخفى شريط المعاينة أو رجع: مكان الرئيسية في الصفحة تغيّر
   root.classList.add('ln-on');
   // ننتظر الخطوط حتى تكون أماكن العناصر نهائية، وثانية بالكثير
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go); setTimeout(go, 1000); } else go();

@@ -135,7 +135,7 @@
   if (run.addEventListener) run.addEventListener('change', sync);
   var lastW = 0, lastH = 0;
   if ('ResizeObserver' in window) new ResizeObserver(function () { var w = stage.clientWidth, h = stage.offsetHeight; if (w !== lastW || h !== lastH) { lastW = w; lastH = h; measure(); } }).observe(stage);
-  window.addEventListener('load', measure);
+  window.addEventListener('load', measure); window.addEventListener('fic:bar', measure);
   measure();
 
   // خط النهاية: دفعة عملات مرة وحدة لما يظهر

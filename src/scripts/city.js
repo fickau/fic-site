@@ -250,5 +250,6 @@
   window.addEventListener('load', function () { measure(); wake(); });
   var rs = 0, lastW = window.innerWidth;
   window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { if (phone.matches && window.innerWidth === lastW) return; lastW = window.innerWidth; hang(); measure(); wake(); go(stop, stop === 'hero' ? 0 : pick, 0); }, 120); });
+  window.addEventListener('fic:bar', function () { hang(); measure(); wake(); go(stop, stop === 'hero' ? (panning ? N - 1 : 0) : pick, 0); }); // انخفى شريط المعاينة أو رجع
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); wake(); if (stop === 'hero') { hang(); go('hero', panning ? N - 1 : 0, 0); } });
 })();
