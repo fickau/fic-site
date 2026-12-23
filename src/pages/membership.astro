@@ -5,7 +5,6 @@ import Tracks from '../components/Tracks.astro';
 import Notify from '../components/Notify.astro';
 import Dots from '../components/Dots.astro';
 import Gets from '../components/Gets.astro';
-import Join from '../components/Join.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import { getCollection, getEntry } from 'astro:content';
 import { page } from '../lib/url';
@@ -15,9 +14,6 @@ const year = (await getEntry('record', 'index'))?.data.year;
 const anyOpen = (await getCollection('membership')).some((t) => t.data.open);
 const settings = (await getEntry('site', 'index'))?.data;
 const social = settings?.social;
-// النموذج يظهر والتقديم مفتوح، وفي النسخة الأولية يظهر للتجربة (الطلبات تنوسم «تجربة»)
-const std = tracks.find((t) => t.code === 'STD');
-const showForm = Boolean(std?.open || settings?.showDraftBanner);
 ---
 <Base title="العضويات" description="مسارات العضوية في نادي التمويل والاستثمار: العضوية الأساسية للطلبة، عضوية الخريجين، وعضوية الخبراء، وطريقة التقديم.">
   <PageHead text="العضويات" stretched="العضويـــات" lead="ثلاثة مسارات: للطلبة، للخريجين، وللخبراء. اختر المسار المناسب لك." />
@@ -27,9 +23,9 @@ const showForm = Boolean(std?.open || settings?.showDraftBanner);
       <Gets />
       <h2 class="vh">مسارات العضوية</h2>
       {/* البطاقات مختصرة: إجراءات كل مسار في تبويبات «التقديم حسب المسار» تحت، فما نكررها هنا (ملاحظة رسيل) */}
-      <Tracks compact />
+      <Tracks compact anchor />
       <p class="note">ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية. <a href={page('quiz', Astro.url.pathname)}>ابدأ الاختبار</a></p>
-      {!anyOpen && !showForm && (
+      {!anyOpen && (
         <div class="nextstep">
           <p>
             التقديم مغلق حاليًا. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.
@@ -43,7 +39,6 @@ const showForm = Boolean(std?.open || settings?.showDraftBanner);
       )}
     </div>
   </section>
-  {showForm && <Join />}
   <section class="band">
     <div class="wrap stack" data-tabs>
       <h2 class="h2"><span>التقديم حسب المسار</span></h2>
