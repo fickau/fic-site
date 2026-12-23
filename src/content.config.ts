@@ -235,4 +235,32 @@ const quiz = defineCollection({
   }),
 });
 
-export const collections = { newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz };
+// «لوحة الشهر»: عضو أو قائد الشهر. يظهر في الرئيسية طول شهره بس (month بصيغة 2026-12). الصورة ما تظهر إلا بموافقة صاحبها (consent).
+const honors = defineCollection({
+  loader: yaml('honors'),
+  schema: z.object({
+    month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'الشهر بهذا الشكل: 2026-12'),
+    kind: z.enum(['member', 'leader']).default('member'),
+    name: z.string().min(2),
+    unit: z.string().min(2),
+    why: z.string().max(140).nullish(),
+    photo: z.string().nullish(),
+    consent: z.boolean().default(false),
+  }),
+});
+
+// «إعلان الواجهة»: يظهر أعلى الرئيسية من from إلى until (واليومان محسوبان). linkTo: صفحة من القائمة تحت، أو رابط كامل يبدأ بـ https.
+export const announceTargets = ['membership', 'join', 'events', 'programs', 'newsletter', 'knowledge', 'news', 'albums', 'team', 'quiz', 'contact'] as const;
+const announcements = defineCollection({
+  loader: yaml('announcements'),
+  schema: z.object({
+    title: z.string().min(3).max(80),
+    text: z.string().max(160).nullish(),
+    linkTo: z.preprocess((v) => v || undefined, z.union([z.enum(announceTargets), z.string().regex(/^https:\/\/\S+$/)]).optional()).optional(),
+    linkLabel: z.string().max(30).nullish(),
+    from: z.coerce.date(),
+    until: z.coerce.date(),
+  }).refine((d) => d.until >= d.from, { message: 'تاريخ النهاية قبل تاريخ البداية' }),
+});
+
+export const collections = { newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz, honors, announcements };

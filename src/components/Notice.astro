@@ -1,0 +1,26 @@
+---
+// «إعلان الواجهة»: برنامج جديد أو فتح التسجيل، يظهر أعلى الرئيسية من يوم إلى يوم (فكرة ربى).
+// المحتوى من src/content/announcements. لو المجلد فاضي يطلع إعلان مثال بأقواس، ولو ما فيه إعلان ساري ما يطلع شي.
+// التنسيق لكل شكل في ملفه تحت html.ideas.
+import { page } from '../lib/url';
+import { loadNotices, prefixOf } from '../lib/spotlight';
+import type { LookKey } from '../lib/looks';
+import spotJs from '../scripts/spot.js?raw';
+interface Props { look: LookKey }
+const { look } = Astro.props;
+const path = Astro.url.pathname;
+const p = prefixOf[look];
+const list = await loadNotices();
+const hash: Record<string, [string, string]> = { programs: ['about', '#programs'], join: ['membership', '#join'] };
+const hrefOf = (to: string) => (/^https:/.test(to) ? to : page((hash[to] ?? [to])[0], path) + (hash[to]?.[1] ?? ''));
+---
+{list.length > 0 && <div class="spot-an" data-notice>
+  {list.map((n) => (
+    <aside class={`${p}-an`} data-from={n.from} data-until={n.until} hidden={!n.now} aria-label="إعلان">
+      <p class="k"><span>إعلان</span>{n.sample && <em class={`${p}-eg`}>مثال</em>}</p>
+      <div class="b"><p class="t">{n.title}</p>{n.text && <p class="x">{n.text}</p>}</div>
+      <p class="d">{n.till}</p>
+      {n.linkTo && <a class="go" href={hrefOf(n.linkTo)} rel={/^https:/.test(n.linkTo) ? 'noopener' : undefined}>{n.linkLabel}</a>}
+    </aside>
+  ))}
+</div><script is:inline set:html={spotJs}></script>}
