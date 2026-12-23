@@ -7,6 +7,9 @@ import { getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
 import Leader from './Leader.astro';
 import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
+import { ideasOn } from '../lib/looks';
+import Honors from './Honors.astro';
+import Notice from './Notice.astro';
 const path = Astro.url.pathname;
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
@@ -20,6 +23,7 @@ const social = [
   { l: 'تيك توك', u: settings?.social.tiktok },
   { l: 'لينكدإن', u: settings?.social.linkedin },
 ].filter((s) => s.u);
+const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: في نسخ «مع الأفكار الإبداعية» فقط
 ---
 <section class="lx-hero" aria-labelledby="lx-title">
   <div class="lx-media" aria-hidden="true">
@@ -34,9 +38,11 @@ const social = [
     </h1>
   </div>
   <p class="lx-cue" aria-hidden="true"><i></i></p>
+  {ideas && <Notice look="luxe" />}
 </section>
 
 <Leader />
+{ideas && <Honors look="luxe" />}
 
 <section class="lx-sec lx-statement" aria-labelledby="lx-about">
   <div class="lx-wrap">

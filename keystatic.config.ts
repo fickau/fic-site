@@ -10,7 +10,7 @@ export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'نادي التمويل والاستثمار' },
-    navigation: { 'المحتوى الدوري': ['newsletter', 'events', 'news', 'articles', 'quotes'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
+    navigation: { 'المحتوى الدوري': ['newsletter', 'events', 'news', 'articles', 'quotes', 'announcements', 'honors'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
   },
   collections: {
     newsletter: collection({
@@ -158,6 +158,39 @@ export default config({
         event: fields.relationship({ label: 'الفعالية المرتبطة (اختياري)', collection: 'events' }),
         consent: fields.checkbox({ label: 'وافق صاحب الكلام على نشره باسمه', description: 'بدون هذه العلامة ما يظهر الكلام في الموقع.', defaultValue: false }),
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
+      },
+    }),
+    announcements: collection({
+      label: 'إعلان الواجهة',
+      slugField: 'slug',
+      path: 'src/content/announcements/*',
+      format: { data: 'yaml' },
+      columns: ['title', 'until'],
+      schema: {
+        slug: fields.text({ label: 'اسم قصير بالإنجليزي', description: 'للملف فقط، ما يظهر في الموقع.', validation: { isRequired: true } }),
+        title: fields.text({ label: 'عنوان الإعلان', validation: { isRequired: true, length: { min: 3, max: 80 } } }),
+        text: fields.text({ label: 'سطر يشرحه (اختياري)', multiline: true, validation: { length: { max: 160 } } }),
+        linkTo: fields.text({ label: 'وين يودّي الزر (اختياري)', description: 'رابط كامل يبدأ بـ https، أو اسم صفحة: membership (العضويات)، join (نموذج التسجيل)، events (الفعاليات)، programs (البرامج)، newsletter (النشرة)، knowledge (المعرفة)، news (الأخبار)، albums (الألبومات)، team (الفريق)، quiz (الاختبار)، contact (التواصل).' }),
+        linkLabel: fields.text({ label: 'نص الزر (اختياري)', description: 'لو تُرك فارغًا يظهر «التفاصيل».', validation: { length: { max: 30 } } }),
+        from: fields.date({ label: 'يظهر من يوم', validation: { isRequired: true } }),
+        until: fields.date({ label: 'إلى يوم', description: 'آخر يوم يظهر فيه الإعلان، وبعده يختفي لحاله.', validation: { isRequired: true } }),
+      },
+    }),
+    honors: collection({
+      label: 'عضو وقائد الشهر',
+      slugField: 'slug',
+      path: 'src/content/honors/*',
+      format: { data: 'yaml' },
+      columns: ['name', 'month'],
+      schema: {
+        slug: fields.text({ label: 'اسم قصير بالإنجليزي', description: 'للملف فقط، ما يظهر في الموقع. مثال: 2027-01-member', validation: { isRequired: true } }),
+        month: fields.text({ label: 'الشهر', description: 'السنة ثم الشهر بهذا الشكل: 2027-01. تظهر البطاقة طول هذا الشهر، وتختفي لحالها أول الشهر اللي بعده.', validation: { isRequired: true, pattern: { regex: /^\d{4}-(0[1-9]|1[0-2])$/, message: 'اكتبه بهذا الشكل: 2027-01' } } }),
+        kind: fields.select({ label: 'النوع', defaultValue: 'member', options: [{ label: 'عضو الشهر', value: 'member' }, { label: 'قائد الشهر', value: 'leader' }] }),
+        name: fields.text({ label: 'الاسم', validation: { isRequired: true } }),
+        unit: fields.text({ label: 'القسم أو اللجنة', description: 'مثال: قسم الإعلام', validation: { isRequired: true } }),
+        why: fields.text({ label: 'سبب الاختيار في سطر (اختياري)', validation: { length: { max: 140 } } }),
+        photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', description: 'صورة طولية، والوجه في النص. لو تُركت فارغة يظهر شعار النادي.', directory: 'public/images/honors', publicPath: 'images/honors/' }),
+        consent: fields.checkbox({ label: 'وافق صاحبها على نشر صورته', description: 'بدون هذه العلامة ما تظهر الصورة في الموقع.', defaultValue: false }),
       },
     }),
     news: collection({

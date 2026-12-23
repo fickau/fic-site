@@ -90,3 +90,49 @@ html.look-note .pk .pagehead .wrap { position: relative; }
   .nt-rows img { transition: transform .6s cubic-bezier(.16, 1, .3, 1); } .nt-rows a:hover img { transform: scale(1.03); }
   .site .nt-btn, .site .nt-lamp { transition: background-color .2s; }
 }
+
+/* ===== «إعلان الواجهة» و«لوحة الشهر» في الورقة (نسخة «مع الأفكار الإبداعية» فقط) =====
+   الإعلان كعب ينقص من الورقة (خط تثقيب)، وكل شخص تصدر له ورقة: صورته في إطار بيضاوي فوق نقش يترسم من اسمه. */
+html.ideas.look-note .nt-an { margin: clamp(1rem, 2.4vw, 2.25rem) clamp(1rem, 2.4vw, 2.25rem) 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; background: var(--white); color: var(--ink); }
+html.ideas.look-note .nt-an .k { align-self: stretch; display: flex; align-items: center; gap: .75rem; padding: 1rem 1.5rem; background: var(--emerald); color: var(--white); font-weight: 700; }
+html.ideas.look-note .nt-an .b { padding: .9rem 1.5rem; }
+html.ideas.look-note .nt-an .t { font-size: 1.25rem; font-weight: 700; line-height: 1.5; color: var(--emerald); }
+html.ideas.look-note .nt-an .x { color: var(--muted); line-height: 1.6; }
+html.ideas.look-note .nt-an .d { padding-inline: 1.5rem; font-weight: 500; color: var(--emerald); }
+html.ideas.look-note .site .nt-an .go { align-self: stretch; display: grid; place-items: center; min-height: 48px; padding: .75rem 1.75rem; border-inline-start: 2px dashed var(--emerald); background: var(--citrus); color: var(--on-citrus); font-weight: 700; text-decoration: none; }
+html.ideas.look-note .site .nt-an .go:hover { background: var(--pastel); }
+html.ideas.look-note .nt-eg { font-style: normal; font-size: .875rem; font-weight: 700; padding: 0 .7rem; border: 1px dashed currentColor; }
+
+html.ideas.look-note .nt-hn { padding: clamp(3.5rem, 8vw, 6.5rem) 0 0; }
+html.ideas.look-note .nt-hn-hd { padding-inline: clamp(1.25rem, 5vw, 4.5rem); }
+html.ideas.look-note .nt-hn-hd h2 { font-size: clamp(1.875rem, 1.3rem + 2.3vw, 3.25rem); line-height: 1.35; color: var(--emerald); }
+html.ideas.look-note .nt-hn-mo { color: var(--muted); font-size: 1.125rem; }
+html.ideas.look-note .nt-hn-nav button { border: 0; background: var(--emerald); color: var(--white); }
+html.ideas.look-note .nt-hn-nav button:hover { background: var(--green); }
+html.ideas.look-note .nt-hn .nt-hn-list { gap: 1.25rem; padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 5vw, 4.5rem) 2rem; scroll-padding-inline: clamp(1.25rem, 5vw, 4.5rem); }
+html.ideas.look-note .nt-hn .nt-hn-card { position: relative; width: min(35rem, 100%); display: grid; grid-template-columns: 13rem minmax(0, 1fr); min-height: 16rem; background: var(--white); color: var(--ink); box-shadow: 0 1rem 1.5rem -1.25rem color-mix(in srgb, var(--emerald) 60%, transparent); }
+html.ideas.look-note .nt-hn-card::after { content: ''; position: absolute; inset: 8px; border: 1px solid color-mix(in srgb, var(--citrus) 70%, transparent); pointer-events: none; }
+html.ideas.look-note .nt-hn-card .ph { position: relative; display: grid; place-items: center; overflow: hidden; background: var(--std); }
+html.ideas.look-note .nt-hn-card.lead .ph { background: var(--emerald); }
+html.ideas.look-note .nt-hn-card canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .45; }
+html.ideas.look-note .nt-hn-card .ph img { position: relative; width: 8.25rem; height: 10.5rem; border-radius: 50%; object-fit: cover; border: 3px solid var(--citrus); background: var(--white); }
+html.ideas.look-note .nt-hn-card .ph .mk { object-fit: contain; padding: 1.9rem; }
+html.ideas.look-note .nt-hn-card .tx { display: grid; align-content: center; justify-items: start; gap: .2rem; padding: 1.75rem 1.75rem 2.75rem; }
+html.ideas.look-note .nt-hn-card .k { font-weight: 700; color: var(--green); }
+html.ideas.look-note .nt-hn-card.lead .k { padding: 0 .75rem; background: var(--citrus); color: var(--on-citrus); }
+html.ideas.look-note .nt-hn-card h3 { font-size: clamp(1.375rem, 1.2rem + .8vw, 1.75rem); font-weight: 700; line-height: 1.45; color: var(--emerald); }
+html.ideas.look-note .nt-hn-card .u { font-weight: 500; }
+html.ideas.look-note .nt-hn-card .w { color: var(--muted); line-height: 1.65; }
+html.ideas.look-note .nt-hn-card .s { position: absolute; bottom: 1.1rem; left: 1.5rem; font: 600 .8125rem/1 var(--latin); color: var(--green); font-variant-numeric: tabular-nums; }
+html.ideas.look-note .site.en .nt-hn-card .s { left: auto; right: 1.5rem; }
+@media (max-width: 760px) {
+  html.ideas.look-note .nt-an { grid-template-columns: auto minmax(0, 1fr); } html.ideas.look-note .nt-an .k { padding: .6rem 1.25rem; }
+  html.ideas.look-note .nt-an .d { grid-row: 1; grid-column: 2; text-align: end; }
+  html.ideas.look-note .nt-an .b { grid-column: 1 / -1; padding: 1rem 1.25rem; }
+  html.ideas.look-note .site .nt-an .go { grid-column: 1 / -1; border-inline-start: 0; border-top: 2px dashed var(--emerald); }
+  html.ideas.look-note .nt-hn .nt-hn-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: 13rem auto; }
+  html.ideas.look-note .nt-hn-card .tx { padding: 1.25rem 1.5rem 2.75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.ideas.look-note .site .nt-an .go, html.ideas.look-note .nt-hn-nav button { transition: background-color .2s; }
+}

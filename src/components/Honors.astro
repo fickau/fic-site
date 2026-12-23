@@ -1,0 +1,50 @@
+---
+// «لوحة الشهر»: عضو أو أعضاء الشهر وقائد الشهر، في الرئيسية طول شهرهم بس (فكرة ربى).
+// المحتوى من src/content/honors. لو المجلد فاضي تطلع بطاقات مثال بأقواس، ولو ما فيه أحد لهذا الشهر ما يطلع شي.
+// كل شكل يرسمها بهويته: التنسيق تحت html.ideas في looks.css (الهيكل المشترك وشكل الفيديو) و peak.css و note.css و luxe-ideas.css.
+import { asset } from '../lib/url';
+import { loadHonors, prefixOf } from '../lib/spotlight';
+import type { LookKey } from '../lib/looks';
+import spotJs from '../scripts/spot.js?raw';
+interface Props { look: LookKey }
+const { look } = Astro.props;
+const path = Astro.url.pathname;
+const p = prefixOf[look];
+const boards = await loadHonors();
+const label = { member: 'عضو الشهر', leader: 'قائد الشهر' };
+---
+{boards.length > 0 && <div class="spot-hn">
+  {boards.map((b) => (
+    <section class={`${p}-hn`} data-from={b.from} data-until={b.until} hidden={!b.now} aria-labelledby={`hn-${b.id}`}>
+      <div class={`${p}-hn-in`}>
+        <header class={`${p}-hn-hd`}>
+          <h2 id={`hn-${b.id}`} class={look === 'modern' ? 'm-h2' : undefined}>لوحة الشهر</h2>
+          <p class={`${p}-hn-mo`}><span>{b.month}</span> <span>{b.year}</span>{b.sample && <em class={`${p}-eg`}>مثال</em>}</p>
+          <div class={`${p}-hn-nav`} data-car-nav hidden>
+            <button type="button" data-prev aria-label="البطاقة السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+            <button type="button" data-next aria-label="البطاقة التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+          </div>
+        </header>
+        <ul class={`${p}-hn-list`} data-car aria-labelledby={`hn-${b.id}`}>
+          {b.people.map((h, i) => (
+            <li class:list={[`${p}-hn-card`, { lead: h.kind === 'leader' }]}>
+              <div class="ph">
+                {look === 'note' && <canvas data-mini={`${h.name} ${i}`} aria-hidden="true"></canvas>}
+                {h.photo
+                  ? <img src={asset(h.photo, path)} alt={h.name} width="640" height="800" loading="lazy" />
+                  : <img class="mk" src={asset(look === 'note' || look === 'peak' ? 'brand/arrow_mark_color.png' : 'brand/arrow_mark_large.png', path)} alt="" width="240" height="240" loading="lazy" />}
+              </div>
+              <div class="tx">
+                <p class="k">{label[h.kind]}</p>
+                <h3>{h.name}</h3>
+                <p class="u">{h.unit}</p>
+                {h.why && <p class="w">{h.why}</p>}
+                {look === 'note' && <p class="s" dir="ltr" aria-hidden="true">FIC {b.year} {String(i + 1).padStart(2, '0')}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+</div><script is:inline set:html={spotJs}></script>}

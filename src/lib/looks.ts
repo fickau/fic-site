@@ -13,6 +13,10 @@ export const LOOKS = [
   { key: 'game', label: 'اللعبة', name: 'اللعبة', about: 'ترم النادي مرحلة تمشيها: طالب صغير يمشي مع التمرير، وكل عملة في الطريق حالة حضور واحدة، والعدّاد فوق يجمعها لقاءً بعد لقاء. رسم مسطح بألوان الهوية، ونفس المرحلة ليلًا في الوضع الداكن.' },
 ] as const;
 export type LookKey = (typeof LOOKS)[number]['key'];
+// «مع الأفكار الإبداعية» (طلب 23 ديسمبر): نسخة ثانية من كل شكل تُبنى مع SITE_IDEAS=1 تحت /plus و/plus-video و/plus-note و/plus-luxe.
+// فيها الأفكار الجديدة بهوية كل شكل، والأشكال الأصلية تبقى كما هي للمقارنة. أي فكرة جديدة تظهر فقط لما ideasOn() صحيحة،
+// وتنسيقها تحت html.ideas. لما تنعتمد الفكرة ينشال الشرط.
+export const ideasOn = (): boolean => typeof process !== 'undefined' && process.env.SITE_IDEAS === '1';
 // SITE_LOOK (متغير بيئة وقت البناء) يغلب الإعداد: به تُبنى نسخة «شكل الفيديو» في /video للمقارنة.
 export const lookOf = (v?: string | null): LookKey => {
   const env = typeof process !== 'undefined' ? process.env.SITE_LOOK : undefined;

@@ -2489,6 +2489,70 @@
    "en": "Albums"
   },
   {
+   "ar": "لوحة الشهر",
+   "en": "Stars of the month"
+  },
+  {
+   "ar": "عضو الشهر",
+   "en": "Member of the month"
+  },
+  {
+   "ar": "قائد الشهر",
+   "en": "Leader of the month"
+  },
+  {
+   "ar": "مثال",
+   "en": "Sample"
+  },
+  {
+   "ar": "البطاقة السابقة",
+   "en": "Previous card"
+  },
+  {
+   "ar": "البطاقة التالية",
+   "en": "Next card"
+  },
+  {
+   "ar": "[اسم العضو]",
+   "en": "[Member name]"
+  },
+  {
+   "ar": "[اسم القائد]",
+   "en": "[Leader name]"
+  },
+  {
+   "ar": "[القسم أو اللجنة]",
+   "en": "[Department or committee]"
+  },
+  {
+   "ar": "[سبب الاختيار في سطر]",
+   "en": "[Why they were chosen, in one line]"
+  },
+  {
+   "ar": "[عنوان الإعلان]",
+   "en": "[Announcement title]"
+  },
+  {
+   "ar": "[سطر يشرح الإعلان]",
+   "en": "[One line about the announcement]"
+  },
+  {
+   "ar": "[نص الزر]",
+   "en": "[Button label]"
+  },
+  {
+   "ar": "حتى [تاريخ الانتهاء]",
+   "en": "Until [end date]"
+  },
+  {
+   "ar": "حتى {}",
+   "en": "Until {1}"
+  },
+  {
+   "ar": "التفاصيل",
+   "en": "Details"
+  },
+  {
    "ar": "مكتبة المعرفة",
    "en": "Knowledge library"
   },
@@ -2765,6 +2829,10 @@
    "en": "Email"
   },
   {
+   "ar": "مع الأفكار الإبداعية:",
+   "en": "With the creative ideas:"
+  },
+  {
    "ar": "قارن الأشكال:",
    "en": "Compare the looks:"
   },
@@ -2903,6 +2971,34 @@
   {
    "ar": "قيمنا",
    "en": "Our values"
+  },
+  {
+   "ar": "الأحد",
+   "en": "Sunday"
+  },
+  {
+   "ar": "الاثنين",
+   "en": "Monday"
+  },
+  {
+   "ar": "الثلاثاء",
+   "en": "Tuesday"
+  },
+  {
+   "ar": "الأربعاء",
+   "en": "Wednesday"
+  },
+  {
+   "ar": "الخميس",
+   "en": "Thursday"
+  },
+  {
+   "ar": "الجمعة",
+   "en": "Friday"
+  },
+  {
+   "ar": "السبت",
+   "en": "Saturday"
   },
   {
    "ar": "الأخبار",
