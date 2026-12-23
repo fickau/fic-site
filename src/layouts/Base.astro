@@ -204,7 +204,7 @@ const fontCss = `
         <header class="lx-head" data-lx-head>
           <a class="lx-logo" href={page('', path)}><img src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /></a>
           <div class="lx-act">
-            <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
+            <a class="lang" href={page('en', path)} lang="en" hreflang="en" data-short aria-label="English">EN</a>
             {cta
               ? <a class="lx-cta" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a>
               : <a class="lx-cta" href={page('membership', path)}>{T.join}</a>}

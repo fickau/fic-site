@@ -75,9 +75,10 @@ html.look-luxe .lx-more::after { content: "←"; color: var(--citrus); }
 html.look-luxe .lx-more:hover { gap: 1rem; border-color: var(--citrus); }
 
 html.look-luxe .lx-nums { background: var(--lx-deep); overflow: hidden; }
-html.look-luxe .lx-stats { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); border-top: 1px solid rgba(211, 230, 190, .16); }
-html.look-luxe .lx-stats li { padding: clamp(1.5rem, 4vh, 2.5rem) 0; padding-inline-end: 1.5rem; border-bottom: 1px solid rgba(211, 230, 190, .16); }
-html.look-luxe .lx-stats b { display: block; font-family: var(--latin); font-weight: 700; font-size: clamp(3rem, 2rem + 4vw, 5.5rem); line-height: 1; color: #fff; text-align: start; }
+html.look-luxe .lx-stats { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; column-gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); border-top: 1px solid rgba(211, 230, 190, .16); }
+html.look-luxe .lx-stats li { min-width: 0; padding: clamp(1.5rem, 4vh, 2.5rem) 0; border-bottom: 1px solid rgba(211, 230, 190, .16); }
+html.look-luxe .lx-stats b { display: block; font-family: var(--latin); font-weight: 700; font-size: clamp(2.6rem, 1.6rem + 2.6vw, 4.5rem); line-height: 1; color: #fff; text-align: right; white-space: nowrap; }
+html.look-luxe .site.en .lx-stats b { text-align: left; }
 html.look-luxe .lx-stats span { display: block; margin-top: .9rem; color: rgba(255, 255, 255, .7); }
 html.look-luxe .lx-band { margin-top: clamp(4rem, 10vh, 7rem); white-space: nowrap; direction: rtl; }
 html.look-luxe .lx-band > div { display: inline-flex; gap: 2.5rem; transform: translate3d(var(--lx-x, 0px), 0, 0); will-change: transform; }
@@ -90,6 +91,12 @@ html.look-luxe .lx-mail:hover, html.look-luxe .lx-mail:focus-visible { backgroun
 html.look-luxe .lx-links { list-style: none; margin: clamp(2rem, 5vh, 3rem) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
 html.look-luxe .lx-links a { display: inline-block; padding: .65rem 1.2rem; border: 1px solid rgba(211, 230, 190, .28); border-radius: 999px; color: #fff; text-decoration: none; transition: border-color .3s, background-color .3s, color .3s; }
 html.look-luxe .lx-links a:hover, html.look-luxe .lx-links a:focus-visible { border-color: var(--citrus); background: var(--citrus); color: var(--on-citrus); }
+
+/* التذييل: الحسابات صارت في «تواصل معنا» فوق، وسطور التنبيه تنشال (طلب ربى) */
+html.look-luxe .foot .soc, html.look-luxe .foot .legal { display: none; }
+/* كلمة ولي العهد: الاسم والمنصب باقيين (قاعدة ثابتة)، بس بخط أهدأ */
+html.look-luxe .ldr figcaption { margin-top: 1.25rem; font-size: .85rem; line-height: 1.7; }
+html.look-luxe .ldr figcaption b { font-size: .95rem; font-weight: 500; color: rgba(255, 255, 255, .85); }
 
 /* التذييل والقائد على الخلفية الداكنة */
 html.look-luxe .foot { background: var(--lx-ink); border-top: 1px solid rgba(211, 230, 190, .12); }

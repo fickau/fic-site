@@ -166,7 +166,10 @@ function headEn(html, out) {
 }
 
 // زر اللغة: في الإنجليزي يرجع لنفس الصفحة بالعربي، وفي العربي يفتح نفس الصفحة بالإنجليزي
-const langLink = (html, href, label, lang) => html.replace(/<a class="lang"[^>]*>[^<]*<\/a>/, `<a class="lang" href="${href}" lang="${lang}" hreflang="${lang}">${label}</a>`);
+// الزر اللي عليه data-short (رأس شكل «فخم») يكتب EN / AR بدل الكلمة كاملة
+const langLink = (html, href, label, lang) => html.replace(/<a class="lang"([^>]*)>[^<]*<\/a>/, (m, attrs) => /data-short/.test(attrs)
+  ? `<a class="lang" href="${href}" lang="${lang}" hreflang="${lang}" data-short aria-label="${label}">${lang === 'en' ? 'EN' : 'AR'}</a>`
+  : `<a class="lang" href="${href}" lang="${lang}" hreflang="${lang}">${label}</a>`);
 
 // قطع عربية فقط تُشال من النسخة الإنجليزية قبل الترجمة:
 // البحث (فهرسه عربي، src/components/Search.astro)، وعنوان «عادي» بالصور (يُكتفى بالعنوان العادي .tp).
