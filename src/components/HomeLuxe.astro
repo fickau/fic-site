@@ -21,24 +21,26 @@ const social = [
   { l: 'لينكدإن', u: settings?.social.linkedin },
 ].filter((s) => s.u);
 ---
-<section class="lx-hero" aria-labelledby="lx-title">
-  <div class="lx-media" aria-hidden="true">
+<section class="lx-hero" aria-labelledby="lx-title" data-lx-tone="dark">
+  <div class="lx-pin">
+  <div class="lx-media" aria-hidden="true" data-lx-hmedia>
     <img src={asset('images/hero/luxe-poster.webp', path)} alt="" width="960" height="540" fetchpriority="high" />
     <video data-lx-video data-src={asset('images/hero/luxe.mp4', path)} data-src-tall={asset('images/hero/luxe-tall.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video>
   </div>
   <div class="lx-veil" aria-hidden="true"></div>
-  <div class="lx-copy">
+  <div class="lx-copy" data-lx-hcopy>
     <h1 class="lx-title" id="lx-title" aria-label={motto}>
       <span class="l" aria-hidden="true">جيـــلٌ واعٍ،</span>
       <span class="l" aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
     </h1>
   </div>
   <p class="lx-cue" aria-hidden="true"><i></i></p>
+  </div>
 </section>
 
 <Leader />
 
-<section class="lx-sec lx-statement" aria-labelledby="lx-about">
+<section class="lx-sec lx-statement" aria-labelledby="lx-about" data-lx-tone="light">
   <div class="lx-wrap">
     <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>عن النادي</p>
     <p class="lx-big" data-lx-words>{about.vision}</p>
@@ -47,7 +49,7 @@ const social = [
 </section>
 
 {stats.length > 0 && (
-  <section class="lx-sec lx-nums" aria-labelledby="lx-nums">
+  <section class="lx-sec lx-nums" aria-labelledby="lx-nums" data-lx-tone="paper">
     <div class="lx-wrap">
       <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>بالأرقام</p>
       <ul class="lx-stats">
@@ -58,7 +60,7 @@ const social = [
   </section>
 )}
 
-<section class="lx-sec lx-contact" aria-labelledby="lx-contact">
+<section class="lx-sec lx-contact" aria-labelledby="lx-contact" data-lx-tone="dark">
   <div class="lx-wrap">
     <p class="lx-k" id="lx-contact"><i aria-hidden="true"></i>تواصل معنا</p>
     <a class="lx-mail" href={`mailto:${CLUB_EMAIL}`} dir="ltr">{CLUB_EMAIL}</a>

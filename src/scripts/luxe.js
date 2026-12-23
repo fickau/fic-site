@@ -119,6 +119,14 @@
     fd.addEventListener('click', function (e) { if (e.target === fd) shut(); });
   }
 
+  // ---------- ألوان الرئيسية تتبدّل مع النزول ----------
+  var site = document.querySelector('.site'), tones = [].slice.call(document.querySelectorAll('[data-lx-tone]'));
+  var ldr = document.querySelector('.ldr'); if (ldr && tones.length) { ldr.setAttribute('data-lx-tone', 'deep'); tones.push(ldr); }
+  if (site && tones.length && 'IntersectionObserver' in window) {
+    var io3 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) site.setAttribute('data-tone', e.target.getAttribute('data-lx-tone')); }); }, { rootMargin: '-50% 0px -50% 0px' });
+    tones.forEach(function (t) { io3.observe(t); });
+  }
+
   // ---------- شريط أقسام الصفحة: يضيء القسم الظاهر ----------
   var jump = document.querySelector('.lx-jump');
   if (jump && 'IntersectionObserver' in window) {
@@ -154,6 +162,22 @@
       vid.addEventListener('playing', function () { vid.classList.add('on'); }, { once: true });
       var p = vid.play(); if (p && p.catch) p.catch(function () {});
     }
+  }
+
+  // ---------- الواجهة: الفيديو يصغر شوي والعنوان يطلع مع النزول ----------
+  var hsec = document.querySelector('.lx-hero'), hm = document.querySelector('[data-lx-hmedia]'), hc = document.querySelector('[data-lx-hcopy]');
+  if (hsec && hm) {
+    var hTick = false;
+    var hMove = function () {
+      hTick = false;
+      var r = hsec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight);
+      var p = Math.min(1, Math.max(0, -r.top / span));
+      hm.style.transform = 'scale(' + (1 - 0.2 * p) + ')';
+      hm.style.borderRadius = (28 * p) + 'px';
+      if (hc) { hc.style.transform = 'translate3d(0,' + (-60 * p) + 'px,0)'; hc.style.opacity = String(1 - 0.85 * p); }
+    };
+    window.addEventListener('scroll', function () { if (!hTick) { hTick = true; requestAnimationFrame(hMove); } }, { passive: true });
+    hMove();
   }
 
   // ---------- الكلمات والشريط ----------
