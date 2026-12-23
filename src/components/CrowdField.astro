@@ -1,9 +1,10 @@
 ---
 // يرسم تشكيلًا من src/lib/crowd.ts. كل قسم فيه تشكيله ثابتًا، فالصفحة كاملة بلا جافاسكربت ومع «تقليل الحركة».
-// مع الحركة يقرأ src/scripts/crowd.js الأماكن من هنا، ويحرّك مجموعة واحدة من المجسمات بينها.
-import type { Formation } from '../lib/crowd';
+// مع الحركة يقرأ src/scripts/crowd.js الأماكن من هنا (data-i رقم العضو)، ويرسم مجموعة واحدة من المجسمات تمشي بينها.
+import { build, type Formation, type Kind } from '../lib/crowd';
 interface Props { f: Formation; set?: string; class?: string }
 const { f, set, class: cls } = Astro.props;
-const uses = [...f.spots].sort((a, b) => a.y - b.y).map((p) => `<use href="#cr-g" class="${p.k ?? 'std'}" transform="translate(${p.x} ${p.y})${p.r ? `rotate(${p.r})` : ''}scale(${p.s})"/>`).join('');
+const href: Record<Kind, string> = { std: '#cr-g', alm: '#cr-g-alm', exp: '#cr-g-exp' };
+const uses = [...f.spots].sort((a, b) => a.y - b.y).map((p) => { const k = p.k ?? 'std', { tall, shade } = build(p.i ?? 0); return `<use href="${href[k]}" class="${k}${shade ? ` h${shade}` : ''}" data-i="${p.i}" transform="translate(${p.x} ${p.y})scale(${p.s} ${Math.round(p.s * tall * 100) / 100})"/>`; }).join('');
 ---
-<svg class:list={['cr-field', cls]} viewBox={`0 0 ${f.w} ${f.h}`} width={Math.round(f.w)} height={Math.round(f.h)} aria-hidden="true" focusable="false" data-cr-set={set}><g class="m" set:html={uses} /><slot /></svg>
+<svg class:list={['cr-field', cls]} viewBox={`0 0 ${f.w} ${f.h}`} width={Math.round(f.w)} height={Math.round(f.h)} aria-hidden="true" focusable="false" data-cr-set={set}><g class="m" set:html={uses} /></svg>
