@@ -3159,6 +3159,14 @@
   {
    "ar": "قدّم على عضوية الخبراء",
    "en": "Apply for Experts membership"
+  },
+  {
+   "ar": "التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.",
+   "en": "Applications for Standard membership are currently closed and open every semester. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
+  },
+  {
+   "ar": "نبّهني لما يفتح التقديم على العضوية الأساسية",
+   "en": "Notify me when Standard membership applications open"
   }
  ]
 }

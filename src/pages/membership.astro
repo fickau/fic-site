@@ -11,7 +11,7 @@ import { page } from '../lib/url';
 const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const total = tracks.reduce((s, t) => s + (t.members ?? 0), 0);
 const year = (await getEntry('record', 'index'))?.data.year;
-const anyOpen = (await getCollection('membership')).some((t) => t.data.open);
+const stdOpen = tracks.some((t) => t.code === 'STD' && t.open);
 const settings = (await getEntry('site', 'index'))?.data;
 const social = settings?.social;
 ---
@@ -25,10 +25,10 @@ const social = settings?.social;
       {/* البطاقات مختصرة: إجراءات كل مسار في تبويبات «التقديم حسب المسار» تحت، فما نكررها هنا (ملاحظة رسيل) */}
       <Tracks compact anchor />
       <p class="note">ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية. <a href={page('quiz', Astro.url.pathname)}>ابدأ الاختبار</a></p>
-      {!anyOpen && (
+      {!stdOpen && (
         <div class="nextstep">
           <p>
-            التقديم مغلق حاليًا. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.
+            التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.
             {!settings?.notifyUrl && <span class="hint">الزر يفتح رسالة جاهزة في بريدك. لو ما فتحت، راسلنا على <span class="handle">{CLUB_EMAIL}</span></span>}
           </p>
           <div class="acts">
