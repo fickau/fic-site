@@ -11,6 +11,7 @@
 - شكل `rise` («السهم»، `/rise`): سهم النادي شريط مطوي فوق حي مرسوم، ارتفاع كل نقطة منه حضور لقاء، وتحتها برج نوافذه بعدد الحضور. الرسم ينحسب وقت البناء في `src/lib/rise.ts`، وملفاته `src/components/HomeRise.astro` و`src/components/RiseArt.astro` (رؤوس الصفحات) و`src/styles/rise.css` (أصنافه تبدأ بـ `rs-`) و`src/scripts/rise.js`.
 - شكل `game` («اللعبة»، `/game`): ترم النادي مرحلة يمشيها الزائر مع التمرير، وكل عملة حضور واحد. الأعداد والرسم من `src/lib/game.ts` وقت البناء، وملفاته `src/components/HomeGame.astro` و`src/components/GameArt.astro` و`src/components/GameDefs.astro` و`src/styles/game.css` (أصنافه تبدأ بـ `gm-`) و`src/scripts/game.js`.
 - الشكل الخامس `line` («الخط»، `/line`): الرئيسية مرسومة بخط واحد متصل يمشي مع التمرير. ملفاته `src/components/HomeLine.astro` و`src/styles/line.css` (أصنافه تبدأ بـ `ln-`) و`src/scripts/line.js`.
+- **الأقسام مجموعة** في `src/lib/nav.ts` (المصدر الوحيد): كل قسم وصفحاته. منه قوائم كل الأشكال (`src/components/NavList.astro` للأشرطة العلوية) وصف التبويبات تحت رأس الصفحة (`src/components/GroupTabs.astro`، يطلع لحاله من `PageHead.astro`)، وتنسيقها `src/styles/groups.css` (أصنافه تبدأ بـ `gt-`). «فخم» له قائمته الخاصة وما ياخذ شي منها.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.

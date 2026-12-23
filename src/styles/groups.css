@@ -1,0 +1,86 @@
+/* تجميع الأقسام (src/lib/nav.ts): كل أصنافه تبدأ بـ gt-. ما ينزل مع «فخم» (astro.config.mjs).
+   ١) .gt-sub و.gt-more: صفحات القسم داخل القائمة الجانبية وقائمة الجوال.
+   ٢) .gt-tabs: صف التبويبات تحت رأس الصفحة. التنسيق العام يكفي أي شكل جديد، وتحته سطور لكل شكل بلغته. */
+
+/* ===== ١) داخل القائمة ===== الروابط الصغيرة في صف واحد تحت القسم. الألوان من --gt-c و--gt-on، والخط الفاصل من --gt-line */
+.gt-sub, .site header nav ul.gt-sub { --gt-row: 44px; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; padding: 0 0 .35rem; list-style: none; border-bottom: var(--gt-line, 0); }
+.side .gt-sub { display: flex; }
+html .site nav .gt-sub .gt-a.gt-a.gt-a, html .site header nav .gt-more .gt-a.gt-a.gt-a { display: flex; align-items: center; width: auto; min-height: var(--gt-row, 44px); margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--gt-c, var(--muted)); font-size: 1rem; font-weight: 500; white-space: nowrap; text-decoration: none; }
+html .site nav .gt-sub .gt-a.gt-a.gt-a::before, html .site nav .gt-sub .gt-a.gt-a.gt-a::after, html .site header nav .gt-more .gt-a.gt-a.gt-a::before, html .site header nav .gt-more .gt-a.gt-a.gt-a::after { content: none; }
+html .site nav .gt-sub .gt-a.gt-a.gt-a:hover, html .site header nav .gt-more .gt-a.gt-a.gt-a:hover { color: var(--gt-on, var(--head)); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; }
+html .site nav .gt-a.gt-a.gt-a[aria-current="page"] { color: var(--gt-on, var(--head)); font-weight: 700; text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 3px; text-underline-offset: .4em; }
+.site .side nav .gt-p { border-bottom: 0; padding-bottom: 2px; }
+@media (max-width: 900px) { .site .side nav .gt-p { min-height: 44px; } }
+.pk { --gt-line: 1px solid var(--line); }
+html .site .side nav .gt-sub .gt-a.gt-a.gt-a { font-size: .9375rem; }
+@media (min-width: 901px) { .side .gt-sub { --gt-row: 32px; gap: 0 1rem; } }
+
+/* قمة داكنة: على الرئيسية القائمة شفافة فوق القمة الداكنة */
+@media (min-width: 901px) { .pk.home .side .dk { --gt-c: var(--pastel); --gt-on: var(--white); --gt-line: 1px solid rgba(255, 255, 255, .14); } }
+html .site .pk.home .side .dk nav .gt-a.gt-a.gt-a { color: var(--gt-c, var(--muted)); } html .site .pk.home .side .dk nav .gt-a.gt-a.gt-a:hover { color: var(--gt-on, var(--head)); }
+/* الورقة: القائمة خضراء غامقة */
+html.look-note .side { --gt-c: var(--pastel); --gt-on: var(--white); --gt-line: 1px solid color-mix(in srgb, var(--pastel) 24%, transparent); }
+/* فيديو: بنوده مزاحة داخل حبة */
+.pk-m .side .gt-sub { padding-inline-start: 10px; }
+
+/* الأشكال اللي لها شريط علوي: الشاشة كاملة على الجوال */
+html[class*="-js"] .site header nav .x > .gt-a, html[class*="-js"] .site header nav .gt-sub.x .gt-a { font-size: 1.0625rem; }
+@media (max-width: 1180px) { html.cr-js .cr-top nav ul.gt-sub.x { display: flex; } html.cr-js .cr-top nav { --gt-c: var(--cr-oc); --gt-on: var(--cr-oc); } html.cr-js .site .cr-top nav .gt-a.gt-a.gt-a[aria-current="page"] { text-decoration-color: currentColor; } }
+@media (max-width: 1100px) {
+  html.ct-js .ct-top nav ul.gt-sub.x, html.rs-js .rs-top nav ul.gt-sub.x, html.look-game.gm-js .gm-top nav ul.gt-sub.x { display: flex; }
+  .ct-top nav { --gt-line: 1px solid var(--ct-line); } .rs-top nav { --gt-line: 1px solid var(--rs-line); }
+  html.ct-js .site .ct-top nav .gt-p, html.rs-js .site .rs-top nav .gt-p { border-bottom: 0; }
+  html.look-game.gm-js .gm-top nav ul.gt-sub.x { gap: 0 1.25rem; } html.look-game .site .gm-top nav .gt-sub, html.look-game .site .gm-top nav .gt-more { padding-inline: .85rem; }
+}
+@media (max-width: 1000px) {
+  html.ln-js .ln-top nav ul.gt-sub.x { display: flex; } .ln-top nav { --gt-line: 1px solid var(--ln-hair); }
+  html.ln-js .site .ln-top nav .gt-p { border-bottom: 0; }
+  /* «الخط»: العمود بطول القائمة نفسها، مو بعدد ثابت من البنود */
+  html.ln-js .ln-top nav > ul { position: relative; } html.ln-js .ln-top nav > ul::before { inset-inline-start: -28px; top: -.5rem; height: calc(100% + 1rem); }
+  html.ln-js .ln-top nav .gt-sub::before { content: none; }
+}
+
+/* ===== ٢) التبويبات ===== */
+.gt-tabs { background: var(--gt-bg, transparent); border-bottom: 1px solid var(--line); }
+.gt-tabs ul { display: flex; gap: var(--gt-gap, clamp(1.25rem, 3vw, 2.25rem)); width: 100%; max-width: var(--gt-w, var(--w)); margin: 0 auto; padding: 0 var(--gt-x, 16px); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.gt-tabs ul::-webkit-scrollbar { display: none; }
+.gt-tabs li { flex: none; }
+.site .gt-tabs a { position: relative; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 52px; color: var(--ink); font-size: 1.0625rem; font-weight: 500; white-space: nowrap; text-decoration: none; }
+.site .gt-tabs a::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: var(--citrus); transform: scaleX(0); }
+.site .gt-tabs a:is(:hover, [aria-current="page"]) { color: var(--head); }
+.site .gt-tabs a:is(:hover, [aria-current="page"])::after { transform: none; }
+.site .gt-tabs a[aria-current="page"] { font-weight: 700; }
+.site .gt-tabs a:focus-visible { outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) { .site .gt-tabs a::after { transition: transform .3s cubic-bezier(.16, 1, .3, 1); } .site .gt-tabs a { transition: background-color .2s, color .2s; } }
+@media print { .gt-tabs { display: none !important; } }
+
+/* قمة داكنة: امتداد أبيض للرأس فوق خطه الغامق */
+html.look-peak .gt-tabs { --gt-bg: var(--card); }
+/* فيديو: ألواح نعناعية بالزوايا المقصوصة */
+html.look-modern .gt-tabs { --gt-gap: .5rem; border: 0; padding-top: 12px; }
+html.look-modern .site .gt-tabs a { min-height: 46px; padding-inline: 1.35rem; background: var(--mint); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+html.look-modern .site .gt-tabs a::after { content: none; }
+html.look-modern .site .gt-tabs a:hover { background: var(--info); }
+html.look-modern .site .gt-tabs a[aria-current="page"] { background: var(--emerald); color: var(--white); }
+/* الورقة: خطوط مزدوجة مثل إطار الورقة النقدية */
+html.look-note .gt-tabs { border-bottom: 3px double var(--green); }
+html.look-note .site .gt-tabs a::after { height: 5px; background: none; border-block: 1px solid var(--green); }
+/* الحي والسهم: خط من النوافذ المضيئة، نفس قائمتهما */
+html.look-city .gt-tabs { --gt-w: 1440px; --gt-x: var(--ct-x); border-color: var(--ct-line); }
+html.look-rise .gt-tabs { --gt-w: 1440px; --gt-x: var(--rs-x); border-color: var(--rs-line); }
+html:is(.look-city, .look-rise) .site .gt-tabs a::after { height: 5px; background: repeating-linear-gradient(90deg, var(--citrus) 0 5px, transparent 5px 9px); }
+/* الحشد: كلام ثقيل وحبات */
+html.look-crowd .gt-tabs { --gt-w: none; --gt-x: var(--cr-x); --gt-gap: .35rem; border: 0; padding-block: .75rem; }
+html.look-crowd .site .gt-tabs a { min-height: 46px; padding-inline: 1.1rem; border-radius: 99px; font-size: 1.125rem; font-weight: 700; }
+html:is(.look-crowd, .look-game) .site .gt-tabs a::after { content: none; }
+html.look-crowd .site .gt-tabs a:hover { background: color-mix(in srgb, currentColor 11%, transparent); }
+html.look-crowd .site .gt-tabs a[aria-current="page"] { background: var(--citrus); color: var(--on-citrus); }
+/* اللعبة: أزرار مدوّرة مثل قائمتها */
+html.look-game .gt-tabs { --gt-w: 1440px; --gt-x: var(--gm-x); --gt-gap: .5rem; border: 0; padding-top: 1rem; }
+html.look-game .site .gt-tabs a { min-height: 46px; padding-inline: 1.1rem; border-radius: 23px; background: var(--gm-surf); }
+html.look-game .site .gt-tabs a:hover { background: var(--mint); }
+html.look-game .site .gt-tabs a[aria-current="page"] { background: var(--citrus); color: var(--on-citrus); }
+/* الخط: خط رفيع واحد، والصفحة الحالية محطة عليه */
+html.look-line .gt-tabs { --gt-w: 1440px; border: 0; } html.look-line .gt-tabs ul { padding-inline: var(--ln-s) var(--ln-e); }
+html.look-line .site .gt-tabs a::after { height: 2px; bottom: 6px; background: var(--ln-c); }
+html.look-line .site.t-modern .pagehead + .gt-tabs { padding-top: .5rem; } html.look-line .site.t-modern .gt-tabs + * { padding-top: clamp(2rem, 4vw, 3.5rem); }

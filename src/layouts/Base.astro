@@ -10,10 +10,13 @@ import '../styles/crowd.css';
 import '../styles/rise.css';
 import '../styles/game.css';
 import '../styles/line.css';
+import '../styles/groups.css';
 import noteJs from '../scripts/note.js?raw';
 import fromJs from '../scripts/from.js?raw';
 import { getCollection, getEntry } from 'astro:content';
 import { page, asset, isCurrent } from '../lib/url';
+import { siteNav, flatNav, inGroup, quizLink, SIDE_NAMES } from '../lib/nav';
+import NavList from '../components/NavList.astro';
 import Icon from '../components/Icon.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import motionJs from '../scripts/motion.js?raw';
@@ -88,6 +91,8 @@ const navAr: { t: string; l: string; h?: string }[] = [
   { t: 'contact', l: 'التواصل والشراكات' },
 ];
 const nav = en ? navEn : navAr;
+// الرأس العام (لأي شكل جديد ما له قائمة خاصة): الأقسام الرئيسية بس، وصفحاتها في التبويبات والتذييل
+const headNav: { t: string; l: string; h?: string }[] = en ? navEn : await siteNav();
 // الشكل 4 «قمة داكنة» (المعتمد): قائمة جانبية يمين بدل الرأس العلوي، تنفتح وتنقفل. بنودها حرفيًا من مواصفة الشكل في مستند مساحة العمل.
 // على الرئيسية جزؤها الأعلى شفاف فوق القمة الداكنة، وفي باقي الصفحات بيضاء. التذييل يبقى فيه كل الروابط حتى ما تضيع صفحة.
 // الشكل الثالث «الورقة» ياخذ نفس هيكل الشكل 4 (القائمة الجانبية يمين) برئيسية ونقوش مختلفة
@@ -99,18 +104,8 @@ const calmHome = peakHome && ideasOn();
 // الشكل العصري (شكل الفيديو) قائمته يمين مثل الشكل 4 (طلب 22 ديسمبر)، والباقي من شكله كما هو
 const mside = look === 'modern' && !en;
 const hasSide = peak || mside;
-const sideNav: { t: string; l: string; h?: string }[] = [
-  { t: '', l: 'الرئيسية' },
-  { t: 'about', l: 'من نحن' },
-  { t: 'events', l: 'الفعاليات' },
-  { t: 'albums', l: 'الألبومات' },
-  { t: 'knowledge', l: 'مكتبة المعرفة' },
-  { t: 'team', l: 'الهيكل التنظيمي' },
-  { t: 'membership', l: 'العضوية' },
-  { t: 'contact', l: 'التواصل والشراكات' },
-];
-// «بدون رتوش» ترجع هنا لما يوصل محتواها (المهمة 13)
-const sideMore = [{ t: 'story', l: 'قصة التأسيس' }, { t: 'quiz', l: 'وين أنت على الخط؟' }];
+// الأقسام مجموعة، وداخل كل قسم صفحاته (src/lib/nav.ts). «بدون رتوش» ترجع هناك لما يوصل محتواها (المهمة 13)
+const sideNav = hasSide ? await siteNav(mside ? {} : SIDE_NAMES) : [];
 // الشكل الرابع «فخم» (luxe، ربى): رأس شفاف فوق الواجهة السينمائية، وقائمة تغطي الشاشة بدل القائمة الجانبية، وتمرير ناعم على الكمبيوتر.
 const luxe = look === 'luxe' && !en;
 // إضافات «فخم مع الأفكار الإبداعية» فقط: زر الفاتح والداكن، والبحث، وإصلاح التباين (luxe-ideas.css وluxe-ideas.js). «فخم» الأصلي ما يتغيّر.
@@ -126,89 +121,19 @@ const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   { t: 'membership', l: 'العضويات' },
   { t: 'contact', l: 'التواصل والشراكات' },
 ];
-// الشكل السادس «الحي» (city): شريط علوي نحيف. short: يظهر في الشريط على الكمبيوتر، والباقي في قائمة الجوال والتذييل.
+// الشكل السادس «الحي» (city): شريط علوي نحيف.
 const city = look === 'city' && !en;
-const cityNav: { t: string; l: string; short?: boolean }[] = [
-  { t: '', l: 'الرئيسية' },
-  { t: 'about', l: 'من نحن', short: true },
-  { t: 'team', l: 'الفريق', short: true },
-  ...(events.length ? [{ t: 'events', l: 'الفعاليات', short: true }] : []),
-  { t: 'albums', l: 'الألبومات' },
-  ...(news.length ? [{ t: 'news', l: 'الأخبار' }] : []),
-  ...(articles.length ? [{ t: 'knowledge', l: 'المعرفة', short: true }] : []),
-  { t: 'newsletter', l: 'النشرة الأسبوعية', short: true },
-  { t: 'membership', l: 'العضويات', short: true },
-  { t: 'story', l: 'قصة التأسيس' },
-  { t: 'quiz', l: 'وين أنت على الخط؟' },
-  { t: 'contact', l: 'التواصل والشراكات' },
-];
-// الشكل السادس «الحشد» (crowd): شريط علوي نحيف فيه صف مجسمات يعدّ التقدم. short: يظهر في الشريط على الكمبيوتر، والباقي في قائمة الجوال والتذييل.
+// الشكل السادس «الحشد» (crowd): شريط علوي نحيف فيه صف مجسمات يعدّ التقدم.
 const crowd = look === 'crowd' && !en;
-const crowdNav: { t: string; l: string; short?: boolean }[] = [
-  { t: '', l: 'الرئيسية' },
-  { t: 'about', l: 'من نحن', short: true },
-  { t: 'team', l: 'الفريق', short: true },
-  ...(events.length ? [{ t: 'events', l: 'الفعاليات', short: true }] : []),
-  { t: 'albums', l: 'الألبومات' },
-  ...(news.length ? [{ t: 'news', l: 'الأخبار' }] : []),
-  ...(articles.length ? [{ t: 'knowledge', l: 'المعرفة', short: true }] : []),
-  { t: 'newsletter', l: 'النشرة الأسبوعية', short: true },
-  { t: 'membership', l: 'العضويات', short: true },
-  { t: 'story', l: 'قصة التأسيس' },
-  { t: 'quiz', l: 'وين أنت على الخط؟' },
-  { t: 'contact', l: 'التواصل والشراكات' },
-];
-// شكل «السهم» (rise): شريط علوي نحيف. short: يظهر في الشريط على الكمبيوتر، والباقي في قائمة الجوال والتذييل.
+// شكل «السهم» (rise): شريط علوي نحيف.
 const rise = look === 'rise' && !en;
-const riseNav: { t: string; l: string; short?: boolean }[] = [
-  { t: '', l: 'الرئيسية' },
-  { t: 'about', l: 'من نحن', short: true },
-  { t: 'team', l: 'الفريق', short: true },
-  ...(events.length ? [{ t: 'events', l: 'الفعاليات', short: true }] : []),
-  { t: 'albums', l: 'الألبومات' },
-  ...(news.length ? [{ t: 'news', l: 'الأخبار' }] : []),
-  ...(articles.length ? [{ t: 'knowledge', l: 'المعرفة', short: true }] : []),
-  { t: 'newsletter', l: 'النشرة الأسبوعية', short: true },
-  { t: 'membership', l: 'العضويات', short: true },
-  { t: 'story', l: 'قصة التأسيس' },
-  { t: 'quiz', l: 'وين أنت على الخط؟' },
-  { t: 'contact', l: 'التواصل والشراكات' },
-];
-// شكل «اللعبة» (game): شريط علوي نحيف. short: يظهر في الشريط على الكمبيوتر، والباقي في قائمة الجوال والتذييل.
+// شكل «اللعبة» (game): شريط علوي نحيف.
 const game = look === 'game' && !en;
-const gameNav: { t: string; l: string; short?: boolean }[] = [
-  { t: '', l: 'الرئيسية' },
-  { t: 'about', l: 'من نحن', short: true },
-  { t: 'team', l: 'الفريق', short: true },
-  ...(events.length ? [{ t: 'events', l: 'الفعاليات', short: true }] : []),
-  { t: 'albums', l: 'الألبومات' },
-  ...(news.length ? [{ t: 'news', l: 'الأخبار' }] : []),
-  ...(articles.length ? [{ t: 'knowledge', l: 'المعرفة', short: true }] : []),
-  { t: 'newsletter', l: 'النشرة الأسبوعية', short: true },
-  { t: 'membership', l: 'العضويات', short: true },
-  { t: 'story', l: 'قصة التأسيس' },
-  { t: 'quiz', l: 'وين أنت على الخط؟' },
-  { t: 'contact', l: 'التواصل والشراكات' },
-];
-// الشكل الخامس «الخط» (line): شريط علوي نحيف بدل القائمة الجانبية. short: يظهر في الشريط على الكمبيوتر، والباقي في قائمة الجوال والتذييل.
+// الشكل الخامس «الخط» (line): شريط علوي نحيف بدل القائمة الجانبية.
 const line = look === 'line' && !en;
-const lineNav: { t: string; l: string; short?: boolean }[] = [
-  { t: '', l: 'الرئيسية' },
-  { t: 'about', l: 'من نحن', short: true },
-  { t: 'team', l: 'الفريق', short: true },
-  ...(events.length ? [{ t: 'events', l: 'الفعاليات', short: true }] : []),
-  { t: 'albums', l: 'الألبومات' },
-  ...(news.length ? [{ t: 'news', l: 'الأخبار' }] : []),
-  ...(articles.length ? [{ t: 'knowledge', l: 'المعرفة', short: true }] : []),
-  { t: 'newsletter', l: 'النشرة الأسبوعية', short: true },
-  { t: 'membership', l: 'العضويات', short: true },
-  { t: 'story', l: 'قصة التأسيس' },
-  { t: 'quiz', l: 'وين أنت على الخط؟' },
-  { t: 'contact', l: 'التواصل والشراكات' },
-];
-// روابط التذييل: لكل شكل له شريطه الخاص نفس روابط شريطه
-const ownNav = city ? cityNav : crowd ? crowdNav : rise ? riseNav : game ? gameNav : line ? lineNav : luxe ? luxeNav : null;
-const inGroup = (n: { t: string; sub?: { t: string }[] }) => isCurrent(n.t, path) || (n.sub ?? []).some((x) => isCurrent(x.t, path));
+// قوائم الأشكال اللي لها شريط علوي من src/components/NavList.astro: الأقسام الرئيسية في الشريط، وصفحاتها تحتها في قائمة الجوال.
+// روابط التذييل: لكل شكل له شريطه الخاص كل الصفحات بلا تجميع
+const ownNav = luxe ? luxeNav : city || crowd || rise || game || line ? await flatNav() : null;
 
 // قبل ربط الدومين: نسخة معاينة لا تُفهرس في محركات البحث.
 const live = Boolean(process.env.SITE_URL);
@@ -353,7 +278,7 @@ const fontCss = `
         <div class="lx-nav" id="lx-nav" role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
           <nav aria-label={T.navLabel}>
             <ol>
-              {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
+              {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
             </ol>
           </nav>
           <div class="lx-nav-foot">
@@ -366,7 +291,7 @@ const fontCss = `
       {city && <header class="ct-top" data-ct-top>
         <a class="logo" href={page('', path)}><img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt={T.home} width="520" height="144" /><img class="alt" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /></a>
         <nav id="ct-nav" aria-label={T.navLabel}>
-          <ul>{cityNav.map((n) => <li class:list={{ x: !n.short }}><a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a></li>)}</ul>
+          <NavList />
         </nav>
         <div class="ct-tools">
           <Search />
@@ -381,7 +306,7 @@ const fontCss = `
         <header class="cr-top" data-cr-top>
           <a class="cr-logo" href={page('', path)} style={`--l:url(${asset('brand/club_horizontal_white.png', path)})`}><span class="vh">{T.home}</span></a>
           <nav id="cr-nav" aria-label={T.navLabel}>
-            <ul>{crowdNav.map((n) => <li class:list={{ x: !n.short }}><a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a></li>)}</ul>
+            <NavList />
           </nav>
           <CrowdRow n={8} prog />
           {progress && <CrowdRow n={40} class="cr-read" />}
@@ -397,7 +322,7 @@ const fontCss = `
       {rise && <header class="rs-top" data-rs-top>
         <a class="logo" href={page('', path)}><img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt={T.home} width="520" height="144" /><img class="alt" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /></a>
         <nav id="rs-nav" aria-label={T.navLabel}>
-          <ul>{riseNav.map((n) => <li class:list={{ x: !n.short }}><a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a></li>)}</ul>
+          <NavList />
         </nav>
         <div class="rs-tools">
           <Search />
@@ -410,7 +335,7 @@ const fontCss = `
       {game && <header class="gm-top" data-gm-top>
         <a class="logo" href={page('', path)}><img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt={T.home} width="520" height="144" /><img class="alt" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /></a>
         <nav id="gm-nav" aria-label={T.navLabel}>
-          <ul>{gameNav.map((n) => <li class:list={{ x: !n.short }}><a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a></li>)}</ul>
+          <NavList />
         </nav>
         <div class="gm-tools">
           <Search />
@@ -423,7 +348,7 @@ const fontCss = `
       {line && <header class="ln-top" data-ln-top>
         <a class="logo" href={page('', path)}><img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt={T.home} width="520" height="144" /><img class="alt" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /></a>
         <nav id="ln-nav" aria-label={T.navLabel}>
-          <ul>{lineNav.map((n) => <li class:list={{ x: !n.short }}><a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a></li>)}</ul>
+          <NavList />
         </nav>
         <div class="ln-tools">
           <Search />
@@ -457,8 +382,8 @@ const fontCss = `
           </div>
           <nav id="nav" aria-label={T.navLabel}>
             <ul class="nav">
-              {nav.map((n) => (
-                <li><a href={page(n.t, path) + (n.h ?? '')} aria-current={!n.h && (homeVariant ? n.t === '' : isCurrent(n.t, path)) ? 'page' : undefined}>{n.l}</a></li>
+              {headNav.map((n) => (
+                <li><a href={page(n.t, path) + (n.h ?? '')} aria-current={!n.h && (homeVariant ? n.t === '' : (en ? isCurrent(n.t, path) : inGroup(n, path))) ? 'page' : undefined}>{n.l}</a></li>
               ))}
             </ul>
           </nav>
@@ -505,12 +430,15 @@ const fontCss = `
                 <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
               </div>
               <nav aria-label={T.navLabel}>
-                {(mside ? nav : sideNav).map((n, i) => <a href={page(n.t, path) + (n.h ?? '')} style={`--n:${i}`} aria-current={!n.h && isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a>)}
+                {sideNav.map((n, i) => <>
+                  <a href={page(n.t, path)} style={`--n:${i}`} class={n.sub.length > 0 ? 'gt-p' : undefined} aria-current={inGroup(n, path) ? 'page' : undefined}>{n.l}</a>
+                  {n.sub.length > 0 && <div class="gt-sub" role="group" aria-label={n.l}>{n.sub.map((x) => <a class="gt-a" href={page(x.t, path)} style={`--n:${i}`} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</div>}
+                </>)}
               </nav>
             </div>
             <div class="lt">
               <p class="side-h">من النادي</p>
-              {(mside ? sideMore.filter((x) => !nav.some((n) => n.t === x.t)) : sideMore).map((n) => <a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a>)}
+              <a href={page(quizLink.t, path)} aria-current={isCurrent(quizLink.t, path) ? 'page' : undefined}>{quizLink.l}</a>
               <div class="side-tools">
                 {cta && !peakHome && <a class="side-cta" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a>}
                 {!cta && mside && <a class="side-cta" href={page('membership', path)}>{T.join}</a>}
