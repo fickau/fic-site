@@ -1,0 +1,63 @@
+---
+// صفحة «مجلس الخبراء» أو «شبكة الخريجين»: بطاقات أعضاء العضوية مثل مجالس الإدارة. المحتوى من src/content/boards.
+// الصورة اختيارية (بموافقة صاحبها)، وبدونها يظهر رمز النادي. لو ما فيه أسماء معتمدة تظهر رسالة بدل البطاقات.
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import { getCollection } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { getEntry } from 'astro:content';
+import { lookOf } from '../lib/looks';
+import PersonDialog from './PersonDialog.astro';
+interface Props { code: 'EXP' | 'ALM'; stretched: string }
+const { code, stretched } = Astro.props;
+const path = Astro.url.pathname;
+const b = (await getCollection('boards')).map((e) => e.data).find((x) => x.code === code)!;
+const tier = (await getCollection('membership')).map((m) => m.data).find((t) => t.code === code);
+// في شكل «فخم» البطاقات تنضغط وتفتح النبذة والشهادات (src/components/PersonDialog.astro)
+const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe';
+---
+<Base title={b.title} description={`${b.title} في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.`}>
+  <PageHead text={b.title} stretched={stretched} lead={b.lead} parent={{ l: 'من نحن', t: 'about' }} />
+  <section class="sec">
+    <div class="wrap">
+      {luxe && b.members.length > 0 ? (
+        <ul class="lx-people lx-board">
+          {b.members.map((m, i) => (
+            <li>
+              <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">
+                <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
+                <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : b.members.length > 0 ? (
+        <ul class:list={['bd', code === 'EXP' ? 'exp' : 'alm']}>
+          {b.members.map((m) => (
+            <li>
+              <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="600" height="750" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
+              <span class="tx"><b>{m.name}</b>{m.role && <small>{m.role}</small>}</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p class="bd-none">تُضاف أسماء الأعضاء هنا بعد اعتمادها.</p>}
+      {tier?.members && b.members.length < tier.members && b.members.length > 0 && <p class="bd-none">يُضاف باقي الأعضاء بعد اعتماد أسمائهم.</p>}
+      <p class="bd-more"><a href={page('membership', path)}>عن {tier?.name ?? 'العضويات'}</a></p>
+    </div>
+  </section>
+  {luxe && b.members.length > 0 && <PersonDialog people={b.members.map((m) => ({ ...m, group: b.title }))} label={b.title} />}
+</Base>
+<style>
+  .bd { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 1.25rem; }
+  .bd li { background: var(--card); color: var(--ink); border-radius: 1.1rem; overflow: hidden; border: 1px solid var(--line); display: grid; }
+  .ph { aspect-ratio: 4 / 5; display: grid; place-items: center; background: var(--mint); overflow: hidden; }
+  .exp .ph { background: color-mix(in srgb, var(--exp) 12%, var(--mint)); }
+  .alm .ph { background: color-mix(in srgb, var(--alm) 12%, var(--mint)); }
+  .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .ph img.mk { width: 34%; height: auto; opacity: .55; }
+  .tx { display: grid; gap: .25rem; padding: 1rem 1.15rem 1.25rem; border-top: 3px solid var(--green); }
+  .exp .tx { border-top-color: var(--exp); } .alm .tx { border-top-color: var(--alm); }
+  .tx b { font-size: 1.1rem; color: var(--head); } .tx small { color: var(--muted); }
+  .bd-none { margin: 1.5rem 0 0; color: var(--muted); }
+  .bd-more { margin: 2rem 0 0; } .bd-more a { color: var(--link); font-weight: 700; }
+</style>

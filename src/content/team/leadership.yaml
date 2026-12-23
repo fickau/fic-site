@@ -2,6 +2,6 @@ unit: قيادة النادي
 group: leadership
 order: 1
 members:
-  - { role: رئيس النادي, name: حازم بن خالد نياز }
+  - { role: رئيس النادي, name: حازم بن خالد نياز, photo: images/team/hazem-niaz.jpg }
   - { role: نائب رئيس النادي لشطر الطلاب, name: احمد فلاته }
-  - { role: نائبة رئيس النادي لشطر الطالبات, name: ربى بنت عبدالرحمن ال دريم }
+  - { role: نائبة رئيس النادي لشطر الطالبات, name: ربى بنت عبدالرحمن ال دريم, photo: images/team/ruba-alduraym.jpg }

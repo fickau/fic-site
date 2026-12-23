@@ -1,0 +1,8 @@
+---
+// شريط أقسام الصفحة في شكل «فخم»: يختار الزائر القسم وينزل له بدل ما يدور (طلب ربى 23 ديسمبر).
+interface Props { items: { id: string; t: string }[] }
+const { items } = Astro.props;
+---
+<nav class="lx-jump" aria-label="أقسام الصفحة">
+  <div class="lx-wrap"><ul>{items.map((x) => <li><a href={`#${x.id}`}>{x.t}</a></li>)}</ul></div>
+</nav>
