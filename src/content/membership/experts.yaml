@@ -6,5 +6,6 @@ points:
   - يعتمد الانضمام أساسًا على الاختيار والاستقطاب.
   - عند فتح التقديم، يكون متاحًا طوال الوقت.
   - تُراجع الطلبات بحسب الخبرة.
-open: false
+open: true
+formUrl: https://forms.gle/D4yGsri6nNBtjAK2A
 members: 5

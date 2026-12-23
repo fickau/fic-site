@@ -3143,6 +3143,22 @@
   {
    "ar": "الخريجون",
    "en": "Alumni"
+  },
+  {
+   "ar": "التقديم مفتوح",
+   "en": "Applications open"
+  },
+  {
+   "ar": "قدّم على العضوية الأساسية",
+   "en": "Apply for Standard membership"
+  },
+  {
+   "ar": "قدّم على عضوية الخريجين",
+   "en": "Apply for Alumni membership"
+  },
+  {
+   "ar": "قدّم على عضوية الخبراء",
+   "en": "Apply for Experts membership"
   }
  ]
 }
