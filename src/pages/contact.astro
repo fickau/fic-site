@@ -5,7 +5,7 @@ import { getEntry, getCollection } from 'astro:content';
 import { asset } from '../lib/url';
 import Icon from '../components/Icon.astro';
 import PartnerList from '../components/PartnerList.astro';
-import { CLUB_EMAIL } from '../lib/club';
+import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
 const a = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
 const formUrl = settings?.contactFormUrl;
@@ -71,12 +71,13 @@ const path = Astro.url.pathname;
     <div class="wrap">
       <h2 class="h2"><span>القيمة المضافة للشريك الاستراتيجي</span></h2>
       <div class="cols3">{a.partnerValue.map((x) => <div class="corner"><h3 class="h3">{x.title}</h3><p>{x.body}</p></div>)}</div>
-      <div style="margin-top:2rem"><a class="btn dark" href={asset('files/club-profile.pdf', Astro.url.pathname)}>افتح الملف التعريفي للنادي</a></div>
+      <div class="pacts"><a class="btn" href={PARTNERS_FORM} rel="noopener">قدّم طلب رعاية أو شراكة</a><a class="btn dark" href={asset('files/club-profile.pdf', Astro.url.pathname)}>افتح الملف التعريفي للنادي</a></div>
     </div>
   </section>
 </Base>
 
 <style>
+  .pacts { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
   .ptab { display: grid; gap: 1rem; padding-top: 1.5rem; }
   .ptab .h3 { margin: 0; }
   :global(.tabs-on) .vh-tabs { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
