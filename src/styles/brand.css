@@ -1,12 +1,12 @@
 /* ===== شكل «الهوية» =====
    تصاميم النادي نفسها تتحرك: أسهم الشعار الثلاثة، والأشرطة المائلة، وبطاقة بوست الفعالية، وخلفيات الهوية. الرسم من src/lib/brand.ts.
-   الألوان من global.css، ومعها لون واحد من دليل الهوية ناقص هناك: --br-slate (الأخضر الرمادي الداكن). كل القواعد تحت html.look-brand. */
+   الألوان من global.css، ومنها --slate (الأخضر الرمادي الداكن من دليل الهوية). كل القواعد تحت html.look-brand. */
 html.look-brand {
-  --br-slate: #2C5444;
+  --br-slate: var(--slate);
   --link: var(--green-lo); --line: color-mix(in srgb, var(--emerald) 18%, var(--white)); --pk-ink: var(--head); --lime: var(--citrus); --br-surf: var(--white); --br-soft: var(--mint);
   --br-x: clamp(1rem, 4.6vw, 4.5rem); --br-top: 92px; --br-dock: 0px;
   --br-out: cubic-bezier(.16, 1, .3, 1); --br-wipe: cubic-bezier(.76, 0, .24, 1); --br-spring: linear(0, .36 14%, .71 25%, .93 36%, 1.02 50%, 1.028 58%, 1.015 72%, 1);
-  --br-l0: #35a457; --br-hi: color-mix(in srgb, var(--vivid) 88%, var(--citrus)); --br-lo: var(--emerald);
+  --br-l0: color-mix(in srgb, color-mix(in srgb, var(--vivid) 82%, var(--citrus)) 90%, var(--white)); --br-hi: color-mix(in srgb, var(--vivid) 88%, var(--citrus)); --br-lo: var(--emerald);
   --br-u: var(--citrus); --br-s: color-mix(in srgb, var(--emerald) 78%, var(--on-citrus)); --br-ground: var(--ground);
 }
 html.look-brand.dm {
@@ -244,10 +244,12 @@ html[dir="ltr"].look-brand .pagehead .wrap > .br-art { --ax: 100% - max(0px, 50%
   .js-motion .wait button svg { transform: translateY(102%); } .js-motion .wait button b { opacity: 0; } .js-motion .on button svg { transform: none; transition: transform .75s calc(var(--i) * 55ms) var(--br-out); } .js-motion .on button b { opacity: 1; transition: opacity .25s calc(.35s + var(--i) * 55ms); }
   .js-motion .br-f.wait .p { opacity: 0; } .js-motion .br-f.on .p { opacity: 1; transition: opacity .3s calc(var(--i) * 80ms); }
   .js-motion .br-tix li.wait .br-stub svg { transform: translate(-16%, 24%); opacity: 0; } .js-motion .br-tix li.on .br-stub svg { transform: none; opacity: 1; transition: transform .7s var(--br-spring), opacity .2s; } .js-motion .br-tix li.on a:hover .br-stub svg { transform: translate(3%, -5%); }
-  /* الواجهة: الأرض، ثم الدعم، ثم المقاومة، ثم الانطلاق يتعدى مكانه ويرجع. 1.2 ثانية */
+  /* الواجهة: الأرض، ثم أسهم الشعار الثلاثة بالترتيب، وآخرها يتعدى مكانه ويرجع، ثم السطر التعريفي والأزرار. 1.2 ثانية */
   .js-motion .br-hero .br-gr { animation: br-up .45s var(--br-out) backwards; } .js-motion .br-hero .br-support { animation: br-up .5s .1s var(--br-out) backwards; } .js-motion .br-hero .br-resistance { animation: br-up .55s .22s var(--br-out) backwards; } .js-motion .br-hero .br-launch { animation: br-launch .82s .38s backwards; }
   .js-motion .br-h1 .br-m > span { animation: br-line .7s .1s var(--br-out) backwards; } .js-motion .br-h1 .br-l2 .br-m > span { animation-delay: .19s; } .js-motion .br-h1 .br-st { transform-origin: 100% 50%; animation: br-strip .5s .5s var(--br-out) backwards; } .js-motion .br-h1 .br-l2 .br-st { animation-duration: .55s; animation-delay: .65s; }
   .js-motion .pagehead .br-gr { animation: br-up .4s var(--br-out) backwards; } .js-motion .pagehead .br-support { animation: br-up .45s .08s var(--br-out) backwards; } .js-motion .pagehead .br-resistance { animation: br-up .5s .16s var(--br-out) backwards; } .js-motion .pagehead .br-launch { animation: br-launch .7s .26s backwards; }
+  .js-motion .br-hero .br-lead { animation: br-in .5s .62s var(--br-out) backwards; } .js-motion .br-hero .br-act { animation: br-in .5s .74s var(--br-out) backwards; }
+  @keyframes br-in { from { opacity: 0; transform: translateY(12px); } }
   @keyframes br-up { from { transform: translateY(110%); } } @keyframes br-line { from { transform: translateY(170%); } } @keyframes br-strip { from { transform: scaleX(0); } } @keyframes br-pop { from { transform: scale(.4); } } @keyframes br-swap { from { opacity: 0; transform: translateX(-26px); } }
   @keyframes br-launch { 0% { transform: translate(-58%, 96%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 62% { transform: translate(13%, -21.5%); animation-timing-function: cubic-bezier(.5, 0, .3, 1); } 100% { transform: none; } }
   @media (max-width: 999px) { .js-motion .br-hero .br-launch { animation-name: br-launch-s; } } @keyframes br-launch-s { 0% { transform: translate(-58%, 96%); animation-timing-function: cubic-bezier(.3, 0, .2, 1); } 62% { transform: translate(5%, -8%); animation-timing-function: cubic-bezier(.5, 0, .3, 1); } 100% { transform: none; } }
