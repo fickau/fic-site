@@ -42,7 +42,7 @@ html.ideas.look-peak .site .pk.home .pk-top .side-o:hover { border-color: var(--
 @media (min-width: 821px) { html.ideas.look-peak .pk.home .ldr img { margin-top: 2.5rem; } }
 
 /* سطر الفعالية القادمة أو آخر عدد */
-html.ideas.look-peak .pkc-next { display: flex; align-items: baseline; gap: 6px 28px; padding: 20px var(--pkc-g); background: var(--card); border-bottom: 1px solid var(--line); }
+html.ideas.look-peak .pkc-next { display: flex; align-items: center; gap: 6px 28px; padding: 20px var(--pkc-g); background: var(--card); border-bottom: 1px solid var(--line); }
 html.ideas.look-peak .pkc-next :is(p, h2) { margin: 0; }
 html.ideas.look-peak .pkc-next .k { flex: none; color: var(--link); font-size: .9375rem; font-weight: 700; }
 html.ideas.look-peak .pkc-next h2 { min-width: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.6; }
