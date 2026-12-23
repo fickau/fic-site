@@ -1,0 +1,254 @@
+/* ===== الشكل السابع «البستان» =====
+   كل لقاء شجرة، وكل ثمرة حضور واحد (src/lib/grove.ts). خمسة ألوان من الهوية: الزمردي والأخضر للظل، والليموني للثمر، والنعناعي للسماء والأرض، والبني (--alm) للجذوع والتربة.
+   لغة الشكل: زاويتان متقابلتان مدوّرتان مثل ورقة الليمون. كل القواعد تحت html.look-grove أو بأصناف gv-. */
+html.look-grove {
+  --paper: color-mix(in srgb, var(--mint) 55%, var(--white)); --gv-sky: var(--white); --gv-low: var(--mint); --gv-surf: var(--white);
+  --gv-h0: color-mix(in srgb, var(--pastel) 62%, var(--white)); --gv-h1: var(--pastel); --gv-h2: color-mix(in srgb, var(--citrus) 34%, var(--pastel)); --gv-fw: color-mix(in srgb, var(--green) 24%, transparent);
+  --gv-c1: var(--emerald); --gv-c2: var(--green); --gv-lf: var(--vivid); --gv-wood: var(--alm); --gv-fruit: var(--citrus); --gv-hi: var(--pastel); --gv-halo: none; --gv-rim: none; --gv-shade: color-mix(in srgb, var(--emerald) 22%, transparent);
+  --gv-soil: color-mix(in srgb, var(--alm) 62%, var(--on-citrus)); --gv-soil2: color-mix(in srgb, var(--alm) 34%, var(--on-citrus)); --gv-soil3: var(--on-citrus); --gv-root: color-mix(in srgb, var(--pastel) 78%, var(--alm));
+  --gv-sun: color-mix(in srgb, var(--citrus) 38%, var(--white)); --gv-ring: color-mix(in srgb, var(--citrus) 16%, transparent);
+  --gv-line: color-mix(in srgb, var(--emerald) 18%, var(--white)); --line: var(--gv-line); --pk-ink: var(--head); --lime: var(--citrus);
+  --gv-leaf: 1.75rem .35rem; --gv-leafs: 1.1rem .25rem; --gv-top: 68px; --gv-x: clamp(1rem, 4vw, 4rem); --gv-ground: var(--gv-low);
+  --gv-w1: polygon(0% 50%, 4% 60%, 8% 61%, 12% 55%, 16% 48%, 20% 44%, 24% 43%, 28% 42%, 32% 36%, 36% 25%, 40% 12%, 44% 3%, 48% 2%, 52% 11%, 56% 25%, 60% 37%, 64% 44%, 68% 46%, 72% 46%, 76% 48%, 80% 54%, 84% 59%, 88% 59%, 92% 50%, 96% 34%, 100% 18%, 100% 101%, 0 101%); --gv-w2: polygon(0% 45%, 4% 39%, 8% 37%, 12% 36%, 16% 30%, 20% 20%, 24% 8%, 28% 2%, 32% 5%, 36% 16%, 40% 32%, 44% 45%, 48% 50%, 52% 50%, 56% 49%, 60% 49%, 64% 53%, 68% 56%, 72% 53%, 76% 42%, 80% 27%, 84% 12%, 88% 4%, 92% 6%, 96% 14%, 100% 23%, 100% 101%, 0 101%);
+}
+html.look-grove.dm {
+  --gv-n: color-mix(in srgb, var(--emerald) 30%, #04130C); --paper: var(--gv-n); --gv-sky: #04130C; --gv-low: color-mix(in srgb, var(--teal) 55%, #04130C); --gv-surf: color-mix(in srgb, var(--emerald) 58%, #04130C); --card: var(--gv-surf); --mint: var(--gv-surf);
+  --gv-h0: color-mix(in srgb, var(--emerald) 44%, #04130C); --gv-h1: color-mix(in srgb, var(--emerald) 60%, #04130C); --gv-h2: color-mix(in srgb, var(--emerald) 78%, #04130C); --gv-fw: color-mix(in srgb, var(--pastel) 14%, transparent);
+  --gv-c1: color-mix(in srgb, var(--on-citrus) 72%, #04130C); --gv-c2: color-mix(in srgb, var(--emerald) 84%, #04130C); --gv-lf: color-mix(in srgb, var(--green) 82%, #04130C); --gv-wood: color-mix(in srgb, var(--alm) 88%, #04130C); --gv-hi: var(--white); --gv-halo: color-mix(in srgb, var(--citrus) 26%, transparent); --gv-rim: var(--gv-c2); --gv-shade: color-mix(in srgb, #04130C 45%, transparent);
+  --gv-soil: color-mix(in srgb, var(--alm) 38%, #04130C); --gv-soil2: color-mix(in srgb, var(--alm) 20%, #04130C); --gv-soil3: #04130C;
+  --gv-sun: color-mix(in srgb, var(--pastel) 26%, #04130C); --gv-ring: color-mix(in srgb, var(--pastel) 9%, transparent);
+  --gv-line: color-mix(in srgb, var(--pastel) 22%, var(--gv-n)); --ink: #F1F7EC; --head: var(--white); --muted: color-mix(in srgb, var(--pastel) 84%, var(--gv-n)); --link: var(--citrus); --info: var(--gv-surf); --strip: var(--gv-surf); --bandc: var(--gv-surf);
+}
+html.look-grove body, html.look-grove .site { background: var(--paper); }
+html.look-grove .site { padding-bottom: 0; }
+html.look-grove .site :is(h1, h2, h3) { letter-spacing: 0; }
+html.look-grove .site :focus-visible { outline: 3px solid var(--head); outline-offset: 3px; border-radius: 6px; }
+html.look-grove .site a.skip { color: var(--on-citrus); z-index: 60; }
+
+/* ===== ألوان الرسم =====
+   الصنف gv-g على المجموعة نفسها، حتى تنطبق الألوان على نسخها بـ<use> */
+.gv-art { display: block; width: 100%; height: auto; overflow: visible; }
+.gv-g .sh { fill: var(--gv-shade); } .gv-g :is(.c1, .lf.e) { fill: var(--gv-c1); } .gv-g .c1 { stroke: var(--gv-rim); stroke-width: 1.5; } .gv-g :is(.c2, .lf.m) { fill: var(--gv-c2); } .gv-g .lf.s { fill: var(--gv-lf); }
+.gv-g .tr { fill: var(--gv-wood); } .gv-g :is(.lb, .tg) { fill: none; stroke: var(--gv-wood); stroke-linecap: round; }
+.gv-g .fr { fill: none; stroke: var(--gv-fruit); stroke-width: 10.4; stroke-linecap: round; } .gv-g .hi { stroke: var(--gv-hi); stroke-width: 3.4; } .gv-g .ho { stroke: var(--gv-halo); stroke-width: 19; }
+.gv-g .so { fill: var(--gv-soil); } .gv-g .sd { fill: var(--gv-soil2); } .gv-g .fu { fill: none; stroke: color-mix(in srgb, var(--gv-soil2) 60%, transparent); stroke-width: 5; stroke-linecap: round; }
+.sp-s { fill: none; stroke: var(--citrus); stroke-width: 1.8; stroke-linecap: round; } .sp-l { fill: var(--citrus); }
+.gv-g .gh { fill: none; stroke: var(--gv-c2); stroke-width: 2; stroke-dasharray: 4 5; stroke-linecap: round; } .dm .gv-g .gh { stroke: var(--citrus); }
+.gv-g .pt { fill: var(--gv-c2); } .gv-g .ps { fill: var(--gv-c1); }
+.gv-g .bk { fill: var(--gv-soil2); } .gv-g .sl { fill: color-mix(in srgb, var(--alm) 72%, var(--pastel)); } .gv-g .po { fill: var(--alm); } .gv-g .lbl { fill: var(--white); } .dm .gv-g .lbl { fill: var(--pastel); } .gv-g text { font: 800 50px var(--latin); fill: var(--emerald); text-anchor: middle; }
+
+/* ===== الشريط العلوي ===== */
+html.look-grove .gv-top { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 1rem clamp(1rem, 2.2vw, 2.25rem); min-height: var(--gv-top); padding-inline: var(--gv-x); background: color-mix(in srgb, var(--paper) 94%, transparent); }
+.gv-top .logo { display: flex; align-items: center; min-height: 44px; flex: none; } .gv-top .logo img { width: 146px; }
+.gv-top nav { margin-inline-end: auto; } .gv-top nav ul { display: flex; flex-wrap: wrap; gap: 0 clamp(.9rem, 1.6vw, 1.75rem); list-style: none; margin: 0; padding: 0; }
+.site .gv-top nav a { position: relative; display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+.site .gv-top nav a::after { content: ""; position: absolute; inset-inline: 0; bottom: 5px; height: 3px; border-radius: 3px; background: var(--citrus); clip-path: inset(0 100% 0 0); } [dir="rtl"] .gv-top nav a::after { clip-path: inset(0 0 0 100%); }
+.site .gv-top nav a:hover, .site .gv-top nav a[aria-current="page"] { color: var(--head); } .site .gv-top nav a:is(:hover, [aria-current="page"])::after { clip-path: inset(0); }
+.site .gv-top nav a[aria-current="page"] { font-weight: 700; }
+html.gv-js .gv-top nav .x { display: none; }
+.gv-tools { display: flex; align-items: center; gap: .25rem; }
+html.look-grove .site .gv-tools :is(.srch-btn, .mode, .lang, .gv-menu) { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; width: auto; height: 44px; padding: 0 .6rem; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1rem; text-decoration: none; cursor: pointer; }
+html.look-grove .site .gv-tools :is(.srch-btn, .mode, .lang, .gv-menu):hover { color: var(--link); }
+html.gv-js.look-grove .site .gv-tools .mode[hidden] { display: inline-flex !important; visibility: hidden; }
+.gv-tools .srch-l, .gv-tools .mode-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gv-tools svg { width: 1.25rem; height: 1.25rem; } .gv-tools .i-sun, .dm .gv-tools .i-moon { display: none; } .dm .gv-tools .i-sun { display: block; }
+html.look-grove .site .gv-tools .lang { font-family: var(--latin); font-size: .875rem; }
+html.look-grove .srch, html.look-grove .srch :is(a, kbd), html.look-grove .toaster { }
+@media (min-width: 1101px) { html.look-grove .site .gv-tools .gv-menu { display: none; } }
+@media (max-width: 1100px) {
+  html.look-grove { --gv-top: 60px; }
+  .gv-top .logo { margin-inline-end: auto; } .gv-top .logo img { width: 128px; }
+  html.gv-js.look-grove .site .gv-tools .gv-menu[hidden] { display: inline-flex !important; visibility: hidden; }
+  html.look-grove .site .gv-tools .gv-menu { font-weight: 700; padding-inline-end: 0; }
+  html.gv-js.look-grove .site .gv-tools .lang { padding-inline: .35rem; }
+  html:not(.gv-js) .gv-top { position: static !important; flex-wrap: wrap; padding-block: .5rem; } html:not(.gv-js) .gv-top nav { order: 3; flex-basis: 100%; }
+  html.gv-js .gv-top nav { display: none; position: fixed; inset: var(--gv-navtop, 60px) 0 0; margin: 0; padding: 1rem var(--gv-x) 3rem; background: var(--gv-ground); overflow-y: auto; }
+  html.gv-js.gv-open .gv-top nav { display: block; } html.gv-js.gv-open { overflow: hidden; }
+  html.gv-js .gv-top nav ul { display: grid; } html.gv-js .gv-top nav .x { display: block; }
+  html.gv-js .site .gv-top nav a { min-height: 52px; font-size: 1.25rem; font-weight: 500; border-bottom: 1px solid var(--gv-line); } html.gv-js .site .gv-top nav a::after { inset-inline-end: auto; width: 32px; bottom: -3px; }
+}
+
+/* ===== السماء والشمس ===== */
+.gv-home { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: linear-gradient(var(--gv-sky), var(--gv-low) 46rem); margin-top: calc(-1 * var(--gv-top)); }
+.gv-home > * { grid-column: 1; position: relative; }
+.gv-home > .gv-sky { grid-row: 1 / span 3; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; pointer-events: none; align-self: start; }
+.gv-home > .gv-defs { position: absolute; } .gv-hero { grid-row: 1; } .gv-rows { grid-row: 2; } .gv-ldr { grid-row: 3; }
+.gv-sun { will-change: transform; --d: clamp(78px, 9vw, 132px); position: absolute; left: 50%; top: 42%; width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border-radius: 50%; background: var(--gv-sun); box-shadow: 0 0 0 calc(var(--d) * .2) var(--gv-ring); transform: translate3d(40vw, -19vh, 0); }
+.site.en .gv-sun { transform: translate3d(-40vw, -19vh, 0); }
+
+/* ===== الواجهة ===== */
+.gv-hero { display: flex; flex-direction: column; min-height: calc(100vh - var(--gv-draft, 0px)); min-height: calc(100svh - var(--gv-draft, 0px)); padding-top: var(--gv-top); overflow: hidden; overflow: clip; }
+.gv-say { position: relative; z-index: 8; padding: clamp(.5rem, 2.4vh, 2rem) var(--gv-x) 0; display: grid; justify-items: center; text-align: center; }
+.site .gv-h1 { font-size: min(8vw, 14svh, 8.25rem); line-height: 1.35; padding-top: .12em; color: var(--head); } .gv-l { display: inline-block; white-space: nowrap; }
+.gv-say p { margin: 0; } .gv-lead { font-size: 1.1875rem; line-height: 1.7; max-width: 44rem; margin-top: 1.1rem !important; text-wrap: balance; }
+.gv-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem 1.75rem; } .gv-say .gv-act { margin-top: 1rem; }
+.site .gv-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 2rem .15rem; border-radius: var(--gv-leaf); background: var(--green); color: var(--white); font-weight: 700; font-size: 1.125rem; text-decoration: none; }
+.site .gv-btn:hover { background: var(--emerald); color: var(--white); } .dm .site .gv-btn { background: var(--citrus); color: var(--on-citrus); } .dm .site .gv-btn:hover { background: var(--pastel); color: var(--on-citrus); }
+.site .gv-btn.alt { background: none; box-shadow: inset 0 0 0 2px var(--green); color: var(--head); } .site .gv-btn.alt:hover { background: var(--green); color: var(--white); } .dm .site .gv-btn.alt { box-shadow: inset 0 0 0 2px var(--citrus); color: var(--white); background: none; } .dm .site .gv-btn.alt:hover { background: var(--citrus); color: var(--on-citrus); }
+.site .gv-a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: var(--head); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .4em; } .dm .site .gv-a { color: var(--link); } .site .gv-a:hover { text-decoration-thickness: 2px; }
+.gv-scene { position: relative; width: max(56rem, min(100vw, calc((100svh - 26rem) * 3.01))); max-width: 100%; aspect-ratio: 1440 / 478; margin: auto auto 0; }
+.gv-hill { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; } .gv-hill.gv-tall { display: none; }
+.gv-hill .hf { fill: color-mix(in srgb, var(--gv-h0) 45%, var(--gv-sky)); } .gv-tall .h0 { fill: var(--gv-h0); } .gv-tall .h1, .gv-wide .h0 { fill: var(--gv-h1); } .gv-tall .h2, .gv-wide .h1 { fill: var(--gv-h2); } .gv-hill .fw { fill: none; stroke: var(--gv-fw); stroke-width: 1.5; } .gv-tall .fw { stroke-width: .8; }
+.site .gv-tree { position: absolute; left: var(--x); top: var(--y); width: var(--w); z-index: var(--z); padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, var(--a)); -webkit-tap-highlight-color: transparent; }
+.gv-tree .gv-art { transform-origin: 50% 96%; } html.look-grove .site .gv-tree:focus-visible { outline-offset: -2px; border-radius: 40% 40% 12px 12px; }
+.gv-tree .sh { transition: fill .2s; } .gv-tree.on .sh { fill: var(--citrus); } .dm .gv-tree.on .sh { fill: color-mix(in srgb, var(--citrus) 60%, transparent); }
+.gv-chip { position: absolute; z-index: 9; bottom: 1.1rem; left: 50%; transform: translateX(-50%); min-width: 20rem; max-width: calc(100% - 2 * var(--gv-x)); padding: .6rem 1.4rem .7rem; background: var(--gv-surf); border-radius: var(--gv-leaf); color: var(--ink); }
+.gv-chip p { margin: 0; line-height: 1.5; } .gv-chip [data-gv-key] { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 0 1rem; } .gv-chip [hidden] { display: none; }
+.gv-chip b { font: 700 2.5rem/1 var(--latin); color: var(--head); font-variant-numeric: tabular-nums; } .dm .gv-chip b { color: var(--citrus); } .gv-chip [data-gv-key] b { grid-row: 1 / span 2; } .gv-chip span { font-weight: 700; color: var(--head); } .gv-chip small { font-size: 1rem; color: var(--muted); }
+.gv-card { display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 0 1.25rem; } .gv-card .gv-ct { display: grid; justify-items: center; } .gv-chip .gv-ct span { font-size: .875rem; font-weight: 500; line-height: 1.3; color: var(--muted); } .gv-chip .gv-ti { font-weight: 700; color: var(--head); max-width: 22rem; } .gv-chip .gv-ev { display: grid; } .gv-chip .gv-ev span { font-weight: 400; font-size: .9375rem; color: var(--muted); } .site .gv-chip .gv-a { margin-block: -.5rem; }
+
+/* ===== عناوين الأقسام ===== */
+.gv-hd { padding-inline: var(--gv-x); text-align: center; } .site .gv-home h2 { margin: 0; font-size: clamp(1.875rem, 1.3rem + 2.2vw, 3.25rem); line-height: 1.35; font-weight: 700; color: var(--head); text-wrap: balance; } .gv-hd p { margin: .35rem 0 0; font-size: 1.125rem; }
+.site .gv-home h3 { margin: 0; font-weight: 700; color: var(--head); text-wrap: balance; } .gv-more { margin: 1.25rem 0 0; } .gv-k { color: var(--muted); }
+
+/* ===== الأشجار من قرب ===== */
+.gv-rows { overflow: hidden; overflow: clip; padding-block: clamp(3.5rem, 7vw, 6rem) clamp(3rem, 5vw, 5rem); background: linear-gradient(var(--gv-h2), transparent 13rem); } .gv-rows .gv-more { text-align: center; }
+.gv-row { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; row-gap: 1.5rem; }
+.gv-row li { flex: 0 0 calc(100% / var(--per)); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+.gv-row .gv-art { width: var(--w); position: relative; z-index: 1; margin-bottom: -1.1rem; transform-origin: 50% 96%; }
+.gv-tag { align-self: stretch; position: relative; flex: 0 0 11rem; padding: 1.5rem 1rem .75rem; text-align: center; background: linear-gradient(var(--gv-h1), transparent); border-top: 3px solid var(--gv-c2); } .dm .gv-tag { border-top-color: var(--green); }
+.gv-tag p { margin: 0; } .gv-ct b { font: 700 1.875rem/1.1 var(--latin); color: var(--head); font-variant-numeric: tabular-nums; } .dm .gv-tag .gv-ct b { color: var(--citrus); } .gv-tag .gv-ct span { font-size: .9375rem; }
+.site .gv-tag h3 { font-size: 1.0625rem; line-height: 1.5; } .gv-tag .gv-ev { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 .75rem; font-size: .9375rem; }
+
+.gv-row li:is(.gv-s, :first-child) .gv-tag::before, .gv-row li:is(.gv-e, :last-child) .gv-tag::after { content: ""; position: absolute; top: -3px; height: calc(100% + 3px); width: 50vw; inset-inline-end: 100%; background: inherit; border-top: inherit; } .gv-row li:is(.gv-e, :last-child) .gv-tag::after { inset-inline: 100% auto; }
+/* كلمة ولي العهد: مساحة هادية، بلا رسم */
+.gv-ldr { z-index: 2; background: var(--card); }
+
+/* ===== المشتل ===== */
+.gv-nur { z-index: 1; padding-block: clamp(3.5rem, 7vw, 6rem) clamp(3rem, 6vw, 5rem); background: linear-gradient(var(--paper), var(--gv-h1)); }
+.gv-beds { list-style: none; margin: clamp(1.5rem, 3vw, 2.5rem) auto 0; padding: 0 var(--gv-x); max-width: 1440px; display: grid; grid-template-columns: 410fr 150fr 150fr 150fr; gap: 1rem clamp(1.5rem, 3.4vw, 3.5rem); align-items: end; }
+.gv-beds li { min-width: 0; } .site .gv-beds a:not(.gv-btn) { display: block; color: var(--ink); text-decoration: none; } .b-ALM .gv-art, .b-EXP .gv-art { width: calc(100% * var(--bw) / 150); margin-inline: auto; }
+.gv-bt { display: flex; align-items: center; gap: .9rem; min-height: 5.5rem; } .gv-bt b { font: 700 clamp(2.5rem, 3.6vw, 3.75rem)/1 var(--latin); color: var(--head); font-variant-numeric: tabular-nums; } .dm .gv-bt b { color: var(--citrus); } .gv-bt span { display: grid; line-height: 1.5; } .gv-bt strong { font-size: 1.125rem; color: var(--head); } .gv-bt em { font-style: normal; }
+.site .gv-beds a:hover strong { text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+.b-pot { text-align: center; } .b-pot .gv-art { width: min(100%, 8.5rem); margin-inline: auto; } .b-pot p { margin: 0; min-height: 5.5rem; display: grid; justify-items: center; align-content: center; gap: .25rem; } .b-pot strong { font-size: 1.125rem; color: var(--head); } .site .b-pot .gv-btn { min-height: 46px; padding-inline: 1.4rem; white-space: nowrap; font-size: 1.0625rem; }
+
+/* ===== تحت الأرض ===== */
+.gv-under { background: var(--gv-h1); } .gv-line { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; gap: .4vw; padding-inline: var(--gv-x); max-width: 1200px; margin: 0 auto -8px; } .gv-line .gv-art { flex: var(--w) 1 0; min-width: 0; }
+.gv-soil { position: relative; color: #F1F7EC; background: linear-gradient(var(--gv-soil) 0 9rem, transparent 0), linear-gradient(var(--gv-soil2) 10.5rem, var(--gv-soil3) 90%); padding-bottom: clamp(4rem, 7vw, 6.5rem); border-top: 5px solid var(--gv-c2); }
+.gv-soil::before { content: ""; position: absolute; inset: 7rem 0 auto; height: 3.5rem; background: var(--gv-soil2); clip-path: var(--gv-w1); }
+.gv-rt { position: relative; display: block; } .gv-rt.gv-wide { width: min(100%, 1200px); margin-inline: auto; height: auto; overflow: hidden; } .gv-rt.gv-tall { display: none; } .gv-rt .rt { fill: var(--gv-root); } .gv-rt .rh { fill: none; stroke: var(--gv-root); stroke-width: 1.6; stroke-linecap: round; opacity: .65; }
+.gv-under .gv-hd { padding-block: clamp(1rem, 2vw, 2rem) 1.5rem; }
+.gv-vals { margin: 0 auto; max-width: 1200px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } .gv-vals > div { padding: .9rem 1.4rem 0; text-align: center; } .gv-vals dt { font-size: 1.5rem; font-weight: 700; color: var(--white); } .gv-vals dd { margin: .35rem 0 0; line-height: 1.8; text-wrap: pretty; }
+
+/* ===== الحصاد ===== */
+.gv-harv::before { content: ""; position: absolute; inset: -2.9rem 0 auto; height: 3rem; background: var(--paper); clip-path: var(--gv-w2); } .gv-harv { padding-block: clamp(3.5rem, 7vw, 6rem); background: linear-gradient(var(--paper), var(--gv-low)); } .gv-two { max-width: 1280px; margin: clamp(1.5rem, 3vw, 2.5rem) auto 0; padding-inline: var(--gv-x); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem clamp(2rem, 5vw, 5rem); }
+.gv-crate, .gv-sign { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.75rem; align-items: end; } .gv-two p { margin: 0; line-height: 1.75; } .site .gv-two h3 { font-size: 1.5rem; line-height: 1.45; } .gv-two .gv-more { margin-top: 1rem; }
+.gv-sign ol { position: relative; list-style: none; margin: 0; padding: 0 0 3.5rem; display: grid; gap: .5rem; } .gv-sign ol::before { content: ""; position: absolute; inset-block: -.75rem 0; left: 50%; width: 14px; margin-left: -7px; background: var(--alm); border-radius: 6px 6px 0 0; } .gv-sign ol::after { content: ""; position: absolute; inset-inline: 18%; bottom: -4px; height: 10px; border-radius: 50%; background: var(--gv-shade); }
+.gv-sign li { position: relative; z-index: 1; padding: .3rem 1rem .45rem; text-align: center; font-weight: 700; font-size: 1.125rem; background: var(--green); color: var(--white); clip-path: polygon(0 50%, 1.1rem 0, 100% 0, 100% 100%, 1.1rem 100%); margin-inline: 1.25rem 0; } .gv-sign li:nth-child(even) { clip-path: polygon(0 0, calc(100% - 1.1rem) 0, 100% 50%, calc(100% - 1.1rem) 100%, 0 100%); margin-inline: 0 1.25rem; background: var(--emerald); } .gv-sign li:first-child { background: var(--citrus); color: var(--on-citrus); } .dm .gv-sign li:nth-child(even) { background: var(--pastel); color: var(--on-citrus); }
+.gv-next { margin: 2.5rem var(--gv-x) 0; text-align: center; display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: center; justify-content: center; } .gv-next[hidden] { display: none; }
+
+/* ===== البوابة ===== */
+.gv-gate { padding: clamp(3rem, 6vw, 5rem) var(--gv-x) 0; background: linear-gradient(var(--gv-low) 0 calc(100% - 4rem), var(--gv-h2) 0); } .gv-arch { position: relative; width: min(100%, 50rem); margin-inline: auto; }
+.gv-arch::before, .gv-arch::after { content: ""; position: absolute; bottom: 1.5rem; top: min(26vw, 14rem); width: 2.6%; background: var(--gv-wood); border-radius: 0 0 3px 3px; } .gv-arch::before { left: 2.6%; } .gv-arch::after { right: 2.6%; }
+.gv-in { position: relative; margin-top: -11%; padding: 0 10% clamp(5rem, 8vw, 7.5rem); display: grid; justify-items: center; text-align: center; gap: .6rem; } .gv-in p { margin: 0; font-size: 1.125rem; text-wrap: balance; } .gv-in .gv-act { margin-top: .75rem; }
+
+.dm :is(.gv-arch, .b-pot, .gv-crate, .gv-pa-branch, .gv-pa-arch) { --gv-c1: var(--green); --gv-c2: color-mix(in srgb, var(--green) 62%, var(--citrus)); }
+
+@media (max-width: 899px) {
+  .site .gv-h1 { font-size: min(14.6vw, 6.5rem); line-height: 1.2; padding-top: .2em; } .gv-say { padding-top: .4rem; } .gv-lead { font-size: 1.0625rem; line-height: 1.55; margin-top: 0 !important; } .gv-say .gv-act { margin-top: .55rem; }
+  .gv-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: 11vw; overscroll-behavior-x: contain; } .gv-row::-webkit-scrollbar { display: none; }
+  .gv-row li { flex-basis: 78vw; scroll-snap-align: center; } html.look-grove .site .gv-row:focus-visible { outline-offset: -3px; } .gv-tag { flex-basis: 11.5rem; } .gv-row li .gv-tag::before, .gv-row li .gv-tag::after { width: 12vw !important; } .gv-ct b { font-size: 2.5rem; } .site .gv-tag h3 { font-size: 1.1875rem; } .gv-tag .gv-ct span { font-size: 1rem; }
+  .gv-beds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.25rem; } .b-STD, .b-pot { grid-column: 1 / -1; } .gv-bt { min-height: 4.5rem; gap: .65rem; } .gv-bt strong { font-size: 1.0625rem; } .gv-bt em { font-size: .9375rem; } .b-STD .gv-bt b { font-size: 3.25rem; } .b-pot { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1.25rem; }
+  .gv-soil { background: linear-gradient(var(--gv-soil) 0 5rem, transparent 0), linear-gradient(var(--gv-soil2) 6rem, var(--gv-soil3) 90%); padding-bottom: 5.5rem; } .gv-soil::before { top: 3.2rem; height: 2.4rem; }
+  .gv-rt.gv-wide { display: none; } .gv-vw { position: relative; padding: 5.5rem var(--gv-x) 0; } .gv-rt.gv-tall { display: block; position: absolute; top: 0; inset-inline-start: .5rem; width: 60px; height: 100%; overflow: visible; } .site.en .gv-rt.gv-tall { transform: scaleX(-1); }
+  .gv-vals { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; padding-inline-start: 3.9rem; } .gv-vals > div { padding: 0 0 1.4rem; text-align: start; } .gv-vals dt { font-size: 1.3125rem; line-height: 1.5; }
+  .gv-two { grid-template-columns: minmax(0, 1fr); gap: 3.25rem; } .gv-crate, .gv-sign { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 1.25rem; } .gv-crate .gv-art, .gv-sign ol { width: 13.5rem; }
+  .gv-in { margin-top: -9%; padding-inline: 11%; }
+}
+@media (max-width: 699px) {
+  .gv-scene { width: 100%; aspect-ratio: 390 / 322; } .gv-hill.gv-wide { display: none; } .gv-hill.gv-tall { display: block; }
+  .site .gv-tree { left: var(--nx); top: var(--ny); width: var(--nw); z-index: var(--nz); }
+  .gv-hero { padding-bottom: 4.6rem; } .gv-chip { width: calc(100% - 2 * var(--gv-x)); min-width: 0; max-width: none; bottom: .6rem; padding: .5rem 1rem .55rem; } .gv-chip [data-gv-key] b { font-size: 2.375rem; } .gv-chip small { font-size: .9375rem; }
+  .gv-card { grid-template-columns: auto 1fr; } .gv-chip .gv-ti { line-height: 1.4; } .gv-chip .gv-ev { grid-column: 2; display: flex; align-items: center; gap: .75rem; }
+  .site.en .gv-hero { padding-bottom: 5.8rem; }
+}
+@media (min-width: 700px) and (max-height: 820px) { .gv-hero { padding-bottom: 1.6rem; } }
+@media (min-width: 700px) and (orientation: portrait) { .gv-hero { min-height: 0; padding-bottom: 3rem; } .gv-scene { margin-top: 3rem; } }
+/* الإنجليزي يقرأ من شمال ليمين، فالتل وترتيب الأشجار ينعكسان */
+.site.en .gv-tree { left: calc(100% - var(--x)); } .site.en .gv-hill { transform: scaleX(-1); } .site.en .gv-tag { flex-basis: 13.5rem; } @media (max-width: 699px) { .site.en .gv-tree { left: calc(100% - var(--nx)); } }
+.site.en .gv-h1 { font-family: var(--latin); font-size: min(3.5vw, 4rem); line-height: 1.25; } @media (max-width: 899px) { .site.en .gv-h1 { font-size: 8vw; } }
+
+/* ===== الحركة: مرة وحدة عند الدخول ===== */
+@media (prefers-reduced-motion: no-preference) {
+  html.js-motion .gv-tree { --t: calc(.15s + var(--i) * .13s); }
+  html.js-motion .gv-tree :is(.tr, .cr) { transform-origin: 0 0; }
+  html.js-motion .gv-tree .tr { animation: gv-rise .6s var(--t) cubic-bezier(.2, .8, .2, 1) backwards; }
+  html.js-motion .gv-tree :is(.lb, .tg) { stroke-dasharray: 1 1; animation: gv-draw .9s calc(var(--t) + .35s) ease-out backwards; }
+  html.js-motion .gv-tree .cr { animation: gv-fill .9s calc(var(--t) + .7s) cubic-bezier(.22, 1.2, .36, 1) backwards; }
+  html.js-motion .gv-tree .wd ~ .cr { animation-delay: calc(var(--t) + .95s); }
+  html.js-motion .gv-tree .fr { animation: gv-ripe .5s calc(var(--t) + 1.5s + var(--k) * .22s) cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  html.js-motion .gv-l { animation: gv-up .9s calc(.05s + var(--w) * .14s) cubic-bezier(.16, 1, .3, 1) backwards; }
+  .gv-row .gv-shake, .gv-tree.gv-shake .gv-art { animation: gv-shake .85s cubic-bezier(.36, .07, .19, .97); }
+  html.js-motion .gv-pa .gv-art { animation: gv-up .8s .1s cubic-bezier(.16, 1, .3, 1) backwards; }
+  html.gv-open .gv-top nav { animation: gv-up .3s cubic-bezier(.16, 1, .3, 1); }
+  .site .gv-btn { transition: background-color .2s, color .2s; } .site .gv-top nav a::after { transition: clip-path .3s; }
+  @keyframes gv-rise { from { transform: scaleY(0); } } @keyframes gv-draw { from { stroke-dashoffset: 1; } } @keyframes gv-fill { from { transform: translateY(-34px) scale(0); } } @keyframes gv-ripe { from { opacity: 0; transform: translateY(-7px); } }
+  @keyframes gv-up { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
+  @keyframes gv-shake { 0%, 100% { transform: rotate(0); } 18% { transform: rotate(1.8deg); } 38% { transform: rotate(-1.5deg); } 58% { transform: rotate(.9deg); } 78% { transform: rotate(-.4deg); } }
+}
+
+/* ===== التذييل: طبقات التربة ===== */
+html.look-grove .site.t-modern .foot { position: relative; background: linear-gradient(var(--gv-soil) 0 3.5rem, var(--gv-soil2) 0 7.5rem, var(--gv-soil3) 0); color: var(--white); border: 0; border-top: 5px solid var(--gv-c2); padding-top: 9.5rem; }
+html.look-grove .site .foot::before, html.look-grove .site .foot::after { content: ""; display: block; position: absolute; inset: 1.4rem 0 auto; height: 3rem; width: auto; background: var(--gv-soil2); clip-path: var(--gv-w2); pointer-events: none; opacity: 1; } html.look-grove .site .foot::after { top: 5.4rem; background: var(--gv-soil3); clip-path: var(--gv-w1); }
+html.look-grove .site .foot .wrap { position: relative; padding-block: .5rem 2rem; } html.look-grove .site .foot :is(p, a, li) { color: var(--white); } html.look-grove .site .foot a:hover { color: var(--citrus); }
+html.look-grove .site .foot img.lg-c { display: none; } html.look-grove .site .foot img.alt { display: block; } html.look-grove .foot .legal { border-top-color: color-mix(in srgb, var(--pastel) 30%, transparent); } html.look-grove .site .foot .legal p { color: var(--pastel); }
+
+/* ===== الصفحات الداخلية ===== */
+html.look-grove .site.t-modern .pagehead { position: relative; background: linear-gradient(var(--gv-sky), var(--gv-low)); color: var(--head); border-bottom: 5px solid var(--gv-soil); overflow: hidden; }
+/* خط الأرض تحت الرأس */
+html.look-grove .site.t-modern .pagehead::after { content: ""; display: block; position: absolute; inset: auto 0 0; height: 2.6rem; width: auto; background: var(--gv-h1); clip-path: var(--gv-w1); opacity: 1; }
+html.look-grove .site.t-modern .pagehead .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36%); align-content: center; column-gap: 2rem; row-gap: .6rem; min-height: 20rem; max-width: 1440px; padding: 2.25rem var(--gv-x) 3rem; background: none; overflow: visible; isolation: auto; border-radius: 0; }
+html.look-grove .pagehead .wrap > * { grid-column: 1; }
+html.look-grove .pagehead .wrap::before, html.look-grove .pagehead .wrap::after, html.look-grove .pagehead :is(.rise, .rise-run, .rise-dot, .nf-chart) { display: none; }
+html.look-grove .pagehead .title { font-family: var(--text); font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem); line-height: 1.3; color: var(--head); } html.look-grove .site.en .pagehead .title { font-family: var(--latin); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); }
+html.look-grove .pagehead .title .tw { display: none; } html.look-grove .pagehead .title .tp { display: inline; }
+html.look-grove .site .pagehead :is(p, .crumbs, .crumbs a, .crumbs .here) { color: var(--muted); } html.look-grove .site .pagehead .crumbs a:hover { color: var(--head); }
+html.look-grove .pagehead .gv-pa { grid-column: 2; grid-row: 1 / span 9; align-self: end; justify-self: end; width: min(100%, 25rem); margin-bottom: -1.5rem; }
+html.look-grove .pagehead .gv-pa-tree { width: min(100%, 19rem); } html.look-grove .pagehead .gv-pa-crate { width: min(100%, 14rem); } html.look-grove .pagehead .gv-pa-few { width: min(100%, 15rem); } html.look-grove .pagehead .gv-pa-branch { align-self: center; margin: 0; margin-inline-end: calc(-1 * var(--gv-x) - 6px); } .site:not(.en) .gv-pa-branch .gv-art { transform: scaleX(-1); }
+@media (max-width: 899px) {
+  html.look-grove .site.t-modern .pagehead .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 1.25rem 2.25rem; }
+  html.look-grove .pagehead .gv-pa { grid-column: 1; grid-row: auto; order: 9; justify-self: center; margin: .5rem 0 -1rem; width: 16rem; } html.look-grove .pagehead .gv-pa-tree { width: 13rem; } html.look-grove .pagehead .gv-pa-crate { width: 10rem; } html.look-grove .pagehead .gv-pa-branch { justify-self: end; width: 15rem; margin: -.5rem 0 -1rem; margin-inline-end: calc(-1 * var(--gv-x) - 6px); }
+}
+/* خط أرض بين الأقسام */
+html.look-grove .site main :is(.sec, .band) + :is(.sec, .band)::before { content: ""; display: block; height: 3px; width: 5.5rem; margin: 0 auto clamp(2rem, 4vw, 3.5rem); border-radius: 3px; background: var(--gv-h2); }
+/* المحتوى: البطاقة ورقة ليمون: زاويتان متقابلتان مدوّرتان */
+html.look-grove .wrap { max-width: 1440px; padding-inline: max(var(--gv-x), env(safe-area-inset-right, 0px)) max(var(--gv-x), env(safe-area-inset-left, 0px)); }
+html.look-grove .site main :is(.sec, .band) { background: none; padding-block: clamp(2.75rem, 4.5vw, 4.5rem); }
+html.look-grove .site main :is(.sec, .band) + :is(.sec, .band) { padding-top: 0; }
+html.look-grove.lk-alt .site.t-modern main :is(.panel, .unit, .ev, .evimg, .kc, .mc, .prog, .callout, .question, .signup, .person, .tablebox, .tiles li, .nextstep, .types li, .evside, .stats li, .track, .state, .badge, .kind, .btn, .todo, .viz, .photos figure, .evposter, .evzoom, .empty, .mt, .t, .t i, .bd li, .jn-t, .qz-line, .qz-opts button, .qz-me b, .alb, .founders li, .leaders li, input, select, textarea) { border-radius: var(--gv-leafs) !important; }
+html.look-grove .site.t-modern main :is(.h2, .st h2, .jn-h h2) { font-weight: 700; font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.5rem); }
+html.look-grove .site.t-modern main :is(.panel, .unit, .ev, .kc, .mc, .prog, .nextstep, .evside, .mt, .founders li, .alb, .bd li, .callout, .question, .person, .track, .stats, .empty) { background: var(--gv-surf); border: 1px solid var(--gv-line); }
+html.look-grove .site.t-modern main a:is(.alb, .kc, .ev):hover, html.look-grove .site.t-modern main :is(.ev, .kc, .bd li):hover { }
+html.look-grove .site main :is(.alb, .bd li) { overflow: visible; } html.look-grove .site main .alb em { color: var(--link); } html.look-grove .site main .alb .ph, html.look-grove .site main .bd .ph { background: var(--gv-low); }
+html.look-grove .site main .mc.solid { color: var(--ink); } html.look-grove .site main .mc.solid :is(h2, h3, .h4, .mark) { color: var(--head); } html.look-grove .site main .mc.solid .pl-p { color: var(--muted); } html.look-grove .site main .mc .pl-n { color: var(--head); }
+html.look-grove .site main .tiles li { border-radius: 0 !important; background: none; border: 0; border-top: 4px solid var(--citrus); justify-items: start; text-align: start; padding: 1rem 0; } html.look-grove .site main .tiles b { color: var(--head); font-weight: 700; font-size: clamp(2.25rem, 1.7rem + 2vw, 3.5rem); }
+html.look-grove .site main .types li { background: none; border: 0; border-top: 1px solid var(--gv-line); text-align: start; padding: .9rem 0; }
+html.look-grove .site main .stats li { background: none; } html.look-grove .site main .stats .v { font-weight: 700; }
+html.look-grove .site main .note { background: var(--gv-low); border: 0; border-inline-start: 4px solid var(--citrus); color: var(--ink); } html.look-grove.dm .site main .note { background: var(--gv-surf); }
+html.look-grove .site main .callout { color: var(--ink); } html.look-grove .site main .callout .big { color: var(--down); font-weight: 700; } html.look-grove .site main .callout .why { color: var(--muted); }
+html.look-grove .site main .question { color: var(--ink); } html.look-grove .site main .question .k { color: var(--muted); } html.look-grove .site main .question p.q { color: var(--head); }
+/* الجداول: كل صف خط حرث */
+html.look-grove .site main .tablebox { background: none; border: 0; } html.look-grove .site main .tablebox :is(tbody th, tbody td) { border-top: 0; border-bottom: 2px solid var(--gv-h1); } html.look-grove .site main .tablebox thead th { background: none; color: var(--muted); border-bottom: 4px solid var(--gv-c2); }
+html.look-grove .site main .items li { border-inline-start: 4px solid var(--citrus); } html.look-grove .site main .steps li { border-top: 4px solid var(--citrus); }
+html.look-grove .site main .mt .t { height: 12px; background: var(--gv-h1); } html.look-grove .site main .mt .t i { background: var(--gv-c2); } html.look-grove .site main .mt .sum { border-top: 1px solid var(--gv-line); }
+html.look-grove .site main .corner::before { border-color: var(--gv-c2); }
+html.look-grove .dots-grid i, html.look-grove .dots-key i { clip-path: none; border-radius: 50%; } html.look-grove.dm .site main :is(.dots-grid, .dots-key) i { background: var(--citrus); filter: none; } html.look-grove.dm .site main :is(.dots-grid i.ALM, .dots-key .ALM i) { background: var(--pastel); } html.look-grove.dm .site main :is(.dots-grid i.EXP, .dots-key .EXP i) { background: var(--white); }
+/* الأزرار */
+html.look-grove .site main .btn { background: var(--green); border-color: var(--green); color: var(--white); font-weight: 700; } html.look-grove .site main .btn:hover { background: var(--emerald); border-color: var(--emerald); color: var(--white); }
+html.look-grove .site main .btn.ghost { background: var(--gv-surf); border-color: var(--gv-c2); color: var(--head); } html.look-grove .site main .btn.ghost:hover { background: var(--green); color: var(--white); }
+html.look-grove .site main .kc .kind { background: var(--gv-low); color: var(--head); } html.look-grove.dm .site main .kc .kind { background: var(--gv-n); }
+html.look-grove .site main :is(.cats, .cmp-tabs) a[aria-selected="true"] { border-bottom-color: var(--citrus); font-weight: 700; }
+/* العضويات والنموذج */
+html.look-grove .site main .track { color: var(--ink); } html.look-grove .site main .track h3 { color: var(--head); font-weight: 700; } html.look-grove .site main .track .code { display: none; } html.look-grove .site main .track .cnt b { color: var(--head); } html.look-grove .site main .track .state { background: var(--gv-low); color: var(--ink); } html.look-grove .site main .track .list li::before { background: var(--citrus); opacity: 1; }
+html.look-grove .site main .jn-f { background: var(--gv-low); border-radius: var(--gv-leaf); padding: clamp(1rem, 2.4vw, 2rem); }
+html.look-grove .site main .jn-f :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { background: var(--gv-surf); border: 1px solid var(--head); color: var(--ink); min-height: 48px; } html.look-grove .site main .jn-f select option { background: var(--gv-surf); color: var(--ink); }
+html.look-grove .site main .jn-h .jn-t { background: none; color: var(--ink); padding: .2rem 0 .2rem; padding-inline-start: 1rem; border-inline-start: 4px solid var(--citrus); }
+/* القيم والهيكل */
+html.look-grove .site main .vals { background: var(--gv-low); color: var(--ink); } html.look-grove .site main .vals :is(h2, dt) { color: var(--head); } html.look-grove .site main .vals dd { color: var(--ink); } html.look-grove .site main .vals dl > div { border-top-width: 5px; }
+html.look-grove .site main .person { color: var(--ink); } html.look-grove .site main .person .r { color: var(--muted); } html.look-grove .site main .person .n { color: var(--head); font-weight: 700; } html.look-grove .site main .branch { border-top-color: var(--citrus); } html.look-grove .stem { background: var(--gv-c2); }
+html.look-grove .org-strip { background: var(--gv-low); color: var(--head); }
+/* الاختبار */
+html.look-grove .site main .qz-opts button { background: var(--gv-surf); border: 1px solid var(--gv-line); } html.look-grove .site main .qz-opts button:hover { color: var(--head); } html.look-grove .site main .qz-opts button[aria-pressed="true"] { background: var(--green); color: var(--white); }
+html.look-grove .srch-list [role="option"][aria-selected="true"] a, html.look-grove .srch-list [role="option"] a:hover { background: var(--gv-low); } html.look-grove.dm .srch-list [role="option"][aria-selected="true"] a { background: var(--gv-n); }
+@media print { .gv-top nav, .gv-tools, .gv-pa, .gv-scene { display: none !important; } }
+@media (max-width: 380px) { .gv-top .logo img { width: 104px; } html.look-grove .gv-top { gap: .5rem; } .gv-tools { gap: 0; } html.look-grove .site .gv-tools :is(.srch-btn, .mode, .lang, .gv-menu) { padding-inline: .3rem; } }

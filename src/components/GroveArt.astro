@@ -1,0 +1,21 @@
+---
+// الشكل السابع «البستان»: رسمة رأس الصفحة حسب القسم. الأشجار والأحواض والصندوق بنفس الأرقام الحقيقية، والغصن زينة بلا ثمر (الثمر للحضور فقط).
+import { getCollection, getEntry } from 'astro:content';
+import { tree, bed, crate, arch, sprig, SPROUT } from '../lib/grove';
+const seg = Astro.url.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').split('/');
+const s0 = seg[0];
+const meets = (await getEntry('record', 'index'))?.data.meetings ?? [];
+const tracks = (await getCollection('membership')).map((e) => e.data);
+const issue = Number(seg[1]) || (await getCollection('newsletter')).reduce((m, x) => Math.max(m, x.data.issue), 0);
+const KEY: Record<string, string> = { 'investment-step': 'خطوتك الاستثمارية', 'beyond-numbers': 'العالمي للمحاسبة', 'tax-workshop-ey': 'EY', riyadiyoon: 'غرفة جدة' };
+const code = ({ membership: 'STD', requests: 'STD', alumni: 'ALM', experts: 'EXP' } as Record<string, string>)[s0];
+const n = tracks.find((t) => t.code === code)?.members;
+const mi = s0 === 'events' ? (seg[1] ? meets.findIndex((m) => KEY[seg[1]] && m.title.includes(KEY[seg[1]])) : 0) : s0 === 'albums' ? 2 : s0 === 'news' ? 5 : -1;
+let art: { svg: string; view: string }, kind = 'branch';
+if (code && n) { art = bed(n); kind = `bed ${n < 40 ? 'few' : ''}`; }
+else if (mi >= 0 && meets[mi]) { art = tree(meets[mi].count, mi); kind = 'tree'; }
+else if (s0 === 'newsletter' && issue) { art = crate(issue); kind = 'crate'; }
+else if (s0 === 'contact') { art = arch(); kind = 'arch'; }
+else art = sprig([...s0].reduce((s, c) => s + c.charCodeAt(0), 3), s0 === '404');
+---
+<div class:list={['gv-pa', ...kind.trim().split(' ').map((k) => `gv-pa-${k}`)]} aria-hidden="true"><svg class="gv-art gv-g" viewBox={art.view} set:html={(kind.startsWith('bed') ? `<defs>${SPROUT}</defs>` : '') + art.svg} /></div>

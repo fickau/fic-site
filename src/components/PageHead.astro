@@ -4,8 +4,13 @@
 interface Props { text: string; stretched: string; lead?: string; parent?: { l: string; t: string }; }
 import RiseLine from './RiseLine.astro';
 import { page } from '../lib/url';
+import { getEntry } from 'astro:content';
+import { lookOf } from '../lib/looks';
+import GroveArt from './GroveArt.astro';
 const { text, stretched, lead, parent } = Astro.props;
 const path = Astro.url.pathname;
+// الشكل السابع «البستان»: رسمة القسم بجنب العنوان (src/styles/grove.css)
+const grove = lookOf((await getEntry('site', 'index'))?.data.look) === 'grove';
 ---
 <div class="pagehead">
   <div class="wrap">
@@ -18,5 +23,6 @@ const path = Astro.url.pathname;
     <h1 class="title" aria-label={text}><span aria-hidden="true" class="tw">{stretched}</span><span aria-hidden="true" class="tp">{text}</span></h1>
     {lead && <p>{lead}</p>}
     <slot />
+    {grove && <GroveArt />}
   </div>
 </div>

@@ -1229,6 +1229,58 @@
    "en": "Meet the team"
   },
   {
+   "ar": "جيلٌ واعٍ،",
+   "en": "An aware generation,"
+  },
+  {
+   "ar": "اقتصادٌ مزدهر",
+   "en": "a thriving economy"
+  },
+  {
+   "ar": "البستان",
+   "en": "The Orchard"
+  },
+  {
+   "ar": "كل ثمرة حضور واحد",
+   "en": "Every fruit is one attendance"
+  },
+  {
+   "ar": "كل شجرة لقاء، وعدد ثمارها عدد حضوره.",
+   "en": "Each tree is a meeting, and it bears one fruit for every attendance."
+  },
+  {
+   "ar": "المشتل",
+   "en": "The nursery"
+  },
+  {
+   "ar": "كل شتلة عضو في النادي.",
+   "en": "Every seedling is a club member."
+  },
+  {
+   "ar": "مكانك",
+   "en": "Your place"
+  },
+  {
+   "ar": "قيمنا جذورنا",
+   "en": "Our values are our roots"
+  },
+  {
+   "ar": "الحصاد",
+   "en": "The harvest"
+  },
+  {
+   "ar": "في الصندوق {} ثمرة، برقم العدد.",
+   "en": "The crate holds {1} fruits, matching the issue number."
+  },
+  {
+   "ar": "في البستان مكان لك",
+   "en": "There is a place for you in the orchard"
+  },
+  {
+   "ar": "هذا الغصن بلا ثمر. ارجع إلى البستان واختر وجهتك.",
+   "en": "This branch bears no fruit. Head back to the orchard and choose where to go."
+  },
+  {
    "ar": "للجهات والشركات",
    "en": "For organizations and companies"
   },

@@ -1,0 +1,138 @@
+---
+// الرئيسية بالشكل السابع «البستان»: «اقتصادٌ مزدهر» حرفيًا. كل لقاء شجرة، وكل ثمرة حضور واحد، وكل شتلة عضو، والجذور قيم النادي.
+// الرسم ينحسب وقت البناء في src/lib/grove.ts من محتوى الموقع، ويوقف البناء لو رقم ما تطابق. بدون جافاسكربت البستان كامل ومثمر.
+// الأشجار ترتّبها متغيرات CSS بمقاسين (كمبيوتر وجوال) من نفس الرسم. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
+import { getCollection, getEntry } from 'astro:content';
+import { page } from '../lib/url';
+import { arDate, iso } from '../lib/format';
+import { loadHome } from '../lib/home';
+import { loadEvents } from '../lib/events';
+import { tree, bed, roots, crate, arch, spots, hill, WIDE, TALL, SPROUT } from '../lib/grove';
+import Leader from './Leader.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { about, latest, nextEvent, tracks } = await loadHome();
+const rec = (await getEntry('record', 'index'))?.data;
+const meets = rec?.meetings ?? [];
+const total = meets.reduce((s, m) => s + m.count, 0);
+// اللقاء اللي له صفحة فعالية: المطابقة بكلمة من عنوانه موجودة في وصف صورته، نفس مطابقة «الحي». غيره بلا تاريخ ولا رابط.
+const PICS: [string, string][] = [['خطوتك الاستثمارية', 'investment-step'], ['العالمي للمحاسبة', 'beyond-numbers'], ['EY', 'tax-workshop-ey'], ['غرفة جدة', 'riyadiyoon-booth']];
+const [photos, events] = [await getCollection('photos'), await loadEvents()];
+const eventOf = (title: string) => { const id = PICS.find(([k]) => title.includes(k))?.[1], slug = photos.find((p) => p.id === id)?.data.event; return events.find((e) => e.slug === slug); };
+const trees = meets.map((m, i) => ({ ...m, ...tree(m.count, i), event: eventOf(m.title) }));
+if (trees.reduce((s, t) => s + t.count, 0) !== total) throw new Error('grove: مجموع الثمار ما يساوي مجموع الحضور');
+const W = spots(trees.length, false), N = spots(trees.length, true);
+const pc = (n: number) => `${Math.round(n * 1000) / 10}%`;
+const place = (i: number) => { const t = trees[i]; return `--x:${pc(W[i].x / WIDE.w)};--y:${pc(W[i].y / WIDE.h)};--w:${pc((t.w * WIDE.s) / WIDE.w)};--z:${W[i].row * 2 + 2};--nx:${pc(N[i].x / TALL.w)};--ny:${pc(N[i].y / TALL.h)};--nw:${pc((t.w * TALL.s) / TALL.w)};--nz:${N[i].row * 2 + 2};--a:${pc(-t.up / (t.up + t.down))};--i:${i}`; };
+const plural = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : 'لقاءً');
+const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${rec ? ` في ${rec.year}` : ''}`;
+const beds = tracks.filter((t) => t.members).map((t) => ({ ...t, bed: bed(t.members!) }));
+const R = roots(about.values.length);
+const box = latest && crate(latest.issue);
+const gate = arch();
+const levels = (await getEntry('quiz', 'index'))?.data;
+const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
+const perRow = Math.ceil(trees.length / 2);
+---
+<div class="gv-home" data-gv-home>
+  <div class="gv-sky" aria-hidden="true"><i class="gv-sun" data-gv-sun></i></div>
+  <svg width="0" height="0" class="gv-defs" aria-hidden="true"><defs set:html={SPROUT} /></svg>
+
+  {/* ارتفاع شريط «نسخة أولية» ينقص من الواجهة، حتى يبان البستان كامل من أول شاشة */}
+  <script is:inline>(function () { var d = document.querySelector('.draft'); if (d) document.documentElement.style.setProperty('--gv-draft', d.offsetHeight + 'px'); })();</script>
+  <section class="gv-hero">
+    <div class="gv-say">
+      <h1 class="title gv-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span class="gv-l" style={`--w:${i}`} aria-hidden="true">{l}</span>{i ? '' : ' '}</>)}</h1>
+      <p class="gv-lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+      <p class="gv-act"><a class="gv-btn" href={page('membership', path)}>انضم للنادي</a><a class="gv-a" href={page('about', path)}>من نحن</a></p>
+    </div>
+    {total > 0 && <div class="gv-scene" data-gv-scene>
+      {[0, 1].map((r) => <svg class="gv-hill gv-wide" viewBox={`0 0 ${WIDE.w} ${WIDE.h}`} style={`z-index:${r * 2 + 1}`} aria-hidden="true" set:html={hill(r, false)} />)}
+      {[0, 1, 2].map((r) => <svg class="gv-hill gv-tall" viewBox={`0 0 ${TALL.w} ${TALL.h}`} style={`z-index:${r * 2 + 1}`} aria-hidden="true" set:html={hill(r, true)} />)}
+      {trees.map((t, i) => <button class="gv-tree" type="button" data-gv-t={i} aria-labelledby={`gv-n${i} gv-c${i} gv-u${i}`} style={place(i)}><svg class="gv-art" viewBox={t.view} aria-hidden="true" focusable="false"><g class="gv-g" id={`gv-t${i}`} set:html={t.svg} /></svg></button>)}
+    </div>}
+    {total > 0 && <div class="gv-chip" data-gv-chip aria-live="polite">
+      <p data-gv-key><b>{total}</b><span>{`حالة حضور في ${meets.length} ${plural(meets.length)}`}</span><small>كل ثمرة حضور واحد</small></p>
+    </div>}
+  </section>
+
+  {trees.length > 0 && <section class="gv-rows" aria-labelledby="gv-rows-h">
+    <div class="gv-hd"><h2 id="gv-rows-h">من لقاءات النادي</h2><p>كل شجرة لقاء، وعدد ثمارها عدد حضوره.</p></div>
+    <ol class="gv-row" tabindex="0" aria-labelledby="gv-rows-h" style={`--per:${perRow}`} data-gv-row>
+      {trees.map((t, i) => <li id={`gv-m${i}`} class:list={{ 'gv-s': i % perRow === 0, 'gv-e': i % perRow === perRow - 1 }} style={`--w:${pc(t.w / 290)}`}>
+        <svg class="gv-art" viewBox={t.view} aria-hidden="true" data-gv-shake><use href={`#gv-t${i}`} /></svg>
+        <div class="gv-tag">
+          <p class="gv-ct"><b id={`gv-c${i}`}>{t.count}</b> <span id={`gv-u${i}`}>حالة حضور</span></p>
+          <h3 id={`gv-n${i}`}>{t.title}</h3>
+          {t.event && <p class="gv-ev"><span>{arDate(t.event.date)}</span><a class="gv-a" href={page(`events/${t.event.slug}`, path)} aria-describedby={`gv-n${i}`}>صفحة الفعالية</a></p>}
+        </div>
+      </li>)}
+    </ol>
+    <p class="gv-more"><a class="gv-btn alt" href={page('events', path)}>كل الفعاليات</a></p>
+  </section>}
+
+  <div class="gv-ldr"><Leader /></div>
+
+  <section class="gv-nur" aria-labelledby="gv-nur-h">
+    <div class="gv-hd"><h2 id="gv-nur-h">المشتل</h2><p>كل شتلة عضو في النادي.</p></div>
+    <ul class="gv-beds">
+      {beds.map((t) => <li class={`b-${t.code}`} style={`--bw:${t.bed.w}`}><a href={page('membership', path) + `#track-${t.code}`}>
+        <svg class="gv-art gv-g" viewBox={t.bed.view} aria-hidden="true" set:html={t.bed.svg} />
+        <span class="gv-bt"><b>{t.members}</b><span><strong>{t.name}</strong><em>{members(t.members!)}</em></span></span>
+      </a></li>)}
+      <li class="b-pot">
+        <svg class="gv-art gv-g" viewBox="-60 -62 120 134" aria-hidden="true"><path class="gh" d="M0-4q2-16 0-30M0-32q-2-22-28-22 0 22 28 22zM0-32q2-26 26-28 4 24-26 28z"/><ellipse class="so" cx="0" cy="-1" rx="38" ry="7"/><path class="pt" d="M-46-6h92v18h-92zM-39 12h78l-9 54h-60z"/><path class="ps" d="M-39 12h78l-1 6h-76z"/></svg>
+        <p><strong>مكانك</strong><a class="gv-btn" href={page('membership', path)}>انضم للنادي</a></p>
+      </li>
+    </ul>
+  </section>
+
+  {about.values.length > 0 && <section class="gv-under" aria-labelledby="gv-val-h">
+    <div class="gv-hd"><h2 id="gv-val-h">قيمنا جذورنا</h2></div>
+    <div class="gv-line" aria-hidden="true">{trees.map((t, i) => <svg class="gv-art" viewBox={t.view} style={`--w:${t.w}`}><use href={`#gv-t${i}`} /></svg>)}</div>
+    <div class="gv-soil">
+      <svg class="gv-rt gv-wide" viewBox="0 0 1200 212" aria-hidden="true" set:html={R.wide} />
+      <div class="gv-vw">
+        <svg class="gv-rt gv-tall" viewBox={`0 0 60 ${R.H}`} preserveAspectRatio="none" aria-hidden="true" set:html={R.tall} />
+        <dl class="gv-vals" style={`--n:${about.values.length}`}>{about.values.map((v) => <div><dt>{v.title}</dt><dd>{v.body}</dd></div>)}</dl>
+      </div>
+    </div>
+  </section>}
+
+  <section class="gv-harv" aria-labelledby="gv-harv-h">
+    <div class="gv-hd"><h2 id="gv-harv-h">الحصاد</h2></div>
+    <div class="gv-two">
+      {latest && box && <div class="gv-crate">
+        <svg class="gv-art gv-g" viewBox={box.view} aria-hidden="true" set:html={box.svg} />
+        <div>
+          <p class="gv-k">أحدث عدد من النشرة</p>
+          <h3>{latest.title}</h3>
+          <p>{arDate(latest.date)}</p>
+          <p class="gv-k">{`في الصندوق ${latest.issue} ثمرة، برقم العدد.`}</p>
+          <p class="gv-more"><a class="gv-btn alt" href={page(`newsletter/${latest.issue}`, path)}>{`اقرأ العدد ${latest.issue}`}</a></p>
+        </div>
+      </div>}
+      {levels && <div class="gv-sign">
+        <ol>{levels.levels.slice().reverse().map((l) => <li>{l.word}</li>)}</ol>
+        <div>
+          <h3>{levels.title}</h3>
+          <p>{levels.lead}</p>
+          <p class="gv-more"><a class="gv-btn alt" href={page('quiz', path)}>ابدأ الاختبار</a></p>
+        </div>
+      </div>}
+    </div>
+    {nextEvent && <p class="gv-next" data-next data-date={iso(nextEvent.date)}><span class="gv-k">الفعالية القادمة</span><a class="gv-a" href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></p>}
+  </section>
+
+  <section class="gv-gate" aria-labelledby="gv-gate-h">
+    <div class="gv-arch">
+      <svg class="gv-art gv-g" viewBox={gate.view} aria-hidden="true" set:html={gate.svg} />
+      <div class="gv-in">
+        <h2 id="gv-gate-h">في البستان مكان لك</h2>
+        <p>للطلبة والخريجين والخبراء، وللجهات الراغبة في التعاون مع النادي.</p>
+        <p class="gv-act"><a class="gv-btn" href={page('membership', path)}>انضم للنادي</a><a class="gv-a" href={page('contact', path)}>تواصل معنا</a></p>
+      </div>
+    </div>
+  </section>
+  <Dated />
+</div>

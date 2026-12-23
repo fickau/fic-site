@@ -6,6 +6,7 @@
 - موقع ثابت بـ Astro، لوحة تحرير Keystatic، استضافة Cloudflare (`wrangler.jsonc`).
 - عربي RTL هو الأساس. الإنجليزي يتولد تلقائيًا بعد البناء من `scripts/make-en.mjs` وترجماته في `src/content/i18n/en.json`.
 - ثلاثة أشكال للمقارنة: `peak` (الشكل 4، الافتراضي) و`modern` (شكل الفيديو، `/video`) و`note` («الورقة»، `/note`). المعرّفة في `src/lib/looks.ts`.
+- الشكل السابع `grove` («البستان»، `/grove`): كل لقاء شجرة وكل ثمرة حضور واحد، وكل شتلة عضو. الرسم ينحسب وقت البناء في `src/lib/grove.ts`، وملفاته `src/components/HomeGrove.astro` و`src/components/GroveArt.astro` و`src/styles/grove.css` (أصنافه تبدأ بـ `gv-`) و`src/scripts/grove.js`.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.
