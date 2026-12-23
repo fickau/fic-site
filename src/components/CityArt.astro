@@ -1,14 +1,19 @@
 ---
 // الشكل السادس «الحي»: المبنى اللي يخص القسم، بجنب عنوان الصفحة. نفس رسم الحي (src/lib/city.ts) وأرقامه حقيقية.
 import { getCollection, getEntry } from 'astro:content';
-import { at, tower, gate, square, kiosk, bridge, library, emptyPlot, palms, type Box } from '../lib/city';
+import { at, tower, gate, square, kiosk, bridge, library, emptyPlot, palms, hq, wall, street, type Box } from '../lib/city';
 const seg = Astro.url.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').split('/');
 const meets = (await getEntry('record', 'index'))?.data.meetings ?? [];
 const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const last = String((await getCollection('newsletter')).reduce((m, x) => Math.max(m, x.data.issue), 0) || '');
 const n = (i: number) => meets[i]?.count ?? 0;
 const pairOf = (ids: number[]) => ids.filter((i) => n(i)).map((i, k) => ({ i, x: k ? 2.3 : -2.3, y: k ? -2.3 : 2.3 }));
-let svg = '', b: Box = [-100, -100, 100, 60];
+const units = (await getCollection('team')).map((u) => u.data.members.length).filter(Boolean);
+const shots = (await getCollection('photos')).filter((p) => p.data.event).length;
+const news = (await getCollection('news')).length;
+const values = (await getEntry('about', 'index'))!.data.values.length;
+// cap: وش يعني العدد في الرسم. ما ينكتب إلا لو كل قطعة في الرسم فعلًا رقم من بيانات النادي
+let svg = '', cap = '', b: Box = [-100, -100, 100, 60];
 const skyline = (ids: number[]) => {
   const ts = pairOf(ids).sort((p, q) => p.x + p.y - q.x - q.y).map((p) => tower(n(p.i), p.i, p.x, p.y, 'p'));
   svg = ts.map((t) => t.svg).join('');
@@ -22,21 +27,24 @@ const gates = (ks: number[]) => {
 };
 const s0 = seg[0];
 if (s0 === 'alumni') gates([1]); else if (s0 === 'experts') gates([2]); else if (s0 === 'membership' || s0 === 'requests') gates([0, 1, 2]);
-else if (s0 === 'newsletter') { svg = kiosk(0, 0, seg[1] ?? last) + palms([[-4, 3.4, 26], [6.4, -.6, 30]]); b = [-100, -86, 104, 50]; }
+else if (s0 === 'newsletter') { cap = 'الرقم على اللافتة رقم العدد'; svg = kiosk(0, 0, seg[1] ?? last) + palms([[-4, 3.4, 26], [6.4, -.6, 30]]); b = [-100, -86, 104, 50]; }
 else if (s0 === 'knowledge') { svg = library(0, 0) + palms([[-5, 3, 28], [8, 0, 24]]); b = [-104, -92, 104, 62]; }
-else if (s0 === 'contact') { svg = `<path class="wa" d="M${[at(-9, 0), at(9, 0), at(9, 9), at(-9, 9)].map((p) => p.join(' ')).join('L')}z"/>` + bridge(-1.7, 1.7, -1.2, 10.2); b = [-218, -60, 112, 112]; }
-else if (s0 === 'quiz' || s0 === 'about' || s0 === 'story') { svg = square(-7.9, -7.9, 15.8, s0 === 'quiz' ? 0 : 4) + palms([[-9, 8.6, 26], [8.8, 8.4, 24], [9, -8.8, 26]]); b = [-216, s0 === 'quiz' ? -104 : -118, 216, 110]; }
+else if (s0 === 'contact') { svg = `<path class="wa" d="M${[at(-9, 0), at(9, 0), at(9, 9), at(-9, 9)].map((p) => p.join(' ')).join('L')}z"/>` + ((b0) => b0.back + b0.front)(bridge(-1.7, 1.7, -1.2, 10.2)); b = [-218, -60, 112, 112]; }
+else if (s0 === 'quiz' || s0 === 'about' || s0 === 'story') { cap = s0 === 'about' && values === 4 ? 'أربع قواعد في الساحة، قاعدة لكل قيمة' : ''; svg = square(-7.9, -7.9, 15.8, s0 === 'quiz' ? 0 : 4) + palms([[-9, 8.6, 26], [8.8, 8.4, 24], [9, -8.8, 26]]); b = [-216, s0 === 'quiz' ? -104 : -118, 216, 110]; }
 else if (s0 === '404') { svg = emptyPlot(0, 0) + palms([[-5.6, 5, 26], [7.6, .4, 24]]); b = [-124, -150, 130, 74]; }
-else if (s0 === 'team') skyline([4, 8]);
-else if (s0 === 'news') skyline([5, 7]);
-else if (s0 === 'albums' || s0 === 'behind') skyline([3, 5]);
+else if (s0 === 'team' && units.length) { const t = hq(0, 0, units, 'wi'); svg = t.svg + palms([[-5, 3.4, 26], [5.6, -2, 24]]); b = [-104, -t.h - 24, 104, 62]; cap = 'كل دور وحدة في الهيكلة، وكل نافذة عضو فيها'; }
+else if (s0 === 'news' && news) { const t = wall(0, 0, news, 'board'); svg = t.svg + palms([[-6, 4.4, 24], [6.2, -1.4, 28]]); b = t.box; cap = 'كل ورقة على اللوحة خبر'; }
+else if (s0 === 'albums' && shots) { const t = wall(0, 0, shots, 'gallery'); svg = t.svg + palms([[-5.6, 4.6, 26], [6.6, -2, 28]]); b = t.box; cap = 'كل إطار صورة في ألبومات الفعاليات'; }
+else if (s0 === 'behind') skyline([3, 5]);
+else if (s0 === 'events' && !seg[1]) { const t = street(meets.map((m) => m.count)); svg = t.svg; b = t.box; cap = 'كل برج لقاء، وكل نافذة مضيئة حضور واحد'; }
 else if (s0 === 'events' && seg[1]) {
   // صفحة الفعالية: برجها هي لو كانت من اللقاءات الموثقة (المطابقة من الاسم)
   const key: Record<string, string> = { 'investment-step': 'خطوتك الاستثمارية', 'beyond-numbers': 'العالمي للمحاسبة', 'tax-workshop-ey': 'EY', riyadiyoon: 'غرفة جدة' };
   const i = meets.findIndex((m) => key[seg[1]] && m.title.includes(key[seg[1]]));
-  if (i >= 0) { const t = tower(n(i), i, 0, 0, 'p'); svg = t.svg + palms([[-3.4, 5, 26], [5.4, -3, 24]]); b = [t.box[0] - 60, t.box[1], t.box[2] + 60, t.box[3] + 6]; } else skyline([0, 1]);
+  if (i >= 0) { cap = `${n(i)} نافذة مضيئة، كل نافذة حضور واحد`; const t = tower(n(i), i, 0, 0, 'p'); svg = t.svg + palms([[-3.4, 5, 26], [5.4, -3, 24]]); b = [t.box[0] - 60, t.box[1], t.box[2] + 60, t.box[3] + 6]; } else skyline([0, 1]);
 } else skyline([0, 2]);
+if (s0 === 'membership') cap = 'كل بلاطة أمام البوابة عضو';
 const m = 8, w = b[2] - b[0] + m * 2, h = b[3] - b[1] + m * 2;
 const tall = h > w * 1.1;
 ---
-<div class:list={['ct-art', { tall }]} aria-hidden="true"><svg class="ct-map" viewBox={[b[0] - m, b[1] - m, w, h].map(Math.round).join(' ')} width={Math.round(w)} height={Math.round(h)} preserveAspectRatio="xMidYMax meet" set:html={svg} /></div>
+<div class:list={['ct-art', { tall }]}><svg aria-hidden="true" focusable="false" class="ct-map" viewBox={[b[0] - m, b[1] - m, w, h].map(Math.round).join(' ')} width={Math.round(w)} height={Math.round(h)} preserveAspectRatio="xMidYMax meet" set:html={svg} />{cap && <p class="ct-cap">{cap}</p>}</div>

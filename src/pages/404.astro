@@ -6,6 +6,7 @@ import { page } from '../lib/url';
 import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import CityArt from '../components/CityArt.astro';
+import CityMap from '../components/CityMap.astro';
 const path = Astro.url.pathname;
 // في الشكل السادس «الحي»: أرض مسوّرة بلا مبنى بدل الخط
 const city = lookOf((await getEntry('site', 'index'))?.data.look) === 'city';
@@ -34,6 +35,7 @@ const up2 = '640,338 700,300 770,314 840,246 910,262 980,190 1050,204 1110,122 1
       </div>
       {city && <CityArt />}
     </div>
+    {city && <CityMap />}
   </div>
 </Base>
 

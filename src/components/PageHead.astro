@@ -7,6 +7,7 @@ import { page } from '../lib/url';
 import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import CityArt from './CityArt.astro';
+import CityMap from './CityMap.astro';
 const { text, stretched, lead, parent } = Astro.props;
 const path = Astro.url.pathname;
 // الشكل السادس «الحي»: مبنى القسم من الحي بجنب العنوان (src/styles/city.css)
@@ -25,4 +26,5 @@ const city = lookOf((await getEntry('site', 'index'))?.data.look) === 'city';
     <slot />
     {city && <CityArt />}
   </div>
+  {city && <CityMap />}
 </div>

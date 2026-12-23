@@ -6,7 +6,8 @@ import { getCollection, getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
 import { arDate, iso } from '../lib/format';
 import { loadHome } from '../lib/home';
-import { city, cart } from '../lib/city';
+import { city, tight, cart, boat, walker, palms } from '../lib/city';
+import { loadEvents } from '../lib/events';
 import Leader from './Leader.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
@@ -18,27 +19,55 @@ const total = meets.reduce((s, m) => s + m.count, 0);
 const PICS: [string, string][] = [['التعريفي', 'intro-meeting'], ['خطوتك الاستثمارية', 'investment-step'], ['بوصلة الاستثمار', 'investment-compass'], ['العالمي للمحاسبة', 'beyond-numbers'], ['EY', 'tax-workshop-ey'], ['غرفة جدة', 'riyadiyoon-booth']];
 const photos = await getCollection('photos');
 const pic = (title: string) => { const id = PICS.find(([k]) => title.includes(k))?.[1]; return photos.find((p) => p.id === id)?.data; };
-const C = city(meets.map((m) => m.count), tracks.map((t) => t.members ?? 0), latest ? String(latest.issue) : '');
+// التاريخ ورابط الصفحة من الفعالية المربوطة بصورة اللقاء نفسها. لقاء بلا فعالية مسجّلة يبقى بلا تاريخ.
+const events = await loadEvents();
+const top = Math.max(0, ...meets.map((m) => m.count));
+const info = meets.map((m, i) => {
+  const p = pic(m.title), e = p?.event ? events.find((x) => x.slug === p.event) : undefined;
+  return { ...m, i, p, e, date: e ? (m.title.includes('يومان') ? `من ${arDate(e.date)}` : arDate(e.date)) : '', best: m.count === top };
+});
+const units = (await getCollection('team')).map((u) => u.data.members.length).filter(Boolean);
+const shelf = (await getCollection('articles')).length > 0;
+const C = city(meets.map((m) => m.count), tracks.map((t) => t.members ?? 0), latest ? String(latest.issue) : '', units, shelf);
 const [vx, vy, vw, vh] = C.view;
 const pos = ([x, y]: [number, number]) => `left:${Math.round(x - vx)}px;top:${Math.round(y - vy)}px`;
 const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${rec ? ` في ${rec.year}` : ''}`;
 const plural = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : 'لقاءً');
 const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
-const data = { view: C.view, stops: C.stops, towers: C.towers.map((t) => t.box), n: meets.map((m) => m.count), floors: C.towers.map((t) => t.floors), route: C.route };
+const put = ([x, y]: [number, number]) => `translate(${Math.round((x - vx) * 10) / 10}px,${Math.round((y - vy) * 10) / 10}px)`;
+const LB = [-900, -340, 1420, 760]; // حدود طبقة النوافذ: الأبراج والقناة
+const layer = `left:${LB[0] - vx}px;top:${LB[1] - vy}px`;
+const data = { view: C.view, stops: C.stops, walks: C.walks, towers: C.towers.map((t) => t.box), n: meets.map((m) => m.count), floors: C.towers.map((t) => t.floors), route: C.route };
 const wide = 17; // نوافذ في الصف لبطاقة لقاء بلا صورة
 ---
 {/* ارتفاع شريط «نسخة أولية» ينقص من الواجهة، حتى يبان العدّاد كامل من أول شاشة */}
 <script is:inline>(function () { var d = document.querySelector('.draft'); if (d) document.documentElement.style.setProperty('--ct-draft', d.offsetHeight + 'px'); })();</script>
 <div class="ct-home" data-ct-home style={`--n:${meets.length}`}>
   <div class="ct-stage" data-ct-stage data-at="hero">
+    <i class="ct-orb" data-ct-orb aria-hidden="true"></i>
     <div class="ct-cam" data-ct-cam style={`width:${vw}px;height:${vh}px`}>
-      <svg class="ct-map" viewBox={C.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false"><Fragment set:html={C.svg} /><g class="ct-cart" data-ct-cart transform={`translate(${C.route.hero[0].join(' ')})`} set:html={cart()} /></svg>
+      {/* الطبقات من تحت لفوق: الرسم، نخل الوقفات، ستارا الظهر والغروب، النوافذ المضيئة، ثم اللي يتحرك. كل طبقة تتحرك بـ transform أو opacity بس. */}
+      <svg class="ct-map" viewBox={C.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false" set:html={C.svg} />
+      {C.palms.map((p, i) => <svg class="ct-map ct-palm" data-in={p.stop} style={`--p:${i % 4};${pos([p.at[0] - 13, p.at[1] - p.h - 10])}`} width="26" height={p.h + 11} viewBox={`-13 ${-p.h - 10} 26 ${p.h + 11}`} aria-hidden="true" focusable="false" set:html={palms([[0, 0, p.h]])} />)}
+      <i class="ct-warm" data-ct-warm></i><i class="ct-veil" data-ct-veil></i>
+      <svg class="ct-map ct-lay ct-glow" data-ct-glow style={layer} viewBox={LB.join(' ')} width={LB[2]} height={LB[3]} aria-hidden="true" focusable="false" set:html={C.halo} />
+      <svg class="ct-map ct-lay ct-lit" style={layer} viewBox={LB.join(' ')} width={LB[2]} height={LB[3]} aria-hidden="true" focusable="false" set:html={C.lit} />
+      <i class="ct-mv" data-ct-boat style={`transform:${put([-787, 163])}`} aria-hidden="true"><svg class="ct-map" width="1" height="1" focusable="false" set:html={boat()} /></i>
+      <i class="ct-mv" style={`transform:${put([0, 0])}`} aria-hidden="true"><svg class="ct-map" width="1" height="1" focusable="false" set:html={C.bridge.back} /></i>
+      <i class="ct-mv" data-ct-cart style={`transform:${put(C.route.hero[0])}`} aria-hidden="true"><svg class="ct-map" width="1" height="1" focusable="false" set:html={cart()} /></i>
+      <i class="ct-mv" style={`transform:${put([0, 0])}`} aria-hidden="true"><svg class="ct-map" width="1" height="1" focusable="false" set:html={C.bridge.front} /></i>
+      {C.walks.map((w) => <i class="ct-mv" data-ct-walk style={`transform:${put(w[0])}`} aria-hidden="true"><svg class="ct-map" width="1" height="1" focusable="false" set:html={walker()} /></i>)}
       <nav class="ct-pins" aria-label="الحي">
-        <a class="ct-pin" data-in="hero" href={page('events', path)} style={pos(C.spots.events)}>الفعاليات</a>
+        {info.map((m, i) => { const [l, t, r, f] = C.towers[i].box; return <a class="ct-hit" data-in="hero" data-t={i} href={m.e ? page(`events/${m.e.slug}`, path) : '#ct-tour'} style={`left:${Math.round(l - vx)}px;top:${Math.round(t - vy)}px;width:${Math.round(r - l)}px;height:${Math.round(f - t)}px`}>
+          <span class="ct-tip"><b>{m.title}</b>{m.date && <span>{m.date}</span>}<span class="ct-tn"><strong>{m.count}</strong> <span>حالة حضور</span></span></span>
+        </a>; })}
+        <a class="ct-pin" data-in="hero" data-ct-ev href={page('events', path)} style={pos(C.spots.events)}>الفعاليات</a>
         <a class="ct-pin" data-in="hero" href={page('membership', path)} style={pos(C.spots.membership)}>العضويات</a>
         <a class="ct-pin" data-in="hero" href={page('quiz', path)} style={pos(C.spots.square)}>وين أنت على الخط؟</a>
         {latest && <a class="ct-pin" data-in="hero" href={page(`newsletter/${latest.issue}`, path)} style={pos(C.spots.newsletter)}>النشرة الأسبوعية</a>}
         <a class="ct-pin" data-in="hero" href={page('contact', path)} style={pos(C.spots.contact)}>التواصل والشراكات</a>
+        {C.spots.team && <a class="ct-pin" data-in="hero" href={page('team', path)} style={pos(C.spots.team)}>الفريق</a>}
+        {C.spots.knowledge && <a class="ct-pin" data-in="hero" href={page('knowledge', path)} style={pos(C.spots.knowledge)}>المعرفة</a>}
         {tracks.map((t, i) => C.gates[i] && <a class="ct-pin num" data-in="gates" href={page('membership', path) + `#track-${t.code}`} aria-label={t.name} style={pos(C.gates[i])}>{t.members}</a>)}
         {meets.map((m, i) => <button class="ct-pin num" type="button" data-in="towers" data-t={i} aria-label={m.title} style={pos(C.towers[i].top)}>{m.count}</button>)}
       </nav>
@@ -62,21 +91,27 @@ const wide = 17; // نوافذ في الصف لبطاقة لقاء بلا صور
       </div>
     </section>
 
-    {meets.length > 0 && <section class="ct-sec ct-tw" data-stop="towers">
+    {meets.length > 0 && <section class="ct-sec ct-tw" data-stop="towers" id="ct-tour">
       <div class="ct-pane">
         <h2>من لقاءات النادي</h2>
         <ol class="ct-meets" data-ct-meets tabindex="0" aria-label="من لقاءات النادي">
-          {meets.map((m) => {
-            const p = pic(m.title);
-            return <li>
-              {p ? <img src={asset(p.image, path)} alt={p.caption} width="800" height="450" loading="lazy" />
-                : <span class="ct-wins" aria-hidden="true"><svg viewBox={`0 0 ${wide * 10 + 6} 96`} width={wide * 10 + 6} height="96"><path d={Array.from({ length: m.count }, (_, k) => `M${5 + (k % wide) * 10} ${91 - Math.floor(k / wide) * 11}h6v-7h-6z`).join('')} /></svg></span>}
+          {info.map((m) => <li>
+              {m.p ? <img src={asset(m.p.image, path)} alt={m.p.caption} width="800" height="450" loading="lazy" />
+                : <span class="ct-wins" aria-hidden="true"><svg viewBox={`0 0 ${wide * 10 + 6} 96`} width={wide * 10 + 6} height="96"><path d={tight(Array.from({ length: m.count }, (_, k) => `M${5 + (k % wide) * 10} ${91 - Math.floor(k / wide) * 11}h6v-7h-6z`).join(''))} /></svg></span>}
               <p class="ct-c"><b>{m.count}</b><span>حالة حضور</span></p>
-              <h3>{m.title}</h3>
-              {p?.event && <a class="ct-a" href={page(`events/${p.event}`, path) + '#album'}>افتح الألبوم</a>}
-            </li>;
-          })}
+              <div class="ct-w"><h3>{m.title}</h3>
+                {m.date && <p class="ct-d">{m.date}</p>}
+                {m.best && <p class="ct-flag"><i aria-hidden="true"></i><span>الراية لأعلى حضور</span></p>}
+                {m.e && <p class="ct-ls"><a class="ct-a" href={page(`events/${m.e.slug}`, path)}>صفحة الفعالية</a><a class="ct-a ct-al" href={page(`events/${m.e.slug}`, path) + '#album'}>افتح الألبوم</a></p>}
+              </div>
+            </li>)}
         </ol>
+        <div class="ct-step" data-ct-step hidden>
+          <button type="button" data-go="-1" aria-label="البرج السابق"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+          <p data-ct-where>{meets.map((_, i) => <span hidden={i > 0}>{`البرج ${i + 1} من ${meets.length}`}</span>)}</p>
+          <button type="button" data-go="1" aria-label="البرج التالي"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
+        </div>
+        <p class="vh" aria-live="polite" data-ct-live></p>
         <p class="ct-more"><a class="ct-btn" href={page('events', path)}>كل الفعاليات</a></p>
         <details class="ct-tbl">
           <summary>الأرقام في جدول</summary>

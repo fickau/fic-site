@@ -41,6 +41,46 @@
    "en": "Every paving tile in front of a gate is one member"
   },
   {
+   "ar": "خريطة الحي",
+   "en": "District map"
+  },
+  {
+   "ar": "أربع قواعد في الساحة، قاعدة لكل قيمة",
+   "en": "Four plinths in the square, one for each value"
+  },
+  {
+   "ar": "{} نافذة مضيئة، كل نافذة حضور واحد",
+   "en": "{1} lit windows, each one attendance"
+  },
+  {
+   "ar": "كل برج لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "Each tower is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "من {}",
+   "en": "From {1}"
+  },
+  {
+   "ar": "الراية لأعلى حضور",
+   "en": "The flag marks the highest attendance"
+  },
+  {
+   "ar": "البرج السابق",
+   "en": "Previous tower"
+  },
+  {
+   "ar": "البرج {} من {}",
+   "en": "Tower {1} of {2}"
+  },
+  {
+   "ar": "البرج التالي",
+   "en": "Next tower"
+  },
+  {
+   "ar": "كل دور وحدة في الهيكلة، وكل نافذة عضو فيها",
+   "en": "Each floor is a unit of the team, each window one of its members"
+  },
+  {
    "ar": "الصفحة غير موجودة",
    "en": "Page not found"
   },

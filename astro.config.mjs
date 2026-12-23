@@ -9,6 +9,13 @@ import sitemap from '@astrojs/sitemap';
 // البناء للنشر يطلع موقعًا ثابتًا بلا لوحة.
 const withCms = process.env.ASTRO_ENABLE_KEYSTATIC === 'true';
 
+// نسخة «الحي» ما تستخدم تنسيقات «الورقة» و«فخم» (كل أصنافها محصورة فيهما)، فما تنزل مع صفحاتها. باقي النسخ ما يتغير فيها شي.
+const cityOnly = {
+  name: 'city-css', enforce: /** @type {'pre'} */ ('pre'),
+  /** @param {string} id */
+  load(id) { if (process.env.SITE_LOOK === 'city' && /\/styles\/(note|luxe)\.css$/.test(id)) return ''; },
+};
+
 export default defineConfig({
   // يتغيّر بعد شراء الدومين. منه تُحسب الروابط الأساسية وخريطة الموقع.
   site: process.env.SITE_URL || 'https://fic.example',
@@ -16,6 +23,7 @@ export default defineConfig({
   // نسخة «شكل الفيديو» تُبنى في مجلد ثاني (scripts/build-video.mjs)، والأساسية في dist.
   outDir: process.env.DIST_DIR || 'dist',
   build: { format: 'file', inlineStylesheets: 'always' },
+  vite: { plugins: [cityOnly] },
   integrations: [
     ...(withCms ? [react(), markdoc(), keystatic()] : []),
     ...(process.env.SITE_URL ? [sitemap({ filter: (page) => !/\/(404|requests)(\.html)?\/?$/.test(page) })] : []),
