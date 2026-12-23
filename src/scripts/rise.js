@@ -1,4 +1,4 @@
-// شكل «السهم»: قائمة الجوال، والكاميرا اللي تمشي مع السهم من ذيله لرأسه، والعربة، والعدّاد.
+// شكل «السهم»: قائمة الجوال، والكاميرا اللي تنتقل لمكان كل قسم على السهم، ومحطات اللقاءات (بالأزرار والأسهم والأبراج، وليس بالتمرير)، والعربة، والعدّاد.
 // التمرير طبيعي بالكامل. الكاميرا تحويل CSS واحد على المشهد، والعربة والزوار والغروب مربوطة بالتمرير (transform و opacity بس، وإطار واحد، وبلا قياس وقت التمرير).
 // مع «تقليل الحركة» تنقطع اللقطة مباشرة بلا انتقال، والنوافذ مضيئة من البداية.
 (function () {
@@ -34,7 +34,7 @@
   var stage = $('[data-rs-stage]'), cam = $('[data-rs-cam]'), pinBox = $('.rs-pins'), secs = $$('[data-stop]'), say = $('[data-rs-say]'), sumBox = $('[data-rs-sumbox]');
   var towers = $$('.rs-cam .tw'), pins = $$('.rs-pin[data-t]'), cards = $$('[data-rs-cards] > li'), labels = $$('[data-rs-where] span'), btns = $$('[data-rs-step] button'), live = $('[data-rs-live]');
   var still = !root.classList.contains('js-motion'), phone = mq('(max-width: 899px)'), rtl = getComputedStyle(home).direction === 'rtl';
-  var N = D.n.length, stop = '', pick = -1, S = {}, V = D.view;
+  var N = D.n.length, stop = '', pick = N ? 0 : -1, S = {}, V = D.view;
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, ramp = function (v, a, b) { return clamp((v - a) / (b - a), 0, 1); };
   var soft = function (t) { return t * t * (3 - 2 * t); }, mix = function (a, b, t) { return a + (b - a) * t; };
 
@@ -73,24 +73,23 @@
   // ===== مقاسات الصفحة، مرة وحدة =====
   var keys = [], vh = 0, vw = 0, line = [];
   // مكان العربة على السهم في كل قسم: 0 الذيل، 1..N المحطات، N+1 الرأس
-  var CART = { hero: 0, gates: N, square: N + .02, kiosk: N + .05, line: N + .08, head: N + .8 };
+  var CART = { hero: 0, gates: N, square: N + .02, kiosk: N + .05, line: N + .08, head: N + .8 }, spot = function (n) { return n === 'trip' ? pick + 1 : CART[n]; }; // في قسم اللقاءات: عند المحطة المختارة
   function measure() {
     var y = window.scrollY; vh = window.innerHeight; vw = stage.clientWidth;
     var last = root.scrollHeight - vh, bar = window.innerHeight - stage.clientHeight; keys = []; line = [];
     secs.forEach(function (s) {
       var n = s.getAttribute('data-stop'), t = s.getBoundingClientRect().top + y, h = s.offsetHeight;
-      S[n] = { el: s, area: area(s), top: t };
+      S[n] = { el: s, area: area(s), top: t, y0: t - bar };
       line.push([t, n]);
-      if (n === 'trip') { S.trip.y0 = t - bar; S.trip.gap = Math.max(1, (h - stage.clientHeight) / Math.max(1, N - 1)); for (var i = 0; i < N; i++) keys.push([S.trip.y0 + i * S.trip.gap, i + 1, n]); }
-      else keys.push([n === 'hero' ? 0 : Math.min(last, t + h / 2 - vh / 2), CART[n], n]);
+      keys.push([n === 'hero' ? 0 : n === 'trip' ? t - bar : Math.min(last, t + h / 2 - vh / 2), n]);
     });
   }
   function where(y) { // [مكان العربة، رقم القسم بالكسور]
     var K = keys, i = 1; while (i < K.length && y >= K[i][0]) i++;
-    if (i === K.length) return [K[i - 1][1], NAMES.indexOf(K[i - 1][2])];
-    var A = K[i - 1], B = K[i], t = ramp(y, A[0], B[0]), inTrip = A[2] === 'trip' && B[2] === 'trip';
-    // بين محطتين: توقف قليل عند كل محطة، وتمشي بينهما
-    return [mix(A[1], B[1], soft(inTrip ? ramp(t, .16, .84) : t)), mix(NAMES.indexOf(A[2]), NAMES.indexOf(B[2]), t)];
+    if (i === K.length) return [spot(K[i - 1][1]), NAMES.indexOf(K[i - 1][1])];
+    var A = K[i - 1], B = K[i], t = ramp(y, A[0], B[0]);
+    // توقف قليل عند القسم، وتمشي بين قسمين
+    return [mix(spot(A[1]), spot(B[1]), soft(ramp(t, .16, .84))), mix(NAMES.indexOf(A[1]), NAMES.indexOf(B[1]), t)];
   }
   var NAMES = ['hero', 'trip', 'gates', 'square', 'kiosk', 'line', 'head'];
 
@@ -109,18 +108,21 @@
     var o = ramp(u, 0, 1.6); set(orb, 'op', 'opacity', (1 - ramp(u, 1.3, 1.7)).toFixed(2)); set(orb, 'o', 'transform', 'translate(' + (o * vw * -.1).toFixed(1) + 'px,' + (o * vh * .12).toFixed(1) + 'px)');
   }
 
-  function choose(i, quiet) {
-    if (i === pick) return;
+  function choose(i) {
     pick = i;
     cards.forEach(function (c, k) { c.classList.toggle('on', k === i); });
-    pins.forEach(function (p, k) { if (k === i) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
+    pins.forEach(function (p, k) { p.tabIndex = k === i ? 0 : -1; if (k === i) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
     labels.forEach(function (l, k) { l.hidden = k !== i; });
     btns.forEach(function (b) { b.setAttribute('aria-disabled', String(+b.getAttribute('data-go') < 0 ? i === 0 : i === N - 1)); });
     light();
-    if (stop === 'trip' && !quiet) go('trip', i, 950);
+    if (stop === 'trip') go('trip', i, 950);
   }
-  // نوافذ كل برج تضيء لما توصله الكاميرا، والأبراج اللي ما وصلتها تنتظر
-  function light() { towers.forEach(function (t) { var k = +t.getAttribute('data-t'); t.classList.toggle('off', stop === 'trip' && k > pick); t.classList.toggle('on', stop === 'trip' && k === pick); }); }
+  function light() { towers.forEach(function (t) { t.classList.toggle('on', stop === 'trip' && +t.getAttribute('data-t') === pick); }); }
+  // نوافذ البرج المختار تضيء دورًا دورًا، مرة مع كل اختيار
+  function rekindle(i) {
+    var l = !still && $('.rs-cam .tw[data-t="' + i + '"] .lift'); if (!l || !l.animate) return;
+    l.animate([{ transform: 'translateY(var(--h))' }, { transform: 'none' }], { duration: 900, easing: 'steps(' + (l.style.getPropertyValue('--f') || 20) + ')' });
+  }
   function setStop(name) {
     if (name === stop) return;
     var first = !stop; stop = name; stage.setAttribute('data-at', name); light();
@@ -132,7 +134,6 @@
     frame = 0;
     var y = window.scrollY, l = y + vh * .55, cur = 'hero';
     for (var i = 0; i < line.length; i++) if (line[i][0] < l) cur = line[i][1];
-    if (S.trip) choose(clamp(Math.round((y - S.trip.y0) / S.trip.gap), 0, N - 1), cur !== stop);
     setStop(cur);
     var to = where(y);
     if (!now || still) now = to; else {
@@ -145,11 +146,11 @@
   var wake = function () { if (!frame) frame = requestAnimationFrame(tick); };
   window.addEventListener('scroll', wake, { passive: true });
 
-  // ===== الأزرار والأسهم: تمشي محطة محطة بلا تمرير باليد =====
-  var talk = 0, aim = -1, aimT = 0;
+  // ===== المحطات: بالأزرار والأسهم والضغط على برج. الصفحة ما تتحرك =====
+  var talk = 0;
   function visit(i) {
-    i = clamp(i, 0, N - 1); aim = i; clearTimeout(aimT); aimT = setTimeout(function () { aim = -1; }, 900);
-    window.scrollTo({ top: S.trip.y0 + i * S.trip.gap + 1, behavior: still ? 'auto' : 'smooth' });
+    i = clamp(i, 0, N - 1);
+    if (i !== pick) { choose(i); rekindle(i); wake(); }
     clearTimeout(talk); talk = setTimeout(function () {
       var q = function (c) { var e = cards[i].querySelector(c); return e ? e.textContent.trim() : ''; };
       live.textContent = [labels[i].textContent, q('h3'), q('.rs-d'), q('.rs-c b') + ' ' + q('.rs-c span')].filter(Boolean).join('. ');
@@ -157,15 +158,21 @@
   }
   if (N && btns.length) {
     $('[data-rs-step]').hidden = false;
-    btns.forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('aria-disabled') !== 'true') visit((aim < 0 ? pick : aim) + +b.getAttribute('data-go')); }); });
+    btns.forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('aria-disabled') !== 'true') visit(pick + +b.getAttribute('data-go')); }); });
     pins.forEach(function (p, i) { p.addEventListener('click', function () { visit(i); }); });
-    towers.forEach(function (t) { t.addEventListener('click', function () { if (stop === 'hero' || stop === 'trip') visit(+t.getAttribute('data-t')); }); });
-    // السهم يمشي لليمين بأي لغة، فزر السهم اليمين هو «التالي»
-    document.addEventListener('keydown', function (e) {
-      if (stop !== 'trip' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !/^Arrow(Left|Right)$/.test(e.key)) return;
-      var t = e.target; if (root.classList.contains('rs-open') || (t && t.closest && t.closest('input, textarea, select, dialog, [role="dialog"], [contenteditable]'))) return;
-      e.preventDefault(); visit((aim < 0 ? pick : aim) + (e.key === 'ArrowRight' ? 1 : -1));
-    });
+    towers.forEach(function (t) { t.addEventListener('click', function () { if (stop !== 'hero' && stop !== 'trip') return;
+      // من الواجهة: الزائر طلب البرج، فتنزل الصفحة لقسمه
+      visit(+t.getAttribute('data-t')); if (stop === 'hero') window.scrollTo({ top: S.trip.y0 + 1, behavior: still ? 'auto' : 'smooth' });
+    }); });
+    // الأسهم تشتغل لما يكون التركيز على الأزرار أو على رقم محطة. السهم يمشي لليمين بأي لغة، فاليمين هو «التالي»
+    var arrows = function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !/^(Arrow(Left|Right)|Home|End)$/.test(e.key)) return;
+      e.preventDefault(); visit(e.key === 'Home' ? 0 : e.key === 'End' ? N - 1 : pick + (e.key === 'ArrowRight' ? 1 : -1));
+      if (pins.indexOf(e.target) >= 0) pins[pick].focus({ preventScroll: true });
+    };
+    $('[data-rs-step]').addEventListener('keydown', arrows);
+    pins.forEach(function (p) { p.addEventListener('keydown', arrows); });
+    choose(pick);
   }
 
   // ===== العدّاد: الرقم الصحيح مكتوب في الصفحة أصلًا، ويعدّ له مع إضاءة الأبراج. ينتهي بعد ثانيتين بالكثير حتى لو الجهاز بطيء =====
@@ -174,7 +181,7 @@
     var end = sum.textContent, done = false, t0 = performance.now(), finish = function () { done = true; sum.textContent = end; };
     requestAnimationFrame(function step() {
       if (done) return;
-      var el = performance.now() - t0 - 250, s = 0;
+      var el = performance.now() - t0 - 250, s = D.before || 0;
       if (el >= (N - 1) * STEP + DUR) return finish();
       for (var i = 0; i < N; i++) s += Math.floor(D.n[i] * ramp(el - i * STEP, 0, DUR));
       sum.textContent = String(s); requestAnimationFrame(step);

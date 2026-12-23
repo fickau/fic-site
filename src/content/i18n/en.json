@@ -3261,6 +3261,54 @@
    "en": "Stop {1} of {2}"
   },
   {
+   "ar": "اللقاء السابق",
+   "en": "Previous meeting"
+  },
+  {
+   "ar": "اللقاء التالي",
+   "en": "Next meeting"
+  },
+  {
+   "ar": "صعود السهم ونزوله هو حضور آخر {} لقاءات",
+   "en": "The arrow rises and falls with attendance at the latest {1} meetings"
+  },
+  {
+   "ar": "الرسم لآخر {} لقاءات. اللقاءات الأقدم: {}، وحضورها: {}",
+   "en": "The drawing shows the latest {1} meetings. Earlier meetings: {2}, attendance: {3}"
+  },
+  {
+   "ar": "آخر {} لقاءات: كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "The latest {1} meetings: each point on the arrow is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "الراية لأعلى حضور في آخر {} لقاءات",
+   "en": "The flag marks the highest attendance of the latest {1} meetings"
+  },
+  {
+   "ar": "الأبراج لآخر {} لقاءات، وكل نافذة مضيئة حضور واحد",
+   "en": "The towers are the latest {1} meetings, and every lit window is one attendance"
+  },
+  {
+   "ar": "الأبراج لآخر {} لقاءات. اللقاءات الأقدم: {}، وحضورها: {}",
+   "en": "The towers are the latest {1} meetings. Earlier meetings: {2}, attendance: {3}"
+  },
+  {
+   "ar": "آخر {} لقاءات: كل برج لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "The latest {1} meetings: each tower is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "اللقاءات الأقدم",
+   "en": "Earlier meetings"
+  },
+  {
+   "ar": "كل عملة حضور واحد، والعملات لآخر {} لقاءات",
+   "en": "Every coin is one attendance, from the latest {1} meetings"
+  },
+  {
+   "ar": "العملات لآخر {} لقاءات. اللقاءات الأقدم: {}، وحضورها: {}",
+   "en": "The coins are from the latest {1} meetings. Earlier meetings: {2}, attendance: {3}"
+  },
+  {
    "ar": "ثلاثة أدراج تصعد إلى السهم، درج لكل مسار.",
    "en": "Three stairways lead up to the arrow, one for each track."
   },

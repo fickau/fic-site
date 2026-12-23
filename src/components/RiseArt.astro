@@ -1,7 +1,7 @@
 ---
 // شكل «السهم»: قطعة من شريط السهم بجنب عنوان الصفحة، ومعها لافتة القسم. الفعاليات: السهم كامل بأبراجه. الرسم من src/lib/rise.ts وأرقامه حقيقية.
 import { getEntry } from 'astro:content';
-import { piece, whole, stop } from '../lib/rise';
+import { piece, whole, stop, CAP } from '../lib/rise';
 import { page } from '../lib/url';
 const path = Astro.url.pathname;
 const seg = path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').split('/');
@@ -17,8 +17,8 @@ const ICON: Record<string, string> = {
 const ALSO: Record<string, string> = { story: 'about', behind: 'albums', alumni: 'membership', experts: 'membership', requests: 'membership' };
 const s0 = ALSO[seg[0]] ?? seg[0], at = seg[1] && s0 === 'events' ? meets.findIndex((m) => KEY[seg[1]] && m.title.includes(KEY[seg[1]])) : -1;
 const all = s0 === 'events' && !seg[1] && meets.length > 1, lost = s0 === '404';
-const art = all ? whole(meets.map((m) => m.count)) : at >= 0 ? stop(meets[at].count, at) : piece(lost ? '' : ICON[s0] ?? ICON.about, lost);
-const cap = all ? 'كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد' : at >= 0 ? `${meets[at].count} نافذة مضيئة، كل نافذة حضور واحد` : '';
+const art = all ? whole(meets.slice(-CAP).map((m) => m.count)) : at >= 0 ? stop(meets[at].count, at) : piece(lost ? '' : ICON[s0] ?? ICON.about, lost);
+const cap = all ? (meets.length > CAP ? `آخر ${CAP} لقاءات: كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد` : 'كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد') : at >= 0 ? `${meets[at].count} نافذة مضيئة، كل نافذة حضور واحد` : '';
 const [x0, y0, x1, y1] = art.box.map(Math.round);
 ---
 <div class:list={['rs-art', { tall: at >= 0, whole: all }]}>
