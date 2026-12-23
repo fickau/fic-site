@@ -43,6 +43,29 @@
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) root.classList.remove('lx-locked'); });
   }
 
+  // ---------- نافذة الشخص (السيرة الذاتية) ----------
+  var dlg = document.querySelector('[data-lx-dlg]');
+  if (dlg && dlg.showModal) {
+    var pps = [].slice.call(dlg.querySelectorAll('[data-lx-pp]')), num = dlg.querySelector('[data-lx-n]'), at = 0, opener = null;
+    var show = function (i) {
+      at = (i + pps.length) % pps.length;
+      pps.forEach(function (p, k) { p.hidden = k !== at; p.classList.remove('in'); });
+      void pps[at].offsetWidth; pps[at].classList.add('in');
+      if (num) num.textContent = String(at + 1).padStart(2, '0');
+    };
+    [].forEach.call(document.querySelectorAll('[data-lx-open]'), function (b) {
+      b.addEventListener('click', function () {
+        opener = b; show(+b.getAttribute('data-lx-open'));
+        dlg.showModal(); root.classList.add('lx-locked'); if (lenis) lenis.stop();
+        var x = dlg.querySelector('[data-lx-close]'); if (x) x.focus();
+      });
+    });
+    dlg.querySelector('[data-lx-close]').addEventListener('click', function () { dlg.close(); });
+    [].forEach.call(dlg.querySelectorAll('[data-lx-go]'), function (b) { b.addEventListener('click', function () { show(at + +b.getAttribute('data-lx-go')); }); });
+    dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') show(at + 1); if (e.key === 'ArrowRight') show(at - 1); });
+    dlg.addEventListener('close', function () { root.classList.remove('lx-locked'); if (lenis) lenis.start(); if (opener) opener.focus(); });
+  }
+
   if (reduce) return;
   root.classList.add('lx-js');
 

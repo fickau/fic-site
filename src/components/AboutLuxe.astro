@@ -74,14 +74,36 @@ const id = [
   <div class="lx-wrap">
     <p class="lx-k" id="lx-lead"><i aria-hidden="true"></i>قيادة النادي</p>
     <ul class="lx-people">
-      {leaders.map((m) => (
+      {leaders.map((m, i) => (
         <li data-lx-rv>
-          <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
-          <span class="tx"><small>{m.role}</small><b>{m.name}</b></span>
+          <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">
+            <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
+            <span class="tx"><small>{m.role}</small><b>{m.name}</b></span>
+          </button>
         </li>
       ))}
     </ul>
   </div>
+  {/* نافذة الشخص على طريقة srmg.com: الصورة تنكشف من الأسفل، والسيرة جنبها، والتنقل بين القيادة بالأسهم */}
+  <dialog class="lx-dlg" data-lx-dlg aria-label="قيادة النادي">
+    {leaders.map((m, i) => (
+      <article class="lx-pp" data-lx-pp={i} hidden aria-labelledby={`lx-pp-${i}`}>
+        <figure class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</figure>
+        <div class="tx">
+          <p class="r">{m.role}</p>
+          <h2 id={`lx-pp-${i}`}>{m.name}</h2>
+          <p class="b">{m.bio ?? 'تُضاف السيرة الذاتية بعد اعتمادها.'}</p>
+        </div>
+      </article>
+    ))}
+    <div class="lx-dlg-nav">
+      <span class="c" dir="ltr"><b data-lx-n>01</b> — {String(leaders.length).padStart(2, '0')}</span>
+      <span class="k">قيادة النادي</span>
+      <button type="button" class="ar" data-lx-go="-1" aria-label="الشخص السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      <button type="button" class="ar" data-lx-go="1" aria-label="الشخص التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    </div>
+    <button type="button" class="lx-dlg-x" data-lx-close aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </dialog>
 </section>
 
 <section class="lx-sec lx-units" id="team" aria-labelledby="lx-units">

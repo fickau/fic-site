@@ -187,7 +187,7 @@ export default config({
         }),
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
         mandate: fields.text({ label: 'مهمة القسم في سطر' }),
-        members: fields.array(fields.object({ role: fields.text({ label: 'المنصب' }), name: fields.text({ label: 'الاسم' }), photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/team', publicPath: 'images/team/' }) }), { label: 'الأعضاء', itemLabel: (p) => `${p.fields.role.value}: ${p.fields.name.value}` }),
+        members: fields.array(fields.object({ role: fields.text({ label: 'المنصب' }), name: fields.text({ label: 'الاسم' }), photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/team', publicPath: 'images/team/' }), bio: fields.text({ label: 'السيرة الذاتية المختصرة (تظهر لما يضغط الزائر على الصورة)', multiline: true }) }), { label: 'الأعضاء', itemLabel: (p) => `${p.fields.role.value}: ${p.fields.name.value}` }),
       },
     }),
     boards: collection({

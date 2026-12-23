@@ -40,7 +40,8 @@ const team = defineCollection({
     mandate: z.string().optional(),
     order: z.number().default(0),
     // photo: صورة معتمدة اختيارية (تظهر في بطاقات «قيادة النادي» بشكل «فخم»)، ولا تنرفع إلا بموافقة صاحبها
-    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional() })),
+    // bio: نبذة قصيرة تظهر في نافذة الشخص لما يضغط الزائر على صورته (شكل «فخم»)
+    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional() })),
   }),
 });
 
