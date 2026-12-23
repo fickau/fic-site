@@ -248,3 +248,18 @@ html.look-luxe :focus-visible { outline: 2px solid var(--citrus); outline-offset
   html.look-luxe .lx-cue { display: none; }
   html.look-luxe .lx-band { display: none; }
 }
+
+/* شريط أقسام الصفحة */
+html.look-luxe .lx-jump { position: sticky; top: var(--lx-headh, 4.5rem); z-index: 30; background: color-mix(in srgb, var(--lx-ink) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-block: 1px solid rgba(211, 230, 190, .12); }
+html.look-luxe .lx-jump ul { list-style: none; margin: 0; padding: .75rem 0; display: flex; gap: .5rem; justify-content: center; overflow-x: auto; scrollbar-width: none; }
+html.look-luxe .lx-jump ul::-webkit-scrollbar { display: none; }
+html.look-luxe .lx-jump a { display: block; white-space: nowrap; padding: .5rem 1.1rem; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .22); color: #fff; text-decoration: none; font-size: .95rem; transition: background-color .3s, color .3s, border-color .3s; }
+html.look-luxe .lx-jump a:hover, html.look-luxe .lx-jump a:focus-visible, html.look-luxe .lx-jump a.on { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); }
+@media (max-width: 700px) { html.look-luxe .lx-jump ul { justify-content: flex-start; padding-inline: .25rem; } }
+html.look-luxe :is(#intro, #leadership, #units, #experts, #alumni) { scroll-margin-top: 7.5rem; }
+/* الخبراء والخريجون: صور بألوانها */
+html.look-luxe .lx-bsec .lx-blead { margin: .5rem 0 0; color: var(--muted); max-width: 46rem; line-height: 1.9; }
+html.look-luxe .lx-bsec .lx-people { margin-top: 1.75rem; }
+html.look-luxe .lx-people.lx-board .ph img:not(.mk) { filter: none; }
+html.look-luxe .lx-people.lx-board .ph { background: linear-gradient(to bottom, var(--green-hi), var(--emerald)); }
+html.look-luxe .lx-bsec.b-exp .lx-k { color: var(--exp); } html.look-luxe .lx-bsec.b-alm .lx-k { color: var(--alm); }

@@ -77,13 +77,26 @@
     dlg.addEventListener('close', function () { root.classList.remove('lx-locked'); if (lenis) lenis.start(); if (opener) opener.focus(); });
   }
 
+  // ---------- شريط أقسام الصفحة: يضيء القسم الظاهر ----------
+  var jump = document.querySelector('.lx-jump');
+  if (jump && 'IntersectionObserver' in window) {
+    var links = [].slice.call(jump.querySelectorAll('a'));
+    var io2 = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    links.forEach(function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io2.observe(t); });
+  }
+
   if (reduce) return;
   root.classList.add('lx-js');
 
   // ---------- التمرير الناعم ----------
   if (fine && window.Lenis) {
     try {
-      lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true, anchors: true });
+      lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true, anchors: { offset: -120 } });
       var raf = function (t) { lenis.raf(t); requestAnimationFrame(raf); };
       requestAnimationFrame(raf);
     } catch (e) { lenis = null; }
