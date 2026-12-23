@@ -38,6 +38,7 @@ const up2 = '640,338 700,300 770,314 840,246 910,262 980,190 1050,204 1110,122 1
       </div>
       <h1 class="title" aria-label="هذه الصفحة خرجت من التداول"><span aria-hidden="true" class="tw">هذه الصفحـــة خرجـــت من التـــداول</span><span aria-hidden="true" class="tp">هذه الصفحة خرجت من التداول</span></h1>
       <p>الرابط خاطئ أو الصفحة نُقلت. الخط ما زال صاعدًا، فاختر وجهتك.</p>
+      {deep && <p class="dp-nf">الشبكة طلعت فاضية.</p>}
       <div class="actions">
         <a class="btn" href={page('', path)}>الصفحة الرئيسية</a>
         <a class="btn ghost" href={page('events', path)}>الفعاليات</a>
@@ -47,7 +48,6 @@ const up2 = '640,338 700,300 770,314 840,246 910,262 980,190 1050,204 1110,122 1
       {city && <CityArt />}
       {crowd && <CrowdPose pose="fallen" />}
       {rise && <RiseArt />}
-      {deep && <p class="dp-nf">الشبكة طلعت فاضية.</p>}
       {deep && <DeepArt />}
       {game && <GameArt end />}
     </div>
