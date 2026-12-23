@@ -5,12 +5,15 @@
 // خط «الحرف اليدوية» للعنوان الرئيسي فقط، بكشيدة متوسطة، وباقي العناوين DIN.
 import { getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
+import { ideasOn } from '../lib/looks';
 import Leader from './Leader.astro';
 import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
 import { ideasOn } from '../lib/looks';
 import Honors from './Honors.astro';
 import Notice from './Notice.astro';
 const path = Astro.url.pathname;
+// في نسخة الأفكار اسم القسم عنوان فعلي (h2) لقارئ الشاشة، بنفس الشكل
+const K = ideasOn() ? 'h2' : 'p';
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
 const stats = settings?.stats ?? [];
@@ -46,7 +49,7 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
 
 <section class="lx-sec lx-statement" aria-labelledby="lx-about">
   <div class="lx-wrap">
-    <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>عن النادي</p>
+    <K class="lx-k" id="lx-about"><i aria-hidden="true"></i>عن النادي</K>
     <p class="lx-big" data-lx-words>{about.vision}</p>
     <a class="lx-more" href={page('about', path)}>اعرف أكثر عن النادي</a>
   </div>
@@ -55,7 +58,7 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
 {stats.length > 0 && (
   <section class="lx-sec lx-nums" aria-labelledby="lx-nums">
     <div class="lx-wrap">
-      <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>بالأرقام</p>
+      <K class="lx-k" id="lx-nums"><i aria-hidden="true"></i>بالأرقام</K>
       <ul class="lx-stats">
         {stats.map((s) => <li data-lx-rv><b dir="ltr">{s.value}</b><span>{s.label}</span></li>)}
       </ul>
@@ -66,7 +69,7 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
 
 <section class="lx-sec lx-contact" aria-labelledby="lx-contact">
   <div class="lx-wrap">
-    <p class="lx-k" id="lx-contact"><i aria-hidden="true"></i>تواصل معنا</p>
+    <K class="lx-k" id="lx-contact"><i aria-hidden="true"></i>تواصل معنا</K>
     <a class="lx-mail" href={`mailto:${CLUB_EMAIL}`} dir="ltr">{CLUB_EMAIL}</a>
     <ul class="lx-links">
       {social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}

@@ -1,0 +1,84 @@
+/* «فخم مع الأفكار الإبداعية» (/plus-luxe): الفاتح والداكن، وزر البحث، وإصلاح التباين. كل قاعدة تحت html.ideas.look-luxe،
+   و«فخم» الأصلي (luxe.css) ما ينلمس. الإطار ثابت في الوضعين: الرأس والقائمة والواجهة والتذييل داكنة، والمحتوى بينها يتبدّل. */
+
+/* ---------- أزرار الرأس ---------- */
+html.ideas.look-luxe .lx-head .lang { min-width: 2.75rem; min-height: 2.75rem; padding: 0; display: inline-grid; place-items: center; }
+html.ideas.look-luxe .lx-head :is(.srch-btn, .lx-mode) { width: 2.75rem; height: 2.75rem; padding: 0; display: inline-grid; place-items: center; background: none; border: 0; border-radius: 50%; color: rgba(255, 255, 255, .85); cursor: pointer; }
+html.ideas.look-luxe .lx-head :is(.srch-btn, .lx-mode):hover { color: #fff; background: rgba(255, 255, 255, .12); }
+html.ideas.look-luxe .lx-head :is(.srch-btn, .lx-mode) svg { width: 1.2rem; height: 1.2rem; }
+html.ideas.look-luxe .lx-head :is(.srch-l, .mode-l) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.ideas.look-luxe .lx-mode[hidden] { display: none; }
+html.ideas.look-luxe .lx-mode .i-sun, html.ideas.look-luxe.dm .lx-mode .i-moon { display: none; }
+html.ideas.look-luxe.dm .lx-mode .i-sun { display: block; }
+html.ideas.look-luxe .lx-menu { min-width: 2.75rem; min-height: 2.75rem; justify-content: center; }
+html.ideas.look-luxe .lx-act { gap: clamp(0rem, .8vw, .75rem); }
+html.ideas.look-luxe .lx-act .lx-cta { margin-inline: .4rem; }
+html.ideas.look-luxe .lx-nav-foot .lx-mode { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.75rem; padding: 0 1.1rem; background: none; border: 1px solid rgba(211, 230, 190, .35); border-radius: 999px; color: #fff; font: inherit; cursor: pointer; }
+html.ideas.look-luxe .lx-nav-foot .lx-mode[hidden] { display: none; }
+html.ideas.look-luxe .lx-nav-foot .lx-mode:hover { border-color: var(--citrus); color: var(--citrus); }
+html.ideas.look-luxe .lx-nav-foot { align-items: center; }
+
+/* ---------- مشترك بين الوضعين ---------- */
+html.ideas.look-luxe .site .skip, html.ideas.look-luxe .site .skip:hover { z-index: 60; color: var(--on-citrus); }
+html.ideas.look-luxe .site { color: var(--ink); }
+html.ideas.look-luxe .foot p { color: var(--pastel); }
+html.ideas.look-luxe .site .foot a { color: var(--white); }
+html.ideas.look-luxe .site .foot a:hover { color: var(--citrus); }
+html.ideas.look-luxe .site .foot img.lg-c { display: none; }
+html.ideas.look-luxe .site .foot img.alt { display: block; }
+html.ideas.look-luxe .lx-units h3 { color: var(--head); }
+html.ideas.look-luxe .srch { font-family: var(--text); }
+html.ideas.look-luxe .srch .srch-in:focus-visible { outline: none; } /* الخط تحت الخانة يبيّن التركيز (.srch-bar:focus-within) */
+/* القائمة مفتوحة أعلى الصفحة: الرأس يطلع فوق، فما يغطي أول الروابط لما يطول شريط «نسخة أولية» */
+html.ideas.look-luxe.lx-locked .site .lx-head { top: 0; }
+
+/* ---------- الداكن ---------- */
+html.ideas.look-luxe.dm :is(.lx-leaders, .lx-units) .lx-k { color: var(--citrus); }
+html.ideas.look-luxe.dm :is(.lx-leaders, .lx-units) .lx-k i { background: var(--citrus); }
+html.ideas.look-luxe.dm .lx-bsec.b-exp .lx-k { color: color-mix(in srgb, var(--exp) 35%, var(--white)); }
+html.ideas.look-luxe.dm .lx-bsec.b-alm .lx-k { color: color-mix(in srgb, var(--alm) 35%, var(--white)); }
+
+html.ideas.look-luxe.dm .leaders summary, html.ideas.look-luxe.dm .alb .tx em { color: var(--link); }
+
+/* ---------- الفاتح: نفس الأقسام على ورق النادي ---------- */
+html.ideas.look-luxe:not(.dm) .site { background: var(--card); }
+html.ideas.look-luxe:not(.dm) .lx-head.solid { background: var(--lx-ink); }
+html.ideas.look-luxe:not(.dm) main .lx-k, html.ideas.look-luxe:not(.dm) main .lx-k .n { color: var(--green-lo); }
+html.ideas.look-luxe:not(.dm) main .lx-k i { background: var(--green-lo); }
+html.ideas.look-luxe:not(.dm) .lx-goals .lx-k { color: var(--citrus); }
+html.ideas.look-luxe:not(.dm) .lx-goals .lx-k i { background: var(--citrus); }
+html.ideas.look-luxe:not(.dm) .lx-bsec.b-exp .lx-k { color: var(--exp); }
+html.ideas.look-luxe:not(.dm) .lx-bsec.b-alm .lx-k { color: var(--alm); }
+/* كلمة ولي العهد: نصها وصورتها كما هي، على خلفية فاتحة */
+html.ideas.look-luxe:not(.dm) .ldr { background: var(--mint); }
+html.ideas.look-luxe:not(.dm) .ldr :is(blockquote p, figcaption b) { color: var(--head); }
+html.ideas.look-luxe:not(.dm) .ldr figcaption span { color: var(--muted); }
+html.ideas.look-luxe:not(.dm) .ldr mark { background: linear-gradient(transparent 60%, var(--pastel) 60%, var(--pastel) 92%, transparent 92%); color: inherit; }
+html.ideas.look-luxe:not(.dm) .ldr-p { color: var(--green); }
+/* الرئيسية */
+html.ideas.look-luxe:not(.dm) .lx-statement { background: var(--card); }
+html.ideas.look-luxe:not(.dm) .lx-nums { background: var(--mint); }
+html.ideas.look-luxe:not(.dm) .lx-contact { background: var(--card); border-top-color: var(--line); }
+html.ideas.look-luxe:not(.dm) :is(.lx-big, .lx-more, .lx-stats b, .lx-mail) { color: var(--head); }
+html.ideas.look-luxe:not(.dm) .lx-more::after { color: var(--green-lo); }
+html.ideas.look-luxe:not(.dm) .lx-stats span { color: var(--muted); }
+html.ideas.look-luxe:not(.dm) :is(.lx-stats, .lx-stats li) { border-color: var(--line); }
+html.ideas.look-luxe:not(.dm) .lx-band span { -webkit-text-stroke-color: color-mix(in srgb, var(--emerald) 45%, transparent); }
+html.ideas.look-luxe:not(.dm) .lx-links a { border-color: var(--line); color: var(--head); }
+html.ideas.look-luxe:not(.dm) .lx-links a:is(:hover, :focus-visible) { border-color: var(--citrus); color: var(--on-citrus); }
+/* «من نحن» */
+html.ideas.look-luxe:not(.dm) .lx-idl li { border-color: var(--line); }
+html.ideas.look-luxe:not(.dm) .lx-idl li .t { color: var(--head); }
+html.ideas.look-luxe:not(.dm) .lx-idl li:first-child .t { color: var(--ink); }
+html.ideas.look-luxe:not(.dm) .lx-vl li { color: var(--head); }
+html.ideas.look-luxe:not(.dm) .lx-vl li:hover { color: var(--green-lo); }
+
+/* مجلس الخبراء وشبكة الخريجين */
+html.ideas.look-luxe:not(.dm) main .bd-more a { color: var(--green-lo); }
+
+/* إطار التركيز: ليموني فوق الداكن، وأخضر فوق الفاتح */
+html.ideas.look-luxe:not(.dm) main :focus-visible { outline-color: var(--green-lo); }
+html.ideas.look-luxe:not(.dm) :is(.lx-hero, .lx-ahero, .lx-jump, .lx-goals, .pagehead, .lx-dlg) :focus-visible { outline-color: var(--citrus); }
+
+/* من طلب «تقليل الحركة»: بلا انتقالات */
+@media (prefers-reduced-motion: reduce) { html.ideas.look-luxe :is(*, *::before, *::after) { transition: none !important; } }
