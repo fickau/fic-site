@@ -295,7 +295,11 @@ html.look-luxe .lx-bsec .lx-blead { margin: .5rem 0 0; color: var(--muted); max-
 html.look-luxe .lx-bsec .lx-people { margin-top: 1.75rem; }
 html.look-luxe .lx-people.lx-board .ph img:not(.mk) { filter: none; }
 html.look-luxe .lx-people.lx-board .ph { background: linear-gradient(to bottom, var(--green-hi), var(--emerald)); }
-html.look-luxe .lx-bsec.b-exp .lx-k { color: var(--exp); } html.look-luxe .lx-bsec.b-alm .lx-k { color: var(--alm); }
+/* مجلس الخبراء وشبكة الخريجين: العنوان واضح، ولون كل مجلس إطار حول الصور */
+html.look-luxe .lx-bsec .lx-k { color: var(--lx-ink); font-size: 1rem; }
+html.look-luxe .lx-bsec.b-exp .lx-k i { background: var(--exp); } html.look-luxe .lx-bsec.b-alm .lx-k i { background: var(--alm); }
+html.look-luxe .lx-bsec.b-exp .lx-people .ph { border: 3px solid var(--exp); }
+html.look-luxe .lx-bsec.b-alm .lx-people .ph { border: 3px solid var(--alm); }
 /* بطاقات قادة الأقسام بالأسماء: تنقلب وتكبر وتظهر النبذة */
 html.look-luxe .lx-flips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(0, 12.5rem)); gap: 1rem; }
 @media (max-width: 520px) { html.look-luxe .lx-flips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -349,3 +353,8 @@ html.look-luxe .lx-ads p { margin: 0; color: rgba(255, 255, 255, .78); line-heig
 html.look-luxe .lx-ads .go { white-space: nowrap; font-weight: 700; color: var(--on-citrus); background: var(--citrus); padding: .75rem 1.4rem; border-radius: 99px; text-decoration: none; transition: transform .4s var(--lx-ease), background-color .3s; }
 html.look-luxe .lx-ads .go:hover, html.look-luxe .lx-ads .go:focus-visible { background: var(--pastel); transform: translateY(-2px); }
 @media (max-width: 640px) { html.look-luxe .lx-ads li, html.look-luxe .lx-ads li:not(:has(img)) { grid-template-columns: 1fr; } html.look-luxe .lx-ads .go { justify-self: start; } }
+
+/* شعار النادي على بطاقات قادة الأقسام: كأنها بطاقة عمل */
+html.look-luxe .lx-fl { min-height: 10.5rem; }
+html.look-luxe .lx-fl .lg { position: absolute; top: 1.1rem; inset-inline-start: 1.2rem; width: 5.6rem; height: auto; opacity: .95; }
+html.look-luxe .lx-fcard .f .lg { position: absolute; top: 1.75rem; inset-inline-start: 2rem; width: 8rem; height: auto; }
