@@ -3167,6 +3167,10 @@
   {
    "ar": "نبّهني لما يفتح التقديم على العضوية الأساسية",
    "en": "Notify me when Standard membership applications open"
+  },
+  {
+   "ar": "أرغب أن تنبّهوني عند فتح التقديم على العضوية الأساسية في النادي.",
+   "en": "Please notify me when applications for Standard membership open."
   }
  ]
 }
