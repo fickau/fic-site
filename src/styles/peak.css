@@ -96,6 +96,7 @@
 .pk-sec .albs > .todo { grid-column: 1 / -1; margin: 0; }
 .pk-sec .all { margin: 14px 0 0; text-align: end; }
 .site .pk-sec .all a { color: var(--green); font-weight: 700; }
+.dm .site .pk-sec .all a { color: var(--lime); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; }
 .site .two > a { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px; align-items: center; background: var(--mint); padding: 16px; text-decoration: none; color: var(--ink); }
 .site .two > a:hover { outline: 2px solid var(--green); outline-offset: -2px; }

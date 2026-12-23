@@ -4,7 +4,7 @@ html.look-note .pk { --pk-bg: var(--mint); }
 html.look-note .side { background: var(--emerald); border: 0; color: var(--white); }
 html.look-note .side .lg-c { display: none; } html.look-note .side .lg-w { display: block; }
 html.look-note .site .side nav a, html.look-note .site .side .lt > a { color: var(--white); border-bottom-color: color-mix(in srgb, var(--pastel) 24%, transparent); }
-html.look-note .site .side a:hover, html.look-note .site .side a[aria-current="page"] { color: var(--citrus); }
+html.look-note .site .side a:hover, html.look-note .site .side a[aria-current="page"] { color: var(--pastel); }
 html.look-note .side .side-h, html.look-note .site .side .lang { color: var(--pastel); }
 html.look-note .site .side .side-x, html.look-note .side .srch-btn { color: var(--white); border-color: color-mix(in srgb, var(--pastel) 45%, transparent); background: none; }
 html.look-note .site .side .pk-q .mode { display: none; } html.look-note .site .side .pk-q .lang { color: var(--white); border-color: color-mix(in srgb, var(--pastel) 45%, transparent); }
