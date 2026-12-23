@@ -318,6 +318,32 @@ export default config({
           }),
           { label: 'الأسئلة', description: 'النتيجة تُحسب تلقائيًا: مجموع النقاط يُقسم على المحطات الأربع بالتساوي.', itemLabel: (p) => p.fields.text.value },
         ),
+        picks: fields.array(
+          fields.object({
+            text: fields.text({ label: 'السؤال', multiline: true }),
+            options: fields.array(
+              fields.object({
+                text: fields.text({ label: 'الإجابة' }),
+                unit: fields.select({
+                  label: 'القسم الأقرب (3 نقاط)', defaultValue: 'activities',
+                  options: [
+                    { label: 'الأنشطة والفعاليات', value: 'activities' }, { label: 'الإعلام', value: 'media' }, { label: 'العلاقات العامة', value: 'pr' },
+                    { label: 'الأبحاث', value: 'research' }, { label: 'الموارد البشرية', value: 'hr' }, { label: 'الإدارة المالية', value: 'finance' },
+                  ],
+                }),
+                also: fields.select({
+                  label: 'قسم قريب منه (نقطة)', defaultValue: 'hr',
+                  options: [
+                    { label: 'الأنشطة والفعاليات', value: 'activities' }, { label: 'الإعلام', value: 'media' }, { label: 'العلاقات العامة', value: 'pr' },
+                    { label: 'الأبحاث', value: 'research' }, { label: 'الموارد البشرية', value: 'hr' }, { label: 'الإدارة المالية', value: 'finance' },
+                  ],
+                }),
+              }),
+              { label: 'الإجابات', itemLabel: (p) => p.fields.text.value },
+            ),
+          }),
+          { label: 'أسئلة القسم المقترح', description: 'لا تدخل في نقاط المحطة. يُقترح القسم الأعلى نقاطًا، واسمه ووصفه من صفحة الفريق.', itemLabel: (p) => p.fields.text.value },
+        ),
         levels: fields.array(
           fields.object({
             word: fields.text({ label: 'اسم المحطة', description: 'كلمة واحدة تظهر على الخط.' }),

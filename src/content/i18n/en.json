@@ -2045,8 +2045,8 @@
    "en": "SAR you saved."
   },
   {
-   "ar": "ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية.",
-   "en": "Not sure where to start? Five questions place you on the line and suggest your next step."
+   "ar": "ما تدري من وين تبدأ؟ ثمانية أسئلة تحدد محطتك وتقترح القسم الأقرب لك.",
+   "en": "Not sure where to start? Eight questions place you on the line and suggest the department that fits you best."
   },
   {
    "ar": "ابدأ الاختبار",
@@ -2057,8 +2057,8 @@
    "en": "Where are you on the line? | Finance & Investment Club"
   },
   {
-   "ar": "اختبار قصير من نادي التمويل والاستثمار: خمسة أسئلة تحدد محطتك بين الوعي والازدهار، وتقترح خطوتك التالية.",
-   "en": "A short quiz from the Finance & Investment Club: five questions that place you between awareness and prosperity, and suggest your next step."
+   "ar": "اختبار قصير من نادي التمويل والاستثمار: ثمانية أسئلة تحدد محطتك بين الوعي والازدهار، وتقترح القسم الأقرب لك في النادي.",
+   "en": "A short quiz from the Finance & Investment Club: eight questions that place you between awareness and prosperity, and suggest the club department that fits you best."
   },
   {
    "ar": "وين أنت على الخط؟",
@@ -2069,8 +2069,8 @@
    "en": "Short quiz"
   },
   {
-   "ar": "خمسة أسئلة قصيرة تحدد محطتك بين الوعي والازدهار، وتقترح خطوتك التالية في النادي.",
-   "en": "Five short questions that place you between awareness and prosperity, and suggest your next step in the club."
+   "ar": "ثمانية أسئلة قصيرة تحدد محطتك بين الوعي والازدهار، وتقترح القسم الأقرب لك في النادي.",
+   "en": "Eight short questions that place you between awareness and prosperity, and suggest the club department that fits you best."
   },
   {
    "ar": "ويـــن أنـــت علـــى الخـــط؟",
@@ -2231,6 +2231,110 @@
   {
    "ar": "مستواك متقدم. مكانك مع من يصنعون المعرفة في النادي، لا مع من يستقبلونها فقط.",
    "en": "You are at an advanced level. Your place is with those who produce knowledge in the club, not only those who receive it."
+  },
+  {
+   "ar": "تقرير",
+   "en": "Report"
+  },
+  {
+   "ar": "شخص",
+   "en": "person"
+  },
+  {
+   "ar": "التقارير",
+   "en": "Reports"
+  },
+  {
+   "ar": "في مشروع جماعي، أي جزء تأخذه أولًا؟",
+   "en": "In a group project, which part do you take first?"
+  },
+  {
+   "ar": "حضرت لقاءً للنادي، ما أول شيء تلاحظه؟",
+   "en": "You attend a club event. What do you notice first?"
+  },
+  {
+   "ar": "أي إنجاز يسعدك أكثر؟",
+   "en": "Which achievement would make you happiest?"
+  },
+  {
+   "ar": "أقسّم المهام وأتابع الجدول",
+   "en": "Splitting the tasks and tracking the schedule"
+  },
+  {
+   "ar": "أجمع المعلومات وأحلّلها",
+   "en": "Gathering the information and analyzing it"
+  },
+  {
+   "ar": "أتأكد أن الكل مشارك ومرتاح",
+   "en": "Making sure everyone is involved and comfortable"
+  },
+  {
+   "ar": "أصمّم العرض وأهتم بشكله",
+   "en": "Designing the presentation and its look"
+  },
+  {
+   "ar": "أحسب التكاليف وأدقّق الأرقام",
+   "en": "Working out the costs and checking the numbers"
+  },
+  {
+   "ar": "أقدّم العرض أمام الناس",
+   "en": "Presenting it to people"
+  },
+  {
+   "ar": "التصوير والتصاميم والتغطية",
+   "en": "The photography, designs and coverage"
+  },
+  {
+   "ar": "الضيف والجهات الحاضرة، وكيف أتعرّف عليهم",
+   "en": "The speaker and the organizations present, and how to meet them"
+  },
+  {
+   "ar": "الأفكار والأرقام التي طرحها الضيف",
+   "en": "The ideas and figures the speaker shared"
+  },
+  {
+   "ar": "الترتيب: المكان والوقت والاستقبال",
+   "en": "The arrangements: venue, timing and welcome"
+  },
+  {
+   "ar": "كم كلّف اللقاء ومن رعاه",
+   "en": "What the event cost and who sponsored it"
+  },
+  {
+   "ar": "هل العضو الجديد وجد من يجلس معه",
+   "en": "Whether a new member found someone to sit with"
+  },
+  {
+   "ar": "شخص ساعدته حتى تطوّر",
+   "en": "Someone I helped to grow"
+  },
+  {
+   "ar": "تقرير كتبته واستفاد منه الناس",
+   "en": "A report I wrote that people benefited from"
+  },
+  {
+   "ar": "ميزانية خرجت مضبوطة بلا تجاوز",
+   "en": "A budget that came out exactly right"
+  },
+  {
+   "ar": "اتفاق مع جهة كنت أنا من بدأه",
+   "en": "An agreement with an organization that I started"
+  },
+  {
+   "ar": "فعالية نظّمتها ومشت بلا أخطاء",
+   "en": "An event I organized that ran without a hitch"
+  },
+  {
+   "ar": "منشور صنعته وانتشر",
+   "en": "A post I made that spread widely"
+  },
+  {
+   "ar": "وقريب منك أيضًا:",
+   "en": "Also a good fit:"
+  },
+  {
+   "ar": "الأقرب لك في النادي",
+   "en": "Your best fit in the club"
   },
   {
    "ar": "خطوتك التالية",

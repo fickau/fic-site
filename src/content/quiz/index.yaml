@@ -1,5 +1,5 @@
 title: وين أنت على الخط؟
-lead: خمسة أسئلة قصيرة تحدد محطتك بين الوعي والازدهار، وتقترح خطوتك التالية في النادي.
+lead: ثمانية أسئلة قصيرة تحدد محطتك بين الوعي والازدهار، وتقترح القسم الأقرب لك في النادي.
 note: اختبار توعوي قصير، وليس تقييمًا ماليًا ولا توصية. إجاباتك تبقى في متصفحك، لا تُحفظ ولا تُرسل.
 questions:
   - text: عندما يصلك دخل (مكافأة، راتب، أو مصروف)، ما أول ما تفعله؟
@@ -32,6 +32,31 @@ questions:
       - { text: "أبيع فورًا حتى لا أخسر أكثر", points: 1 }
       - { text: "أنتظر وأراقب", points: 2 }
       - { text: "أراجع أسباب شرائي، وأقرّر بناءً عليها لا على السعر", points: 3 }
+picks:
+  - text: في مشروع جماعي، أي جزء تأخذه أولًا؟
+    options:
+      - { text: "أقسّم المهام وأتابع الجدول", unit: activities, also: hr }
+      - { text: "أجمع المعلومات وأحلّلها", unit: research, also: finance }
+      - { text: "أتأكد أن الكل مشارك ومرتاح", unit: hr, also: pr }
+      - { text: "أصمّم العرض وأهتم بشكله", unit: media, also: activities }
+      - { text: "أحسب التكاليف وأدقّق الأرقام", unit: finance, also: research }
+      - { text: "أقدّم العرض أمام الناس", unit: pr, also: media }
+  - text: حضرت لقاءً للنادي، ما أول شيء تلاحظه؟
+    options:
+      - { text: "التصوير والتصاميم والتغطية", unit: media, also: pr }
+      - { text: "الضيف والجهات الحاضرة، وكيف أتعرّف عليهم", unit: pr, also: activities }
+      - { text: "الأفكار والأرقام التي طرحها الضيف", unit: research, also: finance }
+      - { text: "الترتيب: المكان والوقت والاستقبال", unit: activities, also: hr }
+      - { text: "كم كلّف اللقاء ومن رعاه", unit: finance, also: pr }
+      - { text: "هل العضو الجديد وجد من يجلس معه", unit: hr, also: activities }
+  - text: أي إنجاز يسعدك أكثر؟
+    options:
+      - { text: "شخص ساعدته حتى تطوّر", unit: hr, also: activities }
+      - { text: "تقرير كتبته واستفاد منه الناس", unit: research, also: media }
+      - { text: "ميزانية خرجت مضبوطة بلا تجاوز", unit: finance, also: hr }
+      - { text: "اتفاق مع جهة كنت أنا من بدأه", unit: pr, also: finance }
+      - { text: "فعالية نظّمتها ومشت بلا أخطاء", unit: activities, also: pr }
+      - { text: "منشور صنعته وانتشر", unit: media, also: research }
 levels:
   - word: وعي
     title: أنت عند محطة الوعي
