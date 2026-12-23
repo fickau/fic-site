@@ -1,86 +1,74 @@
-// هندسة شكل «اللعبة»: ترم النادي مرحلة جانبية يمشيها الزائر. كل الرسم ينحسب هنا وقت البناء من محتوى الموقع.
+// هندسة شكل «اللعبة»: ترم النادي مشهد جانبي قصير يمشيه الزائر: كومة عملات لكل لقاء، ثم البوابات. طوله ثابت مهما زادت اللقاءات (CAP). كل الرسم ينحسب هنا وقت البناء من محتوى الموقع.
 // الوحدة u (في game.css) تتبع ارتفاع الشاشة. x يزيد مع اتجاه المشي، والأرض عند y = 0 وفوقها سالب. في العربي ينقلب الرسم كله فيمشي الطالب يسارًا.
 // كل عملة حالة حضور واحدة من src/content/record/index.yaml. لو عدد العملات المرسومة ما طابق البيانات يوقف البناء.
 const r1 = (n: number) => Math.round(n * 10) / 10;
 export type P = [number, number]; // x، والارتفاع فوق الأرض
-const GAP = 23; // أقل مسافة بين مركزي عملتين
-export const TOP = 272; // أعلى ارتفاع للعملات، وفوقه اللافتة
+export const CAP = 9; // الرسم لآخر 9 لقاءات بالكثير، والأقدم منها يتلخص نصًا على لافتة المجموع
+const Q = 12, FIT: P = [124, 200]; // المسافة بين مركزي عملتين، وأكبر مقاس للكومة (عرض، ارتفاع)
 
 /** سهم النادي الصاعد: حدود الشعار مأخوذة من قناة الشفافية في public/brand/arrow_mark_large.png (840×481)، مو مرسومة باليد. */
 const MARK_PTS: P[] = [[818, 2], [658, 55], [699, 84], [561, 315], [533, 173], [419, 173], [385, 195], [277, 374], [225, 298], [103, 298], [74, 326], [4, 444], [2, 468], [18, 480], [114, 480], [163, 401], [222, 480], [346, 480], [427, 349], [457, 479], [571, 480], [590, 474], [609, 456], [795, 142], [838, 162]];
 
-/** سهم الشعار بمقاس العملة، محسوب جاهزًا بلا transform (855 تحويلًا تثقّل التمرير). flip للنسخة العربية لأن الرسم كله ينقلب فيها. */
+/** سهم الشعار بمقاس العملة، محسوب جاهزًا بلا transform (تحويل لكل عملة يثقّل التمرير). flip للنسخة العربية لأن الرسم كله ينقلب فيها. */
 export const mark = (scale: number, dx: number, dy: number, flip = 1) => MARK_PTS.map(([x, y], i) => `${i ? 'L' : 'M'}${Math.round(flip * (dx + x * scale) * 100) / 100} ${Math.round((dy + y * scale) * 100) / 100}`).join('') + 'z';
 
 // ===== تشكيلات العملات: كل دالة ترجع العدد المطلوب بالضبط =====
 const triSide = (n: number) => { let k = 1; while ((k * (k + 1)) / 2 < n) k++; return k; };
 // أعمدة ارتفاعاتها 1..k، والناقص عن العدد ينشال من أطول الأعمدة
 const triCols = (n: number) => { const k = triSide(n), h = Array.from({ length: k }, (_, i) => i + 1); let d = (k * (k + 1)) / 2 - n; for (let i = k - 1; d > 0; d--, i = i > 0 ? i - 1 : k - 1) h[i]--; return h; };
+// قوس من صفوف متوازية على ساقين: R نصف القطر الخارجي، و max أكثر عدد صفوف
+const archOf = (n: number, R: number, max: number): P[] => {
+  const len = (i: number) => Math.round((Math.PI * (R - i * Q)) / Q) + 1; let m = 0, used = 0;
+  while (m < max && R - m * Q > 3 && used + len(m) <= n) used += len(m++);
+  if (!m) return Array.from({ length: n }, (_, k): P => [k * Q, 7]);
+  const legs = n - used, rows = Math.ceil(legs / (m * 2)), base = 7 + rows * Q, out: P[] = [];
+  for (let k = 0; k < legs; k++) { const c = k % (m * 2), i = c >> 1; out.push([R + (c % 2 ? 1 : -1) * (R - i * Q), base - (Math.floor(k / (m * 2)) + 1) * Q]); }
+  for (let i = 0; i < m; i++) for (let k = 0, c = len(i); k < c; k++) { const g = (Math.PI * k) / (c - 1); out.push([R - (R - i * Q) * Math.cos(g), base + (R - i * Q) * Math.sin(g)]); }
+  return out;
+};
 
 const SHAPES: Record<string, (n: number) => P[]> = {
-  // قوس استقبال من صفوف متوازية
-  arch(n) {
-    const R0 = 256, base = 14; let rings = 1; const len = (k: number) => Math.PI * (R0 - k * 24);
-    const sum = (k: number) => Array.from({ length: k }, (_, i) => len(i)).reduce((a, b) => a + b, 0);
-    while (rings < 8 && sum(rings) / n < 24) rings++;
-    const out: P[] = []; let left = n, rest = sum(rings);
-    for (let i = 0; i < rings; i++) {
-      const c = i === rings - 1 ? left : Math.round((left * len(i)) / rest), R = R0 - i * 24; left -= c; rest -= len(i);
-      for (let k = 0; k < c; k++) { const a = Math.PI * (c > 1 ? k / (c - 1) : .5); out.push([R0 - R * Math.cos(a), base + R * Math.sin(a)]); }
-    }
-    return out;
-  },
+  // قوس استقبال
+  arch: (n) => archOf(n, 56, 4),
   // درج: كل عمود أعلى من اللي قبله بعملة
-  stairs(n) { const h = triCols(n), dy = Math.min(22.5, (TOP - 14) / h.length); return h.flatMap((c, i) => Array.from({ length: c }, (_, k): P => [i * 25, 13 + k * dy])); },
+  stairs: (n) => triCols(n).flatMap((c, i) => Array.from({ length: c }, (_, k): P => [i * Q, 7 + k * Q])),
   // موجة كلام
   wave(n) {
-    const rows = 5, cols = Math.ceil(n / rows);
-    return Array.from({ length: n }, (_, k): P => { const c = Math.floor(k / rows), last = c === cols - 1 ? (rows - (n - c * rows)) / 2 : 0; return [c * 25, 110 + (k % rows + last) * 23.5 + 52 * Math.sin((c / (cols - 1)) * Math.PI * 3 - Math.PI / 2)]; });
+    const rows = 10, cols = Math.ceil(n / rows);
+    return Array.from({ length: n }, (_, k): P => { const c = Math.floor(k / rows), last = c === cols - 1 ? (rows - (n - c * rows)) / 2 : 0; return [c * Q, 52 + (k % rows + last) * Q + 20 * Math.sin((c / Math.max(1, cols - 1)) * Math.PI * 3 - Math.PI / 2)]; });
   },
   // معيّن مثل وردة البوصلة، يمتلئ من الوسط
   rose(n) {
-    const m = Math.ceil(Math.sqrt(n)), c = (m - 1) / 2, dy = Math.min(15, 122 / c), cells: { x: number; y: number; d: number }[] = [];
-    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) cells.push({ x: (i - j) * 18, y: (i + j) * dy, d: Math.max(Math.abs(i - c), Math.abs(j - c)) });
-    return cells.sort((a, b) => a.d - b.d || a.x - b.x).slice(0, n).map((p): P => [p.x + (m - 1) * 18, 24 + p.y]);
+    const m = Math.ceil(Math.sqrt(n)), c = (m - 1) / 2, cells: { x: number; y: number; d: number }[] = [];
+    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) cells.push({ x: (i - j) * 8.5, y: (i + j) * 8.5, d: Math.max(Math.abs(i - c), Math.abs(j - c)) });
+    return cells.sort((a, b) => a.d - b.d || a.x - b.x).slice(0, n).map((p): P => [p.x + (m - 1) * 8.5, 8 + p.y]);
   },
-  // معداد: خمسة أسلاك، والعملات خرزه
+  // معداد: عشرة أسلاك، والعملات خرزه
   abacus(n) {
-    const rows = 5, cols = Math.ceil(n / rows);
-    return Array.from({ length: n }, (_, k): P => { const r = k % rows, c = Math.floor(k / rows), full = Math.floor((n - 1 - r) / rows) + 1, cut = [9, 13, 7, 15, 11][r]; return [18 + c * 23.5 + (c >= Math.min(cut, full - 2) ? 46 + (cols - full) * 23.5 : 0), 70 + r * 40]; });
+    const rows = 10, cols = Math.ceil(n / rows);
+    return Array.from({ length: n }, (_, k): P => { const r = k % rows, c = Math.floor(k / rows), full = Math.floor((n - 1 - r) / rows) + 1, cut = [4, 7, 3, 6, 5][r % 5]; return [c * Q + (c >= Math.min(cut, full - 2) ? 20 + (cols - full) * Q : 0), 20 + r * 17]; });
   },
   // هرم
-  pyramid(n) {
-    const h = triCols(n).reverse(), k = h.length, dy = Math.min(19, (TOP - 24) / k);
-    return h.flatMap((c, r) => Array.from({ length: c }, (_, i): P => [((k - c) / 2 + i) * 25, 13 + r * dy]));
-  },
-  // ثلاث قفزات، كل وحدة أعلى من اللي قبلها
-  hops(n) {
-    const arcs = 3, out: P[] = [];
-    for (let a = 0, left = n; a < arcs; a++) {
-      const c = Math.ceil(left / (arcs - a)); left -= c;
-      const R = [92, 67, 42], T = R.reduce((x, y) => x + y, 0); let l = c, t = T;
-      R.forEach((r, i) => { const q = i === 2 ? l : Math.round((l * r) / t); l -= q; t -= r; for (let k = 0; k < q; k++) { const g = Math.PI * (q > 1 ? k / (q - 1) : .5); out.push([92 + a * 210 - r * Math.cos(g), 16 + a * 44 + r * Math.sin(g)]); } });
-    }
-    return out;
-  },
+  pyramid(n) { const h = triCols(n).reverse(), k = h.length; return h.flatMap((c, r) => Array.from({ length: c }, (_, i): P => [((k - c) / 2 + i) * Q, 7 + r * Q])); },
+  // ثلاث أقواس، كل واحد على درجة أعلى من اللي قبله
+  hops(n) { const out: P[] = []; for (let a = 0, left = n; a < 3; a++) { const c = Math.ceil(left / (3 - a)); left -= c; out.push(...archOf(c, 17, 2).map(([x, y]): P => [x + a * 46, y + a * 26])); } return out; },
   // رزم جنب بعض، كل رزمتين بنفس الارتفاع
   stacks(n) {
-    const w = [5, 8, 11, 7, 9, 3], W = w.reduce((a, b) => a + b, 0) * 2; const h = w.flatMap((x) => [Math.floor((x * n) / W), Math.floor((x * n) / W)]);
+    const w = [5, 8, 11, 7, 9], W = w.reduce((a, b) => a + b, 0) * 2, h = w.flatMap((x) => [Math.floor((x * n) / W), Math.floor((x * n) / W)]);
     let d = n - h.reduce((a, b) => a + b, 0); for (let i = 0; d > 0; d--, i = (i + 1) % h.length) h[i]++;
-    const dy = Math.min(22.5, (TOP - 14) / Math.max(...h));
-    return h.flatMap((c, i) => Array.from({ length: c }, (_, k): P => [i * 24 + Math.floor(i / 2) * 18, 13 + k * dy]));
+    return h.flatMap((c, i) => Array.from({ length: c }, (_, k): P => [i * Q + Math.floor(i / 2) * 4, 7 + k * Q]));
   },
   // شريط يصعد وينزل ثم يصعد، بنفس حركة سهم الشعار
   climb(n) {
-    const rows = 4, cols = Math.ceil(n / rows), pts: P[] = [[0, 26], [.26, 118], [.42, 66], [.72, 178], [.8, 150], [1, 196]];
+    const rows = 8, cols = Math.ceil(n / rows), pts: P[] = [[0, 12], [.26, 64], [.42, 36], [.72, 94], [.8, 82], [1, 104]];
     const y = (t: number) => { const i = Math.max(1, pts.findIndex((p) => p[0] >= t)); const [a, b] = [pts[i - 1], pts[i]]; return a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]); };
-    return Array.from({ length: n }, (_, k): P => { const c = Math.floor(k / rows); return [c * 25, y(c / (cols - 1)) + (k % rows) * 23.5]; });
+    return Array.from({ length: n }, (_, k): P => { const c = Math.floor(k / rows); return [c * Q, y(c / Math.max(1, cols - 1)) + (k % rows) * Q]; });
   },
 };
 // درجات الأرض تحت كل تشكيلة: [بداية، نهاية، ارتفاع] بالنسبة لعرضها
 const ORDER: [string, [number, number, number][]][] = [
-  ['arch', [[.31, .69, 38]]], ['stairs', []], ['wave', [[.2, .46, 30], [.86, 1.12, 30]]], ['rose', []], ['abacus', []], ['pyramid', []],
-  ['hops', [[.36, .63, 42], [.7, 1, 86]]], ['stacks', []], ['climb', [[.55, 1.06, 46]]],
+  ['arch', []], ['stairs', []], ['wave', [[.24, .76, 22]]], ['rose', []], ['abacus', []], ['pyramid', []],
+  ['hops', [[.335, .665, 26], [.665, .95, 52]]], ['stacks', []], ['climb', [[.6, .95, 34]]],
 ];
 
 // ===== أدوات الرسم المسطح: بلا خطوط خارجية، ودرجتين من كل لون =====
@@ -93,8 +81,8 @@ export const step = (x: number, w: number, h: number) => rect('k1', x, -h + 10, 
 export const palm = (x: number, h: number, s = 1) => p('t1', `M${x - 4 * s} 0 ${x - 2.5 * s} ${-h}h${5 * s}L${x + 4 * s} 0z`) + p('t2', [-1, 1].map((d) => `M${x} ${-h + 6}q${d * 10 * s} ${-30 * s} ${d * 40 * s} ${-14 * s}q${-d * 6 * s} ${22 * s} ${-d * 22 * s} ${16 * s}zM${x} ${-h + 6}q${d * 2 * s} ${-40 * s} ${d * 26 * s} ${-46 * s}q${d * 6 * s} ${26 * s} ${-d * 8 * s} ${36 * s}z`).join(''));
 const bush = (x: number, r: number) => p('t2', `M${x - r * 1.7} 0a${r} ${r} 0 0 1 ${r}-${r}a${r * .9} ${r * 1.1} 0 0 1 ${r * 1.5}-${r * .1}a${r * .8} ${r * .8} 0 0 1 ${r * .9} ${r * 1.1}z`);
 
-// معلم صغير بعد عملات كل مرحلة. الأصل عند (0،0) والعرض 130 تقريبًا
-const PROPS: string[] = [
+// رمز كل لقاء على لافتته. الأصل عند (0،0) والعرض 130 تقريبًا
+export const PROPS: string[] = [
   // استقبال: منصة ترحيب وأعلام صغيرة
   rect('p1', 6, -132, 7, 132, 3) + rect('p1', 117, -132, 7, 132, 3) + p('p2', 'M10-130q55 46 110 0v6q-55 46-110 0z') + [[24, -116], [46, -106], [68, -106], [90, -115]].map(([x, y], i) => p(i % 2 ? 'p3' : 'p1', `M${x} ${y}h16l-8 22z`)).join('') + block('p2', 34, 50, 62, 6) + rect('p1', 28, -58, 74, 10, 5),
   // الخطوة: درج وباب مفتوح
@@ -115,29 +103,35 @@ const PROPS: string[] = [
   ([[38, 118, 44], [98, 84, 32]] as const).map(([x, h, r], i) => p('p1', `M${x - 5} 0 ${x - 2.5} ${-h}h5L${x + 5} 0z`) + p(i ? 'p2' : 'p3', [20, 140, 260].map((a) => { const q = (d: number, l: number) => `${r1(x + l * Math.cos(((a + d) * Math.PI) / 180))} ${r1(-h + l * Math.sin(((a + d) * Math.PI) / 180))}`; return `M${x} ${-h}L${q(14, r * .4)} ${q(0, r)}z`; }).join('')) + circ('p1', x, -h, 5)).join(''),
 ];
 
-export interface Stage { w: number; svg: string; coins: string[]; flag: number; steps: [number, number, number][]; mid: number }
-/** مرحلة واحدة: أرضها ودرجاتها ومعلمها وعملاتها مجمّعة في أعمدة (g) حسب ترتيب المرور عليها. */
-export function stage(count: number, i: number): Stage {
-  const [name, ground] = ORDER[i % ORDER.length], LEAD = 76;
-  let pts = SHAPES[name](count);
-  if (pts.length !== count) throw new Error(`game: مرحلة ${i + 1} فيها ${pts.length} عملة والحضور ${count}`);
-  const x0 = Math.min(...pts.map((q) => q[0])), F = Math.max(280, Math.max(...pts.map((q) => q[0])) - x0);
-  const off = LEAD + (F - (Math.max(...pts.map((q) => q[0])) - x0)) / 2 - x0;
-  pts = pts.map(([x, y]) => [x + off, y]);
-  const steps = ground.map(([a, b, h]): [number, number, number] => [Math.round(LEAD + a * F), Math.round(LEAD + b * F), h]);
-  const flag = Math.round(LEAD + F + 214), w = flag + 26;
-  const bins = new Map<number, P[]>();
-  for (const q of pts) { const k = Math.round(q[0] / 24); bins.set(k, [...(bins.get(k) ?? []), q]); }
-  let drawn = 0;
-  const cols = [...bins.entries()].sort((a, b) => a[0] - b[0]).map(([k, qs]) => { drawn += qs.length; return `<g data-x="${k * 24}">${qs.sort((a, b) => a[1] - b[1]).map(([x, y]) => `<use href="#gm-c" x="${r1(x)}" y="${r1(-y)}"/>`).join('')}</g>`; });
-  if (drawn !== count) throw new Error(`game: انرسمت ${drawn} عملة والحضور ${count}`);
-  const rails = name === 'abacus' ? `<g class="rails">${[0, 1, 2, 3, 4].map((r) => rect('p2', LEAD - 14, -(72 + r * 40), F + 28, 4)).join('')}${rect('p1', LEAD - 26, -262, 14, 262, 5)}${rect('p1', LEAD + F + 12, -262, 14, 262, 5)}${rect('p1', LEAD - 26, -262, F + 52, 14, 5)}${rect('p1', LEAD - 26, -40, F + 52, 14, 5)}</g>` : '';
-  const svg = `<use class="mid" href="#gm-m" x="${-140 * (i % 3)}"/>` + earth(w, i) + palm(24 + (i % 2) * 14, 118 + (i % 3) * 22) + (i % 2 ? bush(LEAD + F * .2, 20) : '')
-    + rails + `<g transform="translate(${LEAD + F + 44})">${PROPS[i % PROPS.length]}</g>` + steps.map(([a, b, h]) => step(a, b - a, h)).join('')
-    + flagArt(flag);
-  // رسمة لكل أربعة أعمدة: لما تنجمع عملة ينعاد رسم جزء صغير بس
-  const coins = cols.reduce<string[]>((a, g, k) => { if (k % 4) a[a.length - 1] += g; else a.push(g); return a; }, []);
-  return { w, svg, coins, flag, steps, mid: LEAD + F / 2 };
+export interface Pile { x: number; w: number; h: number; k: number; svg: string }
+export interface Term { w: number; svg: string; piles: Pile[]; steps: P3[] }
+type P3 = [number, number, number];
+/** المشهد كامل: كومة لكل لقاء من اللقاءات المعطاة (CAP بالكثير)، وبعدها مكان لافتة المجموع. البعد بين كومتين ثابت، فالطول ما يتبع العدد. */
+export function term(counts: number[]): Term {
+  if (counts.length > CAP) throw new Error(`game: ${counts.length} لقاء في المشهد والحد ${CAP}`);
+  const LEAD = 34, SLOT = 154, POST = 236, steps: P3[] = [], w = LEAD + counts.length * SLOT + POST;
+  const piles = counts.map((count, i): Pile => {
+    const [name, ground] = ORDER[i % ORDER.length], x0 = LEAD + i * SLOT;
+    let pts = SHAPES[name](count);
+    if (pts.length !== count) throw new Error(`game: كومة ${i + 1} فيها ${pts.length} عملة والحضور ${count}`);
+    const l = Math.min(...pts.map((q) => q[0])), W = Math.max(...pts.map((q) => q[0])) - l, H = Math.max(...pts.map((q) => q[1])), k = Math.min(1, FIT[0] / (W + Q), FIT[1] / H);
+    const off = (FIT[0] - W * k) / 2, top = H * k;
+    pts = pts.map(([x, y]) => [off + (x - l) * k, y * k]);
+    const e = off - (Q * k) / 2, F = (W + Q) * k, mine = ground.map(([a, b, h]): P3 => [e + a * F, e + b * F, h * k]);
+    mine.forEach(([a, b, h]) => steps.push([r1(x0 + a), r1(x0 + b), r1(h)]));
+    const bins = new Map<number, P[]>();
+    for (const q of pts) { const c = Math.round(q[0] / Q); bins.set(c, [...(bins.get(c) ?? []), q]); }
+    let drawn = 0;
+    const cols = [...bins.entries()].sort((a, b) => a[0] - b[0]).map(([c, qs]) => { drawn += qs.length; return `<g data-x="${c * Q}">${qs.sort((a, b) => a[1] - b[1]).map(([x, y]) => `<use href="#gm-d" x="${r1(x / k)}" y="${r1(-y / k)}"/>`).join('')}</g>`; }).join('');
+    if (drawn !== count) throw new Error(`game: انرسمت ${drawn} عملة والحضور ${count}`);
+    const rails = name === 'abacus' ? Array.from({ length: 10 }, (_, r) => rect('p2', 1, -(20 + r * 17) * k - 1, FIT[0] - 2, 2)).join('') + rect('p1', -5, -188 * k, 7, 188 * k, 3) + rect('p1', FIT[0] - 2, -188 * k, 7, 188 * k, 3) + rect('p1', -5, -188 * k, FIT[0] + 10, 7, 3) : '';
+    const c = FIT[0] / 2, f = top + 52; // الراية ورا الكومة، وترتفع فوقها لما تنجمع عملاتها
+    const flag = rect('fl', c - 2, -f, 4, f, 2) + circ('fc', c, -f - 2, 5) + `<g class="fg">${p('fc', `M${c + 2} ${r1(-f + 6)}h44l-10 13 10 13h-44z`)}</g>`;
+    return { x: x0, w: FIT[0], h: Math.round(top + 12), k: Math.round(k * 1000) / 1000, svg: flag + mine.map(([a, b, h]) => step(a, b - a, h)).join('') + rails + `<g class="gm-cn"${k < 1 ? ` transform="scale(${Math.round(k * 1000) / 1000})"` : ''}>${cols}</g>` };
+  });
+  const last = LEAD + counts.length * SLOT;
+  const svg = [0, 1].map((k) => `<use class="mid" href="#gm-m" x="${k * MID_W}"/>`).join('') + earth(w, 1) + [[LEAD - 14, 128], ...counts.map((_, i) => [LEAD + i * SLOT + 139, [96, 0, 118, 0, 104][i % 5]])].filter((q) => q[1]).map(([x, h]) => palm(x, h, .72)).join('') + bush(last + 206, 20);
+  return { w, svg, piles, steps };
 }
 /** الأرض: شريط عشب وتحته تربة فيها طبقات هادية. */
 export const earth = (w: number, i = 0) => rect('k1', -1, 14, w + 2, 200) + rect('k2', -2, 0, w + 4, 16) + p('k3', Array.from({ length: Math.ceil(w / 170) }, (_, k) => { const x = 30 + k * 170 + ((k * 53 + i * 37) % 60), y = 40 + ((k * 31 + i * 17) % 3) * 24, l = 40 + ((k * 29 + i * 11) % 4) * 14; return x + l < w ? `M${x} ${y}h${l}a5 5 0 0 1 0 10h-${l}a5 5 0 0 1 0-10z` : ''; }).join(''));
@@ -161,12 +155,12 @@ export const MINI = '<path class="l1" d="M-7-14h6V0h-6zM2-14h6V0H2z"/><rect clas
 // ===== البوابات: كل مجسم صغير عضو =====
 export interface Gate { w: number; svg: string; at: number }
 export function gate(n: number): Gate {
-  const rows = n > 30 ? 8 : n > 6 ? 2 : 1, cols = Math.ceil(n / rows), sx = rows > 1 ? 23 : 26, seat = 25;
-  const bw = cols * sx + 26, gx = 40 + bw + 24, w = gx + 190; let tiers = '', done = 0; const people: string[] = [];
+  const rows = n > 30 ? 8 : n > 6 ? 2 : 1, cols = Math.ceil(n / rows), sx = rows > 1 ? 23 : 26, seat = 25, L = 14;
+  const bw = cols * sx + 26, gx = L + bw + 20, w = gx + 168; let tiers = '', done = 0; const people: string[] = [];
   for (let r = rows - 1; r >= 0; r--) {
-    if (r) tiers += block(r % 2 ? 'g1' : 'g2', 40, r * seat, bw, 8, 1);
+    if (r) tiers += block(r % 2 ? 'g1' : 'g2', L, r * seat, bw, 8, 1);
     let row = '';
-    for (let c = 0; c < cols && done < n; c++, done++) row += `<use href="#gm-p" class="n${(c * 2 + r) % 3}" x="${r1(40 + 13 + sx / 2 + c * sx - (r % 2 ? 3 : -3))}" y="${-r * seat}"/>`;
+    for (let c = 0; c < cols && done < n; c++, done++) row += `<use href="#gm-p" class="n${(c * 2 + r) % 3}" x="${r1(L + 13 + sx / 2 + c * sx - (r % 2 ? 3 : -3))}" y="${-r * seat}"/>`;
     people.push(row); tiers += row;
   }
   if (done !== n) throw new Error(`game: عند البوابة ${done} مجسم والأعضاء ${n}`);

@@ -1,30 +1,32 @@
 ---
-// الرئيسية بشكل «اللعبة»: ترم النادي مرحلة جانبية وحدة يمشيها طالب صغير مع التمرير. كل عملة حالة حضور واحدة، وكل راية نهاية لقاء، والعدّاد فوق يجمع اللقاءات اللي انتهت.
-// المشهد ثابت في الشاشة والعالم يتحرك أفقيًا (src/scripts/game.js)، والتمرير طبيعي. بدون جافاسكربت أو مع «تقليل الحركة» تنرص المراحل تحت بعض كصفحة عادية.
+// الرئيسية بشكل «اللعبة»: ترم النادي مشهد جانبي قصير يمشيه طالب صغير مع التمرير. كومة عملات لكل لقاء، وكل عملة حالة حضور واحدة، والعدّاد فوق يجمع اللقاءات اللي انجمعت.
+// طول المشهد ثابت (--run في game.css) وما يتبع عدد اللقاءات: الرسم لآخر CAP لقاءات، والمجاميع من كل اللقاءات. الزائر يختار أي كومة بالضغط أو بالأزرار، أو يتجاوز الرحلة من أول لحظة.
+// العالم يتحرك أفقيًا (src/scripts/game.js)، والتمرير طبيعي. بدون جافاسكربت أو مع «تقليل الحركة» يصير المشهد شريطًا ينسحب أفقيًا داخل صفحة عادية.
 // الرسم من src/lib/game.ts. كل رقم ونص هنا من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
 import { getCollection, getEntry } from 'astro:content';
 import { page } from '../lib/url';
 import { arDate } from '../lib/format';
 import { loadHome } from '../lib/home';
-import { stage, gate, earth, mid, far, palm, step, HERO, paint, MID_W, FAR_W } from '../lib/game';
+import { term, gate, CAP, PROPS, earth, mid, far, palm, step, HERO, paint, MID_W, FAR_W } from '../lib/game';
 import GameDefs from './GameDefs.astro';
 import Leader from './Leader.astro';
 const path = Astro.url.pathname;
 const { about, latest, tracks } = await loadHome();
 const rec = (await getEntry('record', 'index'))?.data;
 const quiz = (await getEntry('quiz', 'index'))?.data;
-const meets = rec?.meetings ?? [];
-const total = meets.reduce((s, m) => s + m.count, 0);
+const every = rec?.meetings ?? [], meets = every.slice(-CAP), older = every.slice(0, -CAP);
+const sum = (l: { count: number }[]) => l.reduce((s, m) => s + m.count, 0);
+const total = sum(every), before = sum(older), more = older.length > 0;
 const plural = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : 'لقاءً');
 // تاريخ اللقاء ورابطه من صفحة فعاليته، بنفس مطابقة شكل «الحي»: كلمة من العنوان ← صورة اللقاء ← الفعالية المكتوبة عليها. لقاء بلا مطابقة يبقى بعنوانه وعدده.
 const PICS: [string, string][] = [['خطوتك الاستثمارية', 'investment-step'], ['العالمي للمحاسبة', 'beyond-numbers'], ['EY', 'tax-workshop-ey'], ['غرفة جدة', 'riyadiyoon-booth']];
 const [photos, events] = await Promise.all([getCollection('photos'), getCollection('events')]);
 const evOf = (title: string) => { const id = PICS.find(([k]) => title.includes(k))?.[1], ev = photos.find((p) => p.id === id)?.data.event; return events.find((e) => e.id === ev); };
-const S = meets.map((m, i) => ({ ...m, ...stage(m.count, i), ev: evOf(m.title) }));
-const coins = S.reduce((s, x) => s + (x.coins.join('').match(/#gm-c"/g) ?? []).length, 0);
-if (coins !== total) throw new Error(`game: ${coins} عملة في المرحلة والحضور ${total}`);
+const S = meets.map((m, i) => ({ ...m, i, ev: evOf(m.title) })), T = term(meets.map((m) => m.count));
+const coins = T.piles.reduce((s, x) => s + (x.svg.match(/#gm-d"/g) ?? []).length, 0);
+if (coins + before !== total) throw new Error(`game: ${coins} عملة في المشهد وقبلها ${before} والحضور ${total}`);
 const G = tracks.filter((t) => t.members).map((t) => ({ ...t, ...gate(t.members!) }));
-const TAIL = 40, worldW = S.reduce((s, x) => s + x.w, 0) + G.reduce((s, x) => s + x.w, 0) + TAIL;
+const TAIL = 40;
 const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
 const H = 300, D = 160; // ارتفاع الرسم فوق الأرض، وعمق التربة تحتها
 // رموز القيم: شكل هندسي واحد لكل قيمة، بنفس لغة الرسم
@@ -39,11 +41,23 @@ const EMB = [
 <script is:inline>(function () { var r = document.documentElement, d = document.querySelector('.draft'); if (d) r.style.setProperty('--gm-draft', d.offsetHeight + 'px'); if (window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)').matches) r.classList.add('gm-run'); })();</script>
 <GameDefs><g id="gm-m" set:html={paint(mid())} /><g id="gm-f" set:html={paint(far())} /></GameDefs>
 
-<div class="gm-walk" data-gm-walk style={`--w:${worldW}`}>
+<div class="gm-walk" data-gm-walk>
   <div class="gm-stage" data-gm-stage>
     <div class="gm-sun" aria-hidden="true"></div>
     <div class="gm-par gm-far" data-gm-far aria-hidden="true"><svg style={`width:calc(var(--u)*${FAR_W * 4})`} viewBox={`0 -560 ${FAR_W * 4} 560`} focusable="false">{[0, 1, 2, 3].map((k) => <use href="#gm-f" x={k * FAR_W} />)}</svg></div>
     <div class="gm-par gm-mid" data-gm-mid aria-hidden="true"><svg style={`width:calc(var(--u)*${MID_W * 4})`} viewBox={`0 -400 ${MID_W * 4} 400`} focusable="false">{[0, 1, 2, 3].map((k) => <use href="#gm-m" x={k * MID_W} />)}</svg></div>
+
+    {/* العدّاد وزر التجاوز قبل المشهد، حتى يوصلها المفتاح Tab أول شي */}
+    <div class="gm-hud" data-gm-hud>
+      {/* الرقم في عنصر لحاله: «من» هنا ترجمتها of، و«من {تاريخ}» في «الحي» و«السهم» ترجمتها From */}
+      <div class="gm-hb" aria-hidden="true">
+        <svg class="gm-ci" viewBox="-12 -12 24 24"><use href="#gm-c" /></svg>
+        <span class="gm-hs"><b data-gm-sum>{before}</b> <span>من <span>{total}</span></span></span>
+        <span class="gm-hp"><i data-gm-bar></i>{S.map((m, i) => <u style={`--f:${(i + 1) / S.length}`}></u>)}</span>
+        <span class="gm-hl"><span>المرحلة</span> <b data-gm-at>1</b> <span>من <span>{meets.length}</span></span></span>
+      </div>
+      <a class="gm-skip" href="#gm-rest">تجاوز الرحلة</a>
+    </div>
 
     <div class="gm-world" data-gm-world>
       <section class="gm-start" data-gm-start>
@@ -55,26 +69,42 @@ const EMB = [
         </div>
         <svg class="gm-idle" viewBox="-160 -160 320 160" aria-hidden="true" focusable="false"><Fragment set:html={palm(-110, 120)} /><g class="gm-hero" set:html={HERO} /></svg>
         <div class="gm-soil">
-          <p><svg class="gm-ci" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#gm-c" /></svg><b>كل عملة حضور واحد</b></p>
+          <p><svg class="gm-ci" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#gm-c" /></svg><b>{more ? `كل عملة حضور واحد، والعملات لآخر ${meets.length} لقاءات` : 'كل عملة حضور واحد'}</b></p>
           <p class="gm-hint" data-gm-hint><span>مرّر لتمشي</span><i aria-hidden="true"></i></p>
         </div>
       </section>
 
-      <section class="gm-meets" aria-labelledby="gm-h-m">
-        <h2 class="vh" id="gm-h-m">من لقاءات النادي</h2>
-        <p class="gm-sum"><b>{total}</b> <span>حالة حضور في {meets.length} {plural(meets.length)}</span></p>
-        <ol>
-          {S.map((m, i) => <li class="gm-st" style={`--l:${m.w};--m:${Math.round(m.mid)}`} data-n={m.count} data-flag={m.flag} data-steps={JSON.stringify(m.steps)}>
-            <svg class="gm-svg" viewBox={`0 -${H} ${m.w} ${H + D}`} aria-hidden="true" focusable="false" set:html={m.svg} />
-            <div class="gm-cs" aria-hidden="true">{m.coins.map((g) => <svg class="gm-svg" viewBox={`0 -${H} ${m.w} ${H + D}`} focusable="false" set:html={g} />)}</div>
-            <div class="gm-sign">
-              <h3>{m.title}</h3>
-              <p class="gm-n"><b>{m.count}</b><span>حالة حضور</span></p>
-              {m.ev && <p class="gm-d"><a href={page(`events/${m.ev.id}`, path)} aria-label={`صفحة الفعالية: ${m.title}`}>{arDate(m.ev.data.date)}</a></p>}
-            </div>
-          </li>)}
-        </ol>
-      </section>
+      {S.length > 0 && <section class="gm-meets" data-gm-meets aria-labelledby="gm-h-m">
+        <h2 class="gm-h2" id="gm-h-m">من لقاءات النادي</h2>
+        <div class="gm-bd" data-gm-bd data-before={before}>
+          <button type="button" data-go="-1" aria-label="اللقاء السابق" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+          <ol data-gm-cards>
+            {S.map((m) => <li class:list={{ on: m.i === 0 }}>
+              <svg class="gm-em" viewBox="-12 -160 154 168" aria-hidden="true" focusable="false" set:html={PROPS[m.i % PROPS.length]} />
+              <div><h3>{m.title}</h3>
+                <p class="gm-n"><b>{m.count}</b><span>حالة حضور</span></p>
+                {m.ev && <p class="gm-d"><a href={page(`events/${m.ev.id}`, path)} aria-label={`صفحة الفعالية: ${m.title}`}>{arDate(m.ev.data.date)}</a></p>}
+              </div>
+            </li>)}
+          </ol>
+          <button type="button" data-go="1" aria-label="اللقاء التالي" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
+          <p class="vh" aria-live="polite" data-gm-live></p>
+        </div>
+        <div class="gm-scroll" data-gm-scroll>
+          <div class="gm-term" style={`--l:${T.w}`} data-steps={JSON.stringify(T.steps)}>
+            <svg class="gm-svg" viewBox={`0 -${H} ${T.w} ${H + D}`} aria-hidden="true" focusable="false" set:html={T.svg} />
+            {T.piles.map((o, i) => <div class="gm-pile" style={`--x:${o.x};--l:${o.w};--h:${o.h}`} data-n={meets[i].count} data-k={o.k}>
+              <svg class="gm-svg" viewBox={`0 -${H} ${o.w} ${H + D}`} aria-hidden="true" focusable="false" set:html={o.svg} />
+              <button type="button" data-t={i}><span class="vh">{meets[i].title}</span><b>{meets[i].count}</b></button>
+            </div>)}
+          </div>
+        </div>
+        <div class:list={['gm-tot', { cap: more }]}>
+          <p><b>{total}</b> <span>حالة حضور في {every.length} {plural(every.length)}</span></p>
+          {more && <p class="gm-old">{`العملات لآخر ${meets.length} لقاءات. اللقاءات الأقدم: ${older.length}، وحضورها: ${before}`}</p>}
+          <p><a href={page('events', path)}>كل الفعاليات</a></p>
+        </div>
+      </section>}
 
       <section class="gm-gates" aria-labelledby="gm-h-g">
         <h2 class="vh" id="gm-h-g">العضويات</h2>
@@ -92,18 +122,6 @@ const EMB = [
     </div>
 
     <div class="gm-man" data-gm-man aria-hidden="true"><svg viewBox="-60 -160 120 170" focusable="false"><g class="gm-hero" set:html={HERO} /></svg></div>
-
-    <div class="gm-hud">
-      <p class="vh">{total} حالة حضور في {meets.length} {plural(meets.length)}</p>
-      {/* الرقم في عنصر لحاله: «من» هنا ترجمتها of، و«من {تاريخ}» في «الحي» و«السهم» ترجمتها From */}
-      <div class="gm-hb" aria-hidden="true">
-        <svg class="gm-ci" viewBox="-12 -12 24 24"><use href="#gm-c" /></svg>
-        <span class="gm-hs"><b data-gm-sum>0</b> <span>من <span>{total}</span></span></span>
-        <span class="gm-hp"><i data-gm-bar></i>{S.map((m, i) => <u style={`--f:${(i + 1) / S.length}`}></u>)}</span>
-        <span class="gm-hl"><span>المرحلة</span> <b data-gm-at>1</b> <span>من <span>{meets.length}</span></span></span>
-      </div>
-      <a class="gm-skip" href="#gm-rest">تجاوز الرحلة</a>
-    </div>
   </div>
 </div>
 

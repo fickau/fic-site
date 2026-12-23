@@ -1,5 +1,5 @@
 /* ===== شكل «اللعبة» =====
-   ترم النادي مرحلة جانبية يمشيها الزائر (src/lib/game.ts). رسم مسطح بلا خطوط خارجية: كل جسم درجتين من لونه، والبطاقات والأزرار لها حافة سفلية وحدة.
+   ترم النادي مشهد جانبي قصير يمشيه الزائر (src/lib/game.ts). رسم مسطح بلا خطوط خارجية: كل جسم درجتين من لونه، والبطاقات والأزرار لها حافة سفلية وحدة.
    ألوان الهوية فقط: ليموني للعملات والعشب، أخضر وزمردي للأرض واللافتات، وباستيل للسماء. كل القواعد تحت html.look-game أو أصناف gm-. */
 html.look-game {
   --paper: var(--white); --lime: var(--citrus); --pk-ink: var(--head);
@@ -18,7 +18,7 @@ html.look-game {
 }
 @supports (height: 1svh) { html.look-game { --sh: calc(100svh - var(--gm-top) - var(--gm-draft, 0px)); } }
 @media (max-width: 1100px) { html.look-game { --gm-top: 60px; } }
-@media (max-width: 899px) { html.look-game { --wx: 31vw; --start: 262; --sw: max(calc(var(--u) * var(--start)), 100vw - 104px); } }
+@media (max-width: 899px) { html.look-game { --wx: 46vw; --start: 262; --sw: max(calc(var(--u) * var(--start)), 100vw - 24px); } }
 @media (min-width: 600px) and (max-width: 899px) { html.look-game { --sw: 33rem; } }
 html.look-game.dm {
   --gm-night: color-mix(in srgb, var(--emerald) 30%, #04130C); --paper: var(--gm-night); --card: var(--gm-surf); --mint: var(--gm-surf);
@@ -43,7 +43,7 @@ html.look-game .gm-defs { position: absolute; }
 /* في العربي ينقلب الرسم كله، والشعار يرجع لاتجاهه الصحيح */
 html.look-game[dir="rtl"] :is(.gm-svg, .gm-par svg, .gm-art svg) { transform: scaleX(-1); }
 /* العملة فيها السهم باتجاهين، ويظهر اللي يطلع صحيح بعد الانقلاب */
-html.look-game[dir="rtl"] :is(.gm-st, .gm-gt) { --gm-ma: none; --gm-mb2: inline; } html.look-game .gk .ma { display: var(--gm-ma, inline); } html.look-game .gk .mb2 { display: var(--gm-mb2, none); }
+html.look-game[dir="rtl"] :is(.gm-pile, .gm-gt) { --gm-ma: none; --gm-mb2: inline; } html.look-game .gk .ma { display: var(--gm-ma, inline); } html.look-game .gk .mb2 { display: var(--gm-mb2, none); }
 html.look-game .k1 { fill: var(--gm-soil); } html.look-game .k2 { fill: var(--gm-grass); } html.look-game .k3 { fill: var(--gm-soil2); }
 html.look-game .p1 { fill: var(--gm-p1); } html.look-game .p2 { fill: var(--gm-p2); } html.look-game .p3 { fill: var(--gm-p3); } html.look-game .t1 { fill: var(--gm-t1); } html.look-game .t2 { fill: var(--gm-t2); }
 
@@ -99,44 +99,67 @@ html.look-game .site .gm-sign :is(h3, strong) { display: block; margin: 0; font-
 html.look-game .gm-sign p { margin: 0; } html.look-game .gm-n { margin-top: .3rem !important; display: flex; align-items: baseline; justify-content: center; gap: .5rem; line-height: 1.25; } html.look-game .gm-n b { font: 700 1.875rem/1.15 var(--latin); color: var(--citrus); font-variant-numeric: tabular-nums; } html.look-game .gm-n span { font-size: 1rem; color: var(--pastel); }
 html.look-game .site .gm-d a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -.35rem -.5rem; padding-inline: .5rem; color: var(--white); text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 2px; text-underline-offset: .35em; }
 html.look-game .site a.gm-sign { text-decoration: none; } html.look-game .site a.gm-sign strong { text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 2px; text-underline-offset: .3em; } html.look-game .site a.gm-sign:hover { background: var(--green); }
-html.look-game .gm-sum { margin: 0; text-align: center; font-size: 1.125rem; color: var(--head); } html.look-game .gm-sum b { font: 700 3rem/1.2 var(--latin); }
+/* المشهد: كومة لكل لقاء، وزر فوقها ورقم حضورها في التربة تحتها. نفس القياس في وضع المشي وفي الصفحة العادية */
+html.look-game .gm-term { position: relative; width: calc(var(--u) * var(--l)); }
+html.look-game .gm-term > .gm-svg, html.look-game .gm-pile > .gm-svg { position: absolute; inset-inline-start: 0; bottom: calc(var(--gd) - var(--u) * 160); width: 100%; height: calc(var(--u) * 460); }
+html.look-game .gm-pile { position: absolute; z-index: 1; inset-block: 0; inset-inline-start: calc(var(--u) * var(--x)); width: calc(var(--u) * var(--l)); }
+html.look-game .site .gm-pile button { position: absolute; inset-inline: calc(var(--u) * -12); bottom: calc(var(--gd) - var(--u) * 78); height: calc(var(--u) * (var(--h) + 78)); padding: 0; border: 0; border-radius: 12px; background: none; color: var(--white); cursor: pointer; }
+html.look-game .gm-pile button b { position: absolute; left: 50%; bottom: calc(var(--u) * 14); min-width: 3.4rem; margin-left: -1.7rem; padding: .3rem 0 .35rem; border-radius: 1.1rem; background: var(--gm-soil2); font: 700 1.125rem/1.2 var(--latin); font-variant-numeric: tabular-nums; text-align: center; }
+html.look-game .site .gm-pile button:hover b { background: var(--green); } html.look-game .site .gm-pile button[aria-current] b { background: var(--citrus); color: var(--on-citrus); }
+html.look-game .site .gm-pile button:focus-visible { outline-color: var(--white); outline-offset: -3px; box-shadow: 0 0 0 3px var(--emerald); }
+/* لافتة اللقاء المختار: زر السابق، ثم اللقاء، ثم زر التالي */
+html.look-game .gm-bd { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem; padding: .6rem; background: var(--gm-board); color: var(--white); border-radius: 18px; box-shadow: 0 6px 0 var(--gm-lip); }
+html.look-game .site .gm-bd button { display: grid; place-items: center; width: 48px; height: 56px; padding: 0; border: 0; border-radius: 14px; background: var(--citrus); color: var(--on-citrus); cursor: pointer; } html.look-game .site .gm-bd button[hidden] { display: none; }
+html.look-game .site .gm-bd button:hover { background: var(--white); } html.look-game .site .gm-bd button[aria-disabled="true"] { background: none; color: var(--pastel); cursor: default; opacity: .6; } html.look-game .site .gm-bd :focus-visible { outline-color: var(--white); }
+html.look-game .gm-bd button svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } html.look-game[dir="ltr"] .gm-bd button svg { transform: scaleX(-1); }
+html.look-game .gm-bd ol { grid-column: 2; display: grid; } html.look-game .gm-bd li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .75rem; }
+html.look-game.gm-js .gm-bd li { grid-area: 1 / 1; visibility: hidden; opacity: 0; } html.look-game.gm-js .gm-bd li.on { visibility: visible; opacity: 1; } html.look-game:not(.gm-js) .gm-bd ol { gap: 1rem; }
+html.look-game .gm-bd .gm-em { width: 64px; height: 70px; padding: 6px; border-radius: 12px; background: linear-gradient(var(--gm-sky), var(--gm-sky2)); }
+html.look-game .site .gm-bd h3 { margin: 0; font-size: 1.125rem; line-height: 1.4; font-weight: 700; color: var(--white); text-wrap: balance; } html.look-game .gm-bd p { margin: 0; } html.look-game .gm-bd .gm-n { margin-top: .1rem !important; justify-content: flex-start; }
+/* لافتة المجموع على عمودين آخر المشهد */
+html.look-game .gm-tot { background: var(--gm-surf); color: var(--head); border-radius: var(--gm-r); box-shadow: 0 6px 0 var(--gm-lip); padding: .6rem .9rem .35rem; text-align: center; line-height: 1.5; } html.look-game .gm-tot p { margin: 0; } html.look-game .gm-tot b { display: block; font: 700 2.5rem/1.15 var(--latin); font-variant-numeric: tabular-nums; } html.look-game .gm-tot .gm-old { font-size: .9375rem; line-height: 1.45; margin-top: .2rem; }
+html.look-game .site .gm-tot a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .5rem; font-weight: 700; color: var(--link); text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 2px; text-underline-offset: .35em; }
 html.look-game .gm-skip { white-space: nowrap; }
 html.look-game:not(.gm-run) .gm-start { position: relative; display: grid; justify-items: center; overflow: hidden; padding: 1.5rem 1rem 0; } html.look-game:not(.gm-run) .gm-start .gm-svg { display: none; }
 html.look-game:not(.gm-run) .gm-big { max-width: 40rem; } html.look-game:not(.gm-run) .gm-soil { justify-content: center; padding: 1rem; margin: 0 -1rem; justify-self: stretch; background: var(--gm-soil); border-top: 12px solid var(--gm-grass); color: var(--white); }
 html.look-game:not(.gm-run) .gm-stage { position: relative; } html.look-game:not(.gm-run) .gm-man { position: absolute; }
 html.look-game:not(.gm-run) .gm-man { display: none; }
 html.look-game:not(.gm-run) .gm-soil .gm-hint { display: none; } html.look-game .gm-idle { display: block; width: 18rem; height: auto; margin-top: 1.5rem; overflow: visible; } html.look-game[dir="rtl"] .gm-idle { transform: scaleX(-1); } html.look-game.gm-run .gm-idle { display: none; }
-html.look-game:not(.gm-run) .gm-sum { padding: 2rem 1rem 0; }
-html.look-game:not(.gm-run) :is(.gm-st, .gm-gt) { position: relative; display: grid; justify-items: center; overflow: hidden; padding-top: 2rem; max-width: 60rem; margin-inline: auto; } html.look-game:not(.gm-run) :is(.gm-st, .gm-gt) .gm-sign { order: -1; width: min(20rem, 100% - 2rem); }
-html.look-game:not(.gm-run) :is(.gm-st, .gm-gt) .gm-svg { width: 100%; height: auto; margin-bottom: calc(-8000% / var(--l)); pointer-events: none; } html.look-game:not(.gm-run) .gm-tail { display: none; }
+html.look-game:not(.gm-run) .gm-meets { padding-top: 2.5rem; } html.look-game .site .gm-h2 { margin: 0 0 1rem; text-align: center; font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); font-weight: 700; color: var(--head); }
+html.look-game:not(.gm-run) .gm-bd { width: min(27rem, 100% - 2rem); margin-inline: auto; } html.look-game:not(.gm-run) .gm-scroll { overflow-x: auto; overflow-y: hidden; background: linear-gradient(transparent calc(100% - var(--u) * 90), var(--gm-soil) 0); } html.look-game:not(.gm-run) .gm-term { --gd: calc(var(--u) * 96); height: calc(var(--u) * 356); min-width: 0; margin-inline: auto; }
+html.look-game:not(.gm-run) .gm-tot { width: min(20rem, 100% - 2rem); margin: 1.5rem auto 1rem; }
+html.look-game:not(.gm-run) .gm-gt { position: relative; display: grid; justify-items: center; overflow: hidden; padding-top: 2rem; max-width: 60rem; margin-inline: auto; } html.look-game:not(.gm-run) .gm-gt .gm-sign { order: -1; width: min(20rem, 100% - 2rem); }
+html.look-game:not(.gm-run) .gm-gt .gm-svg { width: 100%; height: auto; margin-bottom: calc(-8000% / var(--l)); pointer-events: none; } html.look-game:not(.gm-run) .gm-tail { display: none; }
 html.look-game:not(.gm-run) .mid { opacity: .55; }
 
 /* ===== وضع المشي ===== */
 html.look-game.gm-run .mid { display: none; }
-html.look-game.gm-run .gm-walk { position: relative; background: var(--gm-soil); height: calc(var(--sh) + var(--gm-draft, 0px) + (var(--sw) + var(--u) * var(--w) - 100vw) / 1.35); }
+/* طول التمرير ثابت: المشهد نفسه شاشة، ومعه شاشة ونصف تمشي فيها كل الرحلة. ما يتبع عدد اللقاءات */
+html.look-game { --run: 150vh; } @supports (height: 1svh) { html.look-game { --run: 150svh; } }
+html.look-game.gm-run .gm-walk { position: relative; background: var(--gm-soil); height: calc(var(--sh) + var(--gm-draft, 0px) + var(--run)); }
 html.look-game.gm-run .gm-stage { position: sticky; top: var(--gm-top); height: calc(var(--sh) + var(--gm-draft, 0px)); overflow: hidden; overflow: clip; background: linear-gradient(var(--gm-sky), var(--gm-sky2) 78%); }
 html.look-game.gm-run .gm-sun { display: block; position: absolute; top: calc(var(--u) * 92); inset-inline-end: 12%; width: calc(var(--u) * 128); aspect-ratio: 1; border-radius: 50%; background: var(--gm-sun); } html.look-game.dm .gm-sun { box-shadow: 0 0 0 calc(var(--u) * 22) color-mix(in srgb, var(--pastel) 8%, transparent); }
 html.look-game.gm-run .gm-par { display: block; position: absolute; bottom: calc(var(--gd) - 2px); inset-inline-start: 0; will-change: transform; } html.look-game .gm-par svg { display: block; overflow: visible; }
 html.look-game.gm-run .gm-world { position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; width: max-content; will-change: transform; }
-html.look-game.gm-run :is(.gm-meets, .gm-gates, .gm-world ol, .gm-world ul) { display: flex; }
-html.look-game.gm-run :is(.gm-st, .gm-gt, .gm-tail, .gm-start) { position: relative; flex: none; width: calc(var(--u) * var(--l)); height: 100%; }
+html.look-game.gm-run :is(.gm-gates, .gm-gates ul) { display: flex; } html.look-game.gm-run .gm-meets { position: relative; flex: none; height: 100%; } html.look-game.gm-run :is(.gm-scroll, .gm-term) { height: 100%; }
+html.look-game.gm-run :is(.gm-gt, .gm-tail, .gm-start) { position: relative; flex: none; width: calc(var(--u) * var(--l)); height: 100%; }
 html.look-game.gm-run .gm-start { width: var(--sw); }
 html.look-game.gm-run .gm-svg { position: absolute; z-index: 1; inset-inline-start: 0; bottom: calc(var(--gd) - var(--u) * 160); width: 100%; height: calc(var(--u) * 460); will-change: transform; }
-html.look-game.gm-run .gm-cs { position: absolute; z-index: 1; inset: 0; will-change: transform; } html.look-game.gm-run .gm-cs .gm-svg { will-change: auto; }
-html.look-game:not(.gm-run) .gm-cs { position: absolute; inset: auto 0 0; } html.look-game:not(.gm-run) .gm-cs .gm-svg { position: absolute; inset: auto 0 0; }
 html.look-game.gm-run .gm-start .gm-svg { width: calc(var(--u) * 720); }
-html.look-game.gm-run .gm-sum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.look-game.gm-run .gm-h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* لافتة اللقاء ثابتة فوق الطالب ما دام بين الأكوام (game.js يعاكس حركة العالم) */
+html.look-game.gm-run .gm-bd { --bw: min(25rem, 100vw - 16px); position: absolute; z-index: 3; top: 62px; inset-inline-start: max(8px, var(--wx) - var(--bw) / 2); width: var(--bw); opacity: 0; pointer-events: none; will-change: transform; } html.look-game.gm-run .gm-bd.on { opacity: 1; pointer-events: auto; }
+html.look-game.gm-run .gm-tot { position: absolute; z-index: 2; inset-inline-end: calc(var(--u) * 34); width: calc(var(--u) * 184); min-width: 12.5rem; --tp: max(var(--u) * 40, min(var(--u) * 156, var(--sh) - var(--u) * 118 - 362px)); bottom: calc(var(--gd) + var(--tp)); } html.look-game.gm-run .gm-tot.cap { --tp: max(var(--u) * 40, min(var(--u) * 156, var(--sh) - var(--u) * 118 - 436px)); } html.look-game.gm-run .gm-tot::before, html.look-game.gm-run .gm-tot::after { content: ""; position: absolute; z-index: -1; top: 100%; height: var(--tp); width: calc(var(--u) * 8); inset-inline-start: 18%; background: var(--gm-pole); } html.look-game.gm-run .gm-tot::after { inset-inline: auto 18%; }
 html.look-game.gm-run .gm-big { position: absolute; z-index: 2; top: 66px; inset-inline-start: var(--gm-x); width: min(calc(var(--u) * 640 - var(--gm-x)), 44rem); }
 html.look-game.gm-run .gm-start::before, html.look-game.gm-run .gm-start::after { content: ""; position: absolute; top: 100px; bottom: var(--gd); width: calc(var(--u) * 14); background: var(--gm-pole); inset-inline-start: calc(var(--gm-x) + 4rem); } html.look-game.gm-run .gm-start::after { inset-inline-start: calc(min(var(--u) * 640, 44rem + var(--gm-x)) - 5rem); }
 html.look-game.gm-run .gm-soil { position: absolute; z-index: 3; inset-inline-start: var(--gm-x); bottom: var(--gm-draft, 0px); height: calc(var(--u) * 102); width: calc(100vw - var(--gm-x) * 2); color: var(--white); align-content: center; }
  html.look-game .gm-hint.off { opacity: 0; } html.look-game .gm-hint { color: var(--pastel); }
 html.look-game .gm-hint i { width: 12px; height: 12px; border: solid var(--citrus); border-width: 0 3px 3px 0; transform: translateY(-3px) rotate(45deg); }
 /* اللافتة فوق عملات مرحلتها، على عمودين وراها */
-html.look-game.gm-run :is(.gm-st, .gm-gt) .gm-sign { position: absolute; z-index: 2; top: 64px; inset-inline-start: calc(var(--u) * var(--m)); width: max-content; max-width: min(19.5rem, 80vw); min-width: 13rem; transform: translateX(50%); } html.look-game[dir="ltr"].gm-run :is(.gm-st, .gm-gt) .gm-sign { transform: translateX(-50%); }
-html.look-game.gm-run .gm-st::before, html.look-game.gm-run .gm-st::after { content: ""; position: absolute; top: 90px; bottom: var(--gd); inset-inline-start: calc(var(--u) * var(--m) - 5.2rem); width: calc(var(--u) * 9); background: var(--gm-pole); } html.look-game.gm-run .gm-st::after { inset-inline-start: calc(var(--u) * var(--m) + 4.8rem); }
+html.look-game.gm-run .gm-gt .gm-sign { position: absolute; z-index: 2; top: 64px; inset-inline-start: calc(var(--u) * var(--m)); width: max-content; max-width: min(19.5rem, 80vw); min-width: 13rem; transform: translateX(50%); } html.look-game[dir="ltr"].gm-run .gm-gt .gm-sign { transform: translateX(-50%); }
 /* الطالب */
 html.look-game.gm-run .gm-man { position: absolute; z-index: 3; inset-inline-start: calc(var(--wx) - var(--u) * 60); bottom: calc(var(--gd) - var(--u) * 10); width: calc(var(--u) * 120); height: calc(var(--u) * 170); transform: scaleX(1); will-change: transform; } html.look-game[dir="rtl"].gm-run .gm-man { transform: scaleX(-1); }
-html.look-game .gm-man { contain: layout style; } html.look-game .gm-man svg { display: block; width: 100%; height: 100%; overflow: visible; }
+html.look-game .gm-man { contain: layout style; pointer-events: none; } html.look-game .gm-man svg { display: block; width: 100%; height: 100%; overflow: visible; }
 html.look-game .gm-hero [data-l^="t"] { translate: 1px -44px; } html.look-game .gm-hero [data-l="t2"] { translate: -2px -44px; } html.look-game .gm-hero [data-l^="s"] { translate: 0 23px; } html.look-game .gm-hero [data-l="a1"] { translate: -2px -86px; } html.look-game .gm-hero [data-l="a2"] { translate: 6px -86px; }
 /* العدّاد */
 html.look-game.gm-run .gm-hud { position: absolute; z-index: 4; top: 8px; inset-inline: var(--gm-x); display: flex; gap: .5rem; align-items: center; }
@@ -147,10 +170,10 @@ html.look-game .gm-hp i { position: absolute; inset: 0; border-radius: 5px; back
 html.look-game .gm-hp u { position: absolute; top: -3px; inset-inline-start: calc(var(--f) * 100% - 4px); width: 4px; height: 16px; border-radius: 2px; background: var(--emerald); } html.look-game.dm .gm-hp u { background: var(--pastel); }
 html.look-game .site a.gm-skip { display: inline-flex; align-items: center; height: 44px; padding: 0 1rem; border-radius: 22px; background: var(--gm-board); color: var(--white); font-weight: 500; font-size: 1rem; text-decoration: none; } html.look-game .site a.gm-skip:hover { background: var(--green); }
 /* العملة اللي انجمعت تصير نقطة صغيرة مكانها */
-html.look-game .gm-st .got { --gm-c0: var(--emerald); --gm-c1: transparent; --gm-c2: transparent; --gm-c3: transparent; } html.look-game.dm .gm-st .got { --gm-c0: var(--citrus); }
+html.look-game .gm-pile .got { --gm-c0: var(--emerald); --gm-c1: transparent; --gm-c2: transparent; --gm-c3: transparent; } html.look-game.dm .gm-pile .got { --gm-c0: var(--citrus); }
 /* المراحل البعيدة عن الشاشة ما تنرسم، ولافتاتها تبقى في الصفحة */
-html.look-game.gm-run .gm-world .away > :is(.gm-svg, .gm-cs) { display: none; }
-html.look-game.gm-run .gm-st .fg { transform: translateY(150px); } html.look-game.gm-run .gm-st.done .fg { transform: none; }
+html.look-game.gm-run .gm-world .away > .gm-svg { display: none; }
+html.look-game.gm-run .gm-pile .fg { transform: translateY(74px); } html.look-game.gm-run .gm-pile.done .fg { transform: none; }
 
 @media (max-width: 899px) {
   html.look-game .site .gm-h1 { font-size: min(15.6vw, 7.4svh, 6rem); } html.look-game .site.en .gm-h1 { font-size: min(8.4vw, 5svh, 3.5rem); }
@@ -197,11 +220,12 @@ html.look-game .site.en .gm-h1 { font-family: var(--latin); font-size: min(8.4vw
 /* ===== الحركة ===== */
 @media (prefers-reduced-motion: no-preference) {
   html.look-game .site .gm-btn { transition: background-color .15s, transform .1s, box-shadow .1s; }
- html.look-game .gm-st .fg { transition: transform .5s cubic-bezier(.2, 1.3, .4, 1); } html.look-game .gm-hint { transition: opacity .25s; }
+ html.look-game .gm-pile .fg { transition: transform .5s cubic-bezier(.2, 1.3, .4, 1); } html.look-game.gm-run .gm-bd { transition: opacity .2s; } html.look-game .gm-bd li.on { animation: gm-card .3s ease-out; } html.look-game .gm-bd li.on .gm-em { animation: gm-hit .4s ease-out; } html.look-game .gm-hint { transition: opacity .25s; }
   html.look-game .gm-hud.hit .gm-hb > .gm-ci, html.look-game .gm-hud.hit .gm-hs b { animation: gm-hit .45s ease-out; }
   html.look-game .gm-hint i { animation: gm-nudge 1.1s 1.2s ease-in-out 3; } html.look-game.js-motion .gm-big { animation: gm-drop .7s cubic-bezier(.2, 1.1, .3, 1) both; }
   html.look-game .gm-burst svg { animation: gm-burst 1.5s var(--d) cubic-bezier(.15, .7, .4, 1) both; }
   @keyframes gm-hit { 40% { transform: scale(1.35); } }
+  @keyframes gm-card { from { opacity: 0; transform: translateY(8px); } }
   @keyframes gm-nudge { 50% { transform: translateY(4px) rotate(45deg); } }
   @keyframes gm-drop { from { opacity: 0; transform: translateY(-28px); } }
   @keyframes gm-burst { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } 60% { opacity: 1; transform: translate(var(--x), var(--y)); } 100% { opacity: 0; transform: translate(calc(var(--x) * 1.12), calc(var(--y) + 150px)); } }

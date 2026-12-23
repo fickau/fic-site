@@ -135,7 +135,7 @@ html.look-city .srch, html.look-city .srch :is(a, kbd), html.look-city .toaster 
 .ct-sec { display: flex; align-items: center; min-height: 118vh; min-height: 118svh; padding: 3rem var(--ct-x); }
 .ct-pane { width: min(29rem, 40vw); padding: clamp(1.5rem, 2.2vw, 2.25rem); background: var(--ct-surf); box-shadow: var(--ct-3d); }
 .site .ct-pane h2 { margin: 0 0 1rem; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.625rem); line-height: 1.35; font-weight: 700; color: var(--head); text-wrap: balance; } .site .ct-pane h2 a { color: inherit; text-underline-offset: .25em; text-decoration-thickness: 2px; text-decoration-color: var(--citrus); }
-.ct-pane p { margin: 0; line-height: 1.8; } .ct-pane .ct-more { margin-top: 1.5rem; } .ct-k { color: var(--muted); font-weight: 500; }
+.ct-pane p { margin: 0; line-height: 1.8; } .ct-pane .ct-more { margin-top: 1.5rem; } .ct-k { color: var(--muted); font-weight: 500; } .ct-pane .ct-old { margin: -.35rem 0 1rem; color: var(--muted); }
 
 /* الأبراج */
 .ct-meets { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .ct-meets::-webkit-scrollbar { display: none; }
@@ -171,6 +171,7 @@ html.look-city .srch, html.look-city .srch :is(a, kbd), html.look-city .toaster 
   .ct-pane { width: 100%; padding: 1.25rem 1.25rem 1.4rem; } .site .ct-pane h2 { font-size: 1.625rem; margin-bottom: .6rem; }
   /* الشارع: بطاقات تنسحب، والكاميرا تمشي معها */
   .ct-tw { padding-inline: 0; } .ct-tw .ct-pane { padding: 0; background: none; box-shadow: none; } .ct-tw h2 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .ct-tw .ct-pane .ct-old { margin: 0 calc(1rem + 8px) .75rem 1rem; padding: .4rem 1rem .5rem; background: var(--ct-surf); box-shadow: var(--ct-3s); line-height: 1.6; }
   .ct-meets { padding: 4px 10vw 10px; gap: 1rem; } .ct-meets li { flex-basis: 80vw; background: var(--ct-surf); box-shadow: var(--ct-3s); padding: 0 1rem .85rem; align-content: start; }
   .site .ct-meets img, .ct-wins { width: calc(100% + 2rem); max-width: none; margin: 0 -1rem .85rem; aspect-ratio: 2.6 / 1; } .ct-ls .ct-al { display: none; } .ct-c b { font-size: 2.75rem; } .site .ct-meets h3 { font-size: 1.125rem; }
   .ct-tw .ct-step { margin: .25rem 1rem 0; padding: 5px; background: var(--ct-surf); box-shadow: var(--ct-3s); margin-inline-end: calc(1rem + 8px); } .ct-tw .ct-step button { box-shadow: none; }

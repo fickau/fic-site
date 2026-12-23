@@ -1,8 +1,9 @@
 // هندسة شكل «السهم»: سهم النادي شريط مطوي عملاق يصعد وينزل فوق الحي، مرسوم متساوي القياس (isometric) بنسبة 2:1، وينحسب وقت البناء من محتوى الموقع.
 // الشاشة: X = (x − y) × 12، و Y = (x + y) × 6 − z.
-// تسع نقاط على الشريط = لقاءات src/content/record/index.yaml بترتيبها. ارتفاع كل نقطة = الحضور × K بالضبط، وتحتها برج نوافذه المضيئة = الحضور حرفيًا.
+// نقاط الشريط = آخر CAP لقاءات من src/content/record/index.yaml بترتيبها، فالرسم ما يطول مهما زادت اللقاءات. الأقدم منها يتلخص نصًا ومعه رابط الفعاليات. ارتفاع كل نقطة = الحضور × K بالضبط، وتحتها برج نوافذه المضيئة = الحضور حرفيًا.
 // الصعود الأخير ورأس السهم هو القادم: بلا رقم. لو ما تطابق العدد يوقف البناء. الأصناف تلوّنها src/styles/rise.css.
 const U = 12, FL = 15, PER = 4, K = 4, P = 9, BASE = 16; // K بكسل لكل حضور، و BASE قاعدة موحّدة تحت كل الأبراج
+export const CAP = 9; // أكثر عدد لقاءات ينرسم
 export type Pt = [number, number];
 export type Box = [number, number, number, number]; // يسار، أعلى، يمين، أسفل
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -126,16 +127,16 @@ const TA = 2.4, WU = .75, TB = PER * WU; // خانة الشباك 0.75 وحدة
 export interface Tower { svg: string; halo: string; top: Pt; box: Box; h: number }
 export function tower(count: number, i: number, cx: number, cy: number, id: string, no = 0): Tower {
   const x0 = cx - TA / 2, x1 = cx + TA / 2, y0 = cy - TB / 2, y1 = cy + TB / 2, h = BASE + count * K, z0 = BASE + 5;
-  const w = winR[SHAPE[i % 9]], floors = Math.ceil(count / PER);
+  const w = winR[SHAPE[i % 9]], floors = Math.ceil(count / PER), fl = Math.min(FL, (h - z0 + 6) / floors); // لقاء حضوره قليل: أدواره أقصر شوي حتى تكفي كل نوافذه
   let d = '', n = 0;
   // من فوق لتحت: الدور الناقص هو الأخير تحت
   for (let f = 0; f < floors; f++) for (let k = 0; k < PER && n < count; k++, n++) {
-    const [sx, sy] = at(x1, y1 - k * WU, h - (f + 1) * FL - 1); d += `M${sx + w[0]} ${sy - w[0] / 2 - w[1]}${w[2]}`;
+    const [sx, sy] = at(x1, y1 - k * WU, h - (f + 1) * fl - 1); d += `M${sx + w[0]} ${sy - w[0] / 2 - w[1]}${w[2]}`;
   }
   if (n !== count) throw new Error(`rise: برج «${i + 1}» فيه ${n} نافذة والحضور ${count}`);
-  if (h - floors * FL < z0 - 6) throw new Error(`rise: نوافذ برج «${i + 1}» أطول من ارتفاعه`);
+  if (h - floors * fl < z0 - 6.01) throw new Error(`rise: نوافذ برج «${i + 1}» أطول من ارتفاعه`);
   let slab = '', fin = '';
-  for (let f = 4; f < floors; f += 4) slab += poly([at(x1, y1, h - f * FL), at(x1, y0, h - f * FL)], false);
+  for (let f = 4; f < floors; f += 4) slab += poly([at(x1, y1, h - f * fl), at(x1, y0, h - f * fl)], false);
   for (let k = 1; k < 4; k++) fin += poly([at(x0 + k * .6, y1, BASE), at(x0 + k * .6, y1, h)], false);
   const [tx, ty] = at(cx, y1 + 1.1, 1);
   const sign = no ? box(cx - .95, y1 + .8, cx + .95, y1 + 1.1, 0, 22, ' s') + `<text class="num no" transform="matrix(1 .5 0 1 ${tx} ${ty - 3})" text-anchor="middle">${no}</text>` : '';
@@ -175,6 +176,7 @@ const foldOf = (x: number, y: number, z: number): Pt => at(x + TX - WX, y, z);
 
 /** السهم وأبراجه: من البعيد للقريب، والضربات الصاعدة فوق النازلة مثل الشعار. */
 export function arrow(counts: number[], pre: string, labels = true) {
+  if (counts.length > CAP) throw new Error(`rise: ${counts.length} لقاء في الرسم والحد ${CAP}`);
   const N = counts.length, pl = plan(counts), best = counts.indexOf(Math.max(...counts));
   const ts = counts.map((n, i) => tower(n, i, pl[i][0], pl[i][1], `${pre}${i}`, labels ? i + 1 : 0));
   const drawn = counts.reduce((a, b) => a + b, 0), wins = ts.reduce((s, t) => s + (t.svg.match(/ id="[^"]+" d="([^"]*)"/)![1].match(/z/g) ?? []).length, 0);
