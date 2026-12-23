@@ -9,3 +9,4 @@ audit-report.md
 dist-note
 .wrangler
 .dev.vars
+dist-*

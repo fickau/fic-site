@@ -1,0 +1,12 @@
+---
+// رأس الصفحات الداخلية في شكل «الحشد»: عدد قليل من المجسمات بوقفة تناسب الصفحة (src/lib/crowd.ts).
+import { poses, type Pose } from '../lib/crowd';
+interface Props { pose: Pose }
+const p = poses[Astro.props.pose];
+const back = Astro.props.pose === 'read' || Astro.props.pose === 'speak' ? '' : p.props;
+---
+<svg class={`cr-pose p-${Astro.props.pose}`} viewBox="0 0 520 190" width="520" height="190" aria-hidden="true" focusable="false">
+  {back && <path class="prop" d={back} />}
+  {[...p.spots].sort((a, b) => a.y - b.y).map((s, i) => <g transform={`translate(${s.x} ${s.y})${s.r ? `rotate(${s.r})` : ''}scale(${s.s})`}><use href={s.k === 'exp' ? '#cr-g-exp' : s.k === 'alm' ? '#cr-g-alm' : '#cr-g'} class={`i ${s.k ?? 'std'}`} style={`--i:${i}`} /></g>)}
+  {p.props && !back && <path class="prop" d={p.props} />}
+</svg>

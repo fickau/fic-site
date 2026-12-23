@@ -1,0 +1,12 @@
+---
+// لمسة الصفحات الداخلية في شكل «اللعبة»: قطعة أرض قصيرة والطالب واقف عليها، وراية. في صفحة الخطأ (end) الأرض تنقطع قدامه.
+import GameDefs from './GameDefs.astro';
+import { HERO, step, palm, flagArt } from '../lib/game';
+const { end = false } = Astro.props as { end?: boolean };
+---
+<GameDefs />
+<div class:list={['gm-art', { end }]} aria-hidden="true">
+  <svg viewBox={end ? "0 -220 420 236" : "0 -240 420 240"} width="420" height={end ? 236 : 240} focusable="false"><Fragment set:html={end
+    ? palm(60, 150) + `<path class="k1" d="M0 0H270v6q0 10-10 10H0z"/><path class="k2" d="M0 0H270v4H0z"/>` + `<g transform="translate(222)" class="gm-hero">${HERO}</g>` + [300, 336, 372].map((x, i) => `<circle class="gap" cx="${x}" cy="${-4 - i * 3}" r="5"/>`).join('')
+    : palm(46, 140) + step(250, 170, 34) + `<g transform="translate(340 -34)">${flagArt(0)}</g>` + `<g transform="translate(160)" class="gm-hero">${HERO}</g>`} /></svg>
+</div>

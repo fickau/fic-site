@@ -3,7 +3,24 @@
 // الخط هنا رسم خاص بهذه الصفحة (ليس RiseLine)، والنقاط أدناه تصفه: صعود، هبوط حاد، ثم صعود من جديد.
 import Base from '../layouts/Base.astro';
 import { page } from '../lib/url';
+import { getEntry } from 'astro:content';
+import { lookOf } from '../lib/looks';
+import CityArt from '../components/CityArt.astro';
+import CityMap from '../components/CityMap.astro';
+import CrowdPose from '../components/CrowdPose.astro';
+import RiseArt from '../components/RiseArt.astro';
+import DeepArt from '../components/DeepArt.astro';
+import GameArt from '../components/GameArt.astro';
 const path = Astro.url.pathname;
+// في الشكل السادس «الحي»: أرض مسوّرة بلا مبنى بدل الخط
+const city = lookOf((await getEntry('site', 'index'))?.data.look) === 'city';
+const crowd = lookOf((await getEntry('site', 'index'))?.data.look) === 'crowd';
+// في شكل «السهم»: الشريط ناقصة منه قطعة بدل الخط
+const rise = lookOf((await getEntry('site', 'index'))?.data.look) === 'rise';
+// في شكل «الأعماق»: شبكة صيد فاضية بدل الخط
+const deep = lookOf((await getEntry('site', 'index'))?.data.look) === 'deep';
+// في شكل «اللعبة»: رصيف قصير ينقطع بدل الخط
+const game = lookOf((await getEntry('site', 'index'))?.data.look) === 'game';
 const up1 = '20,330 90,296 150,312 220,262 290,278 360,226 430,240 500,186 560,198';
 const dip = '560,198 640,338';
 const up2 = '640,338 700,300 770,314 840,246 910,262 980,190 1050,204 1110,122 1150,76';
@@ -21,13 +38,20 @@ const up2 = '640,338 700,300 770,314 840,246 910,262 980,190 1050,204 1110,122 1
       </div>
       <h1 class="title" aria-label="هذه الصفحة خرجت من التداول"><span aria-hidden="true" class="tw">هذه الصفحـــة خرجـــت من التـــداول</span><span aria-hidden="true" class="tp">هذه الصفحة خرجت من التداول</span></h1>
       <p>الرابط خاطئ أو الصفحة نُقلت. الخط ما زال صاعدًا، فاختر وجهتك.</p>
+      {deep && <p class="dp-nf">الشبكة طلعت فاضية.</p>}
       <div class="actions">
         <a class="btn" href={page('', path)}>الصفحة الرئيسية</a>
         <a class="btn ghost" href={page('events', path)}>الفعاليات</a>
         <a class="btn ghost" href={page('newsletter', path)}>النشرة الأسبوعية</a>
         <a class="btn ghost" href={page('membership', path)}>العضويات</a>
       </div>
+      {city && <CityArt />}
+      {crowd && <CrowdPose pose="fallen" />}
+      {rise && <RiseArt />}
+      {deep && <DeepArt />}
+      {game && <GameArt end />}
     </div>
+    {city && <CityMap />}
   </div>
 </Base>
 

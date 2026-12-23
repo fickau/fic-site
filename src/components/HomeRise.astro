@@ -1,0 +1,162 @@
+---
+// الرئيسية بشكل «السهم» (فكرة المالك): سهم النادي شريط مطوي عملاق فوق حي مرسوم. صعوده ونزوله هو حضور اللقاءات بترتيبها، وتحت كل نقطة برج نوافذه المضيئة = الحضور.
+// المشهد (rs-stage) ثابت في الشاشة، والكاميرا (src/scripts/rise.js) تمشي مع السهم من ذيله لرأسه مع التمرير، ومعها عربة. بدون جافاسكربت يبان السهم كامل ثابت، وكل اللقاءات مكتوبة.
+// الرسم ينحسب وقت البناء في src/lib/rise.ts. كل رقم ونص هنا من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, iso } from '../lib/format';
+import { loadHome } from '../lib/home';
+import { loadEvents } from '../lib/events';
+import { rise, cart, walker, seat, type Pt } from '../lib/rise';
+import Leader from './Leader.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { about, latest, nextEvent, tracks } = await loadHome();
+const quiz = (await getEntry('quiz', 'index'))?.data;
+const rec = (await getEntry('record', 'index'))?.data;
+const meets = rec?.meetings ?? [];
+const total = meets.reduce((s, m) => s + m.count, 0), N = meets.length;
+// صورة اللقاء وتاريخه: نفس مطابقة شكل «الحي». الصورة بكلمة من عنوان اللقاء، والتاريخ والروابط من الفعالية المربوطة بالصورة نفسها. وما ينقص ما ينكتب.
+const PICS: [string, string][] = [['التعريفي', 'intro-meeting'], ['خطوتك الاستثمارية', 'investment-step'], ['بوصلة الاستثمار', 'investment-compass'], ['العالمي للمحاسبة', 'beyond-numbers'], ['EY', 'tax-workshop-ey'], ['غرفة جدة', 'riyadiyoon-booth']];
+const photos = await getCollection('photos');
+const events = await loadEvents();
+const top = Math.max(0, ...meets.map((m) => m.count));
+const info = meets.map((m, i) => {
+  const id = PICS.find(([k]) => m.title.includes(k))?.[1], p = photos.find((x) => x.id === id)?.data;
+  const e = p?.event ? events.find((x) => x.slug === p.event) : undefined;
+  return { ...m, i, p, e, date: e ? (m.title.includes('يومان') ? `من ${arDate(e.date)}` : arDate(e.date)) : '', best: m.count === top };
+});
+const levels = quiz?.levels ?? [];
+const R = rise(meets.map((m) => m.count), tracks.length, latest ? String(latest.issue) : '', about.values.length, levels.length);
+const [vx, vy, vw, vh] = R.view;
+const pos = ([x, y]: Pt) => `left:${Math.round(x - vx)}px;top:${Math.round(y - vy)}px`;
+const put = ([x, y]: Pt) => `translate(${Math.round((x - vx) * 10) / 10}px,${Math.round((y - vy) * 10) / 10}px)`;
+const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${rec ? ` في ${rec.year}` : ''}`;
+const plural = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : 'لقاءً');
+const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
+const data = { view: R.view, stops: R.stops, route: R.route, bases: R.towers.map((t) => t.box[3]), walks: R.walks, n: meets.map((m) => m.count) };
+// بطاقة لقاء بلا صورة: الأبراج التسعة مصغّرة بارتفاع حضورها، وبرج هذا اللقاء مضيء
+const bh = (n: number) => Math.round((n / top) * 84), bars = info.map((m) => ({ x: 8 + m.i * 24, h: bh(m.count) }));
+const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
+---
+{/* ارتفاع شريط «نسخة أولية» ينقص من الواجهة، حتى يبان السهم والعدّاد كاملين من أول شاشة */}
+<script is:inline>(function () { var d = document.querySelector('.draft'); if (d) document.documentElement.style.setProperty('--rs-draft', d.offsetHeight + 'px'); })();</script>
+<div class="rs-home" data-rs-home style={`--n:${N}`}>
+  <div class="rs-stage" data-rs-stage data-at="hero">
+    <i class="rs-orb" data-rs-orb aria-hidden="true"></i>
+    <div class="rs-cam" data-rs-cam style={`width:${vw}px;height:${vh}px`}>
+      {/* من تحت لفوق: الحي، ستار الغروب، السهم وأبراجه، الهالة، ثم اللي يتحرك. كل طبقة تتحرك بـ transform أو opacity بس. */}
+      <svg class="rs-map" viewBox={R.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false" set:html={R.ground} />
+      <i class="rs-veil" data-rs-veil></i>
+      <svg class="rs-map" viewBox={R.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false" set:html={R.svg} />
+      <svg class="rs-map rs-glow" data-rs-glow viewBox={R.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false" set:html={R.halo} />
+      <i class="rs-mv" style={`transform:${put(R.seat)}`} aria-hidden="true"><svg class="rs-map" width="1" height="1" focusable="false" set:html={seat()} /></i>
+      {R.walks.map((w) => <i class="rs-mv" data-rs-walk style={`transform:${put(w[0])}`} aria-hidden="true"><svg class="rs-map" width="1" height="1" focusable="false" set:html={walker()} /></i>)}
+      <i class="rs-mv" data-rs-cart style={`transform:${put(R.route[0])}`} aria-hidden="true"><svg class="rs-map" width="1" height="1" focusable="false" set:html={cart()} /></i>
+      <nav class="rs-pins" aria-label="محطات السهم">
+        {meets.map((m, i) => <button class="rs-pin num" type="button" data-in="trip" data-t={i} style={pos(R.folds[i])}><span class="vh">{m.title}</span>{m.count}</button>)}
+        {tracks.map((t, i) => R.gates[i] && <a class="rs-pin num rs-under" data-in="gates" href={page('membership', path) + `#track-${t.code}`} aria-label={t.name} style={pos(R.gates[i])}>{t.members ?? t.name}</a>)}
+        {about.values.map((v, i) => R.piers[i] && <span class="rs-pin" data-in="square" style={pos(R.piers[i])}>{v.title}</span>)}
+        {levels.map((l, i) => R.rungs[i] && <span class="rs-pin rs-side" data-in="line" style={pos(R.rungs[i])}>{l.word}</span>)}
+        <a class="rs-pin rs-you" data-in="hero line head" href={page('membership', path)} style={pos(R.spots.seat)}>مكانك</a>
+      </nav>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="rs-data" set:html={JSON.stringify(data)}></script>
+
+  <div class="rs-flow">
+    <section class="rs-hero" data-stop="hero">
+      <div class="rs-say" data-rs-say>
+        <h1 class="title rs-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span class="rs-l" style={`--w:${i}`} aria-hidden="true">{l.split(' ').map((w, k) => <>{k ? ' ' : ''}<span>{w}</span></>)}</span>{i ? '' : ' '}</>)}</h1>
+        <p class="rs-lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+        <p class="rs-act"><a class="rs-btn" href={page('membership', path)}>انضم للنادي</a><a class="rs-a" href={page('about', path)}>من نحن</a></p>
+        {total > 0 && <p class="rs-sum" data-rs-sumbox>
+          <span class="vh">{total}</span><b data-rs-sum aria-hidden="true">{total}</b>
+          <span>حالة حضور في {N} {plural(N)}</span>
+          <small>صعود السهم ونزوله هو حضور لقاءاتنا</small>
+        </p>}
+      </div>
+    </section>
+
+    {N > 0 && <section class="rs-trip" data-stop="trip" id="rs-trip" aria-labelledby="rs-th">
+      <div class="rs-hold"><div class="rs-pane" data-rs-pane>
+        <div class="rs-intro"><h2 id="rs-th">من لقاءات النادي</h2><p>ارتفاع السهم عند كل محطة هو حضور لقائها، وكل نافذة مضيئة تحته حضور واحد.</p></div>
+        <div class="rs-step" data-rs-step dir="ltr" hidden>
+          <button type="button" data-go="-1" aria-label="المحطة السابقة"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={arrowL} /></svg></button>
+          <p data-rs-where>{meets.map((_, i) => <span hidden={i > 0}>{`المحطة ${i + 1} من ${N}`}</span>)}</p>
+          <button type="button" data-go="1" aria-label="المحطة التالية"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={arrowR} /></svg></button>
+        </div>
+        <ol class="rs-cards" data-rs-cards>
+          {info.map((m) => <li class:list={{ on: m.i === 0 }}>
+              {m.p ? <img src={asset(m.p.image, path)} alt={m.p.caption} width="800" height="450" loading="lazy" />
+                : <span class="rs-spark" aria-hidden="true"><svg viewBox={`0 0 ${N * 24 + 8} 100`} width={N * 24 + 8} height="100">{bars.map((b, k) => <rect class={k === m.i ? "on" : undefined} x={b.x} y={96 - b.h} width="16" height={b.h} />)}</svg></span>}
+              <p class="rs-c"><b>{m.count}</b><span>حالة حضور</span></p>
+              <div class="rs-w"><h3>{m.title}</h3>
+                {m.date && <p class="rs-d">{m.date}</p>}
+                {m.best && <p class="rs-flag"><i aria-hidden="true"></i><span>الراية لأعلى حضور</span></p>}
+                {m.e && <p class="rs-ls"><a class="rs-a" href={page(`events/${m.e.slug}`, path)}>صفحة الفعالية</a><a class="rs-a" href={page(`events/${m.e.slug}`, path) + '#album'}>افتح الألبوم</a></p>}
+              </div>
+            </li>)}
+        </ol>
+        <p class="vh" aria-live="polite" data-rs-live></p>
+        <p class="rs-more rs-all"><a class="rs-a" href={page('events', path)}>كل الفعاليات</a></p>
+      </div></div>
+    </section>}
+
+    <section class="rs-sec" data-stop="gates">
+      <div class="rs-pane">
+        <h2>العضويات</h2>
+        <p class="rs-sub">ثلاثة أدراج تصعد إلى السهم، درج لكل مسار.</p>
+        <ul class="rs-gates">
+          {tracks.map((t) => <li><a href={page('membership', path) + `#track-${t.code}`}>
+            {t.members && <b>{t.members}</b>}
+            <span><strong>{t.name}</strong>{t.members && <em>{members(t.members)}</em>}<small>{t.audience}</small></span>
+          </a></li>)}
+        </ul>
+        <p class="rs-more"><a class="rs-btn" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
+      </div>
+    </section>
+
+    <div class="rs-ldr"><Leader /></div>
+
+    {about.values.length > 0 && <section class="rs-sec" data-stop="square">
+      <div class="rs-pane">
+        <h2>قيمنا</h2>
+        {about.values.length === 4 && <p class="rs-sub">أربع قواعد تحمل السهم، قاعدة لكل قيمة.</p>}
+        <dl class="rs-vals">{about.values.map((v) => <div><dt>{v.title}</dt><dd>{v.body}</dd></div>)}</dl>
+      </div>
+    </section>}
+
+    {latest && <section class="rs-sec" data-stop="kiosk">
+      <div class="rs-pane">
+        <p class="rs-k">أحدث عدد من النشرة</p>
+        <h2>{latest.title}</h2>
+        <p>{arDate(latest.date)}</p>
+        <p class="rs-more"><a class="rs-btn" href={page(`newsletter/${latest.issue}`, path)}>{`اقرأ العدد ${latest.issue}`}</a></p>
+      </div>
+    </section>}
+
+    {quiz && levels.length > 0 && <section class="rs-sec" data-stop="line">
+      <div class="rs-pane">
+        <h2>{quiz.title}</h2>
+        <p>{quiz.lead}</p>
+        <ol class="rs-lv" reversed>{[...levels].reverse().map((l) => <li><b>{l.word}</b><span>{l.about}</span></li>)}</ol>
+        <p class="rs-more"><a class="rs-btn" href={page('quiz', path)}>ابدأ الاختبار</a></p>
+      </div>
+    </section>}
+
+    <section class="rs-sec rs-last" data-stop="head">
+      <div class="rs-pane">
+        <h2>مكانك</h2>
+        <p>رأس السهم للقاءات القادمة، وفيه مكان فارغ ينتظرك.</p>
+        {nextEvent && <div class="rs-next" data-next data-date={iso(nextEvent.date)}>
+          <p class="rs-k">الفعالية القادمة</p>
+          <h3><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h3>
+          <p>{[arDate(nextEvent.date), nextEvent.time, nextEvent.place].filter(Boolean).map((x, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<span>{x}</span></>)}</p>
+        </div>}
+        <p class="rs-more"><a class="rs-btn" href={page('membership', path)}>انضم للنادي</a><a class="rs-a" href={page('contact', path)}>تواصل معنا</a></p>
+      </div>
+    </section>
+  </div>
+  <Dated />
+</div>

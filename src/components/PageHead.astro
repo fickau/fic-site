@@ -4,8 +4,28 @@
 interface Props { text: string; stretched: string; lead?: string; parent?: { l: string; t: string }; }
 import RiseLine from './RiseLine.astro';
 import { page } from '../lib/url';
+import { getEntry } from 'astro:content';
+import { lookOf } from '../lib/looks';
+import CityArt from './CityArt.astro';
+import CityMap from './CityMap.astro';
+import { pageBand } from '../lib/crowd';
+import CrowdPose from './CrowdPose.astro';
+import RiseArt from './RiseArt.astro';
+import DeepArt from './DeepArt.astro';
+import GameArt from './GameArt.astro';
 const { text, stretched, lead, parent } = Astro.props;
 const path = Astro.url.pathname;
+// الشكل السادس «الحي»: مبنى القسم من الحي بجنب العنوان (src/styles/city.css)
+const city = lookOf((await getEntry('site', 'index'))?.data.look) === 'city';
+// الشكل السادس «الحشد»: مجسمات بوقفة تناسب الصفحة تحت العنوان (src/lib/crowd.ts)
+const crowd = lookOf((await getEntry('site', 'index'))?.data.look) === 'crowd';
+const pose = pageBand[path.replace(/^\/+/, '').replace(/\.html$/, '').split('/')[0]]?.pose ?? 'group';
+// شكل «السهم»: قطعة من الشريط ولافتة القسم بجنب العنوان (src/styles/rise.css)
+const rise = lookOf((await getEntry('site', 'index'))?.data.look) === 'rise';
+// شكل «الأعماق»: شريط ماء تحت العنوان فيه معلم القسم (src/components/DeepArt.astro)
+const deep = lookOf((await getEntry('site', 'index'))?.data.look) === 'deep';
+// شكل «اللعبة»: قطعة أرض والطالب واقف عليها تحت عنوان الصفحة (src/styles/game.css)
+const game = lookOf((await getEntry('site', 'index'))?.data.look) === 'game';
 ---
 <div class="pagehead">
   <div class="wrap">
@@ -18,5 +38,11 @@ const path = Astro.url.pathname;
     <h1 class="title" aria-label={text}><span aria-hidden="true" class="tw">{stretched}</span><span aria-hidden="true" class="tp">{text}</span></h1>
     {lead && <p>{lead}</p>}
     <slot />
+    {city && <CityArt />}
+    {crowd && <CrowdPose pose={pose} />}
+    {rise && <RiseArt />}
+    {deep && <DeepArt />}
+    {game && <GameArt />}
   </div>
+  {city && <CityMap />}
 </div>

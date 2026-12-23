@@ -21,6 +21,78 @@
    "en": "Home"
   },
   {
+   "ar": "الحي",
+   "en": "The district"
+  },
+  {
+   "ar": "الأرقام في جدول",
+   "en": "The numbers in a table"
+  },
+  {
+   "ar": "اللقاء",
+   "en": "Meeting"
+  },
+  {
+   "ar": "كل نافذة مضيئة حضور واحد",
+   "en": "Every lit window is one attendance"
+  },
+  {
+   "ar": "كل بلاطة أمام البوابة عضو",
+   "en": "Every paving tile in front of a gate is one member"
+  },
+  {
+   "ar": "خريطة الحي",
+   "en": "District map"
+  },
+  {
+   "ar": "أربع قواعد في الساحة، قاعدة لكل قيمة",
+   "en": "Four plinths in the square, one for each value"
+  },
+  {
+   "ar": "{} نافذة مضيئة، كل نافذة حضور واحد",
+   "en": "{1} lit windows, each one attendance"
+  },
+  {
+   "ar": "كل برج لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "Each tower is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "من {}",
+   "en": "From {1}"
+  },
+  {
+   "ar": "الراية لأعلى حضور",
+   "en": "The flag marks the highest attendance"
+  },
+  {
+   "ar": "البرج السابق",
+   "en": "Previous tower"
+  },
+  {
+   "ar": "البرج {} من {}",
+   "en": "Tower {1} of {2}"
+  },
+  {
+   "ar": "البرج التالي",
+   "en": "Next tower"
+  },
+  {
+   "ar": "كل إطار صورة في ألبومات الفعاليات",
+   "en": "Each frame is a photo in the event albums"
+  },
+  {
+   "ar": "كل ورقة على اللوحة خبر",
+   "en": "Each sheet on the board is a news item"
+  },
+  {
+   "ar": "الرقم على اللافتة رقم العدد",
+   "en": "The number on the sign is the issue number"
+  },
+  {
+   "ar": "كل دور وحدة في الهيكلة، وكل نافذة عضو فيها",
+   "en": "Each floor is a unit of the team, each window one of its members"
+  },
+  {
    "ar": "الصفحة غير موجودة",
    "en": "Page not found"
   },
@@ -3179,6 +3251,170 @@
   {
    "ar": "الخريجون",
    "en": "Alumni"
+  },
+  {
+   "ar": "الحشد",
+   "en": "The crowd"
+  },
+  {
+   "ar": "مكانك",
+   "en": "Your place"
+  },
+  {
+   "ar": "جيلٌ واعٍ،",
+   "en": "An aware generation,"
+  },
+  {
+   "ar": "اقتصادٌ مزدهر",
+   "en": "a thriving economy"
+  },
+  {
+   "ar": "السهم",
+   "en": "The Arrow"
+  },
+  {
+   "ar": "محطات السهم",
+   "en": "Stops on the arrow"
+  },
+  {
+   "ar": "صعود السهم ونزوله هو حضور لقاءاتنا",
+   "en": "The arrow rises and falls with attendance at our meetings"
+  },
+  {
+   "ar": "ارتفاع السهم عند كل محطة هو حضور لقائها، وكل نافذة مضيئة تحته حضور واحد.",
+   "en": "At each stop the arrow is as high as that meeting’s attendance. Every lit window below it is one attendance."
+  },
+  {
+   "ar": "المحطة السابقة",
+   "en": "Previous stop"
+  },
+  {
+   "ar": "المحطة التالية",
+   "en": "Next stop"
+  },
+  {
+   "ar": "المحطة {} من {}",
+   "en": "Stop {1} of {2}"
+  },
+  {
+   "ar": "ثلاثة أدراج تصعد إلى السهم، درج لكل مسار.",
+   "en": "Three stairways lead up to the arrow, one for each track."
+  },
+  {
+   "ar": "أربع قواعد تحمل السهم، قاعدة لكل قيمة.",
+   "en": "Four foundations carry the arrow, one for each value."
+  },
+  {
+   "ar": "رأس السهم للقاءات القادمة، وفيه مكان فارغ ينتظرك.",
+   "en": "The arrowhead is for the meetings to come, with an empty place waiting for you."
+  },
+  {
+   "ar": "كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "Each point on the arrow is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "قطعة ناقصة من السهم.",
+   "en": "A piece of the arrow is missing."
+  },
+  {
+   "ar": "كمّل من الرئيسية",
+   "en": "Carry on from the home page"
+  },
+  {
+   "ar": "الأعماق",
+   "en": "The depths"
+  },
+  {
+   "ar": "السطح",
+   "en": "Surface"
+  },
+  {
+   "ar": "اللقاءات",
+   "en": "Meetings"
+  },
+  {
+   "ar": "الشعاب",
+   "en": "The reef"
+  },
+  {
+   "ar": "النشرة والاختبار",
+   "en": "Newsletter and quiz"
+  },
+  {
+   "ar": "القاع",
+   "en": "Sea floor"
+  },
+  {
+   "ar": "كل سمكة حضور واحد",
+   "en": "Every fish is one attendance"
+  },
+  {
+   "ar": "تفاصيل الفعالية",
+   "en": "Event details"
+  },
+  {
+   "ar": "شعاب النادي",
+   "en": "The club reef"
+  },
+  {
+   "ar": "كل لؤلؤة عضو",
+   "en": "Every pearl is one member"
+  },
+  {
+   "ar": "الشبكة طلعت فاضية.",
+   "en": "The net came up empty."
+  },
+  {
+   "ar": "اللعبة",
+   "en": "The game"
+  },
+  {
+   "ar": "كل عملة حضور واحد",
+   "en": "Every coin is one attendance"
+  },
+  {
+   "ar": "مرّر لتمشي",
+   "en": "Scroll to walk"
+  },
+  {
+   "ar": "المرحلة",
+   "en": "Stage"
+  },
+  {
+   "ar": "تجاوز الرحلة",
+   "en": "Skip"
+  },
+  {
+   "ar": "أعضاء",
+   "en": "members"
+  },
+  {
+   "ar": "{} حالة حضور في {} لقاءات",
+   "en": "{1} attendances across {2} meetings"
+  },
+  {
+   "ar": "{} حالة حضور في {} لقاءً",
+   "en": "{1} attendances across {2} meetings"
+  },
+  {
+   "ar": "حالة حضور في {} لقاءً",
+   "en": "attendances across {1} meetings"
+  },
+  {
+   "ar": "صفحة الفعالية: «خطوتك الاستثمارية» مع أبيان المالية",
+   "en": "Event page: “Your Investment Step” with Abyan Capital"
+  },
+  {
+   "ar": "صفحة الفعالية: اليوم العالمي للمحاسبة",
+   "en": "Event page: International Accounting Day"
+  },
+  {
+   "ar": "صفحة الفعالية: ورشة EY الضريبية",
+   "en": "Event page: EY tax workshop"
+  },
+  {
+   "ar": "صفحة الفعالية: غرفة جدة التجارية (يومان)",
+   "en": "Event page: Jeddah Chamber of Commerce (two days)"
   }
  ]
 }
