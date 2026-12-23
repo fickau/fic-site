@@ -6,6 +6,7 @@
 - موقع ثابت بـ Astro، لوحة تحرير Keystatic، استضافة Cloudflare (`wrangler.jsonc`).
 - عربي RTL هو الأساس. الإنجليزي يتولد تلقائيًا بعد البناء من `scripts/make-en.mjs` وترجماته في `src/content/i18n/en.json`.
 - ثلاثة أشكال للمقارنة: `peak` (الشكل 4، الافتراضي) و`modern` (شكل الفيديو، `/video`) و`note` («الورقة»، `/note`). المعرّفة في `src/lib/looks.ts`.
+- شكل `doors` («الأبواب»، `/doors`): واجهة من أبواب فاتحة عليها رموز بارزة، كل باب ينفتح ويكشف اللي وراه. ملفاته `src/components/HomeDoors.astro` و`Door.astro` و`Relief.astro` و`src/lib/relief.ts` و`src/styles/doors.css` (أصنافه تبدأ بـ `dr-`) و`src/scripts/doors.js`.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.

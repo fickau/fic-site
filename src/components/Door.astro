@@ -1,0 +1,22 @@
+---
+// باب في شكل «الأبواب». زر حقيقي (aria-expanded) عليه الرقم والرمز والعنوان، ينفتح على مفصلته ويكشف اللي وراه (الـslot).
+// المحتوى داخل صندوق الباب نفسه، فما يتحرك شي حوله. double: مصراعان ينفتحان من النص. بدون جافاسكربت يظهر المحتوى مباشرة بلا باب.
+import Relief from './Relief.astro';
+interface Props { id: string; title: string; sym: string; n?: string | number; sub?: string; tone?: number | 'c'; class?: string; double?: boolean; big?: string; bigLabel?: string; ajar?: boolean }
+const { id, title, sym, n, sub, tone = 1, class: cls, double = false, big, bigLabel, ajar = false } = Astro.props;
+---
+<div class:list={['dr-door', `t-${tone}`, { double, aj: ajar }, cls]} data-dr-door>
+  <button class="dr-k" type="button" aria-expanded="false" aria-controls={id}>
+    <span class="dr-leaf">
+      <span class="f">
+        {n !== undefined && <span class="n">{n}</span>}
+        <Relief name={sym} />
+        <span class="tt">{big && <span class="bg"><b>{big}</b> {bigLabel && <span>{bigLabel}</span>}</span>}<span class="t">{title}</span>{sub && <span class="s">{sub}</span>}</span>
+      </span>
+      <i class="b" aria-hidden="true"></i><i class="e" aria-hidden="true"></i>
+    </span>
+    {double && <span class="dr-leaf lf2" aria-hidden="true"><span class="f"><slot name="two" /></span><i class="b"></i><i class="e"></i></span>}
+    <svg class="x" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg>
+  </button>
+  <div class="dr-in" id={id}><slot /><i class="dr-shade" aria-hidden="true"></i></div>
+</div>

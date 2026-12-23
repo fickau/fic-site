@@ -1,0 +1,38 @@
+---
+// إضاءة الرموز البارزة في شكل «الأبواب»: الضوء من أعلى اليسار. لكل حافة لمعة بيضاء وظل زمردي، ومعها ظل ساقط على الباب.
+// الظل فرق بين الشكل المموّه ونسخته المزاحة، فيطلع نفسه على أي مقاس وأي دقة شاشة. الألوان من global.css.
+const kinds = [
+  { id: 'up', soft: 6, d: 6, k: 1.15, edge: 1.3, ed: 1.8, ek: 0.85, drop: 7, dy: 8, op: 0.5 },
+  { id: 'dome', soft: 11, d: 9, k: 1.5, edge: 1.6, ed: 1.6, ek: 0.45, drop: 6, dy: 7, op: 0.5 },
+  { id: 'thin', soft: 2, d: 2, k: 1, edge: 0.7, ed: 1, ek: 0.7, drop: 2, dy: 2.5, op: 0.45 },
+];
+---
+<svg class="dr-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    {kinds.map((f) => (
+      <filter id={`dr-${f.id}`} filterUnits="userSpaceOnUse" x="-20" y="-20" width="260" height="260" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation={f.soft} result="b" /><feOffset in="b" dx={f.d} dy={f.d * 1.15} result="bo" />
+        <feGaussianBlur in="SourceAlpha" stdDeviation={f.edge} result="e" /><feOffset in="e" dx={f.ed} dy={f.ed * 1.15} result="eo" />
+        <feComposite in="b" in2="bo" operator="arithmetic" k2={f.k} k3={-f.k} result="l1" /><feComposite in="bo" in2="b" operator="arithmetic" k2={f.k} k3={-f.k} result="s1" />
+        <feComposite in="e" in2="eo" operator="arithmetic" k2={f.ek} k3={-f.ek} result="l2" /><feComposite in="eo" in2="e" operator="arithmetic" k2={f.ek * 0.6} k3={-f.ek * 0.6} result="s2" />
+        <feFlood class="hi" result="W" /><feFlood class="lo" result="G" />
+        <feComposite in="W" in2="l1" operator="in" result="w1" /><feComposite in="W" in2="l2" operator="in" result="w2" />
+        <feComposite in="G" in2="s1" operator="in" result="g1" /><feComposite in="G" in2="s2" operator="in" result="g2" />
+        <feMerge result="lit"><feMergeNode in="g1" /><feMergeNode in="g2" /><feMergeNode in="w1" /><feMergeNode in="w2" /></feMerge>
+        <feComposite in="lit" in2="SourceAlpha" operator="in" result="face" />
+        <feGaussianBlur in="SourceAlpha" stdDeviation={f.drop} result="d" /><feOffset in="d" dx={f.dy * 0.8} dy={f.dy} result="do" />
+        <feComposite in="G" in2="do" operator="in" result="dg" /><feComponentTransfer in="dg" result="dd"><feFuncA type="linear" slope={f.op} /></feComponentTransfer>
+        <feMerge><feMergeNode in="dd" /><feMergeNode in="SourceGraphic" /><feMergeNode in="face" /></feMerge>
+      </filter>
+    ))}
+    <filter id="dr-in" filterUnits="userSpaceOnUse" x="-20" y="-20" width="260" height="260" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="b" /><feOffset in="b" dx="4" dy="5" result="bo" /><feOffset in="b" dx="-3" dy="-3.5" result="bi" />
+      <feFlood class="lo" result="G" /><feFlood class="hi" result="W" />
+      <feComposite in="G" in2="bo" operator="out" result="sh" /><feComposite in="W" in2="bi" operator="out" result="hl" />
+      <feComponentTransfer in="sh" result="sh2"><feFuncA type="linear" slope=".62" /></feComponentTransfer>
+      <feComponentTransfer in="hl" result="hl2"><feFuncA type="linear" slope=".8" /></feComponentTransfer>
+      <feMerge result="m"><feMergeNode in="hl2" /><feMergeNode in="sh2" /></feMerge><feComposite in="m" in2="SourceAlpha" operator="in" result="mm" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="mm" /></feMerge>
+    </filter>
+  </defs>
+</svg>

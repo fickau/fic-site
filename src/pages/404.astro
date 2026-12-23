@@ -2,6 +2,7 @@
 // صفحة الخطأ بشخصية النادي: الخط يهبط عند «404» ثم يرجع يصعد، والعنوان من لغة السوق.
 // الخط هنا رسم خاص بهذه الصفحة (ليس RiseLine)، والنقاط أدناه تصفه: صعود، هبوط حاد، ثم صعود من جديد.
 import Base from '../layouts/Base.astro';
+import DoorHead from '../components/DoorHead.astro';
 import { page } from '../lib/url';
 const path = Astro.url.pathname;
 const up1 = '20,330 90,296 150,312 220,262 290,278 360,226 430,240 500,186 560,198';
@@ -27,6 +28,7 @@ const up2 = '640,338 700,300 770,314 840,246 910,262 980,190 1050,204 1110,122 1
         <a class="btn ghost" href={page('newsletter', path)}>النشرة الأسبوعية</a>
         <a class="btn ghost" href={page('membership', path)}>العضويات</a>
       </div>
+      <DoorHead />
     </div>
   </div>
 </Base>

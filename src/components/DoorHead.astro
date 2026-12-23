@@ -1,0 +1,9 @@
+---
+// باب منفرج في رأس الصفحات الداخلية بشكل «الأبواب»، عليه رمز القسم. ما يطلع شي في باقي الأشكال.
+import { getEntry } from 'astro:content';
+import { lookOf } from '../lib/looks';
+import { symOf } from '../lib/relief';
+import Relief from './Relief.astro';
+const on = lookOf((await getEntry('site', 'index'))?.data.look) === 'doors';
+---
+{on && <span class="dr-ph" aria-hidden="true"><i class="dr-lit"></i><span class="dr-leaf"><span class="f"><Relief name={symOf(Astro.url.pathname)} /></span><i class="e"></i></span></span>}

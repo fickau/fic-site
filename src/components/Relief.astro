@@ -1,0 +1,10 @@
+---
+// رمز بارز من src/lib/relief.ts. زخرفة فقط: الاسم دائمًا مكتوب جنبه نصًا.
+import { RELIEF } from '../lib/relief';
+interface Props { name: string; class?: string }
+const { name, class: cls } = Astro.props;
+const layers = RELIEF[name] ?? RELIEF.mark;
+---
+<svg class:list={['dr-r', `dr-r-${name}`, cls]} viewBox="0 0 200 200" width="200" height="200" aria-hidden="true" focusable="false">
+  {layers.map(([k, m]) => <g class={`k-${k}`} filter={`url(#dr-${k})`} set:html={m} />)}
+</svg>

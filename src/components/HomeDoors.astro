@@ -1,0 +1,145 @@
+---
+// الرئيسية بشكل «الأبواب» (doors): واجهة مبنى من أبواب فاتحة عليها رموز بارزة، كل باب ينفتح على مفصلته ويكشف شيئًا حقيقيًا من النادي.
+// كل رقم ونص وصورة من محتوى الموقع. اللقاء اللي ما له صورة يطلع بلوح لون سادة وأرقامه، بلا صورة مخترعة. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, iso } from '../lib/format';
+import { loadHome } from '../lib/home';
+import { loadEvents } from '../lib/events';
+import Door from './Door.astro';
+import Relief from './Relief.astro';
+import Leader from './Leader.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { about, latest, settings, nextEvent, tracks } = await loadHome();
+const events = await loadEvents();
+const photos = (await getCollection('photos')).map((p) => ({ ...p.data, id: p.id }));
+const quiz = (await getEntry('quiz', 'index'))?.data;
+const rec = (await getEntry('record', 'index'))?.data;
+// ربط سجل اللقاءات بالرمز والفعالية والصورة، بكلمة من عنوان اللقاء. لقاء جديد بلا ربط يطلع برمز النادي وبدون صورة.
+const LINK: [string, { sym: string; event?: string; photo?: string }][] = [
+  ['التعريفي', { sym: 'badge', photo: 'intro-meeting' }],
+  ['خطوتك', { sym: 'steps', event: 'investment-step', photo: 'investment-step' }],
+  ['الإقناع', { sym: 'talk', event: 'persuasion-course' }],
+  ['بوصلة', { sym: 'compass', photo: 'investment-compass' }],
+  ['للمحاسبة', { sym: 'abacus', event: 'beyond-numbers', photo: 'beyond-numbers' }],
+  ['EY', { sym: 'percent', event: 'tax-workshop-ey', photo: 'tax-workshop-ey' }],
+  ['للاستشارات', { sym: 'bag' }],
+  ['غرفة جدة', { sym: 'rawshan', event: 'riyadiyoon', photo: 'riyadiyoon-booth' }],
+  ['المحفزات', { sym: 'bolt' }],
+];
+const meets = (rec?.meetings ?? []).map((m, i) => {
+  const l = LINK.find(([k]) => m.title.includes(k))?.[1];
+  return { ...m, n: i + 1, sym: l?.sym ?? 'mark', event: events.find((e) => e.slug === l?.event), photo: photos.find((p) => p.id === l?.photo) };
+});
+const stat = (w: string) => settings?.stats.find((s) => s.label.includes(w));
+const total = meets.reduce((s, m) => s + m.count, 0);
+const members = stat('عضو');
+const T3: Record<string, string> = { STD: 'book', ALM: 'cap', EXP: 'medal' };
+const V4 = ['scales', 'ripple', 'star', 'rings'];
+const nav = [
+  { t: 'about', l: 'من نحن', s: 'house' }, { t: 'events', l: 'الفعاليات', s: 'cal' }, { t: 'team', l: 'الفريق', s: 'people' }, { t: 'knowledge', l: 'المعرفة', s: 'book' },
+  { t: 'albums', l: 'الألبومات', s: 'frame' }, { t: 'membership', l: 'العضويات', s: 'key' }, { t: 'contact', l: 'التواصل والشراكات', s: 'mail' },
+];
+const tone = (i: number) => [1, 3, 2, 4, 2, 1, 4, 2, 3][i % 9];
+const word = (n: number) => (n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا');
+---
+<div class="dr-home">
+  <section class="dr-wall dr-hero" data-dr-hero>
+    <div class="dr-plate dr-title">
+      <h1 class="title" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر"><span aria-hidden="true">جيلٌ واعٍ،</span><span aria-hidden="true">اقتصادٌ مزدهر</span></h1>
+      <p>نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+      <p class="dr-act"><a class="dr-btn" href={page('membership', path)}>انضم للنادي</a><a class="dr-a" href={page('about', path)}>من نحن</a></p>
+    </div>
+    <Door id="dr-first" class="dr-first" title="نادي التمويل والاستثمار" sym="mark" tone={2} ajar>
+      <img src={asset('images/team/club-members.jpg', path)} alt="أعضاء نادي التمويل والاستثمار" width="2400" height="633" fetchpriority="high" />
+      <div class="dr-cap">{members && <p class="c"><b>{members.value}</b> <span>{members.label}</span></p>}<a href={page('team', path)}>الفريق</a></div>
+      <i class="dr-light" aria-hidden="true"></i>
+    </Door>
+    {nextEvent
+      ? <a class="dr-door dr-link t-c" style="--i:1" href={page(`events/${nextEvent.slug}`, path)} data-next data-date={iso(nextEvent.date)}><i class="dr-glow" aria-hidden="true"></i><span class="dr-leaf"><span class="f"><Relief name="cal" /><span class="tt"><span class="s">الفعالية القادمة</span><span class="t">{nextEvent.title}</span><span class="s">{arDate(nextEvent.date)}</span></span></span></span></a>
+      : latest && <a class="dr-door dr-link t-c" style="--i:1" href={page(`newsletter/${latest.issue}`, path)}><i class="dr-glow" aria-hidden="true"></i><span class="dr-leaf"><span class="f"><span class="n">{latest.issue}</span><Relief name="paper" /><span class="tt"><span class="t">أحدث عدد من النشرة</span></span></span></span></a>}
+    {nav.map((x, i) => <a class:list={['dr-door dr-link', `t-${tone(i)}`, { wd: i > 4 }]} style={`--i:${i + 2}`} href={page(x.t, path)}><i class="dr-glow" aria-hidden="true"></i><span class="dr-leaf"><span class="f"><Relief name={x.s} /><span class="tt"><span class="t">{x.l}</span></span></span></span></a>)}
+    <i class="dr-beam" aria-hidden="true"></i>
+  </section>
+
+  {meets.length > 0 && (
+    <section class="dr-wall dr-nine" data-dr-set>
+      <div class="dr-plate">
+        <h2>من لقاءات النادي</h2>
+        <p class="dr-sum"><span><b>{meets.length}</b> <span>لقاءات موثقة</span></span><span><b>{total}</b> <span>حالة حضور</span></span></p>
+        <p class="dr-all"><button type="button" class="dr-a" data-dr-all data-on="أغلق الأبواب" data-off="افتح كل الأبواب" hidden>افتح كل الأبواب</button><a class="dr-a" href={page('events', path)}>كل الفعاليات</a></p>
+      </div>
+      {meets.map((m, i) => (
+        <Door id={`dr-m${m.n}`} title={m.title} sym={m.sym} n={m.n} tone={tone(i)} class={m.photo ? undefined : `mat m${(i % 3) + 1}`}>
+          {m.photo && <img src={asset(m.photo.image, path)} alt={m.photo.caption} width="800" height="450" loading="lazy" />}
+          <div class="dr-cap">
+            <h3>{m.event ? <a href={page(`events/${m.event.slug}`, path)}>{m.title}</a> : m.photo ? <a href={page('albums', path)}>{m.title}</a> : m.title}</h3>
+            <p class="c"><b>{m.count}</b> <span>حالة حضور</span></p>
+            {m.event && <p class="d">{arDate(m.event.date)}</p>}
+          </div>
+        </Door>
+      ))}
+    </section>
+  )}
+
+  <section class="dr-wall dr-three">
+    <div class="dr-plate">
+      <h2>العضويات</h2>
+      <p>ثلاثة مسارات: للطلبة، للخريجين، وللخبراء.</p>
+      <p><a class="dr-a" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
+    </div>
+    {tracks.map((t, i) => (
+      <Door id={`dr-t${i + 1}`} class={`tall mat m${i + 1}`} title={t.name} sym={T3[t.code] ?? 'key'} tone={[2, 1, 3][i % 3]} big={t.members ? String(t.members) : undefined} bigLabel={t.members ? word(t.members) : undefined}>
+        <div class="dr-cap">
+          <h3>{t.name}</h3>
+          <p>{t.audience}</p>
+          <ul>{t.points.map((x) => <li>{x}</li>)}</ul>
+          <a href={page('membership', path) + `#track-${t.code}`}>تفاصيل العضويات والتقديم</a>
+        </div>
+      </Door>
+    ))}
+  </section>
+
+  <div class="dr-ldr"><Leader /></div>
+
+  {about.values.length > 0 && (
+    <section class="dr-wall dr-four">
+      <div class="dr-plate"><h2>قيمنا</h2></div>
+      {about.values.map((v, i) => (
+        <Door id={`dr-v${i + 1}`} class={`mat m${(i % 3) + 1}`} title={v.title} sym={V4[i % 4]} tone={tone(i + 1)}>
+          <div class="dr-cap"><h3>{v.title}</h3><p class="big">{v.body}</p></div>
+        </Door>
+      ))}
+    </section>
+  )}
+
+  <section class="dr-wall dr-two">
+    {latest && (
+      <Door id="dr-nl" class="dr-nl" title={latest.title} sub={arDate(latest.date)} sym="paper" n={latest.issue} tone={3} double>
+        <div class="dr-cap">
+          <h3>{latest.title}</h3>
+          <p>{latest.summary}</p>
+          <ul class="dr-st">{latest.stats.slice(0, 4).map((s) => <li><b>{s.value}</b><span>{s.label}</span></li>)}</ul>
+          <a href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a>
+        </div>
+        <Fragment slot="two"><span class="tt"><span class="h">النشرة الأسبوعية</span></span><Relief name="chart" /></Fragment>
+      </Door>
+    )}
+    {quiz && (
+      <Door id="dr-quiz" class="dr-quiz mat m1" title={quiz.title} sym="ask" tone={1}>
+        <div class="dr-cap"><h3>{quiz.title}</h3><p class="big">{quiz.lead}</p><a href={page('quiz', path)}>ابدأ الاختبار</a></div>
+      </Door>
+    )}
+  </section>
+
+  <section class="dr-end" data-dr-end>
+    <div class="dr-gate">
+      <span class="dr-gl r" aria-hidden="true"><Relief name="key" /></span>
+      <a class="dr-way" href={page('membership', path)}><h2>انضم للنادي</h2><span>للطلبة والخريجين والخبراء، وللجهات الراغبة في التعاون مع النادي.</span></a>
+      <span class="dr-gl l" aria-hidden="true"><Relief name="mark" /></span>
+    </div>
+    <i class="dr-floor" aria-hidden="true"></i>
+  </section>
+  <Dated />
+</div>
