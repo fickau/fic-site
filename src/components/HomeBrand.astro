@@ -109,7 +109,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
       {shot && <div class="br-split"><p class="a">جيلٌ واعٍ،</p><div class="br-win"><img src={asset(shot.image, path)} alt={shot.caption} width="800" height="450" sizes="(min-width: 900px) 40rem, 100vw" loading="lazy" /></div><p class="b">اقتصادٌ مزدهر</p></div>}
       <h2 class="vh" id="br-nh">النادي بالأرقام</h2>
       <div class="br-figs" data-br-figs>
-        {crowd && <div class="br-f big"><svg viewBox={crowd.box} aria-hidden="true" focusable="false" set:html={crowd.svg} /><p><b>{total}</b><span>حالة حضور</span><small>{crowd.unit === 1 ? (crowd.each ? 'كل خلية حضور واحد، وكل شريط لقاء' : 'كل خلية في السهم حضور واحد') : `كل خلية في السهم ${crowd.unit} حالات حضور`}</small></p></div>}
+        {crowd && <div class="br-f big"><svg viewBox={crowd.box} aria-hidden="true" focusable="false" set:html={crowd.svg} /><p><b>{total.toLocaleString('en-US')}</b><span>حالة حضور</span><small>{crowd.unit === 1 ? (crowd.each ? 'كل خلية حضور واحد، وكل شريط لقاء' : 'كل خلية في السهم حضور واحد') : `كل خلية في السهم ${crowd.unit} حالات حضور`}</small></p></div>}
         {cells && <div class="br-f"><svg viewBox={cells.box} aria-hidden="true" focusable="false" set:html={cells.svg} /><p><b>{members}</b><span>{few(members, 'أعضاء', 'عضوًا')}{rec ? ` في ${rec.year}` : ''}</span><small>كل خلية عضو واحد</small></p></div>}
         {birds && <div class="br-f"><svg viewBox={birds.box} aria-hidden="true" focusable="false" set:html={birds.svg} /><p><b>{every.length}</b><span>{few(every.length, 'لقاءات', 'لقاءً')}</span><small>كل سهم لقاء واحد</small></p></div>}
       </div>

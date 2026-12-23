@@ -95,7 +95,7 @@ export function flock(n: number) {
   const cols = Math.max(3, Math.ceil(Math.sqrt(n))), rows = Math.ceil(n / cols), s = 60;
   return { box: `0 -8 ${cols * s + 8} ${Math.max(rows, cols) * s + 8}`, svg: Array.from({ length: n }, (_, i) => {
     const x = (i % cols) * s + 4, y = (Math.max(rows, cols) - Math.floor(i / cols)) * s - 6, p: Pt[] = [[x, y], [x + 16, y - 27], [x + 8, y - 32], [x + 44, y - 46], [x + 48, y - 8], [x + 40, y - 13], [x + 32, y]];
-    return `<g class="p" style="--i:${i}">${sides(p, [6, -4])}<path class="f" d="${poly(p)}"/></g>`;
+    return `<g class="p" style="--i:${Math.round((i * 8) / Math.max(8, n - 1))}">${sides(p, [6, -4])}<path class="f" d="${poly(p)}"/></g>`;
   }).join('') };
 }
 /** سداسي كبير مدوّر للخلفية */
