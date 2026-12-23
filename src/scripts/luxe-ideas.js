@@ -35,7 +35,7 @@
   if (head && nav) {
     var behind = [].slice.call(document.querySelectorAll('.site > .draft, #main, .site .foot'));
     var see = function (el) { return el.getClientRects().length > 0; };
-    // المحتوى خلف القائمة ما ينوصل له لا بالتركيز ولا بقارئ الشاشة، فما نحتاج aria-modal (الرأس وزر الإغلاق برّا القائمة)
+    // المحتوى خلف القائمة ما ينوصل له لا بالتركيز ولا بقارئ الشاشة، فما نحتاج aria-modal (الرأس وزر القائمة برّاها)
     nav.removeAttribute('aria-modal');
     new MutationObserver(function () { behind.forEach(function (el) { el.inert = !nav.hidden; }); }).observe(nav, { attributes: true, attributeFilter: ['hidden'] });
     document.addEventListener('keydown', function (e) {
