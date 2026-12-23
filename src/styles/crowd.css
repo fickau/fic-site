@@ -30,7 +30,7 @@ html.look-crowd .site :focus-visible { outline: 3px solid var(--cr-deep); outlin
 .look-crowd .std { --a: var(--s1); --b: var(--s2); --o: var(--g); }
 .look-crowd .alm { --a: var(--m1); --b: var(--m2); --o: var(--mo); --k: var(--mk); }
 .look-crowd .exp { --a: var(--e1); --b: var(--e2); --o: var(--eo); }
-.cr-field use { transition: opacity .2s; } [data-cr-hl="std"] .cr-field use:not(.std), [data-cr-hl="alm"] .cr-field use:not(.alm), [data-cr-hl="exp"] .cr-field use:not(.exp) { opacity: .2; }
+[data-cr-hl="std"] .cr-field use:not(.std), [data-cr-hl="alm"] .cr-field use:not(.alm), [data-cr-hl="exp"] .cr-field use:not(.exp) { opacity: .2; }
 .cr-field { display: block; overflow: visible; }
 
 /* ===== الشريط العلوي ===== */
