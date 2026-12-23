@@ -1,0 +1,6 @@
+---
+// شكل «الهوية»: أسهم فكرة الشعار الثلاثة مجسّمة وواقفة على شريط الأرض، بجنب عنوان كل صفحة. الرسم من src/lib/brand.ts.
+import { piece } from '../lib/brand';
+const parts = (['support', 'resistance', 'launch'] as const).map((k) => ({ k, ...piece(k, 'h') }));
+---
+<div class="br-art" aria-hidden="true">{parts.map((p) => <span class={`br-pc br-${p.k}`}><svg viewBox={p.box} width={p.w} height={p.h} focusable="false" set:html={p.svg} /></span>)}<i class="br-gr"></i></div>

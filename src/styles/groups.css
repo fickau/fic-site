@@ -84,3 +84,7 @@ html.look-game .site .gt-tabs a[aria-current="page"] { background: var(--citrus)
 html.look-line .gt-tabs { --gt-w: 1440px; border: 0; } html.look-line .gt-tabs ul { padding-inline: var(--ln-s) var(--ln-e); }
 html.look-line .site .gt-tabs a::after { height: 2px; bottom: 6px; background: var(--ln-c); }
 html.look-line .site.t-modern .pagehead + .gt-tabs { padding-top: .5rem; } html.look-line .site.t-modern .gt-tabs + * { padding-top: clamp(2rem, 4vw, 3.5rem); }
+/* الهوية: تبويبات زي لسان البطاقة */
+html.look-brand .gt-tabs { --gt-w: 1440px; --gt-x: var(--br-x); --gt-gap: .5rem; border: 0; background: var(--br-ground); }
+html.look-brand .site .gt-tabs a { min-height: 48px; padding-inline: 1.2rem; color: var(--white); } html.look-brand .site .gt-tabs a::after { content: none; }
+html.look-brand .site .gt-tabs a:hover { background: color-mix(in srgb, var(--on-citrus) 40%, transparent); } html.look-brand .site .gt-tabs a[aria-current="page"] { background: var(--citrus); color: var(--on-citrus); }

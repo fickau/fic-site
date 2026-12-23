@@ -33,6 +33,7 @@ import HomeCrowd from '../components/HomeCrowd.astro';
 import HomeRise from '../components/HomeRise.astro';
 import HomeGame from '../components/HomeGame.astro';
 import HomeLine from '../components/HomeLine.astro';
+import HomeBrand from '../components/HomeBrand.astro';
 import HomePeak from '../components/HomePeak.astro';
 import HomePeakCalm from '../components/HomePeakCalm.astro';
 import Leader from '../components/Leader.astro';
@@ -75,7 +76,8 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   {look === 'rise' && <HomeRise />}
   {look === 'game' && <HomeGame />}
   {look === 'line' && <HomeLine />}
-  {look !== 'peak' && look !== 'note' && look !== 'luxe' && look !== 'city' && look !== 'crowd' && look !== 'rise' && look !== 'game' && look !== 'line' && <>
+  {look === 'brand' && <HomeBrand />}
+  {look !== 'peak' && look !== 'note' && look !== 'luxe' && look !== 'city' && look !== 'crowd' && look !== 'rise' && look !== 'game' && look !== 'line' && look !== 'brand' && <>
   <style is:inline set:html={stopKf}></style>
   {ideas && <Notice look="modern" />}
   <section class="m-hero mod">

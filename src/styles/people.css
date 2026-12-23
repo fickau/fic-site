@@ -162,6 +162,16 @@ html.look-line .site .pp-card:not(.pp-row):focus-visible .pp-tx { box-shadow: in
 @media (hover: hover) { html.look-line .site .pp-card:not(.pp-row):hover .pp-tx { box-shadow: inset 0 3px 0 var(--ln-c); } }
 html.look-line .site .pp-dlg { --pp-bg: var(--paper); --pp-bd: 1px solid var(--ln-c); }
 
+/* الهوية: إطار الصورة من بوستات النادي، ووراه قطعتان ليمونيتان عند زاويتين متقابلتين */
+html.look-brand .site .pp-card { --pp-bg: none; --pp-bd: 0; --pp-ph: var(--br-soft); overflow: visible; }
+html.look-brand .site .pp-card .pp-ph { position: relative; margin: 10px; overflow: visible; background: none; }
+html.look-brand .site .pp-card .pp-ph::before, html.look-brand .site .pp-card .pp-ph::after { content: ""; position: absolute; width: 36%; height: 34%; border-radius: 4px; background: var(--citrus); }
+html.look-brand .site .pp-card .pp-ph::before { top: -10px; left: -10px; } html.look-brand .site .pp-card .pp-ph::after { bottom: -10px; right: -10px; background: var(--vivid); }
+html.look-brand .site .pp-card :is(.pp-im, .pp-mk) { position: relative; z-index: 1; border: 2px solid var(--emerald); border-radius: 16px; background: var(--br-soft); }
+html.look-brand .site .pp-card .pp-mk { width: 100%; height: 100%; object-fit: contain; padding: 30%; opacity: 1; filter: none; }
+html.look-brand .site .pp-card .pp-tx { padding: .75rem .6rem .5rem; }
+html.look-brand .site .pp-dlg { --pp-r: 14px; --pp-bd: 0; --pp-ph: var(--br-soft); }
+
 /* ideas-only: ترتيب صفحة «الفريق» في نسخ «مع الأفكار الإبداعية» (TeamSections.astro) */
 html.ideas { --pp-top: 0px; scroll-padding-top: calc(var(--pp-top) + 5rem); }
 .site .pp-page :is(ul, dd, p, h2, h3, h4) { margin: 0; }

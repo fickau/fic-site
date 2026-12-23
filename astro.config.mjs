@@ -11,12 +11,12 @@ import sitemap from '@astrojs/sitemap';
 const withCms = process.env.ASTRO_ENABLE_KEYSTATIC === 'true';
 
 // كل صفحة تنزل معها تنسيقات شكلها بس. الشكل الحالي ينحسب مثل lookOf في src/lib/looks.ts: متغير البيئة SITE_LOOK، وبدونه «شكل الموقع» في الإعدادات.
-// - تنسيقات الأشكال الخمسة الجديدة: كل ملف ينزل مع شكله فقط.
-// - «الحي» و«السهم» ما يستخدمون تنسيقات «الورقة» و«فخم»، فما تنزل معهم. باقي الأشكال ما يتغير فيها شي.
+// - تنسيقات الأشكال الستة الجديدة: كل ملف ينزل مع شكله فقط.
+// - «الحي» و«السهم» و«الهوية» ما يستخدمون تنسيقات «الورقة» و«فخم»، فما تنزل معهم. باقي الأشكال ما يتغير فيها شي.
 // - تنسيقات «مع الأفكار الإبداعية» (luxe-ideas.css، والجزء بين ideas-only و ideas-end في looks وpeak وnote) تنزل مع SITE_IDEAS=1 فقط. كلها تحت html.ideas.
 const look = process.env.SITE_LOOK || readFileSync(new URL('./src/content/site/index.yaml', import.meta.url), 'utf8').match(/^look:\s*["']?(\w+)/m)?.[1] || 'peak';
-const OWN_CSS = ['city', 'crowd', 'rise', 'game', 'line'];
-const NO_NOTE_LUXE = ['city', 'rise'];
+const OWN_CSS = ['city', 'crowd', 'rise', 'game', 'line', 'brand'];
+const NO_NOTE_LUXE = ['city', 'rise', 'brand'];
 const ideas = process.env.SITE_IDEAS === '1';
 const lookCss = {
   name: 'look-css', enforce: /** @type {'pre'} */ ('pre'),

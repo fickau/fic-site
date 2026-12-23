@@ -10,6 +10,7 @@ import '../styles/crowd.css';
 import '../styles/rise.css';
 import '../styles/game.css';
 import '../styles/line.css';
+import '../styles/brand.css';
 import '../styles/groups.css';
 import noteJs from '../scripts/note.js?raw';
 import fromJs from '../scripts/from.js?raw';
@@ -33,11 +34,13 @@ import crowdJs from '../scripts/crowd.js?raw';
 import riseJs from '../scripts/rise.js?raw';
 import gameJs from '../scripts/game.js?raw';
 import lineJs from '../scripts/line.js?raw';
+import brandJs from '../scripts/brand.js?raw';
 import odometerJs from '../scripts/odometer.js?raw';
 import { BAR, LOOKS, lookOf, ideasOn } from '../lib/looks';
 import Search from '../components/Search.astro';
 import CrowdSprite from '../components/CrowdSprite.astro';
 import CrowdRow from '../components/CrowdRow.astro';
+import BrandFoot from '../components/BrandFoot.astro';
 import { pageBand } from '../lib/crowd';
 import { mainCta } from '../lib/cta';
 
@@ -131,9 +134,11 @@ const rise = look === 'rise' && !en;
 const game = look === 'game' && !en;
 // الشكل الخامس «الخط» (line): شريط علوي نحيف بدل القائمة الجانبية.
 const line = look === 'line' && !en;
+// شكل «الهوية» (brand): حبة عائمة فوق على الكمبيوتر، وشريط ثابت تحت على الجوال.
+const brand = look === 'brand' && !en;
 // قوائم الأشكال اللي لها شريط علوي من src/components/NavList.astro: الأقسام الرئيسية في الشريط، وصفحاتها تحتها في قائمة الجوال.
 // روابط التذييل: لكل شكل له شريطه الخاص كل الصفحات بلا تجميع
-const ownNav = luxe ? luxeNav : city || crowd || rise || game || line ? await flatNav() : null;
+const ownNav = luxe ? luxeNav : city || crowd || rise || game || line || brand ? await flatNav() : null;
 
 // قبل ربط الدومين: نسخة معاينة لا تُفهرس في محركات البحث.
 const live = Boolean(process.env.SITE_URL);
@@ -211,7 +216,7 @@ const fontCss = `
   </head>
   <body>
     <div class={`site t-${theme}${en ? ' en' : ''}`} lang={lang} dir={en ? 'ltr' : 'rtl'} style={`--bg-hex:url(${asset('brand/bg_hexagons.jpg', path)});--shot:url(${asset('images/photos/intro-meeting/image.jpg', path)})`}>
-      <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${calmHome ? "r.classList.add('js-side','side-off');try{if(localStorage.getItem('fic-side')==='on')r.classList.remove('side-off');}catch(e){}" : hasSide ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : city ? "r.classList.add('ct-js');" : crowd ? "r.classList.add('cr-js');if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'translate' in r.style)r.classList.add('cr-move');" : rise ? "r.classList.add('rs-js');" : game ? "r.classList.add('gm-js');" : line ? "r.classList.add('ln-js');" : ''}})();`}></script>
+      <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${calmHome ? "r.classList.add('js-side','side-off');try{if(localStorage.getItem('fic-side')==='on')r.classList.remove('side-off');}catch(e){}" : hasSide ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : city ? "r.classList.add('ct-js');" : crowd ? "r.classList.add('cr-js');if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'translate' in r.style)r.classList.add('cr-move');" : rise ? "r.classList.add('rs-js');" : game ? "r.classList.add('gm-js');" : line ? "r.classList.add('ln-js');" : brand ? "r.classList.add('br-js');" : ''}})();`}></script>
       <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (!d.classList.contains('look-note') && (v === 'dark' || (!d.classList.contains('look-peak') && v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
         window.addEventListener('pagereveal', function (e) { if (e.viewTransition) document.documentElement.classList.add('vt-in'); });
         // الحركة الكاملة لشكل «فيديو». الأشكال الأربعة الباقية «هادية» (still): بلا حركة تشتغل لحالها، لكن التأشير والضغط
@@ -219,7 +224,7 @@ const fontCss = `
         // ومن طلب «تقليل الحركة» من جهازه ما تتحرك له حتى «فيديو».
         try { try { localStorage.removeItem('fic-motion'); } catch (e) {}
           var dd = document.documentElement;
-          if (!dd.classList.contains('look-modern') && !dd.classList.contains('look-peak') && !dd.classList.contains('look-note') && !dd.classList.contains('look-luxe') && !dd.classList.contains('look-city') && !dd.classList.contains('look-crowd') && !dd.classList.contains('look-rise') && !dd.classList.contains('look-game') && !dd.classList.contains('look-line')) dd.classList.add('still');
+          if (!dd.classList.contains('look-modern') && !dd.classList.contains('look-peak') && !dd.classList.contains('look-note') && !dd.classList.contains('look-luxe') && !dd.classList.contains('look-city') && !dd.classList.contains('look-crowd') && !dd.classList.contains('look-rise') && !dd.classList.contains('look-game') && !dd.classList.contains('look-line') && !dd.classList.contains('look-brand')) dd.classList.add('still');
           else if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) dd.classList.add('js-motion'); } catch (e) {}</script>
       {luxeX && <script is:inline define:vars={{ lightPage: ['about', 'team', 'experts', 'alumni'].some((t) => isCurrent(t, path)) }}>
         document.documentElement.ficMode = function () {
@@ -251,7 +256,7 @@ const fontCss = `
             try { sessionStorage.setItem('fic-bar', on ? 'on' : 'off'); } catch (e) {}
             // بعض الأشكال تحسب أول شاشة من ارتفاع الشريط: نحدّث الرقم ونخليها تقيس من جديد
             var h = bar.offsetHeight;
-            ['ct', 'rs', 'gm', 'lx'].forEach(function (k) { var n = '--' + k + '-draft'; if (root.style.getPropertyValue(n)) root.style.setProperty(n, h + 'px'); });
+            ['ct', 'rs', 'gm', 'lx', 'br'].forEach(function (k) { var n = '--' + k + '-draft'; if (root.style.getPropertyValue(n)) root.style.setProperty(n, h + 'px'); });
             window.dispatchEvent(new Event('fic:bar')); window.dispatchEvent(new Event('resize'));
           });
           // رأس «فخم» يلصق فوق بعد ما يعدّي الزائر الشريط، و luxe.js يقيس ارتفاعه مرة وحدة عند الفتح
@@ -358,7 +363,29 @@ const fontCss = `
         </div>
         {progress && <div class="rb" aria-hidden="true" hidden><i></i></div>}
       </header>}
-      {!hasSide && !luxe && !city && !crowd && !rise && !game && !line && <><div class="util">
+      {brand && <>
+        <header class="br-top" data-br-top>
+          <div class="br-pill">
+            <a class="logo" href={page('', path)}><img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt={T.home} width="520" height="144" /><img class="alt" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /></a>
+            <nav id="br-nav" aria-label={T.navLabel}>
+              <NavList />
+            </nav>
+            <div class="br-tools">
+              <Search />
+              <button class="mode" type="button" aria-pressed="false" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
+              <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
+            </div>
+          </div>
+          {progress && <div class="rb" aria-hidden="true" hidden><i></i></div>}
+        </header>
+        <nav class="br-dock" aria-label="تنقل سريع">
+          {[{ t: '', l: 'الرئيسية', i: 'home' }, { t: 'events', l: 'الفعاليات', i: 'calendar' }, { t: 'membership', l: 'العضويات', i: 'card' }].map((n) => <a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}><Icon name={n.i} /><span>{n.l}</span></a>)}
+          <a class="br-nojs" href="#br-links"><Icon name="menu" /><span>{T.menu}</span></a>
+          <button class="br-menu" type="button" aria-expanded="false" aria-controls="br-nav" hidden><Icon name="menu" /><span>{T.menu}</span></button>
+        </nav>
+        <i class="br-wipe" aria-hidden="true"></i>
+      </>}
+      {!hasSide && !luxe && !city && !crowd && !rise && !game && !line && !brand && <><div class="util">
         <div class="wrap">
           <span class="util-aff">{T.aff}</span>
           <div class="util-act">
@@ -401,7 +428,7 @@ const fontCss = `
           window.addEventListener('afterprint', function () { if (wasDark) root.classList.add('dm'); });
           // في الشكل 4 الزر داخل القائمة الجانبية، وهي بعد هذا السكربت في الصفحة، فننتظر اكتمالها
           var modeInit = function () {
-            m = m || document.querySelector('.site .side .mode, .site .ct-top .mode, .site .rs-top .mode, .site .gm-top .mode, .site .ln-top .mode'); if (!m) return;
+            m = m || document.querySelector('.site .side .mode, .site .ct-top .mode, .site .rs-top .mode, .site .gm-top .mode, .site .ln-top .mode, .site .br-top .mode'); if (!m) return;
             var set = function (on) { root.classList.toggle('dm', on); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', on ? '#04130C' : '#055934'); m.setAttribute('aria-pressed', String(on)); var l = m.getAttribute(on ? 'data-light' : 'data-dark'); m.querySelector('.mode-l').textContent = l; };
             var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
             m.hidden = false; set(root.classList.contains('dm'));
@@ -415,7 +442,7 @@ const fontCss = `
           b.addEventListener('click', function () { b.setAttribute('aria-expanded', String(n.classList.toggle('open'))); });
         })();
       </script>
-      <div class:list={['pk-shell', { pk: peak, home: peakHome, 'pk-m': mside, lx: luxe, ct: city, cr: crowd, rs: rise, gm: game, ln: line }]}>
+      <div class:list={['pk-shell', { pk: peak, home: peakHome, 'pk-m': mside, lx: luxe, ct: city, cr: crowd, rs: rise, gm: game, ln: line, br: brand }]}>
       {hasSide && <>
         <aside class="side" id="side" aria-label="القائمة">
           <div class="side-in">
@@ -483,6 +510,7 @@ const fontCss = `
       </main>
       <footer class="foot">
         {crowd && clean !== '' && <CrowdRow n={24} class="cr-shelf" />}
+        {brand && <BrandFoot />}
         <div class="wrap">
           <div class="cols">
             <div>
@@ -492,7 +520,7 @@ const fontCss = `
               <p class="pill" aria-hidden="true"><b>Finance &amp; Investment Club</b><i></i></p>
               {!luxe && social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
             </div>
-            <nav aria-label="روابط التذييل">
+            <nav id={brand ? 'br-links' : undefined} aria-label="روابط التذييل">
               <ul>
                 {ownNav ? ownNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
               </ul>
@@ -535,7 +563,7 @@ const fontCss = `
           if (a) window.ficToast(document.documentElement.lang === 'en' ? 'Calendar file downloaded. Open it to add the event.' : 'نزل ملف التقويم. افتحه ويضيف الموعد لتقويمك');
         });
       </script>
-      {!en && !peak && !luxe && !city && !crowd && !rise && !game && !line && (
+      {!en && !peak && !luxe && !city && !crowd && !rise && !game && !line && !brand && (
         <nav class="dock" aria-label="تنقل سريع">
           <a href={page('', path)} aria-current={isCurrent('', path) ? 'page' : undefined}><Icon name="home" /><span>الرئيسية</span></a>
           {events.length > 0 && <a href={page('events', path)} aria-current={isCurrent('events', path) ? 'page' : undefined}><Icon name="calendar" /><span>الفعاليات</span></a>}
@@ -558,6 +586,7 @@ const fontCss = `
       {rise && <script is:inline set:html={riseJs}></script>}
       {game && <script is:inline set:html={gameJs}></script>}
       {line && <script is:inline set:html={lineJs}></script>}
+      {brand && <script is:inline set:html={brandJs}></script>}
     </div>
   </body>
 </html>
