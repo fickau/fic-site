@@ -5,12 +5,9 @@
 // المحتوى من «من نحن» و«الفريق» و«الخبراء والخريجون».
 import { getEntry, getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
-import { ideasOn } from '../lib/looks';
 import PeopleLuxe from './PeopleLuxe.astro';
 import JumpLuxe from './JumpLuxe.astro';
 const path = Astro.url.pathname;
-// في نسخة الأفكار اسم القسم عنوان فعلي (h2) لقارئ الشاشة، بنفس الشكل
-const K = ideasOn() ? 'h2' : 'p';
 const a = (await getEntry('about', 'index'))!.data;
 const id = [
   { k: 'نبذة', t: a.intro },
@@ -44,7 +41,7 @@ const id = [
 {a.goals.length > 0 && (
   <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals">
     <div class="lx-wrap">
-      <K class="lx-k" id="lx-goals"><i aria-hidden="true"></i>أهدافنا</K>
+      <p class="lx-k" id="lx-goals"><i aria-hidden="true"></i>أهدافنا</p>
       <ol class="lx-gl">
         {a.goals.map((g, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p>{g}</p></li>)}
       </ol>
@@ -55,7 +52,7 @@ const id = [
 {a.values.length > 0 && (
   <section class="lx-sec lx-vals" aria-labelledby="lx-vals">
     <div class="lx-wrap">
-      <K class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</K>
+      <p class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</p>
       <ul class="lx-vl">
         {a.values.map((v) => <li data-lx-rv>{v.title}</li>)}
       </ul>

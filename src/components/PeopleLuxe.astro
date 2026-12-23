@@ -3,11 +3,8 @@
 // تُستخدم في «من نحن» وفي «الفريق» (طلب ربى 23 ديسمبر). كل البطاقات تفتح نافذة السيرة (PersonDialog).
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
-import { ideasOn } from '../lib/looks';
 import PersonDialog, { type Person } from './PersonDialog.astro';
 const path = Astro.url.pathname;
-// في نسخة الأفكار اسم القسم عنوان فعلي (h2) لقارئ الشاشة، بنفس الشكل
-const K = ideasOn() ? 'h2' : 'p';
 const team = (await getCollection('team')).map((e) => e.data).sort((x, y) => x.order - y.order);
 const sup = team.find((u) => u.group === 'supervisor')?.members ?? [];
 const lead = team.find((u) => u.group === 'leadership')?.members ?? [];
@@ -33,7 +30,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 ---
 <section class="lx-sec lx-leaders" id="leadership" aria-labelledby="lx-lead">
   <div class="lx-wrap">
-    <K class="lx-k" id="lx-lead"><i aria-hidden="true"></i>قيادة النادي</K>
+    <p class="lx-k" id="lx-lead"><i aria-hidden="true"></i>قيادة النادي</p>
     <ul class="lx-people">
       {leaders.map((m, i) => (
         <li data-lx-rv>
@@ -49,7 +46,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 
 <section class="lx-sec lx-units" id="units" aria-labelledby="lx-units">
   <div class="lx-wrap">
-    <K class="lx-k" id="lx-units"><i aria-hidden="true"></i>قادة الأقسام واللجان</K>
+    <p class="lx-k" id="lx-units"><i aria-hidden="true"></i>قادة الأقسام واللجان</p>
     <div class="lx-ubs">
       {unitCards.map((u) => (
         <article class="lx-ub" data-lx-rv>
@@ -73,7 +70,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 {boardCards.map((b) => (
   <section class={`lx-sec lx-bsec b-${b.code.toLowerCase()}`} id={b.id} aria-labelledby={`lx-${b.id}`}>
     <div class="lx-wrap">
-      <K class="lx-k" id={`lx-${b.id}`}><i aria-hidden="true"></i>{b.title}</K>
+      <p class="lx-k" id={`lx-${b.id}`}><i aria-hidden="true"></i>{b.title}</p>
       {b.lead && <p class="lx-blead">{b.lead}</p>}
       {b.members.length > 0 ? (
         <ul class="lx-people lx-board">
