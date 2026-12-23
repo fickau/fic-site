@@ -8,10 +8,15 @@ const VARIANTS = [
   { look: 'modern', dir: 'video', name: 'شكل الفيديو' },
   { look: 'note', dir: 'note', name: 'الورقة' },
   { look: 'luxe', dir: 'luxe', name: 'فخم' },
+  // «مع الأفكار الإبداعية»: نفس الأشكال الأربعة ومعها الأفكار الجديدة (ideasOn في src/lib/looks.ts)
+  { look: 'peak', dir: 'plus', name: 'قمة داكنة مع الأفكار', ideas: true },
+  { look: 'modern', dir: 'plus-video', name: 'شكل الفيديو مع الأفكار', ideas: true },
+  { look: 'note', dir: 'plus-note', name: 'الورقة مع الأفكار', ideas: true },
+  { look: 'luxe', dir: 'plus-luxe', name: 'فخم مع الأفكار', ideas: true },
 ];
 for (const v of VARIANTS) {
   const OUT = `dist-${v.dir}`;
-  const env = { ...process.env, SITE_LOOK: v.look, DIST_DIR: OUT };
+  const env = { ...process.env, SITE_LOOK: v.look, DIST_DIR: OUT, SITE_IDEAS: v.ideas ? '1' : '' };
   const run = (cmd) => execSync(cmd, { stdio: 'inherit', env });
   rmSync(OUT, { recursive: true, force: true });
   run('npx astro build');

@@ -19,7 +19,7 @@ import readbarJs from '../scripts/readbar.js?raw';
 import lenisJs from 'lenis/dist/lenis.min.js?raw';
 import luxeJs from '../scripts/luxe.js?raw';
 import odometerJs from '../scripts/odometer.js?raw';
-import { LOOKS, lookOf } from '../lib/looks';
+import { LOOKS, lookOf, ideasOn } from '../lib/looks';
 import Search from '../components/Search.astro';
 import { mainCta } from '../lib/cta';
 
@@ -41,7 +41,7 @@ const settings = (await getEntry('site', 'index'))?.data;
 // شكل الموقع: خمسة أشكال (src/lib/looks.ts). في نسخة المعاينة (الشريط العلوي ظاهر) يبدّل الزائر بينها ويُحفظ اختياره في متصفحه.
 // «فيديو» (modern) وحده بحركته الكاملة وزواياه المقصوصة. الأربعة الباقية عليها الصنف lk-alt: زوايا مستقيمة وبلا حركة.
 const look = lookOf(settings?.look);
-const htmlClass = look === 'modern' ? 'look-modern' : `lk-alt look-${look}`;
+const htmlClass = (look === 'modern' ? 'look-modern' : `lk-alt look-${look}`) + (ideasOn() ? ' ideas' : '');
 const hasSamples = [...events, ...articles].some((e) => e.data.title.startsWith('(مثال)'));
 const social = [
   { l: 'منصة X', u: settings?.social.x },
@@ -195,18 +195,20 @@ const fontCss = `
           else if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) dd.classList.add('js-motion'); } catch (e) {}</script>
       <a class="skip" href="#main">{T.skip}</a>
       {settings?.showDraftBanner && <div class="draft"><div class="wrap"><span>نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع.{hasSamples && ' كل ما كُتب عليه «(مثال)» محتوى تجريبي لعرض الشكل فقط.'}</span>
-        <span class="lk2" hidden>قارن الأشكال: <a href="#" data-to="peak">قمة داكنة</a><a href="#" data-to="modern">شكل الفيديو</a><a href="#" data-to="note">الورقة</a><a href="#" data-to="luxe">فخم</a></span></div></div>}
+        <span class="lk2" hidden>قارن الأشكال: <a href="#" data-to="peak">قمة داكنة</a><a href="#" data-to="modern">شكل الفيديو</a><a href="#" data-to="note">الورقة</a><a href="#" data-to="luxe">فخم</a>
+          <span class="lk2x">مع الأفكار الإبداعية: <a href="#" data-to="peak" data-ideas>قمة داكنة</a><a href="#" data-to="modern" data-ideas>شكل الفيديو</a><a href="#" data-to="note" data-ideas>الورقة</a><a href="#" data-to="luxe" data-ideas>فخم</a></span></span></div></div>}
       {settings?.showDraftBanner && <script is:inline>
         // مبدّل المقارنة بين الشكلين المعتمدين: الشكل 4 على جذر الموقع، وشكل الفيديو نسخة كاملة تحت /video (scripts/build-video.mjs).
         // يفتح نفس الصفحة بالشكل الثاني. ينشال مع شريط «نسخة أولية» قبل الإطلاق.
         (function () {
           var box = document.querySelector('.lk2'); if (!box) return;
-          var p = location.pathname, dirs = { peak: '', modern: '/video', note: '/note', luxe: '/luxe' }, base = p.replace(/^\/(video|note|luxe)(?=\/|$)/, '') || '/';
-          var rc = document.documentElement.classList, cur = rc.contains('look-modern') ? 'modern' : rc.contains('look-note') ? 'note' : rc.contains('look-luxe') ? 'luxe' : 'peak';
+          var p = location.pathname, dirs = { peak: '', modern: '/video', note: '/note', luxe: '/luxe' }, plus = { peak: '/plus', modern: '/plus-video', note: '/plus-note', luxe: '/plus-luxe' }, base = p.replace(/^\/(plus-video|plus-note|plus-luxe|plus|video|note|luxe)(?=\/|$)/, '') || '/';
+          var rc = document.documentElement.classList, ideas = rc.contains('ideas'), cur = rc.contains('look-modern') ? 'modern' : rc.contains('look-note') ? 'note' : rc.contains('look-luxe') ? 'luxe' : 'peak';
           Array.prototype.forEach.call(box.querySelectorAll('a'), function (a) {
             var to = a.getAttribute('data-to');
-            a.href = dirs[to] + base + location.search + location.hash;
-            if (to === cur) a.setAttribute('aria-current', 'page');
+            var x = a.hasAttribute('data-ideas');
+            a.href = (x ? plus : dirs)[to] + base + location.search + location.hash;
+            if (to === cur && x === ideas) a.setAttribute('aria-current', 'page');
           });
           box.hidden = false;
         })();

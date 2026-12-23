@@ -8,6 +8,10 @@ export const LOOKS = [
   { key: 'luxe', label: 'فخم', name: 'فخم', about: 'الشكل الرابع (ربى): واجهة سينمائية بمشاهد تتبدّل مع التمرير، تمرير ناعم بثقل خفيف على الكمبيوتر، رأس شفاف وقائمة تغطي الشاشة. مستوحى من srmg.com.' },
 ] as const;
 export type LookKey = (typeof LOOKS)[number]['key'];
+// «مع الأفكار الإبداعية» (طلب 23 ديسمبر): نسخة ثانية من كل شكل تُبنى مع SITE_IDEAS=1 تحت /plus و/plus-video و/plus-note و/plus-luxe.
+// فيها الأفكار الجديدة بهوية كل شكل، والأشكال الأصلية تبقى كما هي للمقارنة. أي فكرة جديدة تظهر فقط لما ideasOn() صحيحة،
+// وتنسيقها تحت html.ideas. لما تنعتمد الفكرة ينشال الشرط.
+export const ideasOn = (): boolean => typeof process !== 'undefined' && process.env.SITE_IDEAS === '1';
 // SITE_LOOK (متغير بيئة وقت البناء) يغلب الإعداد: به تُبنى نسخة «شكل الفيديو» في /video للمقارنة.
 export const lookOf = (v?: string | null): LookKey => {
   const env = typeof process !== 'undefined' ? process.env.SITE_LOOK : undefined;
