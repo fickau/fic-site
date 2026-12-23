@@ -941,10 +941,6 @@
    "en": "Date"
   },
   {
-   "ar": "{}، {}",
-   "en": "{1}, {2}"
-  },
-  {
    "ar": "المكان",
    "en": "Venue"
   },
@@ -1699,6 +1695,74 @@
   {
    "ar": "تخطيط فعاليات النادي وتنفيذها",
    "en": "Planning and running the club's events"
+  },
+  {
+   "ar": "السهم",
+   "en": "The Arrow"
+  },
+  {
+   "ar": "محطات السهم",
+   "en": "Stops on the arrow"
+  },
+  {
+   "ar": "مكانك",
+   "en": "Your place"
+  },
+  {
+   "ar": "صعود السهم ونزوله هو حضور لقاءاتنا",
+   "en": "The arrow rises and falls with attendance at our meetings"
+  },
+  {
+   "ar": "ارتفاع السهم عند كل محطة هو حضور لقائها، وكل نافذة مضيئة تحته حضور واحد.",
+   "en": "At each stop the arrow is as high as that meeting’s attendance. Every lit window below it is one attendance."
+  },
+  {
+   "ar": "المحطة السابقة",
+   "en": "Previous stop"
+  },
+  {
+   "ar": "المحطة التالية",
+   "en": "Next stop"
+  },
+  {
+   "ar": "المحطة {} من {}",
+   "en": "Stop {1} of {2}"
+  },
+  {
+   "ar": "الراية لأعلى حضور",
+   "en": "The flag marks the highest attendance"
+  },
+  {
+   "ar": "من {}",
+   "en": "From {1}"
+  },
+  {
+   "ar": "ثلاثة أدراج تصعد إلى السهم، درج لكل مسار.",
+   "en": "Three stairways lead up to the arrow, one for each track."
+  },
+  {
+   "ar": "أربع قواعد تحمل السهم، قاعدة لكل قيمة.",
+   "en": "Four foundations carry the arrow, one for each value."
+  },
+  {
+   "ar": "رأس السهم للقاءات القادمة، وفيه مكان فارغ ينتظرك.",
+   "en": "The arrowhead is for the meetings to come, with an empty place waiting for you."
+  },
+  {
+   "ar": "كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "Each point on the arrow is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "{} نافذة مضيئة، كل نافذة حضور واحد",
+   "en": "{1} lit windows, each one attendance"
+  },
+  {
+   "ar": "قطعة ناقصة من السهم.",
+   "en": "A piece of the arrow is missing."
+  },
+  {
+   "ar": "كمّل من الرئيسية",
+   "en": "Carry on from the home page"
   },
   {
    "ar": "القائد",

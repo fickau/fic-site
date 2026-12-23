@@ -6,6 +6,7 @@
 - موقع ثابت بـ Astro، لوحة تحرير Keystatic، استضافة Cloudflare (`wrangler.jsonc`).
 - عربي RTL هو الأساس. الإنجليزي يتولد تلقائيًا بعد البناء من `scripts/make-en.mjs` وترجماته في `src/content/i18n/en.json`.
 - ثلاثة أشكال للمقارنة: `peak` (الشكل 4، الافتراضي) و`modern` (شكل الفيديو، `/video`) و`note` («الورقة»، `/note`). المعرّفة في `src/lib/looks.ts`.
+- شكل `rise` («السهم»، `/rise`): سهم النادي شريط مطوي فوق حي مرسوم، ارتفاع كل نقطة منه حضور لقاء، وتحتها برج نوافذه بعدد الحضور. الرسم ينحسب وقت البناء في `src/lib/rise.ts`، وملفاته `src/components/HomeRise.astro` و`src/components/RiseArt.astro` (رؤوس الصفحات) و`src/styles/rise.css` (أصنافه تبدأ بـ `rs-`) و`src/scripts/rise.js`.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.
