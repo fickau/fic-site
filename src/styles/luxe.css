@@ -96,8 +96,9 @@ html.look-luxe .lx-links a { display: inline-block; padding: .65rem 1.2rem; bord
 html.look-luxe .lx-links a:hover, html.look-luxe .lx-links a:focus-visible { border-color: var(--citrus); background: var(--citrus); color: var(--on-citrus); }
 
 /* ---------- صفحة «من نحن» ---------- */
-html.look-luxe .lx-ahero { position: relative; isolation: isolate; overflow: hidden; height: 78svh; min-height: 30rem; display: flex; align-items: flex-end; padding-bottom: clamp(3rem, 10vh, 6rem); }
-html.look-luxe .lx-ahero .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+html.look-luxe .lx-ahero { position: relative; overflow: hidden; padding-top: clamp(7rem, 18vh, 11rem); background: var(--lx-ink); }
+html.look-luxe .lx-ahero .bg { display: block; width: 100%; height: auto; min-height: 15rem; object-fit: cover; margin-top: clamp(-4rem, -6vw, -1.5rem); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 80%, transparent 100%); }
+html.look-luxe .lx-ahero .lx-wrap { position: relative; z-index: 1; }
 html.look-luxe .lx-ahero .lx-title { font-size: clamp(3.2rem, 1.6rem + 7vw, 8.5rem); }
 html.look-luxe .lx-idl { list-style: none; margin: 0; padding: 0; }
 html.look-luxe .lx-idl li { display: grid; grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr); gap: 1rem clamp(1.5rem, 5vw, 5rem); padding: clamp(2.25rem, 6vh, 4rem) 0; border-top: 1px solid rgba(211, 230, 190, .16); }
