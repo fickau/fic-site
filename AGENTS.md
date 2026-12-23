@@ -6,6 +6,7 @@
 - موقع ثابت بـ Astro، لوحة تحرير Keystatic، استضافة Cloudflare (`wrangler.jsonc`).
 - عربي RTL هو الأساس. الإنجليزي يتولد تلقائيًا بعد البناء من `scripts/make-en.mjs` وترجماته في `src/content/i18n/en.json`.
 - ثلاثة أشكال للمقارنة: `peak` (الشكل 4، الافتراضي) و`modern` (شكل الفيديو، `/video`) و`note` («الورقة»، `/note`). المعرّفة في `src/lib/looks.ts`.
+- الشكل السادس `crowd` («الحشد»، `/crowd`): 151 مجسمًا، واحد لكل عضو، يعيدون ترتيب نفسهم مع التمرير. ملفاته `src/components/HomeCrowd.astro` و`src/components/Crowd*.astro` و`src/lib/crowd.ts` (أماكن المجسمات) و`src/styles/crowd.css` (أصنافه تبدأ بـ `cr-`) و`src/scripts/crowd.js`. المجسمات للأعضاء فقط، والحضور له كراسي.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.

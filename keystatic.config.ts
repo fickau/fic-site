@@ -250,7 +250,7 @@ export default config({
       format: { data: 'yaml' },
       schema: {
         showDraftBanner: fields.checkbox({ label: 'إظهار شريط «نسخة أولية»', defaultValue: false }),
-        look: fields.select({ label: 'شكل الموقع', description: 'قمة داكنة: الشكل 4. فيديو: الشكل العصري.', options: [{ label: 'قمة داكنة', value: 'peak' }, { label: 'فيديو', value: 'modern' }], defaultValue: 'peak' }),
+        look: fields.select({ label: 'شكل الموقع', description: 'قمة داكنة: الشكل 4. فيديو: الشكل العصري. الحشد: 151 مجسمًا يمشون مع التمرير.', options: [{ label: 'قمة داكنة', value: 'peak' }, { label: 'فيديو', value: 'modern' }, { label: 'الحشد', value: 'crowd' }], defaultValue: 'peak' }),
         social: fields.object({ x: fields.url({ label: 'حساب X' }), instagram: fields.url({ label: 'حساب إنستقرام' }), tiktok: fields.url({ label: 'حساب تيك توك' }), linkedin: fields.url({ label: 'حساب لينكدإن' }) }, { label: 'حسابات النادي' }),
         newsletterSignupUrl: fields.url({ label: 'رابط الاشتراك بالبريد في النشرة' }),
         contactFormUrl: fields.url({ label: 'رابط نموذج التواصل' }),

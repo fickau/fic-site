@@ -3,7 +3,11 @@
 // الخط هنا رسم خاص بهذه الصفحة (ليس RiseLine)، والنقاط أدناه تصفه: صعود، هبوط حاد، ثم صعود من جديد.
 import Base from '../layouts/Base.astro';
 import { page } from '../lib/url';
+import { getEntry } from 'astro:content';
+import { lookOf } from '../lib/looks';
+import CrowdPose from '../components/CrowdPose.astro';
 const path = Astro.url.pathname;
+const crowd = lookOf((await getEntry('site', 'index'))?.data.look) === 'crowd';
 const up1 = '20,330 90,296 150,312 220,262 290,278 360,226 430,240 500,186 560,198';
 const dip = '560,198 640,338';
 const up2 = '640,338 700,300 770,314 840,246 910,262 980,190 1050,204 1110,122 1150,76';
@@ -27,6 +31,7 @@ const up2 = '640,338 700,300 770,314 840,246 910,262 980,190 1050,204 1110,122 1
         <a class="btn ghost" href={page('newsletter', path)}>النشرة الأسبوعية</a>
         <a class="btn ghost" href={page('membership', path)}>العضويات</a>
       </div>
+      {crowd && <CrowdPose pose="fallen" />}
     </div>
   </div>
 </Base>

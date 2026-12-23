@@ -1,0 +1,9 @@
+---
+// يرسم تشكيلًا من src/lib/crowd.ts. كل قسم فيه تشكيله ثابتًا، فالصفحة كاملة بلا جافاسكربت ومع «تقليل الحركة».
+// مع الحركة يقرأ src/scripts/crowd.js الأماكن من هنا، ويحرّك مجموعة واحدة من المجسمات بينها.
+import type { Formation } from '../lib/crowd';
+interface Props { f: Formation; set?: string; class?: string }
+const { f, set, class: cls } = Astro.props;
+const uses = [...f.spots].sort((a, b) => a.y - b.y).map((p) => `<use href="#cr-g" class="${p.k ?? 'std'}" transform="translate(${p.x} ${p.y})${p.r ? `rotate(${p.r})` : ''}scale(${p.s})"/>`).join('');
+---
+<svg class:list={['cr-field', cls]} viewBox={`0 0 ${f.w} ${f.h}`} width={Math.round(f.w)} height={Math.round(f.h)} aria-hidden="true" focusable="false" data-cr-set={set}><g class="m" set:html={uses} /><slot /></svg>

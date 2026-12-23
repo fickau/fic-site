@@ -186,7 +186,7 @@ const site = defineCollection({
   loader: yaml('site'),
   schema: z.object({
     showDraftBanner: z.boolean().default(false),
-    look: z.enum(['peak', 'modern', 'photo', 'bold', 'formal', 'calm', 'pro']).default('peak'), // pro: الاسم القديم لـ«خارج الإطار»
+    look: z.enum(['peak', 'modern', 'photo', 'bold', 'formal', 'calm', 'pro', 'crowd']).default('peak'), // pro: الاسم القديم لـ«خارج الإطار»
     social: z.object({ x: z.string().optional(), instagram: z.string().optional(), tiktok: z.string().optional(), linkedin: z.string().optional() }).default({}),
     newsletterSignupUrl: z.string().optional(),
     contactFormUrl: z.string().optional(),

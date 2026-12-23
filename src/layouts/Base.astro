@@ -4,6 +4,7 @@ import '../styles/looks.css';
 import '../styles/peak.css';
 import '../styles/note.css';
 import '../styles/luxe.css';
+import '../styles/crowd.css';
 import noteJs from '../scripts/note.js?raw';
 import fromJs from '../scripts/from.js?raw';
 import { getCollection, getEntry } from 'astro:content';
@@ -18,9 +19,13 @@ import navJs from '../scripts/nav.js?raw';
 import readbarJs from '../scripts/readbar.js?raw';
 import lenisJs from 'lenis/dist/lenis.min.js?raw';
 import luxeJs from '../scripts/luxe.js?raw';
+import crowdJs from '../scripts/crowd.js?raw';
 import odometerJs from '../scripts/odometer.js?raw';
 import { LOOKS, lookOf } from '../lib/looks';
 import Search from '../components/Search.astro';
+import CrowdSprite from '../components/CrowdSprite.astro';
+import CrowdRow from '../components/CrowdRow.astro';
+import { pageBand } from '../lib/crowd';
 import { mainCta } from '../lib/cta';
 
 // image: صورة مشاركة يرفعها المحرر (اختياري). بدونها تُولَّد صورة تلقائيًا من: shareTitle (أو العنوان)، kicker (سطر صغير فوق العنوان)، shareLine و shareLine2 (سطر تحت العنوان).
@@ -106,6 +111,22 @@ const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   { t: 'membership', l: 'العضويات' },
   { t: 'contact', l: 'التواصل والشراكات' },
 ];
+// الشكل السادس «الحشد» (crowd): شريط علوي نحيف فيه صف مجسمات يعدّ التقدم. short: يظهر في الشريط على الكمبيوتر، والباقي في قائمة الجوال والتذييل.
+const crowd = look === 'crowd' && !en;
+const crowdNav: { t: string; l: string; short?: boolean }[] = [
+  { t: '', l: 'الرئيسية' },
+  { t: 'about', l: 'من نحن', short: true },
+  { t: 'team', l: 'الفريق', short: true },
+  ...(events.length ? [{ t: 'events', l: 'الفعاليات', short: true }] : []),
+  { t: 'albums', l: 'الألبومات' },
+  ...(news.length ? [{ t: 'news', l: 'الأخبار' }] : []),
+  ...(articles.length ? [{ t: 'knowledge', l: 'المعرفة', short: true }] : []),
+  { t: 'newsletter', l: 'النشرة الأسبوعية', short: true },
+  { t: 'membership', l: 'العضويات', short: true },
+  { t: 'story', l: 'قصة التأسيس' },
+  { t: 'quiz', l: 'وين أنت على الخط؟' },
+  { t: 'contact', l: 'التواصل والشراكات' },
+];
 const inGroup = (n: { t: string; sub?: { t: string }[] }) => isCurrent(n.t, path) || (n.sub ?? []).some((x) => isCurrent(x.t, path));
 
 // قبل ربط الدومين: نسخة معاينة لا تُفهرس في محركات البحث.
@@ -135,6 +156,7 @@ const graph = canonical ? [
   })),
 ] : [];
 const ldJson = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+const crowdBand = crowd ? (clean === '' ? 'citrus' : pageBand[seg[0]]?.band ?? 'pastel') : null;
 const f = (file: string) => asset(`fonts/${file}`, path);
 const fontCss = `
 @font-face{font-family:"DIN Next";font-weight:400;font-display:swap;src:url("${f('din-Regular.woff2')}") format("woff2")}
@@ -144,7 +166,7 @@ const fontCss = `
 @font-face{font-family:"Montserrat";font-weight:400 800;font-display:swap;src:url("${f('montserrat.woff2')}") format("woff2")}`;
 ---
 <!doctype html>
-<html lang={lang} dir={en ? 'ltr' : 'rtl'} class={htmlClass}>
+<html lang={lang} dir={en ? 'ltr' : 'rtl'} class={htmlClass} data-band={crowdBand ?? undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -183,26 +205,26 @@ const fontCss = `
   </head>
   <body>
     <div class={`site t-${theme}${en ? ' en' : ''}`} lang={lang} dir={en ? 'ltr' : 'rtl'} style={`--bg-hex:url(${asset('brand/bg_hexagons.jpg', path)});--shot:url(${asset('images/photos/intro-meeting/image.jpg', path)})`}>
-      <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${hasSide ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : ''}})();`}></script>
-      <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (!d.classList.contains('look-note') && (v === 'dark' || (!d.classList.contains('look-peak') && v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
+      <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${hasSide ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : crowd ? "r.classList.add('cr-js');if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'translate' in r.style)r.classList.add('cr-move');" : ''}})();`}></script>
+      <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (!d.classList.contains('look-note') && !d.classList.contains('look-crowd') && (v === 'dark' || (!d.classList.contains('look-peak') && v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
         window.addEventListener('pagereveal', function (e) { if (e.viewTransition) document.documentElement.classList.add('vt-in'); });
         // الحركة الكاملة لشكل «فيديو». الأشكال الأربعة الباقية «هادية» (still): بلا حركة تشتغل لحالها، لكن التأشير والضغط
         // يتجاوبان (ألوان، مقاطع الصور عند التأشير)، ولكل شكل لمسة حركة وحدة مقصودة. طلب رسيل «حركة أقل»، وأمر عبدالرحمن: «قلل لا تمنع».
         // ومن طلب «تقليل الحركة» من جهازه ما تتحرك له حتى «فيديو».
         try { try { localStorage.removeItem('fic-motion'); } catch (e) {}
           var dd = document.documentElement;
-          if (!dd.classList.contains('look-modern') && !dd.classList.contains('look-peak') && !dd.classList.contains('look-note') && !dd.classList.contains('look-luxe')) dd.classList.add('still');
+          if (!dd.classList.contains('look-modern') && !dd.classList.contains('look-peak') && !dd.classList.contains('look-note') && !dd.classList.contains('look-luxe') && !dd.classList.contains('look-crowd')) dd.classList.add('still');
           else if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) dd.classList.add('js-motion'); } catch (e) {}</script>
       <a class="skip" href="#main">{T.skip}</a>
       {settings?.showDraftBanner && <div class="draft"><div class="wrap"><span>نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع.{hasSamples && ' كل ما كُتب عليه «(مثال)» محتوى تجريبي لعرض الشكل فقط.'}</span>
-        <span class="lk2" hidden>قارن الأشكال: <a href="#" data-to="peak">قمة داكنة</a><a href="#" data-to="modern">شكل الفيديو</a><a href="#" data-to="note">الورقة</a><a href="#" data-to="luxe">فخم</a></span></div></div>}
+        <span class="lk2" hidden>قارن الأشكال: <a href="#" data-to="peak">قمة داكنة</a><a href="#" data-to="modern">شكل الفيديو</a><a href="#" data-to="note">الورقة</a><a href="#" data-to="luxe">فخم</a><a href="#" data-to="crowd">الحشد</a></span></div></div>}
       {settings?.showDraftBanner && <script is:inline>
         // مبدّل المقارنة بين الشكلين المعتمدين: الشكل 4 على جذر الموقع، وشكل الفيديو نسخة كاملة تحت /video (scripts/build-video.mjs).
         // يفتح نفس الصفحة بالشكل الثاني. ينشال مع شريط «نسخة أولية» قبل الإطلاق.
         (function () {
           var box = document.querySelector('.lk2'); if (!box) return;
-          var p = location.pathname, dirs = { peak: '', modern: '/video', note: '/note', luxe: '/luxe' }, base = p.replace(/^\/(video|note|luxe)(?=\/|$)/, '') || '/';
-          var rc = document.documentElement.classList, cur = rc.contains('look-modern') ? 'modern' : rc.contains('look-note') ? 'note' : rc.contains('look-luxe') ? 'luxe' : 'peak';
+          var p = location.pathname, dirs = { peak: '', modern: '/video', note: '/note', luxe: '/luxe', crowd: '/crowd' }, base = p.replace(/^\/(video|note|luxe|crowd)(?=\/|$)/, '') || '/';
+          var rc = document.documentElement.classList, cur = rc.contains('look-modern') ? 'modern' : rc.contains('look-note') ? 'note' : rc.contains('look-luxe') ? 'luxe' : rc.contains('look-crowd') ? 'crowd' : 'peak';
           Array.prototype.forEach.call(box.querySelectorAll('a'), function (a) {
             var to = a.getAttribute('data-to');
             a.href = dirs[to] + base + location.search + location.hash;
@@ -234,7 +256,23 @@ const fontCss = `
           </div>
         </div>
       </>}
-      {!hasSide && !luxe && <><div class="util">
+      {crowd && <>
+        <CrowdSprite />
+        <header class="cr-top" data-cr-top>
+          <a class="cr-logo" href={page('', path)} style={`--l:url(${asset('brand/club_horizontal_white.png', path)})`}><span class="vh">{T.home}</span></a>
+          <nav id="cr-nav" aria-label={T.navLabel}>
+            <ul>{crowdNav.map((n) => <li class:list={{ x: !n.short }}><a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a></li>)}</ul>
+          </nav>
+          <CrowdRow n={8} prog />
+          <div class="cr-tools">
+            <Search />
+            <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
+            <a class="cr-join-s" href={page('membership', path)}>{T.join}</a>
+            <button class="cr-menu" type="button" aria-expanded="false" aria-controls="cr-nav" hidden>{T.menu}</button>
+          </div>
+        </header>
+      </>}
+      {!hasSide && !luxe && !crowd && <><div class="util">
         <div class="wrap">
           <span class="util-aff">{T.aff}</span>
           <div class="util-act">
@@ -291,7 +329,7 @@ const fontCss = `
           b.addEventListener('click', function () { b.setAttribute('aria-expanded', String(n.classList.toggle('open'))); });
         })();
       </script>
-      <div class:list={['pk-shell', { pk: peak, home: peakHome, 'pk-m': mside, lx: luxe }]}>
+      <div class:list={['pk-shell', { pk: peak, home: peakHome, 'pk-m': mside, lx: luxe, cr: crowd }]}>
       {hasSide && <>
         <aside class="side" id="side" aria-label="القائمة">
           <div class="side-in">
@@ -355,6 +393,7 @@ const fontCss = `
         <div class="print-only"><p><strong>{siteName}</strong></p><p>{T.aff}</p><p class="pu" dir="ltr" data-print-url></p></div>
       </main>
       <footer class="foot">
+        {crowd && clean !== '' && <CrowdRow n={24} class="cr-shelf" />}
         <div class="wrap">
           <div class="cols">
             <div>
@@ -366,7 +405,7 @@ const fontCss = `
             </div>
             <nav aria-label="روابط التذييل">
               <ul>
-                {luxe ? luxeNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
+                {luxe || crowd ? (crowd ? crowdNav : luxeNav).map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
               </ul>
             </nav>
           </div>
@@ -407,7 +446,7 @@ const fontCss = `
           if (a) window.ficToast(document.documentElement.lang === 'en' ? 'Calendar file downloaded. Open it to add the event.' : 'نزل ملف التقويم. افتحه ويضيف الموعد لتقويمك');
         });
       </script>
-      {!en && !peak && !luxe && (
+      {!en && !peak && !luxe && !crowd && (
         <nav class="dock" aria-label="تنقل سريع">
           <a href={page('', path)} aria-current={isCurrent('', path) ? 'page' : undefined}><Icon name="home" /><span>الرئيسية</span></a>
           {events.length > 0 && <a href={page('events', path)} aria-current={isCurrent('events', path) ? 'page' : undefined}><Icon name="calendar" /><span>الفعاليات</span></a>}
@@ -424,6 +463,7 @@ const fontCss = `
       {progress && <script is:inline set:html={readbarJs}></script>}
       {luxe && <script is:inline set:html={lenisJs}></script>}
       {luxe && <script is:inline set:html={luxeJs}></script>}
+      {crowd && <script is:inline set:html={crowdJs}></script>}
     </div>
   </body>
 </html>

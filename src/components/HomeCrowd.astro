@@ -1,0 +1,160 @@
+---
+// الرئيسية بالشكل السادس «الحشد»: 151 مجسمًا، واحد لكل عضو فعلي، يمشون مع الزائر ويعيدون ترتيب نفسهم ليشرحوا كل قسم:
+// حشد واقف، ثم 136 / 10 / 5 حسب المسارات، ثم أربعة أشكال للقيم الأربع، ثم دائرة فيها مكان واحد فاضي للزائر.
+// المجسمات للأعضاء فقط. حضور اللقاءات (855 حالة حضور) له علامة مختلفة: كراسي، لأن الحضور ليسوا كلهم أعضاء.
+// كلمة ولي العهد في قسم لحالها بلا أي مجسمات فيه أو فوقه. كل رقم ونص هنا من محتوى الموقع.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, iso } from '../lib/format';
+import { dims } from '../lib/img';
+import { loadHome } from '../lib/home';
+import type { EventItem } from '../lib/events';
+import { circle, links, mixKinds, ripples, shield, standing, star, wedge, type Kind } from '../lib/crowd';
+import CrowdField from './CrowdField.astro';
+import CrowdRow from './CrowdRow.astro';
+import Leader from './Leader.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { about, latest, settings, nextEvent, pastEvents, tracks } = await loadHome();
+const quiz = (await getEntry('quiz', 'index'))?.data;
+const rec = (await getEntry('record', 'index'))?.data;
+const meets = rec?.meetings ?? [];
+const stat = (v: string) => settings?.stats?.find((s) => s.value === v)?.label;
+const attend = meets.reduce((s, m) => s + m.count, 0);
+const DEEP = 4, seatW = Math.ceil(Math.max(1, ...meets.map((m) => m.count)) / DEEP) * 10;
+
+// عدد المجسمات = مجموع أعضاء المسارات الثلاثة
+const kindOf: Record<string, Kind> = { STD: 'std', ALM: 'alm', EXP: 'exp' };
+const counts: Record<Kind, number> = { std: 0, alm: 0, exp: 0 };
+for (const t of tracks) if (t.members && kindOf[t.code]) counts[kindOf[t.code]] = t.members;
+const N = counts.std + counts.alm + counts.exp;
+const wide = mixKinds(standing(N, { w: 1440, h: 330, rows: 5, back: 1.75, front: 2.75, dy: 40, lift: 78 }), counts);
+const narrow = mixKinds(standing(N, { w: 390, h: 262, rows: 8, back: 0.98, front: 1.62, dy: 23, lift: 34 }), counts);
+const groups = tracks.filter((t) => t.members).map((t) => {
+  const f = wedge(t.members!, { gap: 40, dy: 21, s: 1.5 });
+  return { t, f: { ...f, spots: f.spots.map((p) => ({ ...p, k: kindOf[t.code] })) } };
+});
+const shapes = [shield, ripples, star, links].map((fn) => mixKinds(fn(N), counts));
+const endW0 = circle(N, { w: 1240, h: 690, s: 1.6, cy: 370, rings: [[590, 286], [530, 238], [470, 180]] });
+const endN0 = circle(N, { w: 390, h: 640, s: 0.86, cy: 336, rings: [[180, 292], [156, 262], [132, 232]] });
+const ends = [{ f: endW0, c: 'w' }, { f: endN0, c: 'n' }].map(({ f, c }) => ({ f: { ...mixKinds(f, counts) }, gap: f.gap, c }));
+
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
+const albums = await Promise.all(pastEvents.filter((e) => cover(e)).slice(0, 4).map(async (e) => ({ e, src: cover(e)!, d: await dims(cover(e)) })));
+const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${rec ? ` في ${rec.year}` : ''}`;
+const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
+---
+<div class="cr-home" data-cr-home>
+  <section class="cr-hero" data-cr-box="hero" data-cr-go="hero" data-cr-mark>
+    <div class="cr-copy">
+      <h1 class="title cr-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span aria-hidden="true" style={`--w:${i}`}>{l}</span>{i ? '' : ' '}</>)}</h1>
+      <p class="cr-lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+      <p class="cr-act"><a class="cr-btn" href={page('membership', path)}>انضم للنادي</a><a class="cr-a" href={page('about', path)}>من نحن</a></p>
+    </div>
+    <div class="cr-ground"><CrowdField f={wide} set="hero" class="w" /><CrowdField f={narrow} set="hero" class="n" /></div>
+  </section>
+
+  <section class="cr-tracks" data-cr-box="tracks" data-cr-go="tracks" data-cr-mark>
+    <h2 class="cr-big"><b>{N}</b> <span>{`عضوًا في مسارات النادي الثلاثة خلال ${rec?.year ?? ''}`}</span></h2>
+    <ul>
+      {groups.map(({ t, f }) => (
+        <li class={kindOf[t.code]} style={`--gw:${f.w}`}>
+          <a href={page('membership', path) + `#track-${t.code}`}>
+            <span class="cr-pad"><CrowdField f={f} set="tracks" /></span>
+            <p class="n"><b>{t.members}</b> <span>{members(t.members!)}</span></p>
+            <h3>{t.name}</h3>
+            <p class="d">{t.audience}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {meets.length > 0 && (
+    <section class="cr-seats" data-cr-mark>
+      <div class="cr-sum">
+        <h2>{`لقاءات ${rec!.year} بالأرقام`}</h2>
+        <p><b>{meets.length}</b> <span>{stat(String(meets.length)) ?? 'لقاءات موثقة'}</span></p>
+        <p><b>{attend}</b> <span>{stat(String(attend)) ?? 'حالة حضور'}</span></p>
+      </div>
+      <ol>
+        {meets.map((m) => {
+          const full = Math.floor(m.count / DEEP), rest = m.count % DEEP;
+          return (
+            <li>
+              <h3>{m.title}</h3><b>{m.count}</b>
+              <span class="cr-hall" aria-hidden="true" data-cr-hall><svg viewBox={`0 0 ${seatW} ${DEEP * 10}`} width={seatW * 2} height={DEEP * 20} focusable="false">
+                <rect x={seatW - full * 10} width={full * 10} height={DEEP * 10} fill="url(#cr-seat)" />
+                {rest > 0 && <rect x={seatW - full * 10 - 10} width="10" height={rest * 10} fill="url(#cr-seat)" />}
+              </svg></span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )}
+
+  <div class="cr-ldr" data-cr-mark><Leader /></div>
+
+  {about.values.length > 0 && (
+    <section class="cr-vals" data-cr-mark>
+      <h2>قيمنا</h2>
+      <div class="cr-vgrid">
+        <div class="cr-stage" data-cr-box="vals">{about.values.slice(0, 4).map((_, i) => <CrowdField f={shapes[i]} set={`v${i}`} class={`v${i}`} />)}</div>
+        {about.values.map((v, i) => <div class="cr-val" style={`--r:${i + 1}`} data-cr-go={i < 4 ? `v${i}` : undefined}><h3>{v.title}</h3><p>{v.body}</p></div>)}
+      </div>
+    </section>
+  )}
+
+  {albums.length > 0 && (
+    <section class="cr-albs" data-cr-mark>
+      <div class="cr-hd"><CrowdRow n={7} /><h2>من لقاءات النادي</h2><a class="cr-a" href={page('albums', path)}>كل الألبومات</a></div>
+      <ul>
+        {albums.map(({ e, src, d }) => (
+          <li><a href={page(`events/${e.slug}`, path) + '#album'}>
+            <span class="cr-mat"><img src={asset(src, path)} alt="" width={d.width ?? 800} height={d.height ?? 450} loading="lazy" /></span>
+            <h3>{e.title}</h3><span class="d">{arDate(e.date)}</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="cr-duo" data-cr-mark>
+    {quiz && (
+      <div class="cr-q">
+        <div><h2>{quiz.title}</h2><p>{quiz.lead}</p><a class="cr-btn" href={page('quiz', path)}>ابدأ الاختبار</a></div>
+        <svg class="cr-one" viewBox="-13 -41 26 41" width="260" height="410" aria-hidden="true"><use href="#cr-g" /></svg>
+      </div>
+    )}
+    {nextEvent ? (
+      <div class="cr-n" data-next data-date={iso(nextEvent.date)}>
+        <div><p class="k">الفعالية القادمة</p><h2>{nextEvent.title}</h2><p>{[arDate(nextEvent.date), nextEvent.time, nextEvent.place].filter(Boolean).map((x, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<span>{x}</span></>)}</p><a class="cr-btn" href={page(`events/${nextEvent.slug}`, path)}>تفاصيل الفعالية</a></div>
+        <svg class="cr-one" viewBox="-13 -41 26 41" width="260" height="410" aria-hidden="true"><use href="#cr-g" /></svg>
+      </div>
+    ) : latest && (
+      <div class="cr-n">
+        <div><p class="k">أحدث عدد من النشرة</p><h2>{latest.title}</h2><p>{arDate(latest.date)}</p><a class="cr-btn" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a></div>
+        <svg class="cr-one" viewBox="-13 -41 26 41" width="260" height="410" aria-hidden="true"><use href="#cr-g" /></svg>
+      </div>
+    )}
+  </section>
+
+  <section class="cr-end" data-cr-go="end" data-cr-mark>
+    <div class="cr-ring" data-cr-box="end">
+      {ends.map(({ f, c }) => <CrowdField f={f} set="end" class={c} />)}
+      <div class="cr-in">
+        <h2>اختر الفئة اللي تناسبك وانضم للنادي.</h2>
+        <a class="cr-btn cr-join" href={page('membership', path)}>انضم للنادي</a>
+      </div>
+      {ends.map(({ f, gap, c }) => (
+        <div class={`cr-gap ${c}`} style={`--x:${((gap.x / f.w) * 100).toFixed(2)}%;--y:${((gap.y / f.h) * 100).toFixed(2)}%;--gw:${((24 * gap.s * 1.45) / f.w * 100).toFixed(2)}%`}>
+          <p>مكانك</p>
+          <svg viewBox="-13 -41.5 26 43" width="60" height="99" aria-hidden="true"><use href="#cr-o" class="o" /><use href="#cr-g" class="you" /></svg>
+        </div>
+      ))}
+    </div>
+  </section>
+  <Dated />
+</div>
