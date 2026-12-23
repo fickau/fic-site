@@ -4,8 +4,12 @@
 interface Props { text: string; stretched: string; lead?: string; parent?: { l: string; t: string }; }
 import RiseLine from './RiseLine.astro';
 import { page } from '../lib/url';
+import { getEntry } from 'astro:content';
+import { lookOf } from '../lib/looks';
 const { text, stretched, lead, parent } = Astro.props;
 const path = Astro.url.pathname;
+// الشكل الخامس «الخط»: خط يمتد تحت العنوان وينتهي بصعود الشعار وسهمه (src/styles/line.css)
+const line = lookOf((await getEntry('site', 'index'))?.data.look) === 'line';
 ---
 <div class="pagehead">
   <div class="wrap">
@@ -18,5 +22,6 @@ const path = Astro.url.pathname;
     <h1 class="title" aria-label={text}><span aria-hidden="true" class="tw">{stretched}</span><span aria-hidden="true" class="tp">{text}</span></h1>
     {lead && <p>{lead}</p>}
     <slot />
+    {line && <svg class="ln-fl" viewBox="0 0 132 56" width="132" height="56" aria-hidden="true"><path pathLength="1" d="M0 54H18L44 26 58 43 86 14 98 30 120 7" /><path class="h" d="M128 0 124.5 15.5 113 3.5Z" /></svg>}
   </div>
 </div>

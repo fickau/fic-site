@@ -6,6 +6,7 @@
 - موقع ثابت بـ Astro، لوحة تحرير Keystatic، استضافة Cloudflare (`wrangler.jsonc`).
 - عربي RTL هو الأساس. الإنجليزي يتولد تلقائيًا بعد البناء من `scripts/make-en.mjs` وترجماته في `src/content/i18n/en.json`.
 - ثلاثة أشكال للمقارنة: `peak` (الشكل 4، الافتراضي) و`modern` (شكل الفيديو، `/video`) و`note` («الورقة»، `/note`). المعرّفة في `src/lib/looks.ts`.
+- الشكل الخامس `line` («الخط»، `/line`): الرئيسية مرسومة بخط واحد متصل يمشي مع التمرير. ملفاته `src/components/HomeLine.astro` و`src/styles/line.css` (أصنافه تبدأ بـ `ln-`) و`src/scripts/line.js`.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.

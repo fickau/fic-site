@@ -1,0 +1,126 @@
+---
+// الرئيسية بالشكل الخامس «الخط»: الموقع كله مرسوم بخط واحد متصل، خط النادي الصاعد من شعاره.
+// يدخل من تحت الشريط، يصعد في الواجهة، يصير رسمًا بيانيًا لحضور اللقاءات، حبلًا تتعلق عليه الصور، يتفرع لثلاث عضويات، وينتهي سهمًا عند «انضم للنادي».
+// الخط نفسه يحسبه src/scripts/line.js من أماكن العناصر (data-ln)، فيبقى متصلًا على أي عرض. بدون جافاسكربت تبقى الصفحة كاملة بخط جانبي ثابت.
+// كل رقم ونص هنا من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, iso } from '../lib/format';
+import { loadHome } from '../lib/home';
+import type { EventItem } from '../lib/events';
+import Leader from './Leader.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { about, latest, settings, nextEvent, pastEvents, tracks } = await loadHome();
+const rec = (await getEntry('record', 'index'))?.data;
+const meets = rec?.meetings ?? [];
+// المحور يبدأ من صفر، وأعلاه أقرب عشرة فوق أكبر رقم، فالارتفاع يساوي الحضور فعلًا
+const top = Math.ceil((Math.max(1, ...meets.map((m) => m.count)) + 1) / 10) * 10;
+const max = Math.max(...meets.map((m) => m.count));
+const totals = (settings?.stats ?? []).slice(0, 3);
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
+const albums = pastEvents.filter((e) => cover(e)).slice(0, 4);
+const stops = ['وعي', 'ادخار', 'استثمار', 'ازدهار'];
+const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'].map((l) => l.split(' '));
+const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${rec ? ` في ${rec.year}` : ''}`;
+---
+<div class="ln-home" data-ln-home>
+  <section class="ln-hero" data-ln="hero">
+    <div class="ln-stage" data-ln-stage aria-hidden="true"></div>
+    <h1 class="title ln-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">
+      {lines.map((ws, l) => <span class="ln-l" data-ln-l aria-hidden="true">{ws.map((w, i) => <><span class="ln-w" style={`--w:${l * 2 + i}`}><span>{w}</span></span>{i < ws.length - 1 ? ' ' : ''}</>)}</span>)}
+    </h1>
+    <div class="ln-sub">
+      <p>نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+      <p class="ln-act"><a class="ln-btn" href={page('membership', path)}>انضم للنادي</a><a class="ln-a" href={page('about', path)}>من نحن</a></p>
+    </div>
+    {stops.map((s) => <i class="ln-stop" data-ln-stop aria-hidden="true">{s}</i>)}
+  </section>
+
+  {meets.length > 1 && (
+    <section class="ln-sec ln-num">
+      <div class="ln-numh">
+        <h2>النادي بالأرقام</h2>
+        <ul>{totals.map((s) => <li><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>
+      </div>
+      <h3 class="ln-cap">{`حالات الحضور في لقاءات ${rec!.year}`}</h3>
+      <ol class="ln-chart" data-ln="chart" style={`--n:${meets.length}`}>
+        {meets.map((m, i) => (
+          <li class:list={{ lo: i > 0 && i < meets.length - 1 && m.count < meets[i - 1].count && m.count < meets[i + 1].count }} style={`--v:${(m.count / top).toFixed(4)}`}>
+            <button type="button" class:list={{ max: m.count === max }} data-ln-pt>
+              <i class="pt" aria-hidden="true"></i><b>{m.count}</b><span>{m.title}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <details class="ln-tbl">
+        <summary>الأرقام في جدول</summary>
+        <table>
+          <thead><tr><th scope="col">اللقاء</th><th scope="col">الحضور</th></tr></thead>
+          <tbody>{meets.map((m) => <tr><th scope="row">{m.title}</th><td>{m.count}</td></tr>)}</tbody>
+        </table>
+      </details>
+    </section>
+  )}
+
+  <div class="ln-ldr"><Leader /></div>
+
+  <section class="ln-sec ln-ev">
+    {nextEvent ? (
+      <div class="ln-next" data-next data-date={iso(nextEvent.date)}>
+        <p>الفعالية القادمة</p>
+        <h2><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h2>
+        <p>{[arDate(nextEvent.date), nextEvent.time, nextEvent.place].filter(Boolean).map((x, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<span>{x}</span></>)}</p>
+      </div>
+    ) : latest && (
+      <div class="ln-next">
+        <p>أحدث عدد من النشرة</p>
+        <h2><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
+        <p>{arDate(latest.date)}</p>
+      </div>
+    )}
+    {albums.length > 0 && <>
+      <div class="ln-row"><h2>من لقاءات النادي</h2><a class="ln-a" href={page('albums', path)}>كل الألبومات</a></div>
+      <ul class="ln-string" data-ln="string">
+        {albums.map((e, i) => (
+          <li style={`--k:${i}`}><a href={page(`events/${e.slug}`, path) + '#album'} data-ln-peg>
+            <i class="ln-clip" aria-hidden="true"></i>
+            <span class="im"><img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /></span>
+            <b>{e.title}</b><small>{arDate(e.date)}</small>
+          </a></li>
+        ))}
+      </ul>
+    </>}
+  </section>
+
+  {about.values.length > 0 && (
+    <section class="ln-sec ln-vals" data-ln="side">
+      <h2>قيمنا</h2>
+      <ol>{about.values.map((v, i) => <li><b aria-hidden="true">{i + 1}</b><h3>{v.title}</h3><p>{v.body}</p></li>)}</ol>
+    </section>
+  )}
+
+  <section class="ln-sec ln-mem">
+    <div class="ln-row"><h2>العضويات</h2><a class="ln-a" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></div>
+    <ul class="ln-tracks" data-ln="split">
+      {tracks.map((t) => (
+        <li data-ln-track><a href={page('membership', path) + `#track-${t.code}`}>
+          {t.members && <p><b data-count>{t.members}</b><span>{members(t.members)}</span></p>}
+          <h3>{t.name}</h3>
+          <span class="d">{t.audience}</span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ln-end" data-ln="end">
+    <div class="ln-stage" data-ln-stage aria-hidden="true"></div>
+    <div class="ln-cta">
+      <h2 class="vh">انضم للنادي</h2>
+      <a href={page('membership', path)} data-ln-cta>انضم للنادي</a>
+      <p>للطلبة والخريجين والخبراء، وللجهات الراغبة في التعاون مع النادي.</p>
+    </div>
+  </section>
+  <Dated />
+</div>
