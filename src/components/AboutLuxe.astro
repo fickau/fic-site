@@ -1,0 +1,72 @@
+---
+// «من نحن» بالشكل الرابع «فخم» (luxe، ربى). طلبها (23 ديسمبر): النبذة مدموجة مع الرؤية والرسالة من الاستراتيجية،
+// الأهداف محدّثة، القيم بعناوينها فقط بلا شرح، وبدون «كيف يعمل النادي». المحتوى كله من «من نحن» (src/content/about).
+import { getEntry, getCollection } from 'astro:content';
+import { asset } from '../lib/url';
+const path = Astro.url.pathname;
+const a = (await getEntry('about', 'index'))!.data;
+const photos = (await getCollection('photos')).map((p) => p.data).filter((p) => p.image).sort((x, y) => x.order - y.order);
+const id = [
+  { k: 'نبذة', t: a.intro },
+  { k: 'رؤيتنا', t: a.vision },
+  { k: 'رسالتنا', t: a.mission },
+];
+---
+<section class="lx-ahero" aria-labelledby="lx-at">
+  <img class="bg" src={asset('brand/kau_gate.jpg', path)} alt="" width="1600" height="900" fetchpriority="high" />
+  <div class="lx-veil" aria-hidden="true"></div>
+  <div class="lx-wrap">
+    <h1 class="lx-title" id="lx-at" aria-label="من نحن"><span aria-hidden="true">من نحـــن</span></h1>
+  </div>
+</section>
+
+<section class="lx-sec lx-id" aria-label="النبذة والرؤية والرسالة">
+  <div class="lx-wrap">
+    <ol class="lx-idl">
+      {id.map((x, i) => (
+        <li data-lx-rv>
+          <p class="lx-k"><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><i aria-hidden="true"></i>{x.k}</p>
+          <p class="t">{x.t}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+{a.goals.length > 0 && (
+  <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals">
+    <div class="lx-wrap">
+      <p class="lx-k" id="lx-goals"><i aria-hidden="true"></i>أهدافنا</p>
+      <ol class="lx-gl">
+        {a.goals.map((g, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p>{g}</p></li>)}
+      </ol>
+    </div>
+  </section>
+)}
+
+{a.values.length > 0 && (
+  <section class="lx-sec lx-vals" aria-labelledby="lx-vals">
+    <div class="lx-wrap">
+      <p class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</p>
+      <ul class="lx-vl">
+        {a.values.map((v) => <li data-lx-rv>{v.title}</li>)}
+      </ul>
+    </div>
+  </section>
+)}
+
+{photos.length > 0 && (
+  <section class="lx-sec lx-ph" aria-labelledby="lx-ph">
+    <div class="lx-wrap"><p class="lx-k" id="lx-ph"><i aria-hidden="true"></i>من لقاءات النادي</p></div>
+    <ul class="lx-pl">
+      {photos.map((p) => (
+        <li data-lx-rv>
+          <figure>
+            <span class="im"><img src={asset(p.image, path)} alt={p.caption} width="1200" height="800" loading="lazy" /></span>
+            <figcaption>{p.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

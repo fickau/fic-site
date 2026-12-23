@@ -9,6 +9,13 @@
   var head = document.querySelector('[data-lx-head]');
   var draft = document.querySelector('.site > .draft');
   if (draft) root.style.setProperty('--lx-draft', draft.offsetHeight + 'px');
+  // الصفحات بلا واجهة داكنة: الرأس داكن من أول
+  var darkTop = !!document.querySelector('.lx-hero, .lx-ahero');
+  if (head && !darkTop) head.classList.add('solid', 'keep');
+  // الرأس ينزل تحت شريط «نسخة أولية» لين يعدّيه الزائر
+  var dh = draft ? draft.offsetHeight : 0;
+  var past = function () { if (head) head.classList.toggle('past', window.scrollY > dh); };
+  past(); window.addEventListener('scroll', past, { passive: true });
 
   // ---------- القائمة ----------
   var btn = head && head.querySelector('.lx-menu'), nav = document.getElementById('lx-nav'), lenis = null;
@@ -17,7 +24,7 @@
     nav.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));
     root.classList.toggle('lx-locked', open);
-    head.classList.toggle('solid', open || window.scrollY > 40);
+    head.classList.toggle('solid', open || head.classList.contains('keep') || window.scrollY > 40);
     if (lenis) open ? lenis.stop() : lenis.start();
     if (open) { var f = nav.querySelector('a'); if (f) f.focus(); } else btn.focus();
   }
@@ -60,7 +67,7 @@
   }
 
   // ---------- الكلمات والشريط ----------
-  var hero = document.querySelector('.lx-hero');
+  var hero = document.querySelector('.lx-hero, .lx-ahero');
   var words = document.querySelector('[data-lx-words]');
   // الكلمات تتقسّم هنا وقت التشغيل (مو في الصفحة) عشان الترجمة الإنجليزية تلقى النص كامل
   if (words && root.lang === 'ar' && !words.querySelector('span')) {
@@ -77,7 +84,7 @@
   function frame() {
     ticking = false;
     var vh = window.innerHeight || 1, y = window.scrollY;
-    if (head && !root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? hero.getBoundingClientRect().bottom < vh * 0.15 : y > 40);
+    if (head && !root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? hero.getBoundingClientRect().bottom < vh * 0.15 : true);
     if (words && wspans.length) {
       var wr = words.getBoundingClientRect();
       var q = clamp((vh * 0.85 - wr.top) / (wr.height + vh * 0.35));
