@@ -21,11 +21,9 @@ const boards = (await getCollection('boards')).map((b) => b.data).sort((x, y) =>
 // كل الأشخاص في نافذة وحدة، وكل مجموعة تتنقل داخلها بالأسهم
 const people: Person[] = [
   ...leaders.map((m) => ({ ...m, group: 'قيادة النادي' })),
-  ...units.flatMap((u) => u.members.map((m) => ({ ...m, group: u.unit }))),
   ...boards.flatMap((b) => b.members.map((m) => ({ ...m, group: b.title }))),
 ];
 let k = leaders.length;
-const unitCards = units.map((u) => ({ ...u, start: (k += u.members.length) - u.members.length }));
 const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b.members.length }));
 ---
 <section class="lx-sec lx-leaders" id="leadership" aria-labelledby="lx-lead">
@@ -48,16 +46,22 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
   <div class="lx-wrap">
     <p class="lx-k" id="lx-units"><i aria-hidden="true"></i>قادة الأقسام واللجان</p>
     <div class="lx-ubs">
-      {unitCards.map((u) => (
+      {units.map((u) => (
         <article class="lx-ub" data-lx-rv>
           <header><h3>{u.unit}</h3>{u.mandate && <p>{u.mandate}</p>}</header>
-          <ul class="lx-people lx-sm">
-            {u.members.map((m, j) => (
+          <ul class="lx-flips">
+            {u.members.map((m) => (
               <li>
-                <button class="lx-pc" type="button" data-lx-open={u.start + j} aria-haspopup="dialog">
-                  <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
-                  <span class="tx"><small>{m.role}</small><b>{m.name}</b></span>
+                <button class="lx-fl" type="button" data-lx-flip aria-haspopup="dialog">
+                  <small>{m.role}</small><b>{m.name}</b>
+                  <span class="pl" aria-hidden="true"></span>
                 </button>
+                <div class="lx-fl-back" hidden>
+                  <small><span>{m.role}</span> · <span>{u.unit}</span></small>
+                  <h2>{m.name}</h2>
+                  <p>{m.bio ?? 'تُضاف النبذة بعد اعتمادها.'}</p>
+                  {(m.cv || m.link) && <p class="lks">{m.cv && <a href={asset(m.cv, path)} target="_blank" rel="noopener">السيرة الذاتية</a>}{m.link && <a href={m.link} target="_blank" rel="noopener">لينكدإن</a>}</p>}
+                </div>
               </li>
             ))}
           </ul>
@@ -90,3 +94,11 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 ))}
 
 <PersonDialog people={people} label="فريق النادي" />
+
+<dialog class="lx-flipd" data-lx-flipd aria-label="نبذة القائد">
+  <div class="lx-fcard" data-lx-fcard>
+    <div class="f" data-lx-ff></div>
+    <div class="bk" data-lx-fb></div>
+  </div>
+  <button type="button" class="lx-dlg-x" data-lx-fclose aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+</dialog>

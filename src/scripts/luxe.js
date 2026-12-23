@@ -77,6 +77,39 @@
     dlg.addEventListener('close', function () { root.classList.remove('lx-locked'); if (lenis) lenis.start(); if (opener) opener.focus(); });
   }
 
+  // ---------- بطاقات قادة الأقسام: تنقلب وتكبر من مكانها ----------
+  var fd = document.querySelector('[data-lx-flipd]');
+  if (fd) {
+    var fc = fd.querySelector('[data-lx-fcard]'), ff = fd.querySelector('[data-lx-ff]'), fb = fd.querySelector('[data-lx-fb]'), from = null, busy = false;
+    var DUR = 'transform .85s cubic-bezier(.65,0,.25,1)';
+    var toSource = function () {
+      var r = from.getBoundingClientRect(), R = fc.getBoundingClientRect();
+      var dx = (r.left + r.width / 2) - (R.left + R.width / 2), dy = (r.top + r.height / 2) - (R.top + R.height / 2);
+      return 'translate(' + dx + 'px,' + dy + 'px) scale(' + (r.width / R.width) + ',' + (r.height / R.height) + ')';
+    };
+    var shut = function () {
+      if (busy || !fd.open) return;
+      if (reduce) { fd.close(); return; }
+      busy = true; fc.style.transition = DUR; fc.classList.remove('on'); fc.style.transform = toSource() + ' rotateY(0deg)';
+      var done = function () { fc.removeEventListener('transitionend', done); busy = false; fd.close(); };
+      fc.addEventListener('transitionend', done);
+    };
+    [].forEach.call(document.querySelectorAll('[data-lx-flip]'), function (b) {
+      b.addEventListener('click', function () {
+        from = b; ff.innerHTML = b.innerHTML; fb.innerHTML = b.nextElementSibling.innerHTML;
+        fc.style.transition = 'none'; fc.classList.remove('on'); fc.style.transform = '';
+        fd.showModal(); root.classList.add('lx-locked'); if (lenis) lenis.stop();
+        if (reduce) { fc.classList.add('on'); return; }
+        fc.style.transform = toSource() + ' rotateY(0deg)'; void fc.offsetWidth;
+        fc.style.transition = DUR; fc.style.transform = 'rotateY(180deg)'; fc.classList.add('on');
+      });
+    });
+    fd.addEventListener('close', function () { root.classList.remove('lx-locked'); if (lenis) lenis.start(); if (from) from.focus(); });
+    fd.addEventListener('cancel', function (e) { e.preventDefault(); shut(); });
+    fd.querySelector('[data-lx-fclose]').addEventListener('click', shut);
+    fd.addEventListener('click', function (e) { if (e.target === fd) shut(); });
+  }
+
   // ---------- شريط أقسام الصفحة: يضيء القسم الظاهر ----------
   var jump = document.querySelector('.lx-jump');
   if (jump && 'IntersectionObserver' in window) {
@@ -84,7 +117,7 @@
     var io2 = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
-        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+        links.forEach(function (a) { var on = a.getAttribute('href') === '#' + e.target.id; a.classList.toggle('on', on); if (on) { var ul = a.closest('ul'); ul.scrollTo({ left: a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); } });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     links.forEach(function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io2.observe(t); });

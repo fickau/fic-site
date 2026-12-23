@@ -41,7 +41,8 @@ const team = defineCollection({
     order: z.number().default(0),
     // photo: صورة معتمدة اختيارية (تظهر في بطاقات «قيادة النادي» بشكل «فخم»)، ولا تنرفع إلا بموافقة صاحبها
     // bio: نبذة قصيرة تظهر في نافذة الشخص لما يضغط الزائر على صورته (شكل «فخم»)
-    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional() })),
+    // link: رابط حساب لينكدإن، cv: ملف السيرة الذاتية (PDF) — اختياريان
+    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional(), link: z.string().url().optional(), cv: z.string().optional() })),
   }),
 });
 
@@ -56,7 +57,7 @@ const boards = defineCollection({
     order: z.number().default(0),
     // bio: نبذة تظهر لما يضغط الزائر على البطاقة. certs و licenses: الشهادات والتراخيص المهنية (العنوان والجهة المانحة)
     members: z.array(z.object({
-      name: z.string(), role: z.string().optional(), photo: z.string().optional(), bio: z.string().optional(),
+      name: z.string(), role: z.string().optional(), photo: z.string().optional(), bio: z.string().optional(), link: z.string().url().optional(),
       certs: z.array(z.object({ title: z.string(), issuer: z.string().optional() })).default([]),
       licenses: z.array(z.object({ title: z.string(), issuer: z.string().optional() })).default([]),
     })).default([]),
