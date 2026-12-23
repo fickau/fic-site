@@ -1,0 +1,299 @@
+/* ===== شكل «السهم» (فكرة المالك) =====
+   سهم النادي شريط مطوي عملاق فوق حي مرسوم بهندسة متساوية القياس (src/lib/rise.ts). السهم أكثر شي مشبع في الصفحة، والحي حوله فاتح وهادي، والليموني لحافة السهم والنوافذ المضيئة.
+   الألوان من متغيرات الهوية ومزجها. «حافة» البطاقات بنفس ميل الرسم (2:1). كل القواعد تحت html.look-rise أو أصناف rs-. */
+html.look-rise {
+  --paper: var(--white); --rs-ground: var(--mint); --rs-sky: var(--white); --rs-surf: var(--white);
+  --rs-a: var(--emerald); --rs-b: var(--green); --rs-roof: var(--pastel); --rs-lit: var(--citrus); --rs-dim: color-mix(in srgb, var(--on-citrus) 45%, transparent); --rs-door: var(--on-citrus); --rs-seam: color-mix(in srgb, var(--white) 18%, transparent);
+  --rs-ca: color-mix(in srgb, var(--pastel) 62%, var(--white)); --rs-cb: color-mix(in srgb, var(--pastel) 20%, var(--white)); --rs-ct: var(--white); --rs-plate: color-mix(in srgb, var(--pastel) 46%, var(--white)); --rs-stone: var(--white);
+  --rs-ink: var(--emerald); --rs-hair: color-mix(in srgb, var(--emerald) 22%, transparent); --rs-shade: color-mix(in srgb, var(--emerald) 15%, transparent);
+  --rs-v: color-mix(in srgb, var(--green) 72%, var(--citrus)); --rs-c1: color-mix(in srgb, var(--citrus) 78%, var(--emerald)); --rs-c2: color-mix(in srgb, var(--citrus) 60%, var(--white));
+  --rs-edge: var(--emerald); --rs-line: color-mix(in srgb, var(--emerald) 16%, var(--white)); --line: var(--rs-line); --pk-ink: var(--head); --lime: var(--citrus); --rs-top: 68px; --rs-x: clamp(1rem, 4vw, 4rem);
+  /* الشريط: نصفان بلونين لكل ضربة مضيئة، وظهر داكن للنازلة، مثل سهم الشعار */
+  --rs-a0: color-mix(in srgb, var(--rs-v) 78%, var(--citrus)); --rs-a1: color-mix(in srgb, var(--rs-v) 45%, var(--citrus));
+  --rs-b0: color-mix(in srgb, var(--rs-v) 70%, var(--emerald)); --rs-b1: color-mix(in srgb, var(--rs-v) 88%, var(--citrus));
+  --rs-d0: var(--on-citrus); --rs-d1: color-mix(in srgb, var(--rs-v) 60%, var(--emerald)); --rs-e0: color-mix(in srgb, var(--rs-v) 58%, var(--citrus)); --rs-e1: color-mix(in srgb, var(--rs-v) 62%, var(--emerald)); --rs-f0: color-mix(in srgb, var(--rs-v) 90%, var(--citrus)); --rs-f1: color-mix(in srgb, var(--rs-v) 34%, var(--emerald));
+  --rs-h0: color-mix(in srgb, var(--rs-v) 34%, var(--emerald)); --rs-h1: color-mix(in srgb, var(--emerald) 88%, #04130C);
+}
+html.look-rise.dm {
+  --rs-night: color-mix(in srgb, var(--emerald) 34%, #04130C); --paper: var(--rs-night); --rs-ground: color-mix(in srgb, var(--emerald) 46%, #04130C); --rs-sky: #04130C; --rs-surf: color-mix(in srgb, var(--emerald) 62%, #04130C); --card: var(--rs-surf); --mint: var(--rs-surf);
+  --rs-a: color-mix(in srgb, var(--emerald) 88%, #04130C); --rs-b: color-mix(in srgb, var(--green) 78%, #04130C); --rs-roof: color-mix(in srgb, var(--green) 90%, #04130C); --rs-dim: color-mix(in srgb, #04130C 55%, transparent); --rs-door: #04130C; --rs-seam: color-mix(in srgb, var(--pastel) 14%, transparent);
+  --rs-ca: color-mix(in srgb, var(--emerald) 38%, #04130C); --rs-cb: color-mix(in srgb, var(--emerald) 56%, #04130C); --rs-ct: color-mix(in srgb, var(--emerald) 72%, #04130C); --rs-plate: color-mix(in srgb, var(--emerald) 58%, #04130C); --rs-stone: color-mix(in srgb, var(--pastel) 86%, var(--emerald));
+  --rs-ink: var(--pastel); --rs-hair: color-mix(in srgb, var(--pastel) 20%, transparent); --rs-shade: color-mix(in srgb, #04130C 45%, transparent); --rs-c2: color-mix(in srgb, var(--citrus) 82%, var(--white));
+  --rs-edge: var(--green); --rs-line: color-mix(in srgb, var(--pastel) 22%, var(--rs-night)); --ink: #F1F7EC; --head: var(--white); --muted: color-mix(in srgb, var(--pastel) 84%, var(--rs-night)); --link: var(--citrus); --info: var(--rs-surf); --strip: var(--rs-surf); --bandc: var(--rs-surf);
+}
+/* حافة بميل 2:1: كل درجة بكسل يمين ونصف تحت */
+/* على العناصر نفسها مو على html، حتى يتبع كل عنصر لون حافته --rs-edge */
+html.look-rise .site :is(a, button, li, div, article, section, aside, p, figure, form, ul, dl) { --rs-3d: 1px .5px 0 var(--rs-edge), 2px 1px 0 var(--rs-edge), 3px 1.5px 0 var(--rs-edge), 4px 2px 0 var(--rs-edge), 5px 2.5px 0 var(--rs-edge), 6px 3px 0 var(--rs-edge), 7px 3.5px 0 var(--rs-edge), 8px 4px 0 var(--rs-edge); --rs-3s: 1px .5px 0 var(--rs-edge), 2px 1px 0 var(--rs-edge), 3px 1.5px 0 var(--rs-edge), 4px 2px 0 var(--rs-edge); }
+html.look-rise body, html.look-rise .site { background: var(--paper); }
+html.look-rise .site { padding-bottom: 0; }
+html.look-rise .site :is(h1, h2, h3) { letter-spacing: 0; }
+html.look-rise .site :focus-visible { outline: 3px solid var(--rs-ink); outline-offset: 3px; border-radius: 0; }
+html.look-rise .site a.skip { color: var(--on-citrus); z-index: 60; }
+
+
+/* ===== ألوان الرسم ===== */
+.rs-map { display: block; overflow: visible; }
+.rs-map path { stroke-linejoin: round; }
+.rs-map .l { fill: var(--rs-a); } .rs-map .r { fill: var(--rs-b); } .rs-map .t { fill: var(--rs-roof); }
+.rs-map .cx .l, .rs-map .l.p { fill: var(--rs-ca); } .rs-map .cx .r, .rs-map .r.p { fill: var(--rs-cb); } .rs-map .cx .t, .rs-map .t.p { fill: var(--rs-ct); }
+.rs-map .cx :is(.l, .r, .t), .rs-map .p { stroke: var(--rs-hair); stroke-width: .7; }
+.rs-map .t.s, .rs-map .l.s { fill: var(--rs-stone); stroke: var(--rs-hair); stroke-width: .7; } .rs-map .r.s { fill: var(--pastel); }
+.rs-map .l.c { fill: var(--rs-c1); } .rs-map .r.c { fill: var(--rs-lit); } .rs-map .t.c { fill: var(--rs-c2); }
+.rs-map .pl { fill: var(--rs-plate); stroke: var(--rs-hair); stroke-width: .7; }
+.rs-map .sl { fill: none; stroke: var(--rs-seam); stroke-width: .8; }
+.rs-map .ln, .rs-map .pk { fill: none; stroke: var(--rs-ink); stroke-width: 1.2; }
+.rs-map { --rs-leaf: var(--rs-b); }
+.rs-map .pf, .rs-pf { fill: none; stroke: var(--rs-leaf); stroke-width: 1.5; stroke-linecap: round; } .rs-pk { fill: none; stroke: var(--rs-ink); stroke-width: 1.4; } .rs-map .gv { stroke-opacity: .5; }
+.rs-map .do { fill: var(--rs-door); } .rs-map .pp { fill: var(--rs-stone); } .rs-map .sh { fill: var(--rs-shade); }
+.rs-map .wo { fill: var(--rs-dim); } .rs-map .wi { fill: var(--rs-lit); }
+.rs-map .aw { fill: var(--rs-stone); stroke: var(--rs-hair); stroke-width: .6; } .rs-map .aw.b { fill: var(--rs-lit); }
+.rs-map .num { font: 800 21px var(--latin); fill: var(--emerald); } .rs-map .num.no { font-size: 16px; }
+.rs-map .cx.f1, .rs-map .pl.f1 { opacity: .3; } .rs-map .f2 { opacity: .5; } .rs-map .f3 { opacity: .72; }
+.rs-map .fg { fill: var(--rs-lit); stroke: var(--rs-ink); stroke-width: .8; }
+.rs-map .ha { fill: none; stroke: color-mix(in srgb, var(--citrus) 42%, transparent); stroke-width: 3.4; }
+.rs-map .bdy { fill: var(--rs-a); stroke: var(--rs-stone); stroke-width: .8; } .rs-map .hd { fill: var(--rs-lit); stroke: var(--rs-a); stroke-width: 1; }
+.rs-map .se { fill: color-mix(in srgb, var(--white) 16%, transparent); stroke: var(--white); stroke-width: 2; stroke-dasharray: 5 4; }
+/* الشريط */
+.rs-map .a0 { stop-color: var(--rs-a0); } .rs-map .a1 { stop-color: var(--rs-a1); } .rs-map .b0 { stop-color: var(--rs-b0); } .rs-map .b1 { stop-color: var(--rs-b1); }
+.rs-map .e0 { stop-color: var(--rs-e0); } .rs-map .e1 { stop-color: var(--rs-e1); } .rs-map .f0 { stop-color: var(--rs-f0); } .rs-map .f1 { stop-color: var(--rs-f1); }
+.rs-map .d0 { stop-color: var(--rs-d0); } .rs-map .d1 { stop-color: var(--rs-d1); } .rs-map .h0 { stop-color: var(--rs-h0); } .rs-map .h1 { stop-color: var(--rs-h1); }
+.rs-map .ed { fill: var(--rs-lit); } .rs-map .dl { fill: none; stroke: var(--rs-lit); stroke-width: 3; } .rs-map .hl { fill: color-mix(in srgb, var(--rs-v) 38%, transparent); }
+.rs-map .rg { fill: var(--white); } .rs-map .eg { fill: none; stroke: var(--citrus); stroke-width: 4; }
+.rs-map .pz { fill: color-mix(in srgb, var(--rs-ct) 70%, var(--rs-plate)); stroke: var(--rs-hair); stroke-width: .7; }
+.dm .rs-map { --rs-e1: color-mix(in srgb, var(--rs-v) 80%, var(--emerald)); --rs-f1: color-mix(in srgb, var(--rs-v) 60%, var(--emerald)); --rs-h0: color-mix(in srgb, var(--rs-v) 60%, var(--emerald)); --rs-h1: var(--emerald); }
+.rs-map .gh { fill: none; stroke: var(--rs-ink); stroke-width: 2; stroke-dasharray: 7 6; } .rs-map .ic { fill: none; stroke: var(--emerald); stroke-width: 1.5; stroke-linecap: round; }
+.dm .rs-map { --rs-leaf: color-mix(in srgb, var(--citrus) 60%, var(--emerald)); } .dm .rs-map .num.no { fill: var(--on-citrus); }
+
+/* ===== الشريط العلوي ===== */
+html.look-rise .rs-top { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 1rem clamp(1rem, 2.2vw, 2.25rem); min-height: var(--rs-top); padding-inline: var(--rs-x); background: var(--paper); border-bottom: 1px solid var(--rs-line); }
+.rs-top .logo { display: flex; align-items: center; min-height: 44px; flex: none; } .rs-top .logo img { width: 146px; }
+.rs-top nav { margin-inline-end: auto; } .rs-top nav ul { display: flex; flex-wrap: wrap; gap: 0 clamp(.9rem, 1.6vw, 1.75rem); list-style: none; margin: 0; padding: 0; }
+.site .rs-top nav a { position: relative; display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
+.site .rs-top nav a::after { content: ""; position: absolute; inset-inline: 0; bottom: 5px; height: 5px; background: repeating-linear-gradient(90deg, var(--citrus) 0 5px, transparent 5px 9px); clip-path: inset(0 100% 0 0); } [dir="rtl"] .rs-top nav a::after { clip-path: inset(0 0 0 100%); }
+.site .rs-top nav a:hover, .site .rs-top nav a[aria-current="page"] { color: var(--head); } .site .rs-top nav a:is(:hover, [aria-current="page"])::after { clip-path: inset(0); }
+.site .rs-top nav a[aria-current="page"] { font-weight: 700; }
+html.rs-js .rs-top nav .x { display: none; }
+.rs-tools { display: flex; align-items: center; gap: .25rem; }
+html.look-rise .site .rs-tools :is(.srch-btn, .mode, .lang, .rs-menu) { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; width: auto; height: 44px; padding: 0 .6rem; border: 0; border-radius: 0; background: none; color: var(--ink); font: inherit; font-size: 1rem; text-decoration: none; cursor: pointer; }
+html.look-rise .site .rs-tools :is(.srch-btn, .mode, .lang, .rs-menu):hover { color: var(--link); }
+html.rs-js.look-rise .site .rs-tools .mode[hidden] { display: inline-flex !important; visibility: hidden; }
+.rs-tools .srch-l, .rs-tools .mode-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rs-tools svg { width: 1.25rem; height: 1.25rem; } .rs-tools .i-sun, .dm .rs-tools .i-moon { display: none; } .dm .rs-tools .i-sun { display: block; }
+html.look-rise .site .rs-tools .lang { font-family: var(--latin); font-size: .875rem; }
+html.look-rise .srch, html.look-rise .srch :is(a, kbd), html.look-rise .toaster { border-radius: 0; }
+@media (min-width: 1101px) { html.look-rise .site .rs-tools .rs-menu { display: none; } }
+@media (max-width: 1100px) {
+  html.look-rise { --rs-top: 60px; }
+  .rs-top .logo { margin-inline-end: auto; } .rs-top .logo img { width: 128px; }
+  html.rs-js.look-rise .site .rs-tools .rs-menu[hidden] { display: inline-flex !important; visibility: hidden; }
+  html.look-rise .site .rs-tools .rs-menu { font-weight: 700; padding-inline-end: 0; }
+  html.rs-js.look-rise .site .rs-tools .lang { padding-inline: .35rem; }
+  html:not(.rs-js) .rs-top { position: static !important; flex-wrap: wrap; padding-block: .5rem; } html:not(.rs-js) .rs-top nav { order: 3; flex-basis: 100%; }
+  html.rs-js .rs-top nav { display: none; position: fixed; inset: var(--rs-navtop, 60px) 0 0; margin: 0; padding: 1rem var(--rs-x) 3rem; background: var(--rs-ground); overflow-y: auto; }
+  html.rs-js.rs-open .rs-top nav { display: block; } html.rs-js.rs-open { overflow: hidden; }
+  html.rs-js .rs-top nav ul { display: grid; } html.rs-js .rs-top nav .x { display: block; }
+  html.rs-js .site .rs-top nav a { min-height: 52px; font-size: 1.25rem; font-weight: 500; border-bottom: 1px solid var(--rs-line); } html.rs-js .site .rs-top nav a::after { inset-inline-end: auto; width: 32px; bottom: -3px; }
+}
+
+
+/* ===== المشهد ===== */
+.rs-home { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: linear-gradient(var(--rs-sky), var(--rs-ground) 62vh); }
+.rs-stage, .rs-flow { grid-area: 1 / 1; }
+.rs-stage { position: sticky; top: var(--rs-top); align-self: start; height: calc(100vh - var(--rs-top)); height: calc(100svh - var(--rs-top)); overflow: hidden; overflow: clip; direction: ltr; background: linear-gradient(var(--rs-sky), var(--rs-ground) 60%); }
+/* قبل السكربت: السهم كامل. --k مقياس الكاميرا، واللافتات تنقسم عليه فيثبت مقاسها */
+.rs-cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: translate(calc(32vw - 1130px), calc(100svh - 800px)) scale(.45); }
+@media (max-width: 899px) { .rs-cam { transform: translate(calc(50vw - 475px), calc(100svh - 440px)) scale(.19); } }
+.rs-cam > .rs-map { position: absolute; left: 0; top: 0; pointer-events: none; } .rs-map .tw { pointer-events: visiblePainted; }
+.rs-mv { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; } [data-rs-cart], [data-rs-walk] { will-change: transform; } [data-rs-cart] svg { transform: scale(1.35); transform-origin: 0 0; }
+/* الغروب: ستار فوق الحي وتحت السهم، فيبقى السهم مضاء. الليل بلا ستار والهالة كاملة */
+.rs-veil { position: absolute; inset: -1600px; opacity: 0; pointer-events: none; will-change: opacity; background: color-mix(in srgb, var(--emerald) 58%, #04130C); }
+.rs-glow { opacity: 0; will-change: opacity; } .dm .rs-veil { display: none; } .dm .rs-glow { opacity: 1 !important; }
+.rs-orb { will-change: transform, opacity; position: absolute; left: 6%; top: 8%; width: clamp(48px, 5.5vw, 84px); aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--citrus) 42%, var(--white)); }
+.dm .rs-orb { background: var(--pastel); -webkit-mask: radial-gradient(circle at 26% 38%, transparent 0 46%, #000 47%); mask: radial-gradient(circle at 26% 38%, transparent 0 46%, #000 47%); }
+.rs-pins { --k: .45; position: absolute; inset: 0; pointer-events: none; } @media (max-width: 899px) { .rs-pins { --k: .19; } }
+.site .rs-pin { position: absolute; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 .95rem .1rem; border: 0; background: var(--emerald); color: var(--white); font: 700 1rem/1.3 var(--text); white-space: nowrap; text-decoration: none; pointer-events: auto; transform-origin: 50% 100%; transform: translate(-50%, -100%) scale(calc(1 / var(--k))) translateY(-16px); visibility: hidden; opacity: 0; box-shadow: var(--rs-3s); --rs-edge: var(--citrus); }
+.site :is(button, a).rs-pin { cursor: pointer; }
+.rs-pin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 16px; margin-left: -1px; background: var(--rs-ink); }
+.site .rs-pin.num { font: 700 1.0625rem/1 var(--latin); padding: 0 .55rem; font-variant-numeric: tabular-nums; }
+.site :is(button, a).rs-pin:hover { background: var(--green); color: var(--white); }
+.dm .site .rs-pin { background: var(--pastel); color: var(--on-citrus); }
+.site .rs-stage[data-at="trip"] .rs-pin[aria-current] { background: var(--citrus); color: var(--on-citrus); --rs-edge: var(--on-citrus); font-size: 1.5rem; }
+/* تحت مكانها: عند أول الدرج */
+.site .rs-under { transform-origin: 50% 0; transform: translate(-50%, 0) scale(calc(1 / var(--k))) translateY(16px); } .rs-under::after { top: auto; bottom: 100%; }
+.site .rs-you { transform-origin: 100% 50%; transform: translate(-100%, -50%) scale(calc(1 / var(--k))) translateX(-22px); background: var(--citrus) !important; color: var(--on-citrus) !important; --rs-edge: var(--on-citrus); }
+.rs-you::after { left: 100%; top: 50%; width: 22px; height: 2px; margin: -1px 0 0; background: var(--citrus); }
+/* لافتة جنبية: على يمين الشريط */
+.site .rs-side { transform-origin: 0 50%; transform: translate(0, -50%) scale(calc(1 / var(--k))) translateX(22px); } .rs-side::after { left: -22px; top: 50%; width: 22px; height: 2px; margin: -1px 0 0; background: var(--citrus); }
+.rs-stage[data-at="hero"] .rs-pin[data-in~="hero"], .rs-stage[data-at="trip"] .rs-pin[data-in~="trip"], .rs-stage[data-at="gates"] .rs-pin[data-in~="gates"], .rs-stage[data-at="square"] .rs-pin[data-in~="square"], .rs-stage[data-at="line"] .rs-pin[data-in~="line"], .rs-stage[data-at="head"] .rs-pin[data-in~="head"] { visibility: visible; opacity: 1; }
+.rs-stage:is([data-at="hero"], [data-at="trip"]) .tw { cursor: pointer; }
+/* الأبراج اللي قدامك تنتظر، وبرج المحطة سطحه ليموني */
+.rs-map .tw.off .lift { transform: translateY(var(--h)); } .rs-map .tw.on .t { fill: var(--citrus); }
+
+/* ===== الأقسام فوق المشهد ===== */
+.rs-flow { position: relative; z-index: 1; pointer-events: none; } .rs-pane, .rs-ldr, .rs-say > * { pointer-events: auto; }
+.rs-hero { position: relative; display: flex; align-items: center; min-height: calc(100vh - var(--rs-top)); min-height: calc(100svh - var(--rs-top) - var(--rs-draft, 0px)); padding: 1rem var(--rs-x); }
+.rs-say { width: 34vw; }
+.site .rs-h1 { font-size: min(6.9vw, 17svh, 9rem); line-height: 1.24; color: var(--head); } .rs-l { display: block; white-space: nowrap; }
+.rs-say p { margin: 0; } .rs-say .rs-lead { margin-top: 1.1rem; font-size: 1.1875rem; line-height: 1.7; max-width: 28rem; text-wrap: pretty; } .rs-say .rs-act { margin-top: 1.4rem; }
+.rs-act, .rs-more { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; }
+.site .rs-btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 1.75rem .15rem; background: var(--green); color: var(--white); font-weight: 700; font-size: 1.125rem; text-decoration: none; box-shadow: var(--rs-3s); } .dm .site .rs-btn { --rs-edge: var(--citrus); }
+.site .rs-btn:hover { background: var(--emerald); color: var(--white); } .site .rs-btn:active { transform: translate(4px, 2px); box-shadow: none; }
+.site .rs-a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; font-size: 1.0625rem; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .4em; } .site .rs-a:hover { color: var(--head); text-decoration-thickness: 2px; }
+.rs-say .rs-sum { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 0 1rem; width: max-content; max-width: 100%; margin-top: 2rem; padding: .7rem 1.25rem .8rem; background: var(--rs-surf); box-shadow: var(--rs-3d); line-height: 1.5; }
+.rs-sum b { grid-row: 1 / span 2; font: 700 clamp(2.75rem, 2rem + 2.2vw, 4.25rem)/1 var(--latin); font-variant-numeric: tabular-nums; min-width: 3ch; text-align: center; color: var(--head); direction: ltr; } .dm .rs-sum b { color: var(--citrus); }
+.rs-sum span:not(.vh) { align-self: end; font-weight: 700; color: var(--head); } .rs-sum small { align-self: start; font-size: 1rem; color: var(--muted); }
+.rs-sec { display: flex; align-items: center; min-height: 118vh; min-height: 118svh; padding: 3rem var(--rs-x); }
+.rs-pane { width: min(29rem, 38vw); padding: clamp(1.5rem, 2.2vw, 2.25rem); background: var(--rs-surf); box-shadow: var(--rs-3d); }
+.site .rs-pane h2 { margin: 0 0 1rem; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.625rem); line-height: 1.35; font-weight: 700; color: var(--head); text-wrap: balance; }
+.rs-pane p { margin: 0; line-height: 1.8; } .rs-pane .rs-more { margin-top: 1.5rem; } .rs-k { color: var(--muted); font-weight: 500; } .rs-pane .rs-sub { margin: -.5rem 0 1.25rem; color: var(--muted); }
+
+/* الرحلة: القسم طويل، واللوحة ثابتة، وكل محطة لها حصتها من التمرير */
+.rs-hold { padding: 3rem var(--rs-x); }
+html.rs-js .rs-trip { height: calc(var(--n) * 62vh + 60vh); height: calc(var(--n) * 62svh + 60svh); }
+html.rs-js .rs-hold { position: sticky; top: var(--rs-top); height: calc(100vh - var(--rs-top)); height: calc(100svh - var(--rs-top)); display: flex; align-items: center; padding-block: 0; }
+.rs-trip .rs-pane { padding: 0; background: none; box-shadow: none; }
+.rs-intro { padding: 1.1rem 1.35rem 1rem; background: var(--rs-surf); box-shadow: var(--rs-3s); margin-bottom: 1rem; } .site .rs-intro h2 { margin-bottom: .4rem; } .rs-intro p { font-size: 1.0625rem; line-height: 1.7; text-wrap: pretty; }
+.rs-step { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 5px; background: var(--rs-surf); box-shadow: var(--rs-3s); margin-bottom: 1rem; } .rs-step[hidden] { display: none; } .rs-step p { font-weight: 700; font-size: 1.125rem; color: var(--head); font-variant-numeric: tabular-nums; } [dir="rtl"] .rs-step p { direction: rtl; }
+.site .rs-step button { display: grid; place-items: center; width: 60px; height: 52px; padding: 0; border: 0; background: var(--emerald); color: var(--white); cursor: pointer; } .dm .site .rs-step button { background: var(--pastel); color: var(--on-citrus); }
+.site .rs-step button:hover { background: var(--green); color: var(--white); } .site .rs-step button[aria-disabled="true"] { background: none; color: var(--muted); cursor: default; opacity: .6; }
+.rs-step svg { fill: none; stroke: currentColor; stroke-width: 2.4; }
+.rs-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; } html.rs-js .rs-cards > li { grid-area: 1 / 1; visibility: hidden; opacity: 0; } html.rs-js .rs-cards > li.on { visibility: visible; opacity: 1; }
+.rs-cards > li { align-self: start; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.1rem; background: var(--rs-surf); box-shadow: var(--rs-3d); padding: 0 1.35rem 1.1rem; }
+.site .rs-cards img, .rs-spark { grid-column: 1 / -1; width: calc(100% + 2.7rem); max-width: none; margin: 0 -1.35rem 1rem; aspect-ratio: 16 / 9; object-fit: cover; }
+.rs-spark { display: grid; place-items: center; background: var(--emerald); } .dm .rs-spark { background: #04130C; } .rs-spark svg { width: 74%; height: auto; } .rs-spark rect { fill: var(--green); } .rs-spark rect.on { fill: var(--citrus); }
+.rs-c { display: grid; justify-items: start; align-self: center; } .rs-c b { font: 700 3.25rem/1 var(--latin); color: var(--head); font-variant-numeric: tabular-nums; } .dm .rs-c b { color: var(--citrus); } .rs-c span { font-size: .9375rem; color: var(--muted); }
+.rs-w { align-self: center; } .rs-w p { margin: 0; } .rs-d { color: var(--muted); } .rs-ls { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.rs-flag { display: flex; align-items: center; gap: .5rem; } .rs-flag i { width: 16px; height: 20px; flex: none; border-inline-start: 2px solid var(--rs-ink); background: linear-gradient(var(--citrus) 0 0) no-repeat 0 0 / 100% 60%; }
+.site .rs-cards h3 { margin: 0; font-size: 1.25rem; line-height: 1.5; font-weight: 700; color: var(--head); }
+.rs-pane .rs-all { margin-top: 1rem; } .site .rs-all .rs-a { padding: 0 1.35rem; background: var(--rs-surf); box-shadow: var(--rs-3s); }
+
+/* الأدراج */
+.rs-gates { list-style: none; margin: 0; padding: 0; } .site .rs-gates a { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem 0; color: var(--ink); text-decoration: none; border-top: 1px solid var(--rs-line); }
+.rs-gates b { font: 700 3rem/1 var(--latin); color: var(--head); font-variant-numeric: tabular-nums; } .dm .rs-gates b { color: var(--citrus); } .rs-gates span { display: grid; line-height: 1.6; } .rs-gates strong { font-size: 1.1875rem; color: var(--head); } .rs-gates em { font-style: normal; color: var(--muted); } .rs-gates small { font-size: 1rem; }
+.site .rs-gates a:hover strong { text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+/* كلمة ولي العهد: قسم مستقل بعرض الصفحة، فوق المشهد وبلا أي رسم */
+.rs-ldr { position: relative; background: var(--card); border-block: 1px solid var(--rs-line); } .rs-ldr .ldr { min-height: calc(100vh - var(--rs-top)); align-items: end; }
+/* القيم، ومحطات الاختبار */
+.rs-vals { margin: 0; display: grid; gap: .95rem; } .rs-vals > div { padding-top: .85rem; border-top: 1px solid var(--rs-line); } .rs-vals dt { font-weight: 700; font-size: 1.1875rem; color: var(--head); } .rs-vals dd { margin: 0; line-height: 1.7; }
+.rs-lv { list-style: none; margin: 1.25rem 0 0; padding: 0; } .rs-lv li { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .75rem; padding: .65rem 0; border-top: 1px solid var(--rs-line); line-height: 1.6; } .rs-lv b { font-size: 1.125rem; color: var(--head); }
+.rs-next { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--rs-line); } .site .rs-next h3 { margin: 0; font-size: 1.25rem; } 
+
+@media (max-width: 899px) {
+  .rs-hero { display: block; padding-top: 1.4rem; } .rs-say { width: auto; }
+  .site .rs-h1 { font-size: min(16vw, 7rem); line-height: 1.2; } .rs-say .rs-lead { margin-top: .5rem; font-size: 1.0625rem; line-height: 1.6; } .rs-say .rs-act { margin-top: .75rem; }
+  .rs-orb { top: 2.2%; width: 40px; }
+  .rs-say .rs-sum { position: absolute; inset-inline: var(--rs-x) calc(var(--rs-x) + 8px); bottom: 1rem; width: auto; margin: 0; padding: .5rem 1rem .55rem; } .rs-sum b { font-size: 2.75rem; } .rs-sum small { font-size: .9375rem; }
+  .rs-sec { align-items: flex-end; min-height: 112vh; min-height: 112svh; padding: 42svh 1rem 1.25rem; padding-inline-end: calc(1rem + 8px); }
+  .rs-pane { width: 100%; padding: 1.25rem 1.25rem 1.4rem; } .site .rs-pane h2 { font-size: 1.625rem; margin-bottom: .6rem; } .rs-pane .rs-sub { margin: -.3rem 0 .75rem; }
+  html.rs-js .rs-hold { align-items: flex-end; padding: 0 1rem .9rem; padding-inline-end: calc(1rem + 8px); }
+  html.rs-js .rs-trip .rs-pane { display: flex; flex-direction: column; } html.rs-js .rs-intro { order: 3; padding: .5rem 1rem .6rem; margin: 0; } html.rs-js .rs-intro h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } html.rs-js .rs-intro p { font-size: .9375rem; line-height: 1.55; } html.rs-js .rs-all { display: none; }
+  html.rs-js .rs-step { order: 2; margin: .75rem 0 0; } html.rs-js .rs-intro { box-shadow: var(--rs-3s); } .rs-cards > li { padding: 0 1rem .8rem; align-self: end; } .site .rs-cards img, .rs-spark { width: calc(100% + 2rem); margin: 0 -1rem .7rem; aspect-ratio: 2.7 / 1; } .rs-spark svg { width: auto; height: 82px; }
+  .rs-c b { font-size: 2.75rem; } .site .rs-cards h3 { font-size: 1.125rem; }
+  .site .rs-gates a { grid-template-columns: 5rem minmax(0, 1fr); padding: .6rem 0; gap: .75rem; } .rs-gates b { font-size: 2.375rem; } .rs-gates small { display: none; } .rs-gates strong { font-size: 1.125rem; }
+  .rs-vals { gap: .55rem; } .rs-vals > div { padding-top: .5rem; } .rs-vals dt { font-size: 1.0625rem; } .rs-vals dd { font-size: 1rem; line-height: 1.55; }
+  .rs-lv { margin-top: .75rem; } .rs-lv li { grid-template-columns: 4.5rem minmax(0, 1fr); padding: .4rem 0; font-size: .9375rem; line-height: 1.5; } .rs-lv b { font-size: 1rem; }
+  .rs-ldr .ldr { min-height: 0; }
+}
+.site.en .rs-h1 { font-family: var(--latin); font-size: min(3.7vw, 4.75rem); line-height: 1.25; } @media (max-width: 899px) { .site.en .rs-h1 { font-size: 8.4vw; } }
+.site.en .rs-orb { left: 44%; } .site.en .rs-intro h2 { font-size: 1.625rem; } .site.en .rs-lv li { grid-template-columns: 6.75rem minmax(0, 1fr); } @media (max-width: 899px) { .site.en .rs-orb { display: none; } .site.en .rs-sum span:not(.vh), .site.en .rs-sum small { font-size: .875rem; line-height: 1.4; } }
+@media (min-width: 900px) and (max-height: 820px) { .site .rs-cards img, .rs-spark { aspect-ratio: 2.4 / 1; } }
+@media (max-width: 899px) and (max-height: 700px) { .site .rs-cards img, .rs-spark, html.rs-js .rs-intro { display: none; } .rs-cards > li { padding-top: .8rem; } .site .rs-h1 { font-size: 13.5vw; } .rs-sum small { display: none; } .rs-sum b { grid-row: 1; font-size: 2.25rem; } }
+
+/* ===== الحركة: مرة وحدة، وتنطفي مع «تقليل الحركة» ===== */
+@media (prefers-reduced-motion: no-preference) {
+  html.rs-ready .rs-cam { transition: transform 1.3s cubic-bezier(.6, .02, .16, 1); }
+  html.rs-ready .rs-pin { transition: opacity .35s .6s, visibility 0s .6s, background-color .2s; } html.rs-ready .rs-stage[data-at="trip"] .rs-pin { transition-delay: .25s, .25s, 0s; }
+  html.js-motion .rs-l { animation: rs-in .9s calc(.05s + var(--w) * .14s) cubic-bezier(.16, 1, .3, 1) both; } html.js-motion .rs-say > :is(.rs-lead, .rs-act) { animation: rs-in .9s .35s cubic-bezier(.16, 1, .3, 1) both; }
+  /* السهم ينرسم من ذيله لرأسه، والأبراج تضيء معه */
+  html.js-motion .rs-cam .lg { --d: calc(.15s + var(--i) * .11s); animation: rs-up .36s var(--d) cubic-bezier(.4, 0, .3, 1) backwards; } html.js-motion .rs-cam .lg.dn { animation-name: rs-down; animation-duration: .3s; }
+  html.js-motion .rs-cam .lg.hd2 { animation: rs-pop .5s 1.45s cubic-bezier(.2, .9, .3, 1.3) backwards; transform-box: fill-box; transform-origin: 30% 80%; }
+  html.js-motion .rs-cam .lift { animation: rs-lift .7s calc(.25s + var(--t) * .1s) steps(var(--f)) backwards; }
+  html.rs-ready .rs-stage[data-at="trip"] .lift { transition: transform 1s .35s steps(var(--f)); }
+  html.js-motion .rs-cam .fg { transform-box: fill-box; transform-origin: 0 0; animation: rs-hoist .6s 1.1s cubic-bezier(.2, .8, .3, 1.2) backwards; }
+  html.rs-ready .rs-cards > li.on { animation: rs-card .45s cubic-bezier(.16, 1, .3, 1); }
+  .site .rs-btn { transition: background-color .2s, transform .12s, box-shadow .12s; } .site .rs-top nav a::after { transition: clip-path .3s steps(6); }
+  html.js-motion .rs-art .lift { animation: rs-lift 1.1s .35s steps(var(--f)) backwards; } html.js-motion .rs-art .lg { animation: rs-up .42s calc(.1s + var(--i) * .11s) cubic-bezier(.4, 0, .3, 1) backwards; }
+  html.rs-open .rs-top nav { animation: rs-in .3s cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes rs-in { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+  @keyframes rs-card { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+  @keyframes rs-lift { from { transform: translateY(var(--h)); } to { transform: none; } }
+  @keyframes rs-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+  @keyframes rs-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes rs-pop { from { transform: scale(0); } to { transform: none; } }
+  @keyframes rs-hoist { from { transform: scale(0, .3); } to { transform: none; } }
+}
+@media print { .rs-top nav, .rs-tools, .rs-stage, .rs-art { display: none !important; } }
+
+/* ===== التذييل: مستوى الشارع ===== */
+html.look-rise .site.t-modern .foot { position: relative; background: var(--emerald); color: var(--white); border: 0; padding-top: 4.5rem; }
+html.look-rise.dm .site.t-modern .foot { background: #04130C; }
+html.look-rise .site .foot::before { content: ""; position: absolute; inset: 0 0 auto; height: 3.25rem; background: linear-gradient(90deg, var(--rs-hair) 0 34px, transparent 34px) 0 50% / 62px 3px repeat-x, var(--rs-surf); border-block: 6px solid var(--rs-plate); }
+html.look-rise .site .foot .wrap { padding-block: 2.5rem 2rem; }
+html.look-rise .site .foot :is(p, a, li) { color: var(--white); } html.look-rise .site .foot a:hover { color: var(--citrus); }
+html.look-rise .site .foot img.lg-c { display: none; } html.look-rise .site .foot img.alt { display: block; }
+html.look-rise .foot .legal { border-top-color: color-mix(in srgb, var(--pastel) 30%, transparent); } html.look-rise .site .foot .legal p { color: var(--pastel); }
+
+/* ===== الصفحات الداخلية ===== */
+html.look-rise .site.t-modern .pagehead { background: linear-gradient(var(--rs-sky), var(--rs-ground)); color: var(--head); border-bottom: 1px solid var(--rs-line); overflow: hidden; }
+html.look-rise .site.t-modern .pagehead .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%); align-content: center; column-gap: 2rem; row-gap: .6rem; min-height: 21rem; max-width: 1440px; padding: 2.5rem var(--rs-x); background: none; overflow: visible; isolation: auto; border-radius: 0; }
+html.look-rise .pagehead .wrap > * { grid-column: 1; }
+html.look-rise .pagehead .wrap::before, html.look-rise .pagehead .wrap::after, html.look-rise .pagehead :is(.rise, .rise-run, .rise-dot) { display: none; }
+html.look-rise .pagehead .title { font-family: var(--text); font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem); line-height: 1.3; color: var(--head); }
+html.look-rise .site.en .pagehead .title { font-family: var(--latin); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); }
+html.look-rise .pagehead .title .tw { display: none; } html.look-rise .pagehead .title .tp { display: inline; }
+html.look-rise .site .pagehead :is(p, .crumbs, .crumbs a, .crumbs .here) { color: var(--muted); } html.look-rise .site .pagehead .crumbs a:hover { color: var(--head); }
+
+/* المحتوى: زوايا مستقيمة، والبطاقة لوح له حافة بميل الرسم */
+html.look-rise .wrap { max-width: 1440px; padding-inline: max(var(--rs-x), env(safe-area-inset-right, 0px)) max(var(--rs-x), env(safe-area-inset-left, 0px)); }
+html.look-rise .site main :is(.sec, .band) { background: none; padding-block: clamp(2.75rem, 4.5vw, 4.5rem); }
+html.look-rise .site main :is(.sec, .band) + :is(.sec, .band) { padding-top: 0; }
+html.look-rise.lk-alt .site.t-modern main :is(.panel, .unit, .ev, .evimg, .kc, .mc, .prog, .callout, .question, .signup, .person, .tablebox, .tiles li, .nextstep, .types li, .evside, .stats li, .track, .state, .badge, .kind, .btn, .note, .todo, .viz, .photos figure, .evposter, .evzoom, .empty, .mt, .t, .t i, .bd li, .jn-t, .qz-line, .qz-opts button, .qz-me b, .alb, .founders li, .leaders li, details, summary, input, select, textarea) { border-radius: 0 !important; }
+html.look-rise .site.t-modern main :is(.h2, .st h2, .jn-h h2) { font-weight: 700; font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.5rem); }
+html.look-rise .site.t-modern main :is(.panel, .unit, .ev, .kc, .mc, .prog, .nextstep, .evside, .mt, .founders li, .alb, .bd li, .callout, .question, .person, .track, .stats, .empty) { background: var(--rs-surf); border: 1px solid var(--rs-line); box-shadow: var(--rs-3s); --rs-edge: color-mix(in srgb, var(--emerald) 55%, var(--white)); }
+html.look-rise.dm .site.t-modern main :is(.panel, .unit, .ev, .kc, .mc, .prog, .nextstep, .evside, .mt, .founders li, .alb, .bd li, .callout, .question, .person, .track, .stats, .empty) { --rs-edge: var(--green); }
+html.look-rise .site.t-modern main a:is(.alb, .kc, .ev):hover, html.look-rise .site.t-modern main :is(.ev, .kc, .bd li):hover { --rs-edge: var(--citrus); }
+html.look-rise .site main :is(.alb, .bd li) { overflow: visible; } html.look-rise .site main .alb em { color: var(--link); } html.look-rise .site main .alb .ph, html.look-rise .site main .bd .ph { background: var(--rs-ground); }
+html.look-rise .site main .mc.solid { color: var(--ink); } html.look-rise .site main .mc.solid :is(h2, h3, .h4, .mark) { color: var(--head); } html.look-rise .site main .mc.solid .pl-p { color: var(--muted); } html.look-rise .site main .mc .pl-n { color: var(--head); }
+html.look-rise .site main .tiles li { background: none; border: 0; border-top: 5px solid var(--citrus); justify-items: start; text-align: start; padding: 1rem 0; } html.look-rise .site main .tiles b { color: var(--head); font-weight: 700; font-size: clamp(2.25rem, 1.7rem + 2vw, 3.5rem); }
+html.look-rise .site main .types li { background: none; border: 0; border-top: 1px solid var(--rs-line); text-align: start; padding: .9rem 0; }
+html.look-rise .site main .stats li { background: none; } html.look-rise .site main .stats .v { font-weight: 700; }
+html.look-rise .site main .note { background: var(--rs-ground); border: 0; border-inline-start: 5px solid var(--citrus); color: var(--ink); } html.look-rise.dm .site main .note { background: var(--rs-surf); }
+html.look-rise .site main .callout { color: var(--ink); } html.look-rise .site main .callout .big { color: var(--down); font-weight: 700; } html.look-rise .site main .callout .why { color: var(--muted); }
+html.look-rise .site main .question { color: var(--ink); } html.look-rise .site main .question .k { color: var(--muted); } html.look-rise .site main .question p.q { color: var(--head); }
+/* الجداول: كل صف دور، تحته بلاطة */
+html.look-rise .site main .tablebox { background: none; border: 0; } html.look-rise .site main .tablebox :is(tbody th, tbody td) { border-top: 0; border-bottom: 4px solid var(--rs-plate); } html.look-rise .site main .tablebox thead th { background: none; color: var(--muted); border-bottom: 4px solid var(--rs-b); }
+html.look-rise .site main .items li { border-inline-start: 5px solid var(--citrus); } html.look-rise .site main .steps li { border-top: 5px solid var(--citrus); }
+html.look-rise .site main .mt .t { height: 12px; background: var(--rs-plate); } html.look-rise .site main .mt .t i { background: repeating-linear-gradient(90deg, var(--rs-b) 0 6px, transparent 6px 9px); } html.look-rise .site main .mt .sum { border-top: 1px solid var(--rs-line); }
+html.look-rise .site main .corner::before { border-color: var(--rs-b); }
+html.look-rise .dots-grid i, html.look-rise .dots-key i { clip-path: none; border-radius: 0; } html.look-rise.dm .site main :is(.dots-grid, .dots-key) i { background: var(--citrus); filter: none; } html.look-rise.dm .site main :is(.dots-grid i.ALM, .dots-key .ALM i) { background: var(--pastel); } html.look-rise.dm .site main :is(.dots-grid i.EXP, .dots-key .EXP i) { background: var(--white); }
+/* الأزرار */
+html.look-rise .site main .btn { background: var(--green); border-color: var(--green); color: var(--white); font-weight: 700; box-shadow: var(--rs-3s); } html.look-rise .site main .btn:hover { background: var(--emerald); border-color: var(--emerald); color: var(--white); } html.look-rise.dm .site main .btn { --rs-edge: var(--citrus); }
+html.look-rise .site main .btn.ghost { background: var(--rs-surf); border-color: var(--rs-edge); color: var(--head); } html.look-rise .site main .btn.ghost:hover { background: var(--green); color: var(--white); }
+html.look-rise .site main .btn:active { transform: translate(4px, 2px); box-shadow: none; }
+html.look-rise .site main .kc .kind { background: var(--rs-ground); color: var(--head); } html.look-rise.dm .site main .kc .kind { background: var(--rs-night); }
+html.look-rise .site main :is(.cats, .cmp-tabs) a[aria-selected="true"] { border-bottom-color: var(--citrus); font-weight: 700; }
+/* العضويات والنموذج على قطعة أرض */
+html.look-rise .site main .track { color: var(--ink); } html.look-rise .site main .track h3 { color: var(--head); font-weight: 700; } html.look-rise .site main .track .code { display: none; } html.look-rise .site main .track .cnt b { color: var(--head); } html.look-rise .site main .track .state { background: var(--rs-ground); color: var(--ink); } html.look-rise .site main .track .list li::before { background: var(--citrus); opacity: 1; }
+html.look-rise .site main .jn-f { background: linear-gradient(var(--rs-hair) 1px, transparent 1px) 0 0 / 100% 36px, linear-gradient(90deg, var(--rs-hair) 1px, transparent 1px) 0 0 / 36px 100%, var(--rs-ground); padding: clamp(1rem, 2.4vw, 2rem); box-shadow: var(--rs-3d); --rs-edge: color-mix(in srgb, var(--emerald) 55%, var(--white)); }
+html.look-rise .site main .jn-f :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { background: var(--rs-surf); border: 1px solid var(--rs-ink); color: var(--ink); min-height: 48px; } html.look-rise .site main .jn-f select option { background: var(--rs-surf); color: var(--ink); }
+html.look-rise .site main .jn-h .jn-t { background: none; color: var(--ink); padding: .2rem 0 .2rem; padding-inline-start: 1rem; border-inline-start: 5px solid var(--citrus); }
+/* القيم والهيكل */
+html.look-rise .site main .vals { background: var(--rs-ground); color: var(--ink); } html.look-rise .site main .vals :is(h2, dt) { color: var(--head); } html.look-rise .site main .vals dd { color: var(--ink); } html.look-rise .site main .vals dl > div { border-top-width: 5px; }
+html.look-rise .site main .person { color: var(--ink); } html.look-rise .site main .person .r { color: var(--muted); } html.look-rise .site main .person .n { color: var(--head); font-weight: 700; } html.look-rise .site main .branch { border-top-color: var(--citrus); } html.look-rise .stem { background: var(--rs-b); }
+html.look-rise .org-strip { background: var(--rs-ground); color: var(--head); }
+/* الاختبار */
+html.look-rise .site main .qz-opts button { background: var(--rs-surf); border: 1px solid var(--rs-line); box-shadow: var(--rs-3s); --rs-edge: color-mix(in srgb, var(--emerald) 55%, var(--white)); } html.look-rise .site main .qz-opts button:hover { --rs-edge: var(--citrus); color: var(--head); } html.look-rise .site main .qz-opts button[aria-pressed="true"] { background: var(--green); color: var(--white); --rs-edge: var(--emerald); }
+html.look-rise .srch-list [role="option"][aria-selected="true"] a, html.look-rise .srch-list [role="option"] a:hover { background: var(--rs-ground); } html.look-rise.dm .srch-list [role="option"][aria-selected="true"] a { background: var(--rs-night); }
+html.look-rise .pagehead .nf-chart { display: none; }
+html.look-rise.dm .site main .leaders li { background: var(--rs-surf); } html.look-rise.dm .site main .leaders summary { color: var(--citrus); }
+@media (max-width: 380px) { .rs-top .logo img { width: 104px; } html.look-rise .rs-top { gap: .5rem; } .rs-tools { gap: 0; } html.look-rise .site .rs-tools :is(.srch-btn, .mode, .lang, .rs-menu) { padding-inline: .3rem; } html.look-rise .site .rs-tools .rs-menu { padding-inline-end: 0; } }
+html.look-rise.dm .site main .jn-f { --rs-edge: var(--green); } html.look-rise.dm .site main .mt .t i { background: repeating-linear-gradient(90deg, var(--citrus) 0 6px, transparent 6px 9px); }
+/* قطعة الشريط ولافتة القسم بجنب العنوان */
+.rs-art { grid-column: 2 !important; grid-row: 1 / span 9; align-self: stretch; display: grid; align-content: end; justify-items: center; }
+.rs-art svg { width: min(100%, 27rem); height: auto; max-height: 18rem; } .rs-art.whole svg { width: min(100%, 33rem); max-height: 20rem; } .rs-art.tall svg { max-height: 21rem; }
+.rs-cap { margin: .5rem 0 0; padding: .2rem .8rem .3rem; background: var(--rs-surf); font-size: 1rem; line-height: 1.6; text-align: center; }
+.site .rs-cap a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 899px) {
+  html.look-rise .site.t-modern .pagehead .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 1.5rem 1.75rem; }
+  .rs-art { grid-column: 1 !important; grid-row: auto; order: 9; margin-top: .5rem; } .rs-art svg, .rs-art.tall svg { max-height: 14rem; } .rs-art.whole svg { max-height: 16rem; }
+}

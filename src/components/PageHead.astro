@@ -10,6 +10,7 @@ import CityArt from './CityArt.astro';
 import CityMap from './CityMap.astro';
 import { pageBand } from '../lib/crowd';
 import CrowdPose from './CrowdPose.astro';
+import RiseArt from './RiseArt.astro';
 const { text, stretched, lead, parent } = Astro.props;
 const path = Astro.url.pathname;
 // الشكل السادس «الحي»: مبنى القسم من الحي بجنب العنوان (src/styles/city.css)
@@ -17,6 +18,8 @@ const city = lookOf((await getEntry('site', 'index'))?.data.look) === 'city';
 // الشكل السادس «الحشد»: مجسمات بوقفة تناسب الصفحة تحت العنوان (src/lib/crowd.ts)
 const crowd = lookOf((await getEntry('site', 'index'))?.data.look) === 'crowd';
 const pose = pageBand[path.replace(/^\/+/, '').replace(/\.html$/, '').split('/')[0]]?.pose ?? 'group';
+// شكل «السهم»: قطعة من الشريط ولافتة القسم بجنب العنوان (src/styles/rise.css)
+const rise = lookOf((await getEntry('site', 'index'))?.data.look) === 'rise';
 ---
 <div class="pagehead">
   <div class="wrap">
@@ -31,6 +34,7 @@ const pose = pageBand[path.replace(/^\/+/, '').replace(/\.html$/, '').split('/')
     <slot />
     {city && <CityArt />}
     {crowd && <CrowdPose pose={pose} />}
+    {rise && <RiseArt />}
   </div>
   {city && <CityMap />}
 </div>

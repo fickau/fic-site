@@ -3231,6 +3231,58 @@
   {
    "ar": "اقتصادٌ مزدهر",
    "en": "a thriving economy"
+  },
+  {
+   "ar": "السهم",
+   "en": "The Arrow"
+  },
+  {
+   "ar": "محطات السهم",
+   "en": "Stops on the arrow"
+  },
+  {
+   "ar": "صعود السهم ونزوله هو حضور لقاءاتنا",
+   "en": "The arrow rises and falls with attendance at our meetings"
+  },
+  {
+   "ar": "ارتفاع السهم عند كل محطة هو حضور لقائها، وكل نافذة مضيئة تحته حضور واحد.",
+   "en": "At each stop the arrow is as high as that meeting’s attendance. Every lit window below it is one attendance."
+  },
+  {
+   "ar": "المحطة السابقة",
+   "en": "Previous stop"
+  },
+  {
+   "ar": "المحطة التالية",
+   "en": "Next stop"
+  },
+  {
+   "ar": "المحطة {} من {}",
+   "en": "Stop {1} of {2}"
+  },
+  {
+   "ar": "ثلاثة أدراج تصعد إلى السهم، درج لكل مسار.",
+   "en": "Three stairways lead up to the arrow, one for each track."
+  },
+  {
+   "ar": "أربع قواعد تحمل السهم، قاعدة لكل قيمة.",
+   "en": "Four foundations carry the arrow, one for each value."
+  },
+  {
+   "ar": "رأس السهم للقاءات القادمة، وفيه مكان فارغ ينتظرك.",
+   "en": "The arrowhead is for the meetings to come, with an empty place waiting for you."
+  },
+  {
+   "ar": "كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "Each point on the arrow is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "قطعة ناقصة من السهم.",
+   "en": "A piece of the arrow is missing."
+  },
+  {
+   "ar": "كمّل من الرئيسية",
+   "en": "Carry on from the home page"
   }
  ]
 }
