@@ -1,4 +1,4 @@
-// شكل «الهوية»: قائمة الجوال، وسهم اللقاء يبدّل البطاقة (ضغط وأسهم لوحة المفاتيح)، والأرقام تنرسم مرة لما تنشاف، وانتقال الصفحات.
+// شكل «الهوية»: قائمة الجوال، وسهم اللقاء يبدّل البطاقة (ضغط وأسهم لوحة المفاتيح)، والأرقام تنرسم مرة لما تنشاف.
 // التمرير عادي ما نلمسه. وبلا جافاسكربت كل شي ظاهر بشكله الأخير.
 (function () {
   var root = document.documentElement, $ = function (q, el) { return (el || document).querySelector(q); }, $$ = function (q, el) { return Array.prototype.slice.call((el || document).querySelectorAll(q)); };
@@ -47,9 +47,6 @@
       raf = requestAnimationFrame(function () { raf = 0; var x = e.clientX / window.innerWidth - .5, y = e.clientY / window.innerHeight - .5; parts.forEach(function (p, i) { p.style.translate = (x * -9 * (i + 1)).toFixed(1) + 'px ' + (y * -5 * (i + 1)).toFixed(1) + 'px'; }); });
     });
   }
-  // ٤) انتقال الصفحات: لوح برأس سهم يمر فوق الصفحة، والصفحة تتبدّل تحته
-  window.addEventListener('pagereveal', function (e) {
-    if (!e.viewTransition || !root.classList.contains('js-motion')) return;
-    root.classList.add('br-vt'); var off = function () { root.classList.remove('br-vt'); }; e.viewTransition.finished.then(off, off);
-  });
+  // ٤) لوح الانتقال للصفحة الداخلة بس (تنسيقه في brand.css تحت html.vt-in)، فالصفحة الطالعة تنصوّر بدونه
+  window.addEventListener('pageswap', function () { root.classList.remove('vt-in'); });
 })();

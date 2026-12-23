@@ -30,7 +30,6 @@ const few = (n: number, a: string, b: string) => (n >= 3 && n <= 10 ? a : b);
 const cells = members ? comb(tracks.filter((t) => t.members).map((t) => ({ code: t.code, n: t.members! }))) : null;
 const crowd = total ? swarm(every.map((m) => m.count)) : null, birds = every.length ? flock(every.length) : null;
 const shot = photos.find((x) => x.id === 'beyond-numbers')?.data ?? photos[0]?.data;
-const words = [['a', 'جيلٌ واعٍ'], ['b', 'اقتصادٌ مزدهر']] as const;
 const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
 ---
 <script is:inline>(function () { var d = document.querySelector('.draft'); if (d) document.documentElement.style.setProperty('--br-draft', d.offsetHeight + 'px'); })();</script>
@@ -107,7 +106,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
     <svg class="br-bg far" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><path id="br-hx" d={bigHex} /></defs><use href="#br-hx" transform="translate(120 60) rotate(12) scale(2.6)" /><use href="#br-hx" transform="translate(980 -90) rotate(-8) scale(3.4)" /><use href="#br-hx" transform="translate(620 640) rotate(20) scale(2.2)" /></svg>
     <svg class="br-bg near" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#br-hx" transform="translate(-120 480) rotate(-14) scale(4.2)" /><use href="#br-hx" transform="translate(1180 520) rotate(9) scale(3.8)" /></svg>
     <div class="br-in">
-      {shot && <div class="br-split"><p class="a">{words[0][1].split(' ').map((w) => <><span>{w}</span>{' '}</>)}</p><div class="br-win"><img src={asset(shot.image, path)} alt={shot.caption} width="800" height="450" sizes="(min-width: 900px) 40rem, 100vw" loading="lazy" /></div><p class="b">{words[1][1].split(' ').map((w) => <><span>{w}</span>{' '}</>)}</p></div>}
+      {shot && <div class="br-split"><p class="a">جيلٌ واعٍ،</p><div class="br-win"><img src={asset(shot.image, path)} alt={shot.caption} width="800" height="450" sizes="(min-width: 900px) 40rem, 100vw" loading="lazy" /></div><p class="b">اقتصادٌ مزدهر</p></div>}
       <h2 class="vh" id="br-nh">النادي بالأرقام</h2>
       <div class="br-figs" data-br-figs>
         {crowd && <div class="br-f big"><svg viewBox={crowd.box} aria-hidden="true" focusable="false" set:html={crowd.svg} /><p><b>{total}</b><span>حالة حضور</span><small>{crowd.unit === 1 ? (crowd.each ? 'كل خلية حضور واحد، وكل شريط لقاء' : 'كل خلية في السهم حضور واحد') : `كل خلية في السهم ${crowd.unit} حالات حضور`}</small></p></div>}

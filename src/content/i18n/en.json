@@ -3457,6 +3457,74 @@
    "en": "Carry on from the home page"
   },
   {
+   "ar": "الهوية",
+   "en": "Identity"
+  },
+  {
+   "ar": "طريقة العرض",
+   "en": "View"
+  },
+  {
+   "ar": "رسم",
+   "en": "Chart"
+  },
+  {
+   "ar": "قائمة",
+   "en": "List"
+  },
+  {
+   "ar": "آخر لقاء",
+   "en": "Latest meeting"
+  },
+  {
+   "ar": "اللقاء {}",
+   "en": "Meeting {1}"
+  },
+  {
+   "ar": "ارتفاع كل سهم هو حضور لقائه. اضغط أي سهم ويطلع لك لقاؤه.",
+   "en": "Each arrow is as high as its meeting’s attendance. Press any arrow to see its meeting."
+  },
+  {
+   "ar": "كل خلية حضور واحد، وكل شريط لقاء",
+   "en": "Every cell is one attendance, every band one meeting"
+  },
+  {
+   "ar": "كل خلية في السهم حضور واحد",
+   "en": "Every cell in the arrow is one attendance"
+  },
+  {
+   "ar": "كل خلية في السهم {} حالات حضور",
+   "en": "Every cell in the arrow is {1} attendances"
+  },
+  {
+   "ar": "كل خلية عضو واحد",
+   "en": "Every cell is one member"
+  },
+  {
+   "ar": "كل سهم لقاء واحد",
+   "en": "Every arrow is one meeting"
+  },
+  {
+   "ar": "لقاءات",
+   "en": "meetings"
+  },
+  {
+   "ar": "لقاءً",
+   "en": "meetings"
+  },
+  {
+   "ar": "اللقاءات",
+   "en": "Meetings"
+  },
+  {
+   "ar": "التقديم مفتوح",
+   "en": "Applications are open"
+  },
+  {
+   "ar": "واعٍ",
+   "en": "generation"
+  },
+  {
    "ar": "اللعبة",
    "en": "The game"
   },

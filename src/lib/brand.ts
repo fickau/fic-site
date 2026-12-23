@@ -58,7 +58,8 @@ export function bar(count: number, max: number, top = 232) {
   return { h, w: 60, box: `0 ${-(h + 8)} 60 ${h + 8}`, svg: `${sides(p, D, 0.5)}<path class="f" d="${poly(p)}"/><path class="g" d="M${cx - 11.5} 0V${-(h - head)}H${cx - 21}L${cx} ${-h}V0Z"/>` };
 }
 
-const hex = (x: number, y: number, r: number) => { const w = r1(r * 0.866), q = r1(r / 2); return `M${r1(x)} ${r1(y - r)}l${w} ${q}v${r1(r)}l${-w} ${q} ${-w} ${-q}v${r1(-r)}z`; };
+// بأرقام صحيحة على مقياس مضاعف، حتى يبقى الرسم خفيفًا
+const hex = (x: number, y: number, r: number) => { const w = Math.round(r * 1.732), q = Math.round(r), X = Math.round(x * 2), Y = Math.round((y - r) * 2); return `M${X} ${Y}l${w} ${q}v${2 * q}l-${w} ${q}-${w}-${q}v-${2 * q}z`; };
 /** خلية لكل عضو، من الوسط لبرا. groups: عدد كل مسار بالترتيب، والأصغر في الوسط */
 export function comb(groups: { code: string; n: number }[], r = 10) {
   const n = groups.reduce((s, g) => s + g.n, 0), cells: Pt[] = [], dirs = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
@@ -70,7 +71,7 @@ export function comb(groups: { code: string; n: number }[], r = 10) {
   let i = 0; const inner = [...groups].sort((a, b) => a.n - b.n);
   // على دفعات، حتى تمتلي من الوسط
   const parts = inner.flatMap((g) => { const own = cells.slice(i, (i += g.n)), step = Math.ceil(own.length / Math.max(1, Math.round(own.length / 24))) || 1; return Array.from({ length: Math.ceil(own.length / step) }, (_, k) => ({ c: g.code, l: own.slice(k * step, (k + 1) * step) })); });
-  return { box: `${r1(-m)} ${r1(-m)} ${r1(m * 2)} ${r1(m * 2)}`, svg: parts.map((p, k) => `<path class="p c-${p.c}" style="--i:${k}" d="${p.l.map(([x, y]) => hex(x, y, r * 0.88)).join('')}"/>`).join('') };
+  return { box: `${Math.floor(-m * 2)} ${Math.floor(-m * 2)} ${Math.ceil(m * 4)} ${Math.ceil(m * 4)}`, svg: parts.map((p, k) => `<path class="p c-${p.c}" style="--i:${k}" d="${p.l.map(([x, y]) => hex(x, y, r * 0.88)).join('')}"/>`).join('') };
 }
 
 const inside = (p: Pt[], x: number, y: number) => { let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) on = !on; return on; };
@@ -87,7 +88,7 @@ export function swarm(counts: number[]) {
   const per = Math.ceil(counts.length / CAP), cuts: number[] = []; let s = 0;
   counts.forEach((c, i) => { s += c; if ((i + 1) % per === 0 || i === counts.length - 1) cuts.push(Math.round((s / total) * n)); });
   const svg = cuts.map((c, i) => `<path class="p${i % 2 ? ' o' : ''}" style="--i:${i}" d="${cells.slice(cuts[i - 1] ?? 0, c).map(([x, y]) => hex(x, y, r * 0.84)).join('')}"/>`).join('');
-  return { unit, each: per === 1, box: '-8 -8 576 616', svg };
+  return { unit, each: per === 1, box: '-16 -16 1152 1232', svg };
 }
 /** سهم صغير لكل لقاء، صفوف في مساحة ثابتة */
 export function flock(n: number) {
