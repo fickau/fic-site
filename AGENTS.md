@@ -7,6 +7,7 @@
 - عربي RTL هو الأساس. الإنجليزي يتولد تلقائيًا بعد البناء من `scripts/make-en.mjs` وترجماته في `src/content/i18n/en.json`.
 - ثلاثة أشكال للمقارنة: `peak` (الشكل 4، الافتراضي) و`modern` (شكل الفيديو، `/video`) و`note` («الورقة»، `/note`). المعرّفة في `src/lib/looks.ts`.
 - الشكل السادس `city` («الحي»، `/city`): النادي حي مرسوم، كل لقاء برج وكل نافذة حضور واحد. الرسم ينحسب وقت البناء في `src/lib/city.ts`، وملفاته `src/components/HomeCity.astro` و`src/components/CityArt.astro` و`src/components/CityMap.astro` (الخريطة المصغّرة تحت رأس كل صفحة) و`src/styles/city.css` (أصنافه تبدأ بـ `ct-`) و`src/scripts/city.js`.
+- الشكل السادس `crowd` («الحشد»، `/crowd`): 151 مجسمًا، واحد لكل عضو، يعيدون ترتيب نفسهم مع التمرير. ملفاته `src/components/HomeCrowd.astro` و`src/components/Crowd*.astro` و`src/lib/crowd.ts` (أماكن المجسمات) و`src/styles/crowd.css` (أصنافه تبدأ بـ `cr-`) و`src/scripts/crowd.js`. المجسمات للأعضاء فقط، والحضور له كراسي. لكل عضو رقم ثابت ومساره بعلامة ثابتة (الخريجون حزام، والخبراء رأس معيّن)، وشعار النادي والعدد وعلامة الاستفهام أشكالها محسوبة من ملف الشعار وخطوط الموقع.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.

@@ -29,6 +29,7 @@ import { lookOf } from '../lib/looks';
 import HomeNote from '../components/HomeNote.astro';
 import HomeLuxe from '../components/HomeLuxe.astro';
 import HomeCity from '../components/HomeCity.astro';
+import HomeCrowd from '../components/HomeCrowd.astro';
 import HomePeak from '../components/HomePeak.astro';
 import Leader from '../components/Leader.astro';
 import Values from '../components/Values.astro';
@@ -61,7 +62,8 @@ const joinOpen = (await getCollection('membership')).some((t) => t.data.code ===
   {look === 'note' && <HomeNote />}
   {look === 'luxe' && <HomeLuxe />}
   {look === 'city' && <HomeCity />}
-  {look !== 'peak' && look !== 'note' && look !== 'luxe' && look !== 'city' && <>
+  {look === 'crowd' && <HomeCrowd />}
+  {look !== 'peak' && look !== 'note' && look !== 'luxe' && look !== 'city' && look !== 'crowd' && <>
   <style is:inline set:html={stopKf}></style>
   <section class="m-hero mod">
     <div class="m-panel">

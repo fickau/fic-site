@@ -8,10 +8,15 @@ import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import CityArt from './CityArt.astro';
 import CityMap from './CityMap.astro';
+import { pageBand } from '../lib/crowd';
+import CrowdPose from './CrowdPose.astro';
 const { text, stretched, lead, parent } = Astro.props;
 const path = Astro.url.pathname;
 // الشكل السادس «الحي»: مبنى القسم من الحي بجنب العنوان (src/styles/city.css)
 const city = lookOf((await getEntry('site', 'index'))?.data.look) === 'city';
+// الشكل السادس «الحشد»: مجسمات بوقفة تناسب الصفحة تحت العنوان (src/lib/crowd.ts)
+const crowd = lookOf((await getEntry('site', 'index'))?.data.look) === 'crowd';
+const pose = pageBand[path.replace(/^\/+/, '').replace(/\.html$/, '').split('/')[0]]?.pose ?? 'group';
 ---
 <div class="pagehead">
   <div class="wrap">
@@ -25,6 +30,7 @@ const city = lookOf((await getEntry('site', 'index'))?.data.look) === 'city';
     {lead && <p>{lead}</p>}
     <slot />
     {city && <CityArt />}
+    {crowd && <CrowdPose pose={pose} />}
   </div>
   {city && <CityMap />}
 </div>
