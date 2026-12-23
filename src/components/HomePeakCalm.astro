@@ -50,7 +50,7 @@ const when = nextEvent ? [day(nextEvent.date), arDate(nextEvent.date), nextEvent
   <section class="pkc-next" aria-labelledby="pkc-next">
     <p class="k">الفعالية القادمة</p>
     <h2 id="pkc-next"><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h2>
-    <p class="w">{when.map((x) => <span>{x}</span>)}</p>
+    <p class="w">{when.map((x) => <><span>{x}</span> </>)}</p>
     <AddCal e={nextEvent} />
     {open
       ? <a class="go" href={nextEvent.registerUrl} rel="noopener">سجّل في الفعالية</a>
@@ -60,7 +60,7 @@ const when = nextEvent ? [day(nextEvent.date), arDate(nextEvent.date), nextEvent
   <section class="pkc-next" aria-labelledby="pkc-next">
     <p class="k">أحدث عدد من النشرة</p>
     <h2 id="pkc-next"><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
-    <p class="w">العدد {latest.issue}، {arDate(latest.date)}</p>
+    <p class="w"><span>العدد {latest.issue}</span> <span>{arDate(latest.date)}</span></p>
     <a class="go" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a>
   </section>
 )}
