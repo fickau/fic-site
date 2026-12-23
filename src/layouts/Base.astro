@@ -104,8 +104,9 @@ const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   ...(articles.length ? [{ t: 'knowledge', l: 'الأبحاث' }] : []),
   { t: 'newsletter', l: 'النشرة الأسبوعية' },
   { t: 'membership', l: 'العضويات' },
-  { t: 'contact', l: 'التواصل والشراكات' },
 ];
+// «التواصل والشراكات» مشالة من القائمة بطلب ربى، وتبقى في التذييل وفي آخر الرئيسية
+const luxeFoot = [...luxeNav, { t: 'contact', l: 'التواصل والشراكات' }];
 const inGroup = (n: { t: string; sub?: { t: string }[] }) => isCurrent(n.t, path) || (n.sub ?? []).some((x) => isCurrent(x.t, path));
 
 // قبل ربط الدومين: نسخة معاينة لا تُفهرس في محركات البحث.
@@ -213,7 +214,18 @@ const fontCss = `
       </script>}
       {luxe && <>
         <header class="lx-head" data-lx-head>
-          <a class="lx-logo" href={page('', path)}><img src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /></a>
+          <a class="lx-logo" href={page('', path)}><img class="w" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /><img class="c" src={asset('brand/club_horizontal_color.png', path)} alt="" width="520" height="144" /></a>
+          {/* القائمة الأفقية: تظهر لما يصير الرأس أبيض (بعد الفيديو وكلمة ولي العهد في الرئيسية) */}
+          <nav class="lx-bar" aria-label={T.navLabel}>
+            <ul>
+              {luxeNav.map((n) => (
+                <li class:list={[n.sub && n.sub.length > 0 && 'has']}>
+                  <a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n)) ? 'page' : undefined}>{n.l}</a>
+                  {n.sub && n.sub.length > 0 && <ul class="dd">{n.sub.map((x) => <li><a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a></li>)}</ul>}
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div class="lx-act">
             <a class="lang" href={page('en', path)} lang="en" hreflang="en" data-short aria-label="English">EN</a>
             {cta
@@ -366,7 +378,7 @@ const fontCss = `
             </div>
             <nav aria-label="روابط التذييل">
               <ul>
-                {luxe ? luxeNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
+                {luxe ? luxeFoot.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
               </ul>
             </nav>
           </div>

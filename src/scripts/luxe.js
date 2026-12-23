@@ -14,17 +14,26 @@
   if (head && !darkTop) head.classList.add('solid', 'keep');
   // الرأس ينزل تحت شريط «نسخة أولية» لين يعدّيه الزائر
   var dh = draft ? draft.offsetHeight : 0;
-  var past = function () { if (head) head.classList.toggle('past', window.scrollY > dh); };
-  past(); window.addEventListener('scroll', past, { passive: true });
+  // الرأس الأبيض مع القائمة الأفقية: في الرئيسية بعد الفيديو وكلمة ولي العهد، وفي غيرها بعد الواجهة الداكنة
+  var mark = document.querySelector('.ldr') || document.querySelector('.lx-hero, .lx-ahero');
+  var past = function () {
+    if (!head) return;
+    head.classList.toggle('past', window.scrollY > dh);
+    var white = !mark || mark.getBoundingClientRect().bottom <= head.offsetHeight;
+    head.classList.toggle('white', white && (!nav || nav.hidden));
+  };
+  window.addEventListener('scroll', past, { passive: true }); window.addEventListener('resize', past);
 
   // ---------- القائمة ----------
   var btn = head && head.querySelector('.lx-menu'), nav = document.getElementById('lx-nav'), lenis = null;
+  past();
   function setMenu(open) {
     if (!btn || !nav) return;
     nav.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));
     root.classList.toggle('lx-locked', open);
     head.classList.toggle('solid', open || head.classList.contains('keep') || window.scrollY > 40);
+    past();
     if (lenis) open ? lenis.stop() : lenis.start();
     if (open) { var f = nav.querySelector('a'); if (f) f.focus(); } else btn.focus();
   }
