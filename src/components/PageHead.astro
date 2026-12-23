@@ -12,6 +12,7 @@ import { pageBand } from '../lib/crowd';
 import CrowdPose from './CrowdPose.astro';
 import RiseArt from './RiseArt.astro';
 import DeepArt from './DeepArt.astro';
+import GameArt from './GameArt.astro';
 const { text, stretched, lead, parent } = Astro.props;
 const path = Astro.url.pathname;
 // الشكل السادس «الحي»: مبنى القسم من الحي بجنب العنوان (src/styles/city.css)
@@ -23,6 +24,8 @@ const pose = pageBand[path.replace(/^\/+/, '').replace(/\.html$/, '').split('/')
 const rise = lookOf((await getEntry('site', 'index'))?.data.look) === 'rise';
 // شكل «الأعماق»: شريط ماء تحت العنوان فيه معلم القسم (src/components/DeepArt.astro)
 const deep = lookOf((await getEntry('site', 'index'))?.data.look) === 'deep';
+// شكل «اللعبة»: قطعة أرض والطالب واقف عليها تحت عنوان الصفحة (src/styles/game.css)
+const game = lookOf((await getEntry('site', 'index'))?.data.look) === 'game';
 ---
 <div class="pagehead">
   <div class="wrap">
@@ -39,6 +42,7 @@ const deep = lookOf((await getEntry('site', 'index'))?.data.look) === 'deep';
     {crowd && <CrowdPose pose={pose} />}
     {rise && <RiseArt />}
     {deep && <DeepArt />}
+    {game && <GameArt />}
   </div>
   {city && <CityMap />}
 </div>

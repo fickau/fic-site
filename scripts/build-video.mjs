@@ -1,5 +1,5 @@
 // يبني نسخة كاملة من الموقع لكل شكل نقارنه مع الشكل 4، في نفس الرابط:
-// الشكل 4 على الجذر، وشكل الفيديو (modern) تحت /video، والشكل الثالث «الورقة» (note) تحت /note، والرابع «فخم» (luxe) تحت /luxe، والسادس «الحي» (city) تحت /city، والسادس «الحشد» (crowd) تحت /crowd، و«السهم» (rise) تحت /rise، والخامس «الأعماق» (deep) تحت /deep.
+// الشكل 4 على الجذر، وشكل الفيديو (modern) تحت /video، والشكل الثالث «الورقة» (note) تحت /note، والرابع «فخم» (luxe) تحت /luxe، والسادس «الحي» (city) تحت /city، والسادس «الحشد» (crowd) تحت /crowd، و«السهم» (rise) تحت /rise، والخامس «الأعماق» (deep) تحت /deep، و«اللعبة» (game) تحت /game.
 // يشتغل آخر `npm run build` بعد بناء النسخة الأساسية. ينشال قبل الإطلاق مع شريط «نسخة أولية».
 import { execSync } from 'node:child_process';
 import { cpSync, rmSync } from 'node:fs';
@@ -12,6 +12,7 @@ const VARIANTS = [
   { look: 'crowd', dir: 'crowd', name: 'الحشد' },
   { look: 'rise', dir: 'rise', name: 'السهم' },
   { look: 'deep', dir: 'deep', name: 'الأعماق' },
+  { look: 'game', dir: 'game', name: 'اللعبة' },
 ];
 for (const v of VARIANTS) {
   const OUT = `dist-${v.dir}`;

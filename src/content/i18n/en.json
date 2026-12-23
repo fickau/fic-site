@@ -3327,6 +3327,58 @@
   {
    "ar": "الشبكة طلعت فاضية.",
    "en": "The net came up empty."
+  },
+  {
+   "ar": "اللعبة",
+   "en": "The game"
+  },
+  {
+   "ar": "كل عملة حضور واحد",
+   "en": "Every coin is one attendance"
+  },
+  {
+   "ar": "مرّر لتمشي",
+   "en": "Scroll to walk"
+  },
+  {
+   "ar": "المرحلة",
+   "en": "Stage"
+  },
+  {
+   "ar": "تجاوز الرحلة",
+   "en": "Skip"
+  },
+  {
+   "ar": "أعضاء",
+   "en": "members"
+  },
+  {
+   "ar": "{} حالة حضور في {} لقاءات",
+   "en": "{1} attendances across {2} meetings"
+  },
+  {
+   "ar": "{} حالة حضور في {} لقاءً",
+   "en": "{1} attendances across {2} meetings"
+  },
+  {
+   "ar": "حالة حضور في {} لقاءً",
+   "en": "attendances across {1} meetings"
+  },
+  {
+   "ar": "صفحة الفعالية: «خطوتك الاستثمارية» مع أبيان المالية",
+   "en": "Event page: “Your Investment Step” with Abyan Capital"
+  },
+  {
+   "ar": "صفحة الفعالية: اليوم العالمي للمحاسبة",
+   "en": "Event page: International Accounting Day"
+  },
+  {
+   "ar": "صفحة الفعالية: ورشة EY الضريبية",
+   "en": "Event page: EY tax workshop"
+  },
+  {
+   "ar": "صفحة الفعالية: غرفة جدة التجارية (يومان)",
+   "en": "Event page: Jeddah Chamber of Commerce (two days)"
   }
  ]
 }

@@ -1,0 +1,9 @@
+---
+// رموز شكل «اللعبة» المشتركة: العملة (عليها سهم الشعار الحقيقي)، والمجسم الصغير. كل عملة ومجسم في الصفحة نسخة منها بـ <use>.
+import { mark, MINI, paint } from '../lib/game';
+---
+<svg class="gm-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+  <g id="gm-c"><circle style="fill:var(--gm-c0,none)" r="3.6" /><circle style="fill:var(--gm-c2);stroke:var(--gm-c1);stroke-width:2.4" r="9.8" /><path style="fill:var(--gm-c3);display:var(--gm-ma,inline)" d={mark(.0167, -7, -4.3)} /><path style="fill:var(--gm-c3);display:var(--gm-mb2,none)" d={mark(.0167, -7, -4.3, -1)} /></g>
+  <g id="gm-p" set:html={paint(MINI)} />
+  <slot />
+</defs></svg>

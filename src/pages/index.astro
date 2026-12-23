@@ -32,6 +32,7 @@ import HomeCity from '../components/HomeCity.astro';
 import HomeCrowd from '../components/HomeCrowd.astro';
 import HomeRise from '../components/HomeRise.astro';
 import HomeDeep from '../components/HomeDeep.astro';
+import HomeGame from '../components/HomeGame.astro';
 import HomePeak from '../components/HomePeak.astro';
 import Leader from '../components/Leader.astro';
 import Values from '../components/Values.astro';
@@ -67,7 +68,8 @@ const joinOpen = (await getCollection('membership')).some((t) => t.data.code ===
   {look === 'crowd' && <HomeCrowd />}
   {look === 'rise' && <HomeRise />}
   {look === 'deep' && <HomeDeep />}
-  {look !== 'peak' && look !== 'note' && look !== 'luxe' && look !== 'city' && look !== 'crowd' && look !== 'rise' && look !== 'deep' && <>
+  {look === 'game' && <HomeGame />}
+  {look !== 'peak' && look !== 'note' && look !== 'luxe' && look !== 'city' && look !== 'crowd' && look !== 'rise' && look !== 'deep' && look !== 'game' && <>
   <style is:inline set:html={stopKf}></style>
   <section class="m-hero mod">
     <div class="m-panel">
