@@ -1,11 +1,26 @@
 ---
 // «من نحن» بالشكل الرابع «فخم» (luxe، ربى). طلبها (23 ديسمبر): النبذة مدموجة مع الرؤية والرسالة من الاستراتيجية،
-// الأهداف من الاستراتيجية، القيم بعناوينها فقط بلا شرح، وبدون «كيف يعمل النادي». المحتوى كله من «من نحن» (src/content/about).
+// الأهداف من الاستراتيجية، القيم بعناوينها فقط بلا شرح، وبدون «كيف يعمل النادي».
+// وبعدها الفريق: قيادة النادي ببطاقات صور، قادة الأقسام واللجان ببطاقات بيضاء، ومدخل لمجلس الخبراء وشبكة الخريجين.
+// المحتوى من «من نحن» و«الفريق» و«الخبراء والخريجون».
 import { getEntry, getCollection } from 'astro:content';
-import { asset } from '../lib/url';
+import { asset, page } from '../lib/url';
 const path = Astro.url.pathname;
 const a = (await getEntry('about', 'index'))!.data;
-const photos = (await getCollection('photos')).map((p) => p.data).filter((p) => p.image).sort((x, y) => x.order - y.order);
+const team = (await getCollection('team')).map((e) => e.data).sort((x, y) => x.order - y.order);
+const sup = team.find((u) => u.group === 'supervisor')?.members ?? [];
+const lead = team.find((u) => u.group === 'leadership')?.members ?? [];
+// ترتيب البطاقات: المشرف العام، الرئيس، نائبة الطالبات، نائب الطلاب
+const leaders = [...sup, lead[0], lead[2], lead[1]].filter(Boolean);
+const of = (g: string) => team.filter((u) => u.group === g);
+const branches = [
+  { title: 'لجان ترتبط برئيس النادي', who: lead[0]?.name, units: of('committee') },
+  { title: lead[1]?.role ?? 'شطر الطلاب', who: lead[1]?.name, units: of('students') },
+  { title: lead[2]?.role ?? 'شطر الطالبات', who: lead[2]?.name, units: of('female-students') },
+];
+const tiers = (await getCollection('membership')).map((m) => m.data);
+const boards = (await getCollection('boards')).map((b) => b.data).sort((x, y) => x.order - y.order)
+  .map((b) => ({ ...b, count: tiers.find((t) => t.code === b.code)?.members }));
 const id = [
   { k: 'نبذة', t: a.intro },
   { k: 'رؤيتنا', t: a.vision },
@@ -55,18 +70,57 @@ const id = [
   </section>
 )}
 
-{photos.length > 0 && (
-  <section class="lx-sec lx-ph" aria-labelledby="lx-ph">
-    <div class="lx-wrap"><p class="lx-k" id="lx-ph"><i aria-hidden="true"></i>من لقاءات النادي</p></div>
-    <ul class="lx-pl">
-      {photos.map((p) => (
+<section class="lx-sec lx-leaders" id="leadership" aria-labelledby="lx-lead">
+  <div class="lx-wrap">
+    <p class="lx-k" id="lx-lead"><i aria-hidden="true"></i>قيادة النادي</p>
+    <ul class="lx-people">
+      {leaders.map((m) => (
         <li data-lx-rv>
-          <figure>
-            <span class="im"><img src={asset(p.image, path)} alt={p.caption} width="1200" height="800" loading="lazy" /></span>
-            <figcaption>{p.caption}</figcaption>
-          </figure>
+          <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
+          <span class="tx"><small>{m.role}</small><b>{m.name}</b></span>
         </li>
       ))}
     </ul>
+  </div>
+</section>
+
+<section class="lx-sec lx-units" id="team" aria-labelledby="lx-units">
+  <div class="lx-wrap">
+    <p class="lx-k" id="lx-units"><i aria-hidden="true"></i>قادة الأقسام واللجان</p>
+    <div class="lx-branches">
+      {branches.filter((b) => b.units.length).map((b) => (
+        <section class="lx-branch" aria-label={b.title}>
+          <header><b>{b.title}</b>{b.who && <small>{b.who}</small>}</header>
+          {b.units.map((u) => (
+            <article class="lx-unit" data-lx-rv>
+              <h3>{u.unit}</h3>
+              {u.mandate && <p>{u.mandate}</p>}
+              <dl>{u.members.map((m) => <div><dt>{m.role}</dt><dd>{m.name}</dd></div>)}</dl>
+            </article>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+{boards.length > 0 && (
+  <section class="lx-sec lx-boards" aria-labelledby="lx-boards">
+    <div class="lx-wrap">
+      <p class="lx-k" id="lx-boards"><i aria-hidden="true"></i>الخبراء والخريجون</p>
+      <ul class="lx-bl">
+        {boards.map((b) => (
+          <li data-lx-rv>
+            <a class={`b-${b.code.toLowerCase()}`} href={page(b.code === 'EXP' ? 'experts' : 'alumni', path)}>
+              <span class="c" dir="ltr">{b.code}</span>
+              <b>{b.title}</b>
+              {b.lead && <small>{b.lead}</small>}
+              {b.count ? <span class="n"><em dir="ltr">{b.count}</em> عضوًا</span> : null}
+              <span class="go">اعرض الأعضاء</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 )}

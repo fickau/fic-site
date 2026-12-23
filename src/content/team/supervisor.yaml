@@ -2,4 +2,4 @@ unit: الإشراف
 group: supervisor
 order: 0
 members:
-  - { role: مشرف النادي, name: أ. محمد بن عبدالله آل عبدالرحيم }
+  - { role: المشرف العام, name: أ. محمد بن عبدالله آل عبدالرحيم, photo: images/team/supervisor.jpg }

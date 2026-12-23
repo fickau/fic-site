@@ -39,7 +39,21 @@ const team = defineCollection({
     group: z.enum(['supervisor', 'leadership', 'committee', 'students', 'female-students']),
     mandate: z.string().optional(),
     order: z.number().default(0),
-    members: z.array(z.object({ role: z.string(), name: z.string() })),
+    // photo: صورة معتمدة اختيارية (تظهر في بطاقات «قيادة النادي» بشكل «فخم»)، ولا تنرفع إلا بموافقة صاحبها
+    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional() })),
+  }),
+});
+
+// مجلس الخبراء وشبكة الخريجين: بطاقات أعضاء عضويتَي الخبراء والخريجين (صفحتا /experts و /alumni).
+// الأسماء من النادي فقط، والصورة اختيارية وبموافقة صاحبها.
+const boards = defineCollection({
+  loader: yaml('boards'),
+  schema: z.object({
+    title: z.string(),
+    code: z.enum(['EXP', 'ALM']),
+    lead: z.string().optional(),
+    order: z.number().default(0),
+    members: z.array(z.object({ name: z.string(), role: z.string().optional(), photo: z.string().optional() })).default([]),
   }),
 });
 
@@ -215,4 +229,4 @@ const quiz = defineCollection({
   }),
 });
 
-export const collections = { newsletter, team, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz };
+export const collections = { newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz };

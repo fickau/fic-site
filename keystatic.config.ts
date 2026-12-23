@@ -10,7 +10,7 @@ export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'نادي التمويل والاستثمار' },
-    navigation: { 'المحتوى الدوري': ['newsletter', 'events', 'news', 'articles', 'quotes'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
+    navigation: { 'المحتوى الدوري': ['newsletter', 'events', 'news', 'articles', 'quotes'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
   },
   collections: {
     newsletter: collection({
@@ -187,7 +187,21 @@ export default config({
         }),
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
         mandate: fields.text({ label: 'مهمة القسم في سطر' }),
-        members: fields.array(fields.object({ role: fields.text({ label: 'المنصب' }), name: fields.text({ label: 'الاسم' }) }), { label: 'الأعضاء', itemLabel: (p) => `${p.fields.role.value}: ${p.fields.name.value}` }),
+        members: fields.array(fields.object({ role: fields.text({ label: 'المنصب' }), name: fields.text({ label: 'الاسم' }), photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/team', publicPath: 'images/team/' }) }), { label: 'الأعضاء', itemLabel: (p) => `${p.fields.role.value}: ${p.fields.name.value}` }),
+      },
+    }),
+    boards: collection({
+      label: 'الخبراء والخريجون',
+      slugField: 'slug',
+      path: 'src/content/boards/*',
+      format: { data: 'yaml' },
+      schema: {
+        slug: fields.text({ label: 'اسم الملف بالإنجليزي', validation: { isRequired: true } }),
+        title: fields.text({ label: 'العنوان', validation: { isRequired: true } }),
+        code: fields.select({ label: 'العضوية', defaultValue: 'EXP', options: [{ label: 'الخبراء', value: 'EXP' }, { label: 'الخريجون', value: 'ALM' }] }),
+        lead: fields.text({ label: 'سطر تعريفي', multiline: true }),
+        order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
+        members: fields.array(fields.object({ name: fields.text({ label: 'الاسم' }), role: fields.text({ label: 'الصفة أو المنصب' }), photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/boards', publicPath: 'images/boards/' }) }), { label: 'الأعضاء', itemLabel: (p) => p.fields.name.value }),
       },
     }),
     membership: collection({

@@ -1689,8 +1689,8 @@
    "en": "Vice president, female students section"
   },
   {
-   "ar": "ربى آل دريم",
-   "en": "Ruba Al Duraim"
+   "ar": "ربى بنت عبدالرحمن ال دريم",
+   "en": "Ruba Abdulrahman Alduraym"
   },
   {
    "ar": "قسم الأنشطة والفعاليات",
@@ -2939,6 +2939,82 @@
   {
    "ar": "محدّث {}",
    "en": "Updated {1}"
+  },
+  {
+   "ar": "قيادة النادي",
+   "en": "Club leadership"
+  },
+  {
+   "ar": "المشرف العام",
+   "en": "General supervisor"
+  },
+  {
+   "ar": "قادة الأقسام واللجان",
+   "en": "Unit and committee leaders"
+  },
+  {
+   "ar": "الخبراء والخريجون",
+   "en": "Experts & alumni"
+  },
+  {
+   "ar": "مجلس الخبراء",
+   "en": "Experts Council"
+  },
+  {
+   "ar": "للخبراء والممارسين في مجالات التمويل والاستثمار، والانضمام أساسًا بالاختيار والاستقطاب.",
+   "en": "For experts and practitioners in finance and investment; joining is mainly by selection and invitation."
+  },
+  {
+   "ar": "اعرض الأعضاء",
+   "en": "View members"
+  },
+  {
+   "ar": "شبكة الخريجين",
+   "en": "Alumni Network"
+  },
+  {
+   "ar": "شبكة الخريجين | نادي التمويل والاستثمار",
+   "en": "Alumni Network | Finance & Investment Club"
+  },
+  {
+   "ar": "شبكة الخريجين في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.",
+   "en": "The Alumni Network of the Finance & Investment Club at King Abdulaziz University."
+  },
+  {
+   "ar": "شبكـــة الخريجيـــن",
+   "en": "Alumni Network"
+  },
+  {
+   "ar": "تُضاف أسماء الأعضاء هنا بعد اعتمادها.",
+   "en": "Member names will be added here once approved."
+  },
+  {
+   "ar": "عن عضوية الخريجين",
+   "en": "About the alumni membership"
+  },
+  {
+   "ar": "مجلس الخبراء | نادي التمويل والاستثمار",
+   "en": "Experts Council | Finance & Investment Club"
+  },
+  {
+   "ar": "مجلس الخبراء في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.",
+   "en": "The Experts Council of the Finance & Investment Club at King Abdulaziz University."
+  },
+  {
+   "ar": "مجلـــس الخبـــراء",
+   "en": "Experts Council"
+  },
+  {
+   "ar": "عضو الخبراء",
+   "en": "Expert member"
+  },
+  {
+   "ar": "يُضاف باقي الأعضاء بعد اعتماد أسمائهم.",
+   "en": "The remaining members will be added once their names are approved."
+  },
+  {
+   "ar": "عن عضوية الخبراء",
+   "en": "About the experts membership"
   }
  ]
 }
