@@ -109,7 +109,7 @@ html.ideas.look-peak.side-off .pkc-in { padding-inline-start: var(--pkc-g); }
   html.ideas.look-peak .pkc-act { gap: 22px; }
   html.ideas.look-peak .pkc-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding-block: 18px; }
   html.ideas.look-peak .pkc-next :is(.k, h2) { grid-column: 1 / -1; }
-  html.ideas.look-peak .pkc-next .addcal { grid-column: 1; grid-row: 4; }
+  html.ideas.look-peak .pkc-next:has(.addcal) .w { grid-column: 1 / -1; }
   html.ideas.look-peak .pkc-next .go { grid-column: 2; }
   html.ideas.look-peak .pkc-hd, html.ideas.look-peak .pk.home .pk-hn .pk-hn-hd { margin-bottom: 20px; }
   html.ideas.look-peak .pk.home .pk-hn .pk-hn-card { grid-template-columns: 7.5rem minmax(0, 1fr); min-height: 9.5rem; }
