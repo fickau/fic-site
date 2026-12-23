@@ -16,7 +16,9 @@ const leaders = [...sup, lead[0], lead[2]].filter(Boolean);
 // قادة الأقسام واللجان بلا أسماء القيادة، ويبدأ بلجنة الأبحاث
 const ORDER = ['لجنة الأبحاث', 'لجنة الإدارة المالية', 'قسم العلاقات العامة', 'قسم الإعلام', 'قسم الأنشطة والفعاليات', 'قسم الموارد البشرية'];
 const rank = (u: string) => { const i = ORDER.indexOf(u); return i < 0 ? 99 : i; };
-const units = team.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).sort((x, y) => rank(x.unit) - rank(y.unit));
+// قائد ونائب فقط لكل قسم أو لجنة
+const pair = /^(القائدة?|النائبة?)$/;
+const units = team.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).map((u) => ({ ...u, members: u.members.filter((m) => pair.test(m.role ?? '')) })).sort((x, y) => rank(x.unit) - rank(y.unit));
 // كل الأشخاص في نافذة وحدة، وكل مجموعة تتنقل داخلها بالأسهم
 const people: Person[] = [
   ...leaders.map((m) => ({ ...m, group: 'قيادة النادي' })),
