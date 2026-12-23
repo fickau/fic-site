@@ -94,7 +94,8 @@
   if (vid) {
     var conn = navigator.connection;
     if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
-      vid.src = vid.getAttribute('data-src'); // نفس المقطع للجوال، لأن نسخة الجوال الصغيرة جودتها ضعيفة
+      var tall = vid.getAttribute('data-src-tall') && matchMedia('(orientation: portrait)').matches;
+      vid.src = vid.getAttribute(tall ? 'data-src-tall' : 'data-src'); // نسخة طولية للجوال
       vid.addEventListener('playing', function () { vid.classList.add('on'); }, { once: true });
       var p = vid.play(); if (p && p.catch) p.catch(function () {});
     }
