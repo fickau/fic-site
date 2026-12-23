@@ -2,10 +2,13 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { getCollection, getEntry } from 'astro:content';
-import { lookOf } from '../lib/looks';
+import { lookOf, ideasOn } from '../lib/looks';
 import TeamLuxe from '../components/TeamLuxe.astro';
+import PeopleCards from '../components/PeopleCards.astro';
 // الشكل الرابع «فخم» له صفحة فريق خاصة بنفس أقسام «من نحن» (src/components/TeamLuxe.astro)
 const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe';
+// نسخ «مع الأفكار الإبداعية»: بطاقات بالصور بدل المخطط (src/components/PeopleCards.astro)
+const cards = ideasOn() && !luxe;
 const all = (await getCollection('team')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const lead = all.find((u) => u.group === 'leadership')!;
 const [president, vpStudents, vpFemale] = lead.members;
@@ -18,6 +21,7 @@ const strip = [...units, ...units, ...units];
 <Base title="الفريق" description="الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، اللجان، والأقسام في شطري الطلاب والطالبات.">
   {luxe ? <TeamLuxe /> : <>
   <PageHead text="فريق النادي" stretched="فريـــق النـــادي" lead="الهيكلة الإدارية للنادي: القيادة، اللجان، والأقسام." />
+  {cards ? <PeopleCards /> : <>
   <section class="band">
     <div class="wrap org">
       <div class="top">
@@ -65,5 +69,6 @@ const strip = [...units, ...units, ...units];
       move();
     })();
   </script>
+  </>}
   </>}
 </Base>
