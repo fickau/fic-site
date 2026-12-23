@@ -1,0 +1,150 @@
+---
+// الرئيسية بشكل «اللعبة»: ترم النادي مرحلة جانبية وحدة يمشيها طالب صغير مع التمرير. كل عملة حالة حضور واحدة، وكل راية نهاية لقاء، والعدّاد فوق يجمع اللقاءات اللي انتهت.
+// المشهد ثابت في الشاشة والعالم يتحرك أفقيًا (src/scripts/game.js)، والتمرير طبيعي. بدون جافاسكربت أو مع «تقليل الحركة» تنرص المراحل تحت بعض كصفحة عادية.
+// الرسم من src/lib/game.ts. كل رقم ونص هنا من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
+import { getCollection, getEntry } from 'astro:content';
+import { page } from '../lib/url';
+import { arDate } from '../lib/format';
+import { loadHome } from '../lib/home';
+import { stage, gate, earth, mid, far, palm, step, HERO, paint, MID_W, FAR_W } from '../lib/game';
+import GameDefs from './GameDefs.astro';
+import Leader from './Leader.astro';
+const path = Astro.url.pathname;
+const { about, latest, tracks } = await loadHome();
+const rec = (await getEntry('record', 'index'))?.data;
+const quiz = (await getEntry('quiz', 'index'))?.data;
+const meets = rec?.meetings ?? [];
+const total = meets.reduce((s, m) => s + m.count, 0);
+const plural = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : 'لقاءً');
+// تاريخ اللقاء ورابطه من صفحة فعاليته، بنفس مطابقة شكل «الحي»: كلمة من العنوان ← صورة اللقاء ← الفعالية المكتوبة عليها. لقاء بلا مطابقة يبقى بعنوانه وعدده.
+const PICS: [string, string][] = [['خطوتك الاستثمارية', 'investment-step'], ['العالمي للمحاسبة', 'beyond-numbers'], ['EY', 'tax-workshop-ey'], ['غرفة جدة', 'riyadiyoon-booth']];
+const [photos, events] = await Promise.all([getCollection('photos'), getCollection('events')]);
+const evOf = (title: string) => { const id = PICS.find(([k]) => title.includes(k))?.[1], ev = photos.find((p) => p.id === id)?.data.event; return events.find((e) => e.id === ev); };
+const S = meets.map((m, i) => ({ ...m, ...stage(m.count, i), ev: evOf(m.title) }));
+const coins = S.reduce((s, x) => s + (x.coins.join('').match(/#gm-c"/g) ?? []).length, 0);
+if (coins !== total) throw new Error(`game: ${coins} عملة في المرحلة والحضور ${total}`);
+const G = tracks.filter((t) => t.members).map((t) => ({ ...t, ...gate(t.members!) }));
+const TAIL = 40, worldW = S.reduce((s, x) => s + x.w, 0) + G.reduce((s, x) => s + x.w, 0) + TAIL;
+const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
+const H = 300, D = 160; // ارتفاع الرسم فوق الأرض، وعمق التربة تحتها
+// رموز القيم: شكل هندسي واحد لكل قيمة، بنفس لغة الرسم
+const EMB = [
+  '<path d="M-17 13H17v6H-17zM-3-18h6v31h-6z"/><path d="M-22-10h44v5h-44z"/><path d="M-26 2h16a8 8 0 0 1-16 0zM10 2h16a8 8 0 0 1-16 0z"/>',
+  '<path fill-rule="evenodd" d="M0-22a22 22 0 1 1 0 44 22 22 0 0 1 0-44zm0 6a16 16 0 1 0 0 32 16 16 0 0 0 0-32z"/><circle r="8"/>',
+  '<path d="M-22 18V6h12v12zM-6 18V-4H6v22zM10 18v-32h12v32z"/>',
+  '<path d="M-24-8h26v8H-16v8H2v8h-26zM24 8H-2V0h18v-8H-2v-8h26z"/>',
+];
+---
+{/* وضع المشي يشتغل من أول لحظة لو الجهاز ما طلب «تقليل الحركة» والشاشة ارتفاعها يكفي. غير كذا تبقى الصفحة العادية. */}
+<script is:inline>(function () { var r = document.documentElement, d = document.querySelector('.draft'); if (d) r.style.setProperty('--gm-draft', d.offsetHeight + 'px'); if (window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)').matches) r.classList.add('gm-run'); })();</script>
+<GameDefs><g id="gm-m" set:html={paint(mid())} /><g id="gm-f" set:html={paint(far())} /></GameDefs>
+
+<div class="gm-walk" data-gm-walk style={`--w:${worldW}`}>
+  <div class="gm-stage" data-gm-stage>
+    <div class="gm-sun" aria-hidden="true"></div>
+    <div class="gm-par gm-far" data-gm-far aria-hidden="true"><svg style={`width:calc(var(--u)*${FAR_W * 4})`} viewBox={`0 -560 ${FAR_W * 4} 560`} focusable="false">{[0, 1, 2, 3].map((k) => <use href="#gm-f" x={k * FAR_W} />)}</svg></div>
+    <div class="gm-par gm-mid" data-gm-mid aria-hidden="true"><svg style={`width:calc(var(--u)*${MID_W * 4})`} viewBox={`0 -400 ${MID_W * 4} 400`} focusable="false">{[0, 1, 2, 3].map((k) => <use href="#gm-m" x={k * MID_W} />)}</svg></div>
+
+    <div class="gm-world" data-gm-world>
+      <section class="gm-start" data-gm-start>
+        <svg class="gm-svg" viewBox={`0 -${H} 720 ${H + D}`} aria-hidden="true" focusable="false" set:html={earth(720, 3) + palm(180, 170) + palm(236, 124)} />
+        <div class="gm-big">
+          <h1 class="title gm-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span class="gm-l" aria-hidden="true">{l.split(' ').map((w, k) => <>{k ? ' ' : ''}<span>{w}</span></>)}</span>{i ? '' : ' '}</>)}</h1>
+          <p>نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+          <p class="gm-act"><a class="gm-btn" href={page('membership', path)}>انضم للنادي</a></p>
+        </div>
+        <svg class="gm-idle" viewBox="-160 -160 320 160" aria-hidden="true" focusable="false"><Fragment set:html={palm(-110, 120)} /><g class="gm-hero" set:html={HERO} /></svg>
+        <div class="gm-soil">
+          <p><svg class="gm-ci" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#gm-c" /></svg><b>كل عملة حضور واحد</b></p>
+          <p class="gm-hint" data-gm-hint><span>مرّر لتمشي</span><i aria-hidden="true"></i></p>
+        </div>
+      </section>
+
+      <section class="gm-meets" aria-labelledby="gm-h-m">
+        <h2 class="vh" id="gm-h-m">من لقاءات النادي</h2>
+        <p class="gm-sum"><b>{total}</b> <span>حالة حضور في {meets.length} {plural(meets.length)}</span></p>
+        <ol>
+          {S.map((m, i) => <li class="gm-st" style={`--l:${m.w};--m:${Math.round(m.mid)}`} data-n={m.count} data-flag={m.flag} data-steps={JSON.stringify(m.steps)}>
+            <svg class="gm-svg" viewBox={`0 -${H} ${m.w} ${H + D}`} aria-hidden="true" focusable="false" set:html={m.svg} />
+            <div class="gm-cs" aria-hidden="true">{m.coins.map((g) => <svg class="gm-svg" viewBox={`0 -${H} ${m.w} ${H + D}`} focusable="false" set:html={g} />)}</div>
+            <div class="gm-sign">
+              <h3>{m.title}</h3>
+              <p class="gm-n"><b>{m.count}</b><span>حالة حضور</span></p>
+              {m.ev && <p class="gm-d"><a href={page(`events/${m.ev.id}`, path)} aria-label={`صفحة الفعالية: ${m.title}`}>{arDate(m.ev.data.date)}</a></p>}
+            </div>
+          </li>)}
+        </ol>
+      </section>
+
+      <section class="gm-gates" aria-labelledby="gm-h-g">
+        <h2 class="vh" id="gm-h-g">العضويات</h2>
+        <ul>
+          {G.map((t) => <li class="gm-gt" style={`--l:${t.w};--m:${t.at}`}>
+            <svg class="gm-svg" viewBox={`0 -${H} ${t.w} ${H + D}`} aria-hidden="true" focusable="false" set:html={t.svg} />
+            <a class="gm-sign" href={page('membership', path) + `#track-${t.code}`}>
+              <strong>{t.name}</strong>
+              <span class="gm-n"><b>{t.members}</b><span>{t.members! >= 3 && t.members! <= 10 ? 'أعضاء' : 'عضوًا'}</span></span>
+            </a>
+          </li>)}
+        </ul>
+        <div class="gm-tail" style={`--l:${TAIL}`}><svg class="gm-svg" viewBox={`0 -${H} ${TAIL} ${H + D}`} aria-hidden="true" focusable="false" set:html={earth(TAIL)} /></div>
+      </section>
+    </div>
+
+    <div class="gm-man" data-gm-man aria-hidden="true"><svg viewBox="-60 -160 120 170" focusable="false"><g class="gm-hero" set:html={HERO} /></svg></div>
+
+    <div class="gm-hud">
+      <p class="vh">{total} حالة حضور في {meets.length} {plural(meets.length)}</p>
+      <div class="gm-hb" aria-hidden="true">
+        <svg class="gm-ci" viewBox="-12 -12 24 24"><use href="#gm-c" /></svg>
+        <span class="gm-hs"><b data-gm-sum>0</b> <span>{`من ${total}`}</span></span>
+        <span class="gm-hp"><i data-gm-bar></i>{S.map((m, i) => <u style={`--f:${(i + 1) / S.length}`}></u>)}</span>
+        <span class="gm-hl"><span>المرحلة</span> <b data-gm-at>1</b> <span>{`من ${meets.length}`}</span></span>
+      </div>
+      <a class="gm-skip" href="#gm-rest">تجاوز الرحلة</a>
+    </div>
+  </div>
+</div>
+
+<div class="gm-rest" id="gm-rest" tabindex="-1">
+  <div class="gm-ldr"><Leader /></div>
+
+  {about.values.length > 0 && <section class="gm-vals">
+    <div class="gm-in">
+      <h2>قيمنا</h2>
+      <dl>{about.values.map((v, i) => <div>
+        <svg viewBox="-50 -50 100 118" aria-hidden="true" focusable="false"><path class="rb1" d="M-26 24-34 66-16 56-4 66V30zM26 24 34 66 16 56 4 66V30z" /><circle class="b1" r="46" /><circle class="b2" r="37" /><g class="b3" set:html={EMB[i % EMB.length]} /></svg>
+        <dt>{v.title}</dt><dd>{v.body}</dd>
+      </div>)}</dl>
+    </div>
+  </section>}
+
+  <section class="gm-town">
+    <div class="gm-in">
+      {latest && <div class="gm-kiosk">
+        <div class="gm-aw" aria-hidden="true"></div>
+        <div class="gm-kb">
+          <p class="gm-k">أحدث عدد من النشرة</p>
+          <h2>{latest.title}</h2>
+          <p>{arDate(latest.date)}</p>
+          <p><a class="gm-btn" href={page(`newsletter/${latest.issue}`, path)}>{`اقرأ العدد ${latest.issue}`}</a></p>
+        </div>
+        <div class="gm-kc" aria-hidden="true"></div>
+      </div>}
+      {quiz && <div class="gm-post">
+        <h2>{quiz.title}</h2>
+        <ol>{quiz.levels.map((l) => <li><span>{l.word}</span></li>)}</ol>
+        <p><a class="gm-btn" href={page('quiz', path)}>ابدأ الاختبار</a></p>
+      </div>}
+    </div>
+  </section>
+
+  <section class="gm-end" data-gm-end>
+    <div class="gm-burst" data-gm-burst aria-hidden="true"></div>
+    <div class="gm-in">
+      <h2>مكانك</h2>
+      <p><a class="gm-btn" href={page('membership', path)}>انضم للنادي</a></p>
+    </div>
+    <svg class="gm-endart" viewBox="-300 -300 600 300" aria-hidden="true" focusable="false"><Fragment set:html={palm(-236, 190) + palm(236, 160) + step(-150, 300, 44) + step(-84, 168, 92)} /><g class="gm-you" transform="translate(0 -92)"><path d="M0-134a18 18 0 0 1 11 32q8 5 8 16v30q0 6-5 6v50H-14v-50q-5 0-5-6v-30q0-11 8-16a18 18 0 0 1 11-32z" /></g></svg>
+  </section>
+</div>

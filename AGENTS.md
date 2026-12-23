@@ -6,6 +6,7 @@
 - موقع ثابت بـ Astro، لوحة تحرير Keystatic، استضافة Cloudflare (`wrangler.jsonc`).
 - عربي RTL هو الأساس. الإنجليزي يتولد تلقائيًا بعد البناء من `scripts/make-en.mjs` وترجماته في `src/content/i18n/en.json`.
 - ثلاثة أشكال للمقارنة: `peak` (الشكل 4، الافتراضي) و`modern` (شكل الفيديو، `/video`) و`note` («الورقة»، `/note`). المعرّفة في `src/lib/looks.ts`.
+- شكل `game` («اللعبة»، `/game`): ترم النادي مرحلة يمشيها الزائر مع التمرير، وكل عملة حضور واحد. الأعداد والرسم من `src/lib/game.ts` وقت البناء، وملفاته `src/components/HomeGame.astro` و`src/components/GameArt.astro` و`src/components/GameDefs.astro` و`src/styles/game.css` (أصنافه تبدأ بـ `gm-`) و`src/scripts/game.js`.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.
