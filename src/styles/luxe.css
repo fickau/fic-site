@@ -117,18 +117,21 @@ html.look-luxe .lx-vl { list-style: none; margin: 1.5rem 0 0; padding: 0; displa
 html.look-luxe .lx-vl li { display: inline-flex; align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); font-weight: 700; font-size: clamp(2.2rem, 1.2rem + 4.5vw, 6rem); line-height: 1.35; color: #fff; transition: color .4s; }
 html.look-luxe .lx-vl li:hover { color: var(--citrus); }
 html.look-luxe .lx-vl li:not(:last-child)::after { content: ""; width: .22em; height: .22em; border-radius: 50%; background: var(--citrus); }
-html.look-luxe .lx-leaders { background: var(--lx-deep); }
-html.look-luxe .lx-people { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
-@media (max-width: 1000px) { html.look-luxe .lx-people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } html.look-luxe .lx-people .tx { padding: .8rem .85rem 1rem; } html.look-luxe .lx-people b { font-size: .98rem; } html.look-luxe .lx-people small { font-size: .78rem; } }
-html.look-luxe .lx-people li { min-width: 0; display: flex; flex-direction: column; border-radius: 1.25rem; overflow: hidden; background: linear-gradient(160deg, var(--green), var(--emerald)); }
-html.look-luxe .lx-people .tx { flex: 1; }
-html.look-luxe .lx-people .ph { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; }
-html.look-luxe .lx-people .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--lx-ease); }
-html.look-luxe .lx-people .ph img.mk { width: 34%; height: auto; filter: brightness(0) invert(1); opacity: .35; }
-html.look-luxe .lx-people li:hover .ph img:not(.mk) { transform: scale(1.04); }
-html.look-luxe .lx-people .tx { display: grid; gap: .3rem; padding: 1rem 1.15rem 1.25rem; background: var(--emerald); border-top: 3px solid var(--citrus); }
-html.look-luxe .lx-people small { color: var(--citrus); font-weight: 700; font-size: .85rem; }
-html.look-luxe .lx-people b { color: #fff; font-size: clamp(1rem, .9rem + .3vw, 1.15rem); line-height: 1.55; }
+/* قيادة النادي على طريقة «قيادتنا» في srmg.com: خلفية فاتحة، صور طولية بالأبيض والأسود تتلوّن عند التأشير، والاسم والمنصب تحتها بلا صناديق */
+html.look-luxe .lx-leaders { background: var(--paper); color: var(--ink); }
+html.look-luxe .lx-leaders .lx-k { color: var(--green); }
+html.look-luxe .lx-leaders .lx-k i { background: var(--green); }
+html.look-luxe .lx-people { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.25rem, 2.5vw, 2.25rem) clamp(1rem, 2vw, 1.75rem); }
+@media (max-width: 1000px) { html.look-luxe .lx-people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html.look-luxe .lx-people li { min-width: 0; display: grid; gap: 1rem; align-content: start; }
+html.look-luxe .lx-people .ph { display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; border-radius: .35rem; background: #D9DCDA; }
+html.look-luxe .lx-people .ph img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); transition: filter .8s var(--lx-ease), transform 1.2s var(--lx-ease); }
+html.look-luxe .lx-people li:hover .ph img:not(.mk) { filter: grayscale(0); transform: scale(1.03); }
+html.look-luxe .lx-people .ph img.mk { width: 32%; height: auto; filter: grayscale(1); opacity: .35; }
+html.look-luxe .lx-people .tx { display: grid; gap: .3rem; }
+html.look-luxe .lx-people .tx b { order: -1; color: var(--ink); font-size: clamp(1rem, .9rem + .35vw, 1.2rem); line-height: 1.55; }
+html.look-luxe .lx-people .tx small { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+@media (max-width: 600px) { html.look-luxe .lx-people .tx b { font-size: .98rem; } html.look-luxe .lx-people .tx small { font-size: .8rem; } }
 html.look-luxe .lx-units { background: var(--lx-ink); }
 html.look-luxe .lx-branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
 html.look-luxe .lx-branch { display: grid; gap: .9rem; }
