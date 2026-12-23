@@ -1,0 +1,138 @@
+/* الرئيسية الهادية لشكل «قمة داكنة» في نسخة /plus فقط (HomePeakCalm.astro). تنكتب داخل الصفحة نفسها، فما توصل لأي شكل ثاني.
+   القاعدة: خطوط ومساحات بدل الصناديق، وزر أساسي واحد في الواجهة. */
+html.ideas.look-peak .pk.home { --pkc-g: 56px; --pkc-y: clamp(4rem, 2.75rem + 4vw, 7rem); --pk-h: clamp(600px, calc(100svh - 170px - var(--spot-an, 0px)), 820px); }
+
+/* الشريط العلوي فوق الفيديو، والإعلان سطر نحيف فوقه */
+html.ideas.look-peak .pk.home .pk-top { top: var(--spot-an, 0px); padding: 20px var(--pkc-g); }
+html.ideas.look-peak.has-an .pk.home .pk-an { padding-block: 10px; background: var(--on-citrus); }
+html.ideas.look-peak.has-an .pk.home .pk-an::after { content: none; }
+html.ideas.look-peak.has-an .pk.home .pk-an .b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+html.ideas.look-peak.has-an .pk.home .pk-an .t { font-size: 1.0625rem; }
+html.ideas.look-peak .site .pk.home .pk-an .go { padding: 6px 0; background: none; color: var(--citrus); text-decoration: underline; }
+html.ideas.look-peak .site .pk.home .pk-an .go:hover { background: none; color: var(--white); }
+
+/* الواجهة: الفيديو، وفوقه طبقة خضراء داكنة تثبّت التباين حتى على أفتح لقطة */
+html.ideas.look-peak .pkc-hero { position: relative; display: grid; min-height: var(--pk-h); margin-inline-start: calc(-1 * var(--side)); overflow: hidden; color: var(--white); background: var(--on-citrus); }
+html.ideas.look-peak .pkc-media, html.ideas.look-peak .pkc-media > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+html.ideas.look-peak .pkc-media > * { object-fit: cover; }
+html.ideas.look-peak .pkc-media video { opacity: 0; }
+html.ideas.look-peak .pkc-media video.on { opacity: 1; }
+html.ideas.look-peak .pkc-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(3, 56, 31, .84) 0, rgba(3, 56, 31, .62) 30%, rgba(3, 56, 31, .8) 58%, rgba(3, 56, 31, .92) 100%); }
+html.ideas.look-peak .pkc-in { position: relative; align-self: end; padding: 110px var(--pkc-g) 52px; padding-inline-start: calc(var(--side) + var(--pkc-g)); }
+html.ideas.look-peak .pkc-hero .title { max-width: 12em; font-size: clamp(3.125rem, 1.75rem + 4.6vw, 6rem); line-height: 1.25; color: var(--white); }
+html.ideas.look-peak .pkc-lead { max-width: 34em; margin: 14px 0 32px; font-size: clamp(1.0625rem, 1rem + .4vw, 1.25rem); line-height: 1.8; text-wrap: pretty; }
+html.ideas.look-peak .pkc-act { display: flex; align-items: center; gap: 28px; }
+html.ideas.look-peak .site .pkc-go { padding: 13px 34px; background: var(--citrus); color: var(--on-citrus); font-weight: 700; text-decoration: none; }
+html.ideas.look-peak .site .pkc-go:hover { background: var(--white); }
+html.ideas.look-peak .site .pkc-more { padding-block: 10px; color: var(--white); font-weight: 500; text-underline-offset: .35em; }
+html.ideas.look-peak .site .pkc-more:hover { color: var(--citrus); }
+html.ideas.look-peak .pkc-vctl { display: grid; place-items: center; width: 44px; height: 44px; margin-inline-start: auto; padding: 0; border: 1px solid rgba(255, 255, 255, .5); background: none; color: var(--white); cursor: pointer; }
+html.ideas.look-peak .pkc-vctl[hidden] { display: none; }
+html.ideas.look-peak .pkc-vctl:hover { border-color: var(--citrus); color: var(--citrus); }
+html.ideas.look-peak .pkc-vctl svg { width: 18px; height: 18px; }
+html.ideas.look-peak .pkc-vctl .i-play, html.ideas.look-peak .pkc-vctl.is-paused .i-pause { display: none; }
+html.ideas.look-peak .pkc-vctl.is-paused .i-play { display: block; }
+
+html.ideas.look-peak .site .pk.home .pk-top .side-o { background: none; }
+html.ideas.look-peak .site .pk.home .pk-top .side-o:hover { border-color: var(--citrus); }
+/* لو الزائر فتح القائمة: خلفيتها أغمق شوي حتى تنقرأ بنودها فوق الفيديو */
+@media (min-width: 901px) { html.ideas.look-peak .pk.home .side .dk { background: rgba(3, 56, 31, .6); } }
+
+/* كلمة ولي العهد كما هي، ومعها متنفس فوق الصورة */
+@media (min-width: 821px) { html.ideas.look-peak .pk.home .ldr img { margin-top: 2.5rem; } }
+
+/* سطر الفعالية القادمة أو آخر عدد */
+html.ideas.look-peak .pkc-next { display: flex; align-items: baseline; gap: 6px 28px; padding: 20px var(--pkc-g); background: var(--card); border-bottom: 1px solid var(--line); }
+html.ideas.look-peak .pkc-next :is(p, h2) { margin: 0; }
+html.ideas.look-peak .pkc-next .k { flex: none; color: var(--link); font-size: .9375rem; font-weight: 700; }
+html.ideas.look-peak .pkc-next h2 { min-width: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.6; }
+html.ideas.look-peak .site .pkc-next h2 a { color: var(--pk-ink); text-decoration: none; }
+html.ideas.look-peak .site .pkc-next h2 a:hover { text-decoration: underline; }
+html.ideas.look-peak .pkc-next .w { margin-inline-end: auto; color: var(--muted); font-size: .9375rem; }
+html.ideas.look-peak .pkc-next .addcal { flex: none; }
+html.ideas.look-peak .site .pkc-next .go { flex: none; font-weight: 700; }
+
+/* عناوين الأقسام: عنوان ومساحة، بلا خطوط */
+html.ideas.look-peak .pkc-sec { padding: var(--pkc-y) var(--pkc-g); }
+html.ideas.look-peak .pkc-sec h2, html.ideas.look-peak .pk.home .pk-hn-hd h2 { margin: 0; font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); font-weight: 700; line-height: 1.35; color: var(--pk-ink); }
+html.ideas.look-peak .pkc-hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-bottom: 32px; }
+html.ideas.look-peak .site .pkc-hd a { padding-block: 8px; font-weight: 700; }
+
+/* لوحة الشهر: نفس المحتوى بلا إطارات */
+html.ideas.look-peak .pk.home .pk-hn-in { padding: var(--pkc-y) var(--pkc-g) 0; }
+html.ideas.look-peak .pk.home .pk-hn .pk-hn-hd { border: 0; padding: 0; margin-bottom: 32px; }
+html.ideas.look-peak .pk.home .pk-hn-hd::after { content: none; }
+html.ideas.look-peak .pk.home .pk-hn .pk-hn-list { gap: 32px; margin: 0; }
+html.ideas.look-peak .pk.home .pk-hn .pk-hn-card { width: min(24rem, 88%); grid-template-columns: 9rem minmax(0, 1fr); min-height: 11.25rem; border: 0; background: none; color: var(--ink); }
+html.ideas.look-peak .pk.home .pk-hn-card .tx { padding: 0 20px; }
+html.ideas.look-peak .pk.home .pk-hn-card .k, html.ideas.look-peak .pk.home .pk-hn-card.lead .k { margin: 0; padding: 0; background: none; color: var(--link); }
+html.ideas.look-peak .pk.home .pk-hn-card.lead h3 { color: var(--pk-ink); }
+html.ideas.look-peak .pk.home .pk-hn-card.lead .u { color: var(--muted); }
+
+/* الألبومات: صف واحد، الصورة وتحتها الاسم والتاريخ */
+html.ideas.look-peak .pkc-albs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin: 0; padding: 0; list-style: none; }
+html.ideas.look-peak .site .pkc-albs a { display: grid; color: var(--ink); text-decoration: none; }
+html.ideas.look-peak .pkc-albs .im { display: block; aspect-ratio: 4 / 3; margin-bottom: 14px; overflow: hidden; background: var(--mint); }
+html.ideas.look-peak .pkc-albs .im img { width: 100%; height: 100%; object-fit: cover; }
+html.ideas.look-peak .pkc-albs .mk { display: grid; place-items: center; }
+html.ideas.look-peak .pkc-albs .mk img { width: 72px; height: auto; }
+html.ideas.look-peak .pkc-albs em { color: var(--link); font-size: .9375rem; font-style: normal; font-weight: 700; }
+html.ideas.look-peak .pkc-albs b { font-size: 1.0625rem; line-height: 1.6; color: var(--pk-ink); }
+html.ideas.look-peak .pkc-albs a:hover b { text-decoration: underline; text-underline-offset: .3em; }
+html.ideas.look-peak .pkc-albs small { color: var(--muted); font-size: .9375rem; }
+
+/* القيم: خلفية فاتحة، العنوان على جنب والقيم حوله بمساحة واسعة */
+html.ideas.look-peak .pkc-vals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 32px 48px; background: var(--card); }
+html.ideas.look-peak .pkc-vals dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px; margin: 0; }
+html.ideas.look-peak .pkc-vals dt { font-size: 1.375rem; font-weight: 700; line-height: 1.5; color: var(--link); }
+html.ideas.look-peak .pkc-vals dd { max-width: 30em; margin: 8px 0 0; line-height: 1.9; }
+
+/* القائمة مقفلة: المحتوى بعرض الصفحة */
+html.ideas.look-peak.side-off .pkc-hero { margin-inline-start: 0; }
+html.ideas.look-peak.side-off .pkc-in { padding-inline-start: var(--pkc-g); }
+
+@media (max-width: 1200px) {
+  html.ideas.look-peak .pkc-next { flex-wrap: wrap; }
+}
+@media (max-width: 900px) {
+  html.ideas.look-peak .pk.home { --pkc-g: 18px; --pk-h: clamp(480px, calc(100svh - 170px - var(--spot-an, 0px)), 680px); }
+  /* القائمة تبدأ مقفلة هنا (side-off)، والدرج لازم ينفتح مع ذلك */
+  html.ideas.look-peak.side-open .side { display: flex; }
+  html.ideas.look-peak .pk.home .pk-top { padding-block: 14px; }
+  html.ideas.look-peak.has-an .pk.home .pk-an { padding: 10px var(--pkc-g); gap: 0 16px; }
+  html.ideas.look-peak.has-an .pk.home .pk-an .b { grid-column: 1; }
+  html.ideas.look-peak.has-an .site .pk.home .pk-an .go { grid-column: 2; margin: 0; text-align: end; }
+  html.ideas.look-peak .pkc-hero { margin-inline-start: 0; }
+  html.ideas.look-peak .pkc-in, html.ideas.look-peak.side-off .pkc-in { padding: 90px var(--pkc-g) 28px; }
+  html.ideas.look-peak .pkc-lead { margin-block: 10px 24px; }
+  html.ideas.look-peak .pkc-act { gap: 22px; }
+  html.ideas.look-peak .pkc-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding-block: 18px; }
+  html.ideas.look-peak .pkc-next :is(.k, h2) { grid-column: 1 / -1; }
+  html.ideas.look-peak .pkc-next .addcal { grid-column: 1; grid-row: 4; }
+  html.ideas.look-peak .pkc-next .go { grid-column: 2; }
+  html.ideas.look-peak .pkc-hd, html.ideas.look-peak .pk.home .pk-hn .pk-hn-hd { margin-bottom: 20px; }
+  html.ideas.look-peak .pk.home .pk-hn .pk-hn-card { grid-template-columns: 7.5rem minmax(0, 1fr); min-height: 9.5rem; }
+  html.ideas.look-peak .pk.home .pk-hn-card .tx { padding: 0 16px; }
+  /* صف واحد يُسحب، والبطاقة الثالثة تبان من الطرف */
+  html.ideas.look-peak .pkc-albs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(68%, 17rem); gap: 16px; margin-inline: calc(-1 * var(--pkc-g)); padding-inline: var(--pkc-g); scroll-padding-inline: var(--pkc-g); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+  html.ideas.look-peak .pkc-albs::-webkit-scrollbar { display: none; }
+  html.ideas.look-peak .pkc-albs li { scroll-snap-align: start; }
+  html.ideas.look-peak .pkc-vals { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  html.ideas.look-peak .pkc-vals dl { gap: 32px 40px; }
+}
+@media (max-width: 600px) {
+  html.ideas.look-peak .pkc-vals dl { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.ideas.look-peak .pkc-media video { transition: opacity 1.2s; }
+  html.ideas.look-peak .site .pkc-go, html.ideas.look-peak .site .pkc-more, html.ideas.look-peak .pkc-vctl { transition: background-color .25s, color .25s, border-color .25s; }
+  html.ideas.look-peak .pkc-albs .im img { transition: transform .9s cubic-bezier(.16, 1, .3, 1); }
+  html.ideas.look-peak .pkc-albs a:hover .im:not(.mk) img { transform: scale(1.04); }
+  html.ideas.look-peak.js-motion .pkc-in > * { animation: pk-up .8s cubic-bezier(.16, 1, .3, 1) both; }
+  html.ideas.look-peak.js-motion .pkc-in > .pkc-lead { animation-delay: .12s; }
+  html.ideas.look-peak.js-motion .pkc-in > .pkc-act { animation-delay: .24s; }
+}
+@media print {
+  html.ideas.look-peak .pkc-hero { min-height: 0; margin: 0; }
+  html.ideas.look-peak .pkc-vctl { display: none; }
+}

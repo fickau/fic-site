@@ -29,6 +29,7 @@ import { lookOf } from '../lib/looks';
 import HomeNote from '../components/HomeNote.astro';
 import HomeLuxe from '../components/HomeLuxe.astro';
 import HomePeak from '../components/HomePeak.astro';
+import HomePeakCalm from '../components/HomePeakCalm.astro';
 import Leader from '../components/Leader.astro';
 import Values from '../components/Values.astro';
 import { ideasOn } from '../lib/looks';
@@ -60,9 +61,8 @@ const joinOpen = (await getCollection('membership')).some((t) => t.data.code ===
 const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: في نسخ «مع الأفكار الإبداعية» فقط
 ---
 <Base description="نادٍ طلابي بجامعة الملك عبدالعزيز يجمع المهتمين بالمال والاستثمار: نشرة أسبوعية، برامج، وعضويات للطلاب والخريجين والخبراء." shareTitle="جيل واعٍ، اقتصاد مزدهر" shareLine="نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.">
-  {look === 'peak' && ideas && <Notice look="peak" />}
-  {look === 'peak' && <HomePeak />}
-  {look === 'peak' && ideas && <Honors look="peak" />}
+  {look === 'peak' && !ideas && <HomePeak />}
+  {look === 'peak' && ideas && <HomePeakCalm />}
   {look === 'note' && <HomeNote />}
   {look === 'luxe' && <HomeLuxe />}
   {look !== 'peak' && look !== 'note' && look !== 'luxe' && <>

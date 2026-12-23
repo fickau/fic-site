@@ -81,6 +81,8 @@ const nav = en ? navEn : navAr;
 const note = look === 'note' && !en;
 const peak = (look === 'peak' || note) && !en;
 const peakHome = peak && !note && isCurrent('', path);
+// الرئيسية الهادية (قمة داكنة مع الأفكار): القائمة تبدأ مقفلة عشان ما تغطي الفيديو، إلا لو الزائر فتحها من هنا قبل ('on').
+const calmHome = peakHome && ideasOn();
 // الشكل العصري (شكل الفيديو) قائمته يمين مثل الشكل 4 (طلب 22 ديسمبر)، والباقي من شكله كما هو
 const mside = look === 'modern' && !en;
 const hasSide = peak || mside;
@@ -188,7 +190,7 @@ const fontCss = `
   </head>
   <body>
     <div class={`site t-${theme}${en ? ' en' : ''}`} lang={lang} dir={en ? 'ltr' : 'rtl'} style={`--bg-hex:url(${asset('brand/bg_hexagons.jpg', path)});--shot:url(${asset('images/photos/intro-meeting/image.jpg', path)})`}>
-      <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${hasSide ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : ''}})();`}></script>
+      <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${calmHome ? "r.classList.add('js-side','side-off');try{if(localStorage.getItem('fic-side')==='on')r.classList.remove('side-off');}catch(e){}" : hasSide ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : ''}})();`}></script>
       <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (!d.classList.contains('look-note') && (v === 'dark' || (!d.classList.contains('look-peak') && v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
         window.addEventListener('pagereveal', function (e) { if (e.viewTransition) document.documentElement.classList.add('vt-in'); });
         // الحركة الكاملة لشكل «فيديو». الأشكال الأربعة الباقية «هادية» (still): بلا حركة تشتغل لحالها، لكن التأشير والضغط
