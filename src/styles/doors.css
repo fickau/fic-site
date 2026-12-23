@@ -93,7 +93,7 @@ html.look-doors .dr-beam { position: absolute; z-index: 1; pointer-events: none;
 html.look-doors .dr-hero:has(.aj) .dr-beam { opacity: 1; }
 
 /* ===== اللقاءات ===== */
-html.look-doors .dr-nine { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: max(20.5vw, 19.75rem); }
+html.look-doors .dr-nine { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(max(20.5vw, 19.75rem), auto); }
 html.look-doors .dr-sum { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; } html.look-doors .dr-sum > span { display: grid; gap: .25rem; } html.look-doors .dr-sum b { font: 600 clamp(2.75rem, 1.5rem + 2.4vw, 4.25rem)/1 var(--latin); letter-spacing: -.04em; color: var(--head); direction: ltr; }
 html.look-doors .dr-nine .dr-plate { padding: 1.35rem 1.5rem .75rem; gap: .5rem; } html.look-doors .dr-nine h2 { font-size: clamp(1.75rem, .8rem + 1.35vw, 2.5rem); }
 html.look-doors .dr-all { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
@@ -226,6 +226,15 @@ html.look-doors .site .foot a { min-height: 44px; }
   html.look-doors .pagehead .title { font-size: clamp(1.75rem, 8vw, 2.25rem); } html.look-doors .pagehead p { font-size: 1rem; }
   html.look-doors .dr-ph { width: 7.5rem; inset-inline-end: 0; }
 }
+@media (min-width: 1101px) { html.look-doors .dr-sum { gap: .5rem 1.1rem; } html.look-doors .dr-sum b { font-size: clamp(2.5rem, 1.1rem + 2.1vw, 4.25rem); } }
+@media (max-width: 700px) { html.look-doors .dr-nine .mat .dr-cap .c b { font-size: 2.6rem; } }
+html.look-doors .dr-cap .c span { white-space: nowrap; }
+/* الإنجليزي: كلماته أطول، فالمقاسات أهدأ */
+html.look-doors .site.en .dr-title h1 { font-family: var(--latin); font-size: clamp(2.25rem, min(3.9vw, 7.6svh), 4.75rem); line-height: 1.18; }
+html.look-doors .site.en .dr-nine .mat .dr-cap .c b { font-size: 2.6rem; } html.look-doors .site.en .dr-nine .dr-plate h2 { font-size: 1.5rem; } html.look-doors .site.en .dr-sum > span > span { font-size: .875rem; } html.look-doors .site.en .dr-door .t { font-size: clamp(.9375rem, 6cqw, 1.25rem); }
+html.look-doors .site.en :is(.dr-nine, .dr-four) .dr-cap h3 { font-size: 1rem; } html.look-doors .site.en .tall .dr-cap { padding-top: 3rem; gap: .45rem; font-size: .9375rem; line-height: 1.5; } html.look-doors .site.en .tall .dr-cap h3 { font-size: 1.25rem; } html.look-doors .site.en .tall .dr-cap li { line-height: 1.45; padding-top: .35rem; } html.look-doors .site.en .dr-four .big { font-size: .9375rem; line-height: 1.45; }
+@media (min-width: 1101px) { html.look-doors .site.en .dr-three > .dr-door { aspect-ratio: 3 / 4.6; } }
+@media (max-width: 700px) { html.look-doors .site.en .dr-title h1 { font-size: 11.4vw; } html.look-doors .site.en .dr-door .tt { padding-inline: .7rem; } html.look-doors .site.en .dr-three > .dr-door { height: 26rem; } html.look-doors .site.en .dr-four > .dr-door { aspect-ratio: 2 / 3; } html.look-doors .site.en .dr-four .big { font-size: .875rem; } html.look-doors .site.en .dr-two > .dr-nl { height: 31rem; } }
 @media (max-width: 350px) { html.look-doors .dr-nine > .dr-door { aspect-ratio: auto; height: 15.5rem; } html.look-doors .dr-two > .dr-nl { height: 32rem; } }
 @media print { .dr-top, .dr-nav, .dr-ph, .dr-end { display: none !important; } }
 html.look-doors .site main .qz-opts button { background: linear-gradient(135deg, var(--white), color-mix(in srgb, var(--pastel) 26%, var(--white))); border: 0; border-radius: 5px; box-shadow: inset 1.5px 1.5px 0 var(--white), inset -1.5px -1.5px 0 color-mix(in srgb, var(--emerald) 13%, transparent), 5px 7px 14px -8px color-mix(in srgb, var(--emerald) 38%, transparent); }
