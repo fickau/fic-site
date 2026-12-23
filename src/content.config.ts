@@ -201,8 +201,8 @@ const quotes = defineCollection({
 
 // اختبار «وين أنت على الخط؟»: الأسئلة، والمحطات الأربع، والخطوة التالية لكل محطة.
 export const quizTargets = ['newsletter', 'events', 'knowledge', 'programs', 'membership', 'team', 'calc', 'contact'] as const;
-// أقسام النادي ولجانه: نفس أسماء الملفات في src/content/team. «none» = لا يُقترح قسم.
-export const quizUnits = ['activities', 'media', 'pr', 'research', 'hr', 'finance', 'none'] as const;
+// أقسام النادي ولجانه: نفس أسماء الملفات في src/content/team.
+export const quizUnits = ['activities', 'media', 'pr', 'research', 'hr', 'finance'] as const;
 const quiz = defineCollection({
   loader: yaml('quiz'),
   schema: z.object({
@@ -210,7 +210,7 @@ const quiz = defineCollection({
     lead: z.string(),
     note: z.string().optional(),
     questions: z.array(z.object({ text: z.string(), options: z.array(z.object({ text: z.string(), points: z.number().min(0) })).min(2) })).min(1),
-    pick: z.object({ text: z.string(), options: z.array(z.object({ text: z.string(), unit: z.enum(quizUnits) })).min(2) }).optional(),
+    picks: z.array(z.object({ text: z.string(), options: z.array(z.object({ text: z.string(), unit: z.enum(quizUnits), also: z.enum(quizUnits).optional() })).min(2) })).default([]),
     levels: z.array(z.object({
       word: z.string(), title: z.string(), text: z.string(), about: z.string(),
       steps: z.array(z.object({ label: z.string(), to: z.enum(quizTargets) })).default([]),

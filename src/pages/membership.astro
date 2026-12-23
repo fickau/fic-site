@@ -28,7 +28,7 @@ const showForm = Boolean(std?.open || settings?.showDraftBanner);
       <h2 class="vh">مسارات العضوية</h2>
       {/* البطاقات مختصرة: إجراءات كل مسار في تبويبات «التقديم حسب المسار» تحت، فما نكررها هنا (ملاحظة رسيل) */}
       <Tracks compact />
-      <p class="note">ما تدري من وين تبدأ؟ ستة أسئلة تحدد محطتك وتقترح القسم الأقرب لك. <a href={page('quiz', Astro.url.pathname)}>ابدأ الاختبار</a></p>
+      <p class="note">ما تدري من وين تبدأ؟ ثمانية أسئلة تحدد محطتك وتقترح القسم الأقرب لك. <a href={page('quiz', Astro.url.pathname)}>ابدأ الاختبار</a></p>
       {!anyOpen && !showForm && (
         <div class="nextstep">
           <p>
