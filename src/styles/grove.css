@@ -91,7 +91,7 @@ html.look-grove .srch, html.look-grove .srch :is(a, kbd), html.look-grove .toast
 .gv-hill .hf { fill: color-mix(in srgb, var(--gv-h0) 45%, var(--gv-sky)); } .gv-tall .h0 { fill: var(--gv-h0); } .gv-tall .h1, .gv-wide .h0 { fill: var(--gv-h1); } .gv-tall .h2, .gv-wide .h1 { fill: var(--gv-h2); } .gv-hill .fw { fill: none; stroke: var(--gv-fw); stroke-width: 1.5; } .gv-tall .fw { stroke-width: .8; }
 .site .gv-tree { position: absolute; left: var(--x); top: var(--y); width: var(--w); z-index: var(--z); padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-50%, var(--a)); -webkit-tap-highlight-color: transparent; }
 .gv-tree .gv-art { transform-origin: 50% 96%; } html.look-grove .site .gv-tree:focus-visible { outline-offset: -2px; border-radius: 40% 40% 12px 12px; }
-.gv-tree .sh { transition: fill .2s; } .gv-tree.on .sh { fill: var(--citrus); } .dm .gv-tree.on .sh { fill: color-mix(in srgb, var(--citrus) 60%, transparent); }
+.gv-tree.on .sh { fill: var(--citrus); } .dm .gv-tree.on .sh { fill: color-mix(in srgb, var(--citrus) 60%, transparent); }
 .gv-chip { position: absolute; z-index: 9; bottom: 1.1rem; left: 50%; transform: translateX(-50%); min-width: 20rem; max-width: calc(100% - 2 * var(--gv-x)); padding: .6rem 1.4rem .7rem; background: var(--gv-surf); border-radius: var(--gv-leaf); color: var(--ink); }
 .gv-chip p { margin: 0; line-height: 1.5; } .gv-chip [data-gv-key] { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 0 1rem; } .gv-chip [hidden] { display: none; }
 .gv-chip b { font: 700 2.5rem/1 var(--latin); color: var(--head); font-variant-numeric: tabular-nums; } .dm .gv-chip b { color: var(--citrus); } .gv-chip [data-gv-key] b { grid-row: 1 / span 2; } .gv-chip span { font-weight: 700; color: var(--head); } .gv-chip small { font-size: 1rem; color: var(--muted); }
@@ -180,6 +180,7 @@ html.look-grove .srch, html.look-grove .srch :is(a, kbd), html.look-grove .toast
   html.js-motion .gv-l { animation: gv-up .9s calc(.05s + var(--w) * .14s) cubic-bezier(.16, 1, .3, 1) backwards; }
   .gv-row .gv-shake, .gv-tree.gv-shake .gv-art { animation: gv-shake .85s cubic-bezier(.36, .07, .19, .97); }
   html.js-motion .gv-pa .gv-art { animation: gv-up .8s .1s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .gv-tree .sh { transition: fill .2s; }
   html.gv-open .gv-top nav { animation: gv-up .3s cubic-bezier(.16, 1, .3, 1); }
   .site .gv-btn { transition: background-color .2s, color .2s; } .site .gv-top nav a::after { transition: clip-path .3s; }
   @keyframes gv-rise { from { transform: scaleY(0); } } @keyframes gv-draw { from { stroke-dashoffset: 1; } } @keyframes gv-fill { from { transform: translateY(-34px) scale(0); } } @keyframes gv-ripe { from { opacity: 0; transform: translateY(-7px); } }
