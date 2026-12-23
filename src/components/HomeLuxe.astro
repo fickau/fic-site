@@ -1,16 +1,25 @@
 ---
 // الرئيسية بالشكل الرابع «فخم» (luxe، ربى). مستوحى من srmg.com، ومختصرة بطلب ربى (23 ديسمبر): بلا زخرفة كثيرة.
-// الترتيب: واجهة فيديو تملأ الشاشة بالشعار ← كلمة ولي العهد ← «عن النادي» (رؤية النادي من الاستراتيجية) ← الأرقام ← الشريط.
+// الترتيب: واجهة فيديو تملأ الشاشة بالشعار ← كلمة ولي العهد ← «عن النادي» (رؤية النادي من الاستراتيجية) ← الأرقام ← الشريط ← تواصل معنا.
 // كل المحتوى من ملفات النادي (من نحن، الإعدادات). الحركة في src/scripts/luxe.js و luxe.css، ومن طلب «تقليل الحركة» يشوفها ثابتة.
 // خط «الحرف اليدوية» للعنوان الرئيسي فقط، بكشيدة متوسطة، وباقي العناوين DIN.
 import { getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
 import Leader from './Leader.astro';
+import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
 const path = Astro.url.pathname;
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
 const stats = settings?.stats ?? [];
 const motto = 'جيلٌ واعٍ، اقتصادٌ مزدهر';
+// عبارة الشريط (طلب ربى): بدل تكرار الشعار اللي في الواجهة
+const band = 'نفهم المال. نقرأ الفرص. نصنع أثرًا';
+const social = [
+  { l: 'منصة X', u: settings?.social.x },
+  { l: 'إنستقرام', u: settings?.social.instagram },
+  { l: 'تيك توك', u: settings?.social.tiktok },
+  { l: 'لينكدإن', u: settings?.social.linkedin },
+].filter((s) => s.u);
 ---
 <section class="lx-hero" aria-labelledby="lx-title">
   <div class="lx-media" aria-hidden="true">
@@ -45,6 +54,18 @@ const motto = 'جيلٌ واعٍ، اقتصادٌ مزدهر';
         {stats.map((s) => <li data-lx-rv><b dir="ltr">{s.value}</b><span>{s.label}</span></li>)}
       </ul>
     </div>
-    <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 6 }, () => <span>{motto}<i></i></span>)}</div></div>
+    <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>
   </section>
 )}
+
+<section class="lx-sec lx-contact" aria-labelledby="lx-contact">
+  <div class="lx-wrap">
+    <p class="lx-k" id="lx-contact"><i aria-hidden="true"></i>تواصل معنا</p>
+    <a class="lx-mail" href={`mailto:${CLUB_EMAIL}`} dir="ltr">{CLUB_EMAIL}</a>
+    <ul class="lx-links">
+      {social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}
+      <li><a href={PARTNERS_FORM} rel="noopener">الشراكات والرعايات</a></li>
+    </ul>
+    <a class="lx-more" href={page('contact', path)}>التواصل والشراكات</a>
+  </div>
+</section>
