@@ -25,7 +25,7 @@ const BASE_ROW: { look: LookKey; label: string; dir: string }[] = [
 export const BAR: { title: string; ideas: boolean; items: typeof BASE_ROW }[] = [
   { title: 'الأساس:', ideas: false, items: BASE_ROW },
   { title: 'مع الأفكار الإبداعية:', ideas: true, items: BASE_ROW.map((l) => ({ ...l, dir: l.dir ? `plus-${l.dir}` : 'plus' })) },
-  { title: 'الجديدة:', ideas: false, items: (['city', 'crowd', 'rise', 'game', 'line', 'brand'] as const).map((k) => ({ look: k, label: LOOKS.find((l) => l.key === k)!.label, dir: k })) },
+  { title: 'الجديدة:', ideas: false, items: (['city', 'crowd', 'rise', 'game', 'line', 'brand'] as const).map((k) => ({ look: k, label: LOOKS.find((l) => l.key === k)!.label, dir: k === 'brand' ? 'identity' : k })) },
 ];
 // SITE_LOOK (متغير بيئة وقت البناء) يغلب الإعداد: به تُبنى نسخة «شكل الفيديو» في /video للمقارنة.
 export const lookOf = (v?: string | null): LookKey => {
