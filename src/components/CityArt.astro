@@ -1,7 +1,7 @@
 ---
 // الشكل السادس «الحي»: المبنى اللي يخص القسم، بجنب عنوان الصفحة. نفس رسم الحي (src/lib/city.ts) وأرقامه حقيقية.
 import { getCollection, getEntry } from 'astro:content';
-import { at, tower, gate, square, kiosk, bridge, library, emptyPlot, palms, hq, wall, street, type Box } from '../lib/city';
+import { at, CAP, tower, gate, square, kiosk, bridge, library, emptyPlot, palms, hq, wall, street, type Box } from '../lib/city';
 const seg = Astro.url.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').split('/');
 const meets = (await getEntry('record', 'index'))?.data.meetings ?? [];
 const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
@@ -36,7 +36,7 @@ else if (s0 === 'team' && units.length) { const t = hq(0, 0, units, 'wi'); svg =
 else if (s0 === 'news' && news) { const t = wall(0, 0, news, 'board'); svg = t.svg + palms([[-6, 4.4, 24], [6.2, -1.4, 28]]); b = t.box; cap = 'كل ورقة على اللوحة خبر'; }
 else if (s0 === 'albums' && shots) { const t = wall(0, 0, shots, 'gallery'); svg = t.svg + palms([[-5.6, 4.6, 26], [6.6, -2, 28]]); b = t.box; cap = 'كل إطار صورة في ألبومات الفعاليات'; }
 else if (s0 === 'behind') skyline([3, 5]);
-else if (s0 === 'events' && !seg[1]) { const t = street(meets.map((m) => m.count)); svg = t.svg; b = t.box; cap = 'كل برج لقاء، وكل نافذة مضيئة حضور واحد'; }
+else if (s0 === 'events' && !seg[1]) { const t = street(meets.slice(-CAP).map((m) => m.count)); svg = t.svg; b = t.box; cap = meets.length > CAP ? `آخر ${CAP} لقاءات: كل برج لقاء، وكل نافذة مضيئة حضور واحد` : 'كل برج لقاء، وكل نافذة مضيئة حضور واحد'; }
 else if (s0 === 'events' && seg[1]) {
   // صفحة الفعالية: برجها هي لو كانت من اللقاءات الموثقة (المطابقة من الاسم)
   const key: Record<string, string> = { 'investment-step': 'خطوتك الاستثمارية', 'beyond-numbers': 'العالمي للمحاسبة', 'tax-workshop-ey': 'EY', riyadiyoon: 'غرفة جدة' };

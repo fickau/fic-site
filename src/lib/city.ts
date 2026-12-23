@@ -4,6 +4,7 @@
 // (الباقي بعد آخر دور كامل يصير غرفة فوق السطح). لو ما تطابق العدد يوقف البناء.
 // الأصناف (l وجه يسار، r وجه يمين، t سطح…) تلوّنها src/styles/city.css، فالليل والنهار من نفس الرسم.
 const U = 12, FL = 16, LOBBY = 24, PER = 8, P = 9;
+export const CAP = 9; // الرسم لآخر 9 لقاءات بالكثير، والأقدم منها يتلخص نصًا، فالحي ما يكبر بلا حد
 export type Pt = [number, number];
 export type Box = [number, number, number, number]; // يسار، أعلى، يمين، أسفل
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -261,6 +262,7 @@ const rnd = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7
 export interface City { view: Box; svg: string; lit: string; halo: string; bridge: { back: string; front: string }; palms: { at: Pt; h: number; stop: string }[]; walks: Pt[][]; towers: Tower[]; spots: Record<string, Pt>; stops: Record<string, Box>; gates: Pt[]; route: Record<string, Pt[]>; }
 export function city(counts: number[], gates: number[], issue: string, team: number[] = [], shelf = false): City {
   const N = counts.length;
+  if (N > CAP) throw new Error(`city: ${N} لقاء في الرسم والحد ${CAP}`);
   // العمود c = i − j مكانه الأفقي، و d = i + j عمقه. كل برج في عمود لحاله، فما يغطي برج نوافذ برج. الأول يمين.
   const deep = [0, 1, 2, 1, 0, 1, 2, 1, 0];
   const spot = counts.map((_, i) => { const c = (N - 1) / 2 - i, d = deep[i % 9] - (N > 9 ? 1 : 0); return { c, d, x: ((d + c) / 2) * P, y: ((d - c) / 2) * P }; });
