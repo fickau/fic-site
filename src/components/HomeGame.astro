@@ -99,7 +99,7 @@ const EMB = [
             </div>)}
           </div>
         </div>
-        <div class="gm-tot">
+        <div class:list={['gm-tot', { cap: more }]}>
           <p><b>{total}</b> <span>حالة حضور في {every.length} {plural(every.length)}</span></p>
           {more && <p class="gm-old">{`العملات لآخر ${meets.length} لقاءات. اللقاءات الأقدم: ${older.length}، وحضورها: ${before}`}</p>}
           <p><a href={page('events', path)}>كل الفعاليات</a></p>
