@@ -12,6 +12,7 @@ import { pageBand } from '../lib/crowd';
 import CrowdPose from './CrowdPose.astro';
 import RiseArt from './RiseArt.astro';
 import GameArt from './GameArt.astro';
+import BrandArt from './BrandArt.astro';
 import GroupTabs from './GroupTabs.astro';
 const { text, stretched, lead, parent } = Astro.props;
 const path = Astro.url.pathname;
@@ -28,6 +29,8 @@ const rise = lookOf((await getEntry('site', 'index'))?.data.look) === 'rise';
 const game = lookOf((await getEntry('site', 'index'))?.data.look) === 'game';
 // الشكل الخامس «الخط»: خط يمتد تحت العنوان وينتهي بصعود الشعار وسهمه (src/styles/line.css)
 const line = lookOf((await getEntry('site', 'index'))?.data.look) === 'line';
+// شكل «الهوية»: أسهم الشعار الثلاثة واقفة على شريط الأرض بجنب العنوان (src/styles/brand.css)
+const brand = lookOf((await getEntry('site', 'index'))?.data.look) === 'brand';
 ---
 <div class="pagehead">
   <div class="wrap">
@@ -44,6 +47,7 @@ const line = lookOf((await getEntry('site', 'index'))?.data.look) === 'line';
     {crowd && <CrowdPose pose={pose} />}
     {rise && <RiseArt />}
     {game && <GameArt />}
+    {brand && <BrandArt />}
     {line && <svg class="ln-fl" viewBox="0 0 132 56" width="132" height="56" aria-hidden="true"><path pathLength="1" d="M0 54H18L44 26 58 43 86 14 98 30 120 7" /><path class="h" d="M128 0 124.5 15.5 113 3.5Z" /></svg>}
   </div>
   {city && <CityMap />}
