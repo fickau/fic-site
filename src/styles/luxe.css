@@ -268,10 +268,11 @@ html.look-luxe .lx-bsec.b-exp .lx-k { color: var(--exp); } html.look-luxe .lx-bs
 /* بطاقات قادة الأقسام بالأسماء: تنقلب وتكبر وتظهر النبذة */
 html.look-luxe .lx-flips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(0, 12.5rem)); gap: 1rem; }
 @media (max-width: 520px) { html.look-luxe .lx-flips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-html.look-luxe .lx-fl { all: unset; box-sizing: border-box; position: relative; display: grid; align-content: end; gap: .35rem; width: 100%; min-height: 9.5rem; padding: 1.25rem 1.2rem; border-radius: 1rem; background: #fff; border: 1px solid var(--line); cursor: pointer; transition: transform .5s var(--lx-ease), border-color .4s, box-shadow .5s; }
-html.look-luxe .lx-fl small { color: var(--muted); font-size: .82rem; }
-html.look-luxe .lx-fl b { color: var(--emerald); font-size: 1.12rem; line-height: 1.5; }
-html.look-luxe .lx-fl .pl { position: absolute; top: 1rem; inset-inline-end: 1rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 1px solid var(--line); background: linear-gradient(var(--emerald), var(--emerald)) center / .7rem 1.5px no-repeat, linear-gradient(var(--emerald), var(--emerald)) center / 1.5px .7rem no-repeat; transition: background-color .3s, border-color .3s; }
+html.look-luxe .lx-fl { all: unset; box-sizing: border-box; position: relative; display: grid; align-content: end; gap: .35rem; width: 100%; min-height: 9.5rem; padding: 1.25rem 1.2rem; border-radius: 1rem; background: linear-gradient(150deg, var(--emerald), var(--lx-ink)); border: 1px solid transparent; overflow: hidden; isolation: isolate; cursor: pointer; transition: transform .5s var(--lx-ease), border-color .4s, box-shadow .5s; }
+html.look-luxe .lx-fl::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(115deg, transparent 0 18px, rgba(255, 255, 255, .04) 18px 19px); }
+html.look-luxe .lx-fl small { color: var(--citrus); font-size: .82rem; font-weight: 700; }
+html.look-luxe .lx-fl b { color: #fff; font-size: 1.12rem; line-height: 1.5; }
+html.look-luxe .lx-fl .pl { position: absolute; top: 1rem; inset-inline-end: 1rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: linear-gradient(#fff, #fff) center / .7rem 1.5px no-repeat, linear-gradient(#fff, #fff) center / 1.5px .7rem no-repeat; transition: background-color .3s, border-color .3s; }
 html.look-luxe .lx-fl:hover, html.look-luxe .lx-fl:focus-visible { transform: translateY(-3px); border-color: var(--citrus); box-shadow: 0 18px 40px -24px rgba(4, 19, 12, .35); }
 html.look-luxe .lx-fl:hover .pl, html.look-luxe .lx-fl:focus-visible .pl { background-color: var(--citrus); border-color: var(--citrus); }
 html.look-luxe .lx-flipd { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0; background: transparent; display: none; place-items: center; overflow: visible; perspective: 1600px; }
@@ -279,8 +280,8 @@ html.look-luxe .lx-flipd[open] { display: grid; }
 html.look-luxe .lx-flipd::backdrop { background: rgba(4, 19, 12, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 html.look-luxe .lx-fcard { position: relative; width: min(34rem, 100%); transform-style: preserve-3d; transform-origin: center; }
 html.look-luxe .lx-fcard .f, html.look-luxe .lx-fcard .bk { border-radius: 1.25rem; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-html.look-luxe .lx-fcard .f { position: absolute; inset: 0; display: grid; align-content: end; gap: .4rem; padding: 2rem; background: #fff; }
-html.look-luxe .lx-fcard .f small { color: var(--muted); } html.look-luxe .lx-fcard .f b { color: var(--emerald); font-size: 1.6rem; }
+html.look-luxe .lx-fcard .f { position: absolute; inset: 0; display: grid; align-content: end; gap: .4rem; padding: 2rem; background: linear-gradient(150deg, var(--emerald), var(--lx-ink)); }
+html.look-luxe .lx-fcard .f small { color: var(--citrus); font-weight: 700; } html.look-luxe .lx-fcard .f b { color: #fff; font-size: 1.6rem; }
 html.look-luxe .lx-fcard .f .pl { display: none; }
 html.look-luxe .lx-fcard .bk { position: relative; transform: rotateY(180deg); min-height: 20rem; max-height: 80dvh; overflow-y: auto; padding: clamp(1.75rem, 5vw, 3rem); background: var(--lx-ink); color: #fff; display: grid; align-content: start; gap: .9rem; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .6); }
 html.look-luxe .lx-fcard.on { transform: rotateY(180deg); }
