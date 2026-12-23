@@ -82,6 +82,8 @@ const about = defineCollection({
   loader: yaml('about'),
   schema: z.object({
     intro: z.string(),
+    // قصة التأسيس (شكل «فخم»): العنوان والعنوان الفرعي والنص
+    storyTitle: z.string().optional(), storySub: z.string().optional(), story: z.string().optional(),
     tagline: z.string().optional(),
     base: z.string().optional(),
     milestones: z.array(z.string()).default([]),

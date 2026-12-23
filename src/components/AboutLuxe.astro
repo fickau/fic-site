@@ -23,15 +23,33 @@ const id = [
   </div>
 </section>
 
-<JumpLuxe items={[{ id: 'intro', t: 'النبذة' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }]} />
+<JumpLuxe items={[{ id: 'intro', t: 'قصتنا' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }]} />
 
-<section class="lx-sec lx-id" id="intro" aria-label="النبذة والرؤية والرسالة" data-lx-tone="light">
+<section class="lx-sec lx-id" id="intro" aria-label="قصة التأسيس والرؤية والرسالة" data-lx-tone="light">
   <div class="lx-wrap">
-    {/* النبذة تتبدّل بقصة تأسيس النادي لما توصل من ربى */}
-    <div class="lx-story" data-lx-rv>
-      <p class="lx-k"><i aria-hidden="true"></i>{id[0].k}</p>
-      <p class="t">{id[0].t}</p>
-    </div>
+    {/* قصة التأسيس: بطاقة مختصرة تنقلب وتكبر وتعرض القصة كاملة (نفس بطاقات قادة الأقسام) */}
+    {a.story ? (
+      <div class="lx-story" data-lx-rv>
+        <button class="lx-fl lx-fl-story" type="button" data-lx-flip aria-haspopup="dialog">
+          <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
+          <small>{a.storyTitle ?? 'قصة التأسيس'}</small>
+          <b>{a.storySub}</b>
+          <span class="q">{a.story.split('\n')[0]}</span>
+          <span class="more">اقرأ القصة كاملة</span>
+          <span class="pl" aria-hidden="true"></span>
+        </button>
+        <div class="lx-fl-back" hidden>
+          <small>{a.storyTitle ?? 'قصة التأسيس'}</small>
+          <h2>{a.storySub}</h2>
+          {a.story.split('\n').filter(Boolean).map((t, i, arr) => <p class:list={[i === arr.length - 1 && 'motto']}>{t}</p>)}
+        </div>
+      </div>
+    ) : (
+      <div class="lx-story" data-lx-rv>
+        <p class="lx-k"><i aria-hidden="true"></i>{id[0].k}</p>
+        <p class="t">{id[0].t}</p>
+      </div>
+    )}
     <ul class="lx-vm">
       {id.slice(1).map((x, i) => (
         <li data-lx-rv>
