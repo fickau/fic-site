@@ -49,6 +49,7 @@ html.ideas.look-peak .pkc-next h2 { min-width: 0; font-size: 1.125rem; font-weig
 html.ideas.look-peak .site .pkc-next h2 a { color: var(--pk-ink); text-decoration: none; }
 html.ideas.look-peak .site .pkc-next h2 a:hover { text-decoration: underline; }
 html.ideas.look-peak .pkc-next .w { margin-inline-end: auto; color: var(--muted); font-size: .9375rem; }
+html.ideas.look-peak .pkc-next .w span { display: inline-block; margin-inline-end: 14px; }
 html.ideas.look-peak .pkc-next .addcal { flex: none; }
 html.ideas.look-peak .site .pkc-next .go { flex: none; font-weight: 700; }
 

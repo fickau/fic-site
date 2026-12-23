@@ -24,7 +24,8 @@ const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug
 const cards = [...upcoming.map((e) => ({ e, soon: true })), ...pastEvents.filter((e) => cover(e)).map((e) => ({ e, soon: false }))].slice(0, 4);
 const day = (d: Date) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', timeZone: 'UTC' }).format(d);
 const open = nextEvent && nextEvent.registrationOpen && nextEvent.registerUrl;
-const when = nextEvent ? [day(nextEvent.date), arDate(nextEvent.date), nextEvent.time, nextEvent.place].filter(Boolean).join('، ') : '';
+// كل جزء لحاله حتى تلقى الترجمة الإنجليزية نصه (الفاصل من التنسيق)
+const when = nextEvent ? [day(nextEvent.date), arDate(nextEvent.date), nextEvent.time, nextEvent.place].filter(Boolean) : [];
 ---
 <style is:inline set:html={css}></style>
 <Notice look="peak" />
@@ -49,7 +50,7 @@ const when = nextEvent ? [day(nextEvent.date), arDate(nextEvent.date), nextEvent
   <section class="pkc-next" aria-labelledby="pkc-next">
     <p class="k">الفعالية القادمة</p>
     <h2 id="pkc-next"><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h2>
-    <p class="w">{when}</p>
+    <p class="w">{when.map((x) => <span>{x}</span>)}</p>
     <AddCal e={nextEvent} />
     {open
       ? <a class="go" href={nextEvent.registerUrl} rel="noopener">سجّل في الفعالية</a>
