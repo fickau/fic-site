@@ -196,6 +196,11 @@ const site = defineCollection({
   }),
 });
 
+// إعلانات واجهة شكل «فخم»: شريط تحت «نفهم المال…» لبرنامج أو حدث معيّن. link: اسم صفحة في الموقع أو رابط كامل
+const announcements = defineCollection({
+  loader: yaml('announcements'),
+  schema: z.object({ title: z.string(), text: z.string().optional(), link: z.string().optional(), linkLabel: z.string().optional(), image: z.string().optional(), order: z.number().default(1), active: z.boolean().default(true) }),
+});
 const photos = defineCollection({
   loader: yaml('photos'),
   schema: z.object({
@@ -236,4 +241,4 @@ const quiz = defineCollection({
   }),
 });
 
-export const collections = { newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz };
+export const collections = { announcements, newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz };

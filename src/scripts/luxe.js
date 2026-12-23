@@ -124,7 +124,7 @@
   var site = document.querySelector('.site'), tones = [].slice.call(document.querySelectorAll('[data-lx-tone]'));
   var ldr = document.querySelector('.ldr'); if (ldr && tones.length) { ldr.setAttribute('data-lx-tone', 'deep'); tones.push(ldr); }
   if (site && tones.length && 'IntersectionObserver' in window) {
-    var io3 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) site.setAttribute('data-tone', e.target.getAttribute('data-lx-tone')); }); }, { rootMargin: '-50% 0px -50% 0px' });
+    var io3 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) site.setAttribute('data-tone', e.target.getAttribute('data-lx-tone')); }); }, { rootMargin: '-62% 0px -38% 0px' });
     tones.forEach(function (t) { io3.observe(t); });
   }
 

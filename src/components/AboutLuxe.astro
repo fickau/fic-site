@@ -15,7 +15,7 @@ const id = [
   { k: 'رسالتنا', t: a.mission },
 ];
 ---
-<section class="lx-ahero" aria-labelledby="lx-at">
+<section class="lx-ahero" aria-labelledby="lx-at" data-lx-tone="dark">
   {/* صورة أعضاء النادي من اليوم التعريفي */}
   <img class="bg" src={asset('images/team/club-members.jpg', path)} alt="أعضاء نادي التمويل والاستثمار" width="2400" height="633" fetchpriority="high" />
   <div class="lx-wrap">
@@ -25,37 +25,43 @@ const id = [
 
 <JumpLuxe items={[{ id: 'intro', t: 'النبذة' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }]} />
 
-<section class="lx-sec lx-id" id="intro" aria-label="النبذة والرؤية والرسالة">
+<section class="lx-sec lx-id" id="intro" aria-label="النبذة والرؤية والرسالة" data-lx-tone="light">
   <div class="lx-wrap">
-    <ol class="lx-idl">
-      {id.map((x, i) => (
+    {/* النبذة تتبدّل بقصة تأسيس النادي لما توصل من ربى */}
+    <div class="lx-story" data-lx-rv>
+      <p class="lx-k"><i aria-hidden="true"></i>{id[0].k}</p>
+      <p class="t">{id[0].t}</p>
+    </div>
+    <ul class="lx-vm">
+      {id.slice(1).map((x, i) => (
         <li data-lx-rv>
-          <p class="lx-k"><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><i aria-hidden="true"></i>{x.k}</p>
-          <p class="t">{x.t}</p>
+          <span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span>
+          <h2>{x.k}</h2>
+          <p>{x.t}</p>
         </li>
       ))}
-    </ol>
+    </ul>
   </div>
 </section>
 
-{a.goals.length > 0 && (
-  <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals">
-    <div class="lx-wrap">
-      <p class="lx-k" id="lx-goals"><i aria-hidden="true"></i>أهدافنا</p>
-      <ol class="lx-gl">
-        {a.goals.map((g, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p>{g}</p></li>)}
-      </ol>
-    </div>
-  </section>
-)}
-
 {a.values.length > 0 && (
-  <section class="lx-sec lx-vals" aria-labelledby="lx-vals">
+  <section class="lx-sec lx-vals" aria-labelledby="lx-vals" data-lx-tone="deep">
     <div class="lx-wrap">
       <p class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</p>
       <ul class="lx-vl">
         {a.values.map((v) => <li data-lx-rv>{v.title}</li>)}
       </ul>
+    </div>
+  </section>
+)}
+
+{a.goals.length > 0 && (
+  <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals" data-lx-tone="dark">
+    <div class="lx-wrap">
+      <p class="lx-k" id="lx-goals"><i aria-hidden="true"></i>أهدافنا</p>
+      <ol class="lx-gl">
+        {a.goals.map((g, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p>{g}</p></li>)}
+      </ol>
     </div>
   </section>
 )}

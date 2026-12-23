@@ -3223,6 +3223,26 @@
   {
    "ar": "أرقامنا",
    "en": "Our numbers"
+  },
+  {
+   "ar": "إعلانات النادي",
+   "en": "Club announcements"
+  },
+  {
+   "ar": "[اسم البرنامج أو الإعلان] (مثال)",
+   "en": "[Programme or announcement name] (example)"
+  },
+  {
+   "ar": "[سطر أو سطرين عن البرنامج: لمن هو، وموعده، وكيف التسجيل]",
+   "en": "[A line or two about the programme: who it is for, when, and how to register]"
+  },
+  {
+   "ar": "سجّل الآن",
+   "en": "Register now"
+  },
+  {
+   "ar": "التفاصيل",
+   "en": "Details"
   }
  ]
 }

@@ -10,7 +10,7 @@ export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'نادي التمويل والاستثمار' },
-    navigation: { 'المحتوى الدوري': ['newsletter', 'events', 'news', 'articles', 'quotes'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
+    navigation: { 'المحتوى الدوري': ['announcements', 'newsletter', 'events', 'news', 'articles', 'quotes'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
   },
   collections: {
     newsletter: collection({
@@ -113,6 +113,21 @@ export default config({
         name: fields.text({ label: 'اسم البرنامج', validation: { isRequired: true } }),
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
         summary: fields.text({ label: 'وصف البرنامج', multiline: true, validation: { isRequired: true } }),
+      },
+    }),
+    announcements: collection({
+      label: 'إعلانات الواجهة (فخم)',
+      slugField: 'title',
+      path: 'src/content/announcements/*',
+      format: { data: 'yaml' },
+      schema: {
+        title: fields.slug({ name: { label: 'عنوان الإعلان' } }),
+        text: fields.text({ label: 'النص', multiline: true }),
+        link: fields.text({ label: 'الرابط', description: 'اسم صفحة في الموقع (مثل membership) أو رابط كامل يبدأ بـ https' }),
+        linkLabel: fields.text({ label: 'نص الزر', description: 'مثل: سجّل الآن' }),
+        image: fields.image({ label: 'صورة (اختياري)', directory: 'public/images/announcements', publicPath: 'images/announcements/' }),
+        order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
+        active: fields.checkbox({ label: 'ظاهر في الموقع', defaultValue: true }),
       },
     }),
     photos: collection({
