@@ -6,6 +6,7 @@
 - موقع ثابت بـ Astro، لوحة تحرير Keystatic، استضافة Cloudflare (`wrangler.jsonc`).
 - عربي RTL هو الأساس. الإنجليزي يتولد تلقائيًا بعد البناء من `scripts/make-en.mjs` وترجماته في `src/content/i18n/en.json`.
 - ثلاثة أشكال للمقارنة: `peak` (الشكل 4، الافتراضي) و`modern` (شكل الفيديو، `/video`) و`note` («الورقة»، `/note`). المعرّفة في `src/lib/looks.ts`.
+- شكل `deep` («الأعماق»، `/deep`): الرئيسية غوصة من سطح البحر للقاع. كل سمكة حضور واحد، وكل لؤلؤة عضو. الرسم ينحسب وقت البناء في `src/lib/deep.ts`، وملفاته `src/components/HomeDeep.astro` و`src/components/DeepArt.astro` و`src/styles/deep.css` (أصنافه تبدأ بـ `dp-`) و`src/scripts/deep.js`.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.
