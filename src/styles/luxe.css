@@ -136,17 +136,20 @@ html.look-luxe .lx-people .tx { display: grid; gap: .3rem; }
 html.look-luxe .lx-people .tx b { order: -1; color: var(--ink); font-size: clamp(1rem, .9rem + .35vw, 1.2rem); line-height: 1.55; }
 html.look-luxe .lx-people .tx small { color: var(--muted); font-size: .9rem; line-height: 1.6; }
 @media (max-width: 600px) { html.look-luxe .lx-people .tx b { font-size: .98rem; } html.look-luxe .lx-people .tx small { font-size: .8rem; } }
-html.look-luxe .lx-units { background: var(--lx-ink); }
-html.look-luxe .lx-branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
-html.look-luxe .lx-branch { display: grid; gap: .9rem; }
-html.look-luxe .lx-branch header { display: grid; gap: .2rem; padding-bottom: .9rem; border-bottom: 1px solid rgba(211, 230, 190, .18); }
-html.look-luxe .lx-branch header b { color: #fff; font-size: 1.05rem; } html.look-luxe .lx-branch header small { color: var(--citrus); }
-html.look-luxe .lx-unit { background: var(--card); color: var(--ink); border-radius: 1.1rem; padding: 1.25rem 1.35rem; display: grid; gap: .5rem; }
-html.look-luxe .lx-unit h3 { margin: 0; font-size: 1.15rem; color: var(--emerald); }
-html.look-luxe .lx-unit p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.7; }
-html.look-luxe .lx-unit dl { margin: .35rem 0 0; display: grid; gap: .45rem; }
-html.look-luxe .lx-unit dl div { display: flex; justify-content: space-between; gap: 1rem; padding-top: .45rem; border-top: 1px solid var(--line); font-size: .95rem; }
-html.look-luxe .lx-unit dt { color: var(--muted); } html.look-luxe .lx-unit dd { margin: 0; font-weight: 700; color: var(--ink); text-align: left; }
+/* قادة الأقسام واللجان: نفس بطاقات القيادة، كل قسم بطاقتين (قائد ونائب) واسم القسم فوقها */
+html.look-luxe .lx-units { background: var(--paper); color: var(--ink); padding-top: 0; }
+html.look-luxe .lx-units .lx-k { color: var(--green); padding-top: clamp(3rem, 8vh, 5rem); border-top: 1px solid var(--line); }
+html.look-luxe .lx-units .lx-k i { background: var(--green); }
+html.look-luxe .lx-ubs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 3vw, 3rem); margin-top: 1.5rem; }
+@media (max-width: 800px) { html.look-luxe .lx-ubs { grid-template-columns: 1fr; } }
+html.look-luxe .lx-ub header { display: grid; gap: .3rem; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+html.look-luxe .lx-ub h3 { margin: 0; font-size: clamp(1.2rem, 1rem + .6vw, 1.5rem); color: var(--emerald); }
+html.look-luxe .lx-ub header p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.7; }
+html.look-luxe .lx-people.lx-sm { margin: 0; grid-template-columns: repeat(auto-fill, minmax(0, 10.5rem)); gap: 1.25rem 1rem; }
+@media (max-width: 520px) { html.look-luxe .lx-people.lx-sm { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.look-luxe .lx-people.lx-sm:has(> li:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+html.look-luxe .lx-people.lx-sm .ph { aspect-ratio: 1; }
+html.look-luxe .lx-people.lx-sm .tx b { font-size: 1rem; }
+html.look-luxe .lx-people.lx-sm .tx small { font-size: .82rem; }
 html.look-luxe .lx-boards { background: var(--lx-deep); }
 html.look-luxe .lx-bl { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1.25rem; }
 html.look-luxe .lx-bl a { position: relative; display: grid; gap: .6rem; height: 100%; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: 1.25rem; color: #fff; text-decoration: none; overflow: hidden; isolation: isolate; transition: transform .6s var(--lx-ease); }
@@ -160,6 +163,11 @@ html.look-luxe .lx-bl small { color: rgba(255, 255, 255, .8); line-height: 1.8; 
 html.look-luxe .lx-bl .n { color: rgba(255, 255, 255, .8); } html.look-luxe .lx-bl .n em { font-style: normal; font-family: var(--latin); font-weight: 700; font-size: 1.5rem; color: #fff; }
 html.look-luxe .lx-bl .go { margin-top: .5rem; font-weight: 700; } html.look-luxe .lx-bl .go::after { content: " ←"; color: var(--citrus); }
 
+/* صفحتا مجلس الخبراء وشبكة الخريجين */
+html.look-luxe main:has(.lx-board) { background: var(--paper); color: var(--ink); }
+html.look-luxe .lx-board { margin-top: 0; }
+html.look-luxe main:has(.lx-board) .bd-none, html.look-luxe main:has(.lx-board) .bd-more { color: var(--muted); }
+
 /* نافذة الشخص (السيرة الذاتية) */
 html.look-luxe .lx-dlg { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--lx-ink); color: #fff; overflow: hidden; }
 html.look-luxe .lx-dlg::backdrop { background: rgba(4, 19, 12, .6); }
@@ -171,8 +179,15 @@ html.look-luxe .lx-pp .ph img.mk { width: 22%; height: auto; filter: brightness(
 html.look-luxe .lx-pp .tx { align-self: center; padding: clamp(2rem, 6vw, 6rem); padding-bottom: 7rem; max-width: 44rem; display: grid; gap: 1rem; }
 html.look-luxe .lx-pp .r { margin: 0; color: var(--citrus); font-weight: 700; }
 html.look-luxe .lx-pp h2 { margin: 0; font-size: clamp(1.8rem, 1.2rem + 2.4vw, 3.4rem); line-height: 1.35; }
+html.look-luxe .lx-pp .tx { max-height: 100%; overflow-y: auto; }
+html.look-luxe .lx-pp .cr { margin-top: .75rem; }
+html.look-luxe .lx-pp .cr h3 { margin: 0 0 .6rem; font-size: .95rem; color: var(--citrus); }
+html.look-luxe .lx-pp .cr ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: .5rem 1.25rem; }
+html.look-luxe .lx-pp .cr li { display: grid; gap: .1rem; padding: .55rem 0; border-top: 1px solid rgba(211, 230, 190, .14); }
+html.look-luxe .lx-pp .cr b { font-size: .95rem; font-weight: 600; } html.look-luxe .lx-pp .cr small { color: rgba(255, 255, 255, .6); font-size: .82rem; }
 html.look-luxe .lx-pp .b { margin: .75rem 0 0; color: rgba(255, 255, 255, .8); font-size: clamp(1rem, .95rem + .3vw, 1.2rem); line-height: 2; white-space: pre-line; }
-html.look-luxe .lx-dlg-nav { position: absolute; inset-inline-start: calc(50% * 0.952 + clamp(2rem, 6vw, 6rem)); inset-inline-end: clamp(2rem, 6vw, 6rem); bottom: clamp(1.5rem, 5vh, 3rem); display: flex; align-items: center; gap: .9rem; }
+html.look-luxe .lx-dlg-nav { position: absolute; inset-inline-start: calc(50% * 0.952); inset-inline-end: 0; bottom: 0; padding: 2.5rem clamp(2rem, 6vw, 6rem) clamp(1.25rem, 4vh, 2.5rem); background: linear-gradient(to bottom, transparent, var(--lx-ink) 45%); display: flex; align-items: center; gap: .9rem; }
+html.look-luxe .lx-dlg .ar[hidden] { display: none; }
 html.look-luxe .lx-dlg-nav .c { font-family: var(--latin); font-size: .85rem; color: rgba(255, 255, 255, .6); }
 html.look-luxe .lx-dlg-nav .c b { color: #fff; }
 html.look-luxe .lx-dlg-nav .k { color: rgba(255, 255, 255, .6); font-size: .85rem; margin-inline-end: auto; }
@@ -184,8 +199,8 @@ html.look-luxe .lx-dlg-x { position: absolute; top: clamp(1rem, 3vh, 2rem); inse
   html.look-luxe .lx-dlg { overflow-y: auto; }
   html.look-luxe .lx-pp { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; min-height: 100%; }
   html.look-luxe .lx-pp .ph { height: 58dvh; }
-  html.look-luxe .lx-pp .tx { padding: 1.75rem 1.25rem 7rem; }
-  html.look-luxe .lx-dlg-nav { position: fixed; inset-inline: 1.25rem; bottom: 1.25rem; }
+  html.look-luxe .lx-pp .tx { padding: 1.75rem 1.25rem 7rem; max-height: none; overflow: visible; }
+  html.look-luxe .lx-dlg-nav { position: fixed; inset-inline: 0; padding: 2rem 1.25rem 1.25rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html.look-luxe .lx-pp.in .ph { animation: lx-reveal 1.1s var(--lx-ease) both; }

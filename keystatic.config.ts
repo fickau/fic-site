@@ -201,7 +201,14 @@ export default config({
         code: fields.select({ label: 'العضوية', defaultValue: 'EXP', options: [{ label: 'الخبراء', value: 'EXP' }, { label: 'الخريجون', value: 'ALM' }] }),
         lead: fields.text({ label: 'سطر تعريفي', multiline: true }),
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
-        members: fields.array(fields.object({ name: fields.text({ label: 'الاسم' }), role: fields.text({ label: 'الصفة أو المنصب' }), photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/boards', publicPath: 'images/boards/' }) }), { label: 'الأعضاء', itemLabel: (p) => p.fields.name.value }),
+        members: fields.array(fields.object({
+          name: fields.text({ label: 'الاسم' }),
+          role: fields.text({ label: 'الصفة أو المنصب' }),
+          photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/boards', publicPath: 'images/boards/' }),
+          bio: fields.text({ label: 'النبذة (تظهر لما يضغط الزائر على البطاقة)', multiline: true }),
+          certs: fields.array(fields.object({ title: fields.text({ label: 'الشهادة' }), issuer: fields.text({ label: 'الجهة المانحة' }) }), { label: 'الشهادات المهنية', itemLabel: (p) => p.fields.title.value }),
+          licenses: fields.array(fields.object({ title: fields.text({ label: 'الترخيص' }), issuer: fields.text({ label: 'الجهة المانحة' }) }), { label: 'التراخيص المهنية', itemLabel: (p) => p.fields.title.value }),
+        }), { label: 'الأعضاء', itemLabel: (p) => p.fields.name.value }),
       },
     }),
     membership: collection({

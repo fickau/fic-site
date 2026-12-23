@@ -5,19 +5,25 @@
 // المحتوى من «من نحن» و«الفريق» و«الخبراء والخريجون».
 import { getEntry, getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
+import PersonDialog, { type Person } from './PersonDialog.astro';
 const path = Astro.url.pathname;
 const a = (await getEntry('about', 'index'))!.data;
 const team = (await getCollection('team')).map((e) => e.data).sort((x, y) => x.order - y.order);
 const sup = team.find((u) => u.group === 'supervisor')?.members ?? [];
 const lead = team.find((u) => u.group === 'leadership')?.members ?? [];
-// ترتيب البطاقات: المشرف العام، الرئيس، نائبة الطالبات، نائب الطلاب
-const leaders = [...sup, lead[0], lead[2], lead[1]].filter(Boolean);
-const of = (g: string) => team.filter((u) => u.group === g);
-const branches = [
-  { title: 'لجان ترتبط برئيس النادي', who: lead[0]?.name, units: of('committee') },
-  { title: lead[1]?.role ?? 'شطر الطلاب', who: lead[1]?.name, units: of('students') },
-  { title: lead[2]?.role ?? 'شطر الطالبات', who: lead[2]?.name, units: of('female-students') },
+// ترتيب بطاقات القيادة: المشرف العام، الرئيس، نائبة الطالبات (بطاقة نائب الطلاب مشالة حاليًا بطلب ربى)
+const leaders = [...sup, lead[0], lead[2]].filter(Boolean);
+// قادة الأقسام واللجان بلا أسماء القيادة، ويبدأ بلجنة الأبحاث
+const ORDER = ['لجنة الأبحاث', 'لجنة الإدارة المالية', 'قسم العلاقات العامة', 'قسم الإعلام', 'قسم الأنشطة والفعاليات', 'قسم الموارد البشرية'];
+const rank = (u: string) => { const i = ORDER.indexOf(u); return i < 0 ? 99 : i; };
+const units = team.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).sort((x, y) => rank(x.unit) - rank(y.unit));
+// كل الأشخاص في نافذة وحدة، وكل مجموعة تتنقل داخلها بالأسهم
+const people: Person[] = [
+  ...leaders.map((m) => ({ ...m, group: 'قيادة النادي' })),
+  ...units.flatMap((u) => u.members.map((m) => ({ ...m, group: u.unit }))),
 ];
+let k = leaders.length;
+const unitCards = units.map((u) => ({ ...u, start: (k += u.members.length) - u.members.length }));
 const tiers = (await getCollection('membership')).map((m) => m.data);
 const boards = (await getCollection('boards')).map((b) => b.data).sort((x, y) => x.order - y.order)
   .map((b) => ({ ...b, count: tiers.find((t) => t.code === b.code)?.members }));
@@ -84,47 +90,32 @@ const id = [
       ))}
     </ul>
   </div>
-  {/* نافذة الشخص على طريقة srmg.com: الصورة تنكشف من الأسفل، والسيرة جنبها، والتنقل بين القيادة بالأسهم */}
-  <dialog class="lx-dlg" data-lx-dlg aria-label="قيادة النادي">
-    {leaders.map((m, i) => (
-      <article class="lx-pp" data-lx-pp={i} hidden aria-labelledby={`lx-pp-${i}`}>
-        <figure class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</figure>
-        <div class="tx">
-          <p class="r">{m.role}</p>
-          <h2 id={`lx-pp-${i}`}>{m.name}</h2>
-          <p class="b">{m.bio ?? 'تُضاف السيرة الذاتية بعد اعتمادها.'}</p>
-        </div>
-      </article>
-    ))}
-    <div class="lx-dlg-nav">
-      <span class="c" dir="ltr"><b data-lx-n>01</b> — {String(leaders.length).padStart(2, '0')}</span>
-      <span class="k">قيادة النادي</span>
-      <button type="button" class="ar" data-lx-go="-1" aria-label="الشخص السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
-      <button type="button" class="ar" data-lx-go="1" aria-label="الشخص التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
-    </div>
-    <button type="button" class="lx-dlg-x" data-lx-close aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-  </dialog>
 </section>
 
 <section class="lx-sec lx-units" id="team" aria-labelledby="lx-units">
   <div class="lx-wrap">
     <p class="lx-k" id="lx-units"><i aria-hidden="true"></i>قادة الأقسام واللجان</p>
-    <div class="lx-branches">
-      {branches.filter((b) => b.units.length).map((b) => (
-        <section class="lx-branch" aria-label={b.title}>
-          <header><b>{b.title}</b>{b.who && <small>{b.who}</small>}</header>
-          {b.units.map((u) => (
-            <article class="lx-unit" data-lx-rv>
-              <h3>{u.unit}</h3>
-              {u.mandate && <p>{u.mandate}</p>}
-              <dl>{u.members.map((m) => <div><dt>{m.role}</dt><dd>{m.name}</dd></div>)}</dl>
-            </article>
-          ))}
-        </section>
+    <div class="lx-ubs">
+      {unitCards.map((u) => (
+        <article class="lx-ub" data-lx-rv>
+          <header><h3>{u.unit}</h3>{u.mandate && <p>{u.mandate}</p>}</header>
+          <ul class="lx-people lx-sm">
+            {u.members.map((m, j) => (
+              <li>
+                <button class="lx-pc" type="button" data-lx-open={u.start + j} aria-haspopup="dialog">
+                  <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
+                  <span class="tx"><small>{m.role}</small><b>{m.name}</b></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </article>
       ))}
     </div>
   </div>
 </section>
+
+<PersonDialog people={people} label="فريق النادي" />
 
 {boards.length > 0 && (
   <section class="lx-sec lx-boards" aria-labelledby="lx-boards">

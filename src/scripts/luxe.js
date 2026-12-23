@@ -46,12 +46,23 @@
   // ---------- نافذة الشخص (السيرة الذاتية) ----------
   var dlg = document.querySelector('[data-lx-dlg]');
   if (dlg && dlg.showModal) {
-    var pps = [].slice.call(dlg.querySelectorAll('[data-lx-pp]')), num = dlg.querySelector('[data-lx-n]'), at = 0, opener = null;
+    var pps = [].slice.call(dlg.querySelectorAll('[data-lx-pp]')), num = dlg.querySelector('[data-lx-n]'), tot = dlg.querySelector('[data-lx-t]'), grp = dlg.querySelector('[data-lx-g]'), at = 0, opener = null;
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    // التنقل داخل نفس المجموعة (القيادة، أو اللجنة، أو مجلس الخبراء)
     var show = function (i) {
-      at = (i + pps.length) % pps.length;
+      at = i;
+      var g = pps[at].getAttribute('data-group'), same = pps.filter(function (p) { return p.getAttribute('data-group') === g; });
       pps.forEach(function (p, k) { p.hidden = k !== at; p.classList.remove('in'); });
       void pps[at].offsetWidth; pps[at].classList.add('in');
-      if (num) num.textContent = String(at + 1).padStart(2, '0');
+      if (num) num.textContent = pad(same.indexOf(pps[at]) + 1);
+      if (tot) tot.textContent = pad(same.length);
+      if (grp) grp.textContent = g;
+      [].forEach.call(dlg.querySelectorAll('[data-lx-go]'), function (b) { b.hidden = same.length < 2; });
+    };
+    var step = function (d) {
+      var g = pps[at].getAttribute('data-group'), same = pps.filter(function (p) { return p.getAttribute('data-group') === g; });
+      var j = (same.indexOf(pps[at]) + d + same.length) % same.length;
+      show(pps.indexOf(same[j]));
     };
     [].forEach.call(document.querySelectorAll('[data-lx-open]'), function (b) {
       b.addEventListener('click', function () {
@@ -61,8 +72,8 @@
       });
     });
     dlg.querySelector('[data-lx-close]').addEventListener('click', function () { dlg.close(); });
-    [].forEach.call(dlg.querySelectorAll('[data-lx-go]'), function (b) { b.addEventListener('click', function () { show(at + +b.getAttribute('data-lx-go')); }); });
-    dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') show(at + 1); if (e.key === 'ArrowRight') show(at - 1); });
+    [].forEach.call(dlg.querySelectorAll('[data-lx-go]'), function (b) { b.addEventListener('click', function () { step(+b.getAttribute('data-lx-go')); }); });
+    dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') step(1); if (e.key === 'ArrowRight') step(-1); });
     dlg.addEventListener('close', function () { root.classList.remove('lx-locked'); if (lenis) lenis.start(); if (opener) opener.focus(); });
   }
 

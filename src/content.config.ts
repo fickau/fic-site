@@ -54,7 +54,12 @@ const boards = defineCollection({
     code: z.enum(['EXP', 'ALM']),
     lead: z.string().optional(),
     order: z.number().default(0),
-    members: z.array(z.object({ name: z.string(), role: z.string().optional(), photo: z.string().optional() })).default([]),
+    // bio: نبذة تظهر لما يضغط الزائر على البطاقة. certs و licenses: الشهادات والتراخيص المهنية (العنوان والجهة المانحة)
+    members: z.array(z.object({
+      name: z.string(), role: z.string().optional(), photo: z.string().optional(), bio: z.string().optional(),
+      certs: z.array(z.object({ title: z.string(), issuer: z.string().optional() })).default([]),
+      licenses: z.array(z.object({ title: z.string(), issuer: z.string().optional() })).default([]),
+    })).default([]),
   }),
 });
 

@@ -1,0 +1,30 @@
+---
+// نافذة الشخص في شكل «فخم» على طريقة srmg.com: الصورة تنكشف، والسيرة جنبها، والتنقل بالأسهم داخل نفس المجموعة
+// (قيادة النادي، أو لجنة بعينها، أو مجلس الخبراء). تفتحها أزرار data-lx-open={رقم الشخص}، والحركة في src/scripts/luxe.js.
+import { asset } from '../lib/url';
+export interface Person { name: string; role?: string; photo?: string; bio?: string; group: string; certs?: { title: string; issuer?: string }[]; licenses?: { title: string; issuer?: string }[] }
+interface Props { people: Person[]; label: string }
+const { people, label } = Astro.props;
+const path = Astro.url.pathname;
+---
+<dialog class="lx-dlg" data-lx-dlg aria-label={label}>
+  {people.map((m, i) => (
+    <article class="lx-pp" data-lx-pp={i} data-group={m.group} hidden aria-labelledby={`lx-pp-${i}`}>
+      <figure class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</figure>
+      <div class="tx">
+        {m.role && <p class="r">{m.role}</p>}
+        <h2 id={`lx-pp-${i}`}>{m.name}</h2>
+        <p class="b">{m.bio ?? 'تُضاف السيرة الذاتية بعد اعتمادها.'}</p>
+        {m.certs && m.certs.length > 0 && <div class="cr"><h3>الشهادات المهنية</h3><ul>{m.certs.map((c) => <li><b>{c.title}</b>{c.issuer && <small>{c.issuer}</small>}</li>)}</ul></div>}
+        {m.licenses && m.licenses.length > 0 && <div class="cr"><h3>التراخيص المهنية</h3><ul>{m.licenses.map((c) => <li><b>{c.title}</b>{c.issuer && <small>{c.issuer}</small>}</li>)}</ul></div>}
+      </div>
+    </article>
+  ))}
+  <div class="lx-dlg-nav">
+    <span class="c" dir="ltr"><b data-lx-n>01</b> — <span data-lx-t>01</span></span>
+    <span class="k" data-lx-g></span>
+    <button type="button" class="ar" data-lx-go="-1" aria-label="الشخص السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+    <button type="button" class="ar" data-lx-go="1" aria-label="الشخص التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+  </div>
+  <button type="button" class="lx-dlg-x" data-lx-close aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+</dialog>
