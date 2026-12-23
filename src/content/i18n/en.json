@@ -3171,6 +3171,14 @@
   {
    "ar": "أرغب أن تنبّهوني عند فتح التقديم على العضوية الأساسية في النادي.",
    "en": "Please notify me when applications for Standard membership open."
+  },
+  {
+   "ar": "التقديم متاح طوال السنة.",
+   "en": "Applications are open all year."
+  },
+  {
+   "ar": "تُراجع الطلبات بحسب الخبرة والملاءمة.",
+   "en": "Applications are reviewed based on experience and fit."
   }
  ]
 }
