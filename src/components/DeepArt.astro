@@ -1,0 +1,20 @@
+---
+// شكل «الأعماق»: شريط ماء نحيف تحت عنوان الصفحة، وفيه معلم القسم نفسه من الشعاب. صفحة لقاء موثّق فيها سربه بعدده.
+import { getCollection, getEntry } from 'astro:content';
+import { LAND, VALUE, dial, fishDefs, needle, net, school } from '../lib/deep';
+const seg = Astro.url.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').split('/');
+const meets = (await getEntry('record', 'index'))?.data.meetings ?? [];
+const s0 = seg[0];
+// صفحة الفعالية: سربها لو كانت من اللقاءات الموثّقة (المطابقة من الاسم)
+const key: Record<string, string> = { 'investment-step': 'خطوتك الاستثمارية', 'beyond-numbers': 'العالمي للمحاسبة', 'tax-workshop-ey': 'EY', riyadiyoon: 'غرفة جدة' };
+const i = s0 === 'events' && key[seg[1]] ? meets.findIndex((m) => m.title.includes(key[seg[1]])) : -1;
+const sc = i >= 0 ? school(meets[i].count, i) : null;
+const map: Record<string, string> = { events: 'events', team: 'team', knowledge: 'knowledge', albums: 'albums', behind: 'albums', newsletter: 'newsletter', news: 'newsletter', membership: 'membership', alumni: 'membership', experts: 'membership', requests: 'membership', contact: 'contact' };
+const [kind, vb, art] = sc ? ['fish', `0 0 ${sc.w} ${sc.h}`, `<defs>${fishDefs()}</defs>` + sc.layers.map((g, k) => `<g class="k${k}">${g}</g>`).join('')]
+  : s0 === '404' ? ['net', '30 -40 260 270', net()]
+  : s0 === 'quiz' ? ['dial', '0 0 320 320', dial() + needle()]
+  : s0 === 'about' ? ['float', '0 40 320 270', VALUE[0]()]
+  : s0 === 'story' ? ['float', '40 40 270 240', VALUE[2]()]
+  : ['land', '0 0 240 220', LAND[map[s0] ?? 'events']()];
+---
+<div class={`dp-strip ${kind}`} aria-hidden="true"><i class="dp-w1"></i><i class="dp-w2"></i><svg class="dp-a" viewBox={vb} focusable="false" set:html={art} /></div>

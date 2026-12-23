@@ -1,0 +1,37 @@
+---
+// الشكل السادس «الحي»: خريطة الحي المصغّرة تحت رأس كل صفحة داخلية. كل قسم قطعة أرض وفوقها مبناه، وعلى قسمك لافتة «أنت هنا».
+// روابط حقيقية بأسمائها. على الجوال تنسحب بالإصبع وتبدأ من مكانك. الرسم من src/lib/city.ts وأعداده من محتوى الموقع.
+import { getCollection, getEntry } from 'astro:content';
+import { mini } from '../lib/city';
+import { isCurrent, page } from '../lib/url';
+const path = Astro.url.pathname;
+const size = async (c: 'news' | 'articles') => (await getCollection(c)).length;
+const counts = ((await getEntry('record', 'index'))?.data.meetings ?? []).map((m) => m.count);
+const team = (await getCollection('team')).map((u) => u.data.members.length).filter(Boolean);
+const issue = String((await getCollection('newsletter')).reduce((m, x) => Math.max(m, x.data.issue), 0) || '');
+const [news, articles] = [await size('news'), await size('articles')];
+const shots = (await getCollection('photos')).filter((p) => p.data.event).length;
+// also: صفحات بلا مبنى لحالها، مكانها مبنى القسم الأقرب لها
+const places: { t: string; l: string; also?: string[] }[] = [
+  { t: 'about', l: 'من نحن', also: ['story'] },
+  { t: 'team', l: 'الفريق' },
+  { t: 'events', l: 'الفعاليات' },
+  { t: 'albums', l: 'الألبومات', also: ['behind'] },
+  ...(news ? [{ t: 'news', l: 'الأخبار' }] : []),
+  ...(articles ? [{ t: 'knowledge', l: 'المعرفة' }] : []),
+  { t: 'newsletter', l: 'النشرة الأسبوعية' },
+  { t: 'membership', l: 'العضويات', also: ['alumni', 'experts'] },
+  { t: 'quiz', l: 'وين أنت على الخط؟' },
+  { t: 'contact', l: 'التواصل والشراكات' },
+];
+const here = (p: { t: string; also?: string[] }) => [p.t, ...(p.also ?? [])].some((t) => isCurrent(t, path));
+---
+<nav class="ct-mini" aria-label="خريطة الحي" data-ct-mini>
+  <ul>
+    {places.map((p) => <li class:list={{ on: here(p) }}><a href={page(p.t, path)} aria-current={isCurrent(p.t, path) ? 'page' : undefined}>
+      {here(p) && <span class="ct-here">أنت هنا</span>}
+      <svg class="ct-map" viewBox="-114 -106 228 164" width="114" height="82" aria-hidden="true" focusable="false" set:html={mini(p.t, { counts, team, issue, news, shots })} />
+      <span class="ct-ml">{p.l}</span>
+    </a></li>)}
+  </ul>
+</nav>
