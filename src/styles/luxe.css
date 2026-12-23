@@ -356,5 +356,5 @@ html.look-luxe .lx-ads .go:hover, html.look-luxe .lx-ads .go:focus-visible { bac
 
 /* شعار النادي على بطاقات قادة الأقسام: كأنها بطاقة عمل */
 html.look-luxe .lx-fl { min-height: 10.5rem; }
-html.look-luxe .lx-fl .lg { position: absolute; top: 1.1rem; inset-inline-start: 1.2rem; width: 5.6rem; height: auto; opacity: .95; }
-html.look-luxe .lx-fcard .f .lg { position: absolute; top: 1.75rem; inset-inline-start: 2rem; width: 8rem; height: auto; }
+html.look-luxe .lx-fl .lg { position: absolute; top: 1.1rem; inset-inline-start: 1.2rem; width: 2.6rem; height: auto; filter: brightness(0) invert(1); opacity: .95; }
+html.look-luxe .lx-fcard .f .lg { position: absolute; top: 1.75rem; inset-inline-start: 2rem; width: 3.6rem; height: auto; filter: brightness(0) invert(1); }
