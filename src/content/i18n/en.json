@@ -1973,8 +1973,8 @@
    "en": "SAR you saved."
   },
   {
-   "ar": "ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية.",
-   "en": "Not sure where to start? Five questions place you on the line and suggest your next step."
+   "ar": "ما تدري من وين تبدأ؟ ستة أسئلة تحدد محطتك وتقترح القسم الأقرب لك.",
+   "en": "Not sure where to start? Six questions place you on the line and suggest the department that fits you best."
   },
   {
    "ar": "ابدأ الاختبار",
@@ -1985,8 +1985,8 @@
    "en": "Where are you on the line? | Finance & Investment Club"
   },
   {
-   "ar": "اختبار قصير من نادي التمويل والاستثمار: خمسة أسئلة تحدد محطتك بين الوعي والازدهار، وتقترح خطوتك التالية.",
-   "en": "A short quiz from the Finance & Investment Club: five questions that place you between awareness and prosperity, and suggest your next step."
+   "ar": "اختبار قصير من نادي التمويل والاستثمار: ستة أسئلة تحدد محطتك بين الوعي والازدهار، وتقترح القسم الأقرب لك في النادي.",
+   "en": "A short quiz from the Finance & Investment Club: six questions that place you between awareness and prosperity, and suggest the club department that fits you best."
   },
   {
    "ar": "وين أنت على الخط؟",
@@ -1997,8 +1997,8 @@
    "en": "Short quiz"
   },
   {
-   "ar": "خمسة أسئلة قصيرة تحدد محطتك بين الوعي والازدهار، وتقترح خطوتك التالية في النادي.",
-   "en": "Five short questions that place you between awareness and prosperity, and suggest your next step in the club."
+   "ar": "ستة أسئلة قصيرة تحدد محطتك بين الوعي والازدهار، وتقترح القسم الأقرب لك في النادي.",
+   "en": "Six short questions that place you between awareness and prosperity, and suggest the club department that fits you best."
   },
   {
    "ar": "ويـــن أنـــت علـــى الخـــط؟",
@@ -2159,6 +2159,42 @@
   {
    "ar": "مستواك متقدم. مكانك مع من يصنعون المعرفة في النادي، لا مع من يستقبلونها فقط.",
    "en": "You are at an advanced level. Your place is with those who produce knowledge in the club, not only those who receive it."
+  },
+  {
+   "ar": "لو انضممت إلى النادي، أي مهمة تستمتع بها أكثر؟",
+   "en": "If you joined the club, which task would you enjoy most?"
+  },
+  {
+   "ar": "أنظّم فعالية من الفكرة إلى يوم التنفيذ",
+   "en": "Organizing an event, from the idea to the day itself"
+  },
+  {
+   "ar": "أصمّم وأصوّر وأكتب لحسابات النادي",
+   "en": "Designing, filming and writing for the club’s accounts"
+  },
+  {
+   "ar": "أتواصل مع الشركات والجهات وأبني معها شراكات",
+   "en": "Reaching out to companies and building partnerships"
+  },
+  {
+   "ar": "أحلّل الأسواق وأكتب التقارير",
+   "en": "Analyzing markets and writing reports"
+  },
+  {
+   "ar": "أتابع شؤون الأعضاء وحضورهم",
+   "en": "Looking after members and their attendance"
+  },
+  {
+   "ar": "أعدّ الميزانية وأتابع الصرف",
+   "en": "Preparing the budget and tracking spending"
+  },
+  {
+   "ar": "لا أنوي الانضمام الآن",
+   "en": "I am not planning to join right now"
+  },
+  {
+   "ar": "الأقرب لك في النادي",
+   "en": "Your best fit in the club"
   },
   {
    "ar": "خطوتك التالية",

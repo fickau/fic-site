@@ -1,5 +1,6 @@
 // اختبار «وين أنت على الخط؟»: سؤال واحد كل مرة، ومؤشر الزائر يصعد على الخط مع كل إجابة، ثم تظهر محطته وخطوته التالية.
 // كل شيء يجري في المتصفح: لا حفظ ولا إرسال. بدون هذا الملف تظهر الأسئلة كقائمة للقراءة، وتحتها شرح المحطات.
+// السؤال الأخير (data-unit) يقترح قسم النادي، ولا يدخل في النقاط.
 // النتيجة: مجموع النقاط مقسومًا على أربع محطات بالتساوي (مثال: 15 نقطة ← كل 4 نقاط محطة).
 (function () {
   var box = document.querySelector('[data-quiz]');
@@ -9,6 +10,7 @@
   var qs = list('.qz-q'), res = box.querySelector('.qz-res'), back = box.querySelector('[data-back]');
   var me = box.querySelector('.qz-me'), pins = list('.qz-stop'), ok = box.querySelector('.qz-ok span');
   var motion = document.documentElement.classList.contains('js-motion');
+  var units = list('.qz-unit'), unit = '';
   var answers = [], cur = 0, pos = 0, raf = 0, max = 0;
   qs.forEach(function (q) {
     var top = 0;
@@ -54,6 +56,7 @@
     var total = sum(), level = Math.min(3, Math.floor((total / (max + 1)) * 4));
     qs.forEach(function (q) { q.hidden = true; });
     Array.prototype.forEach.call(res.querySelectorAll('[data-level]'), function (a) { a.hidden = +a.getAttribute('data-level') !== level; });
+    units.forEach(function (u) { u.hidden = u.getAttribute('data-for') !== unit; });
     res.hidden = false; back.hidden = true; ok.hidden = true;
     box.classList.add('done');
     pins.forEach(function (el, k) { el.classList.toggle('on', k === level); });
@@ -63,17 +66,17 @@
 
   qs.forEach(function (q, i) {
     q.addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('[data-pts]') : null;
+      var b = e.target.closest ? e.target.closest('[data-pts], [data-unit]') : null;
       if (!b) return;
-      Array.prototype.forEach.call(q.querySelectorAll('[data-pts]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-      answers[i] = +b.getAttribute('data-pts');
+      Array.prototype.forEach.call(q.querySelectorAll('.qz-opts button'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      if (b.hasAttribute('data-unit')) unit = b.getAttribute('data-unit'); else answers[i] = +b.getAttribute('data-pts');
       if (i + 1 < qs.length) { travel((sum() / max) * (S.length - 1)); show(i + 1, true); } else result();
     });
   });
   back.addEventListener('click', function () { if (cur > 0) show(cur - 1, true); });
   box.querySelector('[data-again]').addEventListener('click', function () {
-    answers = [];
-    list('[data-pts]').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+    answers = []; unit = '';
+    list('.qz-opts button').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
     travel(0); show(0, true);
   });
   // مشاركة النتيجة: قائمة المشاركة في الجوال، وفي غيره نسخ النص مع الرابط
@@ -84,7 +87,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).then(function () { ok.hidden = false; }, wa); else wa();
   });
 
-  list('[data-pts]').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+  list('.qz-opts button').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
   box.classList.add('on');
   place(); show(0, false);
 })();

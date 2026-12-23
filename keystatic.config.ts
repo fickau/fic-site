@@ -297,6 +297,25 @@ export default config({
           }),
           { label: 'الأسئلة', description: 'النتيجة تُحسب تلقائيًا: مجموع النقاط يُقسم على المحطات الأربع بالتساوي.', itemLabel: (p) => p.fields.text.value },
         ),
+        pick: fields.object(
+          {
+            text: fields.text({ label: 'السؤال', multiline: true }),
+            options: fields.array(
+              fields.object({
+                text: fields.text({ label: 'الإجابة' }),
+                unit: fields.select({
+                  label: 'يقترح', defaultValue: 'none',
+                  options: [
+                    { label: 'الأنشطة والفعاليات', value: 'activities' }, { label: 'الإعلام', value: 'media' }, { label: 'العلاقات العامة', value: 'pr' }, { label: 'الأبحاث', value: 'research' },
+                    { label: 'الموارد البشرية', value: 'hr' }, { label: 'الإدارة المالية', value: 'finance' }, { label: 'بلا اقتراح', value: 'none' },
+                  ],
+                }),
+              }),
+              { label: 'الإجابات', itemLabel: (p) => p.fields.text.value },
+            ),
+          },
+          { label: 'السؤال الأخير: القسم المقترح', description: 'لا يدخل في نقاط المحطة. اسم القسم ووصفه يأتيان من صفحة الفريق.' },
+        ),
         levels: fields.array(
           fields.object({
             word: fields.text({ label: 'اسم المحطة', description: 'كلمة واحدة تظهر على الخط.' }),
