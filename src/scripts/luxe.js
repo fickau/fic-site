@@ -1,4 +1,4 @@
-// حركة الشكل الرابع «فخم» (luxe): تمرير ناعم بثقل خفيف (Lenis، للكمبيوتر بالماوس فقط)، والمشاهد تتبدّل خلف العنوان مع التمرير،
+// حركة الشكل الرابع «فخم» (luxe): تمرير ناعم بثقل خفيف (Lenis، للكمبيوتر بالماوس فقط)،
 // وكلمات «عن النادي» تضيء مع القراءة، والشريط يمشي مع التمرير (بيد الزائر، بلا تكرار تلقائي). القائمة تغطي الشاشة.
 // من طلب «تقليل الحركة» ما يشتغل له إلا القائمة: الصفحة تظهر كاملة وثابتة (luxe.css).
 (function () {
@@ -51,20 +51,16 @@
   // ---------- الفيديو ----------
   var vid = document.querySelector('[data-lx-video]');
   if (vid) {
-    var small = window.matchMedia('(max-width: 700px)').matches;
     var conn = navigator.connection;
     if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
-      vid.src = small ? vid.getAttribute('data-src-sm') : vid.getAttribute('data-src');
+      vid.src = vid.getAttribute('data-src'); // نفس المقطع للجوال، لأن نسخة الجوال الصغيرة جودتها ضعيفة
       vid.addEventListener('playing', function () { vid.classList.add('on'); }, { once: true });
       var p = vid.play(); if (p && p.catch) p.catch(function () {});
     }
   }
 
-  // ---------- المشاهد والكلمات والشريط ----------
-  var story = document.querySelector('[data-lx-story]');
-  var layers = story ? [].slice.call(story.querySelectorAll('[data-lx-scene]')) : [];
-  var caps = story ? [].slice.call(story.querySelectorAll('[data-lx-cap]')) : [];
-  var rail = story && story.querySelector('[data-lx-rail]');
+  // ---------- الكلمات والشريط ----------
+  var hero = document.querySelector('.lx-hero');
   var words = document.querySelector('[data-lx-words]');
   // الكلمات تتقسّم هنا وقت التشغيل (مو في الصفحة) عشان الترجمة الإنجليزية تلقى النص كامل
   if (words && root.lang === 'ar' && !words.querySelector('span')) {
@@ -75,26 +71,13 @@
   }
   var wspans = words ? [].slice.call(words.querySelectorAll('span')) : [];
   var band = document.querySelector('[data-lx-band]');
-  var cur = -1, lit = -1, ticking = false;
+  var lit = -1, ticking = false;
   var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
 
   function frame() {
     ticking = false;
     var vh = window.innerHeight || 1, y = window.scrollY;
-    if (head && !root.classList.contains('lx-locked')) head.classList.toggle('solid', story ? story.getBoundingClientRect().bottom < vh * 0.15 : y > 40);
-    if (story && layers.length) {
-      var r = story.getBoundingClientRect(), span = r.height - vh;
-      var p = clamp(-r.top / (span || 1));
-      var n = layers.length, idx = Math.min(n - 1, Math.floor(p * n));
-      if (idx !== cur) {
-        layers.forEach(function (l, i) { l.classList.toggle('on', i === idx); });
-        caps.forEach(function (c, i) { c.classList.toggle('on', i === idx); });
-        cur = idx;
-      }
-      var local = p * n - idx; // تكبير خفيف للمشهد الحالي وهو يمر
-      layers[idx].style.setProperty('--lx-s', (1.1 - local * 0.06).toFixed(4));
-      if (rail) rail.style.setProperty('--lx-p', p.toFixed(4));
-    }
+    if (head && !root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? hero.getBoundingClientRect().bottom < vh * 0.15 : y > 40);
     if (words && wspans.length) {
       var wr = words.getBoundingClientRect();
       var q = clamp((vh * 0.85 - wr.top) / (wr.height + vh * 0.35));

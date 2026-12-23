@@ -14,8 +14,8 @@ html.look-luxe .lx-head.solid { background: rgba(4, 19, 12, .78); backdrop-filte
 html.look-luxe .draft ~ .lx-head:not(.solid) { top: var(--lx-draft, 0px); }
 html.look-luxe .lx-logo img { height: clamp(2rem, 3.2vw, 2.6rem); width: auto; display: block; }
 html.look-luxe .lx-act { display: flex; align-items: center; gap: clamp(.5rem, 1.4vw, 1.25rem); }
-html.look-luxe .lx-lang { font-family: var(--latin); font-size: .8rem; letter-spacing: .14em; color: rgba(255, 255, 255, .8); text-decoration: none; padding: .5rem; }
-html.look-luxe .lx-lang:hover { color: #fff; }
+html.look-luxe .lx-head .lang { font-family: var(--latin); font-size: .8rem; letter-spacing: .14em; color: rgba(255, 255, 255, .8); text-decoration: none; padding: .5rem; }
+html.look-luxe .lx-head .lang:hover { color: #fff; }
 html.look-luxe .lx-cta { font-weight: 700; font-size: .95rem; color: var(--on-citrus); background: var(--citrus); text-decoration: none; padding: .6rem 1.1rem; border-radius: 999px; white-space: nowrap; transition: transform .4s var(--lx-ease), background-color .3s; }
 html.look-luxe .lx-cta:hover { background: var(--pastel); transform: translateY(-1px); }
 html.look-luxe .lx-menu { display: inline-flex; align-items: center; gap: .7rem; background: none; border: 0; color: #fff; font: inherit; font-size: .95rem; cursor: pointer; padding: .5rem .25rem; }
@@ -39,36 +39,31 @@ html.look-luxe .lx-nav-foot ul { list-style: none; margin: 0; padding: 0; displa
 html.look-luxe .lx-nav-foot a { color: inherit; }
 html.lx-locked, html.lx-locked body { overflow: hidden; }
 
-/* ---------- الواجهة السينمائية ---------- */
-html.look-luxe .lx-story { position: relative; height: calc(var(--n, 4) * 85svh + 15svh); background: var(--lx-ink); }
-html.look-luxe .lx-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; }
-html.look-luxe .lx-layer { position: absolute; inset: 0; opacity: 0; z-index: -2; }
-html.look-luxe .lx-layer.on { opacity: 1; }
-html.look-luxe .lx-layer img, html.look-luxe .lx-layer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--lx-s, 1.06)); }
-html.look-luxe .lx-layer video { opacity: 0; transition: opacity 1.2s ease; }
-html.look-luxe .lx-layer video.on { opacity: 1; }
+/* ---------- الواجهة: فيديو يملأ الشاشة ---------- */
+html.look-luxe .lx-hero { position: relative; height: 100svh; min-height: 34rem; overflow: hidden; isolation: isolate; background: var(--lx-ink); }
+html.look-luxe .lx-media { position: absolute; inset: 0; z-index: -2; }
+html.look-luxe .lx-media img, html.look-luxe .lx-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html.look-luxe .lx-media video { opacity: 0; transition: opacity 1.2s ease; }
+html.look-luxe .lx-media video.on { opacity: 1; }
 html.look-luxe .lx-veil { position: absolute; inset: 0; z-index: -1; background:
-  linear-gradient(to top, rgba(4, 19, 12, .92) 0%, rgba(4, 19, 12, .35) 45%, rgba(4, 19, 12, .55) 100%),
-  radial-gradient(120% 90% at 80% 60%, rgba(5, 89, 52, .45), transparent 60%); }
-html.look-luxe .lx-copy { position: absolute; inset-inline: var(--lx-pad); bottom: clamp(7rem, 22vh, 13rem); max-width: 60rem; }
-html.look-luxe .lx-kick, html.look-luxe .lx-k { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.25rem; font-size: .85rem; letter-spacing: .02em; color: rgba(255, 255, 255, .82); }
-html.look-luxe .lx-kick i, html.look-luxe .lx-k i { display: block; width: clamp(2rem, 4vw, 3.5rem); height: 1px; background: var(--citrus); }
+  linear-gradient(to top, rgba(4, 19, 12, .9) 0%, rgba(4, 19, 12, .3) 50%, rgba(4, 19, 12, .5) 100%),
+  radial-gradient(120% 90% at 80% 60%, rgba(5, 89, 52, .4), transparent 60%); }
+html.look-luxe .lx-copy { position: absolute; inset-inline: var(--lx-pad); bottom: clamp(5rem, 16vh, 10rem); max-width: 60rem; }
+html.look-luxe .lx-k { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.25rem; font-size: .85rem; letter-spacing: .02em; }
+html.look-luxe .lx-k i { display: block; width: clamp(2rem, 4vw, 3.5rem); height: 1px; background: var(--citrus); }
 html.look-luxe .lx-title { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(2.9rem, 1.4rem + 6.4vw, 7.6rem); line-height: 1.22; color: #fff; letter-spacing: 0; }
 html.look-luxe .lx-title .l { display: block; }
 html.look-luxe .lx-title .hl { background: linear-gradient(transparent 46%, var(--citrus) 46%, var(--citrus) 84%, transparent 84%); padding-inline: .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-html.look-luxe .lx-lead { margin: 1.5rem 0 0; max-width: 40rem; font-size: clamp(1rem, .9rem + .4vw, 1.2rem); line-height: 1.9; color: rgba(255, 255, 255, .78); }
-html.look-luxe .lx-caps { list-style: none; margin: 0; padding: 0; position: absolute; inset-inline: var(--lx-pad); bottom: clamp(1.5rem, 5vh, 3rem); height: 1.6em; font-size: .9rem; color: rgba(255, 255, 255, .7); }
-html.look-luxe .lx-caps li { position: absolute; inset-inline-start: 0; opacity: 0; }
-html.look-luxe .lx-caps li.on { opacity: 1; }
-html.look-luxe .lx-rail { position: absolute; inset-inline-end: var(--lx-pad); bottom: clamp(1.5rem, 5vh, 3rem); width: 1px; height: clamp(5rem, 14vh, 8rem); background: rgba(255, 255, 255, .22); }
-html.look-luxe .lx-rail i { position: absolute; inset: 0 0 auto; height: 100%; background: var(--citrus); transform-origin: top; transform: scaleY(var(--lx-p, 0)); }
-html.look-luxe .lx-cue { position: absolute; left: 50%; bottom: clamp(1.25rem, 4vh, 2.5rem); transform: translateX(-50%); margin: 0; display: grid; justify-items: center; gap: .6rem; font-size: .75rem; color: rgba(255, 255, 255, .6); }
-html.look-luxe .lx-cue i { width: 1px; height: 2.5rem; background: linear-gradient(rgba(255, 255, 255, .6), transparent); }
-@media (max-width: 700px) {
-  html.look-luxe .lx-copy { bottom: clamp(6rem, 18vh, 9rem); }
-  html.look-luxe .lx-cue { display: none; }
-  html.look-luxe .lx-caps { inset-inline-end: calc(var(--lx-pad) + 1.5rem); font-size: .8rem; }
-}
+html.look-luxe .lx-lead { margin: 1.5rem 0 0; max-width: 40rem; font-size: clamp(1rem, .9rem + .4vw, 1.2rem); line-height: 1.9; color: rgba(255, 255, 255, .8); }
+html.look-luxe .lx-cue { position: absolute; left: 50%; bottom: clamp(1.25rem, 4vh, 2.5rem); transform: translateX(-50%); margin: 0; }
+html.look-luxe .lx-cue i { display: block; width: 1px; height: 3rem; background: linear-gradient(rgba(255, 255, 255, .7), transparent); }
+
+/* كلمة ولي العهد على الخلفية الداكنة (نصها وصورتها كما هي) */
+html.look-luxe .ldr { background: var(--lx-deep); }
+html.look-luxe .ldr blockquote p, html.look-luxe .ldr figcaption b { color: #fff; }
+html.look-luxe .ldr figcaption span { color: rgba(255, 255, 255, .7); }
+html.look-luxe .ldr mark { background: none; color: var(--citrus); }
+html.look-luxe .ldr-p { color: var(--citrus); opacity: .3; }
 
 /* ---------- الأقسام ---------- */
 html.look-luxe .lx-sec { padding-block: clamp(5rem, 14vh, 10rem); }
@@ -89,51 +84,6 @@ html.look-luxe .lx-band > div { display: inline-flex; gap: 2.5rem; transform: tr
 html.look-luxe .lx-band span { display: inline-flex; align-items: center; gap: 2.5rem; font-family: var(--display); font-weight: 700; font-size: clamp(2.6rem, 1.5rem + 5vw, 6.5rem); color: transparent; -webkit-text-stroke: 1px rgba(211, 230, 190, .45); }
 html.look-luxe .lx-band span i { width: .35em; height: .35em; border-radius: 50%; background: var(--citrus); }
 
-html.look-luxe .lx-fields { background: var(--paper); color: var(--ink); }
-html.look-luxe .lx-fields .lx-k { color: var(--green); }
-html.look-luxe .lx-fields .lx-k i { background: var(--green); }
-html.look-luxe .lx-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-html.look-luxe .lx-side { position: sticky; top: 7rem; }
-html.look-luxe .lx-note { margin: 0; color: var(--muted); line-height: 1.9; font-size: 1.05rem; }
-html.look-luxe .lx-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-html.look-luxe .lx-rows li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: 1rem; padding: clamp(1.5rem, 3.5vh, 2.25rem) 0; border-bottom: 1px solid var(--line); position: relative; }
-html.look-luxe .lx-rows li::after { content: ""; position: absolute; inset-inline-start: 0; bottom: -1px; height: 2px; width: 0; background: var(--citrus); transition: width .8s var(--lx-ease); }
-html.look-luxe .lx-rows li:hover::after { width: 100%; }
-html.look-luxe .lx-rows .lx-n { grid-row: span 2; font-family: var(--latin); font-weight: 600; color: var(--green); padding-top: .55rem; }
-html.look-luxe .lx-rows h2 { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem); color: var(--emerald); line-height: 1.4; }
-html.look-luxe .lx-rows p { margin: .5rem 0 0; color: var(--muted); line-height: 1.85; max-width: 38rem; }
-@media (max-width: 900px) { html.look-luxe .lx-split { grid-template-columns: 1fr; } html.look-luxe .lx-side { position: static; } }
-
-html.look-luxe .lx-events { background: var(--lx-ink); }
-html.look-luxe .lx-hd { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-html.look-luxe .lx-hd .lx-k, html.look-luxe .lx-hd .lx-more { margin: 0; }
-html.look-luxe .lx-next { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); margin-top: 2.5rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid rgba(211, 230, 190, .2); border-radius: 1.25rem; background: rgba(5, 89, 52, .25); }
-html.look-luxe .lx-next .d { margin: 0; text-align: center; } html.look-luxe .lx-next .d b { display: block; font-family: var(--latin); font-size: 2.6rem; line-height: 1; color: var(--citrus); } html.look-luxe .lx-next .d small { color: rgba(255, 255, 255, .7); }
-html.look-luxe .lx-next .k { margin: 0; color: var(--citrus); font-size: .85rem; font-weight: 700; }
-html.look-luxe .lx-next h2 { margin: .25rem 0 0; font-size: clamp(1.25rem, 1rem + 1vw, 1.8rem); } html.look-luxe .lx-next h2 a { color: #fff; text-decoration: none; }
-html.look-luxe .lx-next .w { margin: .25rem 0 0; color: rgba(255, 255, 255, .7); }
-html.look-luxe .lx-btn { font-weight: 700; color: var(--on-citrus); background: var(--citrus); padding: .8rem 1.4rem; border-radius: 999px; text-decoration: none; white-space: nowrap; }
-html.look-luxe .lx-btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
-@media (max-width: 640px) { html.look-luxe .lx-next { grid-template-columns: auto minmax(0, 1fr); } html.look-luxe .lx-next .lx-btn { grid-column: 1 / -1; text-align: center; } }
-html.look-luxe .lx-albs { list-style: none; margin: clamp(2.5rem, 6vh, 4rem) 0 0; padding: 0 var(--lx-pad); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(16rem, 30rem); gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: .5rem; }
-html.look-luxe .lx-albs::-webkit-scrollbar { display: none; }
-html.look-luxe .lx-albs li { scroll-snap-align: start; }
-html.look-luxe .lx-albs a { display: block; color: #fff; text-decoration: none; }
-html.look-luxe .lx-albs .im { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1rem; }
-html.look-luxe .lx-albs img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--lx-ease); }
-html.look-luxe .lx-albs a:hover img, html.look-luxe .lx-albs a:focus-visible img { transform: scale(1.05); }
-html.look-luxe .lx-albs .tx { display: grid; gap: .25rem; margin-top: 1rem; } html.look-luxe .lx-albs .tx small { color: rgba(255, 255, 255, .6); }
-
-html.look-luxe .lx-join { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(6rem, 18vh, 12rem); color: #fff; }
-html.look-luxe .lx-join .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-html.look-luxe .lx-join::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--lx-ink) 5%, rgba(4, 19, 12, .82) 55%, rgba(4, 19, 12, .6)); }
-html.look-luxe .lx-join h2 { margin: 0; font-size: clamp(2.4rem, 1.4rem + 4vw, 5rem); line-height: 1.25; }
-html.look-luxe .lx-tiers { list-style: none; margin: clamp(2.5rem, 6vh, 4rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1rem; }
-html.look-luxe .lx-tiers a { display: grid; gap: .5rem; height: 100%; padding: 1.5rem; border-radius: 1.25rem; border: 1px solid rgba(255, 255, 255, .18); background: rgba(4, 19, 12, .45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; text-decoration: none; transition: border-color .4s, transform .6s var(--lx-ease); }
-html.look-luxe .lx-tiers a:hover, html.look-luxe .lx-tiers a:focus-visible { border-color: var(--citrus); transform: translateY(-4px); }
-html.look-luxe .lx-tiers .c { font-family: var(--latin); font-size: .8rem; letter-spacing: .2em; color: var(--citrus); }
-html.look-luxe .lx-tiers b { font-size: 1.35rem; } html.look-luxe .lx-tiers small { color: rgba(255, 255, 255, .72); line-height: 1.7; font-size: .95rem; }
-
 /* التذييل والقائد على الخلفية الداكنة */
 html.look-luxe .foot { background: var(--lx-ink); border-top: 1px solid rgba(211, 230, 190, .12); }
 html.look-luxe .lx .pk-b { min-height: 0; }
@@ -141,9 +91,6 @@ html.look-luxe :focus-visible { outline: 2px solid var(--citrus); outline-offset
 
 /* ---------- الحركة (فقط لمن ما طلب تقليلها) ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  html.look-luxe.lx-js .lx-layer { transition: opacity 1.1s var(--lx-ease); }
-  html.look-luxe.lx-js .lx-caps li { transition: opacity .8s var(--lx-ease), transform .8s var(--lx-ease); transform: translateY(.6rem); }
-  html.look-luxe.lx-js .lx-caps li.on { transform: none; }
   html.look-luxe.lx-js .lx-copy > * { animation: lx-up 1.4s var(--lx-ease) both; }
   html.look-luxe.lx-js .lx-copy > :nth-child(2) { animation-delay: .15s; }
   html.look-luxe.lx-js .lx-copy > :nth-child(3) { animation-delay: .3s; }
@@ -159,8 +106,6 @@ html.look-luxe :focus-visible { outline: 2px solid var(--citrus); outline-offset
   @keyframes lx-cue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.look-luxe .lx-story { height: auto; }
-  html.look-luxe .lx-stage { position: relative; }
-  html.look-luxe .lx-caps, html.look-luxe .lx-rail, html.look-luxe .lx-cue { display: none; }
+  html.look-luxe .lx-cue { display: none; }
   html.look-luxe .lx-band { display: none; }
 }
