@@ -19,9 +19,14 @@ const path = Astro.url.pathname;
 const { about, latest, settings, nextEvent, pastEvents, tracks } = await loadHome();
 const quiz = (await getEntry('quiz', 'index'))?.data;
 const rec = (await getEntry('record', 'index'))?.data;
-const meets = rec?.meetings ?? [];
+// الكراسي لآخر CAP لقاءات، والمجاميع من كل اللقاءات: القائمة ما تطول مهما زاد عدد اللقاءات
+const CAP = 9;
+const allMeets = rec?.meetings ?? [];
+const meets = allMeets.slice(-CAP);
+const older = allMeets.slice(0, Math.max(0, allMeets.length - CAP));
+const before = older.reduce((s, m) => s + m.count, 0);
 const stat = (v: string) => settings?.stats?.find((s) => s.value === v)?.label;
-const attend = meets.reduce((s, m) => s + m.count, 0);
+const attend = allMeets.reduce((s, m) => s + m.count, 0);
 const DEEP = 4, seatW = Math.ceil(Math.max(1, ...meets.map((m) => m.count)) / DEEP) * 10;
 
 // عدد المجسمات = مجموع أعضاء المسارات الثلاثة
@@ -98,8 +103,9 @@ const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
     <section class="cr-seats" data-cr-mark>
       <div class="cr-sum">
         <h2>{`لقاءات ${rec!.year} بالأرقام`}</h2>
-        <p><b>{meets.length}</b> <span>{stat(String(meets.length)) ?? 'لقاءات موثقة'}</span></p>
+        <p><b>{allMeets.length}</b> <span>{stat(String(allMeets.length)) ?? 'لقاءات موثقة'}</span></p>
         <p><b>{attend}</b> <span>{stat(String(attend)) ?? 'حالة حضور'}</span></p>
+        {older.length > 0 && <p class="cr-old">{`الرسم لآخر ${meets.length} لقاءات. اللقاءات الأقدم: ${older.length}، وحضورها: ${before}`} <a href={page('events', path)}>كل الفعاليات</a></p>}
       </div>
       <ol>
         {meets.map((m) => {

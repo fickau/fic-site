@@ -136,6 +136,7 @@ html.cr-move .cr-home .cr-field .m { display: none; }
 .cr-sum { position: sticky; top: calc(var(--cr-top) + 3rem); align-self: start; }
 .site .cr-home :is(.cr-seats, .cr-vals, .cr-albs) h2 { margin: 0; font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.5rem); line-height: 1.2; font-weight: 700; color: inherit; text-wrap: balance; }
 .cr-sum p { margin: clamp(1.25rem, 2.6vw, 2.5rem) 0 0; font-weight: 500; font-size: 1.25rem; } .cr-sum b { display: block; font: 800 clamp(5rem, 2.6rem + 8.6vw, 11.5rem)/.95 var(--latin); letter-spacing: -.06em; direction: ltr; text-align: end; } .en .cr-sum b { text-align: start; }
+html.look-crowd .cr-sum .cr-old { grid-column: 1 / -1; margin: 1.25rem 0 0; font-size: 1.0625rem; line-height: 1.7; } html.look-crowd .cr-sum .cr-old a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 700; }
 .cr-seats ol { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(1.75rem, 2.8vw, 2.5rem); }
 .cr-seats li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .35rem 1rem; }
 .site .cr-seats h3 { margin: 0; font-size: clamp(1.125rem, 1rem + .5vw, 1.4375rem); font-weight: 700; line-height: 1.4; color: var(--cr-deep); }
