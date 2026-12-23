@@ -1,0 +1,139 @@
+---
+// الرئيسية بالشكل السادس «الحي»: النادي حي مالي صغير مرسوم من بياناته. كل لقاء برج، وكل نافذة مضيئة حضور واحد، وكل بلاطة قدام بوابة عضو.
+// المشهد (ct-stage) ثابت في الشاشة، والأقسام تمرّ فوقه، والكاميرا (src/scripts/city.js) تنتقل لمبنى كل قسم. بدون جافاسكربت يبان الحي كامل ثابت.
+// الرسم ينحسب وقت البناء في src/lib/city.ts. كل رقم ونص هنا من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, iso } from '../lib/format';
+import { loadHome } from '../lib/home';
+import { city, cart } from '../lib/city';
+import Leader from './Leader.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { about, latest, nextEvent, tracks } = await loadHome();
+const rec = (await getEntry('record', 'index'))?.data;
+const meets = rec?.meetings ?? [];
+const total = meets.reduce((s, m) => s + m.count, 0);
+// صورة اللقاء من «صور النادي»، بكلمة من عنوانه موجودة في وصف الصورة نفسها. لقاء بلا صورة يعرض نوافذه.
+const PICS: [string, string][] = [['التعريفي', 'intro-meeting'], ['خطوتك الاستثمارية', 'investment-step'], ['بوصلة الاستثمار', 'investment-compass'], ['العالمي للمحاسبة', 'beyond-numbers'], ['EY', 'tax-workshop-ey'], ['غرفة جدة', 'riyadiyoon-booth']];
+const photos = await getCollection('photos');
+const pic = (title: string) => { const id = PICS.find(([k]) => title.includes(k))?.[1]; return photos.find((p) => p.id === id)?.data; };
+const C = city(meets.map((m) => m.count), tracks.map((t) => t.members ?? 0), latest ? String(latest.issue) : '');
+const [vx, vy, vw, vh] = C.view;
+const pos = ([x, y]: [number, number]) => `left:${Math.round(x - vx)}px;top:${Math.round(y - vy)}px`;
+const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${rec ? ` في ${rec.year}` : ''}`;
+const plural = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : 'لقاءً');
+const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
+const data = { view: C.view, stops: C.stops, towers: C.towers.map((t) => t.box), n: meets.map((m) => m.count), floors: C.towers.map((t) => t.floors), route: C.route };
+const wide = 17; // نوافذ في الصف لبطاقة لقاء بلا صورة
+---
+{/* ارتفاع شريط «نسخة أولية» ينقص من الواجهة، حتى يبان العدّاد كامل من أول شاشة */}
+<script is:inline>(function () { var d = document.querySelector('.draft'); if (d) document.documentElement.style.setProperty('--ct-draft', d.offsetHeight + 'px'); })();</script>
+<div class="ct-home" data-ct-home style={`--n:${meets.length}`}>
+  <div class="ct-stage" data-ct-stage data-at="hero">
+    <div class="ct-cam" data-ct-cam style={`width:${vw}px;height:${vh}px`}>
+      <svg class="ct-map" viewBox={C.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false"><Fragment set:html={C.svg} /><g class="ct-cart" data-ct-cart transform={`translate(${C.route.hero[0].join(' ')})`} set:html={cart()} /></svg>
+      <nav class="ct-pins" aria-label="الحي">
+        <a class="ct-pin" data-in="hero" href={page('events', path)} style={pos(C.spots.events)}>الفعاليات</a>
+        <a class="ct-pin" data-in="hero" href={page('membership', path)} style={pos(C.spots.membership)}>العضويات</a>
+        <a class="ct-pin" data-in="hero" href={page('quiz', path)} style={pos(C.spots.square)}>وين أنت على الخط؟</a>
+        {latest && <a class="ct-pin" data-in="hero" href={page(`newsletter/${latest.issue}`, path)} style={pos(C.spots.newsletter)}>النشرة الأسبوعية</a>}
+        <a class="ct-pin" data-in="hero" href={page('contact', path)} style={pos(C.spots.contact)}>التواصل والشراكات</a>
+        {tracks.map((t, i) => C.gates[i] && <a class="ct-pin num" data-in="gates" href={page('membership', path) + `#track-${t.code}`} aria-label={t.name} style={pos(C.gates[i])}>{t.members}</a>)}
+        {meets.map((m, i) => <button class="ct-pin num" type="button" data-in="towers" data-t={i} aria-label={m.title} style={pos(C.towers[i].top)}>{m.count}</button>)}
+      </nav>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="ct-data" set:html={JSON.stringify(data)}></script>
+
+  <div class="ct-flow">
+    <section class="ct-hero" data-stop="hero">
+      <div class="ct-say" data-ct-say>
+        <h1 class="title ct-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span class="ct-l" style={`--w:${i}`} aria-hidden="true">{l.split(' ').map((w, k) => <>{k ? ' ' : ''}<span>{w}</span></>)}</span>{i ? '' : ' '}</>)}</h1>
+        <div class="ct-sub">
+          <p>نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+          <p class="ct-act"><a class="ct-btn" href={page('membership', path)}>انضم للنادي</a><a class="ct-a" href={page('about', path)}>من نحن</a></p>
+          {total > 0 && <p class="ct-sum" data-ct-sumbox>
+            <span class="vh">{total}</span><b data-ct-sum aria-hidden="true">{total}</b>
+            <span>حالة حضور في {meets.length} {plural(meets.length)}</span>
+            <small>كل نافذة مضيئة حضور واحد</small>
+          </p>}
+        </div>
+      </div>
+    </section>
+
+    {meets.length > 0 && <section class="ct-sec ct-tw" data-stop="towers">
+      <div class="ct-pane">
+        <h2>من لقاءات النادي</h2>
+        <ol class="ct-meets" data-ct-meets tabindex="0" aria-label="من لقاءات النادي">
+          {meets.map((m) => {
+            const p = pic(m.title);
+            return <li>
+              {p ? <img src={asset(p.image, path)} alt={p.caption} width="800" height="450" loading="lazy" />
+                : <span class="ct-wins" aria-hidden="true"><svg viewBox={`0 0 ${wide * 10 + 6} 96`} width={wide * 10 + 6} height="96"><path d={Array.from({ length: m.count }, (_, k) => `M${5 + (k % wide) * 10} ${91 - Math.floor(k / wide) * 11}h6v-7h-6z`).join('')} /></svg></span>}
+              <p class="ct-c"><b>{m.count}</b><span>حالة حضور</span></p>
+              <h3>{m.title}</h3>
+              {p?.event && <a class="ct-a" href={page(`events/${p.event}`, path) + '#album'}>افتح الألبوم</a>}
+            </li>;
+          })}
+        </ol>
+        <p class="ct-more"><a class="ct-btn" href={page('events', path)}>كل الفعاليات</a></p>
+        <details class="ct-tbl">
+          <summary>الأرقام في جدول</summary>
+          <table>
+            <thead><tr><th scope="col">اللقاء</th><th scope="col">الحضور</th></tr></thead>
+            <tbody>{meets.map((m) => <tr><th scope="row">{m.title}</th><td>{m.count}</td></tr>)}</tbody>
+          </table>
+        </details>
+      </div>
+    </section>}
+
+    <section class="ct-sec" data-stop="gates">
+      <div class="ct-pane">
+        <h2>العضويات</h2>
+        <ul class="ct-gates">
+          {tracks.map((t) => <li><a href={page('membership', path) + `#track-${t.code}`}>
+            {t.members && <b>{t.members}</b>}
+            <span><strong>{t.name}</strong>{t.members && <em>{members(t.members)}</em>}<small>{t.audience}</small></span>
+          </a></li>)}
+        </ul>
+        <p class="ct-key">كل بلاطة أمام البوابة عضو</p>
+        <p class="ct-more"><a class="ct-btn" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
+      </div>
+    </section>
+
+    <div class="ct-ldr"><Leader /></div>
+
+    {about.values.length > 0 && <section class="ct-sec" data-stop="square">
+      <div class="ct-pane">
+        <h2>قيمنا</h2>
+        <dl class="ct-vals">{about.values.map((v) => <div><dt>{v.title}</dt><dd>{v.body}</dd></div>)}</dl>
+        <p class="ct-more"><a class="ct-btn" href={page('quiz', path)}>وين أنت على الخط؟</a></p>
+      </div>
+    </section>}
+
+    {(nextEvent || latest) && <section class="ct-sec" data-stop="kiosk">
+      <div class="ct-pane">
+        {nextEvent ? <div data-next data-date={iso(nextEvent.date)}>
+          <p class="ct-k">الفعالية القادمة</p>
+          <h2><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h2>
+          <p>{[arDate(nextEvent.date), nextEvent.time, nextEvent.place].filter(Boolean).map((x, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<span>{x}</span></>)}</p>
+        </div> : <>
+          <p class="ct-k">أحدث عدد من النشرة</p>
+          <h2>{latest!.title}</h2>
+          <p>{arDate(latest!.date)}</p>
+          <p class="ct-more"><a class="ct-btn" href={page(`newsletter/${latest!.issue}`, path)}>{`اقرأ العدد ${latest!.issue}`}</a></p>
+        </>}
+      </div>
+    </section>}
+
+    <section class="ct-sec ct-last" data-stop="bridge">
+      <div class="ct-pane">
+        <h2>التواصل والشراكات</h2>
+        <p>للطلبة والخريجين والخبراء، وللجهات الراغبة في التعاون مع النادي.</p>
+        <p class="ct-more"><a class="ct-btn" href={page('contact', path)}>تواصل معنا</a><a class="ct-a" href={page('membership', path)}>انضم للنادي</a></p>
+      </div>
+    </section>
+  </div>
+  <Dated />
+</div>

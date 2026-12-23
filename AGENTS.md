@@ -6,6 +6,7 @@
 - موقع ثابت بـ Astro، لوحة تحرير Keystatic، استضافة Cloudflare (`wrangler.jsonc`).
 - عربي RTL هو الأساس. الإنجليزي يتولد تلقائيًا بعد البناء من `scripts/make-en.mjs` وترجماته في `src/content/i18n/en.json`.
 - ثلاثة أشكال للمقارنة: `peak` (الشكل 4، الافتراضي) و`modern` (شكل الفيديو، `/video`) و`note` («الورقة»، `/note`). المعرّفة في `src/lib/looks.ts`.
+- الشكل السادس `city` («الحي»، `/city`): النادي حي مرسوم، كل لقاء برج وكل نافذة حضور واحد. الرسم ينحسب وقت البناء في `src/lib/city.ts`، وملفاته `src/components/HomeCity.astro` و`src/components/CityArt.astro` و`src/styles/city.css` (أصنافه تبدأ بـ `ct-`) و`src/scripts/city.js`.
 
 ## الأوامر
 - `npm install` ثم `npm run build`. البناء الناجح ينتهي بسطر «بلا مشاكل». ملاحظة «(مثال)» متوقعة للحين.
