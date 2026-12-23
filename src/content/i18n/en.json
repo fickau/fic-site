@@ -177,8 +177,8 @@
    "en": "Vision"
   },
   {
-   "ar": "أن يكون النادي جسرًا بين المعرفة والقطاع المالي، يُعدّ جيلًا واعيًا يصنع الفرص الاستثمارية، ويسهم في بناء اقتصاد مزدهر.",
-   "en": "To be a bridge between knowledge and the financial sector, preparing an aware generation that creates investment opportunities and helps build a thriving economy."
+   "ar": "كيان مؤسسي يربط بين القطاع المالي والاستثماري والمجتمع الجامعي، ليُعدّ جيلًا واعيًا يصنع الفرص الاستثمارية ويبني اقتصادًا مزدهرًا.",
+   "en": "An institutional entity that connects the financial and investment sector with the university community, preparing an aware generation that creates investment opportunities and builds a thriving economy."
   },
   {
    "ar": "رسالة النادي",
@@ -1689,8 +1689,8 @@
    "en": "Vice president, female students section"
   },
   {
-   "ar": "ربى آل دريم",
-   "en": "Ruba Al Duraim"
+   "ar": "ربى بنت عبدالرحمن ال دريم",
+   "en": "Ruba Abdulrahman Alduraym"
   },
   {
    "ar": "قسم الأنشطة والفعاليات",
@@ -2637,6 +2637,70 @@
    "en": "Leave this field empty"
   },
   {
+   "ar": "البريد الجامعي",
+   "en": "University email"
+  },
+  {
+   "ar": "اكتب بريدك الجامعي، وينتهي بـ stu.kau.edu.sa",
+   "en": "Enter your university email. It ends with stu.kau.edu.sa"
+  },
+  {
+   "ar": "طلبك واصلنا من قبل بنفس الرقم الجامعي أو البريد، فما يحتاج ترسله مرة ثانية. لو ما كنت أنت اللي أرسلته، راسلنا من صفحة التواصل.",
+   "en": "We already have an application with this university ID or email, so there is no need to send it again. If it wasn't you, reach us through the contact page."
+  },
+  {
+   "ar": "محاولات كثيرة. انتظر شوي وجرّب مرة ثانية.",
+   "en": "Too many attempts. Wait a little and try again."
+  },
+  {
+   "ar": "باقي خطوة: أكّد بريدك",
+   "en": "One step left: confirm your email"
+  },
+  {
+   "ar": "أرسلنا رمز على بريدك الجامعي. اكتبه هنا عشان نتأكد إن الطلب منك.",
+   "en": "We sent a code to your university email. Enter it here so we know the application is yours."
+  },
+  {
+   "ar": "رمز التأكيد",
+   "en": "Confirmation code"
+  },
+  {
+   "ar": "الرمز غلط. تأكد منه وجرّب مرة ثانية.",
+   "en": "That code is wrong. Check it and try again."
+  },
+  {
+   "ar": "انتهى الرمز. ارجع للنموذج وأرسله من جديد، ويوصلك رمز ثاني.",
+   "en": "The code has expired. Go back to the form and send it again to get a new one."
+  },
+  {
+   "ar": "أكّد طلبك",
+   "en": "Confirm application"
+  },
+  {
+   "ar": "ارجع للنموذج",
+   "en": "Back to the form"
+  },
+  {
+   "ar": "جديد",
+   "en": "New"
+  },
+  {
+   "ar": "الرمز غلط",
+   "en": "Wrong code"
+  },
+  {
+   "ar": "وصل",
+   "en": "Received"
+  },
+  {
+   "ar": "رمز",
+   "en": "Code"
+  },
+  {
+   "ar": "لا",
+   "en": "No"
+  },
+  {
    "ar": "أرسل طلبك",
    "en": "Send your application"
   },
@@ -2853,68 +2917,296 @@
    "en": "The Research Committee publishes a paper on Al Rajhi Takaful"
   },
   {
-   "ar": "البريد الجامعي",
-   "en": "University email"
+   "ar": "فخم",
+   "en": "Luxe"
   },
   {
-   "ar": "اكتب بريدك الجامعي، وينتهي بـ stu.kau.edu.sa",
-   "en": "Enter your university email. It ends with stu.kau.edu.sa"
+   "ar": "نادي التمويل والاستثمار · جامعة الملك عبدالعزيز",
+   "en": "Finance & Investment Club · King Abdulaziz University"
   },
   {
-   "ar": "طلبك واصلنا من قبل بنفس الرقم الجامعي أو البريد، فما يحتاج ترسله مرة ثانية. لو ما كنت أنت اللي أرسلته، راسلنا من صفحة التواصل.",
-   "en": "We already have an application with this university ID or email, so there is no need to send it again. If it wasn't you, reach us through the contact page."
+   "ar": "مرّر للأسفل",
+   "en": "Scroll"
   },
   {
-   "ar": "محاولات كثيرة. انتظر شوي وجرّب مرة ثانية.",
-   "en": "Too many attempts. Wait a little and try again."
+   "ar": "عن النادي",
+   "en": "About the club"
   },
   {
-   "ar": "باقي خطوة: أكّد بريدك",
-   "en": "One step left: confirm your email"
+   "ar": "اعرف أكثر عن النادي",
+   "en": "More about the club"
   },
   {
-   "ar": "أرسلنا رمز على بريدك الجامعي. اكتبه هنا عشان نتأكد إن الطلب منك.",
-   "en": "We sent a code to your university email. Enter it here so we know the application is yours."
+   "ar": "بالأرقام",
+   "en": "In numbers"
   },
   {
-   "ar": "رمز التأكيد",
-   "en": "Confirmation code"
+   "ar": "مجالاتنا",
+   "en": "Our focus areas"
   },
   {
-   "ar": "الرمز غلط. تأكد منه وجرّب مرة ثانية.",
-   "en": "That code is wrong. Check it and try again."
+   "ar": "من فعالياتنا",
+   "en": "From our events"
   },
   {
-   "ar": "انتهى الرمز. ارجع للنموذج وأرسله من جديد، ويوصلك رمز ثاني.",
-   "en": "The code has expired. Go back to the form and send it again to get a new one."
+   "ar": "متوسط",
+   "en": "Average"
   },
   {
-   "ar": "أكّد طلبك",
-   "en": "Confirm application"
+   "ar": "نفهم المال. نقرأ الفرص. نصنع أثرًا",
+   "en": "We understand money. We read opportunities. We make an impact"
   },
   {
-   "ar": "ارجع للنموذج",
-   "en": "Back to the form"
+   "ar": "تواصل معنا",
+   "en": "Contact us"
   },
   {
-   "ar": "جديد",
-   "en": "New"
+   "ar": "الشراكات والرعايات",
+   "en": "Partnerships and sponsorships"
   },
   {
-   "ar": "الرمز غلط",
-   "en": "Wrong code"
+   "ar": "الفعاليات والأخبار",
+   "en": "Events & news"
   },
   {
-   "ar": "وصل",
-   "en": "Received"
+   "ar": "تنمية القدرات المالية والاستثمارية وتمكين الكفاءات، عبر برامج تطبيقية وشراكات استراتيجية تجمع المعرفة بالممارسة، لصناعة الفرص وتحقيق أثر اقتصادي مستدام.",
+   "en": "Developing financial and investment capabilities and empowering talent, through applied programs and strategic partnerships that bring knowledge and practice together, to create opportunities and achieve a sustainable economic impact."
   },
   {
-   "ar": "رمز",
-   "en": "Code"
+   "ar": "بناء شراكات استراتيجية تعزز التكامل المعرفي والمهني وتوسع فرص التدريب والاستقطاب.",
+   "en": "Building strategic partnerships that strengthen knowledge and professional integration and expand training and recruitment opportunities."
   },
   {
-   "ar": "لا",
-   "en": "No"
+   "ar": "تمكين منظومة الحوكمة الإدارية والمالية وتمكين فريق العمل.",
+   "en": "Enabling the administrative and financial governance system and empowering the team."
+  },
+  {
+   "ar": "النبذة والرؤية والرسالة",
+   "en": "About, vision and mission"
+  },
+  {
+   "ar": "رؤيتنا",
+   "en": "Our vision"
+  },
+  {
+   "ar": "رسالتنا",
+   "en": "Our mission"
+  },
+  {
+   "ar": "أهدافنا",
+   "en": "Our goals"
+  },
+  {
+   "ar": "نبذة",
+   "en": "Overview"
+  },
+  {
+   "ar": "محدّث {}",
+   "en": "Updated {1}"
+  },
+  {
+   "ar": "قيادة النادي",
+   "en": "Club leadership"
+  },
+  {
+   "ar": "المشرف العام",
+   "en": "General supervisor"
+  },
+  {
+   "ar": "قادة الأقسام واللجان",
+   "en": "Unit and committee leaders"
+  },
+  {
+   "ar": "الخبراء والخريجون",
+   "en": "Experts & alumni"
+  },
+  {
+   "ar": "مجلس الخبراء",
+   "en": "Experts Council"
+  },
+  {
+   "ar": "للخبراء والممارسين في مجالات التمويل والاستثمار، والانضمام أساسًا بالاختيار والاستقطاب.",
+   "en": "For experts and practitioners in finance and investment; joining is mainly by selection and invitation."
+  },
+  {
+   "ar": "اعرض الأعضاء",
+   "en": "View members"
+  },
+  {
+   "ar": "شبكة الخريجين",
+   "en": "Alumni Network"
+  },
+  {
+   "ar": "شبكة الخريجين | نادي التمويل والاستثمار",
+   "en": "Alumni Network | Finance & Investment Club"
+  },
+  {
+   "ar": "شبكة الخريجين في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.",
+   "en": "The Alumni Network of the Finance & Investment Club at King Abdulaziz University."
+  },
+  {
+   "ar": "شبكـــة الخريجيـــن",
+   "en": "Alumni Network"
+  },
+  {
+   "ar": "تُضاف أسماء الأعضاء هنا بعد اعتمادها.",
+   "en": "Member names will be added here once approved."
+  },
+  {
+   "ar": "عن عضوية الخريجين",
+   "en": "About the alumni membership"
+  },
+  {
+   "ar": "مجلس الخبراء | نادي التمويل والاستثمار",
+   "en": "Experts Council | Finance & Investment Club"
+  },
+  {
+   "ar": "مجلس الخبراء في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.",
+   "en": "The Experts Council of the Finance & Investment Club at King Abdulaziz University."
+  },
+  {
+   "ar": "مجلـــس الخبـــراء",
+   "en": "Experts Council"
+  },
+  {
+   "ar": "عضو الخبراء",
+   "en": "Expert member"
+  },
+  {
+   "ar": "يُضاف باقي الأعضاء بعد اعتماد أسمائهم.",
+   "en": "The remaining members will be added once their names are approved."
+  },
+  {
+   "ar": "عن عضوية الخبراء",
+   "en": "About the experts membership"
+  },
+  {
+   "ar": "محمد بن عبدالله آل عبدالرحيم",
+   "en": "Mohammed bin Abdullah Al Abdulrahim"
+  },
+  {
+   "ar": "تُضاف السيرة الذاتية بعد اعتمادها.",
+   "en": "The biography will be added once approved."
+  },
+  {
+   "ar": "الشخص السابق",
+   "en": "Previous person"
+  },
+  {
+   "ar": "الشخص التالي",
+   "en": "Next person"
+  },
+  {
+   "ar": "شخص",
+   "en": "person"
+  },
+  {
+   "ar": "أعضاء نادي التمويل والاستثمار",
+   "en": "Members of the Finance & Investment Club"
+  },
+  {
+   "ar": "يتمتع بخبرة تمتد قرابة {} عامًا في إدارة الشركات والتركات وتصفيتها والمحاسبة المالية والقضائية. يُعدّ من أوائل الحاصلين على زمالة الهيئة السعودية للمراجعين والمحاسبين، وأول سعودي ينال درجة الأستاذية في المحاسبة في جامعة الملك عبدالعزيز. وكان مرشح المملكة لمنصب وكيل الأمين العام للأمم المتحدة لخدمات الرقابة الداخلية.",
+   "en": "He has nearly {1} years of experience in managing and liquidating companies and estates, and in financial and forensic accounting. He is among the first holders of the Saudi Organization for Chartered and Professional Accountants fellowship, and the first Saudi to attain the rank of professor of accounting at King Abdulaziz University. He was the Kingdom's nominee for Under-Secretary-General of the United Nations for Internal Oversight Services."
+  },
+  {
+   "ar": "الشهادات المهنية",
+   "en": "Professional certifications"
+  },
+  {
+   "ar": "زمالة المعهد الأمريكي للمحاسبين القانونيين (CPA)",
+   "en": "Certified Public Accountant (CPA)"
+  },
+  {
+   "ar": "المعهد الأمريكي للمحاسبين القانونيين (AICPA)",
+   "en": "American Institute of Certified Public Accountants (AICPA)"
+  },
+  {
+   "ar": "زمالة الإدارة المالية (CFM)",
+   "en": "Certified in Financial Management (CFM)"
+  },
+  {
+   "ar": "معهد المحاسبين الإداريين (IMA)",
+   "en": "Institute of Management Accountants (IMA)"
+  },
+  {
+   "ar": "شهادة تقييم المنشآت الاقتصادية (ABV)",
+   "en": "Accredited in Business Valuation (ABV)"
+  },
+  {
+   "ar": "الهيئة السعودية للمقيمين المعتمدين (تقييم)",
+   "en": "Saudi Authority for Accredited Valuers (Taqeem)"
+  },
+  {
+   "ar": "زمالة معهد المراجعين الداخليين (CIA)",
+   "en": "Certified Internal Auditor (CIA)"
+  },
+  {
+   "ar": "معهد المراجعين الداخليين (IIA)",
+   "en": "Institute of Internal Auditors (IIA)"
+  },
+  {
+   "ar": "زمالة جمعية فاحصي الغش والاحتيال (CFE)",
+   "en": "Certified Fraud Examiner (CFE)"
+  },
+  {
+   "ar": "جمعية فاحصي الغش والاحتيال (ACFE)",
+   "en": "Association of Certified Fraud Examiners (ACFE)"
+  },
+  {
+   "ar": "زمالة المحاسبة الإدارية (CMA)",
+   "en": "Certified Management Accountant (CMA)"
+  },
+  {
+   "ar": "زمالة الهيئة السعودية للمراجعين والمحاسبين (SOCPA)",
+   "en": "SOCPA Fellowship"
+  },
+  {
+   "ar": "الهيئة السعودية للمراجعين والمحاسبين (SOCPA)",
+   "en": "Saudi Organization for Chartered and Professional Accountants (SOCPA)"
+  },
+  {
+   "ar": "شهادة البرنامج التأهيلي للممارسين في نظام الإفلاس",
+   "en": "Qualifying Program Certificate for Bankruptcy Practitioners"
+  },
+  {
+   "ar": "لجنة الإفلاس (إيسار)",
+   "en": "Bankruptcy Commission (Esar)"
+  },
+  {
+   "ar": "التراخيص المهنية",
+   "en": "Professional licenses"
+  },
+  {
+   "ar": "رخصة محاسب قانوني",
+   "en": "Certified Public Accountant license"
+  },
+  {
+   "ar": "رخصة مقيم منشآت اقتصادية",
+   "en": "Business valuer license"
+  },
+  {
+   "ar": "أمين إفلاس (سابقًا)",
+   "en": "Bankruptcy trustee (former)"
+  },
+  {
+   "ar": "أقسام الصفحة",
+   "en": "On this page"
+  },
+  {
+   "ar": "النبذة",
+   "en": "Overview"
+  },
+  {
+   "ar": "قادة الأقسام",
+   "en": "Unit leaders"
+  },
+  {
+   "ar": "الخبراء",
+   "en": "Experts"
+  },
+  {
+   "ar": "الخريجون",
+   "en": "Alumni"
   }
  ]
 }

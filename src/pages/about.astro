@@ -9,11 +9,16 @@ import Values from '../components/Values.astro';
 import { getEntry, getCollection } from 'astro:content';
 import { asset } from '../lib/url';
 import { iconFor } from '../lib/home';
+import { lookOf } from '../lib/looks';
+import AboutLuxe from '../components/AboutLuxe.astro';
 const a = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
 const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y) => x.order - y.order);
+// الشكل الرابع «فخم» له صفحة «من نحن» خاصة (src/components/AboutLuxe.astro)
+const luxe = lookOf(settings?.look) === 'luxe';
 ---
 <Base title="من نحن" description="نبذة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: الرؤية، الرسالة، الأهداف، ومجالات العمل.">
+  {luxe ? <AboutLuxe /> : <>
   <PageHead text="من نحن" stretched="من نحـــن" lead={a.tagline ?? 'نادٍ طلابي بجامعة الملك عبدالعزيز للمهتمين بالمال والاستثمار.'} />
   <section class="sec white">
     <div class="wrap">
@@ -96,6 +101,7 @@ const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y
       <p class="more"><a class="btn dark" href={asset('files/club-profile.pdf', Astro.url.pathname)}>افتح الملف التعريفي للنادي</a></p>
     </div>
   </section>
+  </>}
 </Base>
 
 <style>

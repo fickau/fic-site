@@ -1,7 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
+import { lookOf } from '../lib/looks';
+import TeamLuxe from '../components/TeamLuxe.astro';
+// الشكل الرابع «فخم» له صفحة فريق خاصة بنفس أقسام «من نحن» (src/components/TeamLuxe.astro)
+const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe';
 const all = (await getCollection('team')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const lead = all.find((u) => u.group === 'leadership')!;
 const [president, vpStudents, vpFemale] = lead.members;
@@ -12,6 +16,7 @@ const units = [...of('students'), ...of('female-students'), ...of('committee')].
 const strip = [...units, ...units, ...units];
 ---
 <Base title="الفريق" description="الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، اللجان، والأقسام في شطري الطلاب والطالبات.">
+  {luxe ? <TeamLuxe /> : <>
   <PageHead text="فريق النادي" stretched="فريـــق النـــادي" lead="الهيكلة الإدارية للنادي: القيادة، اللجان، والأقسام." />
   <section class="band">
     <div class="wrap org">
@@ -60,4 +65,5 @@ const strip = [...units, ...units, ...units];
       move();
     })();
   </script>
+  </>}
 </Base>

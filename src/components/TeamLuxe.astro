@@ -1,0 +1,17 @@
+---
+// «الفريق» بشكل «فخم»: نفس أقسام الأشخاص في «من نحن»، مع شريط الأقسام في الأعلى.
+import { asset } from '../lib/url';
+import PeopleLuxe from './PeopleLuxe.astro';
+import JumpLuxe from './JumpLuxe.astro';
+const path = Astro.url.pathname;
+---
+<section class="lx-ahero" aria-labelledby="lx-tt">
+  <img class="bg" src={asset('images/team/club-members.jpg', path)} alt="أعضاء نادي التمويل والاستثمار" width="2400" height="633" fetchpriority="high" />
+  <div class="lx-wrap">
+    <h1 class="lx-title" id="lx-tt" aria-label="فريق النادي"><span aria-hidden="true">فريـــق النـــادي</span></h1>
+  </div>
+</section>
+
+<JumpLuxe items={[{ id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }]} />
+
+<PeopleLuxe />
