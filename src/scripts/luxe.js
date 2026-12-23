@@ -21,6 +21,7 @@
     head.classList.toggle('past', window.scrollY > dh);
     var white = !mark || mark.getBoundingClientRect().bottom <= head.offsetHeight;
     head.classList.toggle('white', white && (!nav || nav.hidden));
+    root.style.setProperty('--lx-headh', head.offsetHeight + 'px');
   };
   window.addEventListener('scroll', past, { passive: true }); window.addEventListener('resize', past);
 
@@ -174,7 +175,6 @@
       var p = Math.min(1, Math.max(0, -r.top / span));
       hm.style.transform = 'scale(' + (1 - 0.2 * p) + ')';
       hm.style.borderRadius = (28 * p) + 'px';
-      if (hc) { hc.style.transform = 'translate3d(0,' + (-60 * p) + 'px,0)'; hc.style.opacity = String(1 - 0.85 * p); }
     };
     window.addEventListener('scroll', function () { if (!hTick) { hTick = true; requestAnimationFrame(hMove); } }, { passive: true });
     hMove();
