@@ -11,7 +11,7 @@ const settings = (await getEntry('site', 'index'))?.data;
 const formUrl = settings?.contactFormUrl;
 // حسابات النادي تُقرأ من إعدادات الموقع، حتى لا يبقى حساب قديم مكتوبًا باليد.
 const accounts = [{ l: 'منصة X', u: settings?.social.x }, { l: 'إنستقرام', u: settings?.social.instagram }, { l: 'تيك توك', u: settings?.social.tiktok }].filter((s) => s.u);
-const handle = (u: string) => '@' + u.replace(/\/+$/, '').split('/').pop()!.replace(/^@/, '');
+const handle = (u: string) => '@' + u.replace(/\/+$/, '').split('/').pop()!.replace(/^@/, '').toLowerCase(); // كل الحسابات بأحرف صغيرة، والرابط نفسه ما يتغيّر
 const partners = (await getCollection('partners')).map((e) => e.data).sort((x, y) => x.order - y.order);
 const path = Astro.url.pathname;
 ---
@@ -23,7 +23,7 @@ const path = Astro.url.pathname;
         <h2 class="h2"><span>قنوات التواصل</span></h2>
         <div>
           {accounts.map((s) => <div class="kv"><h3 class="h3">{s.l}</h3><p><a href={s.u} rel="noopener"><span class="handle">{handle(s.u!)}</span></a></p></div>)}
-          {settings?.social.linkedin && <div class="kv"><h3 class="h3">لينكدإن</h3><p><a href={settings.social.linkedin} rel="noopener"><span class="handle">صفحة النادي على لينكدإن</span></a></p></div>}
+          {settings?.social.linkedin && <div class="kv"><h3 class="h3">لينكدإن</h3><p><a href={settings.social.linkedin} rel="noopener"><span class="handle">Finance &amp; Investment Club</span></a></p></div>}
           <div class="kv"><h3 class="h3">البريد</h3><p><a href={`mailto:${CLUB_EMAIL}`}><span class="handle">{CLUB_EMAIL}</span></a></p></div>
         </div>
       </div>
