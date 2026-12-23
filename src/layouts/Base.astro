@@ -95,7 +95,17 @@ const sideNav: { t: string; l: string; h?: string }[] = [
 const sideMore = [{ t: 'story', l: 'قصة التأسيس' }, { t: 'quiz', l: 'وين أنت على الخط؟' }];
 // الشكل الرابع «فخم» (luxe، ربى): رأس شفاف فوق الواجهة السينمائية، وقائمة تغطي الشاشة بدل القائمة الجانبية، وتمرير ناعم على الكمبيوتر.
 const luxe = look === 'luxe' && !en;
-const luxeNav = [...navAr, ...sideMore.filter((x) => !navAr.some((n) => n.t === x.t))];
+// قائمة «فخم» مختصرة بطلب ربى: الفريق داخل «من نحن»، والأخبار مع الفعاليات، و«المعرفة» اسمها «الأبحاث». نفس القائمة في التذييل.
+const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
+  { t: '', l: 'الرئيسية' },
+  { t: 'about', l: 'من نحن', sub: [{ t: 'team', l: 'الفريق' }] },
+  ...(events.length || news.length ? [{ t: events.length ? 'events' : 'news', l: 'الفعاليات والأخبار', sub: events.length && news.length ? [{ t: 'news', l: 'الأخبار' }] : [] }] : []),
+  ...(articles.length ? [{ t: 'knowledge', l: 'الأبحاث' }] : []),
+  { t: 'newsletter', l: 'النشرة الأسبوعية' },
+  { t: 'membership', l: 'العضويات' },
+  { t: 'contact', l: 'التواصل والشراكات' },
+];
+const inGroup = (n: { t: string; sub?: { t: string }[] }) => isCurrent(n.t, path) || (n.sub ?? []).some((x) => isCurrent(x.t, path));
 
 // قبل ربط الدومين: نسخة معاينة لا تُفهرس في محركات البحث.
 const live = Boolean(process.env.SITE_URL);
@@ -214,7 +224,7 @@ const fontCss = `
         <div class="lx-nav" id="lx-nav" role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
           <nav aria-label={T.navLabel}>
             <ol>
-              {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path) + (n.h ?? '')} aria-current={!n.h && isCurrent(n.t, path) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}</span></a></li>)}
+              {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
             </ol>
           </nav>
           <div class="lx-nav-foot">
@@ -351,18 +361,18 @@ const fontCss = `
               {!peak && <img class:list={{ alt: theme === 'modern' }} src={asset('brand/club_horizontal_white.png', path)} alt="" width="520" height="144" sizes="200px" loading="lazy" />}
               <p>{T.foot}</p>
               <p class="pill" aria-hidden="true"><b>Finance &amp; Investment Club</b><i></i></p>
-              {social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
+              {!luxe && social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
             </div>
             <nav aria-label="روابط التذييل">
               <ul>
-                {nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
+                {luxe ? luxeNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
               </ul>
             </nav>
           </div>
-          <div class="legal">
+          {!luxe && <div class="legal">
             <p>{T.legal1}</p>
             <p>{T.legal2}</p>
-          </div>
+          </div>}
         </div>
       </footer>
       </div>

@@ -29,10 +29,14 @@ html.look-luxe .lx-menu[aria-expanded="true"] .lx-bars i:last-child { width: 100
 html.look-luxe .lx-nav { position: fixed; inset: 0; z-index: 45; background: var(--lx-deep); display: flex; flex-direction: column; justify-content: space-between; padding: clamp(6rem, 14vh, 9rem) var(--lx-pad) clamp(1.5rem, 4vh, 3rem); overflow-y: auto; }
 html.look-luxe .lx-nav[hidden] { display: none; }
 html.look-luxe .lx-nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(.25rem, 1vh, .6rem); }
-html.look-luxe .lx-nav a { display: flex; align-items: baseline; gap: 1.25rem; color: #fff; text-decoration: none; font-size: clamp(1.6rem, 1rem + 3vw, 3.4rem); font-weight: 700; line-height: 1.35; }
+html.look-luxe .lx-nav ol > li > a { display: flex; align-items: baseline; gap: 1.25rem; color: #fff; text-decoration: none; font-size: clamp(1.6rem, 1rem + 3vw, 3.4rem); font-weight: 700; line-height: 1.35; }
 html.look-luxe .lx-nav .lx-n { font-family: var(--latin); font-size: .8rem; font-weight: 600; color: var(--citrus); letter-spacing: .1em; min-width: 2ch; }
 html.look-luxe .lx-nav .lx-t { background: linear-gradient(var(--citrus), var(--citrus)) no-repeat 100% 100% / 0 2px; transition: background-size .6s var(--lx-ease); padding-bottom: .1em; }
 html.look-luxe .lx-nav a:hover .lx-t, html.look-luxe .lx-nav a:focus-visible .lx-t, html.look-luxe .lx-nav a[aria-current="page"] .lx-t { background-size: 100% 2px; }
+html.look-luxe .lx-nav li { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem 1.5rem; }
+html.look-luxe .lx-nav .lx-sub { display: inline-flex; gap: 1rem; }
+html.look-luxe .lx-nav .lx-sub a { text-decoration: none; font-size: clamp(.95rem, .8rem + .5vw, 1.2rem); font-weight: 500; color: rgba(255, 255, 255, .7); border-bottom: 1px solid rgba(134, 194, 66, .5); }
+html.look-luxe .lx-nav .lx-sub a:hover, html.look-luxe .lx-nav .lx-sub a[aria-current="page"] { color: var(--citrus); }
 html.look-luxe .lx-nav-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(211, 230, 190, .18); color: rgba(255, 255, 255, .65); font-size: .9rem; }
 html.look-luxe .lx-nav-foot p { margin: 0; }
 html.look-luxe .lx-nav-foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.25rem; }
