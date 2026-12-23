@@ -290,7 +290,6 @@ html.look-crowd.dm .site main :is(.alb .tx em, .alb .tx i, .alb .tx .go, .alb .t
 html.look-crowd:is([data-band="green"], [data-band="emerald"]):not(.cr-past, .cr-open) .site .cr-top nav a:is(:hover, [aria-current="page"]) { background: color-mix(in srgb, var(--cr-oc) 32%, transparent); }
 
 /* صور القيادة، ومن ما له صورة يقف مكانه مجسم */
-.cr-face { display: block; width: 6.5rem; aspect-ratio: 4 / 5; margin: 0 auto .9rem; overflow: hidden; --g: var(--cr-soft); background: var(--g); } .cr-face :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; } .bd .cr-face { width: 100%; margin: 0; }
 
 /* التذييل */
 html.look-crowd .site.t-modern .foot { background: var(--cr-oc); color: var(--white); position: relative; } html.look-crowd .site.t-modern .foot .wrap { padding-block: clamp(3rem, 5vw, 5rem) 2rem; }

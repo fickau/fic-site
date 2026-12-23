@@ -1,0 +1,13 @@
+---
+// بطاقة شخص: زر صورته أبيض وأسود، يتلوّن ويكبر مع التأشير أو التركيز، والضغط يفتح نافذته (PeopleDialog.astro).
+// الفكرة من شكل «فخم» لربى. size: lead رأس الهيكل، row صورة وجنبها الاسم، sm قائد قسم أو نائبه، وبدونه بطاقة عادية. i: رقمه في النافذة.
+import PersonPhoto from './PersonPhoto.astro';
+import type { Person } from '../lib/people';
+interface Props { m: Person; i: number; size?: 'lead' | 'row' | 'sm'; kind?: 'std' | 'exp' | 'alm' }
+const { m, i, size, kind } = Astro.props;
+const sizes = size === 'row' ? '9rem' : size === 'sm' ? '(min-width: 900px) 14rem, 42vw' : '(min-width: 900px) 17rem, 46vw';
+---
+<button class:list={['pp-card', size && `pp-${size}`]} type="button" data-pp-open={i} aria-haspopup="dialog">
+  <span class="pp-ph"><PersonPhoto photo={m.photo} kind={kind} sizes={sizes} /></span>
+  <span class="pp-tx">{m.role && <span class="pp-r">{m.role}</span>}<b class="pp-n">{m.name}</b></span>
+</button>

@@ -39,8 +39,8 @@ const team = defineCollection({
     group: z.enum(['supervisor', 'leadership', 'committee', 'students', 'female-students']),
     mandate: z.string().optional(),
     order: z.number().default(0),
-    // photo: صورة معتمدة اختيارية (تظهر في بطاقات «قيادة النادي» بشكل «فخم»)، ولا تنرفع إلا بموافقة صاحبها
-    // bio: نبذة قصيرة تظهر في نافذة الشخص لما يضغط الزائر على صورته (شكل «فخم»)
+    // photo: صورة معتمدة اختيارية (تظهر في بطاقة الشخص بكل الأشكال)، ولا تنرفع إلا بموافقة صاحبها
+    // bio: نبذة قصيرة تظهر في نافذة الشخص لما يضغط الزائر على صورته
     members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional() })),
   }),
 });
