@@ -26,6 +26,8 @@ const rise = lookOf((await getEntry('site', 'index'))?.data.look) === 'rise';
 const deep = lookOf((await getEntry('site', 'index'))?.data.look) === 'deep';
 // شكل «اللعبة»: قطعة أرض والطالب واقف عليها تحت عنوان الصفحة (src/styles/game.css)
 const game = lookOf((await getEntry('site', 'index'))?.data.look) === 'game';
+// الشكل الخامس «الخط»: خط يمتد تحت العنوان وينتهي بصعود الشعار وسهمه (src/styles/line.css)
+const line = lookOf((await getEntry('site', 'index'))?.data.look) === 'line';
 ---
 <div class="pagehead">
   <div class="wrap">
@@ -43,6 +45,7 @@ const game = lookOf((await getEntry('site', 'index'))?.data.look) === 'game';
     {rise && <RiseArt />}
     {deep && <DeepArt />}
     {game && <GameArt />}
+    {line && <svg class="ln-fl" viewBox="0 0 132 56" width="132" height="56" aria-hidden="true"><path pathLength="1" d="M0 54H18L44 26 58 43 86 14 98 30 120 7" /><path class="h" d="M128 0 124.5 15.5 113 3.5Z" /></svg>}
   </div>
   {city && <CityMap />}
 </div>
