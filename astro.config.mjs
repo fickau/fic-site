@@ -26,6 +26,7 @@ const lookCss = {
     if (!css) return;
     if (OWN_CSS.includes(css) && css !== look) return '';
     if ((css === 'note' || css === 'luxe') && NO_NOTE_LUXE.includes(look)) return '';
+    if (css === 'groups' && look === 'luxe') return ''; // تجميع الأقسام (src/lib/nav.ts) ما يلمس «فخم»
     if (ideas) return;
     if (css === 'luxe-ideas') return '';
     if (['looks', 'peak', 'note'].includes(css)) return readFileSync(id, 'utf8').replace(/\/\* ideas-only[\s\S]*?\/\* ideas-end \*\/\n?/g, '');

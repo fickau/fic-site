@@ -1,0 +1,9 @@
+---
+// قائمة الأقسام للأشكال اللي لها شريط علوي: الشريط يعرض الأقسام الرئيسية بس، وقائمة الجوال تعرض تحت كل قسم صفحاته.
+// الصنف x: ما يظهر في الشريط على الكمبيوتر، ويظهر في قائمة الجوال (تنسيقه في ملف كل شكل). تنسيق الصفحات الداخلية في src/styles/groups.css.
+import { page, isCurrent } from '../lib/url';
+import { siteNav, inGroup, quizLink } from '../lib/nav';
+const path = Astro.url.pathname;
+const items = await siteNav();
+---
+<ul>{items.map((n) => <li class:list={{ x: n.t === '' }}><a class={n.sub.length > 0 ? 'gt-p' : undefined} href={page(n.t, path)} aria-current={inGroup(n, path) ? 'page' : undefined}>{n.l}</a>{n.sub.length > 0 && <ul class="gt-sub x" aria-label={n.l}>{n.sub.map((s) => <li><a class="gt-a" href={page(s.t, path)} aria-current={isCurrent(s.t, path) ? 'page' : undefined}>{s.l}</a></li>)}</ul>}</li>)}<li class="gt-more x"><a class="gt-a" href={page(quizLink.t, path)} aria-current={isCurrent(quizLink.t, path) ? 'page' : undefined}>{quizLink.l}</a></li></ul>

@@ -12,8 +12,11 @@ import { pageBand } from '../lib/crowd';
 import CrowdPose from './CrowdPose.astro';
 import RiseArt from './RiseArt.astro';
 import GameArt from './GameArt.astro';
+import GroupTabs from './GroupTabs.astro';
 const { text, stretched, lead, parent } = Astro.props;
 const path = Astro.url.pathname;
+// صفحات القسم الواحد تبويبات تحت الرأس في كل الأشكال، إلا «فخم» (له تصميمه)
+const tabs = lookOf((await getEntry('site', 'index'))?.data.look) !== 'luxe';
 // الشكل السادس «الحي»: مبنى القسم من الحي بجنب العنوان (src/styles/city.css)
 const city = lookOf((await getEntry('site', 'index'))?.data.look) === 'city';
 // الشكل السادس «الحشد»: مجسمات بوقفة تناسب الصفحة تحت العنوان (src/lib/crowd.ts)
@@ -44,4 +47,4 @@ const line = lookOf((await getEntry('site', 'index'))?.data.look) === 'line';
     {line && <svg class="ln-fl" viewBox="0 0 132 56" width="132" height="56" aria-hidden="true"><path pathLength="1" d="M0 54H18L44 26 58 43 86 14 98 30 120 7" /><path class="h" d="M128 0 124.5 15.5 113 3.5Z" /></svg>}
   </div>
   {city && <CityMap />}
-</div>
+</div>{tabs && <GroupTabs />}
