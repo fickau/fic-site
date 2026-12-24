@@ -29,17 +29,24 @@ export async function loadHonors(): Promise<Board[]> {
   }));
 }
 
-export interface Notice { title: string; text?: string; linkTo?: string; linkLabel: string; till: string; from?: string; until?: string; now: boolean; sample: boolean }
+export interface Notice { title: string; text?: string; linkTo?: string; linkLabel: string; till?: string; from?: string; until?: string; now: boolean; sample: boolean }
 
+// نفس مجموعة «إعلانات الواجهة» اللي تقرأ منها «فخم»: الخانات title/text/link/linkLabel/order/active، والتاريخ (from/until) اختياري
 export async function loadNotices(): Promise<Notice[]> {
-  const all = await getCollection('announcements');
+  const all = (await getCollection('announcements')).map((e) => e.data).filter((d) => d.active);
   if (!all.length) return [{ title: '[عنوان الإعلان]', text: '[سطر يشرح الإعلان]', linkTo: 'membership', linkLabel: '[نص الزر]', till: 'حتى [تاريخ الانتهاء]', now: true, sample: true }];
   const today = iso(todayRiyadh());
   let taken = false;
-  // الأحدث أولًا، وأول واحد ساري هو اللي يظهر
-  return all.map((e) => e.data).filter((d) => iso(d.until) >= today).sort((a, b) => +b.from - +a.from).map((d) => {
-    const now = !taken && iso(d.from) <= today;
+  // اللي له تاريخ: الأحدث أولًا. واللي بلا تاريخ بترتيبه. أول واحد ساري هو اللي يظهر
+  return all.filter((d) => !d.until || iso(d.until) >= today).sort((a, b) => +(b.from ?? 0) - +(a.from ?? 0) || a.order - b.order).map((d) => {
+    const now = !taken && (!d.from || iso(d.from) <= today);
     taken ||= now;
-    return { title: d.title, text: d.text || undefined, linkTo: d.linkTo, linkLabel: d.linkLabel || 'التفاصيل', till: `حتى ${arDate(d.until)}`, from: iso(d.from), until: iso(d.until), now, sample: false };
+    const dated = Boolean(d.from || d.until);
+    return {
+      title: d.title, text: d.text || undefined, linkTo: d.link || undefined, linkLabel: d.linkLabel || 'التفاصيل',
+      till: d.until ? `حتى ${arDate(d.until)}` : undefined,
+      from: dated ? (d.from ? iso(d.from) : '0000-01-01') : undefined, until: dated ? (d.until ? iso(d.until) : '9999-12-31') : undefined,
+      now, sample: false,
+    };
   });
 }

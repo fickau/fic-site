@@ -68,7 +68,7 @@ html[class*="-js"] .site header nav .x > .gt-a { font-size: 1.0625rem; }
 .side .gt-nav { --gt-line: 1px solid var(--line); }
 .side .gt-nav:not(.gt-bar) .gt-pan a { padding-inline: 0; font-size: 1rem; }
 @media (prefers-reduced-motion: no-preference) { html.js-motion .side nav .gt-b { animation: pk-side .6s calc(.15s + var(--n, 0) * .06s) cubic-bezier(.16, 1, .3, 1) both; } }
-@media (min-width: 901px) { .pk.home .side .dk .gt-nav { --gt-line: 1px solid rgba(255, 255, 255, .14); } .site .pk.home .side .gt-nav .gt-b { color: #e6efe9; border-color: rgba(255, 255, 255, .14); } .site .pk.home .side .gt-nav .gt-b:hover { color: var(--white); } .site .pk.home .side .gt-nav .gt-b[aria-current] { color: var(--lime); }
+@media (min-width: 901px) { .pk.home .side .dk .gt-nav { --gt-line: 1px solid rgba(255, 255, 255, .14); } .site .pk.home .side .gt-nav .gt-b { color: color-mix(in srgb, var(--white) 90%, var(--emerald)); border-color: rgba(255, 255, 255, .14); } .site .pk.home .side .gt-nav .gt-b:hover { color: var(--white); } .site .pk.home .side .gt-nav .gt-b[aria-current] { color: var(--lime); }
 
   /* الجزء الشفاف بارتفاع القمة، فلو ما وسع القسم المفتوح (شاشة قصيرة) القائمة تتمرر داخله */
   .pk.home .side .dk { display: flex; flex-direction: column; } .pk.home .side .dk .gt-nav { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .4) transparent; } .pk.home .side .dk .gt-nav > :focus-visible, .pk.home .side .dk .gt-pan :focus-visible { outline-offset: -3px; } }

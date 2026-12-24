@@ -5,7 +5,7 @@ import PeopleLuxe from './PeopleLuxe.astro';
 import JumpLuxe from './JumpLuxe.astro';
 const path = Astro.url.pathname;
 ---
-<section class="lx-ahero" aria-labelledby="lx-tt">
+<section class="lx-ahero" aria-labelledby="lx-tt" data-lx-tone="dark">
   <img class="bg" src={asset('images/team/club-members.jpg', path)} alt="أعضاء نادي التمويل والاستثمار" width="2400" height="633" fetchpriority="high" />
   <div class="lx-wrap">
     <h1 class="lx-title" id="lx-tt" aria-label="فريق النادي"><span aria-hidden="true">فريـــق النـــادي</span></h1>

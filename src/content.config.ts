@@ -43,7 +43,8 @@ const team = defineCollection({
     order: z.number().default(0),
     // photo: صورة معتمدة اختيارية (تظهر في بطاقة الشخص بكل الأشكال)، ولا تنرفع إلا بموافقة صاحبها
     // bio: نبذة قصيرة تظهر في نافذة الشخص لما يضغط الزائر على صورته
-    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional() })),
+    // link: رابط حساب لينكدإن، cv: ملف السيرة الذاتية (PDF) — اختياريان
+    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional(), link: z.string().url().optional(), cv: z.string().optional() })),
   }),
 });
 
@@ -58,7 +59,7 @@ const boards = defineCollection({
     order: z.number().default(0),
     // bio: نبذة تظهر لما يضغط الزائر على البطاقة. certs و licenses: الشهادات والتراخيص المهنية (العنوان والجهة المانحة)
     members: z.array(z.object({
-      name: z.string(), role: z.string().optional(), photo: z.string().optional(), bio: z.string().optional(),
+      name: z.string(), role: z.string().optional(), photo: z.string().optional(), bio: z.string().optional(), link: z.string().url().optional(),
       certs: z.array(z.object({ title: z.string(), issuer: z.string().optional() })).default([]),
       licenses: z.array(z.object({ title: z.string(), issuer: z.string().optional() })).default([]),
     })).default([]),
@@ -83,6 +84,8 @@ const about = defineCollection({
   loader: yaml('about'),
   schema: z.object({
     intro: z.string(),
+    // قصة التأسيس (شكل «فخم»): العنوان والعنوان الفرعي والنص
+    storyTitle: z.string().optional(), storySub: z.string().optional(), story: z.string().optional(),
     tagline: z.string().optional(),
     base: z.string().optional(),
     milestones: z.array(z.string()).default([]),
@@ -201,6 +204,16 @@ const site = defineCollection({
   }),
 });
 
+// إعلانات الواجهة: تنكتب مرة وحدة وتظهر في «فخم» (قسم تحت «نفهم المال…») وفي نسخ «مع الأفكار الإبداعية» (شريط أعلى الرئيسية).
+// link: اسم صفحة في الموقع أو رابط كامل. active: يخفي الإعلان بلا حذف. from/until اختياريان: لو انكتبا يظهر الإعلان في أيامه فقط.
+const announcements = defineCollection({
+  loader: yaml('announcements'),
+  schema: z.object({
+    title: z.string(), text: z.string().nullish(), link: z.string().nullish(), linkLabel: z.string().nullish(), image: z.string().nullish(),
+    order: z.number().default(1), active: z.boolean().default(true),
+    from: z.coerce.date().nullish(), until: z.coerce.date().nullish(),
+  }).refine((d) => !d.from || !d.until || d.until >= d.from, { message: 'تاريخ النهاية قبل تاريخ البداية' }),
+});
 const photos = defineCollection({
   loader: yaml('photos'),
   schema: z.object({
@@ -255,18 +268,4 @@ const honors = defineCollection({
   }),
 });
 
-// «إعلان الواجهة»: يظهر أعلى الرئيسية من from إلى until (واليومان محسوبان). linkTo: صفحة من القائمة تحت، أو رابط كامل يبدأ بـ https.
-export const announceTargets = ['membership', 'join', 'events', 'programs', 'newsletter', 'knowledge', 'news', 'albums', 'team', 'quiz', 'contact'] as const;
-const announcements = defineCollection({
-  loader: yaml('announcements'),
-  schema: z.object({
-    title: z.string().min(3).max(80),
-    text: z.string().max(160).nullish(),
-    linkTo: z.preprocess((v) => v || undefined, z.union([z.enum(announceTargets), z.string().regex(/^https:\/\/\S+$/)]).optional()).optional(),
-    linkLabel: z.string().max(30).nullish(),
-    from: z.coerce.date(),
-    until: z.coerce.date(),
-  }).refine((d) => d.until >= d.from, { message: 'تاريخ النهاية قبل تاريخ البداية' }),
-});
-
-export const collections = { newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz, honors, announcements };
+export const collections = { announcements, newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz, honors };

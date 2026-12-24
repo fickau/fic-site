@@ -15,7 +15,7 @@ export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'نادي التمويل والاستثمار' },
-    navigation: { 'المحتوى الدوري': ['newsletter', 'events', 'news', 'articles', 'quotes', 'announcements', 'honors'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
+    navigation: { 'المحتوى الدوري': ['announcements', 'newsletter', 'events', 'news', 'articles', 'quotes', 'honors'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
   },
   collections: {
     newsletter: collection({
@@ -121,6 +121,23 @@ export default config({
         summary: fields.text({ label: 'وصف البرنامج', multiline: true, validation: { isRequired: true } }),
       },
     }),
+    announcements: collection({
+      label: 'إعلانات الواجهة',
+      slugField: 'title',
+      path: 'src/content/announcements/*',
+      format: { data: 'yaml' },
+      schema: {
+        title: fields.slug({ name: { label: 'عنوان الإعلان' } }),
+        text: fields.text({ label: 'النص', multiline: true }),
+        link: fields.text({ label: 'الرابط', description: 'اسم صفحة في الموقع (مثل membership) أو رابط كامل يبدأ بـ https' }),
+        linkLabel: fields.text({ label: 'نص الزر', description: 'مثل: سجّل الآن' }),
+        image: fields.image({ label: 'صورة (اختياري)', directory: 'public/images/announcements', publicPath: 'images/announcements/' }),
+        order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
+        active: fields.checkbox({ label: 'ظاهر في الموقع', defaultValue: true }),
+        from: fields.date({ label: 'يظهر من يوم (اختياري)', description: 'لو تُرك فارغًا يظهر الإعلان من الحين.' }),
+        until: fields.date({ label: 'إلى يوم (اختياري)', description: 'آخر يوم يظهر فيه الإعلان، وبعده يختفي لحاله. لو تُرك فارغًا يبقى لين يُلغى تفعيله.' }),
+      },
+    }),
     photos: collection({
       label: 'صور النادي',
       slugField: 'slug',
@@ -164,22 +181,6 @@ export default config({
         event: fields.relationship({ label: 'الفعالية المرتبطة (اختياري)', collection: 'events' }),
         consent: fields.checkbox({ label: 'وافق صاحب الكلام على نشره باسمه', description: 'بدون هذه العلامة ما يظهر الكلام في الموقع.', defaultValue: false }),
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
-      },
-    }),
-    announcements: collection({
-      label: 'إعلان الواجهة',
-      slugField: 'slug',
-      path: 'src/content/announcements/*',
-      format: { data: 'yaml' },
-      columns: ['title', 'until'],
-      schema: {
-        slug: fields.text({ label: 'اسم قصير بالإنجليزي', description: 'للملف فقط، ما يظهر في الموقع.', validation: { isRequired: true } }),
-        title: fields.text({ label: 'عنوان الإعلان', validation: { isRequired: true, length: { min: 3, max: 80 } } }),
-        text: fields.text({ label: 'سطر يشرحه (اختياري)', multiline: true, validation: { length: { max: 160 } } }),
-        linkTo: fields.text({ label: 'وين يودّي الزر (اختياري)', description: 'رابط كامل يبدأ بـ https، أو اسم صفحة: membership (العضويات)، join (نموذج التسجيل)، events (الفعاليات)، programs (البرامج)، newsletter (النشرة)، knowledge (المعرفة)، news (الأخبار)، albums (الألبومات)، team (الفريق)، quiz (الاختبار)، contact (التواصل).' }),
-        linkLabel: fields.text({ label: 'نص الزر (اختياري)', description: 'لو تُرك فارغًا يظهر «التفاصيل».', validation: { length: { max: 30 } } }),
-        from: fields.date({ label: 'يظهر من يوم', validation: { isRequired: true } }),
-        until: fields.date({ label: 'إلى يوم', description: 'آخر يوم يظهر فيه الإعلان، وبعده يختفي لحاله.', validation: { isRequired: true } }),
       },
     }),
     honors: collection({
@@ -226,7 +227,7 @@ export default config({
         }),
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
         mandate: fields.text({ label: 'مهمة القسم في سطر' }),
-        members: fields.array(fields.object({ role: fields.text({ label: 'المنصب' }), name: fields.text({ label: 'الاسم' }), photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/team', publicPath: 'images/team/' }), bio: fields.text({ label: 'السيرة الذاتية المختصرة (تظهر لما يضغط الزائر على الصورة)', multiline: true }) }), { label: 'الأعضاء', itemLabel: (p) => `${p.fields.role.value}: ${p.fields.name.value}` }),
+        members: fields.array(fields.object({ role: fields.text({ label: 'المنصب' }), name: fields.text({ label: 'الاسم' }), photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/team', publicPath: 'images/team/' }), bio: fields.text({ label: 'السيرة الذاتية المختصرة (تظهر لما يضغط الزائر على الصورة)', multiline: true }), link: fields.url({ label: 'رابط لينكدإن (اختياري)' }), cv: fields.file({ label: 'السيرة الذاتية PDF (اختياري)', directory: 'public/cv', publicPath: 'cv/' }) }), { label: 'الأعضاء', itemLabel: (p) => `${p.fields.role.value}: ${p.fields.name.value}` }),
       },
     }),
     boards: collection({
@@ -245,6 +246,7 @@ export default config({
           role: fields.text({ label: 'الصفة أو المنصب' }),
           photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/boards', publicPath: 'images/boards/' }),
           bio: fields.text({ label: 'النبذة (تظهر لما يضغط الزائر على البطاقة)', multiline: true }),
+          link: fields.url({ label: 'رابط لينكدإن (اختياري)' }),
           certs: fields.array(fields.object({ title: fields.text({ label: 'الشهادة' }), issuer: fields.text({ label: 'الجهة المانحة' }) }), { label: 'الشهادات المهنية', itemLabel: (p) => p.fields.title.value }),
           licenses: fields.array(fields.object({ title: fields.text({ label: 'الترخيص' }), issuer: fields.text({ label: 'الجهة المانحة' }) }), { label: 'التراخيص المهنية', itemLabel: (p) => p.fields.title.value }),
         }), { label: 'الأعضاء', itemLabel: (p) => p.fields.name.value }),
@@ -303,6 +305,9 @@ export default config({
       format: { data: 'yaml' },
       schema: {
         intro: fields.text({ label: 'نبذة عن النادي', multiline: true }),
+        storyTitle: fields.text({ label: 'قصة التأسيس: العنوان' }),
+        storySub: fields.text({ label: 'قصة التأسيس: العنوان الفرعي' }),
+        story: fields.text({ label: 'قصة التأسيس: النص (كل فقرة في سطر)', multiline: true }),
         tagline: fields.text({ label: 'وصف النادي في سطر' }),
         base: fields.text({ label: 'المقر والإشراف', multiline: true }),
         milestones: fields.array(fields.text({ label: 'محطة' }), { label: 'محطات أولى', itemLabel: (p) => p.value }),
