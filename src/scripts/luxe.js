@@ -147,7 +147,8 @@
   // ---------- التمرير الناعم ----------
   if (fine && window.Lenis) {
     try {
-      lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true, anchors: { offset: -120 } });
+      // ثقل التمرير: lerp أكبر = أخف وأسرع استجابة (كان 0.085). wheelMultiplier = المسافة لكل حركة
+      lenis = new window.Lenis({ lerp: 0.16, wheelMultiplier: 1, smoothWheel: true, anchors: { offset: -120 } });
       var raf = function (t) { lenis.raf(t); requestAnimationFrame(raf); };
       requestAnimationFrame(raf);
     } catch (e) { lenis = null; }
