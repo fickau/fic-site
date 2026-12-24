@@ -234,7 +234,7 @@ const fontCss = `
             <button class="lx-menu" type="button" aria-expanded="false" aria-controls="lx-nav"><span class="lx-ml">{T.menu}</span><span class="lx-bars" aria-hidden="true"><i></i><i></i></span></button>
           </div>
         </header>
-        <div class="lx-nav" id="lx-nav" role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
+        <div class="lx-nav" id="lx-nav" data-lenis-prevent role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
           <nav aria-label={T.navLabel}>
             <ol>
               {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
@@ -242,6 +242,7 @@ const fontCss = `
           </nav>
           <div class="lx-nav-foot">
             <p>{T.aff}</p>
+            <button class="mode" type="button" aria-pressed="false" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
             {social.length > 0 && <ul>{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
           </div>
         </div>
@@ -289,7 +290,7 @@ const fontCss = `
           window.addEventListener('afterprint', function () { if (wasDark) root.classList.add('dm'); });
           // في الشكل 4 الزر داخل القائمة الجانبية، وهي بعد هذا السكربت في الصفحة، فننتظر اكتمالها
           var modeInit = function () {
-            m = m || document.querySelector('.site .side .mode'); if (!m) return;
+            m = m || document.querySelector('.site .side .mode, .site .lx-nav .mode'); if (!m) return;
             var set = function (on) { root.classList.toggle('dm', on); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', on ? '#04130C' : '#055934'); m.setAttribute('aria-pressed', String(on)); var l = m.getAttribute(on ? 'data-light' : 'data-dark'); m.querySelector('.mode-l').textContent = l; };
             var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
             m.hidden = false; set(root.classList.contains('dm'));

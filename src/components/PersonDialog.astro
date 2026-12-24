@@ -7,7 +7,7 @@ interface Props { people: Person[]; label: string }
 const { people, label } = Astro.props;
 const path = Astro.url.pathname;
 ---
-<dialog class="lx-dlg" data-lx-dlg aria-label={label}>
+<dialog class="lx-dlg" data-lx-dlg data-lenis-prevent aria-label={label}>
   {people.map((m, i) => (
     <article class="lx-pp" data-lx-pp={i} data-group={m.group} hidden aria-labelledby={`lx-pp-${i}`}>
       <figure class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</figure>
