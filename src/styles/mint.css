@@ -280,7 +280,7 @@ html.look-mint .branches { display: grid; grid-template-columns: minmax(0, 1fr);
 html.look-mint .site.t-modern main .branch .unit { background: none; padding: 1.5rem 0 1.75rem; border-top: 1px solid var(--mt-rule); } html.look-mint .site main .unit h2 { font-size: 1.375rem; font-weight: 700; } html.look-mint .unit .mand { margin: 0 0 1.25rem; color: var(--muted); }
 html.look-mint .site main .ph-nav button { border-radius: 0; }
 @media (max-width: 760px) { html.look-mint .org .top { flex-wrap: nowrap; gap: 1rem; } html.look-mint .org .top > * { flex: 1 1 0; min-width: 0; } html.look-mint .branch { grid-template-columns: minmax(0, 1fr); } }
-.mt-foil span span { position: static; transform: none; margin-block-end: 1.2em; }
+.mt-foil span span { position: static; transform: none; margin-inline-end: 1.6em; }
 
 /* ===== الإنجليزي (يسار ليمين): الميدالية تروح للجهة الثانية من الكلام ===== */
 html[dir="ltr"].look-mint .site .mt-h1 { font-family: var(--latin); font-size: clamp(2rem, 3.9vw, 4.25rem); line-height: 1.3; white-space: normal; } html[dir="ltr"].look-mint .site .pagehead .title { font-family: var(--latin); font-size: clamp(2rem, 1.4rem + 3vw, 4.5rem); }
@@ -291,3 +291,4 @@ html[dir="ltr"].look-mint .mt-art .mt-medal { left: auto; right: calc(var(--mt-x
 @media (max-width: 699px) { html[dir="ltr"].look-mint .mt-cert > li:nth-child(n) .mt-medal { right: -8.75rem; } }
 [dir="ltr"] .mt-who strong { font-size: 3.8cqw; } [dir="ltr"] .mt-year { font-size: 5cqw; } html[dir="ltr"].look-mint .mt-cert > li:nth-child(n) .mt-medal { width: 19rem; } [dir="ltr"] .mt-cert strong { font-size: 1.625rem; }
 @media (max-width: 699px) { html[dir="ltr"].look-mint .mt-cert > li:nth-child(n) .mt-medal { width: 14.5rem; right: -7.25rem; bottom: 0; } [dir="ltr"] .mt-cert strong { font-size: 1.5rem; } }
+html.look-mint:not(.mt-js) .mt-pts { display: none; }
