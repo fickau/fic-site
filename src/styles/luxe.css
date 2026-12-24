@@ -4,7 +4,7 @@
 
 html.look-luxe { --lx-ink: #04130C; --lx-deep: color-mix(in srgb, var(--emerald) 40%, #04130C); --lx-wrap: min(86rem, 100% - 2 * var(--lx-pad)); --lx-pad: clamp(1.25rem, 4vw, 4rem); --lx-ease: cubic-bezier(.16, 1, .3, 1); background: var(--lx-ink); }
 html.look-luxe body { background: var(--lx-ink); }
-html.look-luxe .site { background: var(--lx-bg, var(--lx-ink)); color: var(--mint); transition: background-color 1s cubic-bezier(.65, 0, .35, 1); }
+html.look-luxe .site { background: var(--lx-bg, var(--lx-ink)); color: var(--mint); }
 /* ألوان الرئيسية تتبدّل مع النزول: داكن، فاتح، داكن (على طريقة srmg.com). الألوان من الهوية */
 html.look-luxe .site[data-tone="deep"] { --lx-bg: var(--lx-deep); }
 html.look-luxe .site[data-tone="light"] { --lx-bg: var(--mint); }
@@ -498,3 +498,6 @@ html.look-luxe.lx-saga-on .lx-saga .thread li.now::before { background: var(--gr
 :is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga mark { background-image: linear-gradient(color-mix(in srgb, var(--citrus) 40%, transparent), color-mix(in srgb, var(--citrus) 40%, transparent)); }
 :is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .thread li::before { background: var(--lx-bg, var(--lx-ink)); }
 :is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .thread::before { background: rgba(211, 230, 190, .18); }
+
+/* الإعلانات على الأخضر الغامق */
+html.look-luxe .lx-adsec .lx-ads li { background: linear-gradient(150deg, color-mix(in srgb, var(--emerald) 70%, var(--lx-ink)), var(--lx-ink)); border: 1px solid rgba(211, 230, 190, .12); }

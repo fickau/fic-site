@@ -140,12 +140,35 @@
     fd.addEventListener('click', function (e) { if (e.target === fd) shut(); });
   }
 
-  // ---------- ألوان الرئيسية تتبدّل مع النزول ----------
+  // ---------- ألوان الصفحة تتبدّل مع النزول بتدرّج: اللون يمتزج بين القسمين على مسافة طويلة بدل ما يقلب فجأة ----------
   var site = document.querySelector('.site'), tones = [].slice.call(document.querySelectorAll('[data-lx-tone]'));
-  var ldr = document.querySelector('.ldr'); if (ldr && tones.length) { ldr.setAttribute('data-lx-tone', 'deep'); tones.push(ldr); }
-  if (site && tones.length && 'IntersectionObserver' in window) {
-    var io3 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) site.setAttribute('data-tone', e.target.getAttribute('data-lx-tone')); }); past(); }, { rootMargin: '-62% 0px -38% 0px' });
-    tones.forEach(function (t) { io3.observe(t); });
+  var ldr = document.querySelector('.ldr'); if (ldr && tones.length) { ldr.setAttribute('data-lx-tone', 'deep'); tones.push(ldr); tones.sort(function (x, y) { return x.compareDocumentPosition(y) & 4 ? -1 : 1; }); }
+  if (site && tones.length) {
+    var probe = document.createElement('i'); probe.style.display = 'none'; site.appendChild(probe);
+    var rgb = function (v) { probe.style.color = v; var c = getComputedStyle(probe).color, n = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return /color\(srgb/.test(c) ? n.slice(0, 3).map(function (x) { return x * 255; }) : n.slice(0, 3); };
+    var PAL = { dark: rgb('var(--lx-ink)'), deep: rgb('var(--lx-deep)'), light: rgb('var(--mint)'), paper: rgb('color-mix(in srgb, var(--mint) 45%, #fff)') };
+    var tTick = false, tops = [], lastTone = '';
+    var measureT = function () { tops = tones.map(function (t) { return t.getBoundingClientRect().top + window.scrollY; }); };
+    var blend = function () {
+      tTick = false;
+      var vh = window.innerHeight, line = window.scrollY + vh * 0.62, Z = vh * 0.9, i = 0;
+      for (var k = 0; k < tops.length; k++) if (tops[k] <= line) i = k;
+      var a = tones[i].getAttribute('data-lx-tone'), c = PAL[a] || PAL.dark, tone = a;
+      var nx = tones[i + 1];
+      if (nx) { // نقترب من القسم الجاي: نمزج اللونين
+        var t = (line - (tops[i + 1] - Z)) / Z;
+        if (t > 0) { t = Math.min(1, t); t = t * t * (3 - 2 * t); var b = nx.getAttribute('data-lx-tone'), d = PAL[b] || PAL.dark; c = [0, 1, 2].map(function (j) { return c[j] + (d[j] - c[j]) * t; }); if (t > 0.5) tone = b; }
+      }
+      var col = 'rgb(' + c.map(Math.round).join(',') + ')';
+      site.style.setProperty('--lx-bg', col);
+      if (tone !== lastTone) { lastTone = tone; site.setAttribute('data-tone', tone); past(); }
+    };
+    var onT = function () { if (!tTick) { tTick = true; requestAnimationFrame(blend); } };
+    measureT(); blend();
+    window.addEventListener('scroll', onT, { passive: true });
+    window.addEventListener('resize', function () { measureT(); onT(); });
+    window.addEventListener('load', function () { measureT(); onT(); });
+    if (window.ResizeObserver) new ResizeObserver(function () { measureT(); onT(); }).observe(document.body);
   }
 
   // ---------- قصة التأسيس: الخيط الأخضر يمتلي مع النزول ----------
@@ -218,7 +241,7 @@
     c.stroke(); nodes.forEach(function (a, i) { c.beginPath(); c.arc(a[0], a[1], i % 3 ? R * 0.7 : R, 0, 6.2832); c.fill(); });
   };
   var loadImg = function (src, cb) { var im = new Image(); im.onload = function () { cb(im); }; im.src = src; };
-  var ready = function (cb) { if (document.fonts && document.fonts.ready) document.fonts.ready.then(cb); else cb(); };
+  var fontsReady = function (cb) { if (document.fonts && document.fonts.ready) document.fonts.ready.then(cb); else cb(); };
 
   // ---------- أرقامنا: الشعار ثم الأرقام ----------
   (function () {
@@ -226,7 +249,7 @@
     if (!cv || reduce || !cv.getContext) return;
     var grid = cv.parentNode, btns = [].slice.call(grid.querySelectorAll('[data-lx-stat]')), fam = fontOf(grid.querySelector('.lx-stats b'), 'sans-serif'), seq = null, seen = false;
     root.classList.add('lx-dots-on');
-    loadImg(cv.getAttribute('data-logo'), function (logo) { ready(function () {
+    loadImg(cv.getAttribute('data-logo'), function (logo) { fontsReady(function () {
       var D = dots(cv, [drawImg(logo)].concat(btns.map(function (b) { return drawText(b.getAttribute('data-v'), fam); })), function (k) { btns.forEach(function (b, i) { b.parentNode.classList.toggle('on', i === k - 1); }); });
       D.to(0);
       var play = function () { var k = 0; (function next() { D.to(k); k++; if (k <= btns.length) seq = setTimeout(next, k === 1 ? 1700 : 1500); else seq = setTimeout(function () { D.to(0); }, 1800); })(); };
@@ -243,7 +266,7 @@
     var saga = cv.closest('.lx-saga'), steps = [].slice.call(saga.querySelectorAll('[data-lx-shape]'));
     root.classList.add('lx-saga-on');
     var ar = fontOf(saga.querySelector('.ask'), 'sans-serif'), lat = fontOf(document.querySelector('.lx-stats b'), 'sans-serif');
-    loadImg(cv.getAttribute('data-logo'), function (logo) { ready(function () {
+    loadImg(cv.getAttribute('data-logo'), function (logo) { fontsReady(function () {
       var makers = steps.map(function (st) {
         var v = st.getAttribute('data-lx-shape');
         if (v === 'logo') return drawImg(logo, 0.74);
