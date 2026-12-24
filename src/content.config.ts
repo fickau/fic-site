@@ -1,6 +1,8 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { KINDS, KIND_KEYS } from './lib/kinds';
+import { siteLoader } from './lib/site-loader';
 
 const yaml = (dir: string) => glob({ base: `./src/content/${dir}`, pattern: '**/[^_]*.yaml' });
 
@@ -108,11 +110,13 @@ const about = defineCollection({
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
   }),
 });
+// حضور البرامج: قائمة لكل نوع (meetings و courses…) من src/lib/kinds.ts. اللقاءات هي اللي تنرسم في الأشكال.
+const counted = z.array(z.object({ title: z.string(), count: z.number() })).default([]);
 const record = defineCollection({
   loader: yaml('record'),
   schema: z.object({
     year: z.number(),
-    meetings: z.array(z.object({ title: z.string(), count: z.number() })).default([]),
+    ...(Object.fromEntries(KINDS.map((k) => [k.list, counted])) as Record<(typeof KINDS)[number]['list'], typeof counted>),
   }),
 });
 
@@ -125,6 +129,7 @@ const events = defineCollection({
   loader: yaml('events'),
   schema: z.object({
     title: z.string(),
+    kind: z.enum(KIND_KEYS).default('meeting'), // نوع البرنامج، وقسمه في صفحة الفعاليات
     date: z.coerce.date(),
     time: z.string().optional(),
     place: z.string().optional(),
@@ -183,7 +188,7 @@ const partners = defineCollection({
 });
 
 const site = defineCollection({
-  loader: yaml('site'),
+  loader: siteLoader,
   schema: z.object({
     showDraftBanner: z.boolean().default(false),
     look: z.enum(['peak', 'modern', 'photo', 'bold', 'formal', 'calm', 'pro', 'city', 'crowd', 'rise', 'game', 'line', 'brand']).default('peak'), // pro: الاسم القديم لـ«خارج الإطار»
@@ -191,7 +196,8 @@ const site = defineCollection({
     newsletterSignupUrl: z.string().optional(),
     contactFormUrl: z.string().optional(),
     notifyUrl: z.string().optional(),
-    stats: z.array(z.object({ value: z.string(), label: z.string(), labelEn: z.string().nullish() })).default([]),
+    // from: الرقم من سجل اللقاءات (عددها، أو حضورها)، ينحسب في src/lib/site-loader.ts
+    stats: z.array(z.object({ from: z.enum(['text', 'meetings', 'attendance']).default('text'), value: z.string(), label: z.string(), labelEn: z.string().nullish() })).default([]),
   }),
 });
 

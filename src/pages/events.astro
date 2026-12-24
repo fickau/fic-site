@@ -7,6 +7,7 @@ import Meetings from '../components/Meetings.astro';
 import { getEntry } from 'astro:content';
 import { loadEvents } from '../lib/events';
 import { asset, page } from '../lib/url';
+import { KINDS, sumOf } from '../lib/kinds';
 import Icon from '../components/Icon.astro';
 import { todayRiyadh } from '../lib/format';
 const all = await loadEvents();
@@ -18,6 +19,8 @@ const xUrl = (await getEntry('site', 'index'))?.data.social.x;
 const t = +todayRiyadh();
 const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
 const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
+// قسم لكل نوع من البرامج (src/lib/kinds.ts)، والنوع بلا فعاليات سابقة ولا أرقام ما يطلع. id القسم ثابت: القوائم تروح له.
+const kinds = KINDS.map((k) => ({ k, list: past.filter((e) => e.kind === k.key), rec: rec?.[k.list] ?? [] })).filter((x) => x.list.length || x.rec.length);
 ---
 <Base title="الفعاليات" description="فعاليات وبرامج نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: المواعيد، الأماكن، وروابط التسجيل.">
   <PageHead text="الفعاليات" stretched="الفعاليـــات" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." />
@@ -40,22 +43,26 @@ const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
       </div>
     </div>
   </section>
-  {past.length > 0 && (
-    <section class="band">
+  {kinds.map(({ k, list, rec: nums }) => <>
+    <section class="band" id={k.list} data-kind={k.key}>
       <div class="wrap stack">
-        <h2 class="h2"><span>فعاليات سابقة</span></h2>
+        <h2 class="h2"><span>{k.title}</span></h2>
         {/* أول ثلاث فعاليات سابقة، والباقي خلف زر «عرض الكل» (ملاحظة رسيل). بدون جافاسكربت تظهر كلها. */}
-        <div class="evgrid" data-more="3" data-more-label={`عرض كل الفعاليات السابقة (${past.length})`}>{past.map((e) => <EventCard e={e} />)}</div>
+        {list.length > 0 && <div class="evgrid" data-more="3" data-more-label={`عرض كل ${k.title} السابقة (${list.length})`}>{list.map((e) => <EventCard e={e} />)}</div>}
+        {nums.length === 1 && <p class="kindsum"><b>{sumOf(nums)}</b> <span>حالة حضور</span></p>}
       </div>
     </section>
-  )}
-  {rec && rec.meetings.length > 0 && (
-    <section class="band">
-      <div class="wrap stack">
-        <h2 class="h2"><span>لقاءات {rec.year} بالأرقام</span></h2>
-        <Meetings tone="white" />
-      </div>
-    </section>
-  )}
+    {nums.length > 1 && (
+      <section class="band">
+        <div class="wrap stack">
+          <h2 class="h2"><span>{k.few} {rec!.year} بالأرقام</span></h2>
+          <Meetings tone="white" kind={k.key} />
+        </div>
+      </section>
+    )}
+  </>)}
   <Dated />
 </Base>
+<style>
+  .kindsum { margin: 0; display: flex; align-items: baseline; gap: .5rem; } .kindsum b { font-family: var(--latin); font-weight: 500; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); line-height: 1; color: var(--link); }
+</style>

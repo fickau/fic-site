@@ -1,10 +1,15 @@
 // لوحة التحرير. تشغيلها: ASTRO_ENABLE_KEYSTATIC=true npm run dev ثم افتح /keystatic
 import { config, collection, singleton, fields } from '@keystatic/core';
+import { KINDS } from './src/lib/kinds';
 
 const pair = (a: string, b: string) =>
   fields.array(fields.object({ title: fields.text({ label: a }), body: fields.text({ label: b, multiline: true }) }), {
     label: 'العناصر', itemLabel: (p) => p.fields.title.value,
   });
+
+const list = (label: string) =>
+  fields.array(fields.object({ title: fields.text({ label: 'الاسم' }), count: fields.integer({ label: 'عدد الحضور' }) }), { label, itemLabel: (p) => `${p.fields.title.value}: ${p.fields.count.value ?? ''}` });
+const counted = Object.fromEntries(KINDS.map((k) => [k.list, list(k.title)])) as Record<(typeof KINDS)[number]['list'], ReturnType<typeof list>>;
 
 export default config({
   storage: { kind: 'local' },
@@ -20,7 +25,7 @@ export default config({
       format: { data: 'yaml' },
       columns: ['title', 'date'],
       schema: {
-        slug: fields.text({ label: 'رقم العدد في الرابط', description: 'مثال: 20', validation: { isRequired: true } }),
+        slug: fields.text({ label: 'رقم العدد في الرابط', description: 'مثال: 2', validation: { isRequired: true } }),
         issue: fields.integer({ label: 'رقم العدد', validation: { isRequired: true } }),
         date: fields.date({ label: 'تاريخ العدد', validation: { isRequired: true } }),
         title: fields.text({ label: 'عنوان العدد', validation: { isRequired: true, length: { min: 5, max: 120 } } }),
@@ -65,6 +70,7 @@ export default config({
       schema: {
         slug: fields.text({ label: 'اسم قصير بالإنجليزي للرابط', validation: { isRequired: true } }),
         title: fields.text({ label: 'اسم الفعالية', validation: { isRequired: true } }),
+        kind: fields.select({ label: 'النوع', description: 'يحدد قسمها في صفحة الفعاليات.', defaultValue: 'meeting', options: KINDS.map((k) => ({ label: k.one, value: k.key })) }),
         date: fields.date({ label: 'التاريخ', validation: { isRequired: true } }),
         time: fields.text({ label: 'الوقت', description: 'اكتبه بهذا الشكل حتى يدخل التقويم صحيحًا: 7:00 مساءً، أو 1:15 – 2:15 مساءً. أي صيغة أخرى تظهر في الموقع عادي وتدخل التقويم «طوال اليوم».' }),
         place: fields.text({ label: 'المكان' }),
@@ -288,7 +294,7 @@ export default config({
         newsletterSignupUrl: fields.url({ label: 'رابط الاشتراك بالبريد في النشرة' }),
         contactFormUrl: fields.url({ label: 'رابط نموذج التواصل' }),
         notifyUrl: fields.url({ label: 'رابط نموذج «نبّهني لما يفتح التقديم»', description: 'اختياري. نموذج يجمع بريد من يريد التنبيه عند فتح العضويات (مثل Google Forms). لو تُرك فارغًا يفتح الزر رسالة بريد جاهزة إلى بريد النادي.' }),
-        stats: fields.array(fields.object({ value: fields.text({ label: 'الرقم' }), label: fields.text({ label: 'الوصف' }), labelEn: fields.text({ label: 'الوصف بالإنجليزية (للصفحة الإنجليزية)' }) }), { label: 'أرقام النادي في الرئيسية (تظهر من رقمين فأكثر)', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }),
+        stats: fields.array(fields.object({ from: fields.select({ label: 'مصدر الرقم', defaultValue: 'text', options: [{ label: 'أكتبه في خانة «الرقم»', value: 'text' }, { label: 'عدد اللقاءات (ينحسب)', value: 'meetings' }, { label: 'حضور اللقاءات (ينحسب)', value: 'attendance' }] }), value: fields.text({ label: 'الرقم', description: 'يُترك فارغًا لو الرقم ينحسب.' }), label: fields.text({ label: 'الوصف' }), labelEn: fields.text({ label: 'الوصف بالإنجليزية (للصفحة الإنجليزية)' }) }), { label: 'أرقام النادي في الرئيسية (تظهر من رقمين فأكثر)', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }),
       },
     }),
     about: singleton({
@@ -319,7 +325,7 @@ export default config({
         strategy: fields.object({
           period: fields.text({ label: 'فترة الاستراتيجية', defaultValue: '2027–2029' }),
           intro: fields.text({ label: 'مقدمة الاستراتيجية', multiline: true }),
-          figures: fields.array(fields.object({ value: fields.text({ label: 'الرقم' }), label: fields.text({ label: 'الوصف' }) }), { label: 'أرقام الاستراتيجية', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }),
+          figures: fields.array(fields.object({ from: fields.select({ label: 'مصدر الرقم', defaultValue: 'text', options: [{ label: 'أكتبه في خانة «الرقم»', value: 'text' }, { label: 'عدد اللقاءات (ينحسب)', value: 'meetings' }, { label: 'حضور اللقاءات (ينحسب)', value: 'attendance' }] }), value: fields.text({ label: 'الرقم', description: 'يُترك فارغًا لو الرقم ينحسب.' }), label: fields.text({ label: 'الوصف' }) }), { label: 'أرقام الاستراتيجية', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }),
           pillars: fields.array(fields.object({
             title: fields.text({ label: 'الركيزة' }),
             body: fields.text({ label: 'وصفها', multiline: true }),
@@ -376,12 +382,13 @@ export default config({
       },
     }),
     record: singleton({
-      label: 'أرقام اللقاءات',
+      label: 'أرقام الحضور',
       path: 'src/content/record/index',
       format: { data: 'yaml' },
       schema: {
         year: fields.integer({ label: 'السنة', defaultValue: 2026 }),
-        meetings: fields.array(fields.object({ title: fields.text({ label: 'اسم اللقاء' }), count: fields.integer({ label: 'عدد الحضور' }) }), { label: 'اللقاءات الموثقة', itemLabel: (p) => `${p.fields.title.value}: ${p.fields.count.value ?? ''}` }),
+        // قائمة لكل نوع (src/lib/kinds.ts)
+        ...counted,
       },
     }),
   },

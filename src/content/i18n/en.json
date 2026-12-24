@@ -1069,10 +1069,6 @@
    "en": "“Your Investment Step” with Abyan Capital"
   },
   {
-   "ar": "لقاء الإقناع في الأعمال",
-   "en": "Persuasion in business meeting"
-  },
-  {
    "ar": "«بوصلة الاستثمار» مع سهم كابيتال",
    "en": "“Investment Compass” with Sahm Capital"
   },
@@ -1377,20 +1373,12 @@
    "en": "What the club offers"
   },
   {
-   "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}، {}",
-   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}"
-  },
-  {
    "ar": "اللقاء التعريفي: {}",
    "en": "Introductory meeting: {1}"
   },
   {
    "ar": "«خطوتك الاستثمارية» مع أبيان المالية: {}",
    "en": "“Your Investment Step” with Abyan Capital: {1}"
-  },
-  {
-   "ar": "لقاء الإقناع في الأعمال: {}",
-   "en": "Persuasion in business meeting: {1}"
   },
   {
    "ar": "«بوصلة الاستثمار» مع سهم كابيتال: {}",
@@ -1791,6 +1779,162 @@
   {
    "ar": "شؤون الأعضاء والحضور والتقييم",
    "en": "Member affairs, attendance, and evaluation"
+  },
+  {
+   "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}",
+   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}"
+  },
+  {
+   "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}، {}",
+   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}"
+  },
+  {
+   "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}، {}، {}",
+   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}"
+  },
+  {
+   "ar": "حالة حضور في اللقاءات",
+   "en": "attendances at meetings"
+  },
+  {
+   "ar": "الدورات",
+   "en": "Courses"
+  },
+  {
+   "ar": "الدورات:",
+   "en": "Courses:"
+  },
+  {
+   "ar": "الورش",
+   "en": "Workshops"
+  },
+  {
+   "ar": "الورش:",
+   "en": "Workshops:"
+  },
+  {
+   "ar": "الزيارات",
+   "en": "Visits"
+  },
+  {
+   "ar": "الزيارات:",
+   "en": "Visits:"
+  },
+  {
+   "ar": "عدد صدر من النشرة",
+   "en": "newsletter issue published"
+  },
+  {
+   "ar": "أعداد صدرت من النشرة",
+   "en": "newsletter issues published"
+  },
+  {
+   "ar": "دورات {} بالأرقام",
+   "en": "{1} courses in numbers"
+  },
+  {
+   "ar": "حالات الحضور في دورات {}",
+   "en": "Attendance at {1} courses"
+  },
+  {
+   "ar": "حالة حضور في دورتين",
+   "en": "attendances at two courses"
+  },
+  {
+   "ar": "حالة حضور في {} دورات",
+   "en": "attendances across {1} courses"
+  },
+  {
+   "ar": "حالة حضور في {} دورة",
+   "en": "attendances across {1} courses"
+  },
+  {
+   "ar": "متوسط الحضور للدورة",
+   "en": "average attendance per course"
+  },
+  {
+   "ar": "{} دورات",
+   "en": "{1} courses"
+  },
+  {
+   "ar": "{} دورة",
+   "en": "{1} courses"
+  },
+  {
+   "ar": "دورتين",
+   "en": "Two courses"
+  },
+  {
+   "ar": "ورش {} بالأرقام",
+   "en": "{1} workshops in numbers"
+  },
+  {
+   "ar": "حالات الحضور في ورش {}",
+   "en": "Attendance at {1} workshops"
+  },
+  {
+   "ar": "حالة حضور في ورشتين",
+   "en": "attendances at two workshops"
+  },
+  {
+   "ar": "حالة حضور في {} ورش",
+   "en": "attendances across {1} workshops"
+  },
+  {
+   "ar": "حالة حضور في {} ورشة",
+   "en": "attendances across {1} workshops"
+  },
+  {
+   "ar": "متوسط الحضور للورشة",
+   "en": "average attendance per workshop"
+  },
+  {
+   "ar": "{} ورش",
+   "en": "{1} workshops"
+  },
+  {
+   "ar": "{} ورشة",
+   "en": "{1} workshops"
+  },
+  {
+   "ar": "ورشتين",
+   "en": "Two workshops"
+  },
+  {
+   "ar": "زيارات {} بالأرقام",
+   "en": "{1} visits in numbers"
+  },
+  {
+   "ar": "حالات الحضور في زيارات {}",
+   "en": "Attendance at {1} visits"
+  },
+  {
+   "ar": "حالة حضور في زيارتين",
+   "en": "attendances at two visits"
+  },
+  {
+   "ar": "حالة حضور في {} زيارات",
+   "en": "attendances across {1} visits"
+  },
+  {
+   "ar": "حالة حضور في {} زيارة",
+   "en": "attendances across {1} visits"
+  },
+  {
+   "ar": "متوسط الحضور للزيارة",
+   "en": "average attendance per visit"
+  },
+  {
+   "ar": "{} زيارات",
+   "en": "{1} visits"
+  },
+  {
+   "ar": "{} زيارة",
+   "en": "{1} visits"
+  },
+  {
+   "ar": "زيارتين",
+   "en": "Two visits"
   },
   {
    "ar": "تاله الشريف",

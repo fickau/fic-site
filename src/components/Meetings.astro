@@ -1,18 +1,19 @@
 ---
-// حالات الحضور في لقاءات السنة، بنفس شكل الرسم في وثيقة استراتيجية النادي. البيانات من لوحة التحرير: «أرقام اللقاءات».
+// حالات الحضور في لقاءات السنة (أو دوراتها: kind)، بنفس شكل الرسم في وثيقة استراتيجية النادي. البيانات من لوحة التحرير: «أرقام اللقاءات».
 import { getEntry } from 'astro:content';
-interface Props { tone?: 'mint' | 'white'; }
-const { tone = 'mint' } = Astro.props;
+import { KINDS, countOf, type KindKey } from '../lib/kinds';
+interface Props { tone?: 'mint' | 'white'; kind?: KindKey; }
+const { tone = 'mint', kind = 'meeting' } = Astro.props;
+const k = KINDS.find((x) => x.key === kind)!;
 const rec = (await getEntry('record', 'index'))?.data;
-const items = rec?.meetings ?? [];
+const items = rec?.[k.list] ?? [];
 const total = items.reduce((s, m) => s + m.count, 0);
 const max = Math.max(1, ...items.map((m) => m.count));
 const avg = items.length ? Math.round(total / items.length) : 0;
-const word = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : n === 2 ? 'لقاءين' : n === 1 ? 'لقاء' : 'لقاءً');
 ---
 {rec && items.length > 0 && (
   <figure class={`mt ${tone}`}>
-    <figcaption>حالات الحضور في لقاءات {rec.year}</figcaption>
+    <figcaption>حالات الحضور في {k.few} {rec.year}</figcaption>
     <ul>
       {items.map((m) => (
         <li>
@@ -23,8 +24,8 @@ const word = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : n === 2 ? 'ل�
       ))}
     </ul>
     <p class="sum">
-      <span><b data-count>{total}</b> حالة حضور في {items.length} {word(items.length)}</span>
-      <span><b data-count>{avg}</b> متوسط الحضور للقاء</span>
+      <span><b data-count>{total}</b> حالة حضور في {countOf(k, items.length)}</span>
+      <span><b data-count>{avg}</b> متوسط الحضور {k.per}</span>
     </p>
   </figure>
 )}

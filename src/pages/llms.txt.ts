@@ -3,6 +3,7 @@ import type { APIRoute } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
 import { loadEvents } from '../lib/events';
 import { arDate } from '../lib/format';
+import { KINDS } from '../lib/kinds';
 export const GET: APIRoute = async ({ site }) => {
   const abs = (p: string) => new URL(p, site).href;
   const about = (await getEntry('about', 'index'))!.data;
@@ -20,7 +21,7 @@ export const GET: APIRoute = async ({ site }) => {
     '## الصفحات',
     line('من نحن', abs('about'), 'الرؤية والرسالة والأهداف ومجالات النادي وبرامجه.'),
     line('الفريق', abs('team'), 'الهيكلة الإدارية: القيادة واللجان والأقسام.'),
-    line('الفعاليات', abs('events'), 'اللقاءات والورش القادمة والسابقة.'),
+    line('الفعاليات', abs('events'), 'اللقاءات والورش والدورات، القادمة والسابقة.'),
     line('النشرة الأسبوعية', abs('newsletter'), 'قراءة أسبوعية للأسواق يعدّها قسم الأبحاث.'),
     line('المعرفة', abs('knowledge'), 'أبحاث وتقارير ومقالات يكتبها أعضاء النادي.'),
     line('العضويات', abs('membership'), 'مسارات العضوية للطلبة والخريجين والخبراء وطريقة التقديم.'),
@@ -29,7 +30,7 @@ export const GET: APIRoute = async ({ site }) => {
     line('English', abs('en'), 'English version of the website.'),
     ...(issues.length ? ['', '## أعداد النشرة', ...issues.map((e) => line(`العدد ${e.data.issue}: ${e.data.title}`, abs(`newsletter/${e.data.issue}`), e.data.summary))] : []),
     ...(articles.length ? ['', '## الأبحاث والمقالات', ...articles.map((e) => line(e.data.title, abs(`knowledge/${e.id}`), e.data.summary))] : []),
-    ...(events.length ? ['', '## الفعاليات', ...events.map((e) => line(`${e.title} (${arDate(e.date)})`, abs(`events/${e.slug}`), e.summary))] : []),
+    ...KINDS.map((k) => ({ k, l: events.filter((e) => e.kind === k.key) })).flatMap(({ k, l }) => l.length ? ['', `## ${k.title}`, ...l.map((e) => line(`${e.title} (${arDate(e.date)})`, abs(`events/${e.slug}`), e.summary))] : []),
     '',
   ].join('\n');
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
