@@ -1,0 +1,43 @@
+---
+// شكل «النقش»: صفحة الفعاليات سجل مسطّر. قسم لكل نوع (src/lib/kinds.ts) بنفس id القسم، فوقه أعمدة حضور آخر 9، وتحته سطر لكل لقاء: رقمه وعنوانه وتاريخه وحضوره.
+// السطر ينفتح على الصورة والتفاصيل لو موجودة في المحتوى. الأرقام من سجل الحضور، والتفاصيل من الفعالية المربوطة بصورة اللقاء أو اللي عنوانها نفس العنوان.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, todayRiyadh } from '../lib/format';
+import { loadEvents } from '../lib/events';
+import { KINDS, countOf, sumOf } from '../lib/kinds';
+import { PICS } from '../lib/brand';
+import { CAP, barHeight, same } from '../lib/mint';
+const path = Astro.url.pathname, SHOW = 12;
+const rec = (await getEntry('record', 'index'))?.data, photos = await getCollection('photos');
+const past = (await loadEvents()).filter((e) => +e.date < +todayRiyadh()).sort((a, b) => +b.date - +a.date);
+const kinds = KINDS.map((k) => {
+  const nums = rec?.[k.list] ?? [], mine = past.filter((e) => e.kind === k.key), used = new Set<string>();
+  const rows = nums.map((m, i) => {
+    const id = k.key === 'meeting' ? PICS.find(([w]) => m.title.includes(w))?.[1] : undefined, p = photos.find((x) => x.id === id)?.data;
+    const e = mine.find((x) => x.title === m.title || (p?.event && x.slug === p.event)); if (e) used.add(e.slug);
+    return { no: i + 1, title: m.title, count: m.count as number | undefined, e, img: p?.image ?? e?.image, alt: p?.caption ?? '', date: e ? (m.title.includes('يومان') ? `من ${arDate(e.date)}` : arDate(e.date)) : '' };
+  }).reverse();
+  const more = mine.filter((e) => !used.has(e.slug)).map((e) => ({ no: 0, title: e.title, count: undefined as number | undefined, e, img: e.image, alt: '', date: arDate(e.date) }));
+  const bars = nums.slice(-CAP), top = Math.max(1, ...bars.map((m) => m.count));
+  if (nums.length) same(rows.reduce((s, r) => s + (r.count ?? 0), 0), sumOf(nums), k.title);
+  return { k, rows: [...rows, ...more], nums, bars: bars.map((m, i) => ({ ...m, no: nums.length - bars.length + i + 1, h: barHeight(m.count, top, 100) })), total: sumOf(nums) };
+}).filter((x) => x.rows.length);
+type Row = (typeof kinds)[number]['rows'][number];
+const split = (r: Row[]) => [r.slice(0, SHOW), r.slice(SHOW)].filter((x) => x.length);
+---
+{kinds.map(({ k, rows, nums, bars, total }) => <section class="band mt-reg" id={k.list} data-kind={k.key}>
+  <div class="wrap">
+    <h2 class="h2"><span>{k.title}</span></h2>
+    {nums.length > 1 && <figure class="mt-bars">
+      <figcaption><span>{`حالات الحضور في ${k.few} ${rec!.year}`}</span><p><b>{total}</b> حالة حضور في {countOf(k, nums.length)}</p><p><b>{Math.round(total / nums.length)}</b> متوسط الحضور {k.per}</p></figcaption>
+      <ol>{bars.map((b) => <li style={`--v:${b.h}`}><span class="v">{b.count}</span><svg style={`height:${b.h}%`} aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#mt-wp)" /></svg><span class="i"><span class="vh">{`${b.title}، `}</span>{b.no}</span></li>)}</ol>
+    </figure>}
+    {split(rows).map((part, x) => { const list = <ol class="mt-rows">{part.map((r) => { const line = <><span class="no">{r.no || ''}</span><span class="t">{r.title}</span><span class="d">{r.date}</span><span class="c">{r.count !== undefined && <><b>{r.count}</b> <small>حالة حضور</small></>}</span></>;
+      return <li>{r.img || r.e ? <details name={`mt-${k.key}`}><summary>{line}<i aria-hidden="true"></i></summary><div class="mt-more">
+          {r.img && <img src={asset(r.img, path)} alt={r.alt || r.title} width="800" height="450" sizes="(min-width: 900px) 30rem, 92vw" loading="lazy" />}
+          <div>{r.e ? <><h3>{r.e.title}</h3><p>{r.e.summary}</p><ul>{r.e.time && <li>{r.e.time}</li>}{r.e.place && <li>{r.e.place}</li>}{r.e.speaker && <li>{r.e.speaker}</li>}</ul><p><a class="mt-a" href={page(`events/${r.e.slug}`, path)}>صفحة الفعالية</a></p></> : <p>{r.alt}</p>}</div>
+        </div></details> : <div class="ln">{line}</div>}</li>; })}</ol>;
+      return x === 0 ? list : <details class="mt-rest"><summary>{`عرض كل ${k.title} السابقة (${rows.length})`}</summary>{list}</details>; })}
+  </div>
+</section>)}

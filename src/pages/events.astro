@@ -4,6 +4,8 @@ import PageHead from '../components/PageHead.astro';
 import EventCard from '../components/EventCard.astro';
 import Dated from '../components/Dated.astro';
 import Meetings from '../components/Meetings.astro';
+import EventsMint from '../components/EventsMint.astro';
+import { lookOf } from '../lib/looks';
 import { getEntry } from 'astro:content';
 import { loadEvents } from '../lib/events';
 import { asset, page } from '../lib/url';
@@ -43,7 +45,7 @@ const kinds = KINDS.map((k) => ({ k, list: past.filter((e) => e.kind === k.key),
       </div>
     </div>
   </section>
-  {kinds.map(({ k, list, rec: nums }) => <>
+  {lookOf((await getEntry('site', 'index'))?.data.look) === 'mint' ? <EventsMint /> : kinds.map(({ k, list, rec: nums }) => <>
     <section class="band" id={k.list} data-kind={k.key}>
       <div class="wrap stack">
         <h2 class="h2"><span>{k.title}</span></h2>

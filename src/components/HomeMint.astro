@@ -13,6 +13,7 @@ import { PICS } from '../lib/brand';
 import { CAP, few, same } from '../lib/mint';
 import MintMedal from './MintMedal.astro';
 import MintBand from './MintBand.astro';
+import MintCerts from './MintCerts.astro';
 import Leader from './Leader.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
@@ -37,7 +38,7 @@ const points = [
   members && { k: 'الأعضاء', big: num(members), unit: `${few(members, 'أعضاء', 'عضوًا')}${inYear}`, line: tracks.filter((t) => t.members).map((t) => `${t.name}: ${t.members}`).join('، '), href: page('membership', path), go: 'العضويات' },
   every.length && { k: MK.title, big: String(every.length), unit: `${few(every.length, MK.few, MK.many)}${inYear}`, line: `${num(total)} حالة حضور`, href: page('events', path) + '#meetings', go: 'كل اللقاءات' },
   courses.length && { k: CK.title, big: String(courses.length), unit: few(courses.length, CK.few, CK.many), line: `${course ? course.title : countOf(CK, courses.length)}، ${num(sumOf(courses))} حالة حضور`, href: ce ? page(`events/${ce.slug}`, path) : page('events', path) + '#courses', go: ce ? 'صفحة الدورة' : 'كل الدورات' },
-  latest && { k: 'النشرة الأسبوعية', big: String(latest.issue), unit: `العدد ${latest.issue}`, line: latest.title, href: page(`newsletter/${latest.issue}`, path), go: `اقرأ العدد ${latest.issue}` },
+  latest && { k: 'النشرة الأسبوعية', big: String(latest.issue), unit: 'النشرة الأسبوعية', line: latest.title, href: page(`newsletter/${latest.issue}`, path), go: `اقرأ العدد ${latest.issue}` },
 ].filter((x) => !!x);
 const back: [string, number][] = ([
   ['الأعضاء', members], ['اللقاءات', every.length], ['حالات الحضور في اللقاءات', total], ['الدورات', courses.length], ['حالات الحضور في الدورات', sumOf(courses)], ['أعداد النشرة', issues.length],
@@ -116,14 +117,7 @@ const back: [string, number][] = ([
   <section class="mt-certs" aria-labelledby="mt-jh">
     <div class="mt-in">
       <h2 id="mt-jh">العضويات</h2>
-      <ul>{tracks.map((t) => <li class={`c-${t.code}`}><a href={page('membership', path) + `#track-${t.code}`}>
-        <MintBand />
-        <MintMedal form={t.code} id={`mc${t.code}`} />
-        {t.members && <span class="n"><b>{t.members}</b> {few(t.members, 'أعضاء', 'عضوًا')}{inYear}</span>}
-        <strong>{t.name}</strong>
-        <span class="s">{t.audience}</span>
-        <span class="g"><i>تفاصيل العضوية</i><em>{t.open ? 'التقديم مفتوح' : 'التقديم مغلق حاليًا'}</em></span>
-      </a></li>)}</ul>
+      <MintCerts id="mc" />
     </div>
   </section>
 

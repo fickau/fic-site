@@ -1,0 +1,21 @@
+---
+// شكل «النقش»: ورقة لكل مسار عضوية، ميداليتها من نفس المولّد بنصول مختلفة. في الرئيسية وفي صفحة العضويات.
+import { getCollection, getEntry } from 'astro:content';
+import { page } from '../lib/url';
+import { few } from '../lib/mint';
+import MintBand from './MintBand.astro';
+import MintMedal from './MintMedal.astro';
+interface Props { id: string; here?: boolean }
+const { id, here = false } = Astro.props;
+const path = Astro.url.pathname;
+const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
+const year = (await getEntry('record', 'index'))?.data.year, inYear = year ? ` في ${year}` : '';
+---
+<ul class="mt-cert">{tracks.map((t) => <li class={`c-${t.code}`}><a href={(here ? '' : page('membership', path)) + `#track-${t.code}`}>
+    <MintBand />
+    <MintMedal form={t.code} id={`${id}${t.code}`} />
+    {t.members && <span class="n"><b>{t.members}</b> {few(t.members, 'أعضاء', 'عضوًا')}{inYear}</span>}
+    <strong>{t.name}</strong>
+    <span class="s">{t.audience}</span>
+    <span class="g"><i>تفاصيل العضوية</i><em>{t.open ? 'التقديم مفتوح' : 'التقديم مغلق حاليًا'}</em></span>
+  </a></li>)}</ul>

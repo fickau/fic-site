@@ -2,6 +2,9 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Tracks from '../components/Tracks.astro';
+import MintCerts from '../components/MintCerts.astro';
+import MintLedger from '../components/MintLedger.astro';
+import { lookOf } from '../lib/looks';
 import Notify from '../components/Notify.astro';
 import Dots from '../components/Dots.astro';
 import Gets from '../components/Gets.astro';
@@ -27,7 +30,7 @@ const showForm = Boolean(std?.open || settings?.showDraftBanner);
       <Gets />
       <h2 class="vh">مسارات العضوية</h2>
       {/* البطاقات مختصرة: إجراءات كل مسار في تبويبات «التقديم حسب المسار» تحت، فما نكررها هنا (ملاحظة رسيل) */}
-      <Tracks compact />
+      {lookOf(settings?.look) === 'mint' ? <><MintCerts id="mc" here /><MintLedger /></> : <Tracks compact />}
       <p class="note">ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية. <a href={page('quiz', Astro.url.pathname)}>ابدأ الاختبار</a></p>
       {!anyOpen && !showForm && (
         <div class="nextstep">

@@ -1,0 +1,14 @@
+---
+// شكل «النقش»: كشف يقارن مسارات العضوية، من محتوى العضويات نفسه فقط.
+import { getCollection } from 'astro:content';
+const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
+---
+<div class="mt-cmp" role="region" aria-label="مقارنة المسارات" tabindex="0"><table>
+  <caption class="vh">مقارنة المسارات</caption>
+  <thead><tr><th scope="col"><span class="vh">البند</span></th>{tracks.map((t) => <th scope="col">{t.name}</th>)}</tr></thead>
+  <tbody>
+    <tr class="n"><th scope="row">الأعضاء</th>{tracks.map((t) => <td data-t={t.name}>{t.members ?? ''}</td>)}</tr>
+    <tr><th scope="row">التقديم</th>{tracks.map((t) => <td data-t={t.name}>{t.open ? 'التقديم مفتوح' : 'التقديم مغلق حاليًا'}</td>)}</tr>
+    <tr class="p"><th scope="row">إجراءات الانضمام</th>{tracks.map((t) => <td data-t={t.name}><ul>{t.points.map((p) => <li>{p}</li>)}</ul></td>)}</tr>
+  </tbody>
+</table></div>

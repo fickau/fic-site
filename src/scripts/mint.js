@@ -41,7 +41,7 @@
   // القسيمة والأوراق والعدد: تدخل مرة لما تنشاف
   if (move) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { threshold: .18 });
-    $$('.mt-cps, .mt-certs li, .mt-nl').forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) return; el.classList.add('wait'); el.style.setProperty('--d', el.tagName === 'LI' && window.innerWidth > 699 ? [].indexOf.call(el.parentNode.children, el) : 0); io.observe(el); });
+    $$('.mt-cps, .mt-cert > li, .mt-nl').forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) return; el.classList.add('wait'); el.style.setProperty('--d', el.tagName === 'LI' && window.innerWidth > 699 ? [].indexOf.call(el.parentNode.children, el) : 0); io.observe(el); });
   }
   // ٤) الكعوب: ضغط وأسهم لوحة المفاتيح، ومكان القسيمة ثابت
   var stubs = $('[data-mt-stubs]');
