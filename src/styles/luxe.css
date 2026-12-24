@@ -379,3 +379,5 @@ html.look-luxe .lx-media > .c1 { top: 0; left: 0; transform-origin: 0 0; --m: 10
 html.look-luxe .lx-media > .c2 { top: 0; right: 0; transform-origin: 100% 0; --m: 0 100%; }
 html.look-luxe .lx-media > .c3 { bottom: 0; left: 0; transform-origin: 0 100%; --m: 100% 0; }
 html.look-luxe .lx-media > .c4 { bottom: 0; right: 0; transform-origin: 100% 100%; --m: 0 0; }
+/* النوافذ: النزول داخلها ما يحرّك الصفحة وراها */
+html.look-luxe :is(.lx-dlg, .lx-pp .tx, .lx-fcard .bk, .lx-nav) { overscroll-behavior: contain; }

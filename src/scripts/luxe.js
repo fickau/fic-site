@@ -58,12 +58,14 @@
   if (dlg && dlg.showModal) {
     var pps = [].slice.call(dlg.querySelectorAll('[data-lx-pp]')), num = dlg.querySelector('[data-lx-n]'), tot = dlg.querySelector('[data-lx-t]'), grp = dlg.querySelector('[data-lx-g]'), at = 0, opener = null;
     var pad = function (n) { return String(n).padStart(2, '0'); };
+    // اللي ينزل داخل النافذة: عمود السيرة على الكمبيوتر، والنافذة كلها على الجوال
+    var scroller = function () { var t = pps[at].querySelector('.tx'); return /auto|scroll/.test(getComputedStyle(t).overflowY) ? t : dlg; };
     // التنقل داخل نفس المجموعة (القيادة، أو اللجنة، أو مجلس الخبراء)
     var show = function (i) {
       at = i;
       var g = pps[at].getAttribute('data-group'), same = pps.filter(function (p) { return p.getAttribute('data-group') === g; });
       pps.forEach(function (p, k) { p.hidden = k !== at; p.classList.remove('in'); });
-      void pps[at].offsetWidth; pps[at].classList.add('in');
+      void pps[at].offsetWidth; pps[at].classList.add('in'); scroller().scrollTop = 0;
       if (num) num.textContent = pad(same.indexOf(pps[at]) + 1);
       if (tot) tot.textContent = pad(same.length);
       if (grp) grp.textContent = g;
@@ -83,7 +85,12 @@
     });
     dlg.querySelector('[data-lx-close]').addEventListener('click', function () { dlg.close(); });
     [].forEach.call(dlg.querySelectorAll('[data-lx-go]'), function (b) { b.addEventListener('click', function () { step(+b.getAttribute('data-lx-go')); }); });
-    dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') step(1); if (e.key === 'ArrowRight') step(-1); });
+    dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') step(1); if (e.key === 'ArrowRight') step(-1);
+      var s = scroller(), by = { ArrowDown: 80, ArrowUp: -80, PageDown: s.clientHeight * .85, PageUp: -s.clientHeight * .85, Home: -1e5, End: 1e5 }[e.key];
+      if (by) { e.preventDefault(); s.scrollBy({ top: by, behavior: reduce ? 'auto' : 'smooth' }); }
+    });
+    // المؤشر فوق الصورة: النزول يحرّك السيرة جنبها
+    dlg.addEventListener('wheel', function (e) { var s = scroller(); if (s !== dlg && !s.contains(e.target)) s.scrollTop += e.deltaY * (e.deltaMode === 1 ? 16 : 1); }, { passive: true });
     dlg.addEventListener('close', function () { root.classList.remove('lx-locked'); if (lenis) lenis.start(); if (opener) opener.focus(); });
   }
 

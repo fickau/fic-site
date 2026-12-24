@@ -234,7 +234,7 @@ const fontCss = `
             <button class="lx-menu" type="button" aria-expanded="false" aria-controls="lx-nav"><span class="lx-ml">{T.menu}</span><span class="lx-bars" aria-hidden="true"><i></i><i></i></span></button>
           </div>
         </header>
-        <div class="lx-nav" id="lx-nav" role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
+        <div class="lx-nav" id="lx-nav" data-lenis-prevent role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
           <nav aria-label={T.navLabel}>
             <ol>
               {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
