@@ -108,7 +108,7 @@ const back: [string, number][] = ([
       <div class="mt-stubs" role="tablist" aria-label="اللقاءات" data-mt-stubs style={`--n:${N};--h:${Math.ceil(N / 2)}`}>
         {info.map((m) => <button type="button" role="tab" id={`mt-t${m.no}`} aria-controls={`mt-c${m.no}`} aria-selected={m.last ? 'true' : 'false'} tabindex={m.last ? undefined : -1} aria-label={`${m.title}: ${m.count}`}><b aria-hidden="true">{m.no}</b></button>)}
       </div>
-      {older.length > 0 && <p class="mt-old">{`اللقاءات الأقدم: ${older.length}، وحضورها: ${sumOf(older)}`}</p>}
+      <p class="mt-old">{older.length > 0 ? `اللقاءات الأقدم: ${older.length}، وحضورها: ${sumOf(older)}` : `${countOf(MK, every.length)}${inYear}`}</p>
       {nextEvent && <p class="mt-next" data-next data-date={iso(nextEvent.date)}><b>الفعالية القادمة</b><a class="mt-a" href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a><span>{arDate(nextEvent.date)}</span></p>}
     </div>
   </section>}
