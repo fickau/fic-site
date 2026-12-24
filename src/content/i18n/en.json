@@ -3399,6 +3399,10 @@
   {
    "ar": "CME{} تمويل الشركات",
    "en": "CME{1} Corporate Finance"
+  },
+  {
+   "ar": "السوق",
+   "en": "Market"
   }
  ]
 }
