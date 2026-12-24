@@ -27,24 +27,42 @@ const id = [
 
 <section class="lx-sec lx-id" id="intro" aria-label="قصة التأسيس والرؤية والرسالة" data-lx-tone="light">
   <div class="lx-wrap">
-    {/* قصة التأسيس: بطاقة مختصرة تنقلب وتكبر وتعرض القصة كاملة (نفس بطاقات قادة الأقسام) */}
-    {a.story ? (
-      <div class="lx-story" data-lx-rv>
-        <button class="lx-fl lx-fl-story" type="button" data-lx-flip aria-haspopup="dialog">
-          <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
-          <small>{a.storyTitle ?? 'قصة التأسيس'}</small>
-          <b>{a.storySub}</b>
-          <span class="q">{a.story.split('\n')[0]}</span>
-          <span class="more">اقرأ القصة كاملة</span>
-          <span class="pl" aria-hidden="true"></span>
-        </button>
-        <div class="lx-fl-back" hidden>
-          <small>{a.storyTitle ?? 'قصة التأسيس'}</small>
-          <h2>{a.storySub}</h2>
-          {a.story.split('\n').filter(Boolean).map((t, i, arr) => <p class:list={[i === arr.length - 1 && 'motto']}>{t}</p>)}
+    {/* قصة التأسيس على فصول: رقم كبير وعنوان قصير وفقرة، تتنقل بينها بالشريط والأسهم */}
+    {a.story ? (() => {
+      const lines = a.story.split('\n').filter(Boolean);
+      const motto = lines.length > 1 ? lines[lines.length - 1] : undefined;
+      const chs = motto ? lines.slice(0, -1) : lines;
+      const labels = a.storyLabels ?? [];
+      return (
+        <div class="lx-tale" data-lx-tale data-lx-rv>
+          <header>
+            <p class="lx-k"><i aria-hidden="true"></i>{a.storyTitle ?? 'قصة التأسيس'}</p>
+            <h2>{a.storySub}</h2>
+            {motto && <p class="motto">{motto}</p>}
+          </header>
+          <div class="stage">
+            <ol class="chs" aria-live="polite">
+              {chs.map((t, i) => (
+                <li data-lx-ch={i} class:list={[i === 0 && 'on']}>
+                  <span class="n" dir="ltr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  {labels[i] && <h3>{labels[i]}</h3>}
+                  <p>{t}</p>
+                </li>
+              ))}
+            </ol>
+            <div class="ctl">
+              <div class="bars">
+                {chs.map((_, i) => <button type="button" data-lx-go-ch={i} aria-label={labels[i] ?? String(i + 1)} aria-current={i === 0 ? 'step' : undefined}><i></i></button>)}
+              </div>
+              <div class="ar">
+                <button type="button" data-lx-step="-1" aria-label="الفصل السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+                <button type="button" data-lx-step="1" aria-label="الفصل التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    ) : (
+      );
+    })() : (
       <div class="lx-story" data-lx-rv>
         <p class="lx-k"><i aria-hidden="true"></i>{id[0].k}</p>
         <p class="t">{id[0].t}</p>

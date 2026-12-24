@@ -429,3 +429,34 @@ html.look-luxe .site .foot a { color: var(--white); }
 html.look-luxe .site .foot a:hover { color: var(--citrus); }
 html.look-luxe .site .foot img.lg-c { display: none; }
 html.look-luxe .site .foot img.alt { display: block; }
+
+/* قصة التأسيس على فصول */
+html.look-luxe .lx-tale { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+@media (max-width: 900px) { html.look-luxe .lx-tale { grid-template-columns: 1fr; } }
+html.look-luxe .lx-tale header { display: grid; gap: 1rem; align-content: start; }
+html.look-luxe .lx-tale header h2 { margin: 0; font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.4rem); line-height: 1.2; color: var(--emerald); text-wrap: balance; }
+html.look-luxe .lx-tale .motto { margin: .5rem 0 0; display: inline-block; justify-self: start; padding: .35rem .9rem; background: var(--citrus); color: var(--on-citrus); font-weight: 700; font-size: clamp(1rem, .9rem + .4vw, 1.25rem); }
+html.look-luxe .lx-tale .stage { display: grid; gap: 2rem; }
+html.look-luxe .lx-tale .chs { list-style: none; margin: 0; padding: 0; display: grid; }
+html.look-luxe .lx-tale .chs li { grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(1rem, 3vw, 2rem); align-content: start; }
+html.look-luxe .lx-tale .n { grid-row: 1 / span 2; font-family: var(--latin); font-weight: 700; font-size: clamp(4rem, 2.5rem + 6vw, 8.5rem); line-height: .85; color: transparent; -webkit-text-stroke: 1.5px var(--green); }
+html.look-luxe .lx-tale h3 { margin: .4rem 0 .6rem; font-size: clamp(1.1rem, 1rem + .5vw, 1.4rem); color: var(--green); }
+html.look-luxe .lx-tale .chs p { margin: 0; font-size: clamp(1.1rem, 1rem + .55vw, 1.45rem); line-height: 1.95; color: var(--lx-ink); text-wrap: pretty; }
+html.look-luxe.lx-js .lx-tale .chs li { visibility: hidden; opacity: 0; transform: translateY(14px); }
+html.look-luxe.lx-js .lx-tale .chs li.on { visibility: visible; opacity: 1; transform: none; }
+html.look-luxe:not(.lx-js) .lx-tale .chs { gap: 2rem; } html.look-luxe:not(.lx-js) .lx-tale .chs li { grid-area: auto; } html.look-luxe:not(.lx-js) .lx-tale .ctl { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html.look-luxe.lx-js .lx-tale .chs li { transition: opacity .6s var(--lx-ease), transform .7s var(--lx-ease), visibility 0s linear .7s; }
+  html.look-luxe.lx-js .lx-tale .chs li.on { transition: opacity .7s var(--lx-ease) .15s, transform .8s var(--lx-ease) .15s, visibility 0s; }
+}
+html.look-luxe .lx-tale .ctl { display: flex; align-items: center; gap: 1.5rem; }
+html.look-luxe .lx-tale .bars { flex: 1; display: flex; gap: .4rem; }
+html.look-luxe .lx-tale .bars button { all: unset; flex: 1; padding: .7rem 0; cursor: pointer; }
+html.look-luxe .lx-tale .bars i { display: block; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--emerald) 18%, transparent); position: relative; overflow: hidden; }
+html.look-luxe .lx-tale .bars i::after { content: ""; position: absolute; inset: 0; background: var(--green); transform: scaleX(0); transform-origin: right; transition: transform .6s var(--lx-ease); }
+html.look-luxe .lx-tale .bars button.done i::after, html.look-luxe .lx-tale .bars button[aria-current] i::after { transform: none; }
+html.look-luxe .lx-tale .bars button:focus-visible i { outline: 2px solid var(--green); outline-offset: 3px; }
+html.look-luxe .lx-tale .ar { display: flex; gap: .5rem; }
+html.look-luxe .lx-tale .ar button { all: unset; box-sizing: border-box; width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--emerald) 30%, transparent); display: grid; place-items: center; cursor: pointer; color: var(--emerald); transition: background-color .3s, color .3s, border-color .3s; }
+html.look-luxe .lx-tale .ar button:hover, html.look-luxe .lx-tale .ar button:focus-visible { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+html.look-luxe .lx-tale .ar svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

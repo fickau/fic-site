@@ -148,6 +148,21 @@
     tones.forEach(function (t) { io3.observe(t); });
   }
 
+  // ---------- قصة التأسيس على فصول ----------
+  [].forEach.call(document.querySelectorAll('[data-lx-tale]'), function (tale) {
+    var chs = [].slice.call(tale.querySelectorAll('[data-lx-ch]')), bars = [].slice.call(tale.querySelectorAll('[data-lx-go-ch]')), cur = 0;
+    var go = function (i) {
+      cur = (i + chs.length) % chs.length;
+      chs.forEach(function (c, k) { c.classList.toggle('on', k === cur); });
+      bars.forEach(function (b, k) { b.classList.toggle('done', k < cur); if (k === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    };
+    bars.forEach(function (b, k) { b.addEventListener('click', function () { go(k); }); });
+    [].forEach.call(tale.querySelectorAll('[data-lx-step]'), function (b) { b.addEventListener('click', function () { go(cur + Number(b.getAttribute('data-lx-step'))); }); });
+    var sx = null;
+    tale.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    tale.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(cur + (dx > 0 ? 1 : -1)); sx = null; });
+  });
+
   // ---------- شريط أقسام الصفحة: يضيء القسم الظاهر ----------
   var jump = document.querySelector('.lx-jump');
   if (jump && 'IntersectionObserver' in window) {
