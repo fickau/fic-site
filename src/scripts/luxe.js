@@ -162,6 +162,74 @@
     tFill();
   }
 
+  // ---------- أرقامنا: نقاط تتشكّل الشعار ثم الأرقام وتبتعد عن المؤشر ----------
+  (function () {
+    var cv = document.querySelector('[data-lx-dots]');
+    if (!cv || reduce || !cv.getContext) return;
+    var grid = cv.parentNode, btns = [].slice.call(grid.querySelectorAll('[data-lx-stat]'));
+    root.classList.add('lx-dots-on');
+    var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, N = 0, P = [], shapes = [], cur = -1, raf = 0, live = false, seen = false, mx = -1e4, my = -1e4, seq = null;
+    var css = getComputedStyle(root), C1 = (css.getPropertyValue('--emerald') || '#055934').trim(), C2 = (css.getPropertyValue('--citrus') || '#86C242').trim();
+    var font = (getComputedStyle(grid.querySelector('.lx-stats b')).fontFamily) || 'sans-serif';
+    function sample(draw) { // نقاط من رسمة على لوحة مخفية
+      var o = document.createElement('canvas'), w = Math.round(W / dpr / 3), h = Math.round(H / dpr / 3); o.width = w; o.height = h;
+      var c = o.getContext('2d'); draw(c, w, h);
+      var d = c.getImageData(0, 0, w, h).data, pts = [];
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) pts.push([x * 3 * dpr, y * 3 * dpr]);
+      for (var i = pts.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pts[i]; pts[i] = pts[j]; pts[j] = t; }
+      return pts;
+    }
+    function build(logo) {
+      shapes = [];
+      shapes.push(sample(function (c, w, h) { var s = Math.min(w, h) * 0.8; c.drawImage(logo, (w - s) / 2, (h - s) / 2, s, s); }));
+      btns.forEach(function (b) {
+        var v = b.getAttribute('data-v');
+        shapes.push(sample(function (c, w, h) { var f = h * 0.62; c.font = '700 ' + f + 'px ' + font; c.textAlign = 'center'; c.textBaseline = 'middle'; while (c.measureText(v).width > w * 0.9) { f *= 0.92; c.font = '700 ' + f + 'px ' + font; } c.fillText(v, w / 2, h / 2); }));
+      });
+    }
+    function size() {
+      var r = cv.getBoundingClientRect(); W = Math.round(r.width * dpr); H = Math.round(r.height * dpr); cv.width = W; cv.height = H;
+      N = r.width < 500 ? 650 : 1300;
+      while (P.length < N) P.push({ x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, tx: W / 2, ty: H / 2, c: Math.random() < 0.18 ? 1 : 0 });
+      P.length = N;
+    }
+    function to(k) {
+      if (!shapes.length) return; cur = k; var pts = shapes[k];
+      for (var i = 0; i < N; i++) { var p = pts[i % pts.length]; P[i].tx = p[0] + (Math.random() - 0.5) * dpr; P[i].ty = p[1] + (Math.random() - 0.5) * dpr; }
+      btns.forEach(function (b, i) { b.parentNode.classList.toggle('on', i === k - 1); });
+      wake();
+    }
+    function frame() {
+      raf = 0; ctx.clearRect(0, 0, W, H); var moving = false, R = 70 * dpr, r2 = R * R, rad = Math.max(1.1, 1.5 * dpr);
+      for (var i = 0; i < N; i++) {
+        var p = P[i], dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+        if (d2 < r2 && d2 > 0.01) { var f = (1 - d2 / r2) * 6 * dpr / Math.sqrt(d2); p.vx += dx * f; p.vy += dy * f; }
+        p.vx = (p.vx + (p.tx - p.x) * 0.06) * 0.78; p.vy = (p.vy + (p.ty - p.y) * 0.06) * 0.78; p.x += p.vx; p.y += p.vy;
+        if (Math.abs(p.vx) + Math.abs(p.vy) > 0.05 || Math.abs(p.tx - p.x) > 0.5) moving = true;
+      }
+      ctx.fillStyle = C1; ctx.beginPath(); for (i = 0; i < N; i++) if (!P[i].c) { ctx.moveTo(P[i].x + rad, P[i].y); ctx.arc(P[i].x, P[i].y, rad, 0, 6.2832); } ctx.fill();
+      ctx.fillStyle = C2; ctx.beginPath(); for (i = 0; i < N; i++) if (P[i].c) { ctx.moveTo(P[i].x + rad, P[i].y); ctx.arc(P[i].x, P[i].y, rad, 0, 6.2832); } ctx.fill();
+      if (moving && live) raf = requestAnimationFrame(frame);
+    }
+    function wake() { if (!raf && live) raf = requestAnimationFrame(frame); }
+    // أول ما تظهر: الشعار ثم الأرقام واحد واحد، مرة وحدة، وترجع للشعار
+    function play() { var k = 0; clearTimeout(seq); (function next() { to(k); k++; if (k <= btns.length) seq = setTimeout(next, k === 1 ? 1700 : 1500); else seq = setTimeout(function () { to(0); }, 1800); })(); }
+    var img = new Image();
+    img.onload = function () {
+      var go = function () { size(); build(img); to(0); var io = new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) { wake(); if (!seen) { seen = true; play(); } } }, { threshold: 0.35 }); io.observe(cv); };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+    };
+    img.src = cv.getAttribute('data-logo');
+    cv.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) * dpr; my = (e.clientY - r.top) * dpr; wake(); });
+    cv.addEventListener('pointerleave', function () { mx = my = -1e4; wake(); });
+    btns.forEach(function (b, i) {
+      var pickIt = function () { clearTimeout(seq); to(i + 1); };
+      b.addEventListener('mouseenter', pickIt); b.addEventListener('focus', pickIt); b.addEventListener('click', pickIt);
+    });
+    grid.querySelector('.lx-stats').addEventListener('mouseleave', function () { to(0); });
+    var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!img.complete) return; size(); build(img); to(cur < 0 ? 0 : cur); }, 150); });
+  })();
+
   // ---------- شريط أقسام الصفحة: يضيء القسم الظاهر ----------
   var jump = document.querySelector('.lx-jump');
   if (jump && 'IntersectionObserver' in window) {

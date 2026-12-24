@@ -455,3 +455,19 @@ html.look-luxe .lx-saga .mt { margin: 0; padding: .45rem 1.2rem; background: var
   html.look-luxe.lx-js .lx-saga mark { background-size: 0 .45em; transition: background-size 1.1s var(--lx-ease) .35s; }
   html.look-luxe.lx-js .lx-saga .in mark { background-size: 100% .45em; }
 }
+
+/* أرقامنا: لوحة النقاط التفاعلية */
+html.look-luxe .lx-dots { display: none; }
+html.look-luxe .lx-stats button { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: default; }
+html.look-luxe.lx-dots-on .lx-dotgrid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; margin-top: 1.5rem; }
+html.look-luxe.lx-dots-on .lx-dots { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 1.25rem; background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--emerald) 10%, transparent), transparent 70%); touch-action: pan-y; }
+html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats { grid-template-columns: 1fr; margin: 0; border-top: 0; }
+html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li { padding: 0; border-bottom: 1px solid color-mix(in srgb, var(--emerald) 18%, transparent); }
+html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button { cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.1rem .25rem; transition: padding .5s var(--lx-ease); }
+html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats b { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.6rem); color: color-mix(in srgb, var(--emerald) 45%, transparent); transition: color .4s; order: 2; }
+html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats span { margin: 0; transition: color .4s; }
+html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li.on button, html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:hover, html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:focus-visible { padding-inline-start: .9rem; }
+html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li.on b, html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:hover b, html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:focus-visible b { color: var(--emerald); }
+html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li.on span { color: var(--lx-ink); font-weight: 700; }
+html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (max-width: 800px) { html.look-luxe.lx-dots-on .lx-dotgrid { grid-template-columns: 1fr; } }
