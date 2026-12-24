@@ -57,10 +57,12 @@
 
 العضو يعطيك الملف أو المعلومة، وأنت تحطها في مكانها. لو معلومة ناقصة اسأله عنها، ولا تخترعها.
 
-- **لقاء أو فعالية:** ملف جديد في `src/content/events/<اسم-قصير-بالإنجليزي>.yaml` بنفس خانات الملفات الموجودة. الصورة في `public/images/events/<نفس-الاسم>/image.jpg`. الفعالية القادمة نفس الشي بتاريخ جاي، ومعها `registrationOpen` و`registerUrl` لو فيه تسجيل.
+- **لقاء أو دورة أو فعالية:** ملف جديد في `src/content/events/<اسم-قصير-بالإنجليزي>.yaml` بنفس خانات الملفات الموجودة. الصورة في `public/images/events/<نفس-الاسم>/image.jpg`. الفعالية القادمة نفس الشي بتاريخ جاي، ومعها `registrationOpen` و`registerUrl` لو فيه تسجيل.
+  - **النوع:** `kind` في ملف الفعالية (`meeting` افتراضيًا، و`course` للدورة)، ومنه قسمها في صفحة الفعاليات (`events#meetings` و`events#courses`). الأنواع كلها في `src/lib/kinds.ts`، والنوع ما يظهر إلا لو له فعالية أو رقم.
+  - **الحضور:** `src/content/record/index.yaml`، قائمة لكل نوع (`meetings` و`courses`…). اللقاءات بس هي اللي تنرسم في الأشكال، والباقي سطر نصي (`src/components/OtherPrograms.astro`). عدد اللقاءات وحضورها ينحسب من هنا في كل مكان، وما ينكتب باليد.
 - **صورة:** الملف في `public/images/photos/<اسم-قصير>/image.jpg`، ومعه `src/content/photos/<نفس-الاسم>.yaml` فيه `caption` و`image` و`order`، و`event` لو تخص لقاء موجود.
 - **مقطع:** `clip.mp4` بجانب الصورة، بلا صوت، أقل من 10 ثواني و2 ميجا. مقطع مقتطفات الترم: `public/images/hero/loop.mp4` ونسخة الجوال `loop-sm.mp4`.
-- **نشرة:** `src/content/newsletter/<رقم>.yaml` بنفس خانات العدد 19، والملف الأصلي في `public/newsletter/<رقم>/pdf.pdf`. الأرقام تنتقل من الملف حرفيًا.
+- **نشرة:** `src/content/newsletter/<رقم>.yaml` بنفس خانات العدد 1، والملف الأصلي في `public/newsletter/<رقم>/pdf.pdf`. الأرقام تنتقل من الملف حرفيًا.
 - **عضو أو قائد الشهر:** ملف في `src/content/honors/<السنة-الشهر-اسم>.yaml` فيه `month` (مثل "2027-01") و`kind` (`member` أو `leader`) و`name` و`unit`، واختياري `why` (سطر) و`photo` ومعها `consent: true` لو وافق صاحبها. الصورة في `public/images/honors/<نفس-الاسم>/photo.jpg`. تظهر طول شهرها وتختفي لحالها.
 - **إعلان في الواجهة:** ملف في `src/content/announcements/<اسم-قصير>.yaml` فيه `title` و`from` و`until` (مثل 2027-01-10)، واختياري `text` و`linkTo` (رابط https أو صفحة من `announceTargets` في `src/content.config.ts`) و`linkLabel`. يظهر من اليوم الأول لين نهاية اليوم الأخير، ولو فيه أكثر من واحد يظهر الأحدث.
 - **الصور** تتصغّر قبل الرفع إلى 1600 بكسل بالكثير. ولا تنرفع صورة فيها شخص ما وافق على النشر.
