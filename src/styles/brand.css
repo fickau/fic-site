@@ -71,7 +71,7 @@ html.look-brand .site .br-tools .lang { font-family: var(--latin); font-size: .8
   /* القائمة: لوح يطلع من فوق الشريط */
   html.br-js .br-top nav { display: none; position: fixed; inset: auto 0 var(--br-dock); z-index: 48; margin: 0; max-height: calc(100dvh - var(--br-dock) - 3rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem 1.25rem .75rem; background: var(--br-surf); border-top: 6px solid var(--citrus); --gt-line: 0; box-shadow: 0 0 0 100vmax color-mix(in srgb, #04130C 62%, transparent); }
   html.br-open .br-top nav { display: block !important; } html.br-open { overflow: hidden; }
-  .br-top nav > ul { display: grid; gap: .1rem; } html.br-js .br-top nav ul.gt-sub.x { display: flex; padding-inline-start: .85rem; } html.look-brand .site .br-top nav .gt-sub .gt-a.gt-a.gt-a { min-width: 44px; }
+  .br-top nav > ul { display: grid; gap: .1rem; }
   .site .br-top nav > ul > li > a:not(.gt-a) { min-height: 46px; font-size: 1.1875rem; font-weight: 700; } .br-top nav .gt-more { padding-inline-start: .85rem; }
 }
 @media (max-width: 370px) { .br-top .logo img { width: 108px; } html.look-brand .site .br-tools :is(.srch-btn, .mode, .lang) { padding-inline: .35rem; } }

@@ -1,6 +1,7 @@
 /* تجميع الأقسام (src/lib/nav.ts): كل أصنافه تبدأ بـ gt-. ما ينزل مع «فخم» (astro.config.mjs).
-   ١) .gt-sub و.gt-more: صفحات القسم داخل القائمة الجانبية وقائمة الجوال.
-   ٢) .gt-tabs: صف التبويبات تحت رأس الصفحة. التنسيق العام يكفي أي شكل جديد، وتحته سطور لكل شكل بلغته. */
+   ١) .gt-sub و.gt-more: صفحات القسم ظاهرة تحته، بلا جافاسكربت.
+   ٢) .gt-b و.gt-pan: القسم زر يفتح قائمته (src/scripts/drop.js). .gt-bar على nav يعني شريط علوي ولوح ينزل، وبدونه توسّع في المكان.
+   ٣) .gt-tabs: صف التبويبات تحت رأس الصفحة. التنسيق العام يكفي أي شكل جديد، وتحته سطور لكل شكل بلغته. */
 
 /* ===== ١) داخل القائمة ===== الروابط الصغيرة في صف واحد تحت القسم. الألوان من --gt-c و--gt-on، والخط الفاصل من --gt-line */
 .gt-sub, .site header nav ul.gt-sub { --gt-row: 44px; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; padding: 0 0 .35rem; list-style: none; border-bottom: var(--gt-line, 0); }
@@ -24,23 +25,98 @@ html.look-note .side { --gt-c: var(--pastel); --gt-on: var(--white); --gt-line: 
 .pk-m .side .gt-sub { padding-inline-start: 10px; }
 
 /* الأشكال اللي لها شريط علوي: الشاشة كاملة على الجوال */
-html[class*="-js"] .site header nav .x > .gt-a, html[class*="-js"] .site header nav .gt-sub.x .gt-a { font-size: 1.0625rem; }
-@media (max-width: 1180px) { html.cr-js .cr-top nav ul.gt-sub.x { display: flex; } html.cr-js .cr-top nav { --gt-c: var(--cr-oc); --gt-on: var(--cr-oc); } html.cr-js .site .cr-top nav .gt-a.gt-a.gt-a[aria-current="page"] { text-decoration-color: currentColor; } }
-@media (max-width: 1100px) {
-  html.ct-js .ct-top nav ul.gt-sub.x, html.rs-js .rs-top nav ul.gt-sub.x, html.look-game.gm-js .gm-top nav ul.gt-sub.x { display: flex; }
-  .ct-top nav { --gt-line: 1px solid var(--ct-line); } .rs-top nav { --gt-line: 1px solid var(--rs-line); }
-  html.ct-js .site .ct-top nav .gt-p, html.rs-js .site .rs-top nav .gt-p { border-bottom: 0; }
-  html.look-game.gm-js .gm-top nav ul.gt-sub.x { gap: 0 1.25rem; } html.look-game .site .gm-top nav .gt-sub, html.look-game .site .gm-top nav .gt-more { padding-inline: .85rem; }
-}
-@media (max-width: 1000px) {
-  html.ln-js .ln-top nav ul.gt-sub.x { display: flex; } .ln-top nav { --gt-line: 1px solid var(--ln-hair); }
-  html.ln-js .site .ln-top nav .gt-p { border-bottom: 0; }
-  /* «الخط»: العمود بطول القائمة نفسها، مو بعدد ثابت من البنود */
-  html.ln-js .ln-top nav > ul { position: relative; } html.ln-js .ln-top nav > ul::before { inset-inline-start: -28px; top: -.5rem; height: calc(100% + 1rem); }
-  html.ln-js .ln-top nav .gt-sub::before { content: none; }
+html[class*="-js"] .site header nav .x > .gt-a { font-size: 1.0625rem; }
+@media (max-width: 1180px) { html.cr-js .cr-top nav { --gt-c: var(--cr-oc); --gt-on: var(--cr-oc); } html.cr-js .site .cr-top nav .gt-a.gt-a.gt-a[aria-current="page"] { text-decoration-color: currentColor; } }
+@media (max-width: 1100px) { html.look-game .site .gm-top nav .gt-more { padding-inline: .85rem; } }
+/* «الخط»: العمود بطول القائمة نفسها، مو بعدد ثابت من البنود */
+@media (max-width: 1000px) { html.ln-js .ln-top nav > ul { position: relative; } html.ln-js .ln-top nav > ul::before { inset-inline-start: -28px; top: -.5rem; height: calc(100% + 1rem); } }
+/* «الهوية» بلا جافاسكربت على الكمبيوتر: اللوح ينفتح بالتأشير أو لوحة المفاتيح */
+@media (min-width: 1000px) { html.look-brand:not(.br-js) .br-top nav li { position: relative; } html.look-brand:not(.br-js) .br-top nav li:is(:hover, :focus-within) > ul.gt-sub { display: grid; position: absolute; top: 100%; inset-inline-start: 0; padding: .5rem 1rem; background: var(--br-surf); box-shadow: 0 14px 30px color-mix(in srgb, var(--on-citrus) 24%, transparent); } }
+
+/* ===== ٢) القائمة المنسدلة =====
+   :is(#_, …) يرفع الأولوية فوق قواعد روابط القائمة في ملف كل شكل، بلا !important.
+   المتغيرات لكل شكل: --gt-pbg الخلفية، --gt-pr الزاوية، --gt-pl الإطار، --gt-ih و--gt-iht لون البند تحت المؤشر، --gt-drop بُعد اللوح عن الزر. */
+:is(#_, .gt-self)[hidden], :is(#_, .gt-pan)[hidden] { display: none; }
+.site .gt-b { position: relative; display: flex; align-items: center; gap: .5rem; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; white-space: nowrap; cursor: pointer; }
+.site .gt-b:is(:hover, [aria-expanded="true"], [aria-current]) { color: var(--head); } .site .gt-b[aria-current] { font-weight: 700; }
+.gt-ch { flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); } .gt-b[aria-expanded="true"] .gt-ch { margin-top: 4px; transform: rotate(-135deg); }
+:is(#_, .gt-pan) { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; } :is(#_, .gt-pan)::before { content: none; }
+:is(#_, .gt-pan) a { position: relative; display: flex; align-items: center; width: auto; min-height: 44px; margin: 0; padding: .1rem .9rem; border: 0; border-radius: var(--gt-ir, 0); background: none; color: var(--gt-c, var(--ink)); font-size: 1.0625rem; font-weight: 500; white-space: nowrap; text-decoration: none; }
+:is(#_, .gt-pan) a::before, :is(#_, .gt-pan) a::after { content: none; }
+:is(#_, .gt-pan) a:hover { background: var(--gt-ih, var(--mint)); color: var(--gt-iht, var(--gt-on, var(--head))); }
+:is(#_, .gt-pan) a[aria-current="page"] { color: var(--gt-on, var(--head)); font-weight: 700; text-decoration: underline; text-decoration-color: var(--gt-u, var(--citrus)); text-decoration-thickness: 3px; text-underline-offset: .4em; }
+/* الشريط العلوي: لوح ينزل تحت الزر. gt-g::after يوصل بينهما عشان ما ينقفل والمؤشر في الطريق */
+.gt-bar .gt-g { position: relative; }
+.gt-bar .gt-g:has(> [aria-expanded="true"])::after { content: ""; position: absolute; top: 100%; inset-inline: 0; height: var(--gt-drop, 12px); }
+.gt-bar :is(#_, .gt-pan) { position: absolute; z-index: 5; top: calc(100% + var(--gt-drop, 12px)); inset-inline-start: var(--gt-in, -.9rem); min-width: 13.5rem; max-width: calc(100vw - 2rem); max-height: calc(100dvh - 7rem); overflow-y: auto; padding: var(--gt-pp, .5rem 0); border: var(--gt-pl, 1px solid var(--line)); border-radius: var(--gt-pr, 0); background: var(--gt-pbg, var(--card)); color: var(--ink); box-shadow: 0 16px 34px color-mix(in srgb, #04130C 20%, transparent); }
+.gt-bar .gt-pan[hidden] { display: none; }
+.gt-bar .gt-pan a:focus-visible { outline-offset: -4px; }
+/* التوسّع في المكان */
+.gt-nav:not(.gt-bar) .gt-b { justify-content: space-between; width: 100%; min-height: 52px; } .gt-nav:not(.gt-bar) .gt-b .gt-ch { margin-inline-end: 6px; }
+.gt-nav:not(.gt-bar) :is(#_, .gt-pan) { padding: 0 0 .5rem; padding-inline-start: .85rem; border-bottom: var(--gt-line, 0); }
+.gt-nav:not(.gt-bar) .gt-pan { --gt-ih: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .site .gt-b { transition: background-color .2s, color .2s; } .gt-ch { transition: transform .25s cubic-bezier(.16, 1, .3, 1), margin .25s; }
+  .gt-pan { animation: gt-in .2s cubic-bezier(.16, 1, .3, 1) both; } @keyframes gt-in { from { opacity: 0; transform: translateY(-6px); } }
+  :is(#_, .gt-pan) a { animation: none; }
 }
 
-/* ===== ٢) التبويبات ===== */
+/* القائمة الجانبية (قمة داكنة، الورقة، فيديو): زر القسم زي روابطها */
+.side .gt-nav .gt-b { min-height: 44px; border-bottom: 1px solid var(--line); color: var(--pk-ink); font-size: 1.0625rem; font-weight: 500; }
+.side .gt-nav .gt-b[aria-expanded="true"] { border-bottom: 0; } .side .gt-nav .gt-b[aria-current] { color: var(--green); font-weight: 700; } .side .gt-nav .gt-b:hover { color: var(--green); }
+.dm .side .gt-nav .gt-b:is([aria-current], :hover) { color: var(--lime); }
+.side .gt-nav { --gt-line: 1px solid var(--line); }
+.side .gt-nav:not(.gt-bar) .gt-pan a { padding-inline: 0; font-size: 1rem; }
+@media (prefers-reduced-motion: no-preference) { html.js-motion .side nav .gt-b { animation: pk-side .6s calc(.15s + var(--n, 0) * .06s) cubic-bezier(.16, 1, .3, 1) both; } }
+@media (min-width: 901px) { .pk.home .side .dk .gt-nav { --gt-line: 1px solid rgba(255, 255, 255, .14); } .site .pk.home .side .gt-nav .gt-b { color: #e6efe9; border-color: rgba(255, 255, 255, .14); } .site .pk.home .side .gt-nav .gt-b:hover { color: var(--white); } .site .pk.home .side .gt-nav .gt-b[aria-current] { color: var(--lime); }
+
+  /* الجزء الشفاف بارتفاع القمة، فلو ما وسع القسم المفتوح (شاشة قصيرة) القائمة تتمرر داخله */
+  .pk.home .side .dk { display: flex; flex-direction: column; } .pk.home .side .dk .gt-nav { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .4) transparent; } .pk.home .side .dk .gt-nav > :focus-visible, .pk.home .side .dk .gt-pan :focus-visible { outline-offset: -3px; } }
+html.look-note .site .side .gt-nav { --gt-line: 1px solid color-mix(in srgb, var(--pastel) 24%, transparent); } html.look-note .site .side .gt-nav .gt-b { color: var(--white); border-color: color-mix(in srgb, var(--pastel) 24%, transparent); } html.look-note .site .side .gt-nav .gt-b:hover { color: var(--pastel); } html.look-note .site .side .gt-nav .gt-b[aria-current] { color: var(--white); text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 3px; text-underline-offset: .4em; }
+.pk-m .side .gt-nav { --gt-line: 0; } .site .pk-m .side .gt-nav .gt-b { width: auto; margin-inline: -4px; padding: 0 14px; border: 0; border-radius: 12px; } .site .pk-m .side .gt-nav .gt-b:hover { background: var(--mint); } .site .pk-m .side .gt-nav .gt-b[aria-current] { background: var(--mint); color: var(--link); } .dm .site .pk-m .side .gt-nav .gt-b[aria-current] { color: var(--citrus); }
+
+/* الحي والسهم: زر القسم تحته خط النوافذ زي باقي الروابط */
+:is(.ct-top, .rs-top) .gt-b::after { content: ""; position: absolute; inset-inline: 0; bottom: 5px; height: 5px; background: repeating-linear-gradient(90deg, var(--citrus) 0 5px, transparent 5px 9px); clip-path: inset(0 0 0 100%); } [dir="ltr"] :is(.ct-top, .rs-top) .gt-b::after { clip-path: inset(0 100% 0 0); }
+.site :is(.ct-top, .rs-top) .gt-b:is(:hover, [aria-current], [aria-expanded="true"])::after { clip-path: inset(0); }
+:is(.ct-top, .rs-top) .gt-nav:not(.gt-bar) .gt-b { font-size: 1.25rem; font-weight: 500; border-bottom: var(--gt-line); } .site :is(.ct-top, .rs-top) .gt-nav:not(.gt-bar) .gt-b[aria-current] { font-weight: 700; } .site :is(.ct-top, .rs-top) .gt-nav:not(.gt-bar) .gt-b[aria-expanded="true"] { border-color: transparent; }
+.site :is(.ct-top, .rs-top) .gt-nav:not(.gt-bar) .gt-b::after { inset-inline-end: auto; width: 32px; bottom: -3px; } .site :is(.ct-top, .rs-top) .gt-nav:not(.gt-bar) .gt-b:not([aria-current])::after { content: none; }
+@media (prefers-reduced-motion: no-preference) { :is(.ct-top, .rs-top) .gt-b::after { transition: clip-path .3s steps(6); } }
+html.dm :is(.ct-top, .rs-top, .gm-top) .gt-bar { --gt-ih: color-mix(in srgb, var(--pastel) 16%, transparent); } html.dm .site .gm-top .gt-b:is(:hover, [aria-expanded="true"]):not([aria-current]) { background: color-mix(in srgb, var(--pastel) 16%, transparent); }
+/* الحي: مبنى نازل من الشريط، سطحه صف نوافذ مضيئة */
+.ct-top .gt-nav { --gt-line: 1px solid var(--ct-line); --gt-drop: calc((var(--ct-top) - 44px) / 2); --gt-pp: 1.1rem 0 .5rem; --gt-pl: 1px solid var(--ct-line); }
+.ct-top .gt-bar :is(#_, .gt-pan) { background: repeating-linear-gradient(90deg, var(--citrus) 0 8px, transparent 8px 14px) .9rem .5rem / calc(100% - 1.8rem) 6px no-repeat, var(--ct-surf); }
+/* السهم: شريط أخضر مطوي فوق، والبند تحت المؤشر يطلع له رأس سهم */
+.rs-top .gt-nav { --gt-line: 1px solid var(--rs-line); --gt-drop: calc((var(--rs-top) - 44px) / 2); --gt-pbg: var(--rs-surf); --gt-pl: 0; --gt-pp: .85rem 0 .5rem; }
+.rs-top .gt-bar :is(#_, .gt-pan) { background: linear-gradient(90deg, var(--citrus) 0 2.25rem, var(--green) 2.25rem) top / 100% 6px no-repeat, var(--gt-pbg); }
+.rs-top .gt-bar :is(#_, .gt-pan) a:is(:hover, :focus-visible)::after { content: ""; position: static; width: 14px; height: 11px; margin-inline-start: auto; background: var(--citrus); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* الحشد: كلام ثقيل وحبات، ولوح بإطار سميك */
+.site .cr-top .gt-b { padding: 0 .8rem .1rem; border-radius: 99px; color: inherit; font-weight: 500; font-size: 1.0625rem; } .site .cr-top .gt-b:is(:hover, [aria-current], [aria-expanded="true"]) { background: color-mix(in srgb, currentColor 13%, transparent); color: inherit; } .site .cr-top .gt-b[aria-current] { font-weight: 700; }
+html.look-crowd:is([data-band="green"], [data-band="emerald"]):not(.cr-past, .cr-open) .site .cr-top .gt-b:is(:hover, [aria-current], [aria-expanded="true"]) { background: color-mix(in srgb, var(--cr-oc) 32%, transparent); }
+.cr-top .gt-bar { --gt-drop: 10px; --gt-in: 0; --gt-pbg: var(--paper); --gt-pl: 3px solid var(--cr-deep); --gt-pr: 26px; --gt-pp: .5rem; --gt-ir: 99px; --gt-c: var(--cr-deep); --gt-on: var(--cr-deep); --gt-ih: var(--citrus); --gt-iht: var(--cr-oc); }
+.cr-top .gt-bar .gt-pan a { font-weight: 700; } .cr-top:has(.gt-bar [aria-expanded="true"]) { z-index: 46; }
+.site .cr-top .gt-nav:not(.gt-bar) .gt-b { width: calc(100% + 2rem); margin-inline: -1rem; padding-inline: 1rem; font-size: 1.5rem; font-weight: 700; } .cr-top .gt-nav:not(.gt-bar) { --gt-u: currentColor; }
+@media (min-width: 1181px) and (max-width: 1400px) { .site .cr-top .gt-b { padding-inline: .6rem; } }
+/* اللعبة: حبات، ولوح مدوّر له حافة تحت زي أزرارها */
+.site .gm-top .gt-b { padding: 0 .85rem; border-radius: 22px; } .site .gm-top .gt-b:is(:hover, [aria-expanded="true"]) { background: var(--mint); } .site .gm-top .gt-b[aria-current] { background: var(--citrus); color: var(--on-citrus); }
+.gm-top .gt-nav { --gt-drop: 10px; --gt-in: 0; --gt-pbg: var(--gm-surf); --gt-pl: 2px solid var(--gm-edge); --gt-pr: 22px; --gt-pp: .5rem; --gt-ir: 16px; }
+.gm-top .gt-bar :is(#_, .gt-pan) { border-bottom-width: 7px; } .gm-top .gt-bar :is(#_, .gt-pan) a[aria-current="page"] { background: var(--citrus); color: var(--on-citrus); text-decoration: none; }
+.site .gm-top .gt-nav:not(.gt-bar) .gt-b { font-size: 1.25rem; font-weight: 500; border-radius: var(--gm-r); } .site .gm-top .gt-nav:not(.gt-bar) .gt-b[aria-current] { font-weight: 700; } .gm-top .gt-nav:not(.gt-bar) :is(#_, .gt-pan) { padding-top: .25rem; }
+/* الخط: خط رفيع واحد نازل، وكل صفحة محطة عليه */
+.site .ln-top .gt-bar .gt-b { background: linear-gradient(var(--ln-c), var(--ln-c)) no-repeat right calc(100% - 6px) / 0 2px; font-size: 1rem; } [dir="ltr"] .ln-top .gt-bar .gt-b { background-position-x: left; } .site .ln-top .gt-bar .gt-b:is(:hover, [aria-current], [aria-expanded="true"]) { background-size: 100% 2px; }
+.ln-top .gt-nav { --gt-line: 1px solid var(--ln-hair); --gt-drop: calc((var(--ln-top) - 44px) / 2); --gt-in: -1.5rem; --gt-pbg: var(--paper); --gt-pl: 1px solid var(--ln-hair); --gt-pp: .6rem 0; --gt-ih: transparent; }
+.ln-top .gt-bar { --ln-at: right 1.4rem; } [dir="ltr"] .ln-top .gt-bar { --ln-at: left 1.4rem; }
+.ln-top .gt-bar :is(#_, .gt-pan) { background: linear-gradient(var(--ln-c), var(--ln-c)) var(--ln-at) top / 2px 100% no-repeat, var(--paper); }
+.ln-top .gt-bar :is(#_, .gt-pan) a { padding-inline: 2.75rem 1.25rem; text-decoration: none; } .ln-top .gt-bar :is(#_, .gt-pan) a:is(:hover, :focus-visible, [aria-current="page"])::before { content: ""; position: absolute; inset-inline-start: calc(1.4rem + 1px); top: 50%; box-sizing: border-box; width: 15px; height: 15px; margin-top: -7.5px; margin-inline-start: -7.5px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ln-c); } .ln-top .gt-bar :is(#_, .gt-pan) a[aria-current="page"]::before { background: var(--citrus); }
+.site .ln-top .gt-nav:not(.gt-bar) .gt-b { font-size: 1.3125rem; border-bottom: 1px solid var(--ln-hair); } .site .ln-top .gt-nav:not(.gt-bar) .gt-b[aria-expanded="true"] { border-color: transparent; }
+.ln-top .gt-nav:not(.gt-bar) .gt-b[aria-current]::before { content: ""; position: absolute; inset-inline-start: -35px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; border-radius: 50%; background: var(--citrus); border: 3px solid var(--paper); box-shadow: 0 0 0 2px var(--ln-c); }
+@media (prefers-reduced-motion: no-preference) { .site .ln-top .gt-b { transition: background-size .35s cubic-bezier(.16, 1, .3, 1), color .2s; } }
+/* الهوية: لوح تحت الحبة، حافته الليمونية زي قائمة الجوال */
+.site .br-top .gt-b { padding: 0 .85rem .1rem; border-radius: 22px; font-weight: 500; } .site .br-top .gt-b:is(:hover, [aria-expanded="true"]) { background: var(--br-soft); } .site .br-top .gt-b[aria-current] { background: var(--citrus); color: var(--on-citrus); font-weight: 700; }
+.br-top .gt-bar { --gt-drop: 18px; --gt-in: 0; --gt-pl: 0; --gt-pbg: var(--br-surf); --gt-pr: 0 0 16px 16px; --gt-pp: .6rem .5rem; --gt-ir: 12px; --gt-ih: var(--br-soft); } .br-top .gt-bar :is(#_, .gt-pan) { border-top: 6px solid var(--citrus); }
+@media (min-width: 1000px) and (max-width: 1100px) { html.look-brand .site .br-top nav > ul > li > :is(a, .gt-b) { padding-inline: .5rem; } }
+.site .br-top .gt-nav:not(.gt-bar) .gt-b { min-height: 46px; font-size: 1.1875rem; font-weight: 700; }
+
+/* ===== ٣) التبويبات ===== */
 .gt-tabs { background: var(--gt-bg, transparent); border-bottom: 1px solid var(--line); }
 .gt-tabs ul { display: flex; gap: var(--gt-gap, clamp(1.25rem, 3vw, 2.25rem)); width: 100%; max-width: var(--gt-w, var(--w)); margin: 0 auto; padding: 0 var(--gt-x, 16px); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .gt-tabs ul::-webkit-scrollbar { display: none; }

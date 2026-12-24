@@ -6,4 +6,4 @@ import { siteNav, inGroup } from '../lib/nav';
 const path = Astro.url.pathname;
 const group = (await siteNav()).find((n) => n.sub.length > 0 && inGroup(n, path));
 ---
-{group && <nav class="gt-tabs" aria-label="صفحات القسم"><ul>{[group, ...group.sub].map((n) => <li><a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a></li>)}</ul></nav>}
+{group && <nav class="gt-tabs" aria-label="صفحات القسم"><ul>{[group, ...group.sub].filter((n) => !('h' in n && n.h)).map((n) => <li><a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}>{n.l}</a></li>)}</ul></nav>}
