@@ -520,6 +520,8 @@ html.look-luxe .b-alm { --lx-glow: color-mix(in srgb, var(--alm) 60%, var(--whit
 html.look-luxe .lx-bsec .lx-people { row-gap: clamp(3.75rem, 7vw, 5.5rem); padding-bottom: 3.5rem; }
 html.look-luxe .lx-board .lx-pc { position: relative; gap: 0; height: 100%; align-content: start; grid-template-rows: auto 1fr; border-radius: .9rem; background: radial-gradient(90% 34% at 50% 100%, color-mix(in srgb, var(--lx-glow) 24%, transparent), transparent), color-mix(in srgb, var(--emerald) 30%, var(--lx-ink)); transition: transform .7s var(--lx-ease); }
 html.look-luxe .lx-board li { isolation: isolate; align-content: stretch; }
+/* توهّج البطاقات يطلع عن حافة البطاقة: القسم يقصّه عرضيًا عشان ما تنسحب الصفحة يمين ويسار على الجوال */
+html.look-luxe .lx-bsec, html.look-luxe .sec:has(> .wrap > .lx-board) { overflow-x: clip; }
 html.look-luxe .lx-board .lx-pc::before { content: ""; position: absolute; z-index: -1; inset: auto -12% -4.4rem; height: 12rem; background: radial-gradient(50% 50% at 50% 50%, var(--lx-glow), color-mix(in srgb, var(--lx-glow) 42%, transparent) 38%, transparent 72%); opacity: .95; transition: opacity .7s, transform .7s var(--lx-ease); }
 html.look-luxe .lx-board .lx-pc::after { content: ""; position: absolute; inset: auto 12% 0; height: 2px; border-radius: 2px; background: linear-gradient(to right, transparent, var(--lx-glow) 25% 75%, transparent); }
 html.look-luxe .lx-board .lx-pc:is(:hover, :focus-visible) { transform: translateY(-8px); }
