@@ -10,7 +10,7 @@ export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'نادي التمويل والاستثمار' },
-    navigation: { 'المحتوى الدوري': ['announcements', 'newsletter', 'events', 'news', 'articles', 'quotes'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
+    navigation: { 'المحتوى الدوري': ['announcements', 'newsletter', 'events', 'news', 'articles', 'quotes'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'members', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
   },
   collections: {
     newsletter: collection({
@@ -92,6 +92,7 @@ export default config({
         slug: fields.text({ label: 'اسم قصير بالإنجليزي للرابط', validation: { isRequired: true } }),
         title: fields.text({ label: 'العنوان', validation: { isRequired: true, length: { min: 5, max: 120 } } }),
         kind: fields.select({ label: 'النوع', defaultValue: 'مقال', options: [{ label: 'بحث', value: 'بحث' }, { label: 'تقرير', value: 'تقرير' }, { label: 'مقال', value: 'مقال' }] }),
+        typeLine: fields.text({ label: 'سطر النوع كما هو على الغلاف (اختياري)', description: 'مثل: بحث · تحليل مالي ومحاسبي' }),
         date: fields.date({ label: 'تاريخ النشر', validation: { isRequired: true } }),
         author: fields.text({ label: 'الجهة أو الكاتب (يظهر في البطاقة)', description: 'مثل: لجنة الأبحاث' }),
         authors: fields.array(fields.object({ name: fields.text({ label: 'الاسم' }), url: fields.url({ label: 'رابط حسابه (اختياري)', description: 'لينكدإن أو X مثلًا' }) }), { label: 'إعداد وكتابة', itemLabel: (p) => p.fields.name.value }),
@@ -272,6 +273,14 @@ export default config({
         contactFormUrl: fields.url({ label: 'رابط نموذج التواصل' }),
         notifyUrl: fields.url({ label: 'رابط نموذج «نبّهني لما يفتح التقديم»', description: 'اختياري. نموذج يجمع بريد من يريد التنبيه عند فتح العضويات (مثل Google Forms). لو تُرك فارغًا يفتح الزر رسالة بريد جاهزة إلى بريد النادي.' }),
         stats: fields.array(fields.object({ value: fields.text({ label: 'الرقم' }), label: fields.text({ label: 'الوصف' }), labelEn: fields.text({ label: 'الوصف بالإنجليزية (للصفحة الإنجليزية)' }) }), { label: 'أرقام النادي في الرئيسية (تظهر من رقمين فأكثر)', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }),
+      },
+    }),
+    members: singleton({
+      label: 'أسماء الأعضاء (فخم)',
+      path: 'src/content/members/index',
+      format: { data: 'yaml' },
+      schema: {
+        names: fields.text({ label: 'الأسماء، كل اسم في سطر', description: 'بموافقة أصحابها فقط، وبدون أسماء القادة لأن لهم بطاقات. لو فاضية يظهر مثال.', multiline: true }),
       },
     }),
     about: singleton({
