@@ -430,33 +430,28 @@ html.look-luxe .site .foot a:hover { color: var(--citrus); }
 html.look-luxe .site .foot img.lg-c { display: none; }
 html.look-luxe .site .foot img.alt { display: block; }
 
-/* قصة التأسيس على فصول */
-html.look-luxe .lx-tale { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-@media (max-width: 900px) { html.look-luxe .lx-tale { grid-template-columns: 1fr; } }
-html.look-luxe .lx-tale header { display: grid; gap: 1rem; align-content: start; }
-html.look-luxe .lx-tale header h2 { margin: 0; font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.4rem); line-height: 1.2; color: var(--emerald); text-wrap: balance; }
-html.look-luxe .lx-tale .motto { margin: .5rem 0 0; display: inline-block; justify-self: start; padding: .35rem .9rem; background: var(--citrus); color: var(--on-citrus); font-weight: 700; font-size: clamp(1rem, .9rem + .4vw, 1.25rem); }
-html.look-luxe .lx-tale .stage { display: grid; gap: 2rem; }
-html.look-luxe .lx-tale .chs { list-style: none; margin: 0; padding: 0; display: grid; }
-html.look-luxe .lx-tale .chs li { grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: clamp(1rem, 3vw, 2rem); align-content: start; }
-html.look-luxe .lx-tale .n { grid-row: 1 / span 2; font-family: var(--latin); font-weight: 700; font-size: clamp(4rem, 2.5rem + 6vw, 8.5rem); line-height: .85; color: transparent; -webkit-text-stroke: 1.5px var(--green); }
-html.look-luxe .lx-tale h3 { margin: .4rem 0 .6rem; font-size: clamp(1.1rem, 1rem + .5vw, 1.4rem); color: var(--green); }
-html.look-luxe .lx-tale .chs p { margin: 0; font-size: clamp(1.1rem, 1rem + .55vw, 1.45rem); line-height: 1.95; color: var(--lx-ink); text-wrap: pretty; }
-html.look-luxe.lx-js .lx-tale .chs li { visibility: hidden; opacity: 0; transform: translateY(14px); }
-html.look-luxe.lx-js .lx-tale .chs li.on { visibility: visible; opacity: 1; transform: none; }
-html.look-luxe:not(.lx-js) .lx-tale .chs { gap: 2rem; } html.look-luxe:not(.lx-js) .lx-tale .chs li { grid-area: auto; } html.look-luxe:not(.lx-js) .lx-tale .ctl { display: none; }
+/* قصة التأسيس كاملة بشكل تحريري */
+html.look-luxe .lx-saga { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 5vh, 3.5rem); }
+html.look-luxe .lx-saga > *, html.look-luxe .lx-saga .thread li, html.look-luxe .lx-saga .thread p { min-width: 0; }
+html.look-luxe .lx-saga .thread, html.look-luxe .lx-saga .thread li { grid-template-columns: minmax(0, 1fr); }
+html.look-luxe .lx-saga header { display: grid; gap: .75rem; }
+html.look-luxe .lx-saga header h2 { margin: 0; font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4.8rem); line-height: 1.15; color: var(--emerald); }
+html.look-luxe .lx-saga .open { position: relative; margin: 0; padding-inline-start: clamp(3.5rem, 7vw, 6rem); display: grid; gap: .6rem; }
+html.look-luxe .lx-saga .open::before { content: "\201D"; position: absolute; inset-inline-start: 0; top: -.15em; font-family: Georgia, serif; font-size: clamp(6rem, 4rem + 8vw, 11rem); line-height: 1; color: var(--citrus); }
+html.look-luxe .lx-saga .open .lead { color: color-mix(in srgb, var(--lx-ink) 65%, transparent); font-size: clamp(1rem, .95rem + .35vw, 1.2rem); }
+html.look-luxe .lx-saga .open .ask { font-size: clamp(1.5rem, 1.1rem + 1.9vw, 2.8rem); line-height: 1.55; font-weight: 700; color: var(--lx-ink); text-wrap: balance; max-width: 58rem; }
+html.look-luxe .lx-saga .thread { list-style: none; margin: 0; margin-inline-start: clamp(1rem, 4vw, 4rem); padding: 0; padding-inline-start: clamp(2rem, 5vw, 4rem); display: grid; gap: clamp(1.75rem, 4vh, 2.75rem); position: relative; max-width: 60rem; }
+html.look-luxe .lx-saga .thread::before, html.look-luxe .lx-saga .thread::after { content: ""; position: absolute; inset-inline-start: 0; top: 0; width: 2px; height: 100%; background: color-mix(in srgb, var(--emerald) 15%, transparent); }
+html.look-luxe .lx-saga .thread::after { height: var(--lx-thread, 100%); background: var(--green); }
+html.look-luxe .lx-saga .thread li { position: relative; display: grid; gap: .5rem; }
+html.look-luxe .lx-saga .thread li::before { content: ""; position: absolute; inset-inline-start: calc(-1 * clamp(2rem, 5vw, 4rem) - 6px); top: .55rem; width: 14px; height: 14px; border-radius: 50%; background: var(--mint); border: 2px solid var(--green); z-index: 1; }
+html.look-luxe .lx-saga .ch { font-size: .85rem; font-weight: 700; color: var(--green); }
+html.look-luxe .lx-saga .thread p { margin: 0; font-size: clamp(1.08rem, 1rem + .45vw, 1.35rem); line-height: 2; color: var(--lx-ink); text-wrap: pretty; }
+html.look-luxe .lx-saga mark { color: inherit; font-weight: 700; background: linear-gradient(color-mix(in srgb, var(--citrus) 55%, transparent), color-mix(in srgb, var(--citrus) 55%, transparent)) 100% 88% / 100% .45em no-repeat; padding-inline: .1em; }
+html.look-luxe .lx-saga .end { display: grid; justify-items: center; text-align: center; gap: 1rem; padding-top: clamp(1rem, 3vh, 2rem); }
+html.look-luxe .lx-saga .cl { margin: 0; font-size: clamp(1.25rem, 1rem + 1.2vw, 2rem); line-height: 1.6; color: var(--emerald); font-weight: 700; max-width: 42rem; text-wrap: balance; }
+html.look-luxe .lx-saga .mt { margin: 0; padding: .45rem 1.2rem; background: var(--citrus); color: var(--on-citrus); font-weight: 700; font-size: clamp(1.1rem, 1rem + .6vw, 1.5rem); }
 @media (prefers-reduced-motion: no-preference) {
-  html.look-luxe.lx-js .lx-tale .chs li { transition: opacity .6s var(--lx-ease), transform .7s var(--lx-ease), visibility 0s linear .7s; }
-  html.look-luxe.lx-js .lx-tale .chs li.on { transition: opacity .7s var(--lx-ease) .15s, transform .8s var(--lx-ease) .15s, visibility 0s; }
+  html.look-luxe.lx-js .lx-saga mark { background-size: 0 .45em; transition: background-size 1.1s var(--lx-ease) .35s; }
+  html.look-luxe.lx-js .lx-saga .in mark { background-size: 100% .45em; }
 }
-html.look-luxe .lx-tale .ctl { display: flex; align-items: center; gap: 1.5rem; }
-html.look-luxe .lx-tale .bars { flex: 1; display: flex; gap: .4rem; }
-html.look-luxe .lx-tale .bars button { all: unset; flex: 1; padding: .7rem 0; cursor: pointer; }
-html.look-luxe .lx-tale .bars i { display: block; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--emerald) 18%, transparent); position: relative; overflow: hidden; }
-html.look-luxe .lx-tale .bars i::after { content: ""; position: absolute; inset: 0; background: var(--green); transform: scaleX(0); transform-origin: right; transition: transform .6s var(--lx-ease); }
-html.look-luxe .lx-tale .bars button.done i::after, html.look-luxe .lx-tale .bars button[aria-current] i::after { transform: none; }
-html.look-luxe .lx-tale .bars button:focus-visible i { outline: 2px solid var(--green); outline-offset: 3px; }
-html.look-luxe .lx-tale .ar { display: flex; gap: .5rem; }
-html.look-luxe .lx-tale .ar button { all: unset; box-sizing: border-box; width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--emerald) 30%, transparent); display: grid; place-items: center; cursor: pointer; color: var(--emerald); transition: background-color .3s, color .3s, border-color .3s; }
-html.look-luxe .lx-tale .ar button:hover, html.look-luxe .lx-tale .ar button:focus-visible { background: var(--emerald); border-color: var(--emerald); color: #fff; }
-html.look-luxe .lx-tale .ar svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

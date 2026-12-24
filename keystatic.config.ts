@@ -283,6 +283,7 @@ export default config({
         storyTitle: fields.text({ label: 'قصة التأسيس: العنوان' }),
         storySub: fields.text({ label: 'قصة التأسيس: العنوان الفرعي' }),
         story: fields.text({ label: 'قصة التأسيس: النص (كل فقرة في سطر، وآخر سطر هو الشعار)', multiline: true }),
+        storyMarks: fields.array(fields.text({ label: 'عبارة' }), { label: 'قصة التأسيس: عبارات تتظلّل بالأخضر (تنكتب حرفيًا مثل النص)', itemLabel: (p) => p.value }),
         storyLabels: fields.array(fields.text({ label: 'عنوان الفصل' }), { label: 'قصة التأسيس: عناوين الفصول (بنفس ترتيب الفقرات)', itemLabel: (p) => p.value }),
         tagline: fields.text({ label: 'وصف النادي في سطر' }),
         base: fields.text({ label: 'المقر والإشراف', multiline: true }),
