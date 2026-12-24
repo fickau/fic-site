@@ -437,7 +437,7 @@ html.look-luxe .lx-saga .thread, html.look-luxe .lx-saga .thread li { grid-templ
 html.look-luxe .lx-saga header { display: grid; gap: .75rem; }
 html.look-luxe .lx-saga header h2 { margin: 0; font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4.8rem); line-height: 1.15; color: var(--emerald); }
 html.look-luxe .lx-saga .open { position: relative; margin: 0; padding-inline-start: clamp(3.5rem, 7vw, 6rem); display: grid; gap: .6rem; }
-html.look-luxe .lx-saga .open::before { content: "\201D"; position: absolute; inset-inline-start: 0; top: -.15em; font-family: Georgia, serif; font-size: clamp(6rem, 4rem + 8vw, 11rem); line-height: 1; color: var(--citrus); }
+html.look-luxe .lx-saga .open::before { content: "\201D"; position: absolute; inset-inline-start: 0; top: -.15em; font-family: var(--latin); font-size: clamp(6rem, 4rem + 8vw, 11rem); line-height: 1; color: var(--citrus); }
 html.look-luxe .lx-saga .open .lead { color: color-mix(in srgb, var(--lx-ink) 65%, transparent); font-size: clamp(1rem, .95rem + .35vw, 1.2rem); }
 html.look-luxe .lx-saga .open .ask { font-size: clamp(1.5rem, 1.1rem + 1.9vw, 2.8rem); line-height: 1.55; font-weight: 700; color: var(--lx-ink); text-wrap: balance; max-width: 58rem; }
 html.look-luxe .lx-saga .thread { list-style: none; margin: 0; margin-inline-start: clamp(1rem, 4vw, 4rem); padding: 0; padding-inline-start: clamp(2rem, 5vw, 4rem); display: grid; gap: clamp(1.75rem, 4vh, 2.75rem); position: relative; max-width: 60rem; }
