@@ -1,0 +1,13 @@
+---
+// نافذة البطاقة اللي تنقلب وتكبر من مكانها في شكل «فخم»: لقادة الأقسام، ولبطاقات العضويات.
+// يفتحها أي زر عليه data-lx-flip، ووجهها الثاني هو العنصر اللي بعد الزر مباشرة. الحركة في src/scripts/luxe.js.
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<dialog class="lx-flipd" data-lx-flipd data-lenis-prevent aria-label={label}>
+  <div class="lx-fcard" data-lx-fcard>
+    <div class="f" data-lx-ff aria-hidden="true"></div>
+    <div class="bk" data-lx-fb></div>
+  </div>
+  <button type="button" class="lx-dlg-x" data-lx-fclose aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+</dialog>
