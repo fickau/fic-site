@@ -164,3 +164,10 @@ html.look-line .site.t-modern .pagehead + .gt-tabs { padding-top: .5rem; } html.
 html.look-brand .gt-tabs { --gt-w: 1440px; --gt-x: var(--br-x); --gt-gap: .5rem; border: 0; background: var(--br-ground); }
 html.look-brand .site .gt-tabs a { min-height: 48px; padding-inline: 1.2rem; color: var(--white); } html.look-brand .site .gt-tabs a::after { content: none; }
 html.look-brand .site .gt-tabs a:hover { background: color-mix(in srgb, var(--on-citrus) 40%, transparent); } html.look-brand .site .gt-tabs a[aria-current="page"] { background: var(--citrus); color: var(--on-citrus); }
+/* النقش: لوح ورق حافته سهم مطوي، والقسم الحالي تحته ميدالية صغيرة */
+.site .mt-top .gt-b { font-weight: 500; }
+.mt-top .gt-nav { --gt-line: 1px solid var(--mt-rule); --gt-drop: calc((var(--mt-top) - 44px) / 2); --gt-in: -1.25rem; --gt-pbg: var(--paper); --gt-pl: 0; --gt-pp: .5rem 0 .6rem; --gt-ih: var(--mt-tint); }
+.mt-top .gt-bar :is(#_, .gt-pan) { border-top: 6px solid var(--citrus); box-shadow: 0 0 0 1px var(--mt-rule), 0 18px 30px color-mix(in srgb, var(--on-citrus) 22%, transparent); } .mt-top .gt-bar :is(#_, .gt-pan) a { padding-inline: 1.25rem; }
+.site .mt-top .gt-bar > ul > li > :is(a, .gt-b)[aria-current]::after { content: ""; position: absolute; inset-inline-start: calc(50% - 7px); bottom: -8px; width: 14px; height: 15px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: radial-gradient(circle, var(--paper) 0 2px, transparent 2.5px) center, var(--green); }
+.site .mt-top .gt-nav:not(.gt-bar) .gt-b { min-height: 56px; font-size: 1.3125rem; font-weight: 700; color: var(--head); border-bottom: var(--gt-line); } .site .mt-top .gt-nav:not(.gt-bar) .gt-b[aria-expanded="true"] { border-color: transparent; } .site .mt-top .gt-nav:not(.gt-bar) .gt-b[aria-current] { color: var(--green-lo); }
+html.look-mint .gt-tabs { --gt-w: 1440px; --gt-x: var(--mt-x); --gt-gap: 2rem; border-bottom: 1px solid var(--mt-rule); } html.look-mint .site .gt-tabs a { min-height: 60px; font-size: 1.125rem; }

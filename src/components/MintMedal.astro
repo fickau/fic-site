@@ -1,0 +1,9 @@
+---
+// شكل «النقش»: الميدالية ثلاث طبقات فوق بعض (src/lib/mint.ts)، كل طبقة svg لحالها حتى تدور بـ transform بس.
+import { medal, MEDAL_BOX } from '../lib/mint';
+import { asset } from '../lib/url';
+interface Props { form: string; id: string; logo?: boolean; class?: string }
+const { form, id, logo = false, class: cls } = Astro.props;
+const m = medal(form, id), at = { viewBox: MEDAL_BOX, focusable: 'false' as const };
+---
+<span class:list={['mt-medal', cls]} aria-hidden="true"><svg class="z" {...at} set:html={m.base} /><svg class="a" {...at} set:html={m.a} /><svg class="b" {...at} set:html={m.b} /><svg class="c" {...at} set:html={m.c} /><svg class="e" {...at} set:html={m.eye} />{logo && <img src={asset('brand/arrow_mark_large.png', Astro.url.pathname)} alt="" width="840" height="481" sizes="180px" />}</span>

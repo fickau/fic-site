@@ -1,0 +1,145 @@
+---
+// الرئيسية بشكل «النقش»: النادي إصدار مطبوع واحد (شهادة نادٍ، مو عملة). خمسة أجزاء:
+// ١) الورقة الكبيرة وميداليتها المحفورة، وعليها أربع نقاط مرقّمة، وتنقلب ويطلع ظهرها سجل الأرقام. ٢) قسيمة آخر لقاء وكعوب آخر 9.
+// ٣) كلمة ولي العهد كما هي. ٤) ورقة لكل مسار عضوية. ٥) كشف الأعضاء والحضور، وعدد النشرة.
+// الرسم من src/lib/mint.ts. كل رقم ونص من محتوى الموقع وينقرأ وقت البناء. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, iso } from '../lib/format';
+import { loadHome } from '../lib/home';
+import { loadEvents } from '../lib/events';
+import { KINDS, countOf, sumOf } from '../lib/kinds';
+import { PICS } from '../lib/brand';
+import { CAP, few, same } from '../lib/mint';
+import MintMedal from './MintMedal.astro';
+import MintBand from './MintBand.astro';
+import Leader from './Leader.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { latest, nextEvent, tracks } = await loadHome();
+const rec = (await getEntry('record', 'index'))?.data;
+const issues = await getCollection('newsletter');
+const every = rec?.meetings ?? [], courses = rec?.courses ?? [], meets = every.slice(-CAP), older = every.slice(0, -CAP), N = meets.length;
+const [MK, CK] = KINDS, year = rec?.year;
+const photos = await getCollection('photos'), events = await loadEvents();
+const info = meets.map((m, i) => {
+  const id = PICS.find(([k]) => m.title.includes(k))?.[1], p = photos.find((x) => x.id === id)?.data;
+  const e = p?.event ? events.find((x) => x.slug === p.event) : undefined;
+  return { ...m, p, e, no: older.length + i + 1, last: i === N - 1, date: e ? (m.title.includes('يومان') ? `من ${arDate(e.date)}` : arDate(e.date)) : '' };
+});
+const total = same(sumOf(older) + info.reduce((s, m) => s + m.count, 0), sumOf(every), 'مجموع الحضور');
+const members = tracks.reduce((s, t) => s + (t.members ?? 0), 0), inYear = year ? ` في ${year}` : '';
+const course = courses.length === 1 ? courses[0] : undefined, ce = course && events.find((x) => x.kind === 'course' && x.title === course.title);
+const num = (n: number) => n.toLocaleString('en-US');
+const micro = ['نادي التمويل والاستثمار', ...meets.map((m) => m.title)].join('   ');
+// النقاط الأربع على رؤوس سداسي الميدالية: يمين فوق، يسار فوق، يمين تحت، يسار تحت
+const points = [
+  members && { k: 'الأعضاء', big: num(members), unit: `${few(members, 'أعضاء', 'عضوًا')}${inYear}`, line: tracks.filter((t) => t.members).map((t) => `${t.name}: ${t.members}`).join('، '), href: page('membership', path), go: 'العضويات' },
+  every.length && { k: MK.title, big: String(every.length), unit: `${few(every.length, MK.few, MK.many)}${inYear}`, line: `${num(total)} حالة حضور`, href: page('events', path) + '#meetings', go: 'كل اللقاءات' },
+  courses.length && { k: CK.title, big: String(courses.length), unit: few(courses.length, CK.few, CK.many), line: `${course ? course.title : countOf(CK, courses.length)}، ${num(sumOf(courses))} حالة حضور`, href: ce ? page(`events/${ce.slug}`, path) : page('events', path) + '#courses', go: ce ? 'صفحة الدورة' : 'كل الدورات' },
+  latest && { k: 'النشرة الأسبوعية', big: String(latest.issue), unit: `العدد ${latest.issue}`, line: latest.title, href: page(`newsletter/${latest.issue}`, path), go: `اقرأ العدد ${latest.issue}` },
+].filter((x) => !!x);
+const back: [string, number][] = ([
+  ['الأعضاء', members], ['اللقاءات', every.length], ['حالات الحضور في اللقاءات', total], ['الدورات', courses.length], ['حالات الحضور في الدورات', sumOf(courses)], ['أعداد النشرة', issues.length],
+] as [string, number][]).filter(([, n]) => n > 0);
+---
+<script is:inline>(function () { var d = document.querySelector('.draft'); if (d) document.documentElement.style.setProperty('--mt-draft', d.offsetHeight + 'px'); })();</script>
+<div class="mt-home" data-mt-home>
+  <section class="mt-hero">
+    <div class="mt-in">
+      <div class="mt-words">
+        <h1 class="title mt-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر"><span aria-hidden="true">جيـــلٌ واعٍ،</span><span aria-hidden="true">اقتصـــادٌ مزدهـــر</span></h1>
+        <p class="mt-lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+        <p class="mt-act"><a class="mt-btn" href={page('membership', path)}>انضم للنادي</a><a class="mt-a" href={page('about', path)}>من نحن</a></p>
+      </div>
+      <div class="mt-issue" data-mt-issue>
+        <input class="mt-flip" type="checkbox" id="mt-flip" role="switch" aria-label="اقلب الورقة" />
+        <div class="mt-turn">
+          <div class="mt-face mt-front" data-mt-front>
+            <i class="mt-under" aria-hidden="true"></i>
+            <div class="mt-paper">
+              <MintBand /><MintBand />
+              <i class="mt-wm" aria-hidden="true" style={`--wm:url(${asset('brand/arrow_mark_large.png', path)})`}></i>
+              <i class="mt-foil" data-mt-foil aria-hidden="true"><b></b><span>{micro}</span></i>
+              <p class="mt-who"><strong>نادي التمويل والاستثمار</strong><span>جامعة الملك عبدالعزيز</span></p>
+              {year && <p class="mt-year"><span>{year}</span></p>}
+            </div>
+            <MintMedal form="main" id="mm" logo class="mt-hub" />
+            <div class="mt-pts" data-mt-pts>
+              {points.map((p, i) => <button type="button" class={`mt-pt p${i + 1}`} aria-expanded="false" aria-controls={`mt-f${i + 1}`} aria-label={p.k}><b aria-hidden="true">{i + 1}</b></button>)}
+              {points.map((p, i) => <div class={`mt-fact p${i + 1}`} id={`mt-f${i + 1}`} role="group" aria-label={p.k} hidden>
+                <p class="n"><b>{p.big}</b><span>{p.unit}</span></p><p>{p.line}</p><a class="mt-a" href={p.href}>{p.go}</a>
+              </div>)}
+            </div>
+          </div>
+          <div class="mt-face mt-back" data-mt-back>
+            <i class="mt-under" aria-hidden="true"></i>
+            <div class="mt-paper">
+              <MintBand /><MintBand />
+              <p class="mt-bt">النادي بالأرقام{year ? <span>{year}</span> : null}</p>
+              <svg class="mt-wv" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#mt-we)" /></svg>
+              <dl class="mt-ledger">{back.map(([k, n]) => <div><dt>{k}</dt><dd>{num(n)}</dd></div>)}</dl>
+            </div>
+          </div>
+        </div>
+        <label class="mt-turnit" for="mt-flip" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M4 9.500C6 6 9 4.500 12.500 4.500c4 0 7 2.300 8 5.500M20 14.500c-2 3.500-5 5-8.500 5-4 0-7-2.300-8-5.500M21 5v5h-5M3 19v-5h5" /></svg><span class="f">اقلب الورقة</span><span class="b">ارجع للوجه</span></label>
+      </div>
+    </div>
+  </section>
+
+  {N > 0 && <section class="mt-meet" id="mt-meet" aria-labelledby="mt-mh">
+    <div class="mt-in">
+      <div class="mt-hd"><h2 id="mt-mh">من لقاءات النادي</h2><a class="mt-a" href={page('events', path)}>كل الفعاليات</a></div>
+      <div class="mt-cps" data-mt-cps>
+        {info.map((m) => <article class="mt-cp" id={`mt-c${m.no}`} role="tabpanel" aria-labelledby={`mt-t${m.no}`} hidden={!m.last}>
+          <div class="mt-cf"><svg width="100%" height="100%" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#mt-wd)" /></svg><p><span>{m.last ? 'آخر لقاء' : 'اللقاء'}</span><b>{m.no}</b></p></div>
+          <div class="mt-cb">
+            <h3>{m.title}</h3>
+            {(m.date || m.e?.place) && <ul>{m.date && <li>{m.date}</li>}{m.e?.time && <li>{m.e.time}</li>}{m.e?.place && <li>{m.e.place}</li>}</ul>}
+            <p class="mt-att"><b>{m.count}</b><span>حالة حضور</span></p>
+            {m.e && <p class="mt-ls"><a class="mt-a" href={page(`events/${m.e.slug}`, path)}>صفحة الفعالية</a></p>}
+          </div>
+          <div class:list={['mt-ph', { no: !m.p }]}>{m.p ? <img src={asset(m.p.image, path)} alt={m.p.caption} width="800" height="450" sizes="(min-width: 900px) 30rem, 92vw" loading="lazy" />
+            : <svg viewBox="-1500 -1500 2000 1650" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">{['', 60, 120, 180, 240, 300].map((a) => <use href="#mma" transform={a ? `rotate(${a})` : undefined} />)}</svg>}</div>
+        </article>)}
+      </div>
+      <div class="mt-stubs" role="tablist" aria-label="اللقاءات" data-mt-stubs style={`--n:${N};--h:${Math.ceil(N / 2)}`}>
+        {info.map((m) => <button type="button" role="tab" id={`mt-t${m.no}`} aria-controls={`mt-c${m.no}`} aria-selected={m.last ? 'true' : 'false'} tabindex={m.last ? undefined : -1} aria-label={`${m.title}: ${m.count} حالة حضور`}><b aria-hidden="true">{m.no}</b></button>)}
+      </div>
+      {older.length > 0 && <p class="mt-old">{`اللقاءات الأقدم: ${older.length}، وحضورها: ${sumOf(older)}`}</p>}
+      {nextEvent && <p class="mt-next" data-next data-date={iso(nextEvent.date)}><b>الفعالية القادمة</b><a class="mt-a" href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a><span>{arDate(nextEvent.date)}</span></p>}
+    </div>
+  </section>}
+
+  <div class="mt-ldr"><Leader /></div>
+
+  <section class="mt-certs" aria-labelledby="mt-jh">
+    <div class="mt-in">
+      <h2 id="mt-jh">العضويات</h2>
+      <ul>{tracks.map((t) => <li class={`c-${t.code}`}><a href={page('membership', path) + `#track-${t.code}`}>
+        <MintBand />
+        <MintMedal form={t.code} id={`mc${t.code}`} />
+        {t.members && <span class="n"><b>{t.members}</b> {few(t.members, 'أعضاء', 'عضوًا')}{inYear}</span>}
+        <strong>{t.name}</strong>
+        <span class="s">{t.audience}</span>
+        <span class="g"><i>تفاصيل العضوية</i><em>{t.open ? 'التقديم مفتوح' : 'التقديم مغلق حاليًا'}</em></span>
+      </a></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="mt-state" aria-labelledby="mt-sh">
+    <div class="mt-in">
+      <div class="mt-st">
+        <h2 id="mt-sh">النادي بالأرقام</h2>
+        {members > 0 && <><h3>الأعضاء{inYear}</h3><dl class="mt-ledger">{tracks.filter((t) => t.members).map((t) => <div><dt>{t.name}</dt><dd>{num(t.members!)}</dd></div>)}<div class="sum"><dt>المجموع</dt><dd>{num(members)}</dd></div></dl></>}
+        {rec && <><h3>حالات الحضور{inYear}</h3><dl class="mt-ledger">{KINDS.filter((k) => rec[k.list].length).map((k) => <div><dt>{countOf(k, rec[k.list].length)}</dt><dd>{num(sumOf(rec[k.list]))}</dd></div>)}<div class="sum"><dt>المجموع</dt><dd>{num(KINDS.reduce((s, k) => s + sumOf(rec[k.list]), 0))}</dd></div></dl></>}
+      </div>
+      {latest && <a class="mt-nl" href={page(`newsletter/${latest.issue}`, path)}>
+        <span class="mt-fold"><span class="mt-l1"><b>النشرة الأسبوعية</b><span>{arDate(latest.date)}</span></span>
+          <svg class="mt-no" viewBox="0 0 400 330" aria-hidden="true" focusable="false"><text x="200" y="318" text-anchor="middle">{latest.issue}</text><text x="200" y="318" text-anchor="middle">{latest.issue}</text></svg></span>
+        <span class="mt-fold b"><strong>{latest.title}</strong><i>{`اقرأ العدد ${latest.issue}`}</i></span>
+      </a>}
+    </div>
+  </section>
+  <Dated />
+</div>

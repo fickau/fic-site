@@ -1,0 +1,11 @@
+---
+// شكل «النقش»: النقوش المتكررة، تتعرّف مرة في كل صفحة ويستخدمها الشريط والأرقام الكبيرة وأعمدة الحضور.
+import { BAND, wavePattern } from '../lib/mint';
+const w = wavePattern();
+---
+<svg class="mt-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="mt-bp" width={BAND.w} height={BAND.h} patternUnits="userSpaceOnUse" set:html={BAND.svg} />
+    {['mt-wp', 'mt-wd', 'mt-we'].map((id) => <pattern id={id} width={w.w} height={w.h} patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><path d={w.d} /></pattern>)}
+  </defs>
+</svg>

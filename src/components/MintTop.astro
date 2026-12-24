@@ -1,0 +1,27 @@
+---
+// شكل «النقش»: الشريط العلوي (الشعار، الأقسام، البحث، زر الانضمام) وتحته شريط السهم المطوي.
+import NavList from './NavList.astro';
+import Search from './Search.astro';
+import MintDefs from './MintDefs.astro';
+import MintBand from './MintBand.astro';
+import { asset, page } from '../lib/url';
+interface Props { cta: { label: string; to: string; date: string } | null; progress?: boolean }
+const { cta, progress } = Astro.props;
+const path = Astro.url.pathname;
+---
+<MintDefs />
+<header class="mt-top" data-mt-top>
+  <a class="logo" href={page('', path)}><img src={asset('brand/club_horizontal_color.png', path)} alt="نادي التمويل والاستثمار، الصفحة الرئيسية" width="520" height="144" /></a>
+  <nav id="mt-nav" aria-label="أقسام الموقع">
+    <NavList />
+    <a class="mt-lang2" href={page('en', path)} lang="en" hreflang="en">English</a>
+  </nav>
+  <div class="mt-tools">
+    <Search />
+    <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
+    {cta ? <a class="mt-join" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a> : <a class="mt-join" href={page('membership', path)}>انضم للنادي</a>}
+    <button class="mt-menu" type="button" aria-expanded="false" aria-controls="mt-nav" hidden>القائمة</button>
+  </div>
+  {progress && <div class="rb" aria-hidden="true" hidden><i></i></div>}
+</header>
+<MintBand />

@@ -12,6 +12,7 @@ export const LOOKS = [
   { key: 'game', label: 'اللعبة', name: 'اللعبة', about: 'ترم النادي مرحلة تمشيها: طالب صغير يمشي مع التمرير، وكل عملة في الطريق حالة حضور واحدة، والعدّاد فوق يجمعها لقاءً بعد لقاء. رسم مسطح بألوان الهوية، ونفس المرحلة ليلًا في الوضع الداكن.' },
   { key: 'line', label: 'الخط', name: 'الخط', about: 'الشكل الخامس: الموقع كله مرسوم بخط واحد متصل، خط النادي الصاعد. يمشي مع التمرير، ويصير رسمًا بيانيًا وحبلًا للصور وفروعًا للعضويات، وينتهي سهمًا عند «انضم للنادي». هادئ، بلا صناديق، وشريط علوي بدل القائمة الجانبية.' },
   { key: 'brand', label: 'الهوية', name: 'الهوية', about: 'الموقع من هوية النادي نفسها: أسهم الشعار الثلاثة مجسّمة، والأشرطة المائلة تحت الكلام، وبطاقة بوست الفعالية، وخلفيات النادي (فاتحة، وأسهم، وسداسيات، وخريطة). كل حركة هي حركة عنصر من الهوية، واللقاءات رسم بحجم ثابت يتبدّل بالضغط.' },
+  { key: 'mint', label: 'النقش', name: 'النقش', about: 'النادي إصدار مطبوع واحد: ورقة كبيرة على أخضر غامق، وفي وسطها ميدالية محفورة من سداسي الشعار وطيّات سهمه، تنقلب ويطلع ظهرها سجل أرقام النادي. اللقاءات قسائم بكعوب مرقّمة، والعضويات ثلاث أوراق، والصفحات سجلات مسطّرة.' },
 ] as const;
 export type LookKey = (typeof LOOKS)[number]['key'];
 // «مع الأفكار الإبداعية» (طلب 23 ديسمبر): نسخة ثانية من كل شكل تُبنى مع SITE_IDEAS=1 تحت /plus و/plus-video و/plus-note و/plus-luxe.
@@ -25,7 +26,7 @@ const BASE_ROW: { look: LookKey; label: string; dir: string }[] = [
 export const BAR: { title: string; ideas: boolean; items: typeof BASE_ROW }[] = [
   { title: 'الأساس:', ideas: false, items: BASE_ROW },
   { title: 'مع الأفكار الإبداعية:', ideas: true, items: BASE_ROW.map((l) => ({ ...l, dir: l.dir ? `plus-${l.dir}` : 'plus' })) },
-  { title: 'الجديدة:', ideas: false, items: (['city', 'crowd', 'rise', 'game', 'line', 'brand'] as const).map((k) => ({ look: k, label: LOOKS.find((l) => l.key === k)!.label, dir: k === 'brand' ? 'identity' : k })) },
+  { title: 'الجديدة:', ideas: false, items: (['city', 'crowd', 'rise', 'game', 'line', 'brand', 'mint'] as const).map((k) => ({ look: k, label: LOOKS.find((l) => l.key === k)!.label, dir: k === 'brand' ? 'identity' : k })) },
 ];
 // SITE_LOOK (متغير بيئة وقت البناء) يغلب الإعداد: به تُبنى نسخة «شكل الفيديو» في /video للمقارنة.
 export const lookOf = (v?: string | null): LookKey => {
