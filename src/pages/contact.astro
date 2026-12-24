@@ -5,13 +5,13 @@ import { getEntry, getCollection } from 'astro:content';
 import { asset } from '../lib/url';
 import Icon from '../components/Icon.astro';
 import PartnerList from '../components/PartnerList.astro';
-import { CLUB_EMAIL } from '../lib/club';
+import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
 const a = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
 const formUrl = settings?.contactFormUrl;
 // حسابات النادي تُقرأ من إعدادات الموقع، حتى لا يبقى حساب قديم مكتوبًا باليد.
 const accounts = [{ l: 'منصة X', u: settings?.social.x }, { l: 'إنستقرام', u: settings?.social.instagram }, { l: 'تيك توك', u: settings?.social.tiktok }].filter((s) => s.u);
-const handle = (u: string) => '@' + u.replace(/\/+$/, '').split('/').pop()!.replace(/^@/, '');
+const handle = (u: string) => '@' + u.replace(/\/+$/, '').split('/').pop()!.replace(/^@/, '').toLowerCase(); // كل الحسابات بأحرف صغيرة، والرابط نفسه ما يتغيّر
 const partners = (await getCollection('partners')).map((e) => e.data).sort((x, y) => x.order - y.order);
 const path = Astro.url.pathname;
 ---
@@ -23,7 +23,7 @@ const path = Astro.url.pathname;
         <h2 class="h2"><span>قنوات التواصل</span></h2>
         <div>
           {accounts.map((s) => <div class="kv"><h3 class="h3">{s.l}</h3><p><a href={s.u} rel="noopener"><span class="handle">{handle(s.u!)}</span></a></p></div>)}
-          {settings?.social.linkedin && <div class="kv"><h3 class="h3">لينكدإن</h3><p><a href={settings.social.linkedin} rel="noopener"><span class="handle">صفحة النادي على لينكدإن</span></a></p></div>}
+          {settings?.social.linkedin && <div class="kv"><h3 class="h3">لينكدإن</h3><p><a href={settings.social.linkedin} rel="noopener"><span class="handle">Finance &amp; Investment Club</span></a></p></div>}
           <div class="kv"><h3 class="h3">البريد</h3><p><a href={`mailto:${CLUB_EMAIL}`}><span class="handle">{CLUB_EMAIL}</span></a></p></div>
         </div>
       </div>
@@ -71,12 +71,13 @@ const path = Astro.url.pathname;
     <div class="wrap">
       <h2 class="h2"><span>القيمة المضافة للشريك الاستراتيجي</span></h2>
       <div class="cols3">{a.partnerValue.map((x) => <div class="corner"><h3 class="h3">{x.title}</h3><p>{x.body}</p></div>)}</div>
-      <div style="margin-top:2rem"><a class="btn dark" href={asset('files/club-profile.pdf', Astro.url.pathname)}>افتح الملف التعريفي للنادي</a></div>
+      <div class="pacts"><a class="btn" href={PARTNERS_FORM} rel="noopener">قدّم طلب رعاية أو شراكة</a><a class="btn dark" href={asset('files/club-profile.pdf', Astro.url.pathname)}>افتح الملف التعريفي للنادي</a></div>
     </div>
   </section>
 </Base>
 
 <style>
+  .pacts { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
   .ptab { display: grid; gap: 1rem; padding-top: 1.5rem; }
   .ptab .h3 { margin: 0; }
   :global(.tabs-on) .vh-tabs { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
