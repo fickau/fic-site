@@ -80,7 +80,8 @@ html.look-mint .mt-act { display: flex; flex-wrap: wrap; align-items: center; ga
 .mt-year { position: absolute; top: calc(28px + 4.2cqh); left: 21cqw; font: 800 6.6cqw/1.35 var(--latin); color: var(--head); letter-spacing: -.02em; }
 .mt-foil { position: absolute; top: 28px; bottom: 28px; left: 7cqw; width: 10cqw; background: var(--citrus); overflow: hidden; } .mt-foil span { position: absolute; top: 0; left: 50%; writing-mode: vertical-rl; transform: translateX(-50%); font-size: 2.7cqw; line-height: 1.4; font-weight: 700; color: var(--on-citrus); white-space: nowrap; }
 .mt-foil b { position: absolute; inset: -30% 0; background: linear-gradient(160deg, transparent 38%, var(--mt-hi) 46%, var(--white) 50%, var(--mt-hi) 54%, transparent 62%); opacity: .8; }
-.mt-wm { position: absolute; inset: 28px 0; }
+.mt-wm { position: absolute; inset: 28px 0; background: var(--emerald); opacity: 0; -webkit-mask: var(--wm) 50% 0 / 15cqw auto; mask: var(--wm) 50% 0 / 15cqw auto; }
+@media (hover: hover) and (min-width: 900px) { .mt-wm { -webkit-mask: var(--wm) 50% 0 / 15cqw auto, radial-gradient(circle 9rem at var(--lx, 50%) var(--ly, 50%), black 30%, transparent) 0 0 / 100% 100% no-repeat; -webkit-mask-composite: source-in; mask: var(--wm) 50% 0 / 15cqw auto, radial-gradient(circle 9rem at var(--lx, 50%) var(--ly, 50%), black 30%, transparent) 0 0 / 100% 100% no-repeat; mask-composite: intersect; } .mt-wm.lit { opacity: .3; } }
 .mt-hub { position: absolute !important; top: 57.5%; left: 59%; width: 97cqw; translate: -50% -50%; }
 /* النقاط على رؤوس السداسي */
 .mt-pts { position: absolute; top: 57.5%; left: 59%; width: 97cqw; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; } .mt-pts > * { pointer-events: auto; }
@@ -145,6 +146,36 @@ html.look-mint .site .mt-nl { display: block; color: var(--head); text-decoratio
 .mt-l1 { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: .8rem; border-bottom: 1px solid var(--mt-rule); } .mt-l1 b { font-size: 1.375rem; } .mt-l1 span { color: var(--muted); font-weight: 500; }
 .mt-no { display: block; width: 100%; height: auto; } .mt-no text { font: 800 420px/1 var(--latin); fill: var(--emerald); stroke: var(--emerald); stroke-width: 9; stroke-linejoin: miter; } .mt-no text + text { fill: url(#mt-wp); stroke: none; }
 .mt-fold strong { display: block; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem); line-height: 1.5; text-wrap: balance; } .mt-fold i { display: inline-block; margin-top: .75rem; font-style: normal; font-weight: 700; text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 3px; text-underline-offset: .45em; }
+
+html.look-mint .mt-certs .mt-m2 { fill: var(--c-bg); }
+
+/* ===== الحركة: مرة وحدة، transform و opacity بس ===== */
+@media (prefers-reduced-motion: no-preference) {
+  /* ١) الميدالية: ثلاث طبقات تدور عكس بعض لين تنطبق، ومع التمرير تنزاح درجة أو درجتين */
+  .mt-hub svg { will-change: transform; }
+  @keyframes mt-fade { from { opacity: 0; } }
+  .mt-hub .a { animation: mt-ra 1.5s cubic-bezier(.3, .6, .2, 1) both; } .mt-hub .b { animation: mt-rb 1.5s cubic-bezier(.3, .6, .2, 1) both; } .mt-hub .c { animation: mt-rc 1.5s cubic-bezier(.3, .6, .2, 1) both; }
+  @keyframes mt-ra { from { transform: rotate(-8deg) scale(.96); opacity: 0; } 9% { opacity: 1; } } @keyframes mt-rb { from { transform: rotate(6deg) scale(.96); opacity: 0; } 9% { opacity: 1; } } @keyframes mt-rc { from { transform: rotate(-4deg) scale(.96); opacity: 0; } 9% { opacity: 1; } }
+  @supports (animation-timeline: scroll()) {
+    .mt-hub .a { animation: mt-ra 1.5s cubic-bezier(.3, .6, .2, 1) both, mt-sa linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 100vh; } .mt-hub .b { animation: mt-rb 1.5s cubic-bezier(.3, .6, .2, 1) both, mt-sb linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 100vh; }
+    @keyframes mt-sa { to { rotate: 2deg; } } @keyframes mt-sb { to { rotate: -2deg; } }
+    .mt-foil b { animation: mt-sheen linear both; animation-timeline: scroll(root); animation-range: 0 90vh; } @keyframes mt-sheen { from { transform: translateY(-42%); } to { transform: translateY(42%); } }
+  }
+  /* ٢) القلب */
+  .flipped .mt-turn { animation: mt-ov .95s cubic-bezier(.4, 0, .2, 1), mt-up .95s; } .flipped .mt-flip:not(:checked) ~ .mt-turn { animation-name: mt-bk, mt-up2; } @keyframes mt-ov { from { transform: rotateY(0); } to { transform: rotateY(180deg); } } @keyframes mt-bk { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
+  @keyframes mt-up { 50% { translate: 0 0 90px; } } @keyframes mt-up2 { 50% { translate: 0 0 90px; } }
+  .flipped .mt-face { transition: visibility 0s .42s; } 
+  /* ٣) بطاقة النقطة، والأزرار، والعلامة المائية */
+  .mt-fact { animation: mt-rise .22s var(--mt-out); } @keyframes mt-rise { from { opacity: 0; transform: translateY(8px); } }
+  html.look-mint .site :is(.mt-btn, .mt-join, .mt-turnit, .mt-stubs button) { transition: background-color .15s, color .15s, transform .12s; } html.look-mint .site :is(.mt-btn, .mt-join, .mt-turnit, .mt-stubs button, .mt-pt):active { transform: scale(.97); } .mt-wm { transition: opacity .2s; } .mt-pt b { transition: background-color .15s, color .15s; }
+  .mt-wm.pass { animation: mt-pass 2.2s .9s ease-in-out both; } @keyframes mt-pass { 0%, 100% { opacity: 0; } 45% { opacity: .2; } }
+  /* ٤) القسيمة والأوراق تدخل من العمق */
+  :is(.mt-cps, .mt-certs li).wait { opacity: 0; } :is(.mt-cps, .mt-certs li).wait.on { animation: mt-deep .9s calc(var(--d, 0) * 85ms) var(--mt-in) both; } @keyframes mt-deep { from { opacity: 0; transform: perspective(1200px) rotateX(15deg) translateY(50px); } to { opacity: 1; transform: none; } }
+  .mt-cp.in :is(.mt-cf p, .mt-cb > *, .mt-ph > *) { animation: mt-rise .3s var(--mt-out); }
+  .mt-nl.wait .b { transform: rotateX(-82deg); } .mt-nl.wait.on .b { transform: rotateX(-14deg); transition: transform .9s .15s var(--mt-in); }
+  html.look-mint .site .mt-certs a:hover .mt-medal .a { rotate: 6deg; } .mt-certs .mt-medal .a { transition: rotate .6s var(--mt-out); }
+  html.mt-open .mt-top nav { animation: mt-fade .2s both; }
+}
 
 /* ===== التذييل ===== */
 html.look-mint .site.t-modern .foot { position: relative; margin-top: 0; padding: 0; background: var(--mt-deep); color: var(--white); border: 0; }

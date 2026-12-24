@@ -27,6 +27,22 @@
   var flip = $('.mt-flip', issue);
   flip.addEventListener('change', function () { open(-1); issue.classList.add('flipped'); });
   flip.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); flip.click(); } });
+  // العلامة المائية: تبان في دائرة ضوء مع المؤشر. وعلى الجوال تطلع مرة وتروح
+  var wm = $('.mt-wm', issue), paper = wm && wm.parentNode, raf = 0;
+  if (wm && move) {
+    if (window.matchMedia('(hover: hover) and (min-width: 900px)').matches) {
+      paper.parentNode.addEventListener('pointermove', function (e) {
+        if (raf) return;
+        raf = requestAnimationFrame(function () { raf = 0; var r = wm.getBoundingClientRect(); wm.style.setProperty('--lx', (e.clientX - r.left) + 'px'); wm.style.setProperty('--ly', (e.clientY - r.top) + 'px'); wm.classList.add('lit'); });
+      });
+      paper.parentNode.addEventListener('pointerleave', function () { wm.classList.remove('lit'); });
+    } else wm.classList.add('pass');
+  }
+  // القسيمة والأوراق والعدد: تدخل مرة لما تنشاف
+  if (move) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { threshold: .18 });
+    $$('.mt-cps, .mt-certs li, .mt-nl').forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) return; el.classList.add('wait'); el.style.setProperty('--d', el.tagName === 'LI' && window.innerWidth > 699 ? [].indexOf.call(el.parentNode.children, el) : 0); io.observe(el); });
+  }
   // ٤) الكعوب: ضغط وأسهم لوحة المفاتيح، ومكان القسيمة ثابت
   var stubs = $('[data-mt-stubs]');
   if (stubs) {
