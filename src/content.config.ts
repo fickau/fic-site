@@ -156,6 +156,8 @@ const articles = defineCollection({
   schema: z.object({
     title: z.string().min(5).max(120),
     kind: z.enum(['بحث', 'تقرير', 'مقال']).default('مقال'),
+    // typeLine: سطر النوع كما هو مطبوع على الغلاف (اختياري)، يظهر على غلاف البحث في شكل «فخم»
+    typeLine: z.string().optional(),
     date: z.coerce.date(),
     author: z.string().optional(),
     // طلب رئيس النادي (12 ديسمبر): روابط لحسابات كتّاب البحث، وخانة لقادة النادي.
@@ -225,6 +227,13 @@ const photos = defineCollection({
   }),
 });
 
+// أسماء أعضاء النادي (صفحة الفريق في شكل «فخم»): كل اسم في سطر. لا تُضاف إلا بموافقة أصحابها، والمستودع عام.
+// وهي فاضية يظهر مثال معلّم.
+const members = defineCollection({
+  loader: yaml('members'),
+  schema: z.object({ names: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)) }),
+});
+
 // «قالوا عن النادي»: كلام حقيقي فقط، ولا يظهر إلا بموافقة صاحبه (consent).
 const quotes = defineCollection({
   loader: yaml('quotes'),
@@ -268,4 +277,4 @@ const honors = defineCollection({
   }),
 });
 
-export const collections = { announcements, newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz, honors };
+export const collections = { announcements, members, newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz, honors };

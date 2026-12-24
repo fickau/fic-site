@@ -14,7 +14,7 @@ html.look-luxe .draft { position: relative; z-index: 40; }
 
 /* ---------- الرأس والقائمة ---------- */
 html.look-luxe .lx-head { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(.9rem, 2vw, 1.5rem) var(--lx-pad); transition: background-color .5s var(--lx-ease), padding .5s var(--lx-ease), backdrop-filter .5s; }
-html.look-luxe .lx-head.solid { background: rgba(4, 19, 12, .78); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); padding-block: .75rem; }
+html.look-luxe .lx-head.solid { background: rgba(4, 19, 12, .86); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); padding-block: .75rem; }
 html.look-luxe .draft ~ .lx-head:not(.past) { top: var(--lx-draft, 0px); }
 html.look-luxe .lx-logo img { height: clamp(2rem, 3.2vw, 2.6rem); width: auto; display: block; }
 html.look-luxe .lx-logo img.c { display: none; }
@@ -39,7 +39,7 @@ html.look-luxe .lx-bar .dd { list-style: none; margin: 0; padding: .5rem 1rem; p
 html.look-luxe .lx-bar li.has:hover .dd, html.look-luxe .lx-bar li.has:focus-within .dd { opacity: 1; visibility: visible; transform: none; }
 html.look-luxe .lx-bar .dd a { font-weight: 500; }
 html.look-luxe .lx-act { display: flex; align-items: center; gap: clamp(.5rem, 1.4vw, 1.25rem); }
-html.look-luxe .lx-head .lang { font-family: var(--latin); font-size: .8rem; letter-spacing: .14em; color: rgba(255, 255, 255, .8); text-decoration: none; padding: .5rem; }
+html.look-luxe .lx-head .lang { font-family: var(--latin); font-size: .8rem; letter-spacing: .14em; color: #fff; text-decoration: none; padding: .5rem; }
 html.look-luxe .lx-head .lang:hover { color: #fff; }
 html.look-luxe .lx-cta { font-weight: 700; font-size: .95rem; color: var(--on-citrus); background: var(--citrus); text-decoration: none; padding: .6rem 1.1rem; border-radius: 999px; white-space: nowrap; transition: transform .4s var(--lx-ease), background-color .3s; }
 html.look-luxe .lx-cta:hover { background: var(--pastel); transform: translateY(-1px); }
@@ -105,15 +105,11 @@ html.look-luxe .lx-statement .lx-k, html.look-luxe .lx-nums .lx-k { color: var(-
 html.look-luxe .lx-big { margin: 0; max-width: 64rem; font-size: clamp(1.7rem, 1rem + 3vw, 3.6rem); line-height: 1.55; font-weight: 700; color: #fff; text-wrap: pretty; }
 html.look-luxe .lx-more { display: inline-flex; align-items: center; gap: .6rem; margin-top: 2.5rem; color: #fff; font-weight: 700; text-decoration: none; border-bottom: 1px solid rgba(134, 194, 66, .6); padding-bottom: .35rem; transition: gap .4s var(--lx-ease), border-color .3s; }
 html.look-luxe .lx-more::after { content: "←"; color: var(--citrus); }
+html.look-luxe .site.en .lx-more::after { content: "→"; }
 html.look-luxe .lx-more:hover { gap: 1rem; border-color: var(--citrus); }
 
 html.look-luxe .lx-nums { margin-top: clamp(3.5rem, 9vh, 6rem); }
 html.look-luxe .lx-adsec { overflow: hidden; padding-top: clamp(2rem, 6vh, 4rem); }
-html.look-luxe .lx-stats { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; column-gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); border-top: 1px solid color-mix(in srgb, var(--emerald) 22%, transparent); }
-html.look-luxe .lx-stats li { min-width: 0; padding: clamp(1.5rem, 4vh, 2.5rem) 0; border-bottom: 1px solid color-mix(in srgb, var(--emerald) 22%, transparent); }
-html.look-luxe .lx-stats b { display: block; font-family: var(--latin); font-weight: 700; font-size: clamp(2.6rem, 1.6rem + 2.6vw, 4.5rem); line-height: 1; color: var(--emerald); text-align: right; white-space: nowrap; }
-html.look-luxe .site.en .lx-stats b { text-align: left; }
-html.look-luxe .lx-stats span { display: block; margin-top: .9rem; color: color-mix(in srgb, var(--lx-ink) 70%, transparent); }
 html.look-luxe .lx-band { white-space: nowrap; direction: rtl; }
 html.look-luxe .lx-band > div { display: inline-flex; gap: 2.5rem; transform: translate3d(var(--lx-x, 0px), 0, 0); will-change: transform; }
 html.look-luxe .lx-band span { display: inline-flex; align-items: center; gap: 2.5rem; font-family: var(--text); font-weight: 700; font-size: clamp(2.6rem, 1.5rem + 5vw, 6.5rem); color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--emerald) 55%, transparent); }
@@ -151,8 +147,6 @@ html.look-luxe .lx-vl li:hover { color: var(--citrus); }
 html.look-luxe .lx-vl li:not(:last-child)::after { content: ""; width: .22em; height: .22em; border-radius: 50%; background: var(--citrus); }
 /* قيادة النادي على طريقة «قيادتنا» في srmg.com: خلفية فاتحة، صور طولية بالأبيض والأسود تتلوّن عند التأشير، والاسم والمنصب تحتها بلا صناديق */
 html.look-luxe .lx-leaders { background: transparent; color: var(--ink); }
-html.look-luxe .lx-leaders .lx-k { color: var(--green); }
-html.look-luxe .lx-leaders .lx-k i { background: var(--green); }
 html.look-luxe .lx-people { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.25rem, 2.5vw, 2.25rem) clamp(1rem, 2vw, 1.75rem); }
 @media (max-width: 1000px) { html.look-luxe .lx-people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 html.look-luxe .lx-people li { min-width: 0; display: grid; gap: 1rem; align-content: start; }
@@ -168,9 +162,7 @@ html.look-luxe .lx-people .tx b { order: -1; color: var(--ink); font-size: clamp
 html.look-luxe .lx-people .tx small { color: var(--muted); font-size: .9rem; line-height: 1.6; }
 @media (max-width: 600px) { html.look-luxe .lx-people .tx b { font-size: .98rem; } html.look-luxe .lx-people .tx small { font-size: .8rem; } }
 /* قادة الأقسام واللجان: نفس بطاقات القيادة، كل قسم بطاقتين (قائد ونائب) واسم القسم فوقها */
-html.look-luxe .lx-units { background: transparent; color: var(--ink); padding-top: 0; }
-html.look-luxe .lx-units .lx-k { color: var(--green); padding-top: clamp(3rem, 8vh, 5rem); border-top: 1px solid var(--line); }
-html.look-luxe .lx-units .lx-k i { background: var(--green); }
+html.look-luxe .lx-units { background: transparent; }
 html.look-luxe .lx-ubs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 3vw, 3rem); margin-top: 1.5rem; }
 @media (max-width: 800px) { html.look-luxe .lx-ubs { grid-template-columns: 1fr; } }
 html.look-luxe .lx-ub header { display: grid; gap: .3rem; padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
@@ -295,11 +287,6 @@ html.look-luxe .lx-bsec .lx-blead { margin: .5rem 0 0; color: var(--muted); max-
 html.look-luxe .lx-bsec .lx-people { margin-top: 1.75rem; }
 html.look-luxe .lx-people.lx-board .ph img:not(.mk) { filter: none; }
 html.look-luxe .lx-people.lx-board .ph { background: linear-gradient(to bottom, var(--green-hi), var(--emerald)); }
-/* مجلس الخبراء وشبكة الخريجين: العنوان واضح، ولون كل مجلس إطار حول الصور */
-html.look-luxe .lx-bsec .lx-k { color: var(--lx-ink); font-size: 1rem; }
-html.look-luxe .lx-bsec.b-exp .lx-k i { background: var(--exp); } html.look-luxe .lx-bsec.b-alm .lx-k i { background: var(--alm); }
-html.look-luxe .lx-bsec.b-exp .lx-people .ph { border: 3px solid var(--exp); }
-html.look-luxe .lx-bsec.b-alm .lx-people .ph { border: 3px solid var(--alm); }
 /* بطاقات قادة الأقسام بالأسماء: تنقلب وتكبر وتظهر النبذة */
 html.look-luxe .lx-flips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(0, 12.5rem)); gap: 1rem; }
 @media (max-width: 520px) { html.look-luxe .lx-flips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -404,20 +391,7 @@ html.look-luxe.dm .lx-nav-foot .mode .i-sun { display: block; }
 html.look-luxe { --lx-i: var(--ink); --lx-m: var(--muted); --lx-h: var(--head); --lx-l: var(--link); }
 html.look-luxe .site { color: color-mix(in srgb, var(--pastel) 20%, var(--white)); }
 html.look-luxe.dm .site[data-tone="paper"] { --lx-bg: var(--paper); }
-/* النص يتبدّل مع لون الصفحة: فاتح لما تغمق، وغامق لما تفتح (القسم اللي طالع أو داخل يبقى مقروء) */
-html.look-luxe :is(.ldr p, .ldr b, .ldr span, .ldr mark, .lx-k, .lx-big, .lx-more, .lx-mail, .lx-links a, .lx-stats b, .lx-stats span, .lx-people .tx b, .lx-people .tx small, .lx-ub h3, .lx-ub header p, .lx-blead, .lx-title span) { transition: color 1s cubic-bezier(.65, 0, .35, 1); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone]:is(.lx-statement, .lx-id, .lx-leaders, .lx-units, .lx-bsec) :is(.lx-k, .lx-more::after) { color: var(--citrus); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone]:is(.lx-statement, .lx-id, .lx-leaders, .lx-units, .lx-bsec) .lx-k i { background: var(--citrus); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone]:is(.lx-statement, .lx-id, .lx-leaders, .lx-units, .lx-bsec) :is(.lx-big, .lx-more, .lx-stats b, .lx-people .tx b, .lx-ub h3), :is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone].lx-id .lx-story .t { color: var(--white); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone]:is(.lx-statement, .lx-id, .lx-leaders, .lx-units, .lx-bsec) :is(.lx-stats span, .lx-people .tx small, .lx-ub header p, .lx-blead) { color: rgba(255, 255, 255, .75); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone].lx-statement :is(.lx-stats, .lx-stats li) { border-color: rgba(211, 230, 190, .22); }
 :is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone].lx-adsec .lx-band span { -webkit-text-stroke-color: color-mix(in srgb, var(--pastel) 45%, transparent); }
-html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) :is(.ldr blockquote p, .ldr figcaption b, .lx-contact .lx-mail, .lx-contact .lx-more, .lx-contact .lx-links a, .lx-vals .lx-vl li, .lx-ahero .lx-title span) { color: var(--emerald); }
-html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) :is(.ldr figcaption span) { color: var(--muted); }
-html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) :is(.ldr mark, .lx-contact .lx-k, .lx-vals .lx-k, .lx-goals .lx-k) { color: var(--green-lo); }
-html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) :is(.lx-contact, .lx-vals, .lx-goals) .lx-k i { background: var(--green-lo); }
-html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) .lx-contact .lx-links a { border-color: color-mix(in srgb, var(--emerald) 35%, transparent); }
-html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) .lx-contact .lx-links a:is(:hover, :focus-visible) { color: var(--on-citrus); }
 /* الصفحات الداخلية في الوضع الفاتح: خلفيتها داكنة كما هي، والكلام اللي عليها مباشرة يفتح */
 html.look-luxe:not(.dm) main:not(:has([data-lx-tone], .lx-board)) { --ink: color-mix(in srgb, var(--pastel) 20%, var(--white)); --muted: color-mix(in srgb, var(--pastel) 72%, var(--emerald)); --head: var(--pastel); --link: color-mix(in srgb, var(--citrus) 70%, var(--white)); }
 html.look-luxe main:not(:has([data-lx-tone], .lx-board)) :is(.alb, .ev, .kc, .evside, .empty, .jn-ok, .jn-band, .mc:not(.solid), .nextstep, .tablebox, .logo-idea, figure.white, .leaders li, .founders > li, ul.stats, .tiles > li, .types > li, .note, .todo, .band.mint, .sec.white, .badge, .ph-nav button, .qz-opts button, input, select, textarea) { --ink: var(--lx-i); --muted: var(--lx-m); --head: var(--lx-h); --link: var(--lx-l); color: var(--ink); }
@@ -447,30 +421,10 @@ html.look-luxe .lx-saga .thread li { position: relative; display: grid; gap: .5r
 html.look-luxe .lx-saga .thread li::before { content: ""; position: absolute; inset-inline-start: calc(-1 * clamp(2rem, 5vw, 4rem) - 6px); top: .55rem; width: 14px; height: 14px; border-radius: 50%; background: var(--mint); border: 2px solid var(--green); z-index: 1; }
 html.look-luxe .lx-saga .ch { font-size: .85rem; font-weight: 700; color: var(--green); }
 html.look-luxe .lx-saga .thread p { margin: 0; font-size: clamp(1.08rem, 1rem + .45vw, 1.35rem); line-height: 2; color: var(--lx-ink); text-wrap: pretty; }
-html.look-luxe .lx-saga mark { color: inherit; font-weight: 700; background: linear-gradient(color-mix(in srgb, var(--citrus) 55%, transparent), color-mix(in srgb, var(--citrus) 55%, transparent)) 100% 88% / 100% .45em no-repeat; padding-inline: .1em; }
 html.look-luxe .lx-saga .end { display: grid; justify-items: center; text-align: center; gap: 1rem; padding-top: clamp(1rem, 3vh, 2rem); }
 html.look-luxe .lx-saga .cl { margin: 0; font-size: clamp(1.25rem, 1rem + 1.2vw, 2rem); line-height: 1.6; color: var(--emerald); font-weight: 700; max-width: 42rem; text-wrap: balance; }
 html.look-luxe .lx-saga .mt { margin: 0; padding: .45rem 1.2rem; background: var(--citrus); color: var(--on-citrus); font-weight: 700; font-size: clamp(1.1rem, 1rem + .6vw, 1.5rem); }
-@media (prefers-reduced-motion: no-preference) {
-  html.look-luxe.lx-js .lx-saga mark { background-size: 0 .45em; transition: background-size 1.1s var(--lx-ease) .35s; }
-  html.look-luxe.lx-js .lx-saga .in mark { background-size: 100% .45em; }
-}
 
-/* أرقامنا: لوحة النقاط التفاعلية */
-html.look-luxe .lx-dots { display: none; }
-html.look-luxe .lx-stats button { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: default; }
-html.look-luxe.lx-dots-on .lx-dotgrid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; margin-top: 1.5rem; }
-html.look-luxe.lx-dots-on .lx-dots { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 1.25rem; background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--emerald) 10%, transparent), transparent 70%); touch-action: pan-y; }
-html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats { grid-template-columns: 1fr; margin: 0; border-top: 0; }
-html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li { padding: 0; border-bottom: 1px solid color-mix(in srgb, var(--emerald) 18%, transparent); }
-html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button { cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.1rem .25rem; transition: padding .5s var(--lx-ease); }
-html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats b { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.6rem); color: color-mix(in srgb, var(--emerald) 45%, transparent); transition: color .4s; order: 2; }
-html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats span { margin: 0; transition: color .4s; }
-html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li.on button, html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:hover, html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:focus-visible { padding-inline-start: .9rem; }
-html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li.on b, html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:hover b, html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:focus-visible b { color: var(--emerald); }
-html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li.on span { color: var(--lx-ink); font-weight: 700; }
-html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-@media (max-width: 800px) { html.look-luxe.lx-dots-on .lx-dotgrid { grid-template-columns: 1fr; } }
 
 /* القصة مع لوحة النقاط: اللوحة ثابتة جنب الفقرات وهي تمشي */
 html.look-luxe .lx-saga .art { display: none; }
@@ -481,8 +435,6 @@ html.look-luxe.lx-saga-on .lx-saga .art canvas { display: block; width: 100%; as
 html.look-luxe.lx-saga-on .lx-saga .open { padding-inline-start: clamp(3rem, 5vw, 4.5rem); }
 html.look-luxe.lx-saga-on .lx-saga .open .ask { font-size: clamp(1.4rem, 1.05rem + 1.5vw, 2.4rem); }
 html.look-luxe.lx-saga-on .lx-saga .thread { margin-inline-start: 0; }
-html.look-luxe.lx-saga-on .lx-saga .thread li { transition: opacity .5s; }
-html.look-luxe.lx-saga-on .lx-saga .thread li:not(.now) { opacity: .45; }
 html.look-luxe.lx-saga-on .lx-saga .thread li.now::before { background: var(--green); }
 @media (max-width: 800px) {
   html.look-luxe.lx-saga-on .lx-saga .sc { grid-template-columns: minmax(0, 1fr); }
@@ -490,14 +442,255 @@ html.look-luxe.lx-saga-on .lx-saga .thread li.now::before { background: var(--gr
   html.look-luxe.lx-saga-on .lx-saga .art canvas { aspect-ratio: auto; height: 9.5rem; border-radius: 0; background: none; }
   html.look-luxe.lx-saga-on .lx-saga .flow { grid-row: 2; }
 }
-/* قصة التأسيس على الخلفية الداكنة (الوضع الداكن): الكلام أبيض */
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga :is(header h2, .open .ask, .thread p, .cl) { color: var(--white); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .open .lead { color: rgba(255, 255, 255, .72); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga :is(.ch, .lx-k) { color: var(--citrus); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .lx-k i { background: var(--citrus); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga mark { background-image: linear-gradient(color-mix(in srgb, var(--citrus) 40%, transparent), color-mix(in srgb, var(--citrus) 40%, transparent)); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .thread li::before { background: var(--lx-bg, var(--lx-ink)); }
-:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .thread::before { background: rgba(211, 230, 190, .18); }
 
 /* الإعلانات على الأخضر الغامق */
 html.look-luxe .lx-adsec .lx-ads li { background: linear-gradient(150deg, color-mix(in srgb, var(--emerald) 70%, var(--lx-ink)), var(--lx-ink)); border: 1px solid rgba(211, 230, 190, .12); }
+
+/* ---------- طلبات ربى (24 ديسمبر، المساء) ---------- */
+/* الكلام اللي على خلفية الصفحة مباشرة: لونه ينحسب مع الخلفية في luxe.js (‎--lx-fg، ‎--lx-fg2، ‎--lx-ac) فيبقى مقروء في كل نقطة من التدرّج. وبدون جافاسكربت الصفحة داكنة والكلام فاتح */
+html.look-luxe .site { --lx-fg: var(--white); --lx-fg2: color-mix(in srgb, var(--white) 76%, var(--lx-ink)); --lx-ac: var(--citrus); --lx-ln: color-mix(in srgb, var(--lx-fg) 20%, transparent); }
+html.look-luxe .site [data-lx-tone] :is(.lx-kc, .lx-big, .lx-more, .lx-mail, .lx-links a, .lx-tally b, .lx-ub h3, .lx-vl li), html.look-luxe .site .lx-ahero .lx-title span, html.look-luxe .site .lx-people:not(.lx-board) .tx b, html.look-luxe .site .lx-saga :is(header h2, .ask, .thread p, .cl), html.look-luxe .site .ldr :is(blockquote p, figcaption b) { color: var(--lx-fg); }
+html.look-luxe .site [data-lx-tone] :is(.lx-k, .lx-more::after, .ch), html.look-luxe .site .ldr mark { color: var(--lx-ac); }
+html.look-luxe .site [data-lx-tone] .lx-k i { background: var(--lx-ac); }
+html.look-luxe .site [data-lx-tone] :is(.lx-tally li > span, .lx-ub header p, .lx-blead, .lead), html.look-luxe .site .lx-people:not(.lx-board) .tx small, html.look-luxe .site .ldr figcaption span { color: var(--lx-fg2); }
+html.look-luxe .site .lx-contact .lx-links a { border-color: var(--lx-ln); }
+html.look-luxe .site .lx-contact .lx-links a:is(:hover, :focus-visible) { color: var(--on-citrus); border-color: var(--citrus); }
+html.look-luxe .site .lx-ub header { border-color: var(--lx-ln); }
+
+/* أرقامنا: أرقام كبيرة لحالها، كل رقم سطر، والسطور تطلع درجة درجة. الخانات تلفّ مرة وحدة */
+html.look-luxe .lx-tally { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+html.look-luxe .lx-tally li { display: grid; grid-template-columns: auto minmax(1.5rem, 1fr) auto; align-items: baseline; gap: clamp(1rem, 2.4vw, 2.25rem); margin-inline-start: calc(var(--i) * clamp(0rem, 6vw, 6.5rem)); }
+html.look-luxe .lx-tally b { font-family: var(--latin); font-weight: 700; font-size: clamp(4rem, 1.6rem + 9.6vw, 11rem); line-height: 1.12; letter-spacing: -.045em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.look-luxe .lx-tally li > i { height: 1px; background: var(--lx-ln); transform-origin: 100% 50%; }
+html.look-luxe .site.en .lx-tally li > i { transform-origin: 0 50%; }
+html.look-luxe .lx-tally li > span { font-size: clamp(1.05rem, .95rem + .55vw, 1.5rem); font-weight: 500; line-height: 1.5; }
+html.look-luxe .lx-tally .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.look-luxe .lx-tally .reel { display: inline-flex; }
+html.look-luxe .lx-tally .dg { display: block; height: 1.12em; overflow: hidden; }
+html.look-luxe .lx-tally .col { display: block; transform: translate3d(0, calc(var(--to) * -1.12em), 0); }
+html.look-luxe .lx-tally .col i { display: block; height: 1.12em; font-style: normal; text-align: center; }
+@media (max-width: 700px) {
+  html.look-luxe .lx-tally li { grid-template-columns: auto minmax(0, 1fr); gap: 0 1rem; margin-inline-start: calc(var(--i) * 4vw); padding-block: .35rem; }
+  html.look-luxe .lx-tally li > span { grid-column: 1 / -1; margin-top: -.25rem; }
+  html.look-luxe .lx-tally b { font-size: clamp(4rem, 21vw, 7rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.look-luxe.lx-js .lx-tally .col { transition: transform calc(1.5s + var(--k) * .22s) cubic-bezier(.16, 1, .3, 1); }
+  html.look-luxe.lx-js .lx-tally li:not(.go) .col { transform: none; }
+  html.look-luxe.lx-js .lx-tally li > i { transition: transform 1.4s var(--lx-ease) .25s; }
+  html.look-luxe.lx-js .lx-tally li:not(.go) > i { transform: scaleX(0); }
+  html.look-luxe.lx-js .lx-tally li > span { transition: opacity .9s ease .7s; }
+  html.look-luxe.lx-js .lx-tally li:not(.go) > span { opacity: 0; }
+}
+
+/* قصة التأسيس: العبارات الأساسية تحتها سطر أخضر مستطيل بلون الهوية */
+html.look-luxe .lx-saga mark { color: inherit; font-weight: 700; padding-bottom: .16em; background: linear-gradient(var(--citrus), var(--citrus)) 100% 100% / 100% .24em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+html.look-luxe .site.en .lx-saga mark { background-position: 0 100%; }
+html.look-luxe .lx-saga .thread p { line-height: 2.15; }
+html.look-luxe .lx-saga .open .lead mark { font-size: 1.12em; }
+html.look-luxe .lx-saga .open::before { color: var(--lx-ac); }
+html.look-luxe .lx-saga .thread::before { background: var(--lx-ln); }
+html.look-luxe .lx-saga .thread::after { background: var(--lx-ac); }
+html.look-luxe .lx-saga .thread li::before { background: var(--lx-bg, var(--lx-ink)); border-color: var(--lx-ac); transition: transform .5s var(--lx-ease); }
+html.look-luxe.lx-saga-on .lx-saga .thread li.now::before { background: var(--lx-ac); transform: scale(1.25); }
+html.look-luxe.lx-saga-on .lx-saga .art canvas { background: none; border-radius: 0; }
+html.look-luxe .lx-id { padding-top: clamp(4rem, 12vh, 8rem); }
+html.look-luxe .lx-saga .end { padding-block: clamp(4rem, 16vh, 9rem) clamp(1rem, 4vh, 3rem); }
+html.look-luxe .lx-saga .cl { font-size: clamp(1.5rem, 1.1rem + 1.9vw, 2.8rem); line-height: 1.9; max-width: 50rem; }
+html.look-luxe .lx-vm li { border: 1px solid rgba(211, 230, 190, .12); }
+@media (prefers-reduced-motion: no-preference) {
+  html.look-luxe.lx-js .lx-saga mark { background-size: 0 .24em; transition: background-size 1.1s var(--lx-ease) .35s; }
+  html.look-luxe.lx-js .lx-saga .in mark { background-size: 100% .24em; }
+}
+
+/* بطاقات الأشخاص تتوسّط تحت العنوان حتى لو الصف ناقص */
+html.look-luxe .lx-people { --n: 4; --g: clamp(1rem, 2vw, 1.75rem); display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--g); }
+html.look-luxe .lx-people > li { flex: 0 0 calc((100% - (var(--n) - 1) * var(--g)) / var(--n) - .1px); }
+@media (max-width: 1000px) { html.look-luxe .lx-people { --n: 2; } }
+/* عناوين أقسام الأشخاص: في النص، وخط يمين وخط يسار بالتساوي */
+html.look-luxe .lx-kc { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3vw, 2.5rem); margin: 0 0 clamp(1.75rem, 5vh, 3rem); font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.5rem); font-weight: 700; line-height: 1.4; text-align: center; }
+html.look-luxe .lx-kc::before, html.look-luxe .lx-kc::after { content: ""; height: 1px; background: var(--lx-ac); }
+html.look-luxe .lx-bsec .lx-blead { text-align: center; margin-inline: auto; }
+html.look-luxe .lx-kc + .lx-blead { margin-top: calc(-1 * clamp(.75rem, 2.5vh, 1.5rem)); }
+
+/* مجلس الخبراء وشبكة الخريجين: البطاقة مرفوعة بضوء من تحتها بلون العضوية (اللون نفسه من الهوية، بس مضيء) */
+html.look-luxe .b-exp { --lx-glow: color-mix(in srgb, var(--exp) 55%, var(--white)); }
+html.look-luxe .b-alm { --lx-glow: color-mix(in srgb, var(--alm) 60%, var(--white)); }
+@supports (color: hsl(from red h s l)) { html.look-luxe .b-exp { --lx-glow: hsl(from var(--exp) h 88% 60%); } html.look-luxe .b-alm { --lx-glow: hsl(from var(--alm) h 82% 58%); } }
+html.look-luxe .lx-bsec .lx-people { row-gap: clamp(3.75rem, 7vw, 5.5rem); padding-bottom: 3.5rem; }
+html.look-luxe .lx-board .lx-pc { position: relative; gap: 0; height: 100%; align-content: start; grid-template-rows: auto 1fr; border-radius: .9rem; background: radial-gradient(90% 34% at 50% 100%, color-mix(in srgb, var(--lx-glow) 24%, transparent), transparent), color-mix(in srgb, var(--emerald) 30%, var(--lx-ink)); transition: transform .7s var(--lx-ease); }
+html.look-luxe .lx-board li { isolation: isolate; align-content: stretch; }
+html.look-luxe .lx-board .lx-pc::before { content: ""; position: absolute; z-index: -1; inset: auto -12% -4.4rem; height: 12rem; background: radial-gradient(50% 50% at 50% 50%, var(--lx-glow), color-mix(in srgb, var(--lx-glow) 42%, transparent) 38%, transparent 72%); opacity: .95; transition: opacity .7s, transform .7s var(--lx-ease); }
+html.look-luxe .lx-board .lx-pc::after { content: ""; position: absolute; inset: auto 12% 0; height: 2px; border-radius: 2px; background: linear-gradient(to right, transparent, var(--lx-glow) 25% 75%, transparent); }
+html.look-luxe .lx-board .lx-pc:is(:hover, :focus-visible) { transform: translateY(-8px); }
+html.look-luxe .lx-board .lx-pc:is(:hover, :focus-visible)::before { opacity: 1; transform: translateY(10px) scaleX(1.04); }
+html.look-luxe .lx-people.lx-board .ph { border-radius: .9rem .9rem 0 0; }
+html.look-luxe .lx-board .tx { padding: 1rem 1.1rem 1.35rem; align-content: start; }
+html.look-luxe .site .lx-board .tx b { color: var(--white); }
+html.look-luxe .site .lx-board .tx small { color: rgba(255, 255, 255, .78); }
+@media (max-width: 600px) { html.look-luxe .lx-board .tx { padding: .8rem .8rem 1.1rem; } html.look-luxe .lx-board .lx-pc::before { bottom: -3.2rem; height: 8.5rem; } }
+
+/* ---------- واجهة الصفحات الداخلية (HeadLuxe) ---------- */
+html.look-luxe .lx-ahero .pic { position: relative; isolation: isolate; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%); }
+html.look-luxe .lx-ahero.tint .bg { aspect-ratio: 2400 / 633; min-height: 15rem; object-position: 50% 58%; filter: grayscale(1) contrast(1.05) brightness(1.12); -webkit-mask-image: none; mask-image: none; }
+html.look-luxe .lx-ahero.tint .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--pastel) 60%, var(--emerald)), var(--green-hi)); mix-blend-mode: multiply; }
+html.look-luxe .lx-ahero.bare .lx-wrap { margin-top: 0; padding-top: clamp(1rem, 5vh, 3rem); }
+html.look-luxe .site .lx-ahero .lx-hlead { margin: 1rem auto 0; max-width: 40rem; font-size: clamp(1.05rem, 1rem + .5vw, 1.35rem); line-height: 1.8; color: var(--lx-fg2); }
+/* خانة المثال المعلّمة */
+html.look-luxe .lx-eg { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem .75rem; margin: calc(-1 * clamp(.5rem, 2vh, 1.25rem)) 0 clamp(1.5rem, 4vh, 2.5rem); color: var(--lx-fg2); font-size: .95rem; }
+html.look-luxe .lx-tag { padding: .15rem .8rem; border: 1px dashed var(--lx-ac); border-radius: 99px; color: var(--lx-ac); font-weight: 700; font-size: .85rem; }
+
+/* ---------- برامجنا والأخبار ---------- */
+html.look-luxe .lx-near { padding-block: clamp(1rem, 4vh, 2.5rem) 0; }
+html.look-luxe .lx-near .lx-ads { margin: 0; }
+html.look-luxe .lx-near .lx-ads li { border: 1px solid rgba(211, 230, 190, .16); }
+html.look-luxe .site .lx-ads .go { color: var(--on-citrus); }
+/* تذاكر التسجيل المبكر */
+html.look-luxe .lx-early { overflow-x: clip; }
+html.look-luxe .lx-tix { list-style: none; margin: 0; padding: 0 0 1.5rem; display: flex; justify-content: center; gap: clamp(1rem, 2.4vw, 2rem); perspective: 1400px; --p: 1; }
+html.look-luxe .lx-tix li { flex: 0 1 21rem; min-width: 0; display: grid; }
+html.look-luxe .tk { position: relative; display: grid; grid-template-rows: 1fr auto; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .35)); }
+html.look-luxe .tk .b, html.look-luxe .tk .s { --r: .7rem; position: relative; padding: clamp(1.4rem, 2.2vw, 1.9rem); color: #fff; }
+html.look-luxe .tk .b { overflow: hidden; display: grid; gap: .7rem; align-content: start; border-radius: 1.1rem 1.1rem 0 0; background: repeating-linear-gradient(115deg, transparent 0 18px, rgba(255, 255, 255, .04) 18px 19px), linear-gradient(150deg, var(--green-lo), var(--emerald) 55%, color-mix(in srgb, var(--emerald) 60%, var(--lx-ink))); -webkit-mask: radial-gradient(circle var(--r) at 0 100%, transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 100%, transparent 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--r) at 0 100%, transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 100%, transparent 98%, #000) 100% 0 / 51% 100% no-repeat; }
+html.look-luxe .tk .b::after { content: ""; position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .16) 50%, transparent 58%); transform: translateX(calc(-60% + var(--sx, 0%))); opacity: 0; pointer-events: none; }
+html.look-luxe .tk .b img { width: 2.6rem; height: auto; margin-bottom: clamp(1.5rem, 4vh, 3rem); filter: brightness(0) invert(1); }
+html.look-luxe .tk h3 { margin: 0; font-size: clamp(1.25rem, 1.1rem + .7vw, 1.6rem); line-height: 1.5; }
+html.look-luxe .tk .b p { margin: 0; color: rgba(255, 255, 255, .86); line-height: 1.85; }
+html.look-luxe .tk dl { margin: .5rem 0 .25rem; display: grid; gap: .35rem; }
+html.look-luxe .tk dl div { display: flex; gap: .75rem; } html.look-luxe .tk dt { color: color-mix(in srgb, var(--pastel) 25%, var(--white)); } html.look-luxe .tk dd { margin: 0; font-weight: 500; }
+html.look-luxe .tk .s { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 6.25rem; border-radius: 0 0 1.1rem 1.1rem; background: var(--pastel); color: var(--on-citrus); transform-origin: 100% 0; -webkit-mask: radial-gradient(circle var(--r) at 0 0, transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 0, transparent 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--r) at 0 0, transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 0, transparent 98%, #000) 100% 0 / 51% 100% no-repeat; }
+html.look-luxe .tk .s::before { content: ""; position: absolute; top: 0; inset-inline: 1.2rem; border-top: 2px dashed color-mix(in srgb, var(--emerald) 55%, transparent); }
+html.look-luxe .tk .d { margin: 0; display: grid; line-height: 1.3; font-weight: 700; } html.look-luxe .tk .d b { font-family: var(--latin); font-size: 2.1rem; line-height: 1.1; }
+html.look-luxe .site .tk .go { padding: .6rem 1.1rem; border-radius: 99px; background: var(--emerald); color: #fff; font-weight: 700; font-size: .95rem; text-decoration: none; }
+html.look-luxe .site .tk a.go:is(:hover, :focus-visible) { background: var(--lx-ink); }
+html.look-luxe .site .tk.eg .go { background: transparent; color: var(--on-citrus); border: 1px dashed currentColor; }
+@media (max-width: 860px) {
+  html.look-luxe .lx-tix { flex-direction: column; align-items: center; gap: 1.25rem; }
+  html.look-luxe .lx-tix li { flex: none; width: min(24rem, 100%); }
+  html.look-luxe .tk .b img { margin-bottom: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.look-luxe.lx-js .lx-tix li { transform: translate3d(calc(var(--i) * (1 - var(--p)) * 88%), calc((1 - var(--p)) * 3rem), 0) rotate(calc(var(--i) * (1 - var(--p)) * 7deg)) scale(calc(.92 + .08 * var(--p))); }
+  html.look-luxe.lx-js .site.en .lx-tix li, html.look-luxe.lx-js .site[dir="ltr"] .lx-tix li { transform: translate3d(calc(var(--i) * (1 - var(--p)) * -88%), calc((1 - var(--p)) * 3rem), 0) rotate(calc(var(--i) * (1 - var(--p)) * 7deg)) scale(calc(.92 + .08 * var(--p))); }
+  html.look-luxe .tk, html.look-luxe .tk .s { transition: transform .6s var(--lx-ease); }
+  html.look-luxe .tk .b::after { transition: opacity .5s, transform .5s var(--lx-ease); }
+  html.look-luxe .tk:is(:hover, :focus-within) .b::after { opacity: 1; }
+  html.look-luxe .tk:is(:hover, :focus-within) .s { transform: translateY(9px) rotate(-1.6deg); }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) { html.look-luxe.lx-js .site .lx-tix li { transform: translate3d(0, calc((var(--i) + 1) * (1 - var(--p)) * -4rem), 0) rotate(calc(var(--i) * (1 - var(--p)) * 4deg)); } }
+/* برامج وورش سابقة */
+html.look-luxe .lx-pl { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 7vh, 5rem); }
+html.look-luxe .lx-pl li { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(1.25rem, 4vw, 4rem); }
+html.look-luxe .lx-pl li:nth-child(even) .im { order: 2; }
+html.look-luxe .lx-pl li:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+html.look-luxe .lx-pl .im { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 1.1rem; background: linear-gradient(150deg, var(--emerald), var(--lx-ink)); display: grid; place-items: center; }
+html.look-luxe .lx-pl .im img:not(.mk) { width: 100%; height: 100%; object-fit: cover; }
+html.look-luxe .lx-pl .im .mk { width: 5rem; filter: brightness(0) invert(1); opacity: .5; }
+html.look-luxe .lx-pl .tx { display: grid; gap: .6rem; }
+html.look-luxe .lx-pl p { margin: 0; color: var(--lx-fg2); line-height: 1.95; }
+html.look-luxe .lx-pl .d { color: var(--lx-ac); font-weight: 700; font-size: .95rem; }
+html.look-luxe .lx-pl h3 { margin: 0; font-size: clamp(1.35rem, 1.1rem + 1.1vw, 2.1rem); line-height: 1.5; }
+html.look-luxe .site .lx-pl h3 a { color: var(--lx-fg); text-decoration: none; background: linear-gradient(var(--citrus), var(--citrus)) 100% 100% / 0 .14em no-repeat; padding-bottom: .1em; transition: background-size .6s var(--lx-ease); }
+html.look-luxe .site .lx-pl li:hover h3 a, html.look-luxe .site .lx-pl h3 a:focus-visible { background-size: 100% .14em; }
+html.look-luxe .lx-pl h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+html.look-luxe .lx-pl .w b { color: var(--lx-fg); font-weight: 500; }
+html.look-luxe .lx-past + .lx-past { padding-top: 0; }
+@media (max-width: 760px) { html.look-luxe .lx-pl li, html.look-luxe .lx-pl li:nth-child(even) { grid-template-columns: minmax(0, 1fr); } html.look-luxe .lx-pl li:nth-child(even) .im { order: 0; } }
+@media (prefers-reduced-motion: no-preference) { html.look-luxe .lx-pl .im img:not(.mk) { transition: transform 1.2s var(--lx-ease); } html.look-luxe .lx-pl li:hover .im img:not(.mk) { transform: scale(1.03); } }
+html.look-luxe .lx-feed { padding-bottom: clamp(4rem, 10vh, 7rem); }
+html.look-luxe .lx-feed .lx-wrap { display: grid; justify-items: center; text-align: center; }
+html.look-luxe .lx-feed p { margin: 0; color: var(--lx-fg2); max-width: 40rem; }
+html.look-luxe .lx-feed .a { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2rem; } html.look-luxe .lx-feed .lx-more { margin-top: 1.5rem; }
+
+/* ---------- الأبحاث: كتب واقفة بأغلفة هوية النادي ---------- */
+html.look-luxe .lx-bks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 23.5rem)); justify-content: center; gap: clamp(3rem, 7vh, 5rem) clamp(1.75rem, 4vw, 4rem); }
+html.look-luxe .lx-bk { display: grid; gap: 1.6rem; }
+html.look-luxe .vol { position: relative; perspective: 1500px; container-type: inline-size; aspect-ratio: 1 / 1.414; }
+/* ظل الكتاب على الرف */
+html.look-luxe .vol::after { content: ""; position: absolute; z-index: -1; inset: auto 3% -1.1rem -2%; height: 2.4rem; background: radial-gradient(50% 50% at 50% 50%, rgba(4, 19, 12, .5), transparent); }
+html.look-luxe .lx-bk { isolation: isolate; }
+html.look-luxe .vol .pg { position: absolute; inset: 1.2% 1.5% 1.2% -1.6%; border-radius: 6px 2px 2px 6px; background: linear-gradient(to left, rgba(4, 19, 12, .22), transparent 18%), repeating-linear-gradient(to right, var(--white) 0 2px, var(--strip) 2px 3px) 0 0 / 3.2% 100% no-repeat, var(--paper); border: 1px solid var(--line); padding: 20% 14% 0 12%; display: grid; gap: 4%; align-content: start; }
+html.look-luxe .vol .pg i { display: block; height: 3px; background: var(--strip); } html.look-luxe .vol .pg i:first-child { width: 45%; height: 8px; background: var(--citrus); margin-bottom: 6%; } html.look-luxe .vol .pg i:last-child { width: 60%; }
+html.look-luxe .vol .cv { position: absolute; inset: 0; display: grid; grid-template-rows: 65% 35%; border-radius: 5px 3px 3px 5px; overflow: hidden; transform-origin: 100% 50%; box-shadow: 0 22px 44px -20px rgba(4, 19, 12, .55); }
+/* كعب الكتاب على اليمين */
+html.look-luxe .vol .cv::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 6.5%; background: linear-gradient(to left, rgba(4, 19, 12, .42), rgba(255, 255, 255, .13) 45%, rgba(4, 19, 12, .3) 88%, transparent); pointer-events: none; }
+html.look-luxe .vol .up { position: relative; display: flex; flex-direction: column; padding: 7cqw 11cqw 0 7cqw; color: #fff; background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .045) 0 1px, transparent 1px 9cqw), linear-gradient(to bottom, color-mix(in srgb, var(--emerald) 82%, var(--lx-ink)), color-mix(in srgb, var(--emerald) 38%, var(--lx-ink))); }
+html.look-luxe .vol .up p, html.look-luxe .vol .lo p { margin: 0; }
+html.look-luxe .vol .hd { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 3.7cqw; font-weight: 700; } html.look-luxe .vol .hd img { width: 34cqw; height: auto; } html.look-luxe .vol .hd span { border-top: 2px solid var(--citrus); padding-top: .3em; white-space: nowrap; }
+html.look-luxe .vol .ty { margin-top: 11cqw !important; color: var(--citrus); font-weight: 700; font-size: 4.1cqw; }
+html.look-luxe .vol h2 { margin: 1.5cqw 0 3cqw; font-family: var(--display); font-size: 15.5cqw; line-height: 1.28; } html.look-luxe .vol h2.lg { font-size: 9.2cqw; line-height: 1.42; }
+html.look-luxe .site .vol h2 a { color: #fff; text-decoration: none; } html.look-luxe .vol h2 a span { background: linear-gradient(transparent 52%, var(--citrus) 52%, var(--citrus) 84%, transparent 84%); padding-inline: .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+html.look-luxe .vol h2.lg a span { background: none; padding: 0; }
+html.look-luxe .vol h2 a::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+html.look-luxe .vol .up { position: static; }
+html.look-luxe .vol .sm { font-size: 4.2cqw; line-height: 1.75; color: rgba(255, 255, 255, .9); }
+html.look-luxe .vol .up svg { width: calc(100% + 18cqw); margin: auto -11cqw 5cqw -7cqw; height: 15cqw; flex: none; } html.look-luxe .vol .up path { fill: none; stroke: var(--citrus); stroke-width: 2; opacity: .55; }
+html.look-luxe .vol .lo { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5cqw 5cqw; align-content: start; padding: 5cqw 11cqw 4cqw 7cqw; background: var(--paper); color: var(--ink); font-size: 3.55cqw; line-height: 1.55; }
+html.look-luxe .vol .lo .k { color: var(--green-lo); font-weight: 700; } html.look-luxe .vol .lo .dt { grid-column: 1 / -1; font-weight: 700; color: var(--emerald); }
+html.look-luxe .lx-bk .ac { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; padding-top: 1.1rem; border-top: 1px solid var(--lx-ln); }
+html.look-luxe .site .lx-bk .ac a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.2rem; border-radius: 99px; border: 1px solid var(--lx-ln); color: var(--lx-fg); font-weight: 700; font-size: .95rem; text-decoration: none; transition: background-color .3s, color .3s, border-color .3s; }
+html.look-luxe .site .lx-bk .ac a:is(:hover, :focus-visible) { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); }
+html.look-luxe .lx-shelf .fin { margin: clamp(3rem, 8vh, 5rem) 0 0; text-align: center; font-size: .95rem; }
+@media (prefers-reduced-motion: no-preference) { html.look-luxe .vol .cv { transition: transform .9s var(--lx-ease), box-shadow .9s; } html.look-luxe .vol:is(:hover, :focus-within) .cv { transform: rotateY(24deg); box-shadow: -18px 26px 50px -18px rgba(4, 19, 12, .5); } }
+
+/* ---------- العضويات: بطاقات عمل تنقلب وتكبر ---------- */
+html.look-luxe .lx-ms { padding-top: clamp(2.5rem, 7vh, 5rem); }
+html.look-luxe .lx-mcs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.6vw, 2.25rem); align-items: start; }
+@media (max-width: 860px) { html.look-luxe .lx-mcs { grid-template-columns: minmax(0, 26rem); justify-content: center; } }
+html.look-luxe { --lx-std: linear-gradient(140deg, var(--emerald), var(--std) 45%, var(--lx-ink)); --lx-exp: linear-gradient(140deg, color-mix(in srgb, var(--exp) 88%, var(--white)), var(--exp) 42%, color-mix(in srgb, var(--exp) 40%, var(--lx-ink))); --lx-alm: linear-gradient(140deg, color-mix(in srgb, var(--alm) 94%, var(--white)), color-mix(in srgb, var(--alm) 82%, var(--lx-ink)) 42%, color-mix(in srgb, var(--alm) 34%, var(--lx-ink))); }
+html.look-luxe .lx-fl.lx-mc { min-height: 0; aspect-ratio: 1.72; padding: clamp(1.25rem, 2vw, 1.75rem); align-content: end; gap: .15rem; border-radius: 1rem; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 28px 50px -30px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .16); }
+html.look-luxe .t-std { background: var(--lx-std); } html.look-luxe .t-exp { background: var(--lx-exp); } html.look-luxe .t-alm { background: var(--lx-alm); }
+html.look-luxe .lx-fl.lx-mc .lg { top: clamp(1.25rem, 2vw, 1.75rem); inset-inline-start: clamp(1.25rem, 2vw, 1.75rem); width: 3.1rem; }
+html.look-luxe .lx-mc .cd { position: absolute; bottom: clamp(1.25rem, 2vw, 1.75rem); inset-inline-end: clamp(1.25rem, 2vw, 1.75rem); font-family: var(--latin); font-weight: 600; font-size: .8rem; letter-spacing: .2em; color: rgba(255, 255, 255, .75); }
+html.look-luxe .lx-mc b { font-size: clamp(1.35rem, 1rem + 1vw, 1.8rem); }
+html.look-luxe .lx-mc small { color: rgba(255, 255, 255, .82); font-weight: 400; font-size: .88rem; }
+html.look-luxe .lx-mback h3 { display: none; } html.look-luxe .lx-mback { padding: 1rem .25rem 0; color: var(--lx-fg2); } html.look-luxe .lx-mback ul { padding-inline-start: 1.2rem; }
+html.look-luxe.lx-on .lx-mback { display: none; }
+html.look-luxe .lx-ms .qz { margin: clamp(2.5rem, 7vh, 4rem) auto 0; text-align: center; max-width: 46rem; } html.look-luxe .lx-ms .qz .lx-more { margin: 0 .5rem; }
+html.look-luxe .lx-ntf { margin-top: 2.5rem; text-align: center; color: var(--lx-fg2); } html.look-luxe .lx-ntf .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+/* وجه البطاقة وظهرها داخل النافذة */
+html.look-luxe .lx-fcard[data-k="std"] .f { background: var(--lx-std); } html.look-luxe .lx-fcard[data-k="exp"] .f { background: var(--lx-exp); } html.look-luxe .lx-fcard[data-k="alm"] .f { background: var(--lx-alm); }
+html.look-luxe .lx-fcard[data-k="std"] .bk { background: linear-gradient(color-mix(in srgb, var(--std) 72%, var(--lx-ink)), var(--lx-ink)); } html.look-luxe .lx-fcard[data-k="exp"] .bk { background: linear-gradient(color-mix(in srgb, var(--exp) 72%, var(--lx-ink)), color-mix(in srgb, var(--exp) 25%, var(--lx-ink))); } html.look-luxe .lx-fcard[data-k="alm"] .bk { background: linear-gradient(color-mix(in srgb, var(--alm) 58%, var(--lx-ink)), color-mix(in srgb, var(--alm) 18%, var(--lx-ink))); }
+html.look-luxe .lx-fcard .f .cd { display: none; }
+html.look-luxe .lx-fcard .bk h3 { margin: 0; font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.6rem); line-height: 1.35; }
+html.look-luxe .lx-fcard .bk h4 { margin: .75rem 0 0; font-size: 1rem; color: var(--citrus); }
+html.look-luxe .lx-fcard .bk .au { font-size: 1.15rem; color: #fff; }
+html.look-luxe .lx-fcard .bk ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; } html.look-luxe .lx-fcard .bk li { padding-inline-start: 1.1rem; position: relative; line-height: 1.8; color: rgba(255, 255, 255, .88); } html.look-luxe .lx-fcard .bk li::before { content: ""; position: absolute; inset-inline-start: 0; top: .72em; width: .5rem; height: .22rem; background: var(--citrus); }
+html.look-luxe .lx-fcard .bk .st { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+html.look-luxe .lx-st { padding: .2rem .85rem; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .4); font-size: .9rem; } html.look-luxe .lx-st.on { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); font-weight: 700; }
+/* نموذج التسجيل نفسه، داخل لوحة فاتحة بحواف مدوّرة */
+html.look-luxe .lx-join { padding-bottom: clamp(4rem, 10vh, 7rem); }
+html.look-luxe .lx-join .jn-band { border-radius: 1.25rem; scroll-margin-top: 6rem; }
+html.look-luxe .lx-join :is(input, select) { border-radius: .6rem; }
+
+/* ---------- أعضاء النادي ---------- */
+html.look-luxe .lx-mem { padding-block: clamp(3rem, 8vh, 5.5rem) clamp(1rem, 4vh, 3rem); }
+html.look-luxe .lx-mem .g { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: center; max-width: 66rem; margin-inline: auto; }
+html.look-luxe .lx-mem :is(.q, .lx-mcard, .rib)[hidden] { display: none; }
+html.look-luxe .lx-mem .q { display: grid; gap: .8rem; }
+html.look-luxe .lx-mem label { font-weight: 700; font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2.2rem); color: var(--lx-fg); }
+html.look-luxe .lx-mem input { width: 100%; min-height: 3.75rem; padding: 0 .1rem; font: inherit; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); color: var(--lx-fg); background: transparent; border: 0; border-bottom: 2px solid var(--lx-ac); border-radius: 0; caret-color: var(--citrus); -webkit-appearance: none; appearance: none; }
+html.look-luxe .lx-mem input::-webkit-search-cancel-button { display: none; }
+html.look-luxe .lx-mem input:focus-visible { outline: 2px solid var(--citrus); outline-offset: 4px; }
+html.look-luxe .lx-mem :is(.h, .n) { margin: 0; color: var(--lx-fg2); min-height: 1.75em; } html.look-luxe .lx-mem .n b { font-family: var(--latin); color: var(--lx-fg); }
+html.look-luxe .lx-mcard { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto; aspect-ratio: 1.5; padding: clamp(1.25rem, 2.6vw, 2.1rem); border-radius: 1.1rem; background: repeating-linear-gradient(115deg, transparent 0 18px, rgba(255, 255, 255, .04) 18px 19px), linear-gradient(145deg, var(--green-lo), var(--emerald) 45%, color-mix(in srgb, var(--emerald) 45%, var(--lx-ink))); box-shadow: 0 34px 60px -34px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .18); color: #fff; }
+html.look-luxe .lx-mcard img { width: clamp(7.5rem, 30%, 10rem); }
+html.look-luxe .lx-mcard .nm { align-self: center; margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3.5rem); line-height: 1.45; text-wrap: balance; overflow-wrap: anywhere; }
+html.look-luxe .lx-mcard:not(.has) .nm { color: rgba(255, 255, 255, .72); }
+html.look-luxe .lx-mcard.has .nm { width: fit-content; padding-inline: .2em; margin-inline-start: -.2em; background: linear-gradient(transparent 52%, var(--citrus) 52%, var(--citrus) 82%, transparent 82%) 100% 0 / 100% 100% no-repeat; }
+html.look-luxe .lx-mcard .cl { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; font-size: clamp(.82rem, .78rem + .25vw, 1rem); color: rgba(255, 255, 255, .9); }
+html.look-luxe .lx-mem .rib { display: flex; justify-content: safe center; gap: .5rem; margin-top: clamp(1.5rem, 4vh, 2.5rem); padding: .5rem 2.5rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent); mask: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent); position: relative; }
+html.look-luxe .lx-mem .rib::-webkit-scrollbar { display: none; }
+html.look-luxe .lx-mem .rib button { flex: none; min-height: 2.75rem; padding: 0 1.1rem; font: inherit; font-size: 1rem; color: var(--lx-fg2); background: none; border: 1px solid var(--lx-ln); border-radius: 99px; cursor: pointer; white-space: nowrap; transition: color .3s, border-color .3s, background-color .3s; } html.look-luxe .lx-mem .rib button[hidden] { display: none; }
+html.look-luxe .lx-mem .rib button:is(:hover, :focus-visible) { color: var(--lx-fg); border-color: var(--citrus); } html.look-luxe .lx-mem .rib button[aria-pressed="true"] { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); font-weight: 700; }
+html.look-luxe .lx-mem details summary { cursor: pointer; } html.look-luxe .lx-mem details ul { columns: 14rem; }
+@media (max-width: 800px) { html.look-luxe .lx-mem .g { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.look-luxe .lx-mcard.pop .nm { animation: lx-nm .8s var(--lx-ease) both, lx-bar .9s var(--lx-ease) .15s both; }
+  html.look-luxe .lx-mcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .2) 50%, transparent 60%); transform: translateX(-110%); pointer-events: none; }
+  html.look-luxe .lx-mcard.pop::after { animation: lx-sheen 1.1s var(--lx-ease) .1s both; }
+  @keyframes lx-nm { from { opacity: 0; transform: translateY(.5em); } to { opacity: 1; transform: none; } }
+  @keyframes lx-bar { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+  @keyframes lx-sheen { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+}
+html.look-luxe :is(#members, #early, #past) { scroll-margin-top: 7.5rem; }

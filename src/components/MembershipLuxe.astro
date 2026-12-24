@@ -1,0 +1,60 @@
+---
+// «العضويات» في شكل «فخم» (طلب ربى 24 ديسمبر): نفس واجهة بقية الصفحات، والمسارات الثلاثة بطاقات عمل تنقلب وتكبر ويطلع تعريف العضوية.
+// بدون «يحصل العضو على». نموذج التسجيل (Join.astro) كما هو بلا أي تغيير، وكل روابط التقديم باقية.
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HeadLuxe from './HeadLuxe.astro';
+import FlipLuxe from './FlipLuxe.astro';
+import Notify from './Notify.astro';
+import Join from './Join.astro';
+import { CLUB_EMAIL } from '../lib/club';
+import { asset, page } from '../lib/url';
+const path = Astro.url.pathname;
+const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
+const anyOpen = tracks.some((t) => t.open);
+const settings = (await getEntry('site', 'index'))?.data;
+const social = settings?.social;
+const std = tracks.find((t) => t.code === 'STD');
+// نفس شرط ظهور النموذج في الصفحة الأساسية
+const showForm = Boolean(std?.open || settings?.showDraftBanner);
+const apply = (t: (typeof tracks)[number]) => t.open ? (t.formUrl ?? (t.code === 'STD' ? '#join' : undefined)) : undefined;
+---
+<Base title="العضويات" description="مسارات العضوية في نادي التمويل والاستثمار: العضوية الأساسية للطلبة، عضوية الخريجين، وعضوية الخبراء، وطريقة التقديم.">
+  <HeadLuxe id="lx-mt" text="العضويات" stretched="العضويـــات" lead="ثلاثة مسارات: للطلبة، للخريجين، وللخبراء. اختر المسار المناسب لك." img="images/photos/intro-meeting/image.jpg" alt="حضور اليوم التعريفي للنادي في القاعة" />
+  <section class="lx-sec lx-ms" aria-labelledby="lx-ms" data-lx-tone="deep">
+    <div class="lx-wrap">
+      <h2 class="lx-kc" id="lx-ms">مسارات العضوية</h2>
+      <ul class="lx-mcs">
+        {tracks.map((t) => (
+          <li id={`track-${t.code}`} data-lx-rv>
+            <button class={`lx-fl lx-mc t-${t.code.toLowerCase()}`} type="button" data-lx-flip data-k={t.code.toLowerCase()} aria-haspopup="dialog">
+              <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
+              <span class="cd" aria-hidden="true">{t.code}</span>
+              <b>{t.name}</b>
+              <small>نادي التمويل والاستثمار</small>
+              <span class="pl" aria-hidden="true"></span>
+            </button>
+            <div class="lx-mback">
+              <h3>{t.name}</h3>
+              <p class="au">{t.audience}</p>
+              <p class="st"><span class:list={['lx-st', { on: t.open }]}>{t.open ? 'التقديم مفتوح' : 'التقديم مغلق حاليًا'}</span>{t.members && <span class="ct"><b dir="ltr">{t.members}</b> <span>{t.members >= 3 && t.members <= 10 ? 'أعضاء' : 'عضوًا'}</span></span>}</p>
+              <h4>إجراءات الانضمام</h4>
+              <ul>{t.points.map((p) => <li>{p}</li>)}</ul>
+              {apply(t) && <p class="lks"><a href={apply(t)} rel="noopener">قدّم على {t.name}</a></p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="lx-blead qz"><span>ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية.</span> <a class="lx-more" href={page('quiz', path)}>ابدأ الاختبار</a></p>
+      {!anyOpen && !showForm && (
+        <div class="lx-ntf">
+          <p>التقديم مغلق حاليًا. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.</p>
+          {!settings?.notifyUrl && <p>الزر يفتح رسالة جاهزة في بريدك. لو ما فتحت، راسلنا على <span dir="ltr">{CLUB_EMAIL}</span></p>}
+          <div class="acts"><Notify />{social?.x && <a class="btn dark" href={social.x} rel="noopener">تابع النادي على X</a>}</div>
+        </div>
+      )}
+    </div>
+  </section>
+  {showForm && <div class="lx-join" data-lx-tone="dark"><div class="lx-wrap"><Join /></div></div>}
+  <FlipLuxe label="تعريف العضوية" />
+</Base>

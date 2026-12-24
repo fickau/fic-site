@@ -27,7 +27,7 @@ const kind = code === 'EXP' ? 'exp' : 'alm';
   <section class="sec">
     <div class="wrap">
       {luxe && b.members.length > 0 ? (
-        <ul class="lx-people lx-board">
+        <ul class={`lx-people lx-board b-${code.toLowerCase()}`}>
           {b.members.map((m, i) => (
             <li>
               <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">

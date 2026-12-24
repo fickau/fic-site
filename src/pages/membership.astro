@@ -12,6 +12,7 @@ import Join from '../components/Join.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import { getCollection, getEntry } from 'astro:content';
 import { page } from '../lib/url';
+import MembershipLuxe from '../components/MembershipLuxe.astro';
 const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const total = tracks.reduce((s, t) => s + (t.members ?? 0), 0);
 const year = (await getEntry('record', 'index'))?.data.year;
@@ -21,7 +22,9 @@ const social = settings?.social;
 // النموذج يظهر والتقديم مفتوح، وفي النسخة الأولية يظهر للتجربة (الطلبات تنوسم «تجربة»)
 const std = tracks.find((t) => t.code === 'STD');
 const showForm = Boolean(std?.open || settings?.showDraftBanner);
+const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
+{luxe ? <MembershipLuxe /> :
 <Base title="العضويات" description="مسارات العضوية في نادي التمويل والاستثمار: العضوية الأساسية للطلبة، عضوية الخريجين، وعضوية الخبراء، وطريقة التقديم.">
   <PageHead text="العضويات" stretched="العضويـــات" lead="ثلاثة مسارات: للطلبة، للخريجين، وللخبراء. اختر المسار المناسب لك." />
   <section class="band">
@@ -69,4 +72,4 @@ const showForm = Boolean(std?.open || settings?.showDraftBanner);
       ))}
     </div>
   </section>
-</Base>
+</Base>}

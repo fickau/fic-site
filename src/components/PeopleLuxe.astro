@@ -3,6 +3,7 @@
 // تُستخدم في «من نحن» وفي «الفريق» (طلب ربى 23 ديسمبر). كل البطاقات تفتح نافذة السيرة (PersonDialog).
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
+import FlipLuxe from './FlipLuxe.astro';
 import PersonDialog, { type Person } from './PersonDialog.astro';
 const path = Astro.url.pathname;
 const team = (await getCollection('team')).map((e) => e.data).sort((x, y) => x.order - y.order);
@@ -28,7 +29,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 ---
 <section class="lx-sec lx-leaders" id="leadership" aria-labelledby="lx-lead" data-lx-tone="dark">
   <div class="lx-wrap">
-    <p class="lx-k" id="lx-lead"><i aria-hidden="true"></i>قيادة النادي</p>
+    <h2 class="lx-kc" id="lx-lead">قيادة النادي</h2>
     <ul class="lx-people">
       {leaders.map((m, i) => (
         <li data-lx-rv>
@@ -44,7 +45,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 
 <section class="lx-sec lx-units" id="units" aria-labelledby="lx-units" data-lx-tone="dark">
   <div class="lx-wrap">
-    <p class="lx-k" id="lx-units"><i aria-hidden="true"></i>قادة الأقسام واللجان</p>
+    <h2 class="lx-kc" id="lx-units">قادة الأقسام واللجان</h2>
     <div class="lx-ubs">
       {units.map((u) => (
         <article class="lx-ub" data-lx-rv>
@@ -75,7 +76,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 {boardCards.map((b) => (
   <section class={`lx-sec lx-bsec b-${b.code.toLowerCase()}`} id={b.id} aria-labelledby={`lx-${b.id}`} data-lx-tone="dark">
     <div class="lx-wrap">
-      <p class="lx-k" id={`lx-${b.id}`}><i aria-hidden="true"></i>{b.title}</p>
+      <h2 class="lx-kc" id={`lx-${b.id}`}>{b.title}</h2>
       {b.lead && <p class="lx-blead">{b.lead}</p>}
       {b.members.length > 0 ? (
         <ul class="lx-people lx-board">
@@ -96,10 +97,4 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 
 <PersonDialog people={people} label="فريق النادي" />
 
-<dialog class="lx-flipd" data-lx-flipd data-lenis-prevent aria-label="نبذة القائد">
-  <div class="lx-fcard" data-lx-fcard>
-    <div class="f" data-lx-ff></div>
-    <div class="bk" data-lx-fb></div>
-  </div>
-  <button type="button" class="lx-dlg-x" data-lx-fclose aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-</dialog>
+<FlipLuxe label="نبذة القائد" />

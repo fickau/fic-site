@@ -58,13 +58,10 @@ const ideas = ideasOn(); // لوحة الشهر: في نسخ «مع الأفكا
     {stats.length > 0 && (
       <div class="lx-nums" aria-labelledby="lx-nums">
         <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>أرقامنا</p>
-        {/* لوحة نقاط تفاعلية: النقاط تتشكّل شعار النادي ثم كل رقم، وتبتعد عن مؤشر الزائر (مستوحاة من شكل «الحشد»). بدون JS أو مع تقليل الحركة: القائمة لحالها */}
-        <div class="lx-dotgrid">
-          <canvas class="lx-dots" data-lx-dots data-logo={asset('brand/arrow_mark_color.png', path)} aria-hidden="true"></canvas>
-          <ul class="lx-stats">
-            {stats.map((s, i) => <li data-lx-rv><button type="button" data-lx-stat={i} data-v={s.value}><b dir="ltr">{s.value}</b><span>{s.label}</span></button></li>)}
-          </ul>
-        </div>
+        {/* الأرقام لحالها: كل رقم سطر كبير، والسطور تطلع درجة درجة، وخاناته تلفّ وتستقر أول ما يوصلها الزائر (مرة وحدة) */}
+        <ul class="lx-tally">
+          {stats.map((s, i) => <li style={`--i:${i}`}><b dir="ltr" data-lx-roll>{s.value}</b><i aria-hidden="true"></i><span>{s.label}</span></li>)}
+        </ul>
       </div>
     )}
   </div>

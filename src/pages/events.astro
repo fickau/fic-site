@@ -12,6 +12,7 @@ import { asset, page } from '../lib/url';
 import { KINDS, sumOf } from '../lib/kinds';
 import Icon from '../components/Icon.astro';
 import { todayRiyadh } from '../lib/format';
+import EventsLuxe from '../components/EventsLuxe.astro';
 const all = await loadEvents();
 const path = Astro.url.pathname;
 const live = Boolean(process.env.SITE_URL);
@@ -23,7 +24,9 @@ const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.dat
 const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
 // قسم لكل نوع من البرامج (src/lib/kinds.ts)، والنوع بلا فعاليات سابقة ولا أرقام ما يطلع. id القسم ثابت: القوائم تروح له.
 const kinds = KINDS.map((k) => ({ k, list: past.filter((e) => e.kind === k.key), rec: rec?.[k.list] ?? [] })).filter((x) => x.list.length || x.rec.length);
+const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
+{luxe ? <EventsLuxe /> :
 <Base title="الفعاليات" description="فعاليات وبرامج نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: المواعيد، الأماكن، وروابط التسجيل.">
   <PageHead text="الفعاليات" stretched="الفعاليـــات" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." />
   <section class="band">
@@ -64,7 +67,7 @@ const kinds = KINDS.map((k) => ({ k, list: past.filter((e) => e.kind === k.key),
     )}
   </>)}
   <Dated />
-</Base>
+</Base>}
 <style>
   .kindsum { margin: 0; display: flex; align-items: baseline; gap: .5rem; } .kindsum b { font-family: var(--latin); font-weight: 500; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); line-height: 1; color: var(--link); }
 </style>

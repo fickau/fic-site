@@ -123,7 +123,7 @@ const luxeX = luxe && ideasOn();
 const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   { t: '', l: 'الرئيسية' },
   { t: 'about', l: 'من نحن', sub: [{ t: 'team', l: 'الفريق' }] },
-  ...(events.length || news.length ? [{ t: events.length ? 'events' : 'news', l: 'الفعاليات والأخبار', sub: events.length && news.length ? [{ t: 'news', l: 'الأخبار' }] : [] }] : []),
+  ...(events.length || news.length ? [{ t: events.length ? 'events' : 'news', l: 'برامجنا والأخبار', sub: events.length && news.length ? [{ t: 'news', l: 'الأخبار' }] : [] }] : []),
   ...(articles.length ? [{ t: 'knowledge', l: 'الأبحاث' }] : []),
   { t: 'newsletter', l: 'النشرة الأسبوعية' },
   { t: 'membership', l: 'العضويات' },
