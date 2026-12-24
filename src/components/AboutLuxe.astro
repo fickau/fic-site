@@ -39,25 +39,33 @@ const id = [
       const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
       const q = first.split(/[:：]\s*/);
+      // شكل النقاط لكل فقرة: العمر في فقرة الشغف، والشعار عند التأسيس، وشبكة لما يربط النادي الجامعة بالقطاع
+      const shapes = ['15', 'logo', 'net'];
       return (
         <div class="lx-saga">
           <header data-lx-rv>
             <p class="lx-k"><i aria-hidden="true"></i>{a.storyTitle ?? 'قصة التأسيس'}</p>
             <h2>{a.storySub}</h2>
           </header>
-          <blockquote class="open" data-lx-rv>
-            {q.length > 1 ? <><span class="lead">{q[0]}:</span><span class="ask">{q.slice(1).join(': ')}</span></> : <span class="ask">{first}</span>}
-          </blockquote>
-          <ol class="thread" data-lx-thread>
-            {body.map((t, i) => (
-              <li data-lx-rv>
-                {labels[i] && <span class="ch">{labels[i]}</span>}
-                <p set:html={mark(t)} />
-              </li>
-            ))}
-          </ol>
+          <div class="sc">
+            {/* لوحة نقاط ثابتة جنب القصة: تتشكّل علامة استفهام، ثم 15، ثم شعار النادي، ثم شبكة، ثم الشعار */}
+            <div class="art" aria-hidden="true"><canvas data-lx-story-dots data-logo={asset('brand/arrow_mark_color.png', path)}></canvas></div>
+            <div class="flow">
+              <blockquote class="open" data-lx-rv data-lx-shape="؟">
+                {q.length > 1 ? <><span class="lead">{q[0]}:</span><span class="ask">{q.slice(1).join(': ')}</span></> : <span class="ask">{first}</span>}
+              </blockquote>
+              <ol class="thread" data-lx-thread>
+                {body.map((t, i) => (
+                  <li data-lx-rv data-lx-shape={shapes[i] ?? 'logo'}>
+                    {labels[i] && <span class="ch">{labels[i]}</span>}
+                    <p set:html={mark(t)} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
           {(close || motto) && (
-            <div class="end" data-lx-rv>
+            <div class="end" data-lx-rv data-lx-shape="logo">
               {close && <p class="cl">{close}</p>}
               {motto && <p class="mt">{motto}</p>}
             </div>

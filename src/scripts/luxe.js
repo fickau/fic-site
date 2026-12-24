@@ -162,47 +162,34 @@
     tFill();
   }
 
-  // ---------- أرقامنا: نقاط تتشكّل الشعار ثم الأرقام وتبتعد عن المؤشر ----------
-  (function () {
-    var cv = document.querySelector('[data-lx-dots]');
-    if (!cv || reduce || !cv.getContext) return;
-    var grid = cv.parentNode, btns = [].slice.call(grid.querySelectorAll('[data-lx-stat]'));
-    root.classList.add('lx-dots-on');
-    var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, N = 0, P = [], shapes = [], cur = -1, raf = 0, live = false, seen = false, mx = -1e4, my = -1e4, seq = null;
+  // ---------- لوحة نقاط تتشكّل أشكال وتبتعد عن المؤشر (مستوحاة من شكل «الحشد») ----------
+  // dots(canvas, makers): makers قائمة دوال ترسم كل شكل على لوحة مخفية، والنقاط تمشي لأي شكل بـ to(k)
+  function dots(cv, makers, onTo) {
+    var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, N = 0, P = [], shapes = [], cur = -1, raf = 0, live = false, mx = -1e4, my = -1e4;
     var css = getComputedStyle(root), C1 = (css.getPropertyValue('--emerald') || '#055934').trim(), C2 = (css.getPropertyValue('--citrus') || '#86C242').trim();
-    var font = (getComputedStyle(grid.querySelector('.lx-stats b')).fontFamily) || 'sans-serif';
-    function sample(draw) { // نقاط من رسمة على لوحة مخفية
-      var o = document.createElement('canvas'), w = Math.round(W / dpr / 3), h = Math.round(H / dpr / 3); o.width = w; o.height = h;
-      var c = o.getContext('2d'); draw(c, w, h);
+    function sample(draw) {
+      var o = document.createElement('canvas'), w = Math.max(1, Math.round(W / dpr / 3)), h = Math.max(1, Math.round(H / dpr / 3)); o.width = w; o.height = h;
+      var c = o.getContext('2d'); c.fillStyle = '#000'; c.strokeStyle = '#000'; draw(c, w, h);
       var d = c.getImageData(0, 0, w, h).data, pts = [];
       for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) pts.push([x * 3 * dpr, y * 3 * dpr]);
       for (var i = pts.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pts[i]; pts[i] = pts[j]; pts[j] = t; }
-      return pts;
-    }
-    function build(logo) {
-      shapes = [];
-      shapes.push(sample(function (c, w, h) { var s = Math.min(w, h) * 0.8; c.drawImage(logo, (w - s) / 2, (h - s) / 2, s, s); }));
-      btns.forEach(function (b) {
-        var v = b.getAttribute('data-v');
-        shapes.push(sample(function (c, w, h) { var f = h * 0.62; c.font = '700 ' + f + 'px ' + font; c.textAlign = 'center'; c.textBaseline = 'middle'; while (c.measureText(v).width > w * 0.9) { f *= 0.92; c.font = '700 ' + f + 'px ' + font; } c.fillText(v, w / 2, h / 2); }));
-      });
+      return pts.length ? pts : [[W / 2, H / 2]];
     }
     function size() {
       var r = cv.getBoundingClientRect(); W = Math.round(r.width * dpr); H = Math.round(r.height * dpr); cv.width = W; cv.height = H;
       N = r.width < 500 ? 650 : 1300;
       while (P.length < N) P.push({ x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, tx: W / 2, ty: H / 2, c: Math.random() < 0.18 ? 1 : 0 });
-      P.length = N;
+      P.length = N; shapes = makers.map(sample);
     }
     function to(k) {
       if (!shapes.length) return; cur = k; var pts = shapes[k];
       for (var i = 0; i < N; i++) { var p = pts[i % pts.length]; P[i].tx = p[0] + (Math.random() - 0.5) * dpr; P[i].ty = p[1] + (Math.random() - 0.5) * dpr; }
-      btns.forEach(function (b, i) { b.parentNode.classList.toggle('on', i === k - 1); });
-      wake();
+      if (onTo) onTo(k); wake();
     }
     function frame() {
-      raf = 0; ctx.clearRect(0, 0, W, H); var moving = false, R = 70 * dpr, r2 = R * R, rad = Math.max(1.1, 1.5 * dpr);
-      for (var i = 0; i < N; i++) {
-        var p = P[i], dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+      raf = 0; ctx.clearRect(0, 0, W, H); var moving = false, R = 70 * dpr, r2 = R * R, rad = Math.max(1.1, 1.5 * dpr), i, p;
+      for (i = 0; i < N; i++) {
+        p = P[i]; var dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
         if (d2 < r2 && d2 > 0.01) { var f = (1 - d2 / r2) * 6 * dpr / Math.sqrt(d2); p.vx += dx * f; p.vy += dy * f; }
         p.vx = (p.vx + (p.tx - p.x) * 0.06) * 0.78; p.vy = (p.vy + (p.ty - p.y) * 0.06) * 0.78; p.x += p.vx; p.y += p.vy;
         if (Math.abs(p.vx) + Math.abs(p.vy) > 0.05 || Math.abs(p.tx - p.x) > 0.5) moving = true;
@@ -212,22 +199,62 @@
       if (moving && live) raf = requestAnimationFrame(frame);
     }
     function wake() { if (!raf && live) raf = requestAnimationFrame(frame); }
-    // أول ما تظهر: الشعار ثم الأرقام واحد واحد، مرة وحدة، وترجع للشعار
-    function play() { var k = 0; clearTimeout(seq); (function next() { to(k); k++; if (k <= btns.length) seq = setTimeout(next, k === 1 ? 1700 : 1500); else seq = setTimeout(function () { to(0); }, 1800); })(); }
-    var img = new Image();
-    img.onload = function () {
-      var go = function () { size(); build(img); to(0); var io = new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) { wake(); if (!seen) { seen = true; play(); } } }, { threshold: 0.35 }); io.observe(cv); };
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
-    };
-    img.src = cv.getAttribute('data-logo');
     cv.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) * dpr; my = (e.clientY - r.top) * dpr; wake(); });
     cv.addEventListener('pointerleave', function () { mx = my = -1e4; wake(); });
-    btns.forEach(function (b, i) {
-      var pickIt = function () { clearTimeout(seq); to(i + 1); };
-      b.addEventListener('mouseenter', pickIt); b.addEventListener('focus', pickIt); b.addEventListener('click', pickIt);
-    });
-    grid.querySelector('.lx-stats').addEventListener('mouseleave', function () { to(0); });
-    var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!img.complete) return; size(); build(img); to(cur < 0 ? 0 : cur); }, 150); });
+    var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { size(); to(cur < 0 ? 0 : cur); }, 150); });
+    size();
+    return { to: to, cur: function () { return cur; }, live: function (v) { live = v; if (v) wake(); } };
+  }
+  // أدوات رسم الأشكال
+  var fontOf = function (el, fb) { return el ? getComputedStyle(el).fontFamily : fb; };
+  var drawText = function (txt, fam, k) { return function (c, w, h) { var f = h * (k || 0.62); c.font = '700 ' + f + 'px ' + fam; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl'; while (c.measureText(txt).width > w * 0.88) { f *= 0.92; c.font = '700 ' + f + 'px ' + fam; } c.fillText(txt, w / 2, h / 2); }; };
+  var drawImg = function (img, k) { return function (c, w, h) { var s = Math.min(w, h) * (k || 0.8); c.drawImage(img, (w - s) / 2, (h - s) / 2, s, s); }; };
+  var drawNet = function (c, w, h) { // شبكة: عقد مترابطة، تربط الجامعة بالقطاع
+    var nodes = [], R = 7, seed = 11, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (var i = 0; i < 11; i++) nodes.push([w * (0.14 + 0.72 * rnd()), h * (0.16 + 0.68 * rnd())]);
+    c.lineWidth = 1.6; c.beginPath();
+    nodes.forEach(function (a, i) { var near = nodes.map(function (b, j) { return [Math.hypot(a[0] - b[0], a[1] - b[1]), j]; }).sort(function (x, y) { return x[0] - y[0]; }); for (var k = 1; k <= 2; k++) { var b = nodes[near[k][1]]; c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } });
+    c.stroke(); nodes.forEach(function (a, i) { c.beginPath(); c.arc(a[0], a[1], i % 3 ? R * 0.7 : R, 0, 6.2832); c.fill(); });
+  };
+  var loadImg = function (src, cb) { var im = new Image(); im.onload = function () { cb(im); }; im.src = src; };
+  var ready = function (cb) { if (document.fonts && document.fonts.ready) document.fonts.ready.then(cb); else cb(); };
+
+  // ---------- أرقامنا: الشعار ثم الأرقام ----------
+  (function () {
+    var cv = document.querySelector('[data-lx-dots]');
+    if (!cv || reduce || !cv.getContext) return;
+    var grid = cv.parentNode, btns = [].slice.call(grid.querySelectorAll('[data-lx-stat]')), fam = fontOf(grid.querySelector('.lx-stats b'), 'sans-serif'), seq = null, seen = false;
+    root.classList.add('lx-dots-on');
+    loadImg(cv.getAttribute('data-logo'), function (logo) { ready(function () {
+      var D = dots(cv, [drawImg(logo)].concat(btns.map(function (b) { return drawText(b.getAttribute('data-v'), fam); })), function (k) { btns.forEach(function (b, i) { b.parentNode.classList.toggle('on', i === k - 1); }); });
+      D.to(0);
+      var play = function () { var k = 0; (function next() { D.to(k); k++; if (k <= btns.length) seq = setTimeout(next, k === 1 ? 1700 : 1500); else seq = setTimeout(function () { D.to(0); }, 1800); })(); };
+      new IntersectionObserver(function (es) { D.live(es[0].isIntersecting); if (es[0].isIntersecting && !seen) { seen = true; play(); } }, { threshold: 0.35 }).observe(cv);
+      btns.forEach(function (b, i) { var pick = function () { clearTimeout(seq); D.to(i + 1); }; b.addEventListener('mouseenter', pick); b.addEventListener('focus', pick); b.addEventListener('click', pick); });
+      grid.querySelector('.lx-stats').addEventListener('mouseleave', function () { D.to(0); });
+    }); });
+  })();
+
+  // ---------- قصة التأسيس: النقاط تتشكّل مع كل فقرة وأنتِ تنزلين ----------
+  (function () {
+    var cv = document.querySelector('[data-lx-story-dots]');
+    if (!cv || reduce || !cv.getContext) return;
+    var saga = cv.closest('.lx-saga'), steps = [].slice.call(saga.querySelectorAll('[data-lx-shape]'));
+    root.classList.add('lx-saga-on');
+    var ar = fontOf(saga.querySelector('.ask'), 'sans-serif'), lat = fontOf(document.querySelector('.lx-stats b'), 'sans-serif');
+    loadImg(cv.getAttribute('data-logo'), function (logo) { ready(function () {
+      var makers = steps.map(function (st) {
+        var v = st.getAttribute('data-lx-shape');
+        if (v === 'logo') return drawImg(logo, 0.74);
+        if (v === 'net') return drawNet;
+        return drawText(v, /^[\d+,.]+$/.test(v) ? lat : ar, /^[\d]+$/.test(v) ? 0.7 : 0.46);
+      });
+      var D = dots(cv, makers, function (k) { steps.forEach(function (st, i) { st.classList.toggle('now', i === k); }); });
+      D.to(0);
+      new IntersectionObserver(function (es) { D.live(es[0].isIntersecting); }, { threshold: 0 }).observe(cv);
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var k = steps.indexOf(e.target); if (k !== D.cur()) D.to(k); } }); }, { rootMargin: '-45% 0px -45% 0px' });
+      steps.forEach(function (st) { io.observe(st); });
+    }); });
   })();
 
   // ---------- شريط أقسام الصفحة: يضيء القسم الظاهر ----------

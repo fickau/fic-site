@@ -471,3 +471,22 @@ html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li.on b, html.look-luxe.lx-dots-
 html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats li.on span { color: var(--lx-ink); font-weight: 700; }
 html.look-luxe.lx-dots-on .lx-dotgrid .lx-stats button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 @media (max-width: 800px) { html.look-luxe.lx-dots-on .lx-dotgrid { grid-template-columns: 1fr; } }
+
+/* القصة مع لوحة النقاط: اللوحة ثابتة جنب الفقرات وهي تمشي */
+html.look-luxe .lx-saga .art { display: none; }
+html.look-luxe.lx-saga-on .lx-saga .sc { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+html.look-luxe.lx-saga-on .lx-saga .art { display: block; grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--lx-headh, 4.5rem) + 5rem); }
+html.look-luxe.lx-saga-on .lx-saga .flow { grid-column: 1; grid-row: 1; display: grid; gap: clamp(2rem, 5vh, 3.5rem); min-width: 0; }
+html.look-luxe.lx-saga-on .lx-saga .art canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--emerald) 12%, transparent), transparent); touch-action: pan-y; }
+html.look-luxe.lx-saga-on .lx-saga .open { padding-inline-start: clamp(3rem, 5vw, 4.5rem); }
+html.look-luxe.lx-saga-on .lx-saga .open .ask { font-size: clamp(1.4rem, 1.05rem + 1.5vw, 2.4rem); }
+html.look-luxe.lx-saga-on .lx-saga .thread { margin-inline-start: 0; }
+html.look-luxe.lx-saga-on .lx-saga .thread li { transition: opacity .5s; }
+html.look-luxe.lx-saga-on .lx-saga .thread li:not(.now) { opacity: .45; }
+html.look-luxe.lx-saga-on .lx-saga .thread li.now::before { background: var(--green); }
+@media (max-width: 800px) {
+  html.look-luxe.lx-saga-on .lx-saga .sc { grid-template-columns: minmax(0, 1fr); }
+  html.look-luxe.lx-saga-on .lx-saga .art { grid-column: 1; top: calc(var(--lx-headh, 6rem) + 3.4rem); z-index: 2; margin-inline: -20px; padding: .5rem 0; background: var(--lx-bg, var(--mint)); box-shadow: 0 10px 18px -12px rgba(4, 19, 12, .18); }
+  html.look-luxe.lx-saga-on .lx-saga .art canvas { aspect-ratio: auto; height: 9.5rem; border-radius: 0; background: none; }
+  html.look-luxe.lx-saga-on .lx-saga .flow { grid-row: 2; }
+}
