@@ -56,7 +56,7 @@
   // ---------- نافذة الشخص (السيرة الذاتية) ----------
   var dlg = document.querySelector('[data-lx-dlg]');
   if (dlg && dlg.showModal) {
-    var pps = [].slice.call(dlg.querySelectorAll('[data-lx-pp]')), num = dlg.querySelector('[data-lx-n]'), tot = dlg.querySelector('[data-lx-t]'), grp = dlg.querySelector('[data-lx-g]'), at = 0, opener = null;
+    var pps = [].slice.call(dlg.querySelectorAll('[data-lx-pp]')), num = dlg.querySelector('[data-lx-n]'), tot = dlg.querySelector('[data-lx-t]'), grp = dlg.querySelector('[data-lx-g]'), at = 0, opener = null, wait = false;
     var pad = function (n) { return String(n).padStart(2, '0'); };
     // اللي ينزل داخل النافذة: عمود السيرة على الكمبيوتر، والنافذة كلها على الجوال
     var scroller = function () { var t = pps[at].querySelector('.tx'); return /auto|scroll/.test(getComputedStyle(t).overflowY) ? t : dlg; };
@@ -74,13 +74,23 @@
     var step = function (d) {
       var g = pps[at].getAttribute('data-group'), same = pps.filter(function (p) { return p.getAttribute('data-group') === g; });
       var j = (same.indexOf(pps[at]) + d + same.length) % same.length;
-      show(pps.indexOf(same[j]));
+      dlg.classList.remove('staged'); show(pps.indexOf(same[j]));
     };
     [].forEach.call(document.querySelectorAll('[data-lx-open]'), function (b) {
-      b.addEventListener('click', function () {
-        opener = b; show(+b.getAttribute('data-lx-open'));
+      var open = function () {
+        b.classList.remove('lit'); opener = b; show(+b.getAttribute('data-lx-open'));
         dlg.showModal(); root.classList.add('lx-locked'); if (lenis) lenis.stop();
         var x = dlg.querySelector('[data-lx-close]'); if (x) x.focus();
+      };
+      b.addEventListener('click', function () {
+        if (reduce) { open(); return; }
+        // على مراحل: الصورة تتلوّن أول، وبعدها تنفتح النافذة وتطلع السيرة
+        if (wait) return; wait = true;
+        var big = pps[+b.getAttribute('data-lx-open')].querySelector('.ph img'); if (big) big.loading = 'eager';
+        b.classList.add('lit'); dlg.classList.add('staged');
+        var im = b.querySelector('.ph img'), anims = im && im.getAnimations ? im.getAnimations().map(function (a) { return a.finished.catch(function () {}); }) : [];
+        var rest = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+        Promise.all([rest(350), Promise.race([Promise.all(anims), rest(850)])]).then(function () { wait = false; open(); });
       });
     });
     dlg.querySelector('[data-lx-close]').addEventListener('click', function () { dlg.close(); });

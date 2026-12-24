@@ -381,3 +381,12 @@ html.look-luxe .lx-media > .c3 { bottom: 0; left: 0; transform-origin: 0 100%; -
 html.look-luxe .lx-media > .c4 { bottom: 0; right: 0; transform-origin: 100% 100%; --m: 0 0; }
 /* النوافذ: النزول داخلها ما يحرّك الصفحة وراها */
 html.look-luxe :is(.lx-dlg, .lx-pp .tx, .lx-fcard .bk, .lx-nav) { overscroll-behavior: contain; }
+/* فتح السيرة على مراحل (طلب ربى): الصورة تتلوّن في مكانها، ثم تنكشف النافذة، ثم تطلع السيرة */
+html.look-luxe .lx-pc.lit .ph img:not(.mk) { filter: grayscale(0); transform: scale(1.03); }
+@media (prefers-reduced-motion: no-preference) {
+  html.look-luxe .lx-dlg.staged[open] { animation-duration: .7s; }
+  html.look-luxe .lx-dlg.staged .lx-pp.in .ph { animation-duration: 1.4s; }
+  html.look-luxe .lx-dlg.staged .lx-pp.in .tx > * { animation-duration: 1.1s; animation-delay: 1.2s; }
+  html.look-luxe .lx-dlg.staged .lx-pp.in .tx > :nth-child(1) { animation-delay: .9s; }
+  html.look-luxe .lx-dlg.staged .lx-pp.in .tx > :nth-child(2) { animation-delay: 1.05s; }
+}
