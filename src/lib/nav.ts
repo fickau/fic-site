@@ -21,7 +21,7 @@ const GROUPS: NavLink[][] = [
   [{ t: 'contact', l: 'التواصل والشراكات' }],
 ];
 // أسماء القائمة الجانبية في «قمة داكنة» و«الورقة» حرفيًا من مواصفة الشكل
-export const SIDE_NAMES: Record<string, string> = { knowledge: 'مكتبة المعرفة', team: 'الهيكل التنظيمي', membership: 'العضوية' };
+export const SIDE_NAMES: Record<string, string> = { knowledge: 'مكتبة المعرفة', team: 'الهيكل التنظيمي' };
 
 async function filled() {
   const [events, news, articles] = await Promise.all([getCollection('events'), getCollection('news'), getCollection('articles')]);

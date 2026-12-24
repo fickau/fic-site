@@ -1,22 +1,18 @@
 ---
 // «العضويات» في شكل «فخم» (طلب ربى 24 ديسمبر): نفس واجهة بقية الصفحات، والمسارات الثلاثة بطاقات عمل تنقلب وتكبر ويطلع تعريف العضوية.
-// بدون «يحصل العضو على». نموذج التسجيل (Join.astro) كما هو بلا أي تغيير، وكل روابط التقديم باقية.
+// بدون «يحصل العضو على». التقديم من البطاقات بنماذج Google، و«نبّهني» للعضوية الأساسية (نفس الصفحة الأساسية).
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import HeadLuxe from './HeadLuxe.astro';
 import FlipLuxe from './FlipLuxe.astro';
 import Notify from './Notify.astro';
-import Join from './Join.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import { asset, page } from '../lib/url';
 const path = Astro.url.pathname;
 const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
-const anyOpen = tracks.some((t) => t.open);
+const stdOpen = tracks.some((t) => t.code === 'STD' && t.open);
 const settings = (await getEntry('site', 'index'))?.data;
 const social = settings?.social;
-const std = tracks.find((t) => t.code === 'STD');
-// نفس شرط ظهور النموذج في الصفحة الأساسية
-const showForm = Boolean(std?.open || settings?.showDraftBanner);
 const apply = (t: (typeof tracks)[number]) => t.open ? (t.formUrl ?? (t.code === 'STD' ? '#join' : undefined)) : undefined;
 ---
 <Base title="العضويات" description="مسارات العضوية في نادي التمويل والاستثمار: العضوية الأساسية للطلبة، عضوية الخريجين، وعضوية الخبراء، وطريقة التقديم.">
@@ -46,15 +42,14 @@ const apply = (t: (typeof tracks)[number]) => t.open ? (t.formUrl ?? (t.code ===
         ))}
       </ul>
       <p class="lx-blead qz"><span>ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية.</span> <a class="lx-more" href={page('quiz', path)}>ابدأ الاختبار</a></p>
-      {!anyOpen && !showForm && (
+      {!stdOpen && (
         <div class="lx-ntf">
-          <p>التقديم مغلق حاليًا. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.</p>
+          <p>التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.</p>
           {!settings?.notifyUrl && <p>الزر يفتح رسالة جاهزة في بريدك. لو ما فتحت، راسلنا على <span dir="ltr">{CLUB_EMAIL}</span></p>}
           <div class="acts"><Notify />{social?.x && <a class="btn dark" href={social.x} rel="noopener">تابع النادي على X</a>}</div>
         </div>
       )}
     </div>
   </section>
-  {showForm && <div class="lx-join" data-lx-tone="dark"><div class="lx-wrap"><Join /></div></div>}
   <FlipLuxe label="تعريف العضوية" />
 </Base>

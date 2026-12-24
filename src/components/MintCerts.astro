@@ -11,7 +11,7 @@ const path = Astro.url.pathname;
 const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const year = (await getEntry('record', 'index'))?.data.year, inYear = year ? ` في ${year}` : '';
 ---
-<ul class="mt-cert">{tracks.map((t) => <li class={`c-${t.code}`}><a href={(here ? '' : page('membership', path)) + `#track-${t.code}`}>
+<ul class="mt-cert">{tracks.map((t) => <li class={`c-${t.code}`} id={here && t.code === 'STD' ? 'join' : undefined}><a href={(here ? '' : page('membership', path)) + `#track-${t.code}`}>
     <MintBand />
     <MintMedal form={t.code} id={`${id}${t.code}`} />
     {t.members && <span class="n"><b>{t.members}</b> {few(t.members, 'أعضاء', 'عضوًا')}{inYear}</span>}

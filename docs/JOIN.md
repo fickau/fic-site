@@ -22,7 +22,6 @@
 الرمز يحطه المالك (Owner) في Cloudflare: Workers ثم fic-kau ثم Settings ثم Variables and Secrets. الاسم `ADMIN_KEY`، والنوع Secret، و12 حرف على الأقل.
 
 ## فتح التقديم
-في `src/content/membership/standard.yaml` غيّر `open: false` إلى `open: true`. قبلها النموذج يظهر للتجربة بس، والطلبات تنوسم «تجربة».
+التقديم من نموذج Google خارجي. في `src/content/membership/standard.yaml` أضف `formUrl: رابط النموذج` وغيّر `open: false` إلى `open: true`. وقتها «التقديم مغلق حاليًا» في بطاقة العضوية الأساسية يتحوّل لزر يفتح النموذج.
 
-## تغيير الأسئلة
-الخانات في `src/components/Join.astro`، والتحقق منها والحفظ في `worker/index.js`. لازم يتغيرون مع بعض.
+النموذج الداخلي (`src/components/Join.astro`) ما عاد يظهر في الموقع، فالأقسام اللي فوق عن الطلبات تخص الطلبات القديمة بس.
