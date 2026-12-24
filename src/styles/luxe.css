@@ -370,3 +370,12 @@ html.look-luxe .lx-fl-story .pl { top: clamp(1.5rem, 3vw, 2.25rem); inset-inline
 html.look-luxe .lx-fcard { width: min(44rem, 100%); }
 html.look-luxe .lx-fcard .f .q, html.look-luxe .lx-fcard .f .more { display: none; }
 html.look-luxe .lx-fcard .bk p.motto { color: var(--citrus); font-weight: 700; }
+
+/* ---------- إصلاحات تقنية (24 ديسمبر) ---------- */
+/* الواجهة: زوايا الفيديو المدوّرة أربع قطع تكبر مع النزول، بدل قص الفيديو نفسه من جديد في كل إطار (كان يقطّع التمرير). الشكل نفسه */
+html.look-luxe .lx-media { will-change: transform; }
+html.look-luxe .lx-media > i { position: absolute; width: 28px; height: 28px; background: var(--lx-bg, var(--lx-ink)); transform: scale(var(--lx-c, 0)); transition: background-color 1s cubic-bezier(.65, 0, .35, 1); -webkit-mask: radial-gradient(circle at var(--m), transparent 27.5px, #000 28px); mask: radial-gradient(circle at var(--m), transparent 27.5px, #000 28px); }
+html.look-luxe .lx-media > .c1 { top: 0; left: 0; transform-origin: 0 0; --m: 100% 100%; }
+html.look-luxe .lx-media > .c2 { top: 0; right: 0; transform-origin: 100% 0; --m: 0 100%; }
+html.look-luxe .lx-media > .c3 { bottom: 0; left: 0; transform-origin: 0 100%; --m: 100% 0; }
+html.look-luxe .lx-media > .c4 { bottom: 0; right: 0; transform-origin: 100% 100%; --m: 0 0; }

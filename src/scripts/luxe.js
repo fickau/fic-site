@@ -159,9 +159,15 @@
     var conn = navigator.connection;
     if (!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')))) {
       var tall = vid.getAttribute('data-src-tall') && matchMedia('(orientation: portrait)').matches;
-      vid.src = vid.getAttribute(tall ? 'data-src-tall' : 'data-src'); // نسخة طولية للجوال
       vid.addEventListener('playing', function () { vid.classList.add('on'); }, { once: true });
-      var p = vid.play(); if (p && p.catch) p.catch(function () {});
+      // على الكمبيوتر يبدأ لما يتحمّل منه ما يكفي (أو بعد 8 ثواني)، عشان ما يقطّع أول ما يشتغل، ويوقف والواجهة خارج الشاشة
+      var ready = !fine, seen = true;
+      var run = function () { if (!ready || !seen) return; var p = vid.play(); if (p && p.catch) p.catch(function () {}); };
+      var go = function () { if (!ready) { ready = true; run(); } };
+      if (fine) { vid.preload = 'auto'; vid.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 8000); }
+      vid.src = vid.getAttribute(tall ? 'data-src-tall' : 'data-src'); // نسخة طولية للجوال
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) run(); else vid.pause(); }).observe(vid.closest('.lx-hero') || vid);
+      run();
     }
   }
 
@@ -174,7 +180,7 @@
       var r = hsec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight);
       var p = Math.min(1, Math.max(0, -r.top / span));
       hm.style.transform = 'scale(' + (1 - 0.2 * p) + ')';
-      hm.style.borderRadius = (28 * p) + 'px';
+      hm.style.setProperty('--lx-c', p);
     };
     window.addEventListener('scroll', function () { if (!hTick) { hTick = true; requestAnimationFrame(hMove); } }, { passive: true });
     hMove();
