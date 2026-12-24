@@ -164,7 +164,7 @@ html.look-mint .mt-cert .mt-m2 { fill: var(--c-bg); }
   /* ٢) القلب */
   .flipped .mt-turn { animation: mt-ov .95s cubic-bezier(.4, 0, .2, 1), mt-up .95s; } .flipped .mt-flip:not(:checked) ~ .mt-turn { animation-name: mt-bk, mt-up2; } @keyframes mt-ov { from { transform: rotateY(0); } to { transform: rotateY(180deg); } } @keyframes mt-bk { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
   @keyframes mt-up { 50% { translate: 0 0 90px; } } @keyframes mt-up2 { 50% { translate: 0 0 90px; } }
-  .flipped .mt-face { transition: visibility 0s .42s; } 
+  .flipped .mt-face { transition: visibility 0s .5s; } .flipped .mt-flip:checked ~ .mt-turn .mt-back, .flipped .mt-flip:not(:checked) ~ .mt-turn .mt-front { transition-delay: 0s; } 
   /* ٣) بطاقة النقطة، والأزرار، والعلامة المائية */
   .mt-fact { animation: mt-rise .22s var(--mt-out); } @keyframes mt-rise { from { opacity: 0; transform: translateY(8px); } }
   html.look-mint .site :is(.mt-btn, .mt-join, .mt-turnit, .mt-stubs button) { transition: background-color .15s, color .15s, transform .12s; } html.look-mint .site :is(.mt-btn, .mt-join, .mt-turnit, .mt-stubs button, .mt-pt):active { transform: scale(.97); } .mt-wm { transition: opacity .2s; } .mt-pt b { transition: background-color .15s, color .15s; }
