@@ -1,0 +1,146 @@
+---
+// الرئيسية بشكل «الأعماق»: غوصة وحدة من سطح البحر الأحمر للقاع. كل سمكة حضور واحد في لقاء، وكل لؤلؤة عضو، والشعاب قائمة الموقع.
+// الرسم ينحسب وقت البناء في src/lib/deep.ts، والحركة مع التمرير في src/scripts/deep.js. كل رقم ونص من محتوى الموقع.
+// كلمة ولي العهد في قسم لحالها، هادي، ولا يسبح فوقه شي. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, iso } from '../lib/format';
+import { loadHome } from '../lib/home';
+import { BOAT, LAND, VALUE, bed, boat, bottle, dial, emptyShell, fishDefs, needle, pearlDefs, school, total } from '../lib/deep';
+import Leader from './Leader.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { about, latest, nextEvent, tracks } = await loadHome();
+const quiz = (await getEntry('quiz', 'index'))?.data;
+const rec = (await getEntry('record', 'index'))?.data;
+const meets = rec?.meetings ?? [];
+const attend = total(meets.map((m) => m.count));
+// صورة اللقاء من «صور النادي»، بكلمة من عنوانه موجودة في وصف الصورة نفسها. ومنها الفعالية وتاريخها لو مربوطة.
+const PICS: [string, string][] = [['التعريفي', 'intro-meeting'], ['خطوتك الاستثمارية', 'investment-step'], ['بوصلة الاستثمار', 'investment-compass'], ['العالمي للمحاسبة', 'beyond-numbers'], ['EY', 'tax-workshop-ey'], ['غرفة جدة', 'riyadiyoon-booth']];
+const photos = await getCollection('photos'), events = await getCollection('events');
+const swim = meets.map((m, i) => {
+  const id = PICS.find(([k]) => m.title.includes(k))?.[1], pic = photos.find((x) => x.id === id)?.data;
+  return { m, s: school(m.count, i, i % 2 === 1), pic, ev: events.find((x) => x.id === pic?.event) };
+});
+if (total(swim.map((x) => x.s.n)) !== attend) throw new Error('deep: مجموع السمك غير مجموع الحضور');
+const beds = tracks.filter((t) => t.members).map((t, i) => ({ t, b: bed(t.members!, i) }));
+if (total(beds.map((x) => x.b.n)) !== total(tracks.map((t) => t.members ?? 0))) throw new Error('deep: مجموع اللؤلؤ غير مجموع الأعضاء');
+const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${rec ? ` في ${rec.year}` : ''}`;
+const plural = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : 'لقاءً');
+const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
+const reef = [
+  { k: 'events', l: 'الفعاليات' }, { k: 'team', l: 'الفريق' }, { k: 'knowledge', l: 'المعرفة' }, { k: 'albums', l: 'الألبومات' },
+  { k: 'newsletter', l: 'النشرة الأسبوعية' }, { k: 'membership', l: 'العضويات' }, { k: 'contact', l: 'التواصل والشراكات' },
+];
+const empty = emptyShell();
+const stops = [
+  { id: 'surface', l: 'السطح' }, ...(meets.length ? [{ id: 'schools', l: 'اللقاءات' }] : []), { id: 'reef', l: 'الشعاب' }, { id: 'word', l: 'كلمة ولي العهد' },
+  { id: 'pearls', l: 'العضويات' }, { id: 'values', l: 'قيمنا' }, ...(latest || quiz ? [{ id: 'bottle', l: 'النشرة والاختبار' }] : []), { id: 'floor', l: 'القاع' },
+];
+// فقاعات تطلع مع التمرير: أماكن ثابتة (٪ من العرض والارتفاع، والقطر)
+const bubbles = [[[8, 30, 14], [11, 36, 8], [9, 47, 22], [90, 12, 10], [88, 20, 18]], [[52, 8, 9], [55, 16, 16], [51, 60, 12], [6, 74, 10], [92, 66, 14]], [[94, 40, 8], [47, 34, 7], [5, 90, 16], [60, 84, 9], [57, 92, 20]]];
+---
+<svg width="0" height="0" class="dp-defs" aria-hidden="true" focusable="false"><defs><Fragment set:html={fishDefs() + pearlDefs()} /></defs></svg>
+{/* ارتفاع شريط «نسخة أولية» ينقص من الواجهة، حتى يبان السرب والمجموع من أول شاشة */}
+<script is:inline>(function () { var d = document.querySelector('.draft'); if (d) document.documentElement.style.setProperty('--dp-draft', d.offsetHeight + 'px'); })();</script>
+<div class="dp-home" data-dp-home>
+  <nav class="dp-rail" data-dp-rail aria-label="أقسام الصفحة" style={`--n:${stops.length}`}>
+    <span class="dp-line" aria-hidden="true"><i data-dp-lead><svg viewBox="0 0 20 34" width="20" height="34"><path d="M10 0v8" /><path class="w" d="M6 8h8l4 18q0 7-8 7t-8-7z" /></svg></i></span>
+    <ol>{stops.map((s) => <li><a href={`#dp-${s.id}`} data-dp-to={s.id}><span>{s.l}</span></a></li>)}</ol>
+  </nav>
+
+  <section class="dp-hero" id="dp-surface" data-dp-stop="surface">
+    <div class="dp-sky" aria-hidden="true"><i class="dp-sun"></i></div>
+    <div class="dp-far" aria-hidden="true"></div>
+    <div class="dp-boat" data-dp-boat aria-hidden="true">
+      <svg viewBox={`0 -10 ${BOAT.w} ${BOAT.h}`} width={BOAT.w} height={BOAT.h} focusable="false" class="dp-a"><Fragment set:html={boat()} /></svg>
+      <img src={asset('brand/arrow_mark_large.png', path)} alt="" width="840" height="481" style={`left:${(BOAT.logo[0] / BOAT.w) * 100}%;top:${((BOAT.logo[1] + 10) / BOAT.h) * 100}%;width:${(BOAT.logo[2] / BOAT.w) * 100}%`} />
+    </div>
+    <div class="dp-near" aria-hidden="true"><i></i><i></i></div>
+    <div class="dp-rays" aria-hidden="true"></div>
+    <h1 class="title dp-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span aria-hidden="true" style={`--w:${i}`}>{l}</span>{i ? '' : ' '}</>)}</h1>
+    <div class="dp-dive">
+      <p class="dp-lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+      <p class="dp-act"><a class="dp-btn" href={page('membership', path)}>انضم للنادي</a><a class="dp-link" href={page('about', path)}>من نحن</a></p>
+      {nextEvent && <p class="dp-next" data-next data-date={iso(nextEvent.date)}><span>الفعالية القادمة</span> <a class="dp-link" href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a> <span>{arDate(nextEvent.date)}</span></p>}
+    </div>
+  </section>
+
+  {meets.length > 0 && <section class="dp-schools" id="dp-schools" data-dp-stop="schools" aria-label="من لقاءات النادي">
+    {bubbles.map((g, k) => g.map(([x, y, q]) => <i class="dp-bub" data-dp-bub={k + 1} aria-hidden="true" style={`left:${x}%;top:${y}%;width:${q * 2}px`}></i>))}
+    <ol class="dp-swim">
+      {swim.map(({ m, s, pic, ev }, i) => (<>
+        <li class={`s${i}`} data-dp-school style={`--sw:${s.w};--sh:${s.h}`}>
+          <div class="dp-fish" data-dp-fish aria-hidden="true">{s.layers.map((g, k) => <svg class={`k${k}`} viewBox={`0 0 ${s.w} ${s.h}`} width={s.w} height={s.h} focusable="false" set:html={g} />)}</div>
+          <div class="dp-tag">
+            <button type="button" aria-expanded="false" aria-controls={`dp-c${i}`}><b>{m.count}</b><span>{m.title}</span></button>
+            <div class="dp-card" id={`dp-c${i}`}>
+              {pic && <img src={asset(pic.image, path)} alt={pic.caption} width="800" height="450" loading="lazy" />}
+              <div>
+                <p class="t">{m.title}</p>
+                <p><strong>{m.count}</strong> <span>حالة حضور</span></p>
+                {ev && <p>{arDate(ev.data.date)}</p>}
+                {ev && <a class="dp-link" href={page(`events/${ev.id}`, path)}>تفاصيل الفعالية</a>}
+              </div>
+            </div>
+          </div>
+        </li>
+        {i === 0 && <li class="sum"><p><b>{attend}</b> <span>حالة حضور في {meets.length} {plural(meets.length)}</span></p><p class="key">كل سمكة حضور واحد</p></li>}
+      </>))}
+    </ol>
+  </section>}
+
+  <section class="dp-reef" id="dp-reef" data-dp-stop="reef">
+    <h2>شعاب النادي</h2>
+    <ul>
+      {reef.map((x) => <li class={x.k}><a href={page(x.k, path)}><svg class="dp-a" viewBox="0 0 240 220" width="240" height="220" aria-hidden="true" focusable="false" set:html={LAND[x.k]()} /><span>{x.l}</span></a></li>)}
+    </ul>
+  </section>
+
+  <div class="dp-ldr" id="dp-word" data-dp-stop="word"><Leader /></div>
+
+  <section class="dp-pearls" id="dp-pearls" data-dp-stop="pearls">
+    <div class="dp-hd"><h2>العضويات</h2><p>كل لؤلؤة عضو</p></div>
+    <ul>
+      {beds.map(({ t, b }, i) => (
+        <li class={`b${i}`} style={`--bw:${b.w}`}>
+          <a href={page('membership', path) + `#track-${t.code}`}>
+            <svg class="dp-a dp-bed" data-dp-open viewBox={`0 0 ${b.w} ${b.h}`} width={b.w} height={b.h} aria-hidden="true" focusable="false"><g class="lid" style={`transform-origin:${b.hinge[0]}px ${b.hinge[1]}px`} set:html={b.back} /><g class="prl" set:html={b.pearls} /><g set:html={b.front} /></svg>
+            <p class="n"><b>{t.members}</b> <span>{members(t.members!)}</span></p>
+            <h3>{t.name}</h3>
+            <p class="d">{t.audience}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="dp-more"><a class="dp-btn line" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
+  </section>
+
+  {about.values.length > 0 && <section class="dp-vals" id="dp-values" data-dp-stop="values">
+    {[[49, 22, 10], [52, 30, 18], [50, 72, 13], [97, 48, 16]].map(([x, y, q]) => <i class="dp-bub" data-dp-bub="2" aria-hidden="true" style={`left:${x}%;top:${y}%;width:${q * 2}px`}></i>)}
+    <h2>قيمنا</h2>
+    <ul>
+      {about.values.map((v, i) => <li class={`v${i}`}><svg class="dp-a" data-dp-float={i % 2 ? 1 : -1} viewBox="0 0 320 320" width="320" height="320" aria-hidden="true" focusable="false" set:html={VALUE[i % VALUE.length]()} /><div><h3>{v.title}</h3><p>{v.body}</p></div></li>)}
+    </ul>
+  </section>}
+
+  {(latest || quiz) && <section class="dp-duo" id="dp-bottle" data-dp-stop="bottle">
+    {latest && <div class="dp-msg">
+      <svg class="dp-a" data-dp-float="1" viewBox="-150 -150 300 300" width="300" height="300" aria-hidden="true" focusable="false"><g transform="rotate(38) scale(1.34)" set:html={bottle(String(latest.issue))} /></svg>
+      <div><p class="k">أحدث عدد من النشرة</p><h2>{latest.title}</h2><p>{arDate(latest.date)}</p><p class="dp-more"><a class="dp-btn line" href={page(`newsletter/${latest.issue}`, path)}>{`اقرأ العدد ${latest.issue}`}</a></p></div>
+    </div>}
+    {quiz && <div class="dp-cmp">
+      <svg class="dp-a" viewBox="0 0 320 320" width="320" height="320" aria-hidden="true" focusable="false"><g set:html={dial()} /><g class="ndl" data-dp-needle set:html={needle()} /></svg>
+      <div><h2>{quiz.title}</h2><p>{quiz.lead}</p><p class="dp-more"><a class="dp-btn line" href={page('quiz', path)}>ابدأ الاختبار</a></p></div>
+    </div>}
+  </section>}
+
+  <section class="dp-floor" id="dp-floor" data-dp-stop="floor">
+    <a class="dp-mine" href={page('membership', path)} tabindex="-1" aria-hidden="true"><svg class="dp-a dp-bed" data-dp-open viewBox={`0 0 ${empty.w} ${empty.h}`} width={empty.w} height={empty.h} focusable="false"><g class="lid" style="transform-origin:280px 292px" set:html={empty.back} /><g set:html={empty.spot} /><g set:html={empty.front} /></svg></a>
+    <h2>مكانك</h2>
+    <p>اختر الفئة اللي تناسبك وانضم للنادي.</p>
+    <p class="dp-act"><a class="dp-btn" href={page('membership', path)}>انضم للنادي</a></p>
+    <svg class="dp-dune" aria-hidden="true" viewBox="0 0 1440 150" width="1440" height="150" preserveAspectRatio="none" focusable="false"><path class="d1" d="M0 92Q220 10 520 62T1060 50Q1280 18 1440 70V150H0z" /><path class="d2" d="M0 118Q300 150 640 104T1440 112V151H0z" /></svg>
+  </section>
+  <Dated />
+</div>

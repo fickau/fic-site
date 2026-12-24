@@ -8,13 +8,15 @@ import { asset, page } from '../lib/url';
 import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import PersonDialog from './PersonDialog.astro';
+import CrowdFace from './CrowdFace.astro';
 interface Props { code: 'EXP' | 'ALM'; stretched: string }
 const { code, stretched } = Astro.props;
 const path = Astro.url.pathname;
 const b = (await getCollection('boards')).map((e) => e.data).find((x) => x.code === code)!;
 const tier = (await getCollection('membership')).map((m) => m.data).find((t) => t.code === code);
 // في شكل «فخم» البطاقات تنضغط وتفتح النبذة والشهادات (src/components/PersonDialog.astro)
-const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe';
+const look = lookOf((await getEntry('site', 'index'))?.data.look);
+const luxe = look === 'luxe';
 ---
 <Base title={b.title} description={`${b.title} في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.`}>
   <PageHead text={b.title} stretched={stretched} lead={b.lead} parent={{ l: 'من نحن', t: 'about' }} />
@@ -35,7 +37,7 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe';
         <ul class:list={['bd', code === 'EXP' ? 'exp' : 'alm']}>
           {b.members.map((m) => (
             <li>
-              <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="600" height="750" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
+              <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="600" height="750" loading="lazy" /> : look === 'crowd' ? <CrowdFace kind={code === 'EXP' ? 'exp' : 'alm'} /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
               <span class="tx"><b>{m.name}</b>{m.role && <small>{m.role}</small>}</span>
             </li>
           ))}

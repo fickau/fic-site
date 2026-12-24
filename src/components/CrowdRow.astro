@@ -1,0 +1,6 @@
+---
+// صف قصير من المجسمات: فاصل بين الأقسام، ومؤشر التقدم في الشريط العلوي (prog).
+interface Props { n?: number; prog?: boolean; class?: string }
+const { n = 5, prog = false, class: cls } = Astro.props;
+---
+<span class:list={['cr-row', { 'cr-prog': prog }, cls]} aria-hidden="true">{Array.from({ length: n }, () => <svg viewBox="-12 -41 24 42" width="12" height="21"><use href="#cr-g" /></svg>)}</span>
