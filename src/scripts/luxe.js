@@ -285,8 +285,9 @@
       if (part) { c.beginPath(); c.rect(x + lw * 0.72, y, lw, lh * 0.42); c.clip(); } // رأس السهم
       c.drawImage(logo, x, y, lw, lh);
     }; };
+    var QM = root.lang === 'en' ? '?' : '\u061F';
     var MAKE = {
-      ask: { draw: text('\u061F'), acc: text('\u061F', true) },
+      ask: { draw: text(QM), acc: text(QM, true) },
       logo: { draw: mark(), acc: mark(true) },
       // لقاء: دائرتان تتقاطعان (الطالب والأستاذ)، والمشترك بينهما بالأخضر الفاتح
       meet: { draw: function (c, w, h) { var u = Math.min(w, h), r = u * 0.25, k = u * 0.15; c.lineWidth = u * 0.055; [-1, 1].forEach(function (s) { c.beginPath(); c.arc(w / 2 + s * k, h / 2, r, 0, TAU); c.stroke(); }); MAKE.meet.acc(c, w, h); },
