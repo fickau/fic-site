@@ -9,6 +9,8 @@ import { loadEvents } from '../lib/events';
 import { asset, page } from '../lib/url';
 import Icon from '../components/Icon.astro';
 import { todayRiyadh } from '../lib/format';
+import { lookOf } from '../lib/looks';
+import EventsLuxe from '../components/EventsLuxe.astro';
 const all = await loadEvents();
 const path = Astro.url.pathname;
 const live = Boolean(process.env.SITE_URL);
@@ -18,7 +20,9 @@ const xUrl = (await getEntry('site', 'index'))?.data.social.x;
 const t = +todayRiyadh();
 const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
 const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
+const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
+{luxe ? <EventsLuxe /> :
 <Base title="الفعاليات" description="فعاليات وبرامج نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: المواعيد، الأماكن، وروابط التسجيل.">
   <PageHead text="الفعاليات" stretched="الفعاليـــات" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." />
   <section class="band">
@@ -58,4 +62,4 @@ const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
     </section>
   )}
   <Dated />
-</Base>
+</Base>}

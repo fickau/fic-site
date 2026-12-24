@@ -129,7 +129,7 @@
     };
     [].forEach.call(document.querySelectorAll('[data-lx-flip]'), function (b) {
       b.addEventListener('click', function () {
-        from = b; ff.innerHTML = b.innerHTML; fb.innerHTML = b.nextElementSibling.innerHTML;
+        from = b; fc.setAttribute('data-k', b.getAttribute('data-k') || ''); ff.innerHTML = b.innerHTML; fb.innerHTML = b.nextElementSibling.innerHTML;
         fc.style.transition = 'none'; fc.classList.remove('on'); fc.style.transform = '';
         fd.showModal(); root.classList.add('lx-locked'); if (lenis) lenis.stop();
         if (reduce) { fc.classList.add('on'); return; }
@@ -139,6 +139,8 @@
     });
     fd.addEventListener('close', function () { root.classList.remove('lx-locked'); if (lenis) lenis.start(); if (from) from.focus(); });
     fd.addEventListener('cancel', function (e) { e.preventDefault(); shut(); });
+    // رابط داخل البطاقة لقسم في نفس الصفحة (نموذج التسجيل): تنقفل النافذة وينزل الزائر له
+    fb.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); var to = document.querySelector(a.getAttribute('href')); from = null; fd.close(); if (to) { to.scrollIntoView(); var f = to.querySelector('input'); if (f) f.focus({ preventScroll: true }); } });
     fd.querySelector('[data-lx-fclose]').addEventListener('click', shut);
     fd.addEventListener('click', function (e) { if (e.target === fd) shut(); });
   }
@@ -284,7 +286,7 @@
       c.drawImage(logo, x, y, lw, lh);
     }; };
     var MAKE = {
-      '؟': { draw: text('؟'), acc: text('؟', true) },
+      ask: { draw: text('\u061F'), acc: text('\u061F', true) },
       logo: { draw: mark(), acc: mark(true) },
       // لقاء: دائرتان تتقاطعان (الطالب والأستاذ)، والمشترك بينهما بالأخضر الفاتح
       meet: { draw: function (c, w, h) { var u = Math.min(w, h), r = u * 0.25, k = u * 0.15; c.lineWidth = u * 0.055; [-1, 1].forEach(function (s) { c.beginPath(); c.arc(w / 2 + s * k, h / 2, r, 0, TAU); c.stroke(); }); MAKE.meet.acc(c, w, h); },
@@ -317,8 +319,56 @@
     links.forEach(function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io2.observe(t); });
   }
 
+  // ---------- أعضاء النادي: اكتب اسمك وتطلع بطاقتك ----------
+  var mem = document.querySelector('[data-lx-members]');
+  if (mem) {
+    var mIn = mem.querySelector('input'), mHint = mem.querySelector('[data-lx-mhint]'), mCard = mem.querySelector('[data-lx-mcard]'), mOut = mem.querySelector('[data-lx-mout]'), rib = mem.querySelector('[data-lx-mrib]'), mAll = mem.querySelector('[data-lx-mall]');
+    var idle = mHint.textContent;
+    // المقارنة تتجاهل التشكيل والهمزات والتاء المربوطة والألف المقصورة والمسافات
+    var plain = function (t) { return t.toLowerCase().replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640\[\]]/g, '').replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649|\u0626/g, '\u064A').replace(/\u0624/g, '\u0648').replace(/\u0621/g, '').replace(/\s+/g, ' ').trim(); };
+    var people = [].slice.call(mAll.querySelectorAll('li')).map(function (li) { var n = li.textContent.trim(), p = plain(n); return { n: n, p: p, w: p.split(' '), c: p.replace(/ /g, ''), b: null }; });
+    people.forEach(function (x, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = x.n; b.tabIndex = i ? -1 : 0; x.b = b; rib.appendChild(b); b.addEventListener('click', function () { choose(x); }); });
+    mAll.hidden = true; [rib, mCard, mem.querySelector('[data-lx-mq]')].forEach(function (e) { e.hidden = false; });
+    var shown = null;
+    var put = function (x) {
+      people.forEach(function (y) { y.b.setAttribute('aria-pressed', String(y === x)); });
+      if (x === shown) return; shown = x;
+      mOut.textContent = x ? x.n : mOut.getAttribute('data-idle'); mCard.classList.toggle('has', !!x);
+      mCard.classList.remove('pop'); void mCard.offsetWidth; if (x && !reduce) mCard.classList.add('pop');
+    };
+    var see = function (b) { rib.scrollTo({ left: b.offsetLeft - (rib.clientWidth - b.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); };
+    var choose = function (x) { people.forEach(function (y) { y.b.hidden = false; y.b.tabIndex = y === x ? 0 : -1; }); mIn.value = x.n; put(x); mHint.textContent = x.n; see(x.b); };
+    var find = function () {
+      var q = plain(mIn.value), qc = q.replace(/ /g, ''), qw = q.split(' ');
+      if (!q) { people.forEach(function (y, i) { y.b.hidden = false; y.b.tabIndex = i ? -1 : 0; }); put(null); mHint.textContent = idle; rib.scrollLeft = 0; return; }
+      var hit = people.filter(function (y) { return y.c.indexOf(qc) === 0 || qw.every(function (w) { return y.w.some(function (v) { return v.indexOf(w) === 0; }); }); });
+      hit.sort(function (x, y) { return (x.c.indexOf(qc) === 0 ? 0 : 1) - (y.c.indexOf(qc) === 0 ? 0 : 1); });
+      people.forEach(function (y) { y.b.hidden = hit.length > 0 && hit.indexOf(y) < 0; y.b.tabIndex = -1; }); (hit[0] || people[0]).b.tabIndex = 0; rib.scrollLeft = 0;
+      put(hit[0] || null);
+      mHint.textContent = !hit.length ? 'ما لقينا الاسم. جرّب الاسم الأول بس.' : hit.length > 1 ? 'لقينا أكثر من اسم. كمّل الكتابة أو اختر اسمك من الشريط.' : 'هذي بطاقتك، صوّرها وشاركها.';
+    };
+    mIn.addEventListener('input', find);
+    rib.addEventListener('keydown', function (e) {
+      var d = { ArrowLeft: 1, ArrowRight: -1, Home: -1e4, End: 1e4 }[e.key]; if (!d) return; e.preventDefault();
+      if (getComputedStyle(rib).direction === 'ltr' && Math.abs(d) === 1) d = -d;
+      var on = people.filter(function (y) { return !y.b.hidden; }), i = on.findIndex(function (y) { return y.b === document.activeElement; }), j = Math.max(0, Math.min(on.length - 1, i + d));
+      if (i > -1) on[i].b.tabIndex = -1; on[j].b.tabIndex = 0; on[j].b.focus({ preventScroll: true }); see(on[j].b);
+    });
+  }
+
   if (reduce) return;
   root.classList.add('lx-js');
+
+  // ---------- تذاكر التسجيل المبكر: تنفرد مع النزول، وتميل مع المؤشر ----------
+  var tix = document.querySelector('[data-lx-tix]');
+  if (tix) {
+    var xTick = false, spread = function () { xTick = false; var r = tix.getBoundingClientRect(), vh = window.innerHeight, p = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.5))); tix.style.setProperty('--p', (1 - Math.pow(1 - p, 3)).toFixed(4)); };
+    window.addEventListener('scroll', function () { if (!xTick) { xTick = true; requestAnimationFrame(spread); } }, { passive: true }); window.addEventListener('resize', spread); spread();
+    if (fine) [].forEach.call(tix.querySelectorAll('[data-lx-tilt]'), function (c) {
+      c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; c.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg'); c.style.setProperty('--sx', (x * 60).toFixed(1) + '%'); });
+      c.addEventListener('pointerleave', function () { ['--ry', '--rx', '--sx'].forEach(function (k) { c.style.removeProperty(k); }); });
+    });
+  }
 
   // ---------- أرقامنا: كل خانة تلفّ وتستقر على رقمها، مرة وحدة أول ما ينشاف السطر ----------
   var rolls = [].slice.call(document.querySelectorAll('[data-lx-roll]'));
