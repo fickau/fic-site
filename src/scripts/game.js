@@ -81,7 +81,7 @@
     L.b.style.transform = 'translateY(' + (-3.2 * Math.abs(c) * amp).toFixed(1) + 'px) rotate(' + (3 * amp).toFixed(1) + 'deg)';
     man.style.transform = 'translate3d(0,' + (ty - h * u).toFixed(1) + 'px,0) scaleX(' + (sign > 0 ? -face : face) + ')';
   }
-  // نطة العملة: خمس عملات جاهزة فوق المشهد يتناوبن، بدل ما تتحرك 855 عملة
+  // نطة العملة: خمس عملات جاهزة فوق المشهد يتناوبن، بدل ما تتحرك كل العملات
   var pool = [], turn = 0, lit = 0;
   function spark(x, g, ty) {
     var now = performance.now(); if (!man.animate || now - lit < 90) return; lit = now;

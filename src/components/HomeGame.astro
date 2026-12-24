@@ -8,8 +8,10 @@ import { page } from '../lib/url';
 import { arDate } from '../lib/format';
 import { loadHome } from '../lib/home';
 import { term, gate, CAP, PROPS, earth, mid, far, palm, step, HERO, paint, MID_W, FAR_W } from '../lib/game';
+import { KINDS } from '../lib/kinds';
 import GameDefs from './GameDefs.astro';
 import Leader from './Leader.astro';
+import OtherPrograms from './OtherPrograms.astro';
 const path = Astro.url.pathname;
 const { about, latest, tracks } = await loadHome();
 const rec = (await getEntry('record', 'index'))?.data;
@@ -17,6 +19,7 @@ const quiz = (await getEntry('quiz', 'index'))?.data;
 const every = rec?.meetings ?? [], meets = every.slice(-CAP), older = every.slice(0, -CAP);
 const sum = (l: { count: number }[]) => l.reduce((s, m) => s + m.count, 0);
 const total = sum(every), before = sum(older), more = older.length > 0;
+const others = KINDS.filter((k) => k.key !== 'meeting' && rec?.[k.list].length).length;
 const plural = (n: number) => (n >= 3 && n <= 10 ? 'لقاءات' : 'لقاءً');
 // تاريخ اللقاء ورابطه من صفحة فعاليته، بنفس مطابقة شكل «الحي»: كلمة من العنوان ← صورة اللقاء ← الفعالية المكتوبة عليها. لقاء بلا مطابقة يبقى بعنوانه وعدده.
 const PICS: [string, string][] = [['خطوتك الاستثمارية', 'investment-step'], ['العالمي للمحاسبة', 'beyond-numbers'], ['EY', 'tax-workshop-ey'], ['غرفة جدة', 'riyadiyoon-booth']];
@@ -99,9 +102,11 @@ const EMB = [
             </div>)}
           </div>
         </div>
-        <div class:list={['gm-tot', { cap: more }]}>
+        {/* rows: أسطر زيادة على اللافتة (اللقاءات الأقدم، والبرامج الثانية)، فتنزل حتى ما تغطيها لافتة اللقاء */}
+        <div class="gm-tot" style={`--rows:${(more ? 1 : 0) + others}`}>
           <p><b>{total}</b> <span>حالة حضور في {every.length} {plural(every.length)}</span></p>
           {more && <p class="gm-old">{`العملات لآخر ${meets.length} لقاءات. اللقاءات الأقدم: ${older.length}، وحضورها: ${before}`}</p>}
+          <OtherPrograms class="gm-also" />
           <p><a href={page('events', path)}>كل الفعاليات</a></p>
         </div>
       </section>}

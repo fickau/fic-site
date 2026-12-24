@@ -9,6 +9,7 @@ import type { EventItem } from '../lib/events';
 import { getCollection, getEntry } from 'astro:content';
 import AddCal from './AddCal.astro';
 import Leader from './Leader.astro';
+import OtherPrograms from './OtherPrograms.astro';
 import { ideasOn } from '../lib/looks';
 import Honors from './Honors.astro';
 import Notice from './Notice.astro';
@@ -83,7 +84,8 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
       </a></li>
     ))}
   </ol>
-  <p class="nt-total"><span>المجموع</span><b>{total}</b><span>{`حالة حضور في ${rec.meetings.length} لقاءات`}</span><a href={page('albums', path)}>كل الألبومات</a></p>
+  <p class="nt-total"><span>المجموع</span><b>{total}</b><span>{`حالة حضور في ${rec.meetings.length} ${rec.meetings.length >= 3 && rec.meetings.length <= 10 ? 'لقاءات' : 'لقاءً'}`}</span><a href={page('albums', path)}>كل الألبومات</a></p>
+  <OtherPrograms class="nt-also" />
 </section>
 
 {latest && (

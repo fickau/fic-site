@@ -2,7 +2,7 @@
 // الرئيسية بالشكل السادس «الحشد»: 151 مجسمًا، واحد لكل عضو فعلي، يمشون مع الزائر ويعيدون ترتيب نفسهم ليشرحوا كل قسم:
 // حشد واقف، ثم شعار النادي، ثم عددهم مكتوبًا بهم، ثم 136 / 10 / 5 حسب المسارات، ثم أربعة أشكال للقيم الأربع، ثم علامة استفهام عند الاختبار، ثم دائرة فيها مكان واحد فاضي للزائر.
 // كل عضو له رقم ثابت (i): نفس الشخص بلونه وطوله يمشي من تشكيل للي بعده (follow في src/lib/crowd.ts).
-// المجسمات للأعضاء فقط. حضور اللقاءات (855 حالة حضور) له علامة مختلفة: كراسي، لأن الحضور ليسوا كلهم أعضاء.
+// المجسمات للأعضاء فقط. حضور اللقاءات له علامة مختلفة: كراسي، لأن الحضور ليسوا كلهم أعضاء.
 // كلمة ولي العهد في قسم لحالها بلا أي مجسمات فيه أو فوقه. كل رقم ونص هنا من محتوى الموقع.
 import { getCollection, getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
@@ -14,6 +14,7 @@ import { ask, circle, digits, first, follow, links, mark, mixKinds, ripples, shi
 import CrowdField from './CrowdField.astro';
 import CrowdRow from './CrowdRow.astro';
 import Leader from './Leader.astro';
+import OtherPrograms from './OtherPrograms.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
 const { about, latest, settings, nextEvent, pastEvents, tracks } = await loadHome();
@@ -105,6 +106,7 @@ const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
         <h2>{`لقاءات ${rec!.year} بالأرقام`}</h2>
         <p><b>{allMeets.length}</b> <span>{stat(String(allMeets.length)) ?? 'لقاءات موثقة'}</span></p>
         <p><b>{attend}</b> <span>{stat(String(attend)) ?? 'حالة حضور'}</span></p>
+        <OtherPrograms class="cr-old" />
         {older.length > 0 && <p class="cr-old">{`الرسم لآخر ${meets.length} لقاءات. اللقاءات الأقدم: ${older.length}، وحضورها: ${before}`} <a href={page('events', path)}>كل الفعاليات</a></p>}
       </div>
       <ol>

@@ -175,6 +175,7 @@ html.look-city .srch, html.look-city .srch :is(a, kbd), html.look-city .toaster 
   .ct-meets { padding: 4px 10vw 10px; gap: 1rem; } .ct-meets li { flex-basis: 80vw; background: var(--ct-surf); box-shadow: var(--ct-3s); padding: 0 1rem .85rem; align-content: start; }
   .site .ct-meets img, .ct-wins { width: calc(100% + 2rem); max-width: none; margin: 0 -1rem .85rem; aspect-ratio: 2.6 / 1; } .ct-ls .ct-al { display: none; } .ct-c b { font-size: 2.75rem; } .site .ct-meets h3 { font-size: 1.125rem; }
   .ct-tw .ct-step { margin: .25rem 1rem 0; padding: 5px; background: var(--ct-surf); box-shadow: var(--ct-3s); margin-inline-end: calc(1rem + 8px); } .ct-tw .ct-step button { box-shadow: none; }
+  .ct-tw .ct-pane .ct-also { margin: .75rem calc(1rem + 8px) 0 1rem; padding: .35rem 1rem .5rem; background: var(--ct-surf); box-shadow: var(--ct-3s); line-height: 1.6; }
   .ct-tw .ct-more, .ct-tw .ct-tbl { margin: .75rem calc(1rem + 8px) 0 1rem; } .ct-tw .ct-more .ct-btn { flex: 1; justify-content: center; } .ct-tw .ct-tbl { padding: 0 1rem; background: var(--ct-surf); box-shadow: var(--ct-3s); }
   .site .ct-gates a { grid-template-columns: 5rem minmax(0, 1fr); padding: .6rem 0; gap: .75rem; } .ct-gates b { font-size: 2.375rem; } .ct-gates small { display: none; } .ct-gates strong { font-size: 1.125rem; }
   .ct-vals { gap: .55rem; } .ct-vals > div { padding-top: .5rem; } .ct-vals dt { font-size: 1.0625rem; } .ct-vals dd { font-size: 1rem; line-height: 1.55; }

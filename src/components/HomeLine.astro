@@ -9,6 +9,7 @@ import { arDate, iso } from '../lib/format';
 import { loadHome } from '../lib/home';
 import type { EventItem } from '../lib/events';
 import Leader from './Leader.astro';
+import OtherPrograms from './OtherPrograms.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
 const { about, latest, settings, nextEvent, pastEvents, tracks } = await loadHome();
@@ -54,6 +55,7 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
           </li>
         ))}
       </ol>
+      <OtherPrograms class="ln-also" link="ln-a" />
       <details class="ln-tbl">
         <summary>الأرقام في جدول</summary>
         <table>

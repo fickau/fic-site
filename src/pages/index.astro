@@ -17,6 +17,7 @@ import Notify from '../components/Notify.astro';
 import RiseLine from '../components/RiseLine.astro';
 import Board from '../components/Board.astro';
 import Compass from '../components/Compass.astro';
+import OtherPrograms from '../components/OtherPrograms.astro';
 import Mark from '../components/Mark.astro';
 import Dots from '../components/Dots.astro';
 import { asset } from '../lib/url';
@@ -175,6 +176,7 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
             ) : <div class="m-ic"><Icon name="calendar" /></div>}
             <h3>{evOffer.title}</h3>
             <p>{evOffer.line}</p>
+            <OtherPrograms />
             <a class="m-go" href={page(evOffer.href, path)}>{evOffer.cta}</a>
           </article>
         )}

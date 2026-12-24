@@ -12,6 +12,7 @@ import { loadEvents } from '../lib/events';
 import { piece, bar, comb, swarm, flock, launchPath, bigHex, CAP, PICS } from '../lib/brand';
 import Icon from './Icon.astro';
 import Leader from './Leader.astro';
+import OtherPrograms from './OtherPrograms.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
 const { nextEvent, tracks } = await loadHome();
@@ -86,7 +87,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
           <div class="br-chart">
             <p class="br-hint">ارتفاع كل سهم هو حضور لقائه. اضغط أي سهم ويطلع لك لقاؤه.</p>
             <div class="br-bars" role="tablist" aria-label="اللقاءات" data-br-bars>
-              {[...info].reverse().map((m) => <button type="button" role="tab" id={`br-t${m.no}`} aria-controls={`br-c${m.no}`} aria-selected={m.last ? 'true' : 'false'} tabindex={m.last ? undefined : -1} aria-label={`${m.title}: ${m.count}`} style={`--i:${m.i}`} class:list={{ old: N - m.i > 7 }}>
+              {[...info].reverse().map((m) => <button type="button" role="tab" id={`br-t${m.no}`} aria-controls={`br-c${m.no}`} aria-selected={m.last ? 'true' : 'false'} tabindex={m.last ? undefined : -1} aria-label={`${m.title}: ${m.count}`} style={`--i:${m.i}`} class:list={{ old: N - m.i > 8 }}>
                 <b aria-hidden="true">{m.count}</b><span aria-hidden="true"><svg viewBox={m.bar.box} width={m.bar.w} height={m.bar.h + 8} focusable="false" set:html={m.bar.svg} /></span></button>)}
             </div>
           </div>
@@ -96,6 +97,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
         </ol>
       </div>
       {nextEvent && <p class="br-next" data-next data-date={iso(nextEvent.date)}><b>الفعالية القادمة</b><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a><span>{arDate(nextEvent.date)}</span></p>}
+      <OtherPrograms class="br-also" />
       <p class="br-all"><a class="br-btn br-lime" href={page('events', path)}><i class="br-tri" aria-hidden="true"></i>كل الفعاليات</a></p>
     </div>
   </section>}

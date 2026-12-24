@@ -4,6 +4,9 @@
 // (الباقي بعد آخر دور كامل يصير غرفة فوق السطح). لو ما تطابق العدد يوقف البناء.
 // الأصناف (l وجه يسار، r وجه يمين، t سطح…) تلوّنها src/styles/city.css، فالليل والنهار من نفس الرسم.
 const U = 12, FL = 16, LOBBY = 24, PER = 8, P = 9;
+// مكان البرج رقم i من N: c عموده و d عمقه. c + d زوجي دائمًا، فالبرج يوقف على قطعة أرض كاملة لو العدد زوجي أو فردي.
+const DEEP = [0, 1, 2, 1, 0, 1, 2, 1, 0, 1];
+const place = (i: number, N: number) => { const h = Math.floor(N / 2), c = h - i, d = DEEP[i + (h % 2)]; return { c, d, x: ((d + c) / 2) * P, y: ((d - c) / 2) * P }; };
 export const CAP = 9; // الرسم لآخر 9 لقاءات بالكثير، والأقدم منها يتلخص نصًا، فالحي ما يكبر بلا حد
 export type Pt = [number, number];
 export type Box = [number, number, number, number]; // يسار، أعلى، يمين، أسفل
@@ -264,8 +267,7 @@ export function city(counts: number[], gates: number[], issue: string, team: num
   const N = counts.length;
   if (N > CAP) throw new Error(`city: ${N} لقاء في الرسم والحد ${CAP}`);
   // العمود c = i − j مكانه الأفقي، و d = i + j عمقه. كل برج في عمود لحاله، فما يغطي برج نوافذ برج. الأول يمين.
-  const deep = [0, 1, 2, 1, 0, 1, 2, 1, 0];
-  const spot = counts.map((_, i) => { const c = (N - 1) / 2 - i, d = deep[i % 9] - (N > 9 ? 1 : 0); return { c, d, x: ((d + c) / 2) * P, y: ((d - c) / 2) * P }; });
+  const spot = counts.map((_, i) => place(i, N));
   const towers = counts.map((n, i) => tower(n, i, spot[i].x, spot[i].y, 'a', i + 1, n === Math.max(...counts) && counts.indexOf(n) === i));
   const taken = new Set(spot.map((s) => `${s.c},${s.d}`));
   const cell = (i: number, j: number) => `${i - j},${i + j}`;
@@ -339,15 +341,15 @@ export function city(counts: number[], gates: number[], issue: string, team: num
 }
 /** صف الأبراج لحاله (رأس صفحة الفعاليات): نفس أماكنها ونوافذها في الرئيسية. */
 export function street(counts: number[]): { svg: string; box: Box } {
-  const N = counts.length, deep = [0, 1, 2, 1, 0, 1, 2, 1, 0], best = Math.max(...counts);
-  const ts = counts.map((n, i) => { const c = (N - 1) / 2 - i, d = deep[i % 9]; return { d, t: tower(n, i, ((d + c) / 2) * P, ((d - c) / 2) * P, 's', 0, n === best && counts.indexOf(n) === i) }; });
+  const N = counts.length, best = Math.max(...counts);
+  const ts = counts.map((n, i) => { const { d, x, y } = place(i, N); return { d, t: tower(n, i, x, y, 's', 0, n === best && counts.indexOf(n) === i) }; });
   const box = ts.reduce<Box>((b, { t }) => [Math.min(b[0], t.box[0]), Math.min(b[1], t.box[1]), Math.max(b[2], t.box[2]), Math.max(b[3], t.box[3])], [1e9, 1e9, -1e9, -1e9]);
   return { svg: ts.sort((a, b) => a.d - b.d).map(({ t }) => t.svg).join(''), box };
 }
 // ===== خريطة الحي المصغّرة (رأس كل صفحة داخلية): قطعة أرض لكل قسم وفوقها مبناه مصغّر =====
 export function mini(kind: string, d: { counts: number[]; team: number[]; issue: string; news: number; shots: number }): string {
   const plot = flat('pl', -4.6, -4.6, 4.6, 4.6), fit = (k: number, s: string, y = 0) => `<g transform="translate(0 ${y})scale(${k})">${s}</g>`;
-  if (kind === 'events') { // تسع كتل بارتفاع الحضور، بلا نوافذ
+  if (kind === 'events') { // كتلة لكل لقاء بارتفاع الحضور، بلا نوافذ
     const s = d.counts.map((n, i) => ({ n, x: ((i % 3) - 1) * 2.7, y: (Math.floor(i / 3) - 1) * 2.7 })).sort((a, b) => a.x + a.y - b.x - b.y).map(({ n, x, y }) => box(x - .9, y - .9, x + .9, y + .9, 0, Math.round(n * .55))).join('');
     return plot + s;
   }

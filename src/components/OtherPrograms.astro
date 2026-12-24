@@ -1,0 +1,24 @@
+---
+// البرامج غير اللقاءات (الدورات اليوم، وأي نوع جديد له أرقام في سجل الحضور): سطر نصي لكل نوع، لأن الرسم في كل الأشكال للقاءات فقط.
+// التنسيق من الشكل نفسه: class للسطر و link للرابط.
+import { getEntry } from 'astro:content';
+import { KINDS, countOf, sumOf } from '../lib/kinds';
+import { loadEvents } from '../lib/events';
+import { page } from '../lib/url';
+interface Props { class?: string; link?: string; }
+const { class: cls, link } = Astro.props;
+const path = Astro.url.pathname;
+const rec = (await getEntry('record', 'index'))?.data;
+const events = await loadEvents();
+const rows = KINDS.filter((k) => k.key !== 'meeting' && rec?.[k.list].length).map((k) => {
+  const items = rec![k.list], only = items.length === 1 ? items[0] : undefined;
+  const e = only && events.find((x) => x.kind === k.key && x.title === only.title);
+  return { k, n: sumOf(items), text: only ? only.title : countOf(k, items.length), href: e ? page(`events/${e.slug}`, path) : page('events', path) + `#${k.list}` };
+});
+---
+{rows.map((r) => <p class:list={['also', cls]} data-also={r.k.list}><span>{r.k.title}:</span> <a class={link} href={r.href}>{r.text}</a> <span class="also-n"><b>{r.n}</b> <span>حالة حضور</span></span></p>)}
+<style is:global>
+  .site .also { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; }
+  .site .also a { display: inline-flex; align-items: center; min-height: 44px; }
+  .site .also .also-n { white-space: nowrap; } .site .also .also-n b { display: inline; font: inherit; font-weight: 700; letter-spacing: 0; color: inherit; }
+</style>
