@@ -166,7 +166,8 @@
   // dots(canvas, makers): makers قائمة دوال ترسم كل شكل على لوحة مخفية، والنقاط تمشي لأي شكل بـ to(k)
   function dots(cv, makers, onTo) {
     var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, N = 0, P = [], shapes = [], cur = -1, raf = 0, live = false, mx = -1e4, my = -1e4;
-    var css = getComputedStyle(root), C1 = (css.getPropertyValue('--emerald') || '#055934').trim(), C2 = (css.getPropertyValue('--citrus') || '#86C242').trim();
+    var css = getComputedStyle(root), CE = (css.getPropertyValue('--emerald') || '#055934').trim(), CP = (css.getPropertyValue('--pastel') || '#D3E6BE').trim(), C2 = (css.getPropertyValue('--citrus') || '#86C242').trim();
+    var dark = function () { var t = document.querySelector('.site'); t = t && t.getAttribute('data-tone'); return root.classList.contains('dm') || (t && t !== 'light' && t !== 'paper'); };
     function sample(draw) {
       var o = document.createElement('canvas'), w = Math.max(1, Math.round(W / dpr / 3)), h = Math.max(1, Math.round(H / dpr / 3)); o.width = w; o.height = h;
       var c = o.getContext('2d'); c.fillStyle = '#000'; c.strokeStyle = '#000'; draw(c, w, h);
@@ -194,7 +195,7 @@
         p.vx = (p.vx + (p.tx - p.x) * 0.06) * 0.78; p.vy = (p.vy + (p.ty - p.y) * 0.06) * 0.78; p.x += p.vx; p.y += p.vy;
         if (Math.abs(p.vx) + Math.abs(p.vy) > 0.05 || Math.abs(p.tx - p.x) > 0.5) moving = true;
       }
-      ctx.fillStyle = C1; ctx.beginPath(); for (i = 0; i < N; i++) if (!P[i].c) { ctx.moveTo(P[i].x + rad, P[i].y); ctx.arc(P[i].x, P[i].y, rad, 0, 6.2832); } ctx.fill();
+      ctx.fillStyle = dark() ? CP : CE; ctx.beginPath(); for (i = 0; i < N; i++) if (!P[i].c) { ctx.moveTo(P[i].x + rad, P[i].y); ctx.arc(P[i].x, P[i].y, rad, 0, 6.2832); } ctx.fill();
       ctx.fillStyle = C2; ctx.beginPath(); for (i = 0; i < N; i++) if (P[i].c) { ctx.moveTo(P[i].x + rad, P[i].y); ctx.arc(P[i].x, P[i].y, rad, 0, 6.2832); } ctx.fill();
       if (moving && live) raf = requestAnimationFrame(frame);
     }

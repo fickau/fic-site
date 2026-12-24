@@ -490,3 +490,11 @@ html.look-luxe.lx-saga-on .lx-saga .thread li.now::before { background: var(--gr
   html.look-luxe.lx-saga-on .lx-saga .art canvas { aspect-ratio: auto; height: 9.5rem; border-radius: 0; background: none; }
   html.look-luxe.lx-saga-on .lx-saga .flow { grid-row: 2; }
 }
+/* قصة التأسيس على الخلفية الداكنة (الوضع الداكن): الكلام أبيض */
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga :is(header h2, .open .ask, .thread p, .cl) { color: var(--white); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .open .lead { color: rgba(255, 255, 255, .72); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga :is(.ch, .lx-k) { color: var(--citrus); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .lx-k i { background: var(--citrus); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga mark { background-image: linear-gradient(color-mix(in srgb, var(--citrus) 40%, transparent), color-mix(in srgb, var(--citrus) 40%, transparent)); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .thread li::before { background: var(--lx-bg, var(--lx-ink)); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) .lx-saga .thread::before { background: rgba(211, 230, 190, .18); }
