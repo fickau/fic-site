@@ -195,7 +195,7 @@ html.look-luxe .lx-bl .n { color: rgba(255, 255, 255, .8); } html.look-luxe .lx-
 html.look-luxe .lx-bl .go { margin-top: .5rem; font-weight: 700; } html.look-luxe .lx-bl .go::after { content: " ←"; color: var(--citrus); }
 
 /* صفحتا مجلس الخبراء وشبكة الخريجين */
-html.look-luxe main:has(.lx-board) { background: var(--paper); color: var(--ink); }
+html.look-luxe main:has(.lx-board):not(:has([data-lx-tone])) { background: var(--paper); color: var(--ink); }
 html.look-luxe .lx-board { margin-top: 0; }
 html.look-luxe main:has(.lx-board) .bd-none, html.look-luxe main:has(.lx-board) .bd-more { color: var(--muted); }
 
@@ -284,7 +284,7 @@ html.look-luxe :focus-visible { outline: 2px solid var(--citrus); outline-offset
 html.look-luxe .lx-jump { position: sticky; top: var(--lx-headh, 4.5rem); z-index: 30; background: color-mix(in srgb, var(--lx-ink) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-block: 1px solid rgba(211, 230, 190, .12); }
 html.look-luxe .lx-jump ul { list-style: none; margin: 0; padding: 1.1rem 0; display: flex; gap: clamp(1.5rem, 3.5vw, 3rem); justify-content: center; overflow-x: auto; scrollbar-width: none; }
 html.look-luxe .lx-jump ul::-webkit-scrollbar { display: none; }
-html.look-luxe .lx-jump a { display: flex; align-items: center; gap: .9rem; white-space: nowrap; color: var(--citrus); font-size: .85rem; font-weight: 700; letter-spacing: .02em; text-decoration: none; opacity: .55; transition: opacity .4s; }
+html.look-luxe .lx-jump a { display: flex; align-items: center; gap: .9rem; white-space: nowrap; color: var(--citrus); font-size: .85rem; font-weight: 700; letter-spacing: .02em; text-decoration: none; opacity: .8; transition: opacity .4s; }
 html.look-luxe .lx-jump a::before { content: ""; display: block; width: 1.25rem; height: 1px; background: var(--citrus); transition: width .5s var(--lx-ease); }
 html.look-luxe .lx-jump a:hover, html.look-luxe .lx-jump a:focus-visible, html.look-luxe .lx-jump a.on { opacity: 1; }
 html.look-luxe .lx-jump a.on::before { width: clamp(2rem, 4vw, 3.5rem); }
@@ -337,7 +337,7 @@ html.look-luxe .lx-vm { list-style: none; margin: clamp(3rem, 8vh, 5rem) 0 0; pa
 @media (max-width: 760px) { html.look-luxe .lx-vm { grid-template-columns: 1fr; } }
 html.look-luxe .lx-vm li { position: relative; display: grid; gap: .9rem; align-content: start; padding: clamp(1.75rem, 3.5vw, 2.75rem); border-radius: 1.25rem; background: linear-gradient(150deg, var(--emerald), var(--lx-ink)); color: #fff; overflow: hidden; isolation: isolate; }
 html.look-luxe .lx-vm li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(115deg, transparent 0 18px, rgba(255, 255, 255, .04) 18px 19px); }
-html.look-luxe .lx-vm .n { font-family: var(--latin); font-size: .8rem; font-weight: 600; color: rgba(255, 255, 255, .55); }
+html.look-luxe .lx-vm .n { font-family: var(--latin); font-size: .8rem; font-weight: 600; color: rgba(255, 255, 255, .7); }
 html.look-luxe .lx-vm h2 { margin: 0; font-size: clamp(1.3rem, 1.1rem + .8vw, 1.8rem); color: var(--citrus); }
 html.look-luxe .lx-vm p { margin: 0; font-size: clamp(1rem, .95rem + .3vw, 1.18rem); line-height: 1.95; color: rgba(255, 255, 255, .88); }
 
@@ -398,3 +398,34 @@ html.look-luxe .lx-nav-foot .mode:hover { border-color: var(--citrus); color: va
 html.look-luxe .lx-nav-foot .mode svg { width: 1.15rem; height: 1.15rem; }
 html.look-luxe .lx-nav-foot .mode .i-sun, html.look-luxe.dm .lx-nav-foot .mode .i-moon { display: none; }
 html.look-luxe.dm .lx-nav-foot .mode .i-sun { display: block; }
+
+/* ---------- وضوح النص ---------- */
+/* لون النص الأساسي كان --mint، وهو يغمق في الوضع الداكن. والبطاقات الفاتحة ترجع لحبرها */
+html.look-luxe { --lx-i: var(--ink); --lx-m: var(--muted); --lx-h: var(--head); --lx-l: var(--link); }
+html.look-luxe .site { color: color-mix(in srgb, var(--pastel) 20%, var(--white)); }
+html.look-luxe.dm .site[data-tone="paper"] { --lx-bg: var(--paper); }
+/* النص يتبدّل مع لون الصفحة: فاتح لما تغمق، وغامق لما تفتح (القسم اللي طالع أو داخل يبقى مقروء) */
+html.look-luxe :is(.ldr p, .ldr b, .ldr span, .ldr mark, .lx-k, .lx-big, .lx-more, .lx-mail, .lx-links a, .lx-stats b, .lx-stats span, .lx-people .tx b, .lx-people .tx small, .lx-ub h3, .lx-ub header p, .lx-blead, .lx-title span) { transition: color 1s cubic-bezier(.65, 0, .35, 1); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone]:is(.lx-statement, .lx-id, .lx-leaders, .lx-units, .lx-bsec) :is(.lx-k, .lx-more::after) { color: var(--citrus); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone]:is(.lx-statement, .lx-id, .lx-leaders, .lx-units, .lx-bsec) .lx-k i { background: var(--citrus); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone]:is(.lx-statement, .lx-id, .lx-leaders, .lx-units, .lx-bsec) :is(.lx-big, .lx-more, .lx-stats b, .lx-people .tx b, .lx-ub h3), :is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone].lx-id .lx-story .t { color: var(--white); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone]:is(.lx-statement, .lx-id, .lx-leaders, .lx-units, .lx-bsec) :is(.lx-stats span, .lx-people .tx small, .lx-ub header p, .lx-blead) { color: rgba(255, 255, 255, .75); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone].lx-statement :is(.lx-stats, .lx-stats li) { border-color: rgba(211, 230, 190, .22); }
+:is(html.look-luxe.dm .site, html.look-luxe .site:not([data-tone="light"], [data-tone="paper"])) [data-lx-tone].lx-adsec .lx-band span { -webkit-text-stroke-color: color-mix(in srgb, var(--pastel) 45%, transparent); }
+html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) :is(.ldr blockquote p, .ldr figcaption b, .lx-contact .lx-mail, .lx-contact .lx-more, .lx-contact .lx-links a, .lx-vals .lx-vl li, .lx-ahero .lx-title span) { color: var(--emerald); }
+html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) :is(.ldr figcaption span) { color: var(--muted); }
+html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) :is(.ldr mark, .lx-contact .lx-k, .lx-vals .lx-k, .lx-goals .lx-k) { color: var(--green-lo); }
+html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) :is(.lx-contact, .lx-vals, .lx-goals) .lx-k i { background: var(--green-lo); }
+html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) .lx-contact .lx-links a { border-color: color-mix(in srgb, var(--emerald) 35%, transparent); }
+html.look-luxe:not(.dm) .site:is([data-tone="light"], [data-tone="paper"]) .lx-contact .lx-links a:is(:hover, :focus-visible) { color: var(--on-citrus); }
+/* الصفحات الداخلية في الوضع الفاتح: خلفيتها داكنة كما هي، والكلام اللي عليها مباشرة يفتح */
+html.look-luxe:not(.dm) main:not(:has([data-lx-tone], .lx-board)) { --ink: color-mix(in srgb, var(--pastel) 20%, var(--white)); --muted: color-mix(in srgb, var(--pastel) 72%, var(--emerald)); --head: var(--pastel); --link: color-mix(in srgb, var(--citrus) 70%, var(--white)); }
+html.look-luxe main:not(:has([data-lx-tone], .lx-board)) :is(.alb, .ev, .kc, .evside, .empty, .jn-ok, .jn-band, .mc:not(.solid), .nextstep, .tablebox, .logo-idea, figure.white, .leaders li, .founders > li, ul.stats, .tiles > li, .types > li, .note, .todo, .band.mint, .sec.white, .badge, .ph-nav button, .qz-opts button, input, select, textarea) { --ink: var(--lx-i); --muted: var(--lx-m); --head: var(--lx-h); --link: var(--lx-l); color: var(--ink); }
+html.look-luxe main .bd-more a[href] { color: var(--lx-h); }
+html.look-luxe.dm main :is(.leaders summary, .alb .tx em) { color: var(--link); }
+/* التذييل داكن في الوضعين */
+html.look-luxe .site .foot p { color: var(--pastel); }
+html.look-luxe .site .foot a { color: var(--white); }
+html.look-luxe .site .foot a:hover { color: var(--citrus); }
+html.look-luxe .site .foot img.lg-c { display: none; }
+html.look-luxe .site .foot img.alt { display: block; }

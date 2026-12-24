@@ -16,9 +16,12 @@
   var dh = draft ? draft.offsetHeight : 0;
   // الرأس الأبيض مع القائمة الأفقية: في الرئيسية بعد الفيديو وكلمة ولي العهد، وفي غيرها بعد الواجهة الداكنة
   var mark = document.querySelector('.ldr') || document.querySelector('.lx-hero, .lx-ahero');
+  var hero = document.querySelector('.lx-hero, .lx-ahero');
+  var tone = function () { return document.querySelector('.site').getAttribute('data-tone') || ''; };
   var past = function () {
     if (!head) return;
     head.classList.toggle('past', window.scrollY > dh);
+    if (!root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? /light|paper/.test(tone()) || hero.getBoundingClientRect().bottom < window.innerHeight * 0.15 : true); // وفوق الفاتح يغمق على طول
     var white = !mark || mark.getBoundingClientRect().bottom <= head.offsetHeight;
     head.classList.toggle('white', white && (!nav || nav.hidden));
     root.style.setProperty('--lx-headh', head.offsetHeight + 'px');
@@ -141,7 +144,7 @@
   var site = document.querySelector('.site'), tones = [].slice.call(document.querySelectorAll('[data-lx-tone]'));
   var ldr = document.querySelector('.ldr'); if (ldr && tones.length) { ldr.setAttribute('data-lx-tone', 'deep'); tones.push(ldr); }
   if (site && tones.length && 'IntersectionObserver' in window) {
-    var io3 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) site.setAttribute('data-tone', e.target.getAttribute('data-lx-tone')); }); }, { rootMargin: '-62% 0px -38% 0px' });
+    var io3 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) site.setAttribute('data-tone', e.target.getAttribute('data-lx-tone')); }); past(); }, { rootMargin: '-62% 0px -38% 0px' });
     tones.forEach(function (t) { io3.observe(t); });
   }
 
@@ -205,7 +208,6 @@
   }
 
   // ---------- الكلمات والشريط ----------
-  var hero = document.querySelector('.lx-hero, .lx-ahero');
   var words = document.querySelector('[data-lx-words]');
   // الكلمات تتقسّم هنا وقت التشغيل (مو في الصفحة) عشان الترجمة الإنجليزية تلقى النص كامل
   if (words && root.lang === 'ar' && !words.querySelector('span')) {
@@ -222,7 +224,6 @@
   function frame() {
     ticking = false;
     var vh = window.innerHeight || 1, y = window.scrollY;
-    if (head && !root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? hero.getBoundingClientRect().bottom < vh * 0.15 : true);
     if (words && wspans.length) {
       var wr = words.getBoundingClientRect();
       var q = clamp((vh * 0.85 - wr.top) / (wr.height + vh * 0.35));
