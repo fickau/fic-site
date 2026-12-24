@@ -16,7 +16,7 @@ import noteJs from '../scripts/note.js?raw';
 import fromJs from '../scripts/from.js?raw';
 import { getCollection, getEntry } from 'astro:content';
 import { page, asset, isCurrent } from '../lib/url';
-import { siteNav, flatNav, inGroup, quizLink, SIDE_NAMES } from '../lib/nav';
+import { siteNav, flatNav, inGroup, isHere, href, quizLink, SIDE_NAMES } from '../lib/nav';
 import NavList from '../components/NavList.astro';
 import Icon from '../components/Icon.astro';
 import { CLUB_EMAIL } from '../lib/club';
@@ -24,6 +24,7 @@ import motionJs from '../scripts/motion.js?raw';
 import lightboxJs from '../scripts/lightbox.js?raw';
 import clipsJs from '../scripts/clips.js?raw';
 import tabsJs from '../scripts/tabs.js?raw';
+import dropJs from '../scripts/drop.js?raw';
 import navJs from '../scripts/nav.js?raw';
 import readbarJs from '../scripts/readbar.js?raw';
 import lenisJs from 'lenis/dist/lenis.min.js?raw';
@@ -459,9 +460,10 @@ const fontCss = `
               <nav aria-label={T.navLabel}>
                 {sideNav.map((n, i) => <>
                   <a href={page(n.t, path)} style={`--n:${i}`} class={n.sub.length > 0 ? 'gt-p' : undefined} aria-current={inGroup(n, path) ? 'page' : undefined}>{n.l}</a>
-                  {n.sub.length > 0 && <div class="gt-sub" role="group" aria-label={n.l}>{n.sub.map((x) => <a class="gt-a" href={page(x.t, path)} style={`--n:${i}`} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</div>}
+                  {n.sub.length > 0 && <div class="gt-sub" role="group" aria-label={n.l}><a class="gt-a gt-self" href={page(n.t, path)} aria-current={isHere(n, path) ? 'page' : undefined} hidden>{n.all ?? n.l}</a>{n.sub.map((x) => <a class="gt-a" href={href(x, path)} style={`--n:${i}`} aria-current={isHere(x, path) ? 'page' : undefined}>{x.l}</a>)}</div>}
                 </>)}
               </nav>
+              <script is:inline set:html={dropJs}></script>
             </div>
             <div class="lt">
               <p class="side-h">من النادي</p>

@@ -1,10 +1,11 @@
 // أقسام الموقع مجموعة (اقتراح ربى، 23 ديسمبر): اللي يخص شي يدخل معه. الصفحات نفسها وروابطها ما تغيّرت.
-// هذا المصدر الوحيد لثلاثة أشياء: قوائم كل الأشكال، وصف التبويبات تحت رأس الصفحة (src/components/GroupTabs.astro)، وروابط التذييل.
+// هذا المصدر الوحيد لثلاثة أشياء: قوائم كل الأشكال (كل مجموعة قائمة منسدلة، src/scripts/drop.js)، وصف التبويبات تحت رأس الصفحة (src/components/GroupTabs.astro)، وروابط التذييل.
 // «فخم» (luxe) له قائمته الخاصة في Base.astro وما ياخذ شي من هنا.
 import { getCollection } from 'astro:content';
-import { isCurrent } from './url';
+import { page, isCurrent } from './url';
 
-export type NavLink = { t: string; l: string };
+/** h: مكان داخل الصفحة (مثل #meetings). all: اسم صفحة القسم نفسه داخل قائمته المنسدلة، لو يختلف عن اسم القسم */
+export type NavLink = { t: string; l: string; h?: string; all?: string };
 export type NavItem = NavLink & { sub: NavLink[] };
 
 const HOME: NavLink = { t: '', l: 'الرئيسية' };
@@ -14,7 +15,7 @@ export const quizLink: NavLink = { t: 'quiz', l: 'وين أنت على الخط�
 const GROUPS: NavLink[][] = [
   [HOME],
   [{ t: 'about', l: 'من نحن' }, { t: 'team', l: 'الفريق' }, { t: 'story', l: 'قصة التأسيس' }],
-  [{ t: 'events', l: 'الفعاليات' }, { t: 'news', l: 'الأخبار' }, { t: 'albums', l: 'الألبومات' }],
+  [{ t: 'events', l: 'الفعاليات', all: 'كل الفعاليات' }, { t: 'events', h: '#meetings', l: 'اللقاءات' }, { t: 'events', h: '#courses', l: 'الدورات' }, { t: 'news', l: 'الأخبار' }, { t: 'albums', l: 'الألبومات' }],
   [{ t: 'knowledge', l: 'المعرفة' }, { t: 'newsletter', l: 'النشرة الأسبوعية' }],
   [{ t: 'membership', l: 'العضويات' }],
   [{ t: 'contact', l: 'التواصل والشراكات' }],
@@ -45,5 +46,8 @@ export async function flatNav(): Promise<NavLink[]> {
     .map((t) => (t === 'quiz' ? quizLink : all.find((n) => n.t === t)!)).filter(shown);
 }
 
+export const href = (n: NavLink, path: string) => page(n.t, path) + (n.h ?? '');
+/** الصفحة الحالية نفسها. الرابط لمكان داخل صفحة ما ينحسب صفحة */
+export const isHere = (n: NavLink, path: string) => !n.h && isCurrent(n.t, path);
 /** هل الصفحة الحالية هي القسم نفسه أو وحدة من صفحاته */
 export const inGroup = (n: { t: string; sub?: { t: string }[] }, path: string) => isCurrent(n.t, path) || (n.sub ?? []).some((x) => isCurrent(x.t, path));
