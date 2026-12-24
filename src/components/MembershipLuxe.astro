@@ -23,6 +23,8 @@ const apply = (t: (typeof tracks)[number]) => t.open ? (t.formUrl ?? (t.code ===
       <ul class="lx-mcs">
         {tracks.map((t) => (
           <li id={`track-${t.code}`} data-lx-rv>
+            {/* أزرار «انضم للنادي» في باقي الموقع توصل هنا (نفس الصفحة الأساسية) */}
+            {t.code === 'STD' && <i id="join" aria-hidden="true" style="position: absolute; scroll-margin-top: 7rem"></i>}
             <button class={`lx-fl lx-mc t-${t.code.toLowerCase()}`} type="button" data-lx-flip data-k={t.code.toLowerCase()} aria-haspopup="dialog">
               <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
               <span class="cd" aria-hidden="true">{t.code}</span>
