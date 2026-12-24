@@ -16,6 +16,9 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('mt-open')) set(false, true); });
     var wide = window.matchMedia('(min-width: 1081px)'); if (wide.addEventListener) wide.addEventListener('change', function () { set(false); });
   }
+  // صف العضويات على الجوال: البطاقة اللي يوصلها التركيز بلوحة المفاتيح تبان كاملة
+  var row = $('.mt-cert');
+  if (row) row.addEventListener('focusin', function (e) { if (row.scrollWidth > row.clientWidth) e.target.parentNode.scrollIntoView({ inline: 'start', block: 'nearest' }); });
   var issue = $('[data-mt-issue]'); if (!issue) return;
   // ٢) نقاط الورقة: كل نقطة تفتح بطاقتها، ووحدة بس مفتوحة
   var pts = $$('.mt-pt', issue), facts = $$('.mt-fact', issue);
@@ -41,7 +44,8 @@
   // القسيمة والأوراق والعدد: تدخل مرة لما تنشاف
   if (move) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { threshold: .18 });
-    $$('.mt-cps, .mt-cert > li, .mt-nl').forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) return; el.classList.add('wait'); el.style.setProperty('--d', el.tagName === 'LI' && window.innerWidth > 699 ? [].indexOf.call(el.parentNode.children, el) : 0); io.observe(el); });
+    var wideRow = window.innerWidth > 699; // على الجوال البطاقات صف يُسحب، فتدخل كلها مع بعض
+    $$(wideRow ? '.mt-cps, .mt-cert > li, .mt-nl' : '.mt-cps, .mt-cert, .mt-nl').forEach(function (el) { if (el.getBoundingClientRect().top < window.innerHeight) return; el.classList.add('wait'); el.style.setProperty('--d', el.tagName === 'LI' ? [].indexOf.call(el.parentNode.children, el) : 0); io.observe(el); });
   }
   // ٤) الكعوب: ضغط وأسهم لوحة المفاتيح، ومكان القسيمة ثابت
   var stubs = $('[data-mt-stubs]');

@@ -170,7 +170,7 @@ html.look-mint .mt-cert .mt-m2 { fill: var(--c-bg); }
   html.look-mint .site :is(.mt-btn, .mt-join, .mt-turnit, .mt-stubs button) { transition: background-color .15s, color .15s, transform .12s; } html.look-mint .site :is(.mt-btn, .mt-join, .mt-turnit, .mt-stubs button, .mt-pt):active { transform: scale(.97); } .mt-wm { transition: opacity .2s; } .mt-pt b { transition: background-color .15s, color .15s; }
   .mt-wm.pass { animation: mt-pass 2.2s .9s ease-in-out both; } @keyframes mt-pass { 0%, 100% { opacity: 0; } 45% { opacity: .2; } }
   /* ٤) القسيمة والأوراق تدخل من العمق */
-  :is(.mt-cps, .mt-cert > li).wait { opacity: 0; } :is(.mt-cps, .mt-cert > li).wait.on { animation: mt-deep .9s calc(var(--d, 0) * 85ms) var(--mt-in) both; } @keyframes mt-deep { from { opacity: 0; transform: perspective(1200px) rotateX(15deg) translateY(50px); } to { opacity: 1; transform: none; } }
+  :is(.mt-cps, .mt-cert, .mt-cert > li).wait { opacity: 0; } :is(.mt-cps, .mt-cert, .mt-cert > li).wait.on { animation: mt-deep .9s calc(var(--d, 0) * 85ms) var(--mt-in) both; } @keyframes mt-deep { from { opacity: 0; transform: perspective(1200px) rotateX(15deg) translateY(50px); } to { opacity: 1; transform: none; } }
   .mt-cp.in :is(.mt-cf p, .mt-cb > *, .mt-ph > *) { animation: mt-rise .3s var(--mt-out); }
   .mt-nl.wait .b { transform: rotateX(-82deg); } .mt-nl.wait.on .b { transform: rotateX(-14deg); transition: transform .9s .15s var(--mt-in); }
   html.look-mint .site .mt-cert a:hover .mt-medal .a { rotate: 6deg; } .mt-cert .mt-medal .a { transition: rotate .6s var(--mt-out); }
@@ -294,3 +294,14 @@ html[dir="ltr"].look-mint .mt-art .mt-medal { left: auto; right: calc(var(--mt-x
 html.look-mint:not(.mt-js) .mt-pts { display: none; }
 @media (min-width: 700px) and (max-width: 1080px) { .mt-cert > li:nth-child(n) { margin-inline: 0; } .mt-cert strong { font-size: 1.5rem; } }
 @media (min-width: 700px) and (max-width: 899px) { .mt-issue { justify-self: center; } }
+
+/* ===== الجوال: صفحة أقصر. العضويات صف يُسحب، والقسيمة مضغوطة ===== */
+@media (max-width: 699px) {
+  html.look-mint .site .mt-home .mt-meet, html.look-mint .site .mt-home .mt-certs, html.look-mint .site .mt-home .mt-state { padding-block: 2.5rem; } html.look-mint .mt-hd { margin-bottom: 1rem; }
+  html.look-mint .site main .mt-cert { display: flex; align-items: stretch; gap: .75rem; margin: 1rem calc(var(--mt-x) * -1) 0; padding-inline: var(--mt-x); overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--mt-x); overscroll-behavior-x: contain; scrollbar-width: none; perspective: none; } .mt-cert::-webkit-scrollbar { display: none; }
+  html.look-mint .site main .mt-cert > li { display: grid; flex: 0 0 82%; min-width: 0; margin: 0; scroll-snap-align: start; } html.look-mint .site .mt-cert a { height: 100%; } html.look-mint .site .mt-cert a:focus-visible { outline: 0; } html.look-mint .site .mt-cert a:focus-visible::after { content: ""; position: absolute; z-index: 3; inset: 0; border: 5px solid var(--on-citrus); box-shadow: inset 0 0 0 3px var(--white); }
+  .mt-cert .s { max-width: 64%; } html.look-mint .site .mt-cert > li:nth-child(n) .mt-medal { width: 15.5rem; }
+  html.look-mint .mt-cp { grid-template-rows: 5rem 10rem 1fr; } .mt-cf b { font-size: 4.25rem; } .mt-cb, [dir="ltr"] .mt-cb { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem 1rem; min-height: 14.25rem; padding-block: 1rem .75rem; } .mt-cb :is(h3, ul) { grid-column: 1 / -1; } html.look-mint .site .mt-cb h3 { font-size: 1.5rem; }
+  .mt-ph.no { grid-row: 2; } html.look-mint .mt-cp:has(.mt-ph.no) .mt-att { grid-column: 1 / -1; margin: 0; } .mt-cp:has(.mt-ph.no) .mt-att b { font-size: 5.5rem; }
+  html.look-mint .mt-old { margin-top: .75rem; } .mt-att b { font-size: 3.25rem; } .mt-att span { white-space: nowrap; }
+}
