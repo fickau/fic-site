@@ -390,3 +390,11 @@ html.look-luxe .lx-pc.lit .ph img:not(.mk) { filter: grayscale(0); transform: sc
   html.look-luxe .lx-dlg.staged .lx-pp.in .tx > :nth-child(1) { animation-delay: .9s; }
   html.look-luxe .lx-dlg.staged .lx-pp.in .tx > :nth-child(2) { animation-delay: 1.05s; }
 }
+/* زر الوضع الداكن: كان ناقص في هذا الشكل. مكانه أسفل القائمة */
+html.look-luxe .lx-nav-foot { align-items: center; }
+html.look-luxe .lx-nav-foot .mode { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.75rem; padding: 0 1.1rem; background: none; border: 1px solid rgba(211, 230, 190, .35); border-radius: 999px; color: var(--white); font: inherit; cursor: pointer; transition: border-color .3s, color .3s; }
+html.look-luxe .lx-nav-foot .mode[hidden] { display: none; }
+html.look-luxe .lx-nav-foot .mode:hover { border-color: var(--citrus); color: var(--citrus); }
+html.look-luxe .lx-nav-foot .mode svg { width: 1.15rem; height: 1.15rem; }
+html.look-luxe .lx-nav-foot .mode .i-sun, html.look-luxe.dm .lx-nav-foot .mode .i-moon { display: none; }
+html.look-luxe.dm .lx-nav-foot .mode .i-sun { display: block; }

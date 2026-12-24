@@ -242,6 +242,7 @@ const fontCss = `
           </nav>
           <div class="lx-nav-foot">
             <p>{T.aff}</p>
+            <button class="mode" type="button" aria-pressed="false" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
             {social.length > 0 && <ul>{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
           </div>
         </div>
@@ -289,7 +290,7 @@ const fontCss = `
           window.addEventListener('afterprint', function () { if (wasDark) root.classList.add('dm'); });
           // في الشكل 4 الزر داخل القائمة الجانبية، وهي بعد هذا السكربت في الصفحة، فننتظر اكتمالها
           var modeInit = function () {
-            m = m || document.querySelector('.site .side .mode'); if (!m) return;
+            m = m || document.querySelector('.site .side .mode, .site .lx-nav .mode'); if (!m) return;
             var set = function (on) { root.classList.toggle('dm', on); var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', on ? '#04130C' : '#055934'); m.setAttribute('aria-pressed', String(on)); var l = m.getAttribute(on ? 'data-light' : 'data-dark'); m.querySelector('.mode-l').textContent = l; };
             var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
             m.hidden = false; set(root.classList.contains('dm'));

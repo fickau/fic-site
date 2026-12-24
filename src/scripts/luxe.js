@@ -44,7 +44,7 @@
       if (nav.hidden) return;
       if (e.key === 'Escape') { setMenu(false); return; }
       if (e.key === 'Tab') { // حبس التركيز داخل القائمة وزرها
-        var items = [btn].concat([].slice.call(nav.querySelectorAll('a')));
+        var items = [btn].concat([].slice.call(nav.querySelectorAll('a, button:not([hidden])')));
         var i = items.indexOf(document.activeElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
         else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }
