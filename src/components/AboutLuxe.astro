@@ -27,24 +27,52 @@ const id = [
 
 <section class="lx-sec lx-id" id="intro" aria-label="قصة التأسيس والرؤية والرسالة" data-lx-tone="light">
   <div class="lx-wrap">
-    {/* قصة التأسيس: بطاقة مختصرة تنقلب وتكبر وتعرض القصة كاملة (نفس بطاقات قادة الأقسام) */}
-    {a.story ? (
-      <div class="lx-story" data-lx-rv>
-        <button class="lx-fl lx-fl-story" type="button" data-lx-flip aria-haspopup="dialog">
-          <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
-          <small>{a.storyTitle ?? 'قصة التأسيس'}</small>
-          <b>{a.storySub}</b>
-          <span class="q">{a.story.split('\n')[0]}</span>
-          <span class="more">اقرأ القصة كاملة</span>
-          <span class="pl" aria-hidden="true"></span>
-        </button>
-        <div class="lx-fl-back" hidden>
-          <small>{a.storyTitle ?? 'قصة التأسيس'}</small>
-          <h2>{a.storySub}</h2>
-          {a.story.split('\n').filter(Boolean).map((t, i, arr) => <p class:list={[i === arr.length - 1 && 'motto']}>{t}</p>)}
+    {/* قصة التأسيس كاملة: السؤال اقتباس كبير، والفقرات على خيط أخضر يمتلي مع النزول، والعبارات المهمة تتظلّل، والشعار في الختام */}
+    {a.story ? (() => {
+      const lines = a.story.split('\n').filter(Boolean);
+      const [first, ...rest] = lines;
+      const motto = rest.length > 1 ? rest[rest.length - 1] : undefined;
+      const close = rest.length > 2 ? rest[rest.length - 2] : undefined;
+      const body = rest.slice(0, Math.max(0, rest.length - 2));
+      const labels = (a.storyLabels ?? []).slice(1);
+      const marks = a.storyMarks ?? [];
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
+      const q = first.split(/[:：]\s*/);
+      // شكل النقاط لكل فقرة: العمر في فقرة الشغف، والشعار عند التأسيس، وشبكة لما يربط النادي الجامعة بالقطاع
+      const shapes = ['15', 'logo', 'net'];
+      return (
+        <div class="lx-saga">
+          <header data-lx-rv>
+            <p class="lx-k"><i aria-hidden="true"></i>{a.storyTitle ?? 'قصة التأسيس'}</p>
+            <h2>{a.storySub}</h2>
+          </header>
+          <div class="sc">
+            {/* لوحة نقاط ثابتة جنب القصة: تتشكّل علامة استفهام، ثم 15، ثم شعار النادي، ثم شبكة، ثم الشعار */}
+            <div class="art" aria-hidden="true"><canvas data-lx-story-dots data-logo={asset('brand/arrow_mark_color.png', path)}></canvas></div>
+            <div class="flow">
+              <blockquote class="open" data-lx-rv data-lx-shape="؟">
+                {q.length > 1 ? <><span class="lead">{q[0]}:</span><span class="ask">{q.slice(1).join(': ')}</span></> : <span class="ask">{first}</span>}
+              </blockquote>
+              <ol class="thread" data-lx-thread>
+                {body.map((t, i) => (
+                  <li data-lx-rv data-lx-shape={shapes[i] ?? 'logo'}>
+                    {labels[i] && <span class="ch">{labels[i]}</span>}
+                    <p set:html={mark(t)} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+          {(close || motto) && (
+            <div class="end" data-lx-rv data-lx-shape="logo">
+              {close && <p class="cl">{close}</p>}
+              {motto && <p class="mt">{motto}</p>}
+            </div>
+          )}
         </div>
-      </div>
-    ) : (
+      );
+    })() : (
       <div class="lx-story" data-lx-rv>
         <p class="lx-k"><i aria-hidden="true"></i>{id[0].k}</p>
         <p class="t">{id[0].t}</p>

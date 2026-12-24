@@ -58,15 +58,19 @@ const ideas = ideasOn(); // لوحة الشهر: في نسخ «مع الأفكا
     {stats.length > 0 && (
       <div class="lx-nums" aria-labelledby="lx-nums">
         <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>أرقامنا</p>
-        <ul class="lx-stats">
-          {stats.map((s) => <li data-lx-rv><b dir="ltr">{s.value}</b><span>{s.label}</span></li>)}
-        </ul>
+        {/* لوحة نقاط تفاعلية: النقاط تتشكّل شعار النادي ثم كل رقم، وتبتعد عن مؤشر الزائر (مستوحاة من شكل «الحشد»). بدون JS أو مع تقليل الحركة: القائمة لحالها */}
+        <div class="lx-dotgrid">
+          <canvas class="lx-dots" data-lx-dots data-logo={asset('brand/arrow_mark_color.png', path)} aria-hidden="true"></canvas>
+          <ul class="lx-stats">
+            {stats.map((s, i) => <li data-lx-rv><button type="button" data-lx-stat={i} data-v={s.value}><b dir="ltr">{s.value}</b><span>{s.label}</span></button></li>)}
+          </ul>
+        </div>
       </div>
     )}
   </div>
 </section>
 
-<section class="lx-sec lx-adsec" aria-label="إعلانات النادي" data-lx-tone="paper">
+<section class="lx-sec lx-adsec" aria-label="إعلانات النادي" data-lx-tone="deep">
   <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>
   {ads.length > 0 && (
     <div class="lx-wrap">

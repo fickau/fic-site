@@ -26,7 +26,7 @@ const people: Person[] = [
 let k = leaders.length;
 const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b.members.length }));
 ---
-<section class="lx-sec lx-leaders" id="leadership" aria-labelledby="lx-lead" data-lx-tone="paper">
+<section class="lx-sec lx-leaders" id="leadership" aria-labelledby="lx-lead" data-lx-tone="dark">
   <div class="lx-wrap">
     <p class="lx-k" id="lx-lead"><i aria-hidden="true"></i>قيادة النادي</p>
     <ul class="lx-people">
@@ -42,7 +42,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
   </div>
 </section>
 
-<section class="lx-sec lx-units" id="units" aria-labelledby="lx-units" data-lx-tone="paper">
+<section class="lx-sec lx-units" id="units" aria-labelledby="lx-units" data-lx-tone="dark">
   <div class="lx-wrap">
     <p class="lx-k" id="lx-units"><i aria-hidden="true"></i>قادة الأقسام واللجان</p>
     <div class="lx-ubs">
@@ -73,7 +73,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 </section>
 
 {boardCards.map((b) => (
-  <section class={`lx-sec lx-bsec b-${b.code.toLowerCase()}`} id={b.id} aria-labelledby={`lx-${b.id}`} data-lx-tone="light">
+  <section class={`lx-sec lx-bsec b-${b.code.toLowerCase()}`} id={b.id} aria-labelledby={`lx-${b.id}`} data-lx-tone="dark">
     <div class="lx-wrap">
       <p class="lx-k" id={`lx-${b.id}`}><i aria-hidden="true"></i>{b.title}</p>
       {b.lead && <p class="lx-blead">{b.lead}</p>}

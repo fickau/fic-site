@@ -85,7 +85,7 @@ const about = defineCollection({
   schema: z.object({
     intro: z.string(),
     // قصة التأسيس (شكل «فخم»): العنوان والعنوان الفرعي والنص
-    storyTitle: z.string().optional(), storySub: z.string().optional(), story: z.string().optional(),
+    storyTitle: z.string().optional(), storySub: z.string().optional(), story: z.string().optional(), storyLabels: z.array(z.string()).optional(), storyMarks: z.array(z.string()).optional(),
     tagline: z.string().optional(),
     base: z.string().optional(),
     milestones: z.array(z.string()).default([]),
