@@ -1,0 +1,13 @@
+---
+// شكل «النقش»: آخر عدد من النشرة ورقة مطوية، ورقمه رقم كبير محفور. في الرئيسية وفي صفحة النشرة.
+import { getCollection } from 'astro:content';
+import { page } from '../lib/url';
+import { arDate } from '../lib/format';
+const path = Astro.url.pathname;
+const latest = (await getCollection('newsletter')).map((e) => e.data).sort((a, b) => b.issue - a.issue)[0];
+---
+{latest && <a class="mt-nl" href={page(`newsletter/${latest.issue}`, path)}>
+  <span class="mt-fold"><span class="mt-l1"><b>النشرة الأسبوعية</b><span>{arDate(latest.date)}</span></span>
+    <svg class="mt-no" viewBox="0 0 400 330" aria-hidden="true" focusable="false"><text x="200" y="318" text-anchor="middle">{latest.issue}</text><text x="200" y="318" text-anchor="middle">{latest.issue}</text></svg></span>
+  <span class="mt-fold b"><strong>{latest.title}</strong><i>{`اقرأ العدد ${latest.issue}`}</i></span>
+</a>}

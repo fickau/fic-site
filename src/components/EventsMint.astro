@@ -31,7 +31,7 @@ const split = (r: Row[]) => [r.slice(0, SHOW), r.slice(SHOW)].filter((x) => x.le
     <h2 class="h2"><span>{k.title}</span></h2>
     {nums.length > 1 && <figure class="mt-bars">
       <figcaption><span>{`حالات الحضور في ${k.few} ${rec!.year}`}</span><p><b>{total}</b> حالة حضور في {countOf(k, nums.length)}</p><p><b>{Math.round(total / nums.length)}</b> متوسط الحضور {k.per}</p></figcaption>
-      <ol>{bars.map((b) => <li style={`--v:${b.h}`}><span class="v">{b.count}</span><svg style={`height:${b.h}%`} aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#mt-wp)" /></svg><span class="i"><span class="vh">{`${b.title}، `}</span>{b.no}</span></li>)}</ol>
+      <ol>{bars.map((b) => <li style={`--v:${b.h}`}><span class="v">{b.count}</span><svg style={`height:${b.h}%`} aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#mt-wp)" /></svg><span class="i"><span class="vh">{b.title}</span> {b.no}</span></li>)}</ol>
     </figure>}
     {split(rows).map((part, x) => { const list = <ol class="mt-rows">{part.map((r) => { const line = <><span class="no">{r.no || ''}</span><span class="t">{r.title}</span><span class="d">{r.date}</span><span class="c">{r.count !== undefined && <><b>{r.count}</b> <small>حالة حضور</small></>}</span></>;
       return <li>{r.img || r.e ? <details name={`mt-${k.key}`}><summary>{line}<i aria-hidden="true"></i></summary><div class="mt-more">

@@ -14,6 +14,7 @@ import { CAP, few, same } from '../lib/mint';
 import MintMedal from './MintMedal.astro';
 import MintBand from './MintBand.astro';
 import MintCerts from './MintCerts.astro';
+import MintIssue from './MintIssue.astro';
 import Leader from './Leader.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
@@ -32,12 +33,12 @@ const total = same(sumOf(older) + info.reduce((s, m) => s + m.count, 0), sumOf(e
 const members = tracks.reduce((s, t) => s + (t.members ?? 0), 0), inYear = year ? ` في ${year}` : '';
 const course = courses.length === 1 ? courses[0] : undefined, ce = course && events.find((x) => x.kind === 'course' && x.title === course.title);
 const num = (n: number) => n.toLocaleString('en-US');
-const micro = ['نادي التمويل والاستثمار', ...meets.map((m) => m.title)].join('   ');
+const micro = ['نادي التمويل والاستثمار', ...meets.map((m) => m.title)];
 // النقاط الأربع على رؤوس سداسي الميدالية: يمين فوق، يسار فوق، يمين تحت، يسار تحت
 const points = [
   members && { k: 'الأعضاء', big: num(members), unit: `${few(members, 'أعضاء', 'عضوًا')}${inYear}`, line: tracks.filter((t) => t.members).map((t) => `${t.name}: ${t.members}`).join('، '), href: page('membership', path), go: 'العضويات' },
   every.length && { k: MK.title, big: String(every.length), unit: `${few(every.length, MK.few, MK.many)}${inYear}`, line: `${num(total)} حالة حضور`, href: page('events', path) + '#meetings', go: 'كل اللقاءات' },
-  courses.length && { k: CK.title, big: String(courses.length), unit: few(courses.length, CK.few, CK.many), line: `${course ? course.title : countOf(CK, courses.length)}، ${num(sumOf(courses))} حالة حضور`, href: ce ? page(`events/${ce.slug}`, path) : page('events', path) + '#courses', go: ce ? 'صفحة الدورة' : 'كل الدورات' },
+  courses.length && { k: CK.title, big: String(courses.length), unit: few(courses.length, CK.few, CK.many), line: course ? course.title : '', more: `${num(sumOf(courses))} حالة حضور`, href: ce ? page(`events/${ce.slug}`, path) : page('events', path) + '#courses', go: ce ? 'صفحة الدورة' : 'كل الدورات' },
   latest && { k: 'النشرة الأسبوعية', big: String(latest.issue), unit: 'النشرة الأسبوعية', line: latest.title, href: page(`newsletter/${latest.issue}`, path), go: `اقرأ العدد ${latest.issue}` },
 ].filter((x) => !!x);
 const back: [string, number][] = ([
@@ -61,7 +62,7 @@ const back: [string, number][] = ([
             <div class="mt-paper">
               <MintBand /><MintBand />
               <i class="mt-wm" aria-hidden="true" style={`--wm:url(${asset('brand/arrow_mark_large.png', path)})`}></i>
-              <i class="mt-foil" data-mt-foil aria-hidden="true"><b></b><span>{micro}</span></i>
+              <i class="mt-foil" data-mt-foil aria-hidden="true"><b></b><span>{micro.map((x) => <span>{x}</span>)}</span></i>
               <p class="mt-who"><strong>نادي التمويل والاستثمار</strong><span>جامعة الملك عبدالعزيز</span></p>
               {year && <p class="mt-year"><span>{year}</span></p>}
             </div>
@@ -69,7 +70,7 @@ const back: [string, number][] = ([
             <div class="mt-pts" data-mt-pts>
               {points.map((p, i) => <button type="button" class={`mt-pt p${i + 1}`} aria-expanded="false" aria-controls={`mt-f${i + 1}`} aria-label={p.k}><b aria-hidden="true">{i + 1}</b></button>)}
               {points.map((p, i) => <div class={`mt-fact p${i + 1}`} id={`mt-f${i + 1}`} role="group" aria-label={p.k} hidden>
-                <p class="n"><b>{p.big}</b><span>{p.unit}</span></p><p>{p.line}</p><a class="mt-a" href={p.href}>{p.go}</a>
+                <p class="n"><b>{p.big}</b><span>{p.unit}</span></p>{p.line && <p>{p.line}</p>}{'more' in p && <p>{p.more}</p>}<a class="mt-a" href={p.href}>{p.go}</a>
               </div>)}
             </div>
           </div>
@@ -105,7 +106,7 @@ const back: [string, number][] = ([
         </article>)}
       </div>
       <div class="mt-stubs" role="tablist" aria-label="اللقاءات" data-mt-stubs style={`--n:${N};--h:${Math.ceil(N / 2)}`}>
-        {info.map((m) => <button type="button" role="tab" id={`mt-t${m.no}`} aria-controls={`mt-c${m.no}`} aria-selected={m.last ? 'true' : 'false'} tabindex={m.last ? undefined : -1} aria-label={`${m.title}: ${m.count} حالة حضور`}><b aria-hidden="true">{m.no}</b></button>)}
+        {info.map((m) => <button type="button" role="tab" id={`mt-t${m.no}`} aria-controls={`mt-c${m.no}`} aria-selected={m.last ? 'true' : 'false'} tabindex={m.last ? undefined : -1} aria-label={`${m.title}: ${m.count}`}><b aria-hidden="true">{m.no}</b></button>)}
       </div>
       {older.length > 0 && <p class="mt-old">{`اللقاءات الأقدم: ${older.length}، وحضورها: ${sumOf(older)}`}</p>}
       {nextEvent && <p class="mt-next" data-next data-date={iso(nextEvent.date)}><b>الفعالية القادمة</b><a class="mt-a" href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a><span>{arDate(nextEvent.date)}</span></p>}
@@ -128,11 +129,7 @@ const back: [string, number][] = ([
         {members > 0 && <><h3>الأعضاء{inYear}</h3><dl class="mt-ledger">{tracks.filter((t) => t.members).map((t) => <div><dt>{t.name}</dt><dd>{num(t.members!)}</dd></div>)}<div class="sum"><dt>المجموع</dt><dd>{num(members)}</dd></div></dl></>}
         {rec && <><h3>حالات الحضور{inYear}</h3><dl class="mt-ledger">{KINDS.filter((k) => rec[k.list].length).map((k) => <div><dt>{countOf(k, rec[k.list].length)}</dt><dd>{num(sumOf(rec[k.list]))}</dd></div>)}<div class="sum"><dt>المجموع</dt><dd>{num(KINDS.reduce((s, k) => s + sumOf(rec[k.list]), 0))}</dd></div></dl></>}
       </div>
-      {latest && <a class="mt-nl" href={page(`newsletter/${latest.issue}`, path)}>
-        <span class="mt-fold"><span class="mt-l1"><b>النشرة الأسبوعية</b><span>{arDate(latest.date)}</span></span>
-          <svg class="mt-no" viewBox="0 0 400 330" aria-hidden="true" focusable="false"><text x="200" y="318" text-anchor="middle">{latest.issue}</text><text x="200" y="318" text-anchor="middle">{latest.issue}</text></svg></span>
-        <span class="mt-fold b"><strong>{latest.title}</strong><i>{`اقرأ العدد ${latest.issue}`}</i></span>
-      </a>}
+      <MintIssue />
     </div>
   </section>
   <Dated />

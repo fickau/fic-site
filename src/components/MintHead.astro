@@ -1,5 +1,7 @@
 ---
 // شكل «النقش»: طرف الميدالية طالع من حافة رأس الصفحة.
+// في صفحة العدد رقمه في وسط الميدالية.
 import MintMedal from './MintMedal.astro';
+const no = Astro.url.pathname.match(/newsletter\/(\d+)/)?.[1];
 ---
-<span class="mt-art" aria-hidden="true"><MintMedal form="main" id="mh" /></span>
+<span class="mt-art" aria-hidden="true"><MintMedal form="main" id="mh" />{no && <b>{no}</b>}</span>

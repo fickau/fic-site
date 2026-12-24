@@ -1801,6 +1801,106 @@
    "en": "Courses"
   },
   {
+   "ar": "النقش",
+   "en": "The Engraving"
+  },
+  {
+   "ar": "اقلب الورقة",
+   "en": "Turn the sheet"
+  },
+  {
+   "ar": "ارجع للوجه",
+   "en": "Back to the front"
+  },
+  {
+   "ar": "الأعضاء",
+   "en": "Members"
+  },
+  {
+   "ar": "الأعضاء في {}",
+   "en": "Members in {1}"
+  },
+  {
+   "ar": "العضوية الأساسية: {}، عضوية الخريجين: {}، عضوية الخبراء: {}",
+   "en": "Standard membership: {1}, alumni membership: {2}, experts membership: {3}"
+  },
+  {
+   "ar": "لقاءات في {}",
+   "en": "meetings in {1}"
+  },
+  {
+   "ar": "لقاءً في {}",
+   "en": "meetings in {1}"
+  },
+  {
+   "ar": "{} حالة حضور",
+   "en": "{1} attendances"
+  },
+  {
+   "ar": "كل اللقاءات",
+   "en": "All meetings"
+  },
+  {
+   "ar": "دورة",
+   "en": "course"
+  },
+  {
+   "ar": "دورات",
+   "en": "courses"
+  },
+  {
+   "ar": "صفحة الدورة",
+   "en": "Course page"
+  },
+  {
+   "ar": "كل الدورات",
+   "en": "All courses"
+  },
+  {
+   "ar": "حالات الحضور في اللقاءات",
+   "en": "Attendances at meetings"
+  },
+  {
+   "ar": "حالات الحضور في الدورات",
+   "en": "Attendances at courses"
+  },
+  {
+   "ar": "حالات الحضور في {}",
+   "en": "Attendances in {1}"
+  },
+  {
+   "ar": "أعداد النشرة",
+   "en": "Newsletter issues"
+  },
+  {
+   "ar": "تفاصيل العضوية",
+   "en": "Membership details"
+  },
+  {
+   "ar": "{} لقاءات",
+   "en": "{1} meetings"
+  },
+  {
+   "ar": "{} لقاءً",
+   "en": "{1} meetings"
+  },
+  {
+   "ar": "اللقاءات الأقدم: {}، وحضورها: {}",
+   "en": "Earlier meetings: {1}, attendance: {2}"
+  },
+  {
+   "ar": "مقارنة المسارات",
+   "en": "Track comparison"
+  },
+  {
+   "ar": "البند",
+   "en": "Item"
+  },
+  {
+   "ar": "التقديم",
+   "en": "Applications"
+  },
+  {
    "ar": "الدورات:",
    "en": "Courses:"
   },
