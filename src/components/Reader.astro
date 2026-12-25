@@ -1,0 +1,184 @@
+---
+// قارئ ملفات PDF: صفحات الملف صورًا تحت العنوان مباشرة (قرار الاجتماع: رابط التواصل يفتح المحتوى نفسه فورًا).
+// الصور يصنعها scripts/make-pdf-pages.py. إن لم تُصنع بعد، أو تغيّر الملف بعدها، يظهر ملف PDF مضمّنًا بدلها.
+// بدون جافاسكربت: صور متتالية، والضغط على أي صفحة يفتح صورتها. الأصناف كلها rd- والألوان من global.css.
+import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
+import { asset } from '../lib/url';
+
+interface Props { pdf: string; folder: string; name: string; }
+const { pdf, folder, name } = Astro.props; // pdf و folder مساران داخل public، و name مثل «بحث أسهم المنح»
+const path = Astro.url.pathname;
+const root = join(process.cwd(), 'public');
+const file = pdf.replace(/^\/+/, '');
+
+let pages: { file: string; width: number; height: number }[] = [], v = '';
+const manifest = join(root, folder, 'manifest.json');
+if (existsSync(manifest) && existsSync(join(root, file))) {
+  const m = JSON.parse(readFileSync(manifest, 'utf8'));
+  if (m.hash === createHash('sha256').update(readFileSync(join(root, file))).digest('hex')) { pages = m.pages; v = m.hash.slice(0, 8); }
+}
+const total = pages.length;
+const href = asset(file, path);
+---
+<section class="rd" aria-label={`قراءة ${name}`}>
+  {total > 0 ? (
+    <ol class="rd-pages" role="list">
+      {pages.map((p, i) => {
+        const src = `${asset(`${folder}/${p.file}`, path)}?v=${v}`;
+        return (
+          <li class="rd-p">
+            <a class="rd-z" href={src}>
+              <img src={src} width={p.width} height={p.height} alt={`الصفحة ${i + 1} من ${total} من ${name}`} loading={i ? 'lazy' : undefined} fetchpriority={i ? undefined : 'high'} decoding="async" />
+              <span class="vh">تكبير الصفحة</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  ) : (
+    <object class="rd-obj" data={href} type="application/pdf" aria-label={name}>
+      <p>تعذّر عرض الملف هنا. <a href={href}>فتح الملف (PDF)</a></p>
+    </object>
+  )}
+  <div class="rd-bar">
+    {total > 1 && <p class="rd-n" hidden>صفحة <b>1</b> من {total}</p>}
+    <a class="rd-dl" href={href} download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>تنزيل الملف (PDF)</a>
+  </div>
+  {total > 0 && (
+    <dialog class="rd-view" aria-label={`${name} بملء الشاشة`}>
+      <div class="rd-top">
+        <button type="button" data-rd="close">إغلاق</button>
+        <button type="button" data-rd="zoom" aria-pressed="false">تكبير</button>
+        <span class="rd-sp"></span>
+        <button type="button" data-rd="prev" aria-label="الصفحة السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+        <span class="rd-c" role="status"><b>1</b> / {total}</span>
+        <button type="button" data-rd="next" aria-label="الصفحة التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      </div>
+      <div class="rd-stage" tabindex="0"><img alt="" /></div>
+    </dialog>
+  )}
+</section>
+
+<script is:inline>
+  (function () {
+    var box = document.querySelector('.rd');
+    if (!box) return;
+    var links = [].slice.call(box.querySelectorAll('.rd-z'));
+    var n = box.querySelector('.rd-n');
+    // عداد الصفحات: رقم الصفحة التي تمر بمنتصف الشاشة
+    if (n && 'IntersectionObserver' in window) {
+      var num = n.querySelector('b');
+      var io = new IntersectionObserver(function (list) {
+        list.forEach(function (e) { if (e.isIntersecting) num.textContent = links.indexOf(e.target) + 1; });
+      }, { rootMargin: '-50% 0px -50% 0px' });
+      links.forEach(function (a) { io.observe(a); });
+      n.hidden = false;
+    }
+    var dlg = box.querySelector('.rd-view');
+    if (!dlg || !dlg.showModal) return;
+    var stage = dlg.querySelector('.rd-stage'), img = stage.querySelector('img'), count = dlg.querySelector('.rd-c b');
+    var zoomBtn = dlg.querySelector('[data-rd="zoom"]'), prev = dlg.querySelector('[data-rd="prev"]'), next = dlg.querySelector('[data-rd="next"]');
+    var at = 0;
+    // التكبير يبقي النقطة المضغوطة في مكانها. من الزر: يبدأ من أعلى يمين الصفحة (بداية السطر العربي)
+    function zoom(on, x, y) {
+      var r = img.getBoundingClientRect();
+      var fx = x == null ? 1 : (x - r.left) / r.width, fy = y == null ? 0 : (y - r.top) / r.height;
+      stage.classList.toggle('on', on);
+      zoomBtn.setAttribute('aria-pressed', String(on));
+      zoomBtn.textContent = on ? 'تصغير' : 'تكبير';
+      if (on) {
+        stage.scrollLeft = fx * img.offsetWidth - stage.clientWidth / 2;
+        stage.scrollTop = fy * img.offsetHeight - stage.clientHeight / 2;
+      }
+    }
+    function show(i) {
+      at = Math.max(0, Math.min(links.length - 1, i));
+      var thumb = links[at].querySelector('img');
+      zoom(false);
+      img.src = links[at].href;
+      img.width = thumb.getAttribute('width');
+      img.height = thumb.getAttribute('height');
+      img.alt = thumb.alt;
+      count.textContent = at + 1;
+      prev.disabled = at === 0;
+      next.disabled = at === links.length - 1;
+      stage.scrollTop = 0;
+    }
+    links.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        show(i);
+        document.documentElement.classList.add('lb-open');
+        dlg.showModal();
+      });
+    });
+    dlg.querySelector('[data-rd="close"]').addEventListener('click', function () { dlg.close(); });
+    zoomBtn.addEventListener('click', function () { zoom(!stage.classList.contains('on')); });
+    img.addEventListener('click', function (e) { zoom(!stage.classList.contains('on'), e.clientX, e.clientY); });
+    prev.addEventListener('click', function () { show(at - 1); });
+    next.addEventListener('click', function () { show(at + 1); });
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === '+' || e.key === '=') zoom(true);
+      else if (e.key === '-') zoom(false);
+      else if (!stage.classList.contains('on') && e.key === 'ArrowLeft') { e.preventDefault(); show(at + 1); } // في العربية «التالي» جهة اليسار
+      else if (!stage.classList.contains('on') && e.key === 'ArrowRight') { e.preventDefault(); show(at - 1); }
+    });
+    dlg.addEventListener('close', function () {
+      document.documentElement.classList.remove('lb-open');
+      links[at].focus({ preventScroll: true });
+      links[at].scrollIntoView({ block: 'nearest' });
+    });
+  })();
+</script>
+
+<style is:global>
+  /* رأس مضغوط في صفحات القراءة، حتى تظهر الصفحة الأولى في أول شاشة على الجوال (كل الأشكال) */
+  html[lang] main:has(.rd) .pagehead .wrap { padding-block: .9rem 1rem; gap: .4rem; min-height: 0; }
+  html[lang] main:has(.rd) .pagehead .title { font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.4rem); line-height: 1.35; }
+  html[lang] main:has(.rd) .pagehead p { font-size: .95rem; margin: 0; }
+  html[lang] main:has(.rd) .pagehead .crumbs { font-size: .85rem; margin: 0; }
+  @media (max-width: 720px) { html[lang] main:has(.rd) .pagehead .crumbs .here, html[lang] main:has(.rd) .pagehead .crumbs .here + span { display: none; } }
+
+  .site .rd-band { padding-block: .75rem clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  /* ليس .wrap عمدًا: src/scripts/motion.js يحرّك أبناء .wrap، والقارئ يجب أن يظهر فورًا */
+  .rd-layout { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); align-items: start; width: 100%; max-width: var(--w); margin-inline: auto; padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px)); }
+  .rd { width: 100%; max-width: 52rem; margin-inline: auto; min-width: 0; }
+  .rd-aside { display: grid; gap: 1.5rem; min-width: 0; max-width: 46rem; width: 100%; margin-inline: auto; }
+  @media (min-width: 1100px) { .rd-layout.rd-two { grid-template-columns: minmax(0, 46rem) minmax(18rem, 1fr); } .rd-two .rd { margin: 0; } }
+
+  .site .rd-pages { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  .site .rd-z { display: block; border-radius: 6px; overflow: hidden; background: var(--white); border: 1px solid var(--line); box-shadow: 0 10px 30px -18px rgba(3, 40, 23, .45); cursor: zoom-in; }
+  .site .rd-z img { display: block; width: 100%; height: auto; }
+  .rd-obj { display: block; width: 100%; height: 75svh; min-height: 24rem; border: 1px solid var(--line); border-radius: 6px; background: var(--white); color: var(--ink); }
+  .rd-obj p { margin: 0; padding: 1.25rem; }
+
+  /* العداد وزر التنزيل: يلازمان أسفل الشاشة ما دامت الصفحات ظاهرة */
+  .rd-bar { position: sticky; bottom: .75rem; z-index: 5; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; pointer-events: none; }
+  .rd-bar > * { pointer-events: auto; box-shadow: 0 6px 20px rgba(3, 40, 23, .28); }
+  .rd-n { margin: 0; min-height: 2.75rem; display: inline-flex; align-items: center; gap: .3em; padding: 0 1rem; border-radius: 99px; background: var(--emerald); color: var(--white); border: 1px solid rgba(211, 230, 190, .35); font-weight: 500; font-size: .95rem; font-variant-numeric: tabular-nums; }
+  .rd-n[hidden] { display: none; }
+  .site a.rd-dl { min-height: 2.75rem; display: inline-flex; align-items: center; gap: .5rem; padding: 0 1.15rem; border-radius: 99px; background: var(--citrus); color: var(--on-citrus); font-weight: 700; font-size: .95rem; text-decoration: none; }
+  .site a.rd-dl:hover { background: var(--pastel); color: var(--on-citrus); }
+  .rd-dl svg { width: 1.15rem; height: 1.15rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 720px) { .rd-bar { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); } }
+
+  /* العرض بملء الشاشة */
+  .rd-view[open] { display: flex; flex-direction: column; }
+  .rd-view { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--emerald); color: var(--white); overscroll-behavior: contain; }
+  .rd-top { display: flex; align-items: center; gap: .4rem; padding: max(.5rem, env(safe-area-inset-top, 0px)) .6rem .5rem; }
+  .rd-sp { flex: 1; }
+  .rd-top button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 .9rem; border: 0; border-radius: 99px; background: var(--white); color: var(--emerald); font: inherit; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
+  .rd-top button:hover { background: var(--citrus); }
+  .rd-top button:disabled { opacity: .45; cursor: default; background: var(--white); }
+  .rd-top button[data-rd="prev"], .rd-top button[data-rd="next"] { padding: 0; }
+  .rd-top svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .rd-c { direction: ltr; min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; }
+  .rd-stage { flex: 1; min-height: 0; overflow: auto; direction: ltr; padding: 0 .5rem .75rem; display: flex; touch-action: pan-x pan-y pinch-zoom; }
+  .site .rd-stage img { margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; background: var(--white); cursor: zoom-in; }
+  .site .rd-stage.on img { max-width: none; max-height: none; width: max(220%, 56rem); margin: 0 auto; flex: none; align-self: flex-start; cursor: zoom-out; }
+
+  @media print { .rd-bar, .rd-view { display: none !important; } .site .rd-z { box-shadow: none; border: 0; } .rd-p { break-inside: avoid; } }
+</style>
