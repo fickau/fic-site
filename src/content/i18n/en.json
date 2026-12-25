@@ -201,8 +201,8 @@
    "en": "A knowledge and practice platform focused on producing knowledge, building talent, and growing professional relationships."
   },
   {
-   "ar": "يسعى نادي التمويل والاستثمار لأن يكون منارة للحالمين، عبر إلهامهم لبناء وعي مالي حقيقي وتطوير مهاراتهم للمساهمة في تحقيق طموحات رؤية المملكة 2030.",
-   "en": "The Finance & Investment Club aims to be a beacon for dreamers, inspiring them to build real financial awareness and develop their skills to help achieve the ambitions of Saudi Vision 2030."
+   "ar": "يسعى نادي التمويل والاستثمار لأن يكون منارة للحالمين، عبر إلهامهم لبناء وعي مالي حقيقي وتطوير مهاراتهم للمساهمة في تحقيق طموحات رؤية المملكة {}",
+   "en": "The Finance & Investment Club aims to be a beacon for dreamers, inspiring them to build real financial awareness and develop their skills to help achieve the ambitions of Saudi Vision {1}"
   },
   {
    "ar": "عضوًا في {}",
@@ -4399,6 +4399,42 @@
   {
    "ar": "الأشكال:",
    "en": "Looks:"
+  },
+  {
+   "ar": "البرامج:",
+   "en": "Programs:"
+  },
+  {
+   "ar": "العضويات (مغلق)",
+   "en": "Memberships (closed)"
+  },
+  {
+   "ar": "مغلق",
+   "en": "Closed"
+  },
+  {
+   "ar": "الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، قادة الأقسام واللجان، مجلس الخبراء، وشبكة الخريجين.",
+   "en": "The administrative structure of the Finance & Investment Club: club leadership, unit and committee leaders, the Experts Council, and the Alumni Network."
+  },
+  {
+   "ar": "نادي التمويل والاستثمار بجامعة الملك عبدالعزيز",
+   "en": "Finance & Investment Club at King Abdulaziz University"
+  },
+  {
+   "ar": "الآن في النادي",
+   "en": "Now at the club"
+  },
+  {
+   "ar": "التسجيل في العضوية الأساسية مفتوح",
+   "en": "Registration for standard membership is open"
+  },
+  {
+   "ar": "التسجيل في العضوية الأساسية مغلق حاليًا",
+   "en": "Registration for standard membership is currently closed"
+  },
+  {
+   "ar": "الفعالية القادمة:",
+   "en": "Next event:"
   }
  ]
 }

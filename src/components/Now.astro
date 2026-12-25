@@ -26,7 +26,7 @@ const line = next ? ([arDate(next.date), next.time, next.place].filter(Boolean) 
       <div class="now-t"><h2>التسجيل في العضوية الأساسية مفتوح</h2>{std?.audience && <p>{std.audience}</p>}</div>
       <div class="now-a">
         <a class="btn" href={page('membership', path) + '#join'}>انضم للنادي</a>
-        {next && <a class="now-l" href={page(`events/${next.slug}`, path)} data-now-ev data-date={iso(next.date)}>الفعالية القادمة: {next.title}</a>}
+        {next && <a class="now-l" href={page(`events/${next.slug}`, path)} data-now-ev data-date={iso(next.date)}><span>الفعالية القادمة:</span> <span>{next.title}</span></a>}
       </div>
     </div>
   )}
