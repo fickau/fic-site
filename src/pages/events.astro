@@ -38,14 +38,14 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; //
       {upcoming.length === 0 && (
         <div class="empty">
           <span class="empty-i" aria-hidden="true"><Icon name="calendar" /></span>
-          <h3>ما فيه فعاليات قادمة معلنة الحين</h3>
-          <p>أول ما نعلن فعالية تنزل هنا وفي حسابات النادي. إلى ذلك الوقت تقدر تشوف الفعاليات السابقة تحت، أو تتابعنا على X.</p>
+          <h3>لا توجد فعاليات قادمة معلنة حاليًا</h3>
+          <p>تُنشر كل فعالية جديدة هنا وفي حسابات النادي فور إعلانها. وإلى ذلك الوقت يمكنك تصفّح الفعاليات السابقة أدناه، أو متابعتنا على X.</p>
           <p class="actions"><a class="btn dark" href={xUrl ?? page('contact', path)} rel="noopener">{xUrl ? 'تابع النادي على X' : 'حسابات النادي'}</a></p>
         </div>
       )}
       <div class="evgrid">{upcoming.map((e) => <EventCard e={e} />)}</div>
       <div class="nextstep feedbox">
-        <p>اشترك في تقويم النادي مرة واحدة، وكل فعالية جديدة تظهر في تقويم جوالك من نفسها.</p>
+        <p>اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.</p>
         <a class="btn dark" href={feed}>اشترك في تقويم النادي</a>
       </div>
     </div>

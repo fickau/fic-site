@@ -585,7 +585,7 @@
    "en": "Contact form"
   },
   {
-   "ar": "اكتب رسالتك في النموذج، وتوصل مباشرة لبريد النادي.",
+   "ar": "اكتب رسالتك في النموذج، وستصل مباشرة إلى بريد النادي.",
    "en": "Write your message in the form and it goes straight to the club's inbox."
   },
   {
@@ -941,7 +941,7 @@
    "en": "Register for the event"
   },
   {
-   "ar": "أضف لتقويمك",
+   "ar": "أضف إلى تقويمك",
    "en": "Add to your calendar"
   },
   {
@@ -1038,6 +1038,10 @@
   },
   {
    "ar": "اشترك في تقويم النادي مرة واحدة، وكل فعالية جديدة تظهر في تقويم جوالك من نفسها.",
+   "en": "Subscribe to the club's calendar once, and every new event appears in your phone's calendar by itself."
+  },
+  {
+   "ar": "اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.",
    "en": "Subscribe to the club's calendar once, and every new event appears in your phone's calendar by itself."
   },
   {
@@ -1445,7 +1449,7 @@
    "en": "For experts and practitioners in finance and investment."
   },
   {
-   "ar": "نبّهني لما يفتح التقديم",
+   "ar": "نبّهني عند فتح التقديم",
    "en": "Notify me when applications open"
   },
   {
@@ -1569,11 +1573,19 @@
    "en": "Applications are currently closed. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
   },
   {
+   "ar": "التقديم مغلق حاليًا. اضغط «نبّهني» لنراسلك فور فتحه، وسيظهر رابط التقديم في هذه الصفحة حينها.",
+   "en": "Applications are currently closed. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
+  },
+  {
    "ar": "الزر يفتح رسالة جاهزة في بريدك. لو ما فتحت، راسلنا على",
    "en": "The button opens a ready-made message in your email. If it doesn't open, write to us at"
   },
   {
-   "ar": "نبّهني لما يفتح التقديم على العضوية",
+   "ar": "يفتح الزر رسالة جاهزة في بريدك. إن لم تُفتح، فراسلنا على",
+   "en": "The button opens a ready-made message in your email. If it doesn't open, write to us at"
+  },
+  {
+   "ar": "نبّهني عند فتح التقديم على العضوية",
    "en": "Notify me when membership applications open"
   },
   {
@@ -1581,7 +1593,7 @@
    "en": "Hello,"
   },
   {
-   "ar": "أرغب أن تنبّهوني عند فتح التقديم على عضوية النادي.",
+   "ar": "أرغب في أن تنبّهوني عند فتح التقديم على عضوية النادي.",
    "en": "Please notify me when applications for club membership open."
   },
   {
@@ -2293,11 +2305,15 @@
    "en": "Not sure where to start? Five questions place you on the line and suggest your next step."
   },
   {
+   "ar": "لا تعرف من أين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية.",
+   "en": "Not sure where to start? Five questions place you on the line and suggest your next step."
+  },
+  {
    "ar": "ابدأ الاختبار",
    "en": "Start the quiz"
   },
   {
-   "ar": "وين أنت على الخط؟ | نادي التمويل والاستثمار",
+   "ar": "أين أنت على الخط؟ | نادي التمويل والاستثمار",
    "en": "Where are you on the line? | Finance & Investment Club"
   },
   {
@@ -2305,7 +2321,7 @@
    "en": "A short quiz from the Finance & Investment Club: five questions that place you between awareness and prosperity, and suggest your next step."
   },
   {
-   "ar": "وين أنت على الخط؟",
+   "ar": "أين أنت على الخط؟",
    "en": "Where are you on the line?"
   },
   {
@@ -2317,7 +2333,7 @@
    "en": "Five short questions that place you between awareness and prosperity, and suggest your next step in the club."
   },
   {
-   "ar": "ويـــن أنـــت علـــى الخـــط؟",
+   "ar": "أيـــن أنـــت علـــى الخـــط؟",
    "en": "Where are you on the line?"
   },
   {
@@ -2341,7 +2357,7 @@
    "en": "I try to save if anything is left at the end of the month"
   },
   {
-   "ar": "أقتطع مبلغًا ثابتًا للادخار أول ما يصل",
+   "ar": "أقتطع مبلغًا ثابتًا للادخار فور وصوله",
    "en": "I set aside a fixed amount for saving as soon as it arrives"
   },
   {
@@ -2349,11 +2365,11 @@
    "en": "I split it by a plan: spending, saving, and investing"
   },
   {
-   "ar": "لو تعطّل جوالك اليوم واحتجت إصلاحه أو استبداله، من أين تدفع؟",
+   "ar": "لو تعطّل جوالك اليوم واحتجت إلى إصلاحه أو استبداله، من أين تدفع؟",
    "en": "If your phone broke today and you had to repair or replace it, where would the money come from?"
   },
   {
-   "ar": "أستلف أو أطلب من أهلي",
+   "ar": "أقترض أو أطلب من أهلي",
    "en": "I borrow or ask my family"
   },
   {
@@ -2413,7 +2429,7 @@
    "en": "If your investment lost {1} of its value in a single month, what would you do?"
   },
   {
-   "ar": "ليس عندي استثمار",
+   "ar": "ليس لديّ استثمار",
    "en": "I have no investments"
   },
   {
@@ -2429,19 +2445,19 @@
    "en": "I review why I bought, and decide on that, not on the price"
   },
   {
-   "ar": "أنا عند محطة «وعي» على خط نادي التمويل والاستثمار. وأنت وين؟",
+   "ar": "أنا عند محطة «وعي» على خط نادي التمويل والاستثمار. وأين أنت؟",
    "en": "I am at the “Awareness” station on the Finance & Investment Club line. Where are you?"
   },
   {
-   "ar": "أنا عند محطة «ادخار» على خط نادي التمويل والاستثمار. وأنت وين؟",
+   "ar": "أنا عند محطة «ادخار» على خط نادي التمويل والاستثمار. وأين أنت؟",
    "en": "I am at the “Saving” station on the Finance & Investment Club line. Where are you?"
   },
   {
-   "ar": "أنا عند محطة «استثمار» على خط نادي التمويل والاستثمار. وأنت وين؟",
+   "ar": "أنا عند محطة «استثمار» على خط نادي التمويل والاستثمار. وأين أنت؟",
    "en": "I am at the “Investing” station on the Finance & Investment Club line. Where are you?"
   },
   {
-   "ar": "أنا عند محطة «ازدهار» على خط نادي التمويل والاستثمار. وأنت وين؟",
+   "ar": "أنا عند محطة «ازدهار» على خط نادي التمويل والاستثمار. وأين أنت؟",
    "en": "I am at the “Prosperity” station on the Finance & Investment Club line. Where are you?"
   },
   {
@@ -2465,7 +2481,7 @@
    "en": "The start of the road, and its most important station. What you need now is to understand the basics before any financial decision."
   },
   {
-   "ar": "عندك عادة الادخار أو بدأت تبنيها. الخطوة التالية أن تفهم كيف يعمل المال المدّخر.",
+   "ar": "لديك عادة الادخار أو بدأت تبنيها. الخطوة التالية أن تفهم كيف يعمل المال المدّخر.",
    "en": "You have the saving habit, or you have started building it. The next step is to understand how saved money works."
   },
   {
@@ -2533,7 +2549,7 @@
    "en": "You get to know the basic concepts (income, spending, and saving) and why they all matter."
   },
   {
-   "ar": "تبني عادة الاقتطاع المنتظم، ويكون عندك مبلغ للطوارئ.",
+   "ar": "تبني عادة الاقتطاع المنتظم، ويكون لديك مبلغ للطوارئ.",
    "en": "You build the habit of setting money aside regularly, and you have an emergency fund."
   },
   {
@@ -2541,7 +2557,7 @@
    "en": "You choose your investment tools, and you read before you buy."
   },
   {
-   "ar": "تحلّل وتقيّم بنفسك، وتنقل ما تعرفه لغيرك.",
+   "ar": "تحلّل وتقيّم بنفسك، وتنقل ما تعرفه إلى غيرك.",
    "en": "You analyze and judge for yourself, and you pass on what you know."
   },
   {
@@ -2585,7 +2601,7 @@
    "en": "Plain"
   },
   {
-   "ar": "نزل ملف التقويم. افتحه ويضيف الموعد لتقويمك",
+   "ar": "تم تنزيل ملف التقويم. افتحه لإضافة الموعد إلى تقويمك",
    "en": "Calendar file downloaded. Open it to add the date to your calendar"
   },
   {
@@ -2825,11 +2841,11 @@
    "en": "Event album"
   },
   {
-   "ar": "ما فيه فعاليات قادمة معلنة الحين",
+   "ar": "لا توجد فعاليات قادمة معلنة حاليًا",
    "en": "No upcoming events announced yet"
   },
   {
-   "ar": "أول ما نعلن فعالية تنزل هنا وفي حسابات النادي. إلى ذلك الوقت تقدر تشوف الفعاليات السابقة تحت، أو تتابعنا على X.",
+   "ar": "تُنشر كل فعالية جديدة هنا وفي حسابات النادي فور إعلانها. وإلى ذلك الوقت يمكنك تصفّح الفعاليات السابقة أدناه، أو متابعتنا على X.",
    "en": "New events appear here and on the club's accounts as soon as we announce them. Until then, browse the past events below or follow us on X."
   },
   {
@@ -2941,7 +2957,7 @@
    "en": "For King Abdulaziz University students of any major."
   },
   {
-   "ar": "نسخة تجربة: التقديم الرسمي يفتح مع بداية الترم، واللي ينرسل الحين ينحسب تجربة.",
+   "ar": "نسخة تجريبية: يُفتح التقديم الرسمي مع بداية الفصل الدراسي، وما يُرسل الآن يُعدّ تجربة.",
    "en": "Trial version: applications officially open at the start of the term. Anything sent now counts as a test."
   },
   {
@@ -2977,7 +2993,7 @@
    "en": "Enter your major"
   },
   {
-   "ar": "القسم اللي تبي تنضم له",
+   "ar": "القسم الذي تريد الانضمام إليه",
    "en": "Department you want to join"
   },
   {
@@ -2985,7 +3001,7 @@
    "en": "Choose a department"
   },
   {
-   "ar": "اختر قسم",
+   "ar": "اختر قسمًا",
    "en": "Choose a department"
   },
   {
@@ -3013,7 +3029,7 @@
    "en": "Research"
   },
   {
-   "ar": "اترك هذي الخانة فاضية",
+   "ar": "اترك هذه الخانة فارغة",
    "en": "Leave this field empty"
   },
   {
@@ -3021,15 +3037,15 @@
    "en": "Send your application"
   },
   {
-   "ar": "جاري الإرسال…",
+   "ar": "جارٍ الإرسال…",
    "en": "Sending…"
   },
   {
-   "ar": "نستخدم بياناتك لمراجعة طلبك والتواصل معك بس.",
+   "ar": "نستخدم بياناتك لمراجعة طلبك والتواصل معك فقط.",
    "en": "We only use your details to review your application and contact you."
   },
   {
-   "ar": "ما وصل طلبك. تأكد من الاتصال وأرسله مرة ثانية.",
+   "ar": "لم يصل طلبك. تأكد من الاتصال وأرسله مرة أخرى.",
    "en": "Your application didn't go through. Check your connection and send it again."
   },
   {
@@ -3041,11 +3057,11 @@
    "en": "Your application number is"
   },
   {
-   "ar": "نراجعه ونتواصل معك على جوالك أو بريدك لموعد المقابلة.",
+   "ar": "نراجعه ونتواصل معك عبر جوالك أو بريدك لتحديد موعد المقابلة.",
    "en": "We'll review it and contact you by phone or email to set an interview."
   },
   {
-   "ar": "لا. تعبّي نموذج التسجيل في صفحة العضويات، وتُراجع الطلبات وتُجرى مقابلات قبل القبول.",
+   "ar": "لا. تعبّئ نموذج التسجيل في صفحة العضويات، ثم تُراجع الطلبات وتُجرى مقابلات قبل القبول.",
    "en": "No. Fill in the form on the membership page. We review applications and hold interviews before accepting members."
   },
   {
@@ -3065,8 +3081,8 @@
    "en": "Department"
   },
   {
-   "ar": "جا من",
-   "en": "Came from"
+   "ar": "المصدر",
+   "en": "Source"
   },
   {
    "ar": "بريد",
@@ -3581,11 +3597,15 @@
    "en": "Applications for Standard membership are currently closed and open every semester. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
   },
   {
-   "ar": "نبّهني لما يفتح التقديم على العضوية الأساسية",
+   "ar": "التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» لنراسلك فور فتحه، وسيظهر رابط التقديم في هذه الصفحة حينها.",
+   "en": "Applications for Standard membership are currently closed and open every semester. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
+  },
+  {
+   "ar": "نبّهني عند فتح التقديم على العضوية الأساسية",
    "en": "Notify me when Standard membership applications open"
   },
   {
-   "ar": "أرغب أن تنبّهوني عند فتح التقديم على العضوية الأساسية في النادي.",
+   "ar": "أرغب في أن تنبّهوني عند فتح التقديم على العضوية الأساسية في النادي.",
    "en": "Please notify me when applications for Standard membership open."
   },
   {

@@ -12,7 +12,7 @@ import quizJs from '../scripts/quiz.js?raw';
 const path = Astro.url.pathname;
 const quiz = (await getEntry('quiz', 'index'))!.data;
 const N = quiz.questions.length;
-const stretched = quiz.title === 'وين أنت على الخط؟' ? 'ويـــن أنـــت علـــى الخـــط؟' : quiz.title;
+const stretched = quiz.title === 'أين أنت على الخط؟' ? 'أيـــن أنـــت علـــى الخـــط؟' : quiz.title;
 // وجهات «خطوتك التالية»
 const TO: Record<string, string> = {
   newsletter: page('newsletter', path), events: page('events', path), knowledge: page('knowledge', path), programs: page('events', path) + '#programs',
@@ -43,7 +43,7 @@ const spots = JSON.stringify(riseSpots.map(([x, y]) => [+x.toFixed(2), +y.toFixe
           </ol>
           <div class="qz-res" hidden>
             {quiz.levels.map((l, k) => (
-              <article data-level={k} data-say={`أنا عند محطة «${l.word}» على خط نادي التمويل والاستثمار. وأنت وين؟`} hidden>
+              <article data-level={k} data-say={`أنا عند محطة «${l.word}» على خط نادي التمويل والاستثمار. وأين أنت؟`} hidden>
                 <h2 class="qz-t" tabindex="-1">{l.title}</h2>
                 <p class="qz-p">{l.text}</p>
                 {l.steps.length > 0 && <h3 class="qz-h3">خطوتك التالية</h3>}
