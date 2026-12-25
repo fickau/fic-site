@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/looks.css';
+import '../styles/modern.css';
 import '../styles/peak.css';
 import '../styles/note.css';
 import '../styles/luxe.css';
@@ -117,6 +118,9 @@ const calmHome = peakHome && ideasOn();
 // الشكل العصري (شكل الفيديو) قائمته يمين مثل الشكل 4 (طلب 22 ديسمبر)، والباقي من شكله كما هو
 const mside = look === 'modern' && !en;
 const hasSide = peak || mside;
+// شكل الفيديو: خلف عنوان كل صفحة داخلية لقطة خافتة من لقاءات النادي بلون اللوحة (src/styles/modern.css)
+const M_SHOT: Record<string, string> = { about: 'beyond-numbers', team: 'investment-step', story: 'intro-meeting', events: 'tax-workshop-ey', news: 'riyadiyoon-booth-1', albums: 'investment-step-2', membership: 'tax-workshop-audience', contact: 'beyond-numbers', quiz: 'investment-step' };
+const mShot = mside ? `;--m-shot:url(${asset(`images/photos/${M_SHOT[path.replace(/^\/+/, '').replace(/\.html$/, '').split('/')[0]] ?? 'investment-compass'}/image.jpg`, path)})` : '';
 // الأقسام مجموعة، وداخل كل قسم صفحاته (src/lib/nav.ts). «بدون رتوش» ترجع هناك لما يوصل محتواها (المهمة 13)
 const sideNav = hasSide ? await siteNav(mside ? {} : SIDE_NAMES) : [];
 // الشكل الرابع «فخم» (luxe، ربى): رأس شفاف فوق الواجهة السينمائية، وقائمة تغطي الشاشة بدل القائمة الجانبية، وتمرير ناعم على الكمبيوتر.
@@ -228,7 +232,7 @@ const fontCss = `
     <style is:inline set:html={fontCss}></style>
   </head>
   <body>
-    <div class={`site t-${theme}${en ? ' en' : ''}`} lang={lang} dir={en ? 'ltr' : 'rtl'} style={`--bg-hex:url(${asset('brand/bg_hexagons.jpg', path)});--shot:url(${asset('images/photos/intro-meeting/image.jpg', path)})`}>
+    <div class={`site t-${theme}${en ? ' en' : ''}`} lang={lang} dir={en ? 'ltr' : 'rtl'} style={`--bg-hex:url(${asset('brand/bg_hexagons.jpg', path)});--shot:url(${asset('images/photos/intro-meeting/image.jpg', path)})${mShot}`}>
       <script is:inline set:html={`(function(){var r=document.documentElement,k='${look}',ok=${JSON.stringify(Object.fromEntries(LOOKS.map((l) => [l.key, 1])))};try{var v=null;if(v==='pro')v='bold';if(v&&ok[v])k=v;}catch(e){}r.className=r.className.replace(/(^|\\s)(look-[a-z]+|lk-alt)(?=\\s|$)/g,' ').trim();r.classList.add('look-'+k);if(k!=='modern')r.classList.add('lk-alt');${calmHome ? "r.classList.add('js-side','side-off');try{if(localStorage.getItem('fic-side')==='on')r.classList.remove('side-off');}catch(e){}" : hasSide ? "r.classList.add('js-side');try{if(localStorage.getItem('fic-side')==='off')r.classList.add('side-off');}catch(e){}" : city ? "r.classList.add('ct-js');" : crowd ? "r.classList.add('cr-js');if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&'translate' in r.style)r.classList.add('cr-move');" : rise ? "r.classList.add('rs-js');" : game ? "r.classList.add('gm-js');" : line ? "r.classList.add('ln-js');" : brand ? "r.classList.add('br-js');" : mint ? "r.classList.add('mt-js');" : ''}})();`}></script>
       <script is:inline>(function () { var d = document.documentElement, v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} if (!d.classList.contains('look-note') && !d.classList.contains('look-luxe') && !d.classList.contains('look-mint') && (v === 'dark' || (!d.classList.contains('look-peak') && v !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches))) { d.classList.add('dm'); var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', '#04130C'); } })();
         window.addEventListener('pagereveal', function (e) { if (e.viewTransition) document.documentElement.classList.add('vt-in'); });
@@ -508,20 +512,33 @@ const fontCss = `
             var mq = window.matchMedia('(max-width: 900px)');
             o.hidden = false; x.hidden = false;
             var save = function (v) { try { if (v) localStorage.setItem('fic-side', v); else localStorage.removeItem('fic-side'); } catch (e) {} };
+            // زر الشريط السفلي في الجوال يضغط زر القائمة نفسه (src/scripts/shell.js)، فالزر يفتح ويقفل، والتركيز يرجع لمن فتحها
+            var dock = function () { var d = document.querySelector('[data-dock] .dock-m'); return d && d.offsetParent ? d : null; };
+            var shown = function () { return mq.matches ? r.classList.contains('side-open') : !r.classList.contains('side-off'); };
             function open() {
               if (mq.matches) r.classList.add('side-open'); else { r.classList.remove('side-off'); save(''); }
               o.setAttribute('aria-expanded', 'true');
-              var f = s.querySelector('nav a'); if (f) f.focus();
+              var f = s.querySelector('nav a, nav button'); if (f) f.focus({ preventScroll: true });
+              if (mq.matches) s.scrollTop = 0;
             }
             function close() {
               if (mq.matches) r.classList.remove('side-open'); else { r.classList.add('side-off'); save('off'); }
-              o.setAttribute('aria-expanded', 'false'); o.focus();
+              o.setAttribute('aria-expanded', 'false'); (dock() || o).focus({ preventScroll: true });
             }
-            o.addEventListener('click', open);
+            o.addEventListener('click', function () { if (mq.matches && shown()) close(); else open(); });
             x.addEventListener('click', close);
-            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && r.classList.contains('side-open')) close(); });
-            document.addEventListener('click', function (e) { if (r.classList.contains('side-open') && !s.contains(e.target) && !o.contains(e.target)) close(); });
-            if (mq.addEventListener) mq.addEventListener('change', function () { r.classList.remove('side-open'); });
+            document.addEventListener('keydown', function (e) {
+              if (!r.classList.contains('side-open')) return;
+              if (e.key === 'Escape') { if (!document.querySelector('dialog[open]')) close(); return; }
+              if (e.key !== 'Tab') return;
+              // التركيز يدور داخل القائمة وزر الشريط السفلي ما دامت مفتوحة
+              var f = [].filter.call(s.querySelectorAll('a, button'), function (el) { return el.offsetParent; }), d = dock(); if (d) f.push(d);
+              if (document.querySelector('dialog[open]') || !f.length) return;
+              var i = f.indexOf(document.activeElement);
+              e.preventDefault(); f[(i + (e.shiftKey ? (i < 0 ? 0 : -1) : 1) + f.length) % f.length].focus();
+            });
+            document.addEventListener('click', function (e) { var d = dock(); if (r.classList.contains('side-open') && !s.contains(e.target) && !o.contains(e.target) && !(d && d.contains(e.target)) && !(e.target.closest && e.target.closest('dialog'))) close(); });
+            if (mq.addEventListener) mq.addEventListener('change', function () { r.classList.remove('side-open'); o.setAttribute('aria-expanded', 'false'); });
           })();
         </script>
       </>}

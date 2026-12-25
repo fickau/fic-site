@@ -8,24 +8,20 @@ import Icon from '../components/Icon.astro';
 import PartnerList from '../components/PartnerList.astro';
 import Faq from '../components/Faq.astro';
 import Grow from '../components/Grow.astro';
-import Photos from '../components/Photos.astro';
+import Film from '../components/FilmModern.astro';
+import Now from '../components/Now.astro';
 import Quotes from '../components/Quotes.astro';
 import Gets from '../components/Gets.astro';
-import { mainCta } from '../lib/cta';
-import AddCal from '../components/AddCal.astro';
-import Notify from '../components/Notify.astro';
 import RiseLine from '../components/RiseLine.astro';
 import Board from '../components/Board.astro';
 import Compass from '../components/Compass.astro';
 import OtherPrograms from '../components/OtherPrograms.astro';
 import Mark from '../components/Mark.astro';
-import Dots from '../components/Dots.astro';
 import { asset } from '../lib/url';
-import { getEntry, getCollection } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { page } from '../lib/url';
-import { arDate, iso, todayRiyadh } from '../lib/format';
-import { loadHome, months, riseSpots, riseAt, iconFor } from '../lib/home';
-import { inDays } from '../lib/cal';
+import { arDate } from '../lib/format';
+import { loadHome, riseSpots, riseAt, iconFor } from '../lib/home';
 import { lookOf } from '../lib/looks';
 import HomeNote from '../components/HomeNote.astro';
 import HomeLuxe from '../components/HomeLuxe.astro';
@@ -44,15 +40,11 @@ import { ideasOn } from '../lib/looks';
 import Honors from '../components/Honors.astro';
 import Notice from '../components/Notice.astro';
 const path = Astro.url.pathname;
-const { about, latest, settings, nextEvent, partners, programs, offers } = await loadHome();
-const cta = await mainCta();
-const rec = (await getEntry('record', 'index'))?.data;
-// عدد الأعضاء يظهر كرسم بالنقاط (Dots)، فلا نكرره رقمًا في «النادي بالأرقام».
-const memberTotal = (await getCollection('membership')).reduce((n, t) => n + (t.data.members ?? 0), 0);
-const nums = (settings?.stats ?? []).filter((x) => !memberTotal || x.value.replace(/\D/g, '') !== String(memberTotal));
-const meets = rec?.meetings ?? [];
-const maxMeet = Math.max(1, ...meets.map((m) => m.count));
-const today = todayRiyadh();
+const { about, latest, settings, nextEvent, partners, programs, offers, articles } = await loadHome();
+// «أرقامنا»: القيم الأربع من «إعدادات الموقع» فقط (قرار اجتماع 24 ديسمبر: لا إحصائيات غيرها)
+const stats = settings?.stats ?? [];
+// صورة بطاقة الفعاليات: أول صورة في «صور النادي»
+const cover = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order)[0];
 // محطات الطريق على الخط الصاعد، من «وعي» إلى «ازدهار» (شعار النادي: جيل واعٍ، اقتصاد مزدهر).
 // كل محطة تضيء لما تمرّ بها النقطة الجارية، ثم تعيد الدورة بلا توقف.
 const stops = ([[3, 'وعي'], [7, 'ادخار'], [24, 'استثمار'], [29, 'ازدهار']] as const).map(([i, word], k) => ({ word, k, x: riseSpots[i][0].toFixed(2), y: riseSpots[i][1].toFixed(2), t: riseAt(i), last: i === 29 }));
@@ -60,12 +52,8 @@ const stopKf = stops.map((x) => ({ ...x, n: `m-stop${x.k}` })).map((x) => `@keyf
 // أعمدة خافتة أسفل اللوحة تتحرك بلا توقف، مثل أعمدة حجم التداول تحت الرسم البياني (زخرفة، ليست بيانات سوق).
 const vol = Array.from({ length: 48 }, (_, i) => ({ h: Math.max(10, Math.min(100, Math.round(18 + 60 * (i / 47) + 14 * Math.sin(i * 1.7)))), d: (2.2 + ((i * 37) % 23) / 10).toFixed(1), w: (-((i * 53) % 40) / 10).toFixed(1) }));
 const evOffer = offers.find((o) => o.href === 'events');
-const nlOffer = offers.find((o) => o.href.startsWith('newsletter'));
 const prOffer = offers.find((o) => o.hash === '#programs');
-const open = nextEvent && nextEvent.registrationOpen && nextEvent.registerUrl;
 const look = lookOf(settings?.look);
-const preview = Boolean(settings?.showDraftBanner);
-const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
 const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: في نسخ «مع الأفكار الإبداعية» فقط
 ---
 <Base description="نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: نشرة أسبوعية، برامج، وعضويات للطلاب والخريجين والخبراء." shareTitle="جيل واعٍ، اقتصاد مزدهر" shareLine="نادي التمويل والاستثمار بجامعة الملك عبدالعزيز">
@@ -85,8 +73,8 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   {ideas && <Notice look="modern" />}
   <section class="m-hero mod">
     <div class="m-panel">
-      <div class="m-bg" aria-hidden="true"><img src={asset('images/hero/poster.webp', path)} alt="" width="480" height="270" fetchpriority="high" /><video data-bg={asset('images/hero/loop.mp4', path)} data-bg-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
-      <button class="m-vctl" type="button" hidden aria-pressed="false" aria-label="أوقف الفيديو" data-on="أوقف الفيديو" data-off="شغّل الفيديو"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
+      <div class="m-bg" aria-hidden="true"><img src={asset('images/hero/modern-poster.webp', path)} alt="" width="640" height="360" fetchpriority="high" data-nosk /><video data-from="3" data-bg={asset('images/hero/loop.mp4', path)} data-bg-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
+      <button class="m-vctl" type="button" hidden aria-pressed="false" aria-label="أوقف الفيديو والحركة" data-on="أوقف الفيديو والحركة" data-off="شغّل الفيديو والحركة"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
       <RiseLine area uid="m" />
       <div class="m-vol" aria-hidden="true">{vol.map((b) => <i style={`--h:${b.h}%;--d:${b.d}s;--w:${b.w}s`}></i>)}</div>
       {stops.filter((x) => !x.last).map((x) => <i class="m-pin" aria-hidden="true" style={`left:${x.x}%;top:${x.y}%;animation-name:m-stop${x.k}`}></i>)}
@@ -97,103 +85,57 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
           <span aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
         </h1>
         <p class="m-hook">{about.vision}</p>
-        <div class="actions">
-          {/* بطاقة الفعالية تحت فيها زر التسجيل، فما نكرره هنا (ملاحظة عبدالرحمن: صار فيه زرين «سجّل في الفعالية») */}
-          {cta && nextEvent
-            ? <><a class="btn" href={page('about', path)}>تعرّف على النادي</a><a class="btn ghost" href={page('events', path)}>كل الفعاليات</a></>
-            : <><a class="btn" href={page('membership', path)}>انضم للنادي</a><a class="btn ghost" href={page('about', path)}>من نحن</a></>}
-        </div>
       </div>
-      {nextEvent ? (
-        <article class="m-event" data-next data-date={iso(nextEvent.date)}>
-          <p class="m-day"><b>{nextEvent.date.getUTCDate()}</b><span>{months[nextEvent.date.getUTCMonth()]}</span></p>
-          <div class="m-evt">
-            <p class="m-k">الفعالية القادمة <span class="m-in" data-in>{inDays(nextEvent.date, today)}</span></p>
-            <h2><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h2>
-            <ul class="m-meta">
-              {nextEvent.time && <li><Icon name="clock" />{nextEvent.time}</li>}
-              {nextEvent.place && <li><Icon name="pin" />{nextEvent.place}</li>}
-            </ul>
-          </div>
-          <div class="m-eva">
-            {open
-              ? <a class="btn" href={nextEvent.registerUrl} rel="noopener">سجّل في الفعالية</a>
-              : <a class="btn" href={page(`events/${nextEvent.slug}`, path)}>تفاصيل الفعالية</a>}
-            <AddCal e={nextEvent} tone="dark" />
-          </div>
-        </article>
-      ) : latest && (
-        <article class="m-event">
-          <p class="m-day"><b>{latest.issue}</b><span>العدد</span></p>
-          <div class="m-evt">
-            <p class="m-k">أحدث عدد من النشرة</p>
-            <h2><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
-            <ul class="m-meta"><li><Icon name="calendar" />{arDate(latest.date)}</li></ul>
-          </div>
-          <div class="m-eva"><a class="btn" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a></div>
-        </article>
-      )}
     </div>
+    <Now />
   </section>
-  <div class="m-board"><div class="wrap"><Board skip={nextEvent?.slug} /></div></div>
+  <div class="m-board"><Board skip={nextEvent?.slug} /></div>
 
+  {latest && (
+    <section class="m-nl" aria-labelledby="m-nl-h">
+      <span class="m-sheet" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <div class="m-nlt">
+        <p class="m-nlk">أحدث عدد من النشرة الأسبوعية</p>
+        <h2 id="m-nl-h"><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
+        <p class="m-nld"><Icon name="calendar" />{arDate(latest.date)}</p>
+      </div>
+      <p class="m-nla"><a class="btn dark" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد {latest.issue}</a><a class="m-go" href={page('newsletter', path)}>كل الأعداد</a></p>
+    </section>
+  )}
 
   <Leader />
   {ideas && <Honors look="modern" />}
-  <section class="m-sec">
-    <div class="wrap"><Compass /></div>
-  </section>
 
   <section class="m-sec">
     <div class="wrap">
-      <div class="m-split">
-        <div class="m-intro">
-          <h2 class="m-h2">النادي بالأرقام</h2>
-          {about.tagline && <p class="m-lead">{about.tagline}</p>}
-          <a class="m-go" href={page('about', path)}>تعرّف على النادي</a>
-        </div>
-        <div class="m-figs">
-          <Dots />
-          {nums.length >= 2 && <ul class:list={['m-nums', { three: nums.length === 3 }]}>{nums.map((s) => <li data-rv><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>}
-        </div>
+      <div class="m-row">
+        <h2 class="m-h2">ماذا يقدّم النادي</h2>
+        <a class="m-go" href={page('about', path)}>تعرّف على النادي</a>
       </div>
-      {partners.length > 0 && <div class="m-with"><h3>جهات تعاون معها النادي</h3><PartnerList /></div>}
-    </div>
-  </section>
-
-  <section class="m-sec flush" id="calc">
-    <div class="wrap"><Grow /></div>
-  </section>
-
-  <section class="m-sec">
-    <div class="wrap">
-      <h2 class="m-h2">ماذا يقدّم النادي</h2>
       <div class="m-bento">
         {evOffer && (
-          <article class="m-card wide">
-            {meets.length > 0 ? (
-              <div class="m-bars" role="img" aria-label={`حضور لقاءات ${rec!.year}: ${meets.map((m) => m.count).join('، ')}`}>
-                {meets.map((m, i) => <i class:list={{ top: m.count === maxMeet }} style={`--h:${Math.round((m.count / maxMeet) * 100)}%;--k:${i}`} title={`${m.title}: ${m.count}`}><b>{m.count}</b></i>)}
-              </div>
-            ) : <div class="m-ic"><Icon name="calendar" /></div>}
-            <h3>{evOffer.title}</h3>
-            <p>{evOffer.line}</p>
-            <OtherPrograms />
-            <a class="m-go" href={page(evOffer.href, path)}>{evOffer.cta}</a>
+          <article class="m-card shot">
+            {cover && <img src={asset(cover.image, path)} alt="" width="800" height="450" loading="lazy" />}
+            <div class="m-cb">
+              <h3>{evOffer.title}</h3>
+              <p>لقاءات وورش مع جهات ومختصين في المال والاستثمار.</p>
+              <a class="m-go" href={page(evOffer.href, path)}>{evOffer.cta}</a>
+            </div>
           </article>
         )}
-        {nlOffer && (
+        {articles.length > 0 && (
           <article class="m-card">
-            <div class="m-big"><b data-count>{nlOffer.big}</b><span>{nlOffer.bigLabel}</span></div>
-            <h3>{nlOffer.title}</h3>
-            <p>{nlOffer.line}</p>
-            <a class="m-go" href={page(nlOffer.href, path)}>{nlOffer.cta}</a>
+            <h3>المعرفة</h3>
+            <p>أبحاث وتقارير ومقالات يكتبها أعضاء النادي.</p>
+            <ul class="m-rows">{articles.map((x, i) => <li style={`--k:${i}`}><Mark name="search" /><a href={page(`knowledge/${x.id}`, path)}>{x.data.title}</a></li>)}</ul>
+            <a class="m-go" href={page('knowledge', path)}>كل الأبحاث والتقارير</a>
           </article>
         )}
         {prOffer && (
-          <article class="m-card">
-            <ul class="m-rows">{programs.slice(0, 4).map((x, i) => <li style={`--k:${i}`}><Mark name={iconFor(x.name)} /><span>{x.name}</span></li>)}</ul>
+          <article class="m-card dark">
             <h3>{prOffer.title}</h3>
+            <ul class="m-rows">{programs.slice(0, 4).map((x, i) => <li style={`--k:${i}`}><Mark name={iconFor(x.name)} /><span>{x.name}</span></li>)}</ul>
+            <OtherPrograms />
             <a class="m-go" href={page(prOffer.href, path) + prOffer.hash}>{prOffer.cta}</a>
           </article>
         )}
@@ -201,38 +143,51 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
     </div>
   </section>
 
-  <section class="m-sec tight">
-    <div class="wrap">
-      <div class="m-row">
-        <h2 class="m-h2">من لقاءات النادي</h2>
-        <a class="m-go" href={page('events', path)}>كل الفعاليات</a>
+  <Film />
+
+  <section class="m-sec">
+    <div class="wrap"><Compass /></div>
+  </section>
+
+  {stats.length > 0 && (
+    <section class="m-sec tint">
+      <div class="wrap m-split">
+        <div class="m-intro">
+          <h2 class="m-h2">أرقامنا</h2>
+          <p class="m-lead">{about.mission}</p>
+        </div>
+        <ul class="m-nums">{stats.map((s) => <li data-rv><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>
       </div>
-      <Photos feature />
-    </div>
+      {partners.length > 0 && <div class="wrap m-with"><h3>جهات تعاون معها النادي</h3><PartnerList /></div>}
+    </section>
+  )}
+
+  <section class="m-sec" id="calc">
+    <div class="wrap"><Grow /></div>
   </section>
 
   <Values />
 
   <Quotes />
 
-  <section class="m-sec tint">
+  <section class="m-sec">
     <div class="wrap m-tracks">
       <div class="m-row">
         <h2 class="m-h2">العضويات</h2>
-        <p>ثلاثة مسارات: للطلبة، للخريجين، وللخبراء.</p>
+        <p>ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.</p>
       </div>
       <Gets chips />
       <Tracks compact />
-      <p class="m-after">{preview || joinOpen ? <a class="btn" href={page('membership', path) + '#join'}>سجّل في النادي</a> : <Notify />}<a class="btn dark" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
+      <p class="m-after"><a class="btn dark" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
     </div>
   </section>
 
   {about.faq.length > 0 && (
-    <section class="m-sec" id="faq">
+    <section class="m-sec top0" id="faq">
       <div class="wrap m-faq">
         <div class="m-intro">
           <h2 class="m-h2">أسئلة شائعة</h2>
-          <p class="m-lead">لم تجد جوابك؟</p>
+          <p class="m-lead">ألم تجد إجابتك؟</p>
           <a class="m-go" href={page('contact', path)}>راسل النادي</a>
         </div>
         <Faq more={3} />
@@ -242,11 +197,10 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
 
   <section class="m-end">
     <div class="m-endp" data-rv="scale">
-      <h2 class="title" aria-label="انضم للنادي"><span aria-hidden="true" class="tw">انضـــم للنـــادي</span><span aria-hidden="true" class="tp">انضم للنادي</span></h2>
-      <p>للطلبة والخريجين والخبراء، وللجهات الراغبة في التعاون مع النادي.</p>
+      <h2 class="title" aria-label="للتعاون مع النادي"><span aria-hidden="true" class="tw">للتعـــاون مع النـــادي</span><span aria-hidden="true" class="tp">للتعاون مع النادي</span></h2>
+      <p>نرحّب بالجهات الراغبة في تقديم لقاء أو ورشة للطلبة، أو رعاية برامج النادي.</p>
       <div class="actions">
-        <a class="btn end-a" href={page('membership', path)}>العضويات والتقديم</a>
-        <a class="btn ghost end-b" href={page('contact', path)}>للشراكات والرعايات</a>
+        <a class="btn end-a" href={page('contact', path)}>التواصل والشراكات</a>
       </div>
     </div>
   </section>
@@ -255,12 +209,12 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
 </Base>
 
 <style>
-  /* الواجهة: لوحة خضراء داخل الصفحة بزوايا واسعة، وخط صاعد يرسم نفسه مرة واحدة */
+  /* هيكل الرئيسية في شكل الفيديو. الألوان والحركة ولمسات الشكل كلها في src/styles/modern.css */
   .m-hero { padding: 12px 12px 0; }
-  .m-panel { position: relative; overflow: hidden; border-radius: 30px; color: var(--white); background: radial-gradient(85% 110% at 50% -10%, #0B7F52 0%, var(--emerald) 52%, #03381F 100%); padding: clamp(2.75rem, 2rem + 6vw, 6.5rem) clamp(1rem, .5rem + 3vw, 3rem) clamp(1rem, .5rem + 2vw, 2rem); display: grid; gap: clamp(2.25rem, 1.5rem + 4vw, 4.5rem); }
+  .m-panel { color: var(--white); background: radial-gradient(85% 110% at 50% -10%, #0B7F52 0%, var(--emerald) 52%, #03381F 100%); padding: clamp(2.75rem, 2rem + 5vw, 5.75rem) clamp(1rem, .5rem + 3vw, 3rem) clamp(5.5rem, 4.5rem + 4vw, 8.5rem); display: grid; }
   /* أعمدة خافتة أسفل اللوحة، ومحطات الطريق على الخط */
   .m-vol { position: absolute; z-index: -1; inset-inline: 0; bottom: 0; height: 24%; display: flex; align-items: flex-end; gap: 6px; padding-inline: 20px; direction: ltr; pointer-events: none; }
-  .m-vol i { flex: 1; height: var(--h); border-radius: 3px 3px 0 0; background: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .015)); transform-origin: bottom; }
+  .m-vol i { flex: 1; height: var(--h); background: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .015)); transform-origin: bottom; }
   .m-pin { position: absolute; z-index: -1; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--citrus); box-shadow: 0 0 0 4px rgba(134, 194, 66, .22); display: none; }
   .m-stop { position: absolute; z-index: -1; pointer-events: none; transform: translate(-50%, -100%); padding-bottom: 16px; display: none; }
   .m-stop.m-last { transform: translate(-100%, 40%); padding: 0 20px 0 0; }
@@ -268,78 +222,34 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   @media (min-width: 1200px) { .m-pin, .m-stop { display: block; } }
   .m-top { position: relative; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
   .m-h1 { font-size: clamp(2.6rem, 1.1rem + 7.4vw, 6.25rem); display: grid; gap: .08em; justify-items: center; line-height: 1.3; }
-  .m-hook { margin: 0; max-width: 37rem; font-size: clamp(1.0625rem, 1rem + .55vw, 1.3125rem); color: rgba(255, 255, 255, .86); line-height: 1.8; }
-  .m-top .actions { justify-content: center; }
-  .m-event { position: relative; z-index: 2; width: min(100%, 60rem); margin-inline: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem 1.5rem; align-items: center; background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .2); border-radius: 22px; padding: 1.1rem 1.4rem; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-  .m-day { margin: 0; display: grid; justify-items: center; background: var(--card); color: var(--head); border-radius: 16px; padding: .55rem 1rem .5rem; min-width: 4.6rem; }
-  .m-day b { font-family: var(--latin); font-weight: 500; font-size: 2rem; line-height: 1.15; }
-  .m-day span { font-size: .875rem; }
-  .m-evt { display: grid; gap: .25rem; min-width: 0; }
-  .m-k { margin: 0; font-size: .9375rem; color: var(--pastel); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-  .m-in { background: var(--citrus); color: var(--on-citrus); border-radius: 99px; padding: 0 .7rem; font-weight: 500; font-size: .8125rem; line-height: 1.75; }
-  .m-event h2 { margin: 0; font-size: clamp(1.1875rem, 1.05rem + .7vw, 1.5rem); font-weight: 500; line-height: 1.45; text-wrap: balance; }
-  .m-event h2 a { color: var(--white); text-decoration: none; }
-  .m-event h2 a:hover { text-decoration: underline; }
-  .m-meta { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .15rem 1.25rem; font-size: .9375rem; color: rgba(255, 255, 255, .82); }
-  .m-meta li { display: inline-flex; align-items: center; gap: .4rem; }
-  .m-eva { display: grid; justify-items: center; gap: .1rem; }
+  .m-hook { margin: 0; max-width: 37rem; text-wrap: balance; font-size: clamp(1.0625rem, 1rem + .55vw, 1.3125rem); color: rgba(255, 255, 255, .92); line-height: 1.8; }
+  /* زر إيقاف الفيديو والحركة. في الزاوية العليا (الزاوية السفلى مقصوصة) */
+  .m-vctl { position: absolute; z-index: 3; top: 1rem; inset-inline-end: 1rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(3, 40, 23, .55); color: var(--white); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .m-vctl:hover { background: rgba(3, 40, 23, .8); border-color: var(--citrus); }
+  .m-vctl svg { width: 1rem; height: 1rem; }
+  .m-vctl .i-play, .m-vctl.is-paused .i-pause { display: none; }
+  .m-vctl.is-paused .i-play { display: block; }
 
   /* الأقسام */
   .m-sec { padding-block: clamp(3.5rem, 2.5rem + 5vw, 6.5rem); }
-  .m-sec.flush { padding-block: 0; }
-  .m-sec.tight { padding-top: 0; }
+  .m-sec.top0 { padding-top: 0; }
   .m-sec.tint { background: var(--mint); }
   .m-h2 { margin: 0; font-size: clamp(1.75rem, 1.3rem + 2vw, 2.625rem); font-weight: 500; color: var(--head); line-height: 1.3; text-wrap: balance; }
-  .m-lead { margin: 0; color: var(--muted); font-size: 1.125rem; max-width: 30rem; }
+  .m-lead { margin: 0; color: var(--muted); font-size: 1.125rem; max-width: 32rem; }
   .m-go { justify-self: start; font-weight: 500; padding-block: .35rem; }
-  .m-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2rem 4rem; align-items: start; }
+  .m-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2rem 4rem; align-items: center; }
   .m-intro { display: grid; gap: .9rem; align-content: start; justify-items: start; }
-  .m-nums { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
-  .m-nums li { position: relative; display: grid; gap: .1rem; padding-block: 1.35rem 1.5rem; border-top: 1px solid var(--line); }
-  .m-nums li::before { content: ""; position: absolute; top: -2px; inset-inline-start: 0; width: 3rem; height: 3px; background: var(--citrus); transform-origin: right; }
-  :global(html.js-motion) .m-nums li::before { transform: scaleX(0); transition: transform .9s cubic-bezier(.2, .7, .2, 1) .35s; }
-  :global(html.js-motion) .m-nums li.in::before { transform: scaleX(1); }
-  .m-nums b { font-family: var(--latin); font-weight: 500; font-size: clamp(2.5rem, 1.8rem + 3vw, 4rem); line-height: 1.1; color: var(--head); direction: ltr; text-align: end; letter-spacing: -.01em; }
-  .m-nums span { color: var(--muted); }
   .m-with { margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); display: grid; gap: 1rem; }
   .m-with h3 { margin: 0; font-size: 1rem; font-weight: 400; color: var(--muted); }
-  @media (min-width: 900px) { .m-with :global(.partners) { justify-content: space-between; padding-inline: 1rem; } }
-
-  /* ماذا يقدّم النادي: ثلاث بطاقات، كل واحدة برسم من بياناتها */
-  .m-bento { margin-top: 2rem; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
-  .m-card { background: var(--mint); border-radius: 24px; padding: 1.5rem 1.5rem 1.35rem; display: grid; gap: .45rem; align-content: start; grid-template-rows: 10.5rem; min-width: 0; }
-  .m-card h3 { margin: .6rem 0 0; font-size: 1.375rem; font-weight: 500; color: var(--head); line-height: 1.4; }
-  .m-card p { margin: 0; color: var(--ink); }
-  .m-bars { display: flex; align-items: flex-end; gap: clamp(.3rem, .1rem + .8vw, .7rem); height: 100%; padding-top: 1.5rem; direction: ltr; }
-  .m-bars i { position: relative; flex: 1; height: var(--h); min-width: 0; border-radius: 9px 9px 4px 4px; background: var(--green); }
-  .m-bars i.top { background: var(--citrus); }
-  .m-bars b { position: absolute; inset-inline: -6px; bottom: calc(100% + 3px); text-align: center; font-family: var(--latin); font-style: normal; font-weight: 500; font-size: .75rem; color: var(--muted); }
-  .m-big { display: grid; align-content: end; gap: .2rem; height: 100%; }
-  .m-big b { font-family: var(--latin); font-weight: 500; font-size: clamp(4rem, 3rem + 3vw, 5.75rem); line-height: .95; color: var(--head); direction: ltr; text-align: end; letter-spacing: -.02em; }
-  .m-big span { color: var(--muted); font-size: .9375rem; }
-  .m-rows { list-style: none; margin: 0; padding: 0; display: grid; align-content: end; height: 100%; }
-  .m-rows li { display: flex; align-items: center; gap: .65rem; padding-block: .55rem; border-top: 1px solid var(--line); color: var(--head); font-weight: 500; font-size: 1.0625rem; }
-  .m-rows li:first-child { border-top: 0; }
-  .m-rows :global(.ico) { color: var(--vivid); flex: none; }
-  .m-board { padding-top: 1rem; }
-  /* الأعمدة تنمو والصفوف تدخل بالتتابع لما تظهر البطاقة */
-  :global(html.js-motion) .m-bars i { height: 0; transition: height 1s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(.2s + var(--k) * 70ms); }
-  :global(html.js-motion) .m-bars b { opacity: 0; transition: opacity .4s; transition-delay: calc(.9s + var(--k) * 70ms); }
-  :global(html.js-motion) .m-card.in .m-bars i { height: var(--h); }
-  :global(html.js-motion) .m-card.in .m-bars b { opacity: 1; }
-  :global(html.js-motion) .m-rows li { opacity: 0; transform: translate3d(18px, 0, 0); transition: opacity .5s, transform .6s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(.25s + var(--k) * 110ms); }
-  :global(html.js-motion) .m-card.in .m-rows li { opacity: 1; transform: none; }
-  .m-ic { display: grid; place-items: center; height: 100%; color: var(--vivid); }
-  .m-ic :global(.ico) { width: 3rem; height: 3rem; }
-
-  /* العضويات */
   .m-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; margin-bottom: 2rem; }
   .m-row p { margin: 0; color: var(--muted); font-size: 1.125rem; }
+
+  /* العضويات */
   .m-tracks :global(.tracks) { gap: 1rem; }
-  .m-tracks :global(.track) { border-radius: 24px; padding: 1.5rem 1.5rem 1.6rem; gap: .6rem; min-height: 14.5rem; background-image: linear-gradient(140deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 46%); }
+  .m-tracks :global(.track) { padding: 1.5rem 1.5rem 1.6rem; gap: .6rem; min-height: 14.5rem; background-image: linear-gradient(140deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 46%); }
   .m-tracks :global(.track .code) { font-weight: 500; letter-spacing: .12em; margin-bottom: auto; }
   .m-tracks :global(.track h3) { font-size: 1.5rem; margin-top: 1.25rem; }
-  .m-tracks :global(.track .state) { border-radius: 99px; padding: 5px 16px; font-weight: 400; margin-top: .5rem; }
+  .m-tracks :global(.track .state) { font-weight: 400; margin-top: .5rem; }
   .m-tracks :global(.track .cnt b) { font-size: 1.375rem; }
   .m-after { margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: .7rem; }
 
@@ -352,123 +262,22 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
 
   /* الختام */
   .m-end { padding: 0 12px clamp(1.5rem, 1rem + 2vw, 3rem); }
-  .m-endp { border-radius: 30px; color: var(--white); background: radial-gradient(90% 140% at 50% 120%, #0B7F52 0%, var(--emerald) 55%, #03381F 100%); padding: clamp(3rem, 2rem + 5vw, 5.5rem) 1.25rem; display: grid; gap: 1.1rem; justify-items: center; text-align: center; }
-  .m-endp .title { font-size: clamp(2.25rem, 1.4rem + 4.2vw, 4.25rem); }
-  .m-endp p { margin: 0; max-width: 34rem; color: rgba(255, 255, 255, .86); font-size: 1.125rem; }
+  .m-endp { color: var(--white); background: radial-gradient(90% 140% at 50% 120%, #0B7F52 0%, var(--emerald) 55%, #03381F 100%); padding: clamp(3rem, 2rem + 5vw, 5.5rem) 1.25rem; display: grid; gap: 1.1rem; justify-items: center; text-align: center; }
+  .m-endp .title { font-family: var(--text); font-size: clamp(2rem, 1.3rem + 3.6vw, 3.75rem); }
+  .m-endp p { margin: 0; max-width: 34rem; color: rgba(255, 255, 255, .9); font-size: 1.125rem; }
   .m-endp .actions { justify-content: center; margin-top: .4rem; }
 
-  @media (prefers-reduced-motion: no-preference) {
-    /* دخول الواجهة بتتابع */
-    .m-top > *, .m-event { animation: m-rise .8s cubic-bezier(.2, .7, .2, 1) both; }
-    .m-top > :nth-child(2) { animation-delay: .12s; }
-    .m-top > :nth-child(3) { animation-delay: .22s; }
-    .m-event { animation-delay: .36s; }
-    @keyframes m-rise { from { opacity: 0; transform: translate3d(0, 20px, 0); } to { opacity: 1; transform: none; } }
-    /* حركة مستمرة: الأعمدة تتنفس، والمحطات تضيء مع مرور النقطة (المدة نفسها في RiseLine: 10 ثوانٍ) */
-    .m-vol i { animation: m-vol var(--d) var(--w) ease-in-out infinite alternate; }
-    @keyframes m-vol { from { transform: scaleY(.4); } to { transform: scaleY(1); } }
-    .m-stop b, .m-pin { animation-duration: 10s; animation-delay: 2.4s; animation-timing-function: linear; animation-iteration-count: infinite; animation-fill-mode: both; }
-    .m-panel:global(.is-off) .m-vol i, .m-panel:global(.is-off) .m-stop b, .m-panel:global(.is-off) .m-pin { animation-play-state: paused; }
-  }
-  @media (max-width: 960px) {
-    .m-split, .m-faq { grid-template-columns: minmax(0, 1fr); }
-    .m-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .m-card.wide { grid-column: 1 / -1; }
-  }
+  @media (max-width: 960px) { .m-split, .m-faq { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 720px) {
     .m-hero { padding: 8px 8px 0; } .m-end { padding: 0 8px 1.5rem; }
-    .m-panel, .m-endp { border-radius: 22px; }
-    .m-event { grid-template-columns: auto minmax(0, 1fr); border-radius: 18px; padding: 1rem; }
-    .m-eva { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); justify-items: stretch; text-align: center; }
-    .m-eva :global(.addcal) { justify-self: center; }
-    .m-bento { grid-template-columns: minmax(0, 1fr); }
-    .m-card { grid-template-rows: 9rem; }
     .m-panel :global(.rise-dot) { display: none; }
     .m-vol { gap: 4px; padding-inline: 10px; }
     .m-vol i:nth-child(2n) { display: none; }
-  }
-
-  :global(.lk-alt) .m-hero.mod, :global(.lk-alt) .m-board { display: none; }
-  /* الاحترافي: واجهة مقسومة بعرض الصفحة: النص يمين، ورسم «طريق النادي» يسار. بلا كبسولات ولا لوحات دائرية */
-  .m-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 2rem clamp(1.5rem, 1rem + 3vw, 4rem); align-items: center; }
-  .m-hook strong { display: block; color: var(--white); font-weight: 500; margin-bottom: .35rem; }
-  .m-more { color: var(--white); font-weight: 500; text-underline-offset: .3em; }
-  .m-more:hover { color: var(--citrus); }
-  .m-chart { margin: 0; border: 1px solid rgba(255, 255, 255, .2); background: rgba(3, 40, 23, .4); border-radius: 12px; overflow: hidden; }
-  .m-chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .7rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, .14); font-size: .875rem; color: rgba(255, 255, 255, .7); }
-  .m-chart figcaption b { color: var(--white); font-weight: 500; }
-  .m-plot { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 10; cursor: crosshair; background-image: linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: 12.5% 20%; }
-  .m-stop.near b { color: var(--citrus); }
-  .m-cross { position: absolute; z-index: -1; pointer-events: none; opacity: 0; background: rgba(255, 255, 255, .5); }
-  .m-cross.v { top: 0; bottom: 0; width: 1px; left: var(--cx, 50%); }
-  .m-cross.h { left: 0; right: 0; height: 1px; top: var(--cy, 50%); }
-  .m-plot.aim .m-cross { opacity: 1; }
-  .m-under { display: grid; }
-  .m-tape { border-top: 1px solid rgba(255, 255, 255, .16); background: rgba(3, 40, 23, .4); }
-  /* الاحترافي: لوحة الختام شريط أخضر فاتح بعرض الصفحة */
-  :global(.lk-alt) .m-end { padding: 0; }
-  :global(.lk-alt) .m-endp { border-radius: 0; background: var(--citrus); color: var(--emerald); justify-items: start; text-align: start; padding-inline: max(16px, calc((100% - 70rem) / 2 + 1rem)); }
-  :global(.lk-alt) .m-endp::before { content: none; }
-  :global(.lk-alt) .m-endp .title { color: var(--emerald); }
-  :global(.lk-alt) .m-endp p { color: #0A3F26; }
-  :global(.lk-alt) .m-endp .actions { justify-content: flex-start; }
-  :global(.lk-alt) .m-endp .end-a { background: var(--emerald); border-color: var(--emerald); color: var(--white); }
-  :global(.lk-alt) .m-endp .end-b { border-color: var(--emerald); color: var(--emerald); }
-  :global(.lk-alt) .m-endp .end-b:hover { background: var(--emerald); color: var(--white); }
-  @media (max-width: 900px) {
-    .m-grid { grid-template-columns: minmax(0, 1fr); }
-    .m-plot { aspect-ratio: 16 / 9; }
-  }
-  .m-figs { display: grid; gap: 1.75rem; min-width: 0; }
-  .m-figs :global(.dots) { margin: 0; max-width: none; }
-  .m-figs :global(.dots-grid) { gap: 6px; }
-  .m-figs :global(.dots-grid i) { width: 13px; height: 13px; }
-  .m-figs :global(.dots figcaption b) { font-size: clamp(2.5rem, 1.8rem + 3vw, 4rem); }
-  .m-nums.three { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.75rem; }
-  /* ===== v3.0: زر إيقاف الفيديو في شكل «فيديو». في الزاوية العليا (الزاوية السفلى مقصوصة) ===== */
-  .m-vctl { position: absolute; z-index: 3; top: 1rem; inset-inline-end: 1rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(3, 40, 23, .45); color: var(--white); display: grid; place-items: center; cursor: pointer; padding: 0; }
-  .m-vctl:hover { background: rgba(3, 40, 23, .75); border-color: var(--citrus); }
-  .m-vctl svg { width: 1rem; height: 1rem; }
-  .m-vctl .i-play, .m-vctl.is-paused .i-pause { display: none; }
-  .m-vctl.is-paused .i-play { display: block; }
-
-  /* ===== v3.0: الواجهة البديلة للأشكال الأربعة. كل قطعة تظهر في شكلها فقط ===== */
-  .m-shot, .m-note, .m-gate, .m-chart, .m-tape { display: none; }
-
-  /* «خارج الإطار»: شاشة تداول داكنة بشبكة، ورسم «طريق النادي» ومؤشر التقاطع، وشريط أخبار بخط آلة */
-
-  /* «بدون فيديو»: صورة من «اللقاء التعريفي» بعرض الصفحة، والعنوان والفعالية القادمة في أسفلها */
-  .m-shot { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
-
-  /* «رسمي»: واجهة بيضاء بنص على جهة وصورة بوابة الجامعة في إطار على الجهة الثانية */
-  .m-gate { margin: 0; border: 1px solid var(--line); background: var(--card); padding: .5rem; }
-  .m-gate img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-  .m-gate figcaption { padding: .6rem .25rem .1rem; font-size: .875rem; color: var(--muted); }
-
-  /* «عادي»: واجهة بيضاء في الوسط، فوقها سطر صغير للفعالية القادمة، وتحتها بطاقة الفعالية بحدود رفيعة */
-  .m-note { align-items: center; gap: .55rem; max-width: 100%; border: 1px solid var(--line); border-radius: 99px; padding: .3rem .4rem .3rem .95rem; font-size: .875rem; color: var(--ink); text-decoration: none; background: var(--card); }
-  .m-note:hover { background: var(--mint); color: var(--head); }
-  .m-note-k { color: var(--muted); flex: none; }
-  .m-note-t { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .m-note-in { flex: none; background: var(--mint); color: var(--head); border-radius: 99px; padding: 0 .6rem; font-weight: 500; }
-  /* حدّ يلفّ ضوءه حول «الفعالية القادمة» (Star Border في React Bits): ثلاث لفّات بطيئة ثم يثبت، حتى ما يشتت القراءة */
-  @keyframes m-note-spin { to { --note-a: 360deg; } }
-  /* عنوان «عادي» بصورتين من لقاءات النادي بين الكلمات (من واجهات Mobbin) */
-  .tpi { display: none; }
-  .inl { display: inline-block; width: 1.6em; height: .86em; margin-inline: .06em; border-radius: .2em; object-fit: cover; vertical-align: -.06em; box-shadow: 0 0 0 1px var(--line); }
-
-  .m-nums.three b { font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem); }
-  @media (max-width: 520px) { .m-nums.three { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1rem; } .m-nums.three b { font-size: 1.7rem; } .m-nums.three li { padding-block: 1rem 1.1rem; } }
-
-  /* الجوال: الرئيسية كانت قرابة تسع شاشات. «ماذا يقدّم النادي» و«العضويات» صارت صفوف تنسحب بالعرض (يبان طرف البطاقة الجاية)،
-     والأسئلة الشائعة يظهر أولها وتحتها «كل الأسئلة»، ولوحة الختام أقصر. ما انحذف شي (قاعدة «قسّم بدون ما تحذف»). */
-  @media (max-width: 720px) {
-    .m-bento, .m-tracks :global(.tracks) { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; margin-inline: -16px; padding: 0 16px 6px; scroll-padding-inline: 16px; scrollbar-width: none; }
-    .m-bento::-webkit-scrollbar, .m-tracks :global(.tracks)::-webkit-scrollbar { display: none; }
-    .m-bento > :global(*), .m-tracks :global(.tracks > *) { flex: 0 0 84%; scroll-snap-align: start; }
-    .m-endp { padding-block: 2.5rem; }
+    .m-endp { padding-block: 2.75rem; }
     .m-after { margin-top: 1.25rem; }
-    .m-with :global(.partners) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem .75rem; align-items: center; }
-    .m-with :global(.partners img) { height: calc(var(--lh, 3rem) * .62); max-width: 100%; }
+    /* العضويات صف يُسحب بالعرض ويظهر طرف البطاقة التالية (الرئيسية كانت طويلة) */
+    .m-tracks :global(.tracks) { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; margin-inline: -16px; padding: 0 16px 6px; scroll-padding-inline: 16px; scrollbar-width: none; }
+    .m-tracks :global(.tracks)::-webkit-scrollbar { display: none; }
+    .m-tracks :global(.tracks > *) { flex: 0 0 84%; scroll-snap-align: start; }
   }
 </style>
