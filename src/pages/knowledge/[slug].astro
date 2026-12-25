@@ -39,7 +39,7 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
               <li>
                 <p class="ln">{l.url ? <a href={l.url} rel="noopener">{l.name}</a> : l.name}</p>
                 <p class="lr">{l.role}</p>
-                {l.word && <details><summary>اقرأ كلمته</summary>{l.word.split(/\n\s*\n/).map((x: string) => <p>{x.trim()}</p>)}</details>}
+                {l.word && <details><summary>اقرأ الكلمة</summary>{l.word.split(/\n\s*\n/).map((x: string) => <p>{x.trim()}</p>)}</details>}
               </li>
             ))}
           </ul>

@@ -33,6 +33,8 @@
 .pk.home .side { background: transparent; border: 0; }
 .pk.home .side-in { position: static; max-height: none; overflow: visible; flex: 1; }
 .pk.home .side .dk { height: var(--pk-h); background: rgba(255, 255, 255, .06); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #fff; border-inline-end: 1px solid rgba(255, 255, 255, .12); }
+/* الوضع الداكن في الصفحات الداخلية: الشعار الملوّن يختفي، فيظهر الأبيض مكانه (كان الشعار يختفي كله) */
+.dm .pk:not(.pk-m) :is(.side, .pk-top) .logo .lg-w { display: block; }
 .pk.home .side .dk .lg-w { display: block; }
 .pk.home .side .dk .lg-c { display: none; }
 .site .pk.home .side .dk nav a { color: #e6efe9; border-bottom-color: rgba(255, 255, 255, .14); }
@@ -94,6 +96,7 @@
 .pk-sec .albs > .todo { grid-column: 1 / -1; margin: 0; }
 .pk-sec .all { margin: 14px 0 0; text-align: end; }
 .site .pk-sec .all a { color: var(--green); font-weight: 700; }
+.dm .site .pk-sec .all a { color: var(--lime); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; }
 .site .two > a { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 18px; align-items: center; background: var(--mint); padding: 16px; text-decoration: none; color: var(--ink); }
 .site .two > a:hover { outline: 2px solid var(--green); outline-offset: -2px; }

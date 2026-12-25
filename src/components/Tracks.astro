@@ -6,7 +6,7 @@ const year = (await getEntry('record', 'index'))?.data.year;
 interface Props { compact?: boolean; anchor?: boolean; }
 const { compact = false, anchor = false } = Astro.props;
 ---
-<div class:list={['tracks', { compact }]}>
+<div class:list={['tracks', { compact }]} role="group" aria-label="مسارات العضوية" tabindex={compact ? 0 : undefined}>
   {tracks.map(({ data: t }) => (
     <article class={`track ${t.code}`} id={anchor && t.code === 'STD' ? 'join' : undefined} style={anchor ? 'scroll-margin-top: 6rem' : undefined}>
       <div class="code">{t.code}</div>

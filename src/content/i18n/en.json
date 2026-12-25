@@ -1265,8 +1265,8 @@
    "en": "Start with the weekly newsletter"
   },
   {
-   "ar": "قراءة أسبوعية للأسواق يعدّها قسم الأبحاث، ومعها أبحاث وتقارير ومقالات يكتبها أعضاء النادي.",
-   "en": "A weekly reading of the markets prepared by the Research department, along with research, reports and articles written by club members."
+   "ar": "قراءة أسبوعية للأسواق تعدّها لجنة الأبحاث، ومعها أبحاث وتقارير ومقالات يكتبها أعضاء النادي.",
+   "en": "A weekly reading of the markets prepared by the Research committee, along with research, reports and articles written by club members."
   },
   {
    "ar": "اقرأ العدد {}",
@@ -1421,8 +1421,8 @@
    "en": "newsletter issues published"
   },
   {
-   "ar": "قراءة أسبوعية للأسواق يعدّها قسم الأبحاث.",
-   "en": "A weekly reading of the markets prepared by the Research department."
+   "ar": "قراءة أسبوعية للأسواق تعدّها لجنة الأبحاث.",
+   "en": "A weekly reading of the markets prepared by the Research committee."
   },
   {
    "ar": "تفاصيل البرامج",
@@ -1521,8 +1521,8 @@
    "en": "How can my organization work with the club or sponsor an event?"
   },
   {
-   "ar": "صفحة التواصل والشراكات تشرح القطاعات وأنواع العلاقة وخطوات التعاون، وفيها بريد النادي ونموذج التواصل.",
-   "en": "The Contact & partnerships page explains the sectors, types of relationship and steps of cooperation, and has the club's email and the contact form."
+   "ar": "صفحة التواصل والشراكات تشرح القطاعات وأنواع العلاقة وخطوات التعاون، وفيها بريد النادي وحساباته.",
+   "en": "The Contact & partnerships page explains the sectors, types of relationship and steps of cooperation, and has the club's email and accounts."
   },
   {
    "ar": "هل ما ينشره النادي توصية استثمارية؟",
@@ -2479,6 +2479,42 @@
   {
    "ar": "نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع.",
    "en": "Preview version. The content comes from the club's files, and anything missing is marked with a dashed frame."
+  },
+  {
+   "ar": "نادٍ طلابي بجامعة الملك عبدالعزيز للمهتمين بالمال والاستثمار.",
+   "en": "A student club at King Abdulaziz University for those interested in finance and investment."
+  },
+  {
+   "ar": "التطورات التنظيمية في السوق المالية السعودية",
+   "en": "Regulatory developments in the Saudi capital market"
+  },
+  {
+   "ar": "تحليل تاسي، السندات الأمريكية، الاقتصاد الكلي، ومفاهيم للمبتدئ في العدد {} من النشرة الأسبوعية.",
+   "en": "TASI analysis, US bonds, macroeconomics and concepts for beginners in issue {} of the weekly newsletter."
+  },
+  {
+   "ar": "أبحاث وتقارير ومقالات يكتبها أعضاء النادي.",
+   "en": "Research, reports and articles written by club members."
+  },
+  {
+   "ar": "دورة «فن الإقناع في بيئة الأعمال»: {}",
+   "en": "“The Art of Persuasion in Business” course: {1}"
+  },
+  {
+   "ar": "جلسة «ما وراء الأرقام»: {}",
+   "en": "“Beyond the Numbers” session: {1}"
+  },
+  {
+   "ar": "ورشة «الضرائب» مع EY: {}",
+   "en": "“Taxes” workshop with EY: {1}"
+  },
+  {
+   "ar": "ركن النادي في مبادرة «رياديون»: {}",
+   "en": "The club's booth at the “Riyadiyoon” initiative: {1}"
+  },
+  {
+   "ar": "لو جهتك تبغى تقدّم لقاءً أو ورشة للطلبة، راسلنا.",
+   "en": "If your organisation would like to offer a session or workshop for students, write to us."
   },
   {
    "ar": "قصة التأسيس",
