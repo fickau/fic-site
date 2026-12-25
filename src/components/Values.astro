@@ -1,5 +1,7 @@
 ---
-// قيم النادي الأربع، من استراتيجية 2027–2029. تتعدل من «من نحن» في لوحة التحرير.
+// قيم النادي الأربع، من استراتيجية 2027–2029: العناوين فقط (قرار اجتماع 24 ديسمبر). تتعدل من «من نحن» في لوحة التحرير.
+// شكل الفيديو: أربعة أشرطة مائلة بميل سهم الشعار، تصعد درجة بعد درجة على الكمبيوتر، وعلى الجوال يضيء الشريط الذي يصل وسط الشاشة
+// (الصنف mid من السكربت تحت، والتنسيق في src/styles/modern.css). لا شيء ثابت فوق النص، والنص مقروء في الحالتين.
 import { getEntry } from 'astro:content';
 const v = (await getEntry('about', 'index'))!.data.values;
 ---
@@ -7,18 +9,25 @@ const v = (await getEntry('about', 'index'))!.data.values;
   <section class="vals" id="values">
     <div class="wrap">
       <h2>قيمنا</h2>
-      <dl>{v.map((x) => <div><dt>{x.title}</dt><dd>{x.body}</dd></div>)}</dl>
+      <ul class="vals-l">{v.map((x, i) => <li style={`--n:${i}`}><b>{x.title}</b></li>)}</ul>
     </div>
   </section>
 )}
+<script is:inline>
+  (function () {
+    var li = document.querySelectorAll('html.look-modern .vals-l li');
+    if (!li.length || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('mid', e.isIntersecting); }); }, { rootMargin: '-49.9% 0px -49.9% 0px' });
+    [].forEach.call(li, function (el) { io.observe(el); });
+  })();
+</script>
 <style>
   .vals { background: var(--emerald); color: var(--white); padding-block: clamp(2.75rem, 2rem + 4vw, 5rem); }
-  h2 { margin: 0 0 1.75rem; font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.3; font-weight: 700; color: var(--white); }
-  dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.25rem, 2.5vw, 2.25rem); }
-  dl > div { border-top: 3px solid var(--citrus); padding-top: 1rem; }
-  dt { font-size: clamp(1.25rem, 1.05rem + .7vw, 1.625rem); font-weight: 700; line-height: 1.4; color: var(--citrus); }
-  dd { margin: .4rem 0 0; line-height: 1.8; color: var(--pastel); }
-  @media (max-width: 1080px) { dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { dl { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
-  @media print { .vals { background: none; } h2, dt, dd { color: #000; } }
+  h2 { margin: 0 0 1.75rem; font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.3; font-weight: 700; color: inherit; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.25rem, 2.5vw, 2.25rem); }
+  li { border-top: 3px solid var(--citrus); padding-top: 1rem; }
+  b { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); font-weight: 700; line-height: 1.4; }
+  @media (max-width: 1080px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { ul { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+  @media print { .vals { background: none; color: #000; } }
 </style>

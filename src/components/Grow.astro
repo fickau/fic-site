@@ -36,7 +36,7 @@ const cfg = JSON.stringify({ W, H, PT, STEPS });
         {[4, 7, 10].map((r) => <label class="g-r"><input type="radio" name="g-r" value={r} checked={r === D.r} /><span>{r}%</span></label>)}
       </fieldset>
     </div>
-    <p class="g-next"><a href={page('quiz', path)}>وين أنت اليوم على هذا الخط؟ اختبر نفسك</a></p>
+    <p class="g-next"><a href={page('quiz', path)}>أين أنت اليوم على هذا الخط؟ اختبر نفسك</a></p>
   </div>
   <div class="g-out">
     <p class="g-total"><span class="g-k">القيمة بعد <span data-o="end">{yrs(D.y)}</span></span><span class="g-v"><b data-o="value">{fmt(value)}</b> <small>ريال</small></span></p>
@@ -65,9 +65,9 @@ const cfg = JSON.stringify({ W, H, PT, STEPS });
     </div>
     <p class="g-axis" aria-hidden="true"><span>اليوم</span><span>بعد <span data-o="end2">{yrs(D.y)}</span></span></p>
     <ul class="g-say">
-      <li>كل ريال ادّخرته صار <b data-o="mult">{(value / saved).toFixed(2)}</b> ريال.</li>
-      <li data-s="in" hidden={!crossIn}><i class="g-pin s" aria-hidden="true"></i>في السنة <b data-o="cy">{Math.ceil(cross / 12)}</b> تقريبًا يصير عائد الشهر أكبر من ادخارك الشهري.</li>
-      <li data-s="out" hidden={crossIn}>عائد الشهر يتجاوز ادخارك الشهري في السنة <b data-o="cy2">{Math.ceil(cross / 12)}</b> تقريبًا. مدّ المدة لتراها على الرسم.</li>
+      <li>كل ريال ادّخرته أصبح <b data-o="mult">{(value / saved).toFixed(2)}</b> ريال.</li>
+      <li data-s="in" hidden={!crossIn}><i class="g-pin s" aria-hidden="true"></i>في السنة <b data-o="cy">{Math.ceil(cross / 12)}</b> تقريبًا يصبح عائد الشهر أكبر من ادخارك الشهري.</li>
+      <li data-s="out" hidden={crossIn}>عائد الشهر يتجاوز ادخارك الشهري في السنة <b data-o="cy2">{Math.ceil(cross / 12)}</b> تقريبًا. أطِل المدة لتراها على الرسم.</li>
     </ul>
     <p class="g-note">مثال تعليمي بعائد ثابت افتراضي. العوائد الفعلية تتغيّر وقد تكون سالبة، وهذا ليس توصية استثمارية.</p>
     <p class="vh" aria-live="polite" aria-atomic="true">القيمة <span data-sr="value">{fmt(value)}</span> ريال، منها <span data-sr="saved">{fmt(saved)}</span> ريال ادّخرتها.</p>
@@ -299,7 +299,7 @@ ${model}
     :global(html.js-motion) .grow.g-js.go path[data-p="gap"], :global(html.js-motion) .grow.g-js.go path[data-p="base"], :global(html.js-motion) .grow.g-js.go .g-end, :global(html.js-motion) .grow.g-js.go .g-pin:not(.s) { opacity: 1; }
     :global(html.js-motion) .grow.g-js.go .g-plot.aim .g-end { opacity: .35; }
     :global(html.js-motion) .grow.g-js.go .g-bar { transform: none; }
-    .g-end::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--citrus); animation: g-ping 2.8s 2.2s cubic-bezier(.16, 1, .3, 1) infinite; opacity: 0; }
+    .g-end::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--citrus); animation: g-ping 2.8s 2.2s cubic-bezier(.16, 1, .3, 1) 3; opacity: 0; }
     @keyframes g-ping { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(3.6); opacity: 0; } }
     .g-try button, .g-r span { transition: background-color .15s, color .15s; }
   }

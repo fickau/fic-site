@@ -1,0 +1,453 @@
+/* شكل الفيديو (modern)، الشكل الأساسي للموقع. لغته: اللوحة الخضراء بزاويتين مقصوصتين، ولقطات النادي خافتة بلونها، والشريط المائل بميل سهم الشعار.
+   كل قاعدة هنا تحت html.look-modern. الأصناف الخاصة بالشكل تبدأ بـ m-.
+   --c: مقاس الزاوية المقصوصة، و--s: ميل الشريط. ما فيه قائمة تنفتح خارجه تُقصّ زاويتاه بالخلفية (--k) بلا clip-path. */
+html.look-modern {
+  --m-deep: var(--on-citrus);
+  --m-panel: radial-gradient(85% 130% at 50% -20%, var(--green) 0%, var(--emerald) 55%, var(--m-deep) 100%);
+  --m-ease: cubic-bezier(.16, 1, .3, 1);
+  --skel-bg: var(--card);
+  --dock-bg: var(--emerald); --dock-line: rgba(211, 230, 190, .28); --dock-ink: var(--white); --dock-on-bg: var(--citrus); --dock-on: var(--on-citrus);
+}
+html.look-modern.dm { --m-panel: radial-gradient(85% 130% at 50% -20%, var(--emerald) 0%, var(--m-deep) 70%); }
+
+/* ===== القائمة الجانبية والشريط السفلي ===== */
+@media (max-width: 900px) {
+  html.look-modern.side-open { overflow: hidden; }
+  html.look-modern.side-open .side { width: min(340px, 88vw); overscroll-behavior: contain; }
+  html.look-modern .site .side :is(.side-x, .mode, .lang) { min-height: 44px; padding-inline: 1rem; }
+  html.look-modern .site .side nav > a { min-height: 48px; display: flex; align-items: center; }
+}
+html.look-modern .site .side :is(.side-x, .mode, .lang, .side-cta, .srch-btn), html.look-modern .site .pk-top .side-o { border-radius: 0; }
+html.look-modern .site .side nav a, html.look-modern .site .side .lt > a, html.look-modern .site .side .gt-b { border-radius: 0; }
+html.look-modern .site .side a[aria-current="page"]:not(.gt-a) { background: var(--emerald); color: var(--white); clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); --s: 9px; padding-inline: 18px; }
+html.look-modern .site .side a[aria-current="page"]:not(.gt-a):focus-visible { clip-path: none; }
+html.look-modern .site .side .side-cta { background: var(--citrus); color: var(--on-citrus); clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); }
+html.look-modern .site .side .side-cta:hover { background: var(--emerald); color: var(--white); }
+html.look-modern .site .side .side-cta:focus-visible { clip-path: none; }
+html.look-modern .nav-tag { border-radius: 0; clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); --s: 5px; background: var(--pastel); color: var(--on-citrus); padding-inline: .7rem; }
+@media (max-width: 720px) {
+  /* زر القائمة صار في الشريط السفلي، فالأعلى للشعار فقط وما يلاحق الزائر */
+  html.look-modern .site .pk-top .side-o { display: none; }
+  html.look-modern .pk-m .pk-top { position: static; border: 0; padding: 12px 16px 6px; }
+  html.look-modern .side { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  html.look-modern [id] { scroll-margin-top: 1.25rem; }
+  html.look-modern .dock { border-radius: 0; border: 0; padding: .3rem .85rem; background: var(--emerald); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+  html.look-modern .site .dock :is(a, button) { border-radius: 0; --s: 8px; }
+  html.look-modern .site .dock :is(a[aria-current="page"], button[aria-expanded="true"]) { clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); }
+  html.look-modern .site .dock :is(a, button):focus-visible { clip-path: none; outline-offset: -3px; }
+  html.look-modern .site { padding-bottom: 0; }
+  html.look-modern .foot .wrap { padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px)); }
+}
+html.look-modern.side-open .site .dock a[aria-current="page"] { background: none; color: var(--white); }
+html.look-modern .site :is(.cmp-link, .ev h3 a, .kc h3 a, .archive a, .maplink) { display: inline-flex; align-items: center; min-height: 44px; }
+html.look-modern .skel i { border-radius: 0; }
+html.look-modern .skel .s-c { border-radius: 0; border: 0; background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); }
+html.look-modern .skel .s-h { height: clamp(9rem, 20vw, 14rem); width: 100%; clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 26px; }
+html.look-modern .skel .s-o { border-radius: 0; clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 10px; }
+
+/* ===== الواجهة: مقطع النادي بلون اللوحة =====
+   multiply: أبيض اللقطة يصير لون اللوحة نفسه، وغامقها أغمق منه، فالعنوان الأبيض لا يقل تباينه عن تباينه فوق اللوحة بلا مقطع. */
+html.look-modern .m-bg { opacity: .62; mix-blend-mode: multiply; }
+html.look-modern .m-bg :is(img, video) { filter: saturate(.6) contrast(1.1) brightness(1.25); }
+html.look-modern .m-panel::after { background: linear-gradient(180deg, rgba(3, 56, 31, .05), rgba(3, 56, 31, .2) 45%, rgba(3, 56, 31, .7) 100%); }
+html.look-modern .m-panel { --cut: 44px; }
+html.look-modern .m-panel .m-h1 { text-shadow: 0 2px 26px rgba(3, 56, 31, .55); }
+@media (max-width: 720px) { html.look-modern .m-panel { --cut: 26px; } }
+
+/* «الآن في النادي»: بطاقة بيضاء تركب على حافة اللوحة. القصّ بالخلفية حتى تنفتح قائمة التقويم خارجها */
+html.look-modern .now-box { --k: 16px; position: relative; z-index: 4; width: min(100% - 2rem, 62rem); margin: calc(-1 * clamp(3.75rem, 3rem + 3vw, 5.5rem)) auto 0; padding: clamp(1.1rem, .9rem + 1vw, 1.75rem) clamp(1.15rem, .8rem + 1.8vw, 2.25rem) clamp(1.25rem, 1rem + 1vw, 1.9rem); gap: .6rem; border: 0; background: linear-gradient(225deg, transparent calc(var(--k) * .7071), var(--card) 0) top / 100% 51% no-repeat, linear-gradient(45deg, transparent calc(var(--k) * .7071), var(--card) 0) bottom / 100% 51% no-repeat; filter: drop-shadow(0 14px 26px rgba(3, 56, 31, .2)); }
+html.look-modern .now-k { justify-self: start; padding: .1rem 1rem; background: var(--citrus); color: var(--on-citrus); clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); --s: 7px; font-weight: 500; }
+html.look-modern .now-k i { background: var(--on-citrus); }
+html.look-modern .now-t h2 { font-size: clamp(1.3125rem, 1.1rem + 1vw, 1.875rem); font-weight: 500; }
+html.look-modern .now-l { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 640px) { html.look-modern .now-a { display: grid; gap: .35rem; } html.look-modern .now-a .btn { justify-content: center; text-align: center; } html.look-modern .now-l { justify-content: center; } }
+
+/* «جديد النادي»: شريط متحرك داكن بعرض الصفحة تحت الواجهة، والعنوان يدخل من جهة ويخرج من الثانية */
+html.look-modern .m-board { padding: 12px 12px 0; }
+html.look-modern .m-board .board { border: 0; border-radius: 0; background: var(--on-citrus); color: var(--white); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 14px; padding: .55rem 1.25rem .55rem .9rem; }
+html.look-modern .m-board .board-k { border-radius: 0; background: var(--citrus); color: var(--on-citrus); clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); --s: 8px; padding: .35rem 1.25rem; }
+html.look-modern .m-board .board-list .tg { color: var(--citrus); }
+html.look-modern .site .m-board .board-list a { color: var(--white); }
+html.look-modern .site .m-board .board-list a:hover { color: var(--pastel); }
+html.look-modern .m-board .board-n { color: var(--pastel); } html.look-modern .m-board .board-n b { color: var(--white); }
+html.look-modern .m-board .board-btn { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 0; color: var(--white); }
+html.look-modern .m-board .board-btn:hover { background: rgba(255, 255, 255, .14); }
+html.look-modern .m-board .board-btn:focus-visible { outline-offset: -4px; }
+html.look-modern .m-board .board.live .board-list, html.look-modern .m-board .board.live .board-list li { height: 2.75rem; }
+html.look-modern .m-board .board.live .board-list li { transform: translate3d(-38%, 0, 0); }
+html.look-modern .m-board .board.live .board-list li.on { transform: none; }
+html.look-modern .m-board .board.live .board-list li.out { transform: translate3d(38%, 0, 0); }
+html.look-modern .m-board .board.live .board-list li > a { min-height: 44px; display: block; line-height: 44px; }
+html.look-modern .m-board .board.live::after { height: 3px; }
+@media (max-width: 640px) {
+  html.look-modern .m-board { padding: 10px 8px 0; }
+  html.look-modern .m-board .board.live { padding: .5rem .6rem .5rem .35rem; row-gap: 0; }
+  html.look-modern .m-board .board-n { display: none; }
+  html.look-modern .m-board .board-ctl { gap: 0; }
+  html.look-modern .m-board .board.live .board-list, html.look-modern .m-board .board.live .board-list li { height: 4.4rem; }
+  html.look-modern .m-board .board.live .board-list { padding-inline: .5rem 1rem; }
+  html.look-modern .m-board .board.live .board-list li { padding-top: .35rem; }
+}
+
+/* أحدث عدد من النشرة: ورقة مقصوصة الزاوية بجانب العنوان */
+html.look-modern .m-nl { width: min(100% - 2rem, 62rem); margin: clamp(1.5rem, 1rem + 2vw, 2.5rem) auto clamp(2.5rem, 2rem + 3vw, 4.5rem); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem clamp(1.25rem, 3vw, 2.25rem); align-items: center; }
+html.look-modern .m-sheet { width: 5rem; aspect-ratio: 4 / 5; padding: 1.35rem .7rem .7rem; display: flex; align-items: flex-end; gap: 5px; background: linear-gradient(var(--white), var(--white)) .7rem .7rem / 2.1rem 4px no-repeat, var(--m-panel); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 14px; }
+html.look-modern .m-sheet i { flex: 1; background: var(--citrus); clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
+html.look-modern .m-sheet i:nth-child(1) { height: 26%; } html.look-modern .m-sheet i:nth-child(2) { height: 44%; } html.look-modern .m-sheet i:nth-child(3) { height: 36%; } html.look-modern .m-sheet i:nth-child(4) { height: 66%; } html.look-modern .m-sheet i:nth-child(5) { height: 92%; }
+html.look-modern .m-nlt { display: grid; gap: .15rem; min-width: 0; }
+html.look-modern .m-nl p { margin: 0; }
+html.look-modern .m-nlk { color: var(--link); font-weight: 500; font-size: .9375rem; }
+html.look-modern .m-nl h2 { margin: 0; font-size: clamp(1.25rem, 1.05rem + .9vw, 1.75rem); font-weight: 500; line-height: 1.45; text-wrap: balance; }
+html.look-modern .site .m-nl h2 a { color: var(--head); text-decoration: none; }
+html.look-modern .site .m-nl h2 a:hover { text-decoration: underline; }
+html.look-modern .m-nld { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .9375rem; }
+html.look-modern .m-nla { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.25rem; }
+html.look-modern .site .m-go { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 720px) {
+  html.look-modern .m-nl { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  html.look-modern .m-sheet { width: 4.25rem; }
+  html.look-modern .m-nla { grid-column: 1 / -1; }
+}
+
+/* ===== ماذا يقدّم النادي ===== صورة، وقائمتان من محتوى النادي نفسه */
+html.look-modern .m-bento { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+html.look-modern .site.t-modern .m-card { --c: 26px; position: relative; min-width: 0; min-height: 23rem; padding: 1.75rem; display: grid; align-content: start; gap: .6rem; background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); }
+html.look-modern .m-card h3 { margin: 0; font-size: 1.5rem; font-weight: 500; line-height: 1.4; color: var(--head); }
+html.look-modern .m-card p { margin: 0; }
+html.look-modern .m-card > .m-go { align-self: end; }
+html.look-modern .m-card:not(.shot) { grid-template-rows: auto; }
+html.look-modern .site.t-modern .m-card.dark { background: var(--m-panel); color: var(--white); }
+html.look-modern .m-card.dark :is(h3, .mark) { color: var(--white); }
+html.look-modern .site .m-card:is(.dark, .shot) a { color: var(--white); }
+html.look-modern .site .m-card:is(.dark, .shot) a:hover { color: var(--citrus); }
+html.look-modern .site.t-modern .m-card.shot { padding: 0; align-content: stretch; background: var(--m-deep); color: var(--white); }
+html.look-modern .m-card.shot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html.look-modern .m-card.shot .m-cb { position: relative; align-self: end; display: grid; gap: .3rem; justify-items: start; padding: 6rem 1.75rem 1.35rem 2.25rem; background: linear-gradient(transparent, rgba(3, 56, 31, .86) 42%, rgba(3, 56, 31, .96)); }
+html.look-modern .m-card.shot h3 { color: var(--white); font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem); }
+html.look-modern .m-rows { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; }
+html.look-modern .m-rows li { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; border-top: 1px solid var(--line); font-weight: 500; font-size: 1.0625rem; }
+html.look-modern .m-card.dark .m-rows li { border-color: rgba(211, 230, 190, .28); }
+html.look-modern .m-rows li a { flex: 1; padding-block: .6rem; text-decoration: none; }
+html.look-modern .m-rows li a:hover { text-decoration: underline; }
+html.look-modern .m-card.dark .also { border-top: 1px solid rgba(211, 230, 190, .28); padding-top: .35rem; font-size: .9375rem; }
+@media (max-width: 1100px) { html.look-modern .m-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } html.look-modern .m-card.shot { grid-column: 1 / -1; } }
+@media (max-width: 720px) {
+  html.look-modern .m-bento { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  html.look-modern .site.t-modern .m-card { min-height: 0; padding: 1.4rem 1.25rem 1rem; }
+  html.look-modern .site.t-modern .m-card.shot { min-height: 21rem; }
+  html.look-modern .m-card.shot .m-cb { padding: 5rem 1.25rem 1rem 1.75rem; }
+}
+
+/* ===== شريط الفيلم ===== لوحة خضراء، الصورة الكبيرة فوق، والشريط المثقّب تحتها */
+html.look-modern .m-film { margin-inline: 12px; background: var(--m-panel); color: var(--white); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 44px; padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+html.look-modern .m-film-hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 2rem; margin-bottom: 1.5rem; }
+html.look-modern .site .m-film .m-h2 { margin: 0; font-size: clamp(1.75rem, 1.3rem + 2vw, 2.625rem); font-weight: 500; line-height: 1.3; color: var(--white); }
+html.look-modern .site .m-film a { color: var(--white); }
+html.look-modern .site .m-film a:hover { color: var(--citrus); }
+html.look-modern .m-film-all { font-weight: 500; display: inline-flex; align-items: center; min-height: 44px; }
+html.look-modern .m-film-st { display: grid; gap: 1.5rem; }
+html.look-modern .m-film-p { margin: 0; display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 1rem clamp(1.25rem, 3vw, 2.5rem); align-items: end; }
+html.look-modern .m-film-im { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--m-deep); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 26px; }
+html.look-modern .m-film-im img { width: 100%; height: 100%; object-fit: cover; }
+html.look-modern .m-film-p.tall .m-film-im img { object-fit: contain; }
+html.look-modern .m-film-p figcaption { display: grid; justify-items: start; gap: .35rem; border-top: 4px solid var(--citrus); padding-top: 1rem; }
+html.look-modern .m-film-p b { font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem); font-weight: 500; line-height: 1.5; text-wrap: balance; }
+html.look-modern .m-film-p span { color: var(--pastel); }
+html.look-modern .m-film-p figcaption a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+html.look-modern .m-film-r { --hole: repeating-linear-gradient(to left, transparent 0 9px, rgba(255, 255, 255, .5) 9px 19px, transparent 19px 28px); display: flex; gap: 8px; margin-top: 1.5rem; padding: 19px 10px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--hole) 0 6px / auto 7px repeat-x, var(--hole) 0 calc(100% - 6px) / auto 7px repeat-x, var(--m-deep); }
+html.look-modern .m-film-r::-webkit-scrollbar { display: none; }
+html.look-modern .site .m-film-r a { position: relative; flex: 1 0 8.5rem; aspect-ratio: 16 / 10; overflow: hidden; background: var(--emerald); }
+html.look-modern .m-film-r img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(.75); }
+html.look-modern .m-film-r i { position: absolute; inset-inline-start: 0; bottom: 0; padding: .1rem .6rem; background: var(--m-deep); color: var(--white); font: 500 .8125rem/1.7 var(--latin); }
+html.look-modern .m-film-r a[aria-selected="true"] { box-shadow: 0 0 0 3px var(--citrus); }
+html.look-modern .m-film-r a[aria-selected="true"] img, html.look-modern .m-film-r a:hover img { filter: none; }
+html.look-modern .m-film-r a[aria-selected="true"] i { background: var(--citrus); color: var(--on-citrus); }
+html.look-modern .m-film-r a:focus-visible { outline: 3px solid var(--white); outline-offset: -6px; }
+@media (max-width: 860px) {
+  html.look-modern .m-film { margin-inline: 8px; --c: 26px; }
+  html.look-modern .m-film-p { grid-template-columns: minmax(0, 1fr); }
+  html.look-modern .tabs-on .m-film-p figcaption { min-height: 9rem; align-content: start; }
+  html.look-modern .m-film-r { margin-inline: -16px; margin-top: 1rem; scroll-padding-inline: 16px; }
+}
+
+/* ===== بوصلتك في النادي، والتبويبات في كل الصفحات ===== أشرطة مائلة، والمختار أخضر */
+html.look-modern .cmp { background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 44px; padding: clamp(1.75rem, 1.2rem + 3vw, 3.5rem) clamp(1.25rem, .8rem + 3vw, 3.5rem); }
+html.look-modern :is(.cmp-tabs, .cats) { gap: .5rem; border: 0; }
+html.look-modern .site :is(.cmp-tabs, .cats) a { display: inline-flex; align-items: center; gap: .4rem; min-height: 46px; margin: 0; padding: 0 1.4rem; border: 0; background: var(--mint); color: var(--head); clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); }
+html.look-modern .site .cmp-tabs a { background: var(--card); }
+html.look-modern .site :is(.cmp-tabs, .cats) a:hover { background: var(--pastel); color: var(--on-citrus); }
+html.look-modern .site :is(.cmp-tabs, .cats) a[aria-selected="true"] { background: var(--emerald); color: var(--white); }
+html.look-modern .site :is(.cmp-tabs, .cats) a[aria-selected="true"] .num { color: var(--pastel); }
+html.look-modern .site :is(.cmp-tabs, .cats) a:focus-visible { clip-path: none; }
+@media (max-width: 720px) {
+  html.look-modern .cmp { --c: 26px; margin-inline: -8px; }
+  html.look-modern .cmp-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.look-modern .site .cmp-tabs a { justify-content: center; padding-inline: .5rem; font-size: 1rem; }
+  html.look-modern .site .cats a { padding-inline: 1.1rem; font-size: 1rem; }
+  html.look-modern .cmp-go { display: grid; justify-items: start; }
+}
+
+/* ===== أرقامنا ===== القيم الأربع فقط */
+html.look-modern .m-nums { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+html.look-modern .m-nums li { display: grid; gap: .15rem; align-content: end; min-height: 9.5rem; padding: 1.25rem 1.5rem 1.35rem; background: var(--card); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); }
+html.look-modern .m-nums li:nth-child(4n + 1) { background: var(--emerald); color: var(--white); }
+html.look-modern .m-nums b { font-family: var(--latin); font-weight: 500; font-size: clamp(2.125rem, 1.6rem + 2.4vw, 3.5rem); line-height: 1.1; color: var(--head); direction: ltr; text-align: end; letter-spacing: -.01em; }
+html.look-modern .m-nums li:nth-child(4n + 1) b { color: var(--citrus); }
+html.look-modern .m-nums li > span { color: var(--muted); line-height: 1.5; } html.look-modern .m-nums li:nth-child(4n + 1) > span { color: var(--white); }
+@media (max-width: 520px) { html.look-modern .m-nums { gap: .6rem; } html.look-modern .m-nums li { min-height: 8.5rem; padding: 1rem 1rem 1.1rem 1.25rem; } html.look-modern .m-nums li > span { font-size: .9375rem; } }
+
+/* ===== القيم ===== أربعة أشرطة مائلة تصعد مثل سهم الشعار */
+html.look-modern .vals { margin-inline: 12px; background: var(--m-panel); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 44px; padding-block: clamp(3rem, 2.25rem + 4vw, 5.5rem); }
+html.look-modern .vals h2 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.625rem); font-weight: 500; }
+html.look-modern .vals-l { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-inline: -1rem; padding-top: 6.75rem; }
+html.look-modern .vals-l li { --s: 34px; display: grid; place-items: center; min-height: 11.5rem; margin-inline: -8px; padding: 1rem 2.6rem; border: 0; text-align: center; color: var(--white); background: linear-gradient(180deg, rgba(211, 230, 190, .26), rgba(211, 230, 190, .1)); clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); translate: 0 calc(var(--n) * -2.25rem); }
+html.look-modern .vals-l b { font-size: clamp(1.5rem, .9rem + 1.7vw, 2.375rem); font-weight: 700; line-height: 1.35; }
+html.look-modern .vals-l li:last-child { background: var(--citrus); color: var(--on-citrus); }
+@media (hover: hover) { html.look-modern .vals-l:hover li { background: linear-gradient(180deg, rgba(211, 230, 190, .26), rgba(211, 230, 190, .1)); color: var(--white); } html.look-modern .vals-l li:hover, html.look-modern .vals-l:hover li:hover { background: var(--citrus); color: var(--on-citrus); } }
+@media (max-width: 1080px) {
+  html.look-modern .vals { margin-inline: 8px; --c: 26px; }
+  html.look-modern .vals-l { grid-template-columns: minmax(0, 1fr); gap: .75rem; margin: 0; padding: 0; }
+  html.look-modern .vals-l li, html.look-modern .vals-l li:last-child { --s: 22px; min-height: 6.5rem; margin: 0; translate: none; color: var(--white); background: rgba(211, 230, 190, .16); }
+  html.look-modern .vals-l b { font-size: clamp(1.75rem, 1.3rem + 2.4vw, 2.5rem); }
+  html.look-modern .vals-l li.mid { background: var(--citrus); color: var(--on-citrus); }
+}
+
+/* ===== الصفحات الداخلية ===== */
+/* الرأس: لوحة خضراء خلفها لقطة من لقاءات النادي بلونها، مثل واجهة الرئيسية */
+html.look-modern .t-modern .pagehead:not(.nf) .wrap { --cut: 44px; min-height: clamp(15rem, 12rem + 12vw, 23rem); align-content: end; background: var(--m-panel); padding-block: clamp(3rem, 2rem + 4vw, 5rem) clamp(2.25rem, 1.75rem + 2vw, 3.25rem); }
+html.look-modern .t-modern .pagehead:not(.nf) .wrap::before { inset: 0; z-index: -2; animation: none; background: var(--m-shot, none) center 35% / cover no-repeat; mix-blend-mode: multiply; filter: saturate(.55) contrast(1.1) brightness(1.2); opacity: .68; }
+html.look-modern .t-modern .pagehead:not(.nf) .wrap::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: linear-gradient(to left, rgba(3, 56, 31, .8), rgba(3, 56, 31, .3) 60%, rgba(3, 56, 31, .1)), linear-gradient(transparent 40%, rgba(3, 56, 31, .6)); }
+html.look-modern .t-modern .pagehead p { color: var(--white); }
+html.look-modern .crumbs { color: rgba(255, 255, 255, .8); }
+html.look-modern .site .pagehead .crumbs a { display: inline-flex; align-items: center; min-height: 32px; }
+@media (max-width: 720px) { html.look-modern .t-modern .pagehead:not(.nf) .wrap { --cut: 26px; min-height: 14.5rem; padding-block: 2.5rem 1.75rem; } html.look-modern .site .pagehead .crumbs a { min-height: 44px; margin-block: -.6rem; } }
+
+/* عناوين الأقسام: الشرطة المائلة على كل عنوان قسم، لا على بعضها */
+html.look-modern .t-modern main :is(.st h2, .h2:not(:has(> span)), .vals h2)::before { content: ""; display: inline-block; flex: none; width: .42em; height: .78em; margin-inline-end: .32em; background: var(--citrus); clip-path: polygon(38% 0, 100% 0, 62% 100%, 0 100%); vertical-align: -.04em; }
+html.look-modern .t-modern .st h2 { gap: 0; }
+html.look-modern main > :is(.band, .sec):not(.mint):not(.paper) { padding-block: clamp(2.75rem, 2rem + 3.5vw, 5rem); }
+html.look-modern main > .band:not(.mint) + .band:not(.mint) { padding-top: 0; }
+html.look-modern main > :is(.band.mint, .sec.paper, .sec.mint) { margin-inline: 12px; margin-bottom: 12px; background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 44px; }
+html.look-modern .t-modern main .note { border: 0; border-radius: 0; background: linear-gradient(var(--citrus), var(--citrus)) right / 5px 100% no-repeat, var(--mint); padding: 1rem 1.35rem; }
+html.look-modern .t-modern.en main .note { background-position: left, 0 0; }
+html.look-modern .t-modern.en .pagehead:not(.nf) .wrap::after { background: linear-gradient(to right, rgba(3, 56, 31, .8), rgba(3, 56, 31, .3) 60%, rgba(3, 56, 31, .1)), linear-gradient(transparent 40%, rgba(3, 56, 31, .6)); }
+html.look-modern .t-modern main .mint .note { background-color: var(--card); }
+html.look-modern .t-modern main .todo { border-radius: 0; }
+html.look-modern .lead { line-height: 1.9; }
+
+/* من نحن */
+html.look-modern .about-top .lead { font-size: clamp(1.3125rem, 1.05rem + 1.1vw, 1.875rem); line-height: 1.75; font-weight: 500; color: var(--head); max-width: 34rem; }
+html.look-modern .t-modern .about-top .a-side { --c: 26px; padding: 1.75rem; background: var(--mint); }
+html.look-modern .about-top .a-side > div + div { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+html.look-modern .site.t-modern .vmg { margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); gap: 0; }
+html.look-modern .site.t-modern .vmg .cats { position: relative; z-index: 1; margin-inline-start: 1.25rem; margin-bottom: -23px; }
+html.look-modern .site .vmg .cats a { background: var(--pastel); color: var(--on-citrus); }
+html.look-modern .site .vmg .cats a[aria-selected="true"] { background: var(--citrus); color: var(--on-citrus); }
+html.look-modern .site.t-modern .vmg-p { max-width: none; min-height: 15rem; align-content: center; padding: 3.75rem clamp(1.35rem, 1rem + 3vw, 4rem) 2.5rem; background: var(--m-panel); color: var(--white); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 44px; }
+html.look-modern .site.t-modern .vmg-p + .vmg-p { margin-top: 1rem; } html.look-modern .tabs-on.vmg .vmg-p { margin-top: 0; }
+html.look-modern .site.t-modern .vmg-p p { max-width: 46rem; font-size: clamp(1.1875rem, 1rem + .9vw, 1.625rem); line-height: 1.85; }
+html.look-modern .site.t-modern .vmg-p .h3 { color: var(--citrus); }
+html.look-modern .site.t-modern .vmg-p .list { max-width: 46rem; gap: .85rem; font-size: 1.125rem; }
+html.look-modern .list li::before { width: 12px; clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
+html.look-modern .site .vals + .sec.paper { margin-top: 12px; }
+
+/* الفريق */
+html.look-modern .site .pp-jump { background: var(--card); }
+html.look-modern .site .pp-sec { padding-block: clamp(2.75rem, 2rem + 3.5vw, 5rem); }
+html.look-modern .site .pp-page .pp-h { font-weight: 500; }
+html.look-modern .site #units.pp-sec { margin-inline: 12px; background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 44px; }
+html.look-modern .site .pp-unit { background: var(--card); }
+html.look-modern .site .pp-unit header { border-inline-start: 5px solid var(--citrus); padding-inline-start: 1rem; }
+html.look-modern .site .pp-unit h4 { font-weight: 500; }
+html.look-modern .site .pp-board + .pp-board { padding-top: 0; }
+html.look-modern .site #leadership .pp-list { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 56rem; }
+html.look-modern .site .pp-card:not(.pp-sm) .pp-r { color: var(--citrus); }
+@media (max-width: 760px) {
+  html.look-modern .site #leadership .pp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  html.look-modern .site #leadership .pp-list > li:first-child { grid-column: 1 / -1; }
+  html.look-modern .site #leadership .pp-list > li:first-child .pp-ph { aspect-ratio: 5 / 4; }
+  html.look-modern .site .pp-board .pp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  html.look-modern .site .pp-card .pp-tx { padding: .1rem .85rem 1.1rem; }
+  html.look-modern .site .pp-card.pp-sm .pp-ph:has(.pp-mk) { aspect-ratio: 4 / 3; }
+}
+html.look-modern .site .pp-jump ul { padding-inline: 16px; }
+
+/* قصة التأسيس: سؤال على اللوحة، ثم فصول على خط صاعد مائل، ثم الخاتمة */
+html.look-modern .site.t-modern .st-saga { max-width: none; gap: 0; margin-bottom: clamp(3.5rem, 3rem + 3vw, 6rem); }
+html.look-modern .site.t-modern .st-saga > .h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.look-modern .site.t-modern .st-ask { gap: .75rem; padding: clamp(2rem, 1.25rem + 3.5vw, 4.25rem) clamp(1.35rem, .75rem + 4vw, 4.5rem); border: 0; background: var(--m-panel); color: var(--white); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 44px; font-size: 1.125rem; }
+html.look-modern .site.t-modern .st-q { font-size: clamp(1.4375rem, 1rem + 1.9vw, 2.5rem); font-weight: 500; line-height: 1.65; text-wrap: balance; }
+html.look-modern .site.t-modern .st-ask mark { background: none; color: var(--citrus); font-weight: 700; }
+html.look-modern.dm .site.t-modern .st-saga mark { background: none; color: var(--citrus); }
+html.look-modern .site.t-modern .st-thread { gap: 0; margin-top: clamp(1.5rem, 1rem + 2vw, 3rem); }
+html.look-modern .site.t-modern .st-thread li { grid-template-columns: 13rem minmax(0, 1fr); gap: .75rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; padding: clamp(1.75rem, 1.25rem + 1.8vw, 2.75rem) 0; border: 0; border-bottom: 1px solid var(--line); }
+html.look-modern .site.t-modern .st-ch { padding: .2rem 1.6rem; background: var(--citrus); color: var(--on-citrus); font-size: 1.25rem; font-weight: 500; clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); }
+html.look-modern .site.t-modern .st-thread p { max-width: 44rem; font-size: 1.125rem; line-height: 2.05; }
+html.look-modern .site.t-modern .st-close { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); max-width: 40rem; font-size: clamp(1.25rem, 1.05rem + .9vw, 1.75rem); line-height: 1.8; }
+html.look-modern .site.t-modern .st-motto { justify-self: start; margin-top: 1.25rem; padding: .35rem 2rem .45rem; background: var(--emerald); color: var(--white); font-size: clamp(1.375rem, 1.1rem + 1.6vw, 2.25rem); font-weight: 500; clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); --s: 16px; }
+html.look-modern .site.t-modern .logo-idea { clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 44px; padding: clamp(2rem, 4vw, 3.5rem) 1.25rem; }
+html.look-modern .site.t-modern .founders li { border: 0; background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); padding: 1.5rem 1.5rem 1.65rem; }
+html.look-modern .site.t-modern .fn { font-weight: 500; font-size: 1.3125rem; }
+@media (max-width: 760px) { html.look-modern .site.t-modern .st-thread li { grid-template-columns: minmax(0, 1fr); } html.look-modern .site.t-modern :is(.st-ask, .logo-idea) { --c: 26px; } }
+
+/* الفعاليات والبرامج */
+html.look-modern .evgrid { gap: clamp(1rem, 2vw, 1.5rem); }
+html.look-modern .t-modern .ev { display: grid; grid-template-rows: auto 1fr; background: none; overflow: visible; }
+html.look-modern .evimg { display: block; position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: var(--m-deep); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 22px; }
+html.look-modern .evimg img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 50% 20%; }
+html.look-modern .t-modern .evb { padding: 1.1rem 0 0; align-content: start; gap: .5rem; }
+html.look-modern .t-modern .ev .badge { margin-top: -2.1rem; position: relative; margin-inline-start: 1rem; background: var(--emerald); color: var(--white); border: 0; }
+html.look-modern .t-modern .ev .badge.open { background: var(--citrus); color: var(--on-citrus); }
+html.look-modern .t-modern .ev:not(:has(.evimg)) .badge { margin: 0; }
+html.look-modern .ev h3 { font-size: 1.3125rem; }
+html.look-modern .ev dl { border-top: 1px solid var(--line); padding-top: .65rem; }
+html.look-modern .site.t-modern ul.prog { padding: 0; background: none; clip-path: none; gap: 1rem; }
+html.look-modern .site.t-modern ul.prog li { position: relative; padding: 1.75rem 1.5rem 1.75rem 1.75rem; border: 0; background: var(--m-panel); color: var(--white); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 22px; }
+html.look-modern .site.t-modern ul.prog li::before { content: ""; width: 2.75rem; height: 6px; margin-bottom: .75rem; background: var(--citrus); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+html.look-modern .site.t-modern ul.prog h3 { color: var(--white); font-size: 1.4375rem; font-weight: 500; }
+html.look-modern .empty { border: 0; border-radius: 0; background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 26px; }
+html.look-modern .empty-i { border-radius: 0; background: var(--emerald); color: var(--white); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 10px; }
+html.look-modern .empty h3 { font-size: 1.375rem; }
+html.look-modern .t-modern .nextstep { --c: 22px; padding: 1.5rem clamp(1.25rem, 3vw, 2rem); }
+/* صفحة الفعالية: الموعد في لوحة خضراء بجانب الصورة */
+html.look-modern .evzoom { border-radius: 0; clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 30px; } html.look-modern .evzoom:focus-visible { clip-path: none; }
+html.look-modern .evposter { border-radius: 0; }
+html.look-modern .t-modern .evside { --k: 26px; padding: 1.75rem; color: var(--white); background: linear-gradient(225deg, transparent calc(var(--k) * .7071), var(--emerald) 0) top / 100% 51% no-repeat, linear-gradient(45deg, transparent calc(var(--k) * .7071), var(--emerald) 0) bottom / 100% 51% no-repeat; top: 1.5rem; }
+html.look-modern .evside .evfacts { gap: 0; }
+html.look-modern .evside .evfacts li { padding-block: .7rem; border-top: 1px solid rgba(211, 230, 190, .28); font-weight: 500; }
+html.look-modern .evside .evfacts .ico, html.look-modern .evside .evin { color: var(--citrus); }
+html.look-modern .evside .evlinks { border-color: rgba(211, 230, 190, .28); }
+html.look-modern .site .evside .evlink, html.look-modern .evside .addcal summary { min-height: 44px; color: var(--white); }
+html.look-modern .site .evside .evlink:hover, html.look-modern .evside .addcal summary:hover { color: var(--citrus); }
+html.look-modern .site .evside .btn { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); }
+html.look-modern .site .evside .btn:hover { background: var(--white); color: var(--emerald); }
+
+/* الأخبار وأرشيف النشرة: التاريخ شريط مائل، والخبر بجانبه */
+html.look-modern .archive { border: 0; gap: 0; }
+html.look-modern .archive li { grid-template-columns: 12.5rem minmax(0, 1fr) auto; gap: .5rem clamp(1rem, 3vw, 2.5rem); padding-block: clamp(1.35rem, 1rem + 1vw, 2rem); }
+html.look-modern .archive .i { justify-self: start; padding: .15rem 1.25rem; background: var(--mint); font-size: 1rem; clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); --s: 9px; }
+html.look-modern .archive li:first-child .i { background: var(--citrus); color: var(--on-citrus); }
+html.look-modern .archive strong { font-size: clamp(1.1875rem, 1.05rem + .6vw, 1.5rem); font-weight: 500; color: var(--head); line-height: 1.55; }
+html.look-modern .site .archive a { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.625rem); }
+@media (max-width: 760px) { html.look-modern .archive li { grid-template-columns: minmax(0, 1fr); } }
+
+/* الألبومات: كل ألبوم لقطة من شريط الفيلم */
+html.look-modern .albs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin: 0; }
+html.look-modern .site .alb { --hole: repeating-linear-gradient(to left, transparent 0 9px, rgba(255, 255, 255, .45) 9px 19px, transparent 19px 28px); padding: 20px 10px; border: 0; color: var(--white); background: var(--hole) 0 6px / auto 8px repeat-x, var(--hole) 0 calc(100% - 6px) / auto 8px repeat-x, var(--m-deep); }
+html.look-modern .site .alb:hover { color: var(--white); }
+html.look-modern .site .alb > img, html.look-modern .alb .ph { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 20%; }
+html.look-modern .alb .tx { padding: .9rem .4rem .35rem; gap: .15rem; flex: 1; align-content: start; }
+html.look-modern .alb b { color: var(--white); font-size: 1.125rem; font-weight: 500; }
+html.look-modern .alb small { color: var(--pastel); font-size: .9375rem; }
+html.look-modern .alb em { color: var(--citrus); font-weight: 500; font-size: 1rem; }
+
+/* المعرفة */
+html.look-modern .kgrid { gap: 1rem; }
+html.look-modern .t-modern .kc { --c: 26px; position: relative; padding: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); gap: .75rem; background: var(--mint); min-height: 15rem; }
+html.look-modern .kgrid > .kc:only-child { grid-column: 1 / -1; }
+html.look-modern .kc h3 { font-size: clamp(1.375rem, 1.15rem + 1vw, 1.875rem); }
+html.look-modern .site .kc h3 a::after { content: ""; position: absolute; inset: 0; }
+html.look-modern .site .kc h3 a:focus-visible { outline: none; }
+html.look-modern .site .kc:has(a:focus-visible) { clip-path: none; outline: 3px solid var(--citrus); outline-offset: 3px; }
+html.look-modern .kc .meta { align-self: end; border-top: 1px solid var(--line); padding-top: .75rem; }
+html.look-modern .catbar { padding-top: clamp(1.75rem, 1.25rem + 2vw, 3rem); }
+html.look-modern .article { max-width: 46rem; line-height: 2; }
+html.look-modern .article .h3 { font-size: 1.5rem; border-inline-start: 5px solid var(--citrus); padding-inline-start: 1rem; }
+html.look-modern main .band .stack > .lead { font-size: clamp(1.25rem, 1.05rem + .9vw, 1.625rem); font-weight: 500; color: var(--head); }
+html.look-modern .credits { border: 0; padding: clamp(1.35rem, 3vw, 2.25rem); background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 26px; }
+html.look-modern .leaders > .h3 { margin-bottom: .85rem; }
+html.look-modern .leaders li { border: 0; background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); padding: 1.35rem 1.5rem; }
+html.look-modern .leaders summary { min-height: 44px; display: inline-flex; align-items: center; }
+html.look-modern .leaders .ln { font-weight: 500; font-size: 1.125rem; color: var(--head); }
+
+/* عدد النشرة */
+html.look-modern .t-modern .stats { background: none; border: 0; gap: .6rem; }
+html.look-modern .t-modern .stats li { background: var(--mint); padding: 1.15rem 1.25rem; }
+html.look-modern .t-modern .callout { --c: 26px; background: var(--m-panel); padding: clamp(1.5rem, 1rem + 2.4vw, 2.75rem); }
+html.look-modern .t-modern .question { --c: 26px; background: var(--m-panel); padding: clamp(1.5rem, 1rem + 2.4vw, 2.75rem); }
+html.look-modern .question p.q { font-size: clamp(1.3125rem, 1.1rem + 1vw, 1.875rem); }
+html.look-modern .question .k { color: var(--citrus); }
+html.look-modern .items { gap: 1.35rem; }
+html.look-modern .items li { border-inline-start: 5px solid var(--citrus); }
+html.look-modern .t-modern .tablebox { border: 0; background: var(--mint); }
+html.look-modern .tablebox thead th { background: var(--emerald); color: var(--white); }
+
+/* العضويات */
+html.look-modern .site .band .gets:not(.chips) { padding: clamp(1.35rem, 1rem + 2vw, 2.25rem); background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 26px; gap: 1rem; }
+html.look-modern .site.t-modern .gets:not(.chips) .gets-k { font-size: 1.375rem; }
+html.look-modern .site.t-modern .gets:not(.chips) ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .6rem 2rem; }
+html.look-modern .site.t-modern .gets.chips li { border-radius: 0; border: 0; background: var(--mint); }
+html.look-modern .site.t-modern .tracks .track { --c: 26px; clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); }
+html.look-modern .site .track .btn { min-height: 44px; }
+html.look-modern .trackp { padding: clamp(1.35rem, 1rem + 2vw, 2.5rem); background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 26px; }
+
+/* التواصل والشراكات */
+html.look-modern .kv { grid-template-columns: 8rem minmax(0, 1fr); border: 0; padding: 0; margin-top: .5rem; align-items: center; background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 12px; padding: .35rem 1.25rem; min-height: 60px; }
+html.look-modern .kv:last-child { border: 0; }
+html.look-modern .site .kv a { display: inline-flex; align-items: center; min-height: 48px; }
+html.look-modern .kv .handle { font-size: clamp(.9375rem, .85rem + .4vw, 1.0625rem); overflow-wrap: anywhere; }
+html.look-modern main > .band:first-of-type .cols2 > .stack { align-content: start; }
+html.look-modern .site .corner { padding: 1.5rem; background: var(--card); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); }
+html.look-modern .corner::before { position: static; display: block; width: 2.75rem; height: 6px; margin-bottom: .9rem; border: 0; background: var(--citrus); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+html.look-modern .tiles b { color: var(--head); } html.look-modern .tiles b span { font: inherit; color: inherit; line-height: inherit; }
+@media (max-width: 520px) { html.look-modern .kv { grid-template-columns: 5.5rem minmax(0, 1fr); gap: .5rem; padding-inline: 1rem; } html.look-modern .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* الصور، والتذييل */
+html.look-modern .site.t-modern .ph-nav button { width: 2.75rem; height: 2.75rem; border-radius: 0; clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); --s: 8px; border: 0; background: var(--emerald); color: var(--white); }
+html.look-modern .foot { margin: 12px 12px 0; background: var(--mint); clip-path: polygon(0 0, calc(100% - 44px) 0, 100% 44px, 100% 100%, 0 100%); }
+html.look-modern .site .foot ul a { display: inline-flex; align-items: center; min-height: 44px; }
+html.look-modern .foot .pill { display: none; }
+@media (max-width: 720px) {
+  html.look-modern .foot { margin: 8px 8px 0; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
+  html.look-modern main > :is(.band.mint, .sec.paper, .sec.mint), html.look-modern .site #units.pp-sec { margin-inline: 8px; --c: 26px; }
+  html.look-modern .site.t-modern :is(.vmg-p) { --c: 26px; }
+}
+
+/* النسخة الإنجليزية: الأرقام من اليسار، وأسماء الشريط السفلي أطول */
+html.look-modern .site.en .m-nums b { text-align: start; }
+html.look-modern .site.en .cmp-tabs a { text-align: center; line-height: 1.35; }
+html.look-modern .site.en .m-endp .title { font-family: var(--latin); }
+@media (max-width: 720px) { html.look-modern .site.en .dock :is(a, button) { padding-inline: 0; font-size: .625rem; } html.look-modern .site.en .dock { padding-inline: .5rem; } }
+
+/* ===== الحركة =====
+   القاعدة: ما يتكرر ثلاث مرات بالكثير. حركة الواجهة كلها (الفيديو، الخط، الأعمدة، المحطات) يوقفها زر واحد (الصنف m-still من clips.js).
+   رأس الصفحة الداخلية ما فيه زر، فحركته مرة واحدة أقصر من خمس ثوانٍ. */
+html.look-modern .m-panel.m-still :is(.rise-run, .rise-run b, .rise-ghost, .rise-dot::after, .m-vol i, .m-stop b, .m-pin), html.look-modern .m-panel.m-still::before, html.look-modern .m-panel.m-still .rise-dot::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: no-preference) {
+  html.look-modern .m-panel::before { animation: aurora 9s ease-in-out 3 alternate both; }
+  html.look-modern .m-endp::before { animation: none; }
+  html.look-modern .m-panel :is(.rise-run, .rise-run b, .rise-dot::after) { animation-iteration-count: 3; }
+  html.look-modern .m-panel .rise-dot::after { animation-iteration-count: 3; }
+  html.look-modern .m-panel .rise-ghost { animation-iteration-count: 1, 3; }
+  html.look-modern .m-vol i { animation: m-vol var(--d) var(--w) ease-in-out 3 alternate both; }
+  @keyframes m-vol { from { transform: scaleY(.4); } to { transform: scaleY(1); } }
+  html.look-modern .m-stop b, html.look-modern .m-pin { animation-duration: 10s; animation-delay: 2.4s; animation-timing-function: linear; animation-iteration-count: 3; animation-fill-mode: backwards; }
+  html.look-modern .m-panel.is-off :is(.m-vol i, .m-stop b, .m-pin) { animation-play-state: paused; }
+  html.look-modern .m-top > *, html.look-modern .now-box { animation: m-rise .8s var(--m-ease) both; }
+  html.look-modern .m-top > :nth-child(2) { animation-delay: .12s; }
+  html.look-modern .now-box { animation-delay: .24s; animation-fill-mode: backwards; }
+  @keyframes m-rise { from { opacity: 0; transform: translate3d(0, 20px, 0); } to { opacity: 1; transform: none; } }
+
+  html.look-modern .pagehead :is(.rise-run, .rise-run b) { animation-duration: 3.4s; animation-delay: .5s; animation-iteration-count: 1; animation-fill-mode: both; }
+  html.look-modern .pagehead .rise-dot::after { animation: none; }
+  html.look-modern .pagehead .rise-ghost, html.look-modern.vt-in .pagehead .rise-ghost { animation: rise-draw 2s .3s cubic-bezier(.3, .6, .2, 1) both; }
+  html.look-modern .t-modern .pagehead:not(.nf) .wrap::before { animation: m-push 4.5s var(--m-ease) both; }
+  @keyframes m-push { from { transform: scale(1.12); } to { transform: none; } }
+
+  /* الظهور مع التمرير: اللوحات تنفتح من القصّة، والأشرطة تنزلق */
+  html.look-modern.js-motion .vals-l li { transition: background-color .35s, color .35s; }
+  html.look-modern .m-film-p:not([hidden]) .m-film-im { animation: m-open .6s var(--m-ease) both; }
+  @keyframes m-open { from { clip-path: polygon(100% 0, 100% 0, 100% var(--c), 100% 100%, 100% 100%, 100% calc(100% - var(--c))); } }
+  html.look-modern .m-film-r img { transition: filter .25s; }
+  html.look-modern .site.t-modern :is(.vmg-p, .trackp, .cmp-panel):not([hidden]) { animation: m-tab .4s var(--m-ease) both; }
+  @keyframes m-tab { from { opacity: 0; transform: translate3d(16px, 0, 0); } }
+  html.look-modern :is(.evimg img, .alb > img, .m-card.shot > img) { transition: scale .8s var(--m-ease); }
+  html.look-modern :is(.ev:hover .evimg img, .alb:hover > img, .m-card.shot:hover > img) { scale: 1.05; }
+  html.look-modern .t-modern .kc { transition: background-color .25s; }
+  html.look-modern.js-motion .st-ch { transition: clip-path .6s .25s var(--m-ease); }
+  html.look-modern.js-motion .st-thread li[data-rv]:not(.in) .st-ch { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+  html.look-modern .site .btn { transition: background-color .15s, color .15s, transform .2s var(--m-ease); }
+}
+html.look-modern .t-modern .kc:hover { background: var(--pastel); }
+html.look-modern.dm .t-modern .kc:hover { background: var(--line); }
+@media print { html.look-modern :is(.m-film, .vals, .vmg-p, .foot) { margin: 0; } }

@@ -1,15 +1,4 @@
 ---
-// أعضاء النادي كرسم: كل عضو نقطة، ولون النقطة مسار عضويته. الأعداد تُقرأ من «العضويات» في لوحة التحرير.
-import { getCollection, getEntry } from 'astro:content';
-const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order).filter((t) => t.members);
-const total = tracks.reduce((s, t) => s + (t.members ?? 0), 0);
-const year = (await getEntry('record', 'index'))?.data.year;
-const dots = tracks.flatMap((t) => Array.from({ length: t.members ?? 0 }, () => t.code));
+// كان يرسم أعضاء النادي نقاطًا بأعدادهم. قرار اجتماع 24 ديسمبر: لا إحصائيات في الموقع غير «أرقامنا» وعدد الأعضاء على كل بطاقة عضوية.
+// الملف باقٍ فارغًا لأن صفحة العضويات تستدعيه، ويُحذف مع استدعائه في التنظيف اللاحق.
 ---
-{total > 0 && (
-  <figure class="dots" data-rv="fade">
-    <figcaption><b data-count>{total}</b> <span>عضوًا{year ? ` في ${year}` : ''}</span></figcaption>
-    <div class="dots-grid" aria-hidden="true">{dots.map((c, i) => <i class={c} style={`--i:${i}`}></i>)}</div>
-    <ul class="dots-key">{tracks.map((t) => <li class={t.code}><i aria-hidden="true"></i><b>{t.members}</b> {t.name}</li>)}</ul>
-  </figure>
-)}

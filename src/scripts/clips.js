@@ -14,12 +14,20 @@
       Array.prototype.forEach.call(bgs, function (v) {
         var btn = v.closest('.m-panel') && v.closest('.m-panel').querySelector('.m-vctl');
         var want = !quiet, seen = false;
+        // data-from: يبدأ المقطع (ويعيد) من هذه الثانية. أول المقطع لوحة باسم النادي، وكلامها يتداخل مع عنوان الواجهة
+        var from = +v.getAttribute('data-from') || 0;
+        if (from) {
+          v.loop = false;
+          v.addEventListener('loadedmetadata', function () { v.currentTime = from; });
+          v.addEventListener('ended', function () { v.currentTime = from; if (want && seen) go(); });
+        }
         var ui = function (playing) {
           if (!btn) return;
           btn.hidden = false;
           btn.setAttribute('aria-pressed', String(!playing));
           btn.setAttribute('aria-label', btn.getAttribute(playing ? 'data-on' : 'data-off'));
           btn.classList.toggle('is-paused', !playing);
+          v.closest('.m-panel').classList.toggle('m-still', !playing); // الزر يوقف حركة الخط والأعمدة مع الفيديو
         };
         var go = function () {
           if (!v.getAttribute('src')) v.src = (small && v.getAttribute('data-bg-sm')) || v.getAttribute('data-bg');
