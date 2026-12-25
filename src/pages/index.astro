@@ -14,6 +14,7 @@ import Quotes from '../components/Quotes.astro';
 import Gets from '../components/Gets.astro';
 import RiseLine from '../components/RiseLine.astro';
 import Board from '../components/Board.astro';
+import Market from '../components/Market.astro';
 import Compass from '../components/Compass.astro';
 import OtherPrograms from '../components/OtherPrograms.astro';
 import Mark from '../components/Mark.astro';
@@ -90,6 +91,7 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
     <Now />
   </section>
   <div class="m-board"><Board skip={nextEvent?.slug} /></div>
+  <Market />
 
   {latest && (
     <section class="m-nl" aria-labelledby="m-nl-h">

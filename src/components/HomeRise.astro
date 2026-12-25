@@ -13,6 +13,7 @@ import { rise, cart, walker, seat, heights, CAP, type Pt } from '../lib/rise';
 import Leader from './Leader.astro';
 import Now from './Now.astro';
 import Board from './Board.astro';
+import Market from './Market.astro';
 const path = Astro.url.pathname;
 const { about, latest, nextEvent, tracks } = await loadHome();
 const quiz = (await getEntry('quiz', 'index'))?.data;
@@ -70,6 +71,7 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
       <button class="rs-vctl" type="button" data-rs-vctl hidden aria-label="أوقف الفيديو" data-on="أوقف الفيديو" data-off="شغّل الفيديو"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" /><rect x="13.5" y="5" width="3.5" height="14" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
     </section>
     <div class="rs-tick"><Board skip={nextEvent?.slug} /></div>
+    <Market />
 
     {N > 0 && <section class="rs-trip" data-stop="trip" id="rs-trip" aria-labelledby="rs-th">
       <div class="rs-hold">

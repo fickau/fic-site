@@ -11,6 +11,7 @@ import { loadHome } from '../lib/home';
 import Leader from './Leader.astro';
 import Now from './Now.astro';
 import Board from './Board.astro';
+import Market from './Market.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
 const { about, settings, pastEvents, tracks } = await loadHome();
@@ -43,6 +44,7 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
   </section>
 
   <div class="ln-tape"><Board /></div>
+  <Market />
 
   {stats.length > 0 && (
     <section class="ln-sec ln-num">

@@ -15,6 +15,7 @@ import Icon from './Icon.astro';
 import Leader from './Leader.astro';
 import Now from './Now.astro';
 import Board from './Board.astro';
+import Market from './Market.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
 const { about, tracks, settings, pastEvents } = await loadHome();
@@ -55,6 +56,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
   </section>
 
   <div class="br-news"><div class="br-in"><Board /></div></div>
+  <Market />
 
   {film.length > 0 && <section class="br-meet" id="br-meet" aria-labelledby="br-mh">
     <svg class="br-bg far" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><path id="br-up" d={launchPath} /></defs><use href="#br-up" transform="translate(-60 40) scale(.62)" /><use href="#br-up" transform="translate(640 -120) scale(.7)" /><use href="#br-up" transform="translate(1180 330) scale(.55)" /></svg>
