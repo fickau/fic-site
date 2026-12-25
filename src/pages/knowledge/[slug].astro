@@ -2,13 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import ShareBar from '../../components/ShareBar.astro';
+import Reader from '../../components/Reader.astro';
 import { getCollection } from 'astro:content';
-import { page, asset } from '../../lib/url';
 import { arDate, minutesRead } from '../../lib/format';
 import { articleLd } from '../../lib/seo';
 export async function getStaticPaths() {
   return (await getCollection('articles')).map((e) => ({ params: { slug: e.id }, props: { a: e.data } }));
 }
+const { slug } = Astro.params;
 const { a } = Astro.props;
 const path = Astro.url.pathname;
 // نص المقال: كل سطر فاضي يفصل فقرة، والسطر اللي يبدأ بـ ## عنوان فرعي.
@@ -18,13 +19,15 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
   <PageHead text={a.title} stretched={a.title} parent={{ l: 'المعرفة', t: 'knowledge' }}>
     <p>{a.kind}{a.author ? `، ${a.author}` : ''}، {arDate(a.date)}{a.readingMinutes ? `، ${minutesRead(a.readingMinutes)}` : ''}</p>
   </PageHead>
-  <section class="band">
-    <div class="wrap stack">
+  {/* القارئ أولًا: من يأتي من رابط في وسائل التواصل يرى الصفحة الأولى مباشرة، والملخص وما بعده تحته (وبجنبه على الشاشات العريضة) */}
+  <section class="band rd-band">
+    <div class={`rd-layout${a.pdf ? ' rd-two' : ''}`}>
+      {a.pdf && <Reader pdf={a.pdf} folder={`files/articles/${slug}/pages`} name={`${a.kind} ${a.title}`} />}
+      <div class="rd-aside">
       <p class="lead">{a.summary}</p>
       <div class="article">
         {blocks.map((b: string) => b.startsWith('## ') ? <h2 class="h3">{b.slice(3)}</h2> : <p>{b}</p>)}
       </div>
-      {a.pdf && <div><a class="btn dark" href={asset(a.pdf, path)}>افتح الملف بصيغة PDF</a></div>}
       {(a.authors.length > 0 || a.supervisors.length > 0) && (
         <div class="credits">
           {a.authors.length > 0 && <div><h2 class="h3">إعداد وكتابة</h2><ul>{a.authors.map((p: { name: string; url?: string | null }) => <li>{p.url ? <a href={p.url} rel="noopener">{p.name}</a> : p.name}</li>)}</ul></div>}
@@ -47,6 +50,7 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
       )}
       <ShareBar noun="الصفحة" title={a.title} />
       <p class="note">هذا المحتوى تعليمي وتوعوي من نادٍ طلابي، وليس توصية أو مشورة استثمارية.</p>
+      </div>
     </div>
   </section>
 </Base>
