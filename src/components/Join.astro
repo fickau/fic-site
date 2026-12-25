@@ -11,7 +11,7 @@ const units = ['الأنشطة والفعاليات', 'الموارد البشر
     <div class="jn-h">
       <h2>سجّل في النادي</h2>
       <p>لطلاب وطالبات جامعة الملك عبدالعزيز من أي تخصص.</p>
-      {!std.open && <p class="jn-t">نسخة تجربة: التقديم الرسمي يفتح مع بداية الترم، واللي ينرسل الحين ينحسب تجربة.</p>}
+      {!std.open && <p class="jn-t">نسخة تجريبية: يُفتح التقديم الرسمي مع بداية الفصل الدراسي، وما يُرسل الآن يُعدّ تجربة.</p>}
     </div>
     <form class="jn-f" data-join data-trial={std.open ? undefined : '1'} novalidate>
       <p class="f"><label for="j-name">الاسم الكامل</label><input id="j-name" name="name" type="text" autocomplete="name" maxlength="80" required /><span class="e" id="j-name-e">اكتب اسمك الأول واسم العائلة</span></p>
@@ -19,12 +19,12 @@ const units = ['الأنشطة والفعاليات', 'الموارد البشر
       <p class="f"><label for="j-phone">رقم الجوال</label><input id="j-phone" name="phone" type="tel" autocomplete="tel" maxlength="18" placeholder="05…" dir="ltr" required /><span class="e" id="j-phone-e">اكتب رقم جوال سعودي يبدأ بـ 05</span></p>
       <p class="f"><label for="j-email">البريد الإلكتروني</label><input id="j-email" name="email" type="email" autocomplete="email" maxlength="120" spellcheck="false" dir="ltr" required /><span class="e" id="j-email-e">تأكد من كتابة البريد</span></p>
       <p class="f"><label for="j-major">التخصص</label><input id="j-major" name="major" type="text" autocomplete="off" maxlength="60" required /><span class="e" id="j-major-e">اكتب تخصصك</span></p>
-      <p class="f"><label for="j-unit">القسم اللي تبي تنضم له</label><select id="j-unit" name="unit" required><option value="">اختر القسم</option>{units.map((u) => <option value={u} data-u>{u}</option>)}</select><span class="e" id="j-unit-e">اختر قسم</span></p>
-      <p class="hp" aria-hidden="true"><label for="j-website">اترك هذي الخانة فاضية</label><input id="j-website" name="website" type="text" tabindex="-1" autocomplete="off" /></p>
-      <div class="go"><button class="btn" type="submit"><span data-send>أرسل طلبك</span><span data-wait hidden>جاري الإرسال…</span></button><p class="pv">نستخدم بياناتك لمراجعة طلبك والتواصل معك بس.</p></div>
-      <p class="er" role="alert" data-fail hidden>ما وصل طلبك. تأكد من الاتصال وأرسله مرة ثانية.</p>
+      <p class="f"><label for="j-unit">القسم الذي تريد الانضمام إليه</label><select id="j-unit" name="unit" required><option value="">اختر القسم</option>{units.map((u) => <option value={u} data-u>{u}</option>)}</select><span class="e" id="j-unit-e">اختر قسمًا</span></p>
+      <p class="hp" aria-hidden="true"><label for="j-website">اترك هذه الخانة فارغة</label><input id="j-website" name="website" type="text" tabindex="-1" autocomplete="off" /></p>
+      <div class="go"><button class="btn" type="submit"><span data-send>أرسل طلبك</span><span data-wait hidden>جارٍ الإرسال…</span></button><p class="pv">نستخدم بياناتك لمراجعة طلبك والتواصل معك فقط.</p></div>
+      <p class="er" role="alert" data-fail hidden>لم يصل طلبك. تأكد من الاتصال وأرسله مرة أخرى.</p>
     </form>
-    <div class="jn-ok" data-ok hidden tabindex="-1"><Icon name="check" /><h3>وصل طلبك</h3><p>رقم طلبك <b data-id dir="ltr"></b></p><p>نراجعه ونتواصل معك على جوالك أو بريدك لموعد المقابلة.</p></div>
+    <div class="jn-ok" data-ok hidden tabindex="-1"><Icon name="check" /><h3>وصل طلبك</h3><p>رقم طلبك <b data-id dir="ltr"></b></p><p>نراجعه ونتواصل معك عبر جوالك أو بريدك لتحديد موعد المقابلة.</p></div>
   </div>
 </section>
 <script is:inline>

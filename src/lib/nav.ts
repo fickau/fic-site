@@ -10,7 +10,7 @@ export type NavItem = NavLink & { sub: NavLink[] };
 
 const HOME: NavLink = { t: '', l: 'الرئيسية' };
 /** «وين أنت على الخط؟»: آخر قائمة الجوال والتذييل، وما هي قسم رئيسي */
-export const quizLink: NavLink = { t: 'quiz', l: 'وين أنت على الخط؟' };
+export const quizLink: NavLink = { t: 'quiz', l: 'أين أنت على الخط؟' };
 // أول رابط في كل مجموعة هو الأب، والباقي داخله. القسم اللي ما فيه محتوى ما يظهر، ولو كان الأب ياخذ مكانه أول واحد بعده.
 const GROUPS: NavLink[][] = [
   [HOME],

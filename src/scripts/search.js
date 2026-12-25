@@ -70,7 +70,7 @@
     empty.hidden = !!shown.length;
     if (!shown.length) {
       empty.textContent = '';
-      empty.appendChild(document.createTextNode('ما لقيت شي بكلمة «' + q + '». جرّب كلمة أقصر، أو تصفّح '));
+      empty.appendChild(document.createTextNode('لا توجد نتائج لكلمة «' + q + '». جرّب كلمة أقصر، أو تصفّح '));
       empty.appendChild(el('a', { href: href('events') }, ['الفعاليات']));
       empty.appendChild(document.createTextNode(' و'));
       empty.appendChild(el('a', { href: href('knowledge') }, ['المعرفة']));

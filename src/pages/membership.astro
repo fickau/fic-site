@@ -30,12 +30,12 @@ const luxe = lookOf(settings?.look) === 'luxe'; // شكل «فخم» له صفح
       <h2 class="vh">مسارات العضوية</h2>
       {/* البطاقات مختصرة: إجراءات كل مسار في تبويبات «التقديم حسب المسار» تحت، فما نكررها هنا (ملاحظة رسيل) */}
       {lookOf(settings?.look) === 'mint' ? <><MintCerts id="mc" here /><MintLedger /></> : <Tracks compact anchor />}
-      <p class="note">ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية. <a href={page('quiz', Astro.url.pathname)}>ابدأ الاختبار</a></p>
+      <p class="note">لا تعرف من أين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية. <a href={page('quiz', Astro.url.pathname)}>ابدأ الاختبار</a></p>
       {!stdOpen && (
         <div class="nextstep">
           <p>
-            التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.
-            {!settings?.notifyUrl && <span class="hint">الزر يفتح رسالة جاهزة في بريدك. لو ما فتحت، راسلنا على <span class="handle">{CLUB_EMAIL}</span></span>}
+            التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» لنراسلك فور فتحه، وسيظهر رابط التقديم في هذه الصفحة حينها.
+            {!settings?.notifyUrl && <span class="hint">يفتح الزر رسالة جاهزة في بريدك. إن لم تُفتح، فراسلنا على <span class="handle">{CLUB_EMAIL}</span></span>}
           </p>
           <div class="acts">
             <Notify />

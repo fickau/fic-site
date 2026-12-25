@@ -584,7 +584,7 @@ const fontCss = `
         // ملف التقويم (.ics): نقول للزائر وش يسوي فيه بعد ما ينزل
         document.addEventListener('click', function (e) {
           var a = e.target.closest && e.target.closest('a[href$=".ics"]');
-          if (a) window.ficToast(document.documentElement.lang === 'en' ? 'Calendar file downloaded. Open it to add the event.' : 'نزل ملف التقويم. افتحه ويضيف الموعد لتقويمك');
+          if (a) window.ficToast(document.documentElement.lang === 'en' ? 'Calendar file downloaded. Open it to add the event.' : 'تم تنزيل ملف التقويم. افتحه لإضافة الموعد إلى تقويمك');
         });
       </script>
       {/* الشريط السفلي في الجوال، موحّد في كل الأشكال (قرار عبدالرحمن 25 ديسمبر): زر القائمة أول واحد على اليمين، وبعده أربع صفحات.

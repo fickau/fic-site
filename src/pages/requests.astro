@@ -3,22 +3,22 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 ---
-<Base title="طلبات التسجيل" description="صفحة خاصة بمسؤولي التسجيل في نادي التمويل والاستثمار، تعرض الطلبات ومن وين جا كل طلب." noindex>
-  <PageHead text="طلبات التسجيل" stretched="طلبات التسجيـــل" lead="للمسؤولين عن التسجيل في النادي بس." />
+<Base title="طلبات التسجيل" description="صفحة خاصة بمسؤولي التسجيل في نادي التمويل والاستثمار، تعرض الطلبات ومصدر كل طلب." noindex>
+  <PageHead text="طلبات التسجيل" stretched="طلبات التسجيـــل" lead="للمسؤولين عن التسجيل في النادي فقط." />
   <section class="band"><div class="wrap stack" data-rq>
     <form class="rq-l" data-login><label for="rq-key">رمز الدخول</label><input id="rq-key" type="password" autocomplete="current-password" required /><button class="btn" type="submit">اعرض الطلبات</button><p class="rq-e" role="alert" data-err hidden></p></form>
     <div data-out hidden class="stack">
       <ul class="rq-s" data-src></ul>
-      <div class="rq-b"><button class="btn" type="button" data-csv>نزّلها ملف Excel</button><label><input type="checkbox" data-trial /> اعرض طلبات التجربة</label><p data-n></p></div>
-      <div class="tablebox"><table><thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>الاسم</th><th>الرقم الجامعي</th><th>الجوال</th><th>البريد</th><th>التخصص</th><th>القسم</th><th>جا من</th></tr></thead><tbody data-rows></tbody></table></div>
+      <div class="rq-b"><button class="btn" type="button" data-csv>نزّل ملف Excel</button><label><input type="checkbox" data-trial /> اعرض طلبات التجربة</label><p data-n></p></div>
+      <div class="tablebox"><table><thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>الاسم</th><th>الرقم الجامعي</th><th>الجوال</th><th>البريد</th><th>التخصص</th><th>القسم</th><th>المصدر</th></tr></thead><tbody data-rows></tbody></table></div>
     </div>
   </div></section>
 </Base>
 <script is:inline>
   (function () {
     var $ = function (s) { return document.querySelector(s); }, all = [], view = [];
-    var S = { x: 'منصة X', instagram: 'إنستقرام', tiktok: 'تيك توك', linkedin: 'لينكدإن', whatsapp: 'واتساب', telegram: 'تيليجرام', google: 'قوقل', event: 'فعالية', email: 'بريد', direct: 'دخل مباشرة', other: 'رابط ثاني' };
-    var E = { key: 'الرمز غلط', closed: 'ما انضبط رمز الدخول للحين في Cloudflare', slow: 'محاولات كثيرة، جرّب بعد دقيقة' };
+    var S = { x: 'منصة X', instagram: 'إنستقرام', tiktok: 'تيك توك', linkedin: 'لينكدإن', whatsapp: 'واتساب', telegram: 'تيليجرام', google: 'جوجل', event: 'فعالية', email: 'بريد', direct: 'زيارة مباشرة', other: 'رابط آخر' };
+    var E = { key: 'الرمز غير صحيح', closed: 'لم يُضبط رمز الدخول بعد في Cloudflare', slow: 'محاولات كثيرة، حاول بعد دقيقة' };
     var when = function (s) { return new Date(s).toLocaleString('en-GB', { timeZone: 'Asia/Riyadh', dateStyle: 'short', timeStyle: 'short' }); };
     var cells = function (r) { return ['FIC-' + ('000' + r.id).slice(-4), when(r.at), r.name, r.uid, r.phone, r.email, r.major, r.unit, S[r.src] || r.src]; };
     function draw() {
@@ -26,14 +26,14 @@ import PageHead from '../components/PageHead.astro';
       var c = {}, b = $('[data-rows]'), u = $('[data-src]'); b.textContent = ''; u.textContent = '';
       var seen = {}; view.forEach(function (r) { c[r.src] = (c[r.src] || 0) + 1; seen[r.uid] = 1; var tr = b.insertRow(); cells(r).forEach(function (v, i) { var d = tr.insertCell(); d.textContent = v; if (i !== 2 && i < 6) d.dir = 'ltr'; }); });
       Object.keys(c).sort(function (a, z) { return c[z] - c[a]; }).forEach(function (k) { var li = document.createElement('li'), n = document.createElement('b'), l = document.createElement('span'); n.textContent = c[k]; l.textContent = S[k] || k; li.append(n, l); u.append(li); });
-      $('[data-n]').textContent = view.length + ' طلب من ' + Object.keys(seen).length + ' شخص';
+      $('[data-n]').textContent = 'عدد الطلبات: ' + view.length + ' · عدد المتقدمين: ' + Object.keys(seen).length;
     }
     $('[data-login]').addEventListener('submit', function (e) {
       e.preventDefault(); var err = $('[data-err]'); err.hidden = true;
       fetch('/api/requests', { headers: { authorization: 'Bearer ' + $('#rq-key').value } }).then(function (r) { return r.json(); }).then(function (j) {
-        if (!j.rows) { err.textContent = E[j.error] || 'صار خطأ، جرّب مرة ثانية'; err.hidden = false; return; }
+        if (!j.rows) { err.textContent = E[j.error] || 'حدث خطأ، حاول مرة أخرى'; err.hidden = false; return; }
         all = j.rows; $('#rq-key').value = ''; $('[data-login]').hidden = true; $('[data-out]').hidden = false; if (!all.some(function (r) { return !r.trial; }) && all.length) $('[data-trial]').checked = true; draw();
-      }).catch(function () { err.textContent = 'صار خطأ، جرّب مرة ثانية'; err.hidden = false; });
+      }).catch(function () { err.textContent = 'حدث خطأ، حاول مرة أخرى'; err.hidden = false; });
     });
     $('[data-trial]').addEventListener('change', draw);
     $('[data-csv]').addEventListener('click', function () {
