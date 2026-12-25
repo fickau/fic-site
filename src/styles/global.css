@@ -322,7 +322,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tiles li { background: var(--mint); border-radius: 8px; padding: 1.1rem .6rem 1rem; display: grid; justify-items: center; text-align: center; gap: .15rem; min-width: 0; }
 .tiles b { font-family: var(--latin); font-weight: 500; font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem); color: var(--link); line-height: 1.1; direction: ltr; }
-.tiles span { color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+/* وصف الرقم فقط (ابن مباشر للبطاقة): خانات العدّاد داخل الرقم (odometer.js) لا تتأثر */
+.tiles li > span { color: var(--muted); font-size: .9375rem; line-height: 1.5; }
 .tiles.w li { background: var(--card); }
 
 /* شريط التمييز الليموني خلف عنوان الخط الرئيسي: يغطي وسط السطر ويتجاوز الكلمة قليلًا */

@@ -4581,12 +4581,12 @@
    "en": "Extracurricular points are awarded."
   },
   {
-   "ar": "اللقاء التعريفي لنادي التمويل والاستثمار بجامعة الملك عبدالعزيز، بمشاركة {} حاضرًا.",
-   "en": "The introductory meeting of the Finance & Investment Club at King Abdulaziz University, with {1} attendees."
+   "ar": "اللقاء التعريفي لنادي التمويل والاستثمار بجامعة الملك عبدالعزيز.",
+   "en": "The introductory meeting of the Finance & Investment Club at King Abdulaziz University."
   },
   {
-   "ar": "ورشة «بوصلة الاستثمار» بالتعاون مع سهم كابيتال في اليوم العالمي للادخار، بمشاركة {} حاضرًا.",
-   "en": "The “Investment Compass” workshop in partnership with Sahm Capital on World Savings Day, with {1} attendees."
+   "ar": "ورشة «بوصلة الاستثمار» بالتعاون مع سهم كابيتال في اليوم العالمي للادخار.",
+   "en": "The “Investment Compass” workshop in partnership with Sahm Capital on World Savings Day."
   },
   {
    "ar": "جلسة ضمن سلسلة «مكسب» مع عبدالإله الصالح حول عالم الـ Buy-Side، وما قبل قرار الشراء، وبناء المحفظة، والمسارات المهنية.",
@@ -5195,6 +5195,118 @@
   {
    "ar": "العدد {} من النشرة الأسبوعية: {}",
    "en": "Issue {1} of the weekly newsletter: {2}"
+  },
+  {
+   "ar": "كل طيّة في السهم لقاء، من الأقدم إلى الأحدث.",
+   "en": "Each fold in the arrow is a meeting, from the oldest to the latest."
+  },
+  {
+   "ar": "رأس السهم للقاءات القادمة، وفيه مكان ينتظرك.",
+   "en": "The arrowhead is for the meetings to come, with a place waiting for you."
+  },
+  {
+   "ar": "أكمل من الرئيسية",
+   "en": "Carry on from the home page"
+  },
+  {
+   "ar": "صور اللقاءات",
+   "en": "Meeting photos"
+  },
+  {
+   "ar": "الأساسية",
+   "en": "Standard"
+  },
+  {
+   "ar": "الخريجين",
+   "en": "Alumni"
+  },
+  {
+   "ar": "ملصق دورة «فن الإقناع في بيئة الأعمال»",
+   "en": "Poster of “The Art of Persuasion in Business” course"
+  },
+  {
+   "ar": "ملصق سلسلة «مكسب»: كيف تُدار الملايين؟ رحلة السهم من التحليل إلى المحفظة",
+   "en": "Poster of the “Maksab” series: How are millions managed? A stock’s journey from analysis to portfolio"
+  },
+  {
+   "ar": "خطوتك الاستثمارية، {}",
+   "en": "Your Investment Step, {1}"
+  },
+  {
+   "ar": "اللقاء التعريفي لنادي التمويل والاستثمار، {}",
+   "en": "The Finance & Investment Club’s introductory meeting, {1}"
+  },
+  {
+   "ar": "دورة «فن الإقناع في بيئة الأعمال»، {}",
+   "en": "“The Art of Persuasion in Business” course, {1}"
+  },
+  {
+   "ar": "ورشة «بوصلة الاستثمار» مع سهم كابيتال، {}",
+   "en": "“Investment Compass” workshop with Sahm Capital, {1}"
+  },
+  {
+   "ar": "{} يناير",
+   "en": "{1} January"
+  },
+  {
+   "ar": "{} فبراير",
+   "en": "{1} February"
+  },
+  {
+   "ar": "{} مارس",
+   "en": "{1} March"
+  },
+  {
+   "ar": "{} أبريل",
+   "en": "{1} April"
+  },
+  {
+   "ar": "{} مايو",
+   "en": "{1} May"
+  },
+  {
+   "ar": "{} يونيو",
+   "en": "{1} June"
+  },
+  {
+   "ar": "{} يوليو",
+   "en": "{1} July"
+  },
+  {
+   "ar": "{} أغسطس",
+   "en": "{1} August"
+  },
+  {
+   "ar": "{} سبتمبر",
+   "en": "{1} September"
+  },
+  {
+   "ar": "{} أكتوبر",
+   "en": "{1} October"
+  },
+  {
+   "ar": "{} نوفمبر",
+   "en": "{1} November"
+  },
+  {
+   "ar": "{} ديسمبر",
+   "en": "{1} December"
+  },
+  {
+   "ar": "ألبوم اللقاءات",
+   "en": "Meetings album"
+  },
+  {
+   "ar": "لقاءات النادي وفعالياته",
+   "en": "The club's meetings and events"
+  },
+  {
+   "ar": "صور الفعالية",
+   "en": "Event photos"
+  },
+  {
+   "ar": "للشراكات والتواصل مع النادي",
+   "en": "Partnerships and contact"
   }
  ]
 }
