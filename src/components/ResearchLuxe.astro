@@ -8,6 +8,7 @@ import { asset, page } from '../lib/url';
 import { arDate, minutesRead } from '../lib/format';
 const path = Astro.url.pathname;
 const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
+const READ = { 'بحث': 'اقرأ البحث', 'تقرير': 'اقرأ التقرير', 'مقال': 'اقرأ المقال' } as const;
 ---
 <Base title="الأبحاث" description="أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.">
   <HeadLuxe id="lx-rt" text="الأبحاث" stretched="الأبحـــاث" lead="أبحاث وتقارير ومقالات يكتبها أعضاء النادي." />
@@ -35,7 +36,8 @@ const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.d
                   </div>
                 </div>
               </div>
-              <p class="ac"><a href={page(`knowledge/${id}`, path)} aria-label={`عن الإصدار: ${a.title}`}>عن الإصدار</a>{a.pdf && <a class="pdf" href={asset(a.pdf, path)} aria-label={`افتح ملف PDF: ${a.title}`}>افتح الملف PDF</a>}</p>
+              {/* الغلاف والزر الأساسي لصفحة البحث نفسها (فيها قارئ الصفحات)، والملف للتنزيل (قرار الاجتماع) */}
+              <p class="ac"><a class="on" href={page(`knowledge/${id}`, path)} aria-label={`${READ[a.kind]}: ${a.title}`}>{READ[a.kind]}</a>{a.pdf && <a class="pdf" href={asset(a.pdf, path)} download aria-label={`تنزيل الملف (PDF): ${a.title}`}>تنزيل الملف (PDF)</a>}</p>
             </article>
           </li>
         ))}

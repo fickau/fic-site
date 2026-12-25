@@ -11,19 +11,19 @@
   var draft = document.querySelector('.site > .draft');
   if (draft) root.style.setProperty('--lx-draft', draft.offsetHeight + 'px');
   // الصفحات بلا واجهة داكنة: الرأس داكن من أول
-  var darkTop = !!document.querySelector('.lx-hero, .lx-ahero');
+  var darkTop = !!document.querySelector('.lx-hero, .lx-ahero, .pagehead');
   if (head && !darkTop) head.classList.add('solid', 'keep');
   // الرأس ينزل تحت شريط «نسخة أولية» لين يعدّيه الزائر
   var dh = draft ? draft.offsetHeight : 0;
   // القائمة الأفقية: في الرئيسية تظهر أول ما يصغر الفيديو (طلب ربى)، وفي غيرها بعد الواجهة الداكنة
   var pinned = !!document.querySelector('.lx-hero');
-  var mark = document.querySelector('.lx-hero, .lx-ahero');
-  var hero = document.querySelector('.lx-hero, .lx-ahero');
+  var mark = document.querySelector('.lx-hero, .lx-ahero, .pagehead');
+  var hero = mark;
   var tone = function () { return document.querySelector('.site').getAttribute('data-tone') || ''; };
   var past = function () {
     if (!head) return;
     head.classList.toggle('past', window.scrollY > dh);
-    if (!root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? /light|paper/.test(tone()) || hero.getBoundingClientRect().bottom < window.innerHeight * 0.15 : true); // وفوق الفاتح يغمق على طول
+    if (!root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? /light|paper/.test(tone()) || hero.getBoundingClientRect().bottom < window.innerHeight * 0.15 || (!pinned && window.scrollY > dh + 24) : true); // وفوق الفاتح يغمق على طول
     // في الرئيسية: أول ما يخلّص الفيديو تصغيره (نهاية الجزء الثابت من الواجهة). وفي غيرها: بعد الواجهة الداكنة
     var white = !mark || (pinned ? mark.getBoundingClientRect().bottom <= window.innerHeight + 1 : mark.getBoundingClientRect().bottom <= head.offsetHeight);
     head.classList.toggle('white', white && (!nav || nav.hidden));
@@ -32,8 +32,12 @@
   window.addEventListener('scroll', past, { passive: true }); window.addEventListener('resize', past);
 
   // ---------- القائمة ----------
-  var btn = head && head.querySelector('.lx-menu'), nav = document.getElementById('lx-nav'), lenis = null;
+  var btn = head && head.querySelector('.lx-menu'), nav = document.getElementById('lx-nav'), lenis = null, back = null;
+  // على الجوال الزر الظاهر هو زر الشريط السفلي (.dock-m)، وزر الرأس مخفي
+  var dockM = document.querySelector('.dock .dock-m'), behind = [].slice.call(document.querySelectorAll('.site > .draft, #main, .site .foot'));
+  var seen = function (el) { return el && el.getClientRects().length > 0; };
   past();
+  if (head && window.ResizeObserver) new ResizeObserver(function () { root.style.setProperty('--lx-headh', head.offsetHeight + 'px'); }).observe(head);
   function setMenu(open) {
     if (!btn || !nav) return;
     nav.hidden = !open;
@@ -42,7 +46,8 @@
     head.classList.toggle('solid', open || head.classList.contains('keep') || window.scrollY > 40);
     past();
     if (lenis) open ? lenis.stop() : lenis.start();
-    if (open) { var f = nav.querySelector('a'); if (f) f.focus(); } else btn.focus();
+    behind.forEach(function (el) { el.inert = open; });
+    if (open) { back = seen(btn) ? btn : dockM; nav.scrollTop = 0; var f = nav.querySelector('a'); if (f) f.focus({ preventScroll: true }); } else if (seen(back)) back.focus();
   }
   if (btn && nav) {
     btn.addEventListener('click', function () { setMenu(nav.hidden); });
@@ -50,13 +55,15 @@
       if (nav.hidden) return;
       if (e.key === 'Escape') { setMenu(false); return; }
       if (e.key === 'Tab') { // حبس التركيز داخل القائمة وزرها
-        var items = [btn].concat([].slice.call(nav.querySelectorAll('a, button:not([hidden])')));
+        var items = [].slice.call(head.querySelectorAll('a, button')).concat([].slice.call(nav.querySelectorAll('a, button')), [].slice.call(document.querySelectorAll('.dock a, .dock button'))).filter(seen);
         var i = items.indexOf(document.activeElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
-        else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }
+        else if (!e.shiftKey && (i < 0 || i === items.length - 1)) { e.preventDefault(); items[0].focus(); }
       }
     });
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) root.classList.remove('lx-locked'); });
+    // الرجوع بزر المتصفح بعد فتح صفحة من القائمة، أو تكبير الشاشة: القائمة تنقفل
+    window.addEventListener('pageshow', function (e) { if (e.persisted && !nav.hidden) setMenu(false); });
   }
 
   // ---------- نافذة الشخص (السيرة الذاتية) ----------
@@ -149,11 +156,24 @@
   // data-lx-tone على القسم أو على جزء منه. data-lx-line: وين يكتمل التبدّل من ارتفاع الشاشة، وdata-lx-z: طول التدرّج (بالشاشات).
   // ألوان الكلام (‎--lx-fg النص، ‎--lx-fg2 النص الهادي، ‎--lx-ac اللون الأخضر) تنحسب من لون الخلفية في نفس اللحظة، فالتباين 4.5:1 محفوظ حتى في نص التدرّج.
   var site = document.querySelector('.site'), tones = [].slice.call(document.querySelectorAll('[data-lx-tone]')), onTone = [];
+  // الصفحات المشتركة (القصة، الأخبار، النشرة، التواصل...) بلا data-lx-tone: الواجهة داكنة، وأقسامها تتبدّل بنفس طريقة الرئيسية
+  if (!tones.length) {
+    var ph = document.querySelector('main > .pagehead'), secs = [].slice.call(document.querySelectorAll('main > section'));
+    if (ph && secs.length) {
+      var CYC = ['white', 'deep', 'light', 'dark'], per = secs.length > 4 ? 2 : 1;
+      ph.setAttribute('data-lx-auto', 'dark'); tones.push(ph);
+      secs.forEach(function (s, i) { s.setAttribute('data-lx-auto', CYC[Math.floor(i / per) % 4]); if (!i) { s.setAttribute('data-lx-line', '.2'); s.setAttribute('data-lx-z', '.22'); } else s.setAttribute('data-lx-z', '.45'); tones.push(s); });
+      root.classList.add('lx-auto');
+    }
+  }
+  var toneOf = function (el) { return el.getAttribute('data-lx-tone') || el.getAttribute('data-lx-auto'); };
   var ldr = document.querySelector('.ldr'); if (ldr && tones.length) { ldr.setAttribute('data-lx-tone', 'deep'); tones.push(ldr); tones.sort(function (x, y) { return x.compareDocumentPosition(y) & 4 ? -1 : 1; }); }
   if (site && tones.length) {
     var probe = document.createElement('i'); probe.style.display = 'none'; site.appendChild(probe);
     var rgb = function (v) { probe.style.color = v; var c = getComputedStyle(probe).color, n = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return /color\(srgb/.test(c) ? n.slice(0, 3).map(function (x) { return x * 255; }) : n.slice(0, 3); };
-    var PAL = { dark: rgb('var(--lx-ink)'), deep: rgb('var(--lx-deep)'), light: rgb('var(--mint)'), white: rgb('var(--white)'), paper: rgb('color-mix(in srgb, var(--mint) 45%, #fff)') };
+    // ألوان المشاهد من luxe.css (‎--lx-p-*): للفاتح مجموعة وللداكن مجموعة، والتبدّل بينها مع النزول واحد
+    var PAL = {}, pal = function () { ['dark', 'deep', 'light', 'white', 'paper'].forEach(function (k) { PAL[k] = rgb('var(--lx-p-' + k + ')'); }); };
+    pal();
     var INK = rgb('var(--lx-ink)'), WHITE = [255, 255, 255], onDark = [rgb('var(--citrus)'), rgb('var(--pastel)')], onLight = [rgb('var(--green-lo)'), rgb('var(--emerald)')];
     var lum = function (c) { var f = c.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
     var ratio = function (x, y) { var a = lum(x), b = lum(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
@@ -177,11 +197,11 @@
       var vh = window.innerHeight, y = window.scrollY, i = 0;
       var at = function (k) { return y + vh * numOf(tones[k], 'data-lx-line', 0.62); };
       for (var k = 0; k < tops.length; k++) if (tops[k] <= at(k)) i = k;
-      var a = tones[i].getAttribute('data-lx-tone'), c = PAL[a] || PAL.dark, tone = a;
+      var a = toneOf(tones[i]), c = PAL[a] || PAL.dark, tone = a;
       var nx = tones[i + 1];
       if (nx) { // نقترب من القسم الجاي: نمزج اللونين
         var Z = vh * numOf(nx, 'data-lx-z', 0.9), t = (at(i + 1) - (tops[i + 1] - Z)) / Z;
-        if (t > 0) { t = Math.min(1, t); t = t * t * (3 - 2 * t); var b = nx.getAttribute('data-lx-tone'), d = PAL[b] || PAL.dark; c = Math.abs(lum(c) - lum(d)) > 0.4 ? mix(mix(c, VIA, t), mix(VIA, d, t), t) : mix(c, d, t); if (t > 0.5) tone = b; }
+        if (t > 0) { t = Math.min(1, t); t = t * t * (3 - 2 * t); var b = toneOf(nx), d = PAL[b] || PAL.dark; c = Math.abs(lum(c) - lum(d)) > 0.4 ? mix(mix(c, VIA, t), mix(VIA, d, t), t) : mix(c, d, t); if (t > 0.5) tone = b; }
       }
       var o = inkFor(c), col = css(o.bg);
       if (col !== lastCol) {
@@ -196,6 +216,7 @@
     var onT = function () { if (!tTick) { tTick = true; requestAnimationFrame(blend); } };
     measureT(); blend();
     window.addEventListener('scroll', onT, { passive: true });
+    window.addEventListener('lx:mode', function () { pal(); blend(); });
     window.addEventListener('resize', function () { measureT(); onT(); });
     window.addEventListener('load', function () { measureT(); onT(); });
     if (window.ResizeObserver) new ResizeObserver(function () { measureT(); onT(); }).observe(document.body);
@@ -346,7 +367,7 @@
       hit.sort(function (x, y) { return (x.c.indexOf(qc) === 0 ? 0 : 1) - (y.c.indexOf(qc) === 0 ? 0 : 1); });
       people.forEach(function (y) { y.b.hidden = hit.length > 0 && hit.indexOf(y) < 0; y.b.tabIndex = -1; }); (hit[0] || people[0]).b.tabIndex = 0; rib.scrollLeft = 0;
       put(hit[0] || null);
-      mHint.textContent = !hit.length ? 'ما لقينا الاسم. جرّب الاسم الأول بس.' : hit.length > 1 ? 'لقينا أكثر من اسم. كمّل الكتابة أو اختر اسمك من الشريط.' : 'هذي بطاقتك، صوّرها وشاركها.';
+      mHint.textContent = !hit.length ? 'لم نجد الاسم. جرّب كتابة الاسم الأول فقط.' : hit.length > 1 ? 'وجدنا أكثر من اسم. أكمل الكتابة أو اختر اسمك من الشريط.' : 'هذه بطاقتك، فصوّرها وشاركها.';
     };
     mIn.addEventListener('input', find);
     rib.addEventListener('keydown', function (e) {
@@ -407,13 +428,19 @@
       var tall = vid.getAttribute('data-src-tall') && matchMedia('(orientation: portrait)').matches;
       vid.addEventListener('playing', function () { vid.classList.add('on'); }, { once: true });
       // على الكمبيوتر يبدأ لما يتحمّل منه ما يكفي (أو بعد 8 ثواني)، عشان ما يقطّع أول ما يشتغل، ويوقف والواجهة خارج الشاشة
-      var ready = !fine, seen = true;
-      var run = function () { if (!ready || !seen) return; var p = vid.play(); if (p && p.catch) p.catch(function () {}); };
+      var ready = !fine, onScreen = true, held = false, vp = document.querySelector('[data-lx-vp]');
+      var run = function () { if (!ready || !onScreen || held) return; var p = vid.play(); if (p && p.catch) p.catch(function () {}); };
       var go = function () { if (!ready) { ready = true; run(); } };
       if (fine) { vid.preload = 'auto'; vid.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 8000); }
       vid.src = vid.getAttribute(tall ? 'data-src-tall' : 'data-src'); // نسخة طولية للجوال
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) run(); else vid.pause(); }).observe(vid.closest('.lx-hero') || vid);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; if (onScreen) run(); else vid.pause(); }).observe(vid.closest('.lx-hero') || vid);
       run();
+      // زر الإيقاف والتشغيل: كل حركة أطول من خمس ثوانٍ لها زر
+      if (vp) vid.addEventListener('playing', function () { vp.hidden = false; }, { once: true });
+      if (vp) vp.addEventListener('click', function () {
+        held = !held; if (held) vid.pause(); else run();
+        vp.classList.toggle('off', held); vp.setAttribute('aria-label', vp.getAttribute(held ? 'data-play' : 'data-pause'));
+      });
     }
   }
 

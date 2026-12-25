@@ -4,7 +4,6 @@ import '../styles/looks.css';
 import '../styles/peak.css';
 import '../styles/note.css';
 import '../styles/luxe.css';
-import '../styles/luxe-ideas.css';
 import '../styles/city.css';
 import '../styles/crowd.css';
 import '../styles/rise.css';
@@ -121,9 +120,7 @@ const hasSide = peak || mside;
 const sideNav = hasSide ? await siteNav(mside ? {} : SIDE_NAMES) : [];
 // الشكل الرابع «فخم» (luxe، ربى): رأس شفاف فوق الواجهة السينمائية، وقائمة تغطي الشاشة بدل القائمة الجانبية، وتمرير ناعم على الكمبيوتر.
 const luxe = look === 'luxe' && !en;
-// إضافات «فخم مع الأفكار الإبداعية» فقط: زر الفاتح والداكن، والبحث، وإصلاح التباين (luxe-ideas.css وluxe-ideas.js). «فخم» الأصلي ما يتغيّر.
-// بلا اختيار محفوظ كل صفحة تفتح على تصميمها الأصلي: صفحات الأشخاص فاتحة، والباقي داكن. وجهاز وضعه داكن يفتحها كلها داكنة.
-const luxeX = luxe && ideasOn();
+// الفاتح والداكن: زر في الرأس وزر في القائمة (luxe.css وluxe-ideas.js). الفاتح هو تصميم ربى الأصلي، والداكن نفس المشاهد بألوان داكنة.
 // قائمة «فخم» مختصرة بطلب ربى: الفريق داخل «من نحن»، والأخبار مع الفعاليات، و«المعرفة» اسمها «الأبحاث». نفس القائمة في التذييل.
 const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   { t: '', l: 'الرئيسية' },
@@ -239,14 +236,9 @@ const fontCss = `
           var dd = document.documentElement;
           if (!dd.classList.contains('look-modern') && !dd.classList.contains('look-peak') && !dd.classList.contains('look-note') && !dd.classList.contains('look-luxe') && !dd.classList.contains('look-city') && !dd.classList.contains('look-crowd') && !dd.classList.contains('look-rise') && !dd.classList.contains('look-game') && !dd.classList.contains('look-line') && !dd.classList.contains('look-brand') && !dd.classList.contains('look-mint')) dd.classList.add('still');
           else if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) dd.classList.add('js-motion'); } catch (e) {}</script>
-      {luxeX && <script is:inline define:vars={{ lightPage: ['about', 'team', 'experts', 'alumni'].some((t) => isCurrent(t, path)) }}>
-        document.documentElement.ficMode = function () {
-          var v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {}
-          if (v === 'dark' || v === 'light') return v === 'dark';
-          return !lightPage || Boolean(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-        };
-        document.documentElement.classList.toggle('dm', document.documentElement.ficMode());
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#04130C'); // الرأس داكن في الوضعين
+      {luxe && <script is:inline>
+        // «فخم»: بلا اختيار محفوظ يفتح على ألوانه الأصلية (لا يتبع وضع الجهاز، طلب ربى). الداكن باختيار الزائر فقط
+        (function () { var v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} document.documentElement.classList.toggle('dm', v === 'dark'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#04130C'); })();
       </script>}
       <a class="skip" href="#main">{T.skip}</a>
       {settings?.showDraftBanner && <div class="draft"><div class="wrap"><span>نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع.{hasSamples && ' كل ما كُتب عليه «(مثال)» محتوى تجريبي لعرض الشكل فقط.'}</span>
@@ -295,12 +287,11 @@ const fontCss = `
             </ul>
           </nav>
           <div class="lx-act">
-            {luxeX && <Search />}
-            {luxeX && <button class="lx-mode" type="button" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>}
+            <button class="lx-mode" type="button" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
             <a class="lang" href={page('en', path)} lang="en" hreflang="en" data-short aria-label="English">EN</a>
             {cta
               ? <a class="lx-cta" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a>
-              : <a class="lx-cta" href={page('membership', path)}>{T.join}</a>}
+              : joinOpen && <a class="lx-cta" href={page('membership', path)}>{T.join}</a>}
             <button class="lx-menu" type="button" aria-expanded="false" aria-controls="lx-nav"><span class="lx-ml">{T.menu}</span><span class="lx-bars" aria-hidden="true"><i></i><i></i></span></button>
           </div>
         </header>
@@ -312,7 +303,7 @@ const fontCss = `
           </nav>
           <div class="lx-nav-foot">
             <p>{T.aff}</p>
-            {luxeX ? <button class="lx-mode" type="button" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button> : <button class="mode" type="button" aria-pressed="false" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>}
+            <button class="lx-mode" type="button" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
             {social.length > 0 && <ul>{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
           </div>
         </div>
@@ -610,7 +601,7 @@ const fontCss = `
       <script is:inline set:html={shellJs}></script>
       {progress && <script is:inline set:html={readbarJs}></script>}
       {luxe && <script is:inline set:html={lenisJs}></script>}
-      {luxeX && <script is:inline set:html={luxeIdeasJs}></script>}
+      {luxe && <script is:inline set:html={luxeIdeasJs}></script>}
       {luxe && <script is:inline set:html={luxeJs}></script>}
       {city && <script is:inline set:html={cityJs}></script>}
       {crowd && <script is:inline set:html={crowdJs}></script>}

@@ -1,0 +1,41 @@
+---
+// «ألبوم اللقاءات» في شكل «فخم»: شريط فيلم بلقطات مرقّمة، لقطة لكل لقاء سابق له صورة. اختيار اللقطة يعرض صورتها كبيرة مع العنوان والتاريخ.
+// التبويبات من src/scripts/tabs.js (لوحة المفاتيح بالأسهم). بدون جافاسكربت: الشريط روابط، وكل الصور ظاهرة تحته.
+import { getCollection } from 'astro:content';
+import { loadEvents } from '../lib/events';
+import { asset, page } from '../lib/url';
+import { dims } from '../lib/img';
+import { arDate, todayRiyadh } from '../lib/format';
+const path = Astro.url.pathname;
+const t = +todayRiyadh();
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const list = await Promise.all((await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date)
+  .map((e) => { const p = photos.find((x) => x.event === e.slug); return { e, src: p?.image ?? e.image, alt: p?.caption ?? e.title }; })
+  .filter((x) => x.src).map(async (x) => ({ ...x, d: await dims(x.src) })));
+const no = (i: number) => String(i + 1).padStart(2, '0');
+---
+{list.length > 1 && (
+  <section class="lx-sec lx-film" id="album" aria-labelledby="lx-film" data-lx-tone="deep">
+    <div class="lx-wrap">
+      <h2 class="lx-kc" id="lx-film">ألبوم اللقاءات</h2>
+      <div data-tabs data-lx-film>
+        <div class="stage">
+          {list.map((x, i) => (
+            <figure id={`film-${x.e.slug}`} role="tabpanel" aria-labelledby={`film-t-${x.e.slug}`}>
+              <div class:list={['fr', { tall: (x.d.height ?? 0) > (x.d.width ?? 1) }]} style={`--im:url(${asset(x.src!, path)})`}><img src={asset(x.src!, path)} alt={x.alt} width={x.d.width} height={x.d.height} loading="lazy" /></div>
+              <figcaption><span class="no" dir="ltr" aria-hidden="true">{no(i)}</span><b>{x.e.title}</b><span>{arDate(x.e.date)}</span><a class="lx-more" href={page(`events/${x.e.slug}`, path)}>صفحة الفعالية</a></figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="reel" role="tablist" aria-label="اختر لقاءً من الألبوم" data-lenis-prevent-touch>
+          {list.map((x, i) => (
+            <a role="tab" href={`#film-${x.e.slug}`} id={`film-t-${x.e.slug}`} aria-controls={`film-${x.e.slug}`} aria-selected={i === 0 ? 'true' : 'false'} aria-label={x.e.title}>
+              <img src={asset(x.src!, path)} alt="" width={x.d.width} height={x.d.height} loading="lazy" /><span dir="ltr" aria-hidden="true">{no(i)}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <p class="end"><a class="lx-more" href={page('albums', path)}>كل الألبومات</a></p>
+    </div>
+  </section>
+)}
