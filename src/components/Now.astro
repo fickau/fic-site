@@ -2,7 +2,7 @@
 // «الآن في النادي» (فكرة عبدالرحمن، 25 ديسمبر): خانة ثابتة أول الرئيسية في كل الأشكال. لا تختفي أبدًا، ومحتواها يتبدل من نفسه:
 // 1) العضوية الأساسية مفتوحة: «انضم للنادي». 2) مغلقة وفيه فعالية قادمة: الفعالية وزر تسجيلها. 3) لا هذا ولا ذاك: التنبيه وتقويم النادي.
 // النصوص من محتوى النادي نفسه (العضوية الأساسية والفعالية القادمة). الموقع ثابت، فلو مرّ تاريخ الفعالية قبل البناء التالي
-// يبدّل السكربت الصغير تحت الحالة 2 إلى الحالة 3. التنسيق الأساسي في src/styles/global.css (.now)، وكل شكل يلبسها لباسه.
+// يبدّل السكربت الصغير تحت الحالة 2 إلى الحالة 3. التنسيق الأساسي في src/styles/global.css (.now-box)، وكل شكل يلبسها لباسه.
 import { getCollection } from 'astro:content';
 import { loadEvents } from '../lib/events';
 import { page, asset } from '../lib/url';
@@ -19,7 +19,7 @@ const live = Boolean(process.env.SITE_URL);
 const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
 const line = next ? ([arDate(next.date), next.time, next.place].filter(Boolean) as string[]) : [];
 ---
-<section class="now" aria-labelledby="now-k" data-now>
+<section class="now-box" aria-labelledby="now-k" data-now>
   <p class="now-k" id="now-k"><i aria-hidden="true"></i>الآن في النادي</p>
   {joinOpen && (
     <div class="now-b">
