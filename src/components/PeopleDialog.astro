@@ -8,7 +8,7 @@ import raw from '../styles/people.css?raw';
 import js from '../scripts/people.js?raw';
 interface Props { groups: PersonGroup[]; label: string }
 const { groups, label } = Astro.props;
-const css = ideasOn() ? raw : raw.replace(/\/\* ideas-only[\s\S]*?\/\* ideas-end \*\/\n?/g, '');
+const css = raw;
 let k = 0;
 const people = groups.flatMap((g) => g.members.map((m, j) => ({ m, g, j, i: k++ })));
 ---

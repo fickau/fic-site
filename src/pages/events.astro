@@ -3,13 +3,10 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import EventCard from '../components/EventCard.astro';
 import Dated from '../components/Dated.astro';
-import Meetings from '../components/Meetings.astro';
-import EventsMint from '../components/EventsMint.astro';
 import { lookOf } from '../lib/looks';
-import { getEntry } from 'astro:content';
+import { getEntry, getCollection } from 'astro:content';
 import { loadEvents } from '../lib/events';
 import { asset, page } from '../lib/url';
-import { KINDS, sumOf } from '../lib/kinds';
 import Icon from '../components/Icon.astro';
 import { todayRiyadh } from '../lib/format';
 import EventsLuxe from '../components/EventsLuxe.astro';
@@ -17,13 +14,18 @@ const all = await loadEvents();
 const path = Astro.url.pathname;
 const live = Boolean(process.env.SITE_URL);
 const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
-const rec = (await getEntry('record', 'index'))?.data;
 const xUrl = (await getEntry('site', 'index'))?.data.social.x;
 const t = +todayRiyadh();
 const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
 const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
-// قسم لكل نوع من البرامج (src/lib/kinds.ts)، والنوع بلا فعاليات سابقة ولا أرقام ما يطلع. id القسم ثابت: القوائم تروح له.
-const kinds = KINDS.map((k) => ({ k, list: past.filter((e) => e.kind === k.key), rec: rec?.[k.list] ?? [] })).filter((x) => x.list.length || x.rec.length);
+// أقسام الفعاليات السابقة (قرار اجتماع 24 ديسمبر): «الفعاليات» تبقى، والدورات والورش تحت «البرامج». id القسم ثابت: القوائم تروح له.
+// «البرامج» يفتح ببرامج النادي نفسها (من «برامج النادي» في لوحة التحرير)، وتحتها الدورات والورش السابقة.
+const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y) => x.order - y.order);
+const sections = [
+  { id: 'meetings', title: 'اللقاءات', keys: ['meeting'] },
+  { id: 'programs', title: 'البرامج', keys: ['course', 'workshop'] },
+  { id: 'visits', title: 'الزيارات', keys: ['visit'] },
+].map((x) => ({ ...x, list: past.filter((e) => x.keys.includes(e.kind)) })).filter((x) => x.list.length || (x.id === 'programs' && programs.length));
 const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
 {luxe ? <EventsLuxe /> :
@@ -48,26 +50,21 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; //
       </div>
     </div>
   </section>
-  {lookOf((await getEntry('site', 'index'))?.data.look) === 'mint' ? <EventsMint /> : kinds.map(({ k, list, rec: nums }) => <>
-    <section class="band" id={k.list} data-kind={k.key}>
+  {sections.map((x) => (
+    <section class="band" id={x.id}>
       <div class="wrap stack">
-        <h2 class="h2"><span>{k.title}</span></h2>
+        <h2 class="h2"><span>{x.title}</span></h2>
+        {x.id === 'programs' && programs.length > 0 && <ul class="prog">{programs.map((p) => <li><h3>{p.name}</h3><p>{p.summary}</p></li>)}</ul>}
         {/* أول ثلاث فعاليات سابقة، والباقي خلف زر «عرض الكل» (ملاحظة رسيل). بدون جافاسكربت تظهر كلها. */}
-        {list.length > 0 && <div class="evgrid" data-more="3" data-more-label={`عرض كل ${k.title} السابقة (${list.length})`}>{list.map((e) => <EventCard e={e} />)}</div>}
-        {nums.length === 1 && <p class="kindsum"><b>{sumOf(nums)}</b> <span>حالة حضور</span></p>}
+        {x.list.length > 0 && <div class="evgrid" data-more="3" data-more-label={`عرض كل ${x.title} السابقة (${x.list.length})`}>{x.list.map((e) => <EventCard e={e} />)}</div>}
       </div>
     </section>
-    {nums.length > 1 && (
-      <section class="band">
-        <div class="wrap stack">
-          <h2 class="h2"><span>{k.few} {rec!.year} بالأرقام</span></h2>
-          <Meetings tone="white" kind={k.key} />
-        </div>
-      </section>
-    )}
-  </>)}
+  ))}
   <Dated />
 </Base>}
 <style>
-  .kindsum { margin: 0; display: flex; align-items: baseline; gap: .5rem; } .kindsum b { font-family: var(--latin); font-weight: 500; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); line-height: 1; color: var(--link); }
+  .prog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+  .prog li { background: var(--mint); border-top: 3px solid var(--vivid); padding: 1.1rem 1.25rem 1.25rem; display: grid; gap: .35rem; align-content: start; }
+  .prog h3 { margin: 0; font-size: 1.1875rem; line-height: 1.4; font-weight: 700; color: var(--head); }
+  .prog p { margin: 0; line-height: 1.75; }
 </style>

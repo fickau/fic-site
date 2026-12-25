@@ -15,7 +15,7 @@ const N = quiz.questions.length;
 const stretched = quiz.title === 'وين أنت على الخط؟' ? 'ويـــن أنـــت علـــى الخـــط؟' : quiz.title;
 // وجهات «خطوتك التالية»
 const TO: Record<string, string> = {
-  newsletter: page('newsletter', path), events: page('events', path), knowledge: page('knowledge', path), programs: page('about', path) + '#programs',
+  newsletter: page('newsletter', path), events: page('events', path), knowledge: page('knowledge', path), programs: page('events', path) + '#programs',
   membership: page('membership', path), team: page('team', path), calc: page('', path) + '#calc', contact: page('contact', path),
 };
 // مواضع المحطات الأربع على الخط الصاعد (نفس مواضعها في واجهة الرئيسية)

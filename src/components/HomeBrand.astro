@@ -15,7 +15,7 @@ import Leader from './Leader.astro';
 import OtherPrograms from './OtherPrograms.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
-const { nextEvent, tracks } = await loadHome();
+const { about, nextEvent, tracks } = await loadHome();
 const rec = (await getEntry('record', 'index'))?.data;
 const every = rec?.meetings ?? [], meets = every.slice(-CAP), skip = every.length - meets.length;
 const total = every.reduce((s, m) => s + m.count, 0), N = meets.length, top = Math.max(1, ...meets.map((m) => m.count));
@@ -47,7 +47,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
         <span class="br-l br-l1" aria-hidden="true"><i class="br-st"></i><span class="br-m"><span>جيـــلٌ واعٍ،</span></span></span>
         <span class="br-l br-l2" aria-hidden="true"><i class="br-st"></i><span class="br-m"><span>اقتصـــادٌ مزدهـــر</span></span></span>
       </h1>
-      <p class="br-lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+      <p class="br-lead">{about.vision}</p>
       <p class="br-act"><a class="br-btn" href={page('membership', path)}><i class="br-tri" aria-hidden="true"></i>انضم للنادي</a><a class="br-a" href={page('about', path)}>من نحن</a></p>
     </div>
   </section>

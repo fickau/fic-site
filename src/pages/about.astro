@@ -2,30 +2,24 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
-import Mark from '../components/Mark.astro';
-import Pillars from '../components/Pillars.astro';
 import Photos from '../components/Photos.astro';
 import Values from '../components/Values.astro';
-import { getEntry, getCollection } from 'astro:content';
-import { asset } from '../lib/url';
-import { iconFor } from '../lib/home';
+import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import AboutLuxe from '../components/AboutLuxe.astro';
 const a = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
-const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y) => x.order - y.order);
 // الشكل الرابع «فخم» له صفحة «من نحن» خاصة (src/components/AboutLuxe.astro)
 const luxe = lookOf(settings?.look) === 'luxe';
 ---
 <Base title="من نحن" description="نبذة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: الرؤية، الرسالة، الأهداف، ومجالات العمل.">
   {luxe ? <AboutLuxe /> : <>
-  <PageHead text="من نحن" stretched="من نحـــن" lead={a.tagline ?? 'نادٍ طلابي بجامعة الملك عبدالعزيز للمهتمين بالمال والاستثمار.'} />
+  <PageHead text="من نحن" stretched="من نحـــن" lead={a.tagline ?? 'جيلٌ واعٍ، اقتصادٌ مزدهر.'} />
   <section class="sec white">
     <div class="wrap">
       <div class="about-top">
         <div class="main">
           <p class="lead">{a.intro}</p>
-          {settings && settings.stats.length >= 2 && <ul class="tiles two">{settings.stats.map((s) => <li><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>}
         </div>
         {(a.base || a.milestones.length > 0) && (
           <aside class="mc a-side">
@@ -56,66 +50,14 @@ const luxe = lookOf(settings?.look) === 'luxe';
       <Photos />
     </div>
   </section>
-  {/* كيف يعمل النادي: الاستراتيجية والمجالات والبرامج وقنوات التنفيذ في قسم واحد بتبويبات، بدل أربعة أقسام طويلة تحت بعض.
-       الروابط القديمة (about#programs و about#strategy) تفتح التبويب نفسه. بدون جافاسكربت تظهر الأربعة تحت بعض. */}
-  <section class="sec mint">
-    <div class="wrap" data-tabs>
-      <header class="st"><h2><Icon name="up-right" />كيف يعمل النادي</h2><p>الاستراتيجية، والمجالات، والبرامج، وقنوات التنفيذ</p></header>
-      <div class="cats" role="tablist" aria-label="كيف يعمل النادي">
-        {a.strategy && a.strategy.pillars.length > 0 && <a role="tab" href="#strategy" id="strategy-t" aria-controls="strategy" aria-selected="true">استراتيجية {a.strategy.period}</a>}
-        <a role="tab" href="#fields" id="fields-t" aria-controls="fields" aria-selected="false">المجالات</a>
-        {programs.length > 0 && <a role="tab" href="#programs" id="programs-t" aria-controls="programs" aria-selected="false">البرامج</a>}
-        <a role="tab" href="#channels" id="channels-t" aria-controls="channels" aria-selected="false">قنوات التنفيذ</a>
-      </div>
-      {a.strategy && a.strategy.pillars.length > 0 && (
-        <div class="how-p" role="tabpanel" id="strategy" aria-labelledby="strategy-t">
-          <h3 class="h3">استراتيجية {a.strategy.period}{a.strategy.pillars.length === 3 && <span class="how-sub">: ثلاث ركائز، لكل ركيزة هدف استراتيجي واحد</span>}</h3>
-          {a.strategy.intro && <p class="lead">{a.strategy.intro}</p>}
-          {a.strategy.figures.length > 0 && <ul class="tiles w">{a.strategy.figures.map((s) => <li><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>}
-          <Pillars full white />
-        </div>
-      )}
-      <div class="how-p" role="tabpanel" id="fields" aria-labelledby="fields-t">
-        <h3 class="h3">مجالات النادي<span class="how-sub">: {a.fields.length === 6 ? 'ستة مجالات' : 'مجالات'} تُبنى عليها برامج النادي وأنشطته</span></h3>
-        <div class="cols3 gap-s">{a.fields.map((x) => <div class="mc w"><Mark name={iconFor(x.title)} /><h4 class="h4">{x.title}</h4><p>{x.body}</p></div>)}</div>
-      </div>
-      {programs.length > 0 && (
-        <div class="how-p" role="tabpanel" id="programs" aria-labelledby="programs-t">
-          <h3 class="h3">برامج النادي</h3>
-          <div class="cols3 gap-s">
-            {programs.map((x) => (
-              <div class="mc w">
-                <Mark name={iconFor(x.name)} />
-                <h4 class="h4">{x.name}</h4>
-                <p>{x.summary}</p>
-              </div>
-            ))}
-          </div>
-          {a.series.length > 0 && <p class="series"><strong>السلاسل المعرفية:</strong> {a.series.join('، ')}.</p>}
-        </div>
-      )}
-      <div class="how-p" role="tabpanel" id="channels" aria-labelledby="channels-t">
-        <h3 class="h3">قنوات التنفيذ</h3>
-        <div class="cols4 gap-s">{a.channels.map((x) => <div class="mc w"><Mark name={iconFor(x.title)} /><h4 class="h4">{x.title}</h4><p>{x.body}</p></div>)}</div>
-      </div>
-      <p class="more"><a class="btn dark" href={asset('files/club-profile.pdf', Astro.url.pathname)}>افتح الملف التعريفي للنادي</a></p>
-    </div>
-  </section>
   </>}
 </Base>
 
 <style>
-  /* الرؤية والرسالة والأهداف، وكيف يعمل النادي: تبويبات بخط سفلي (نفس تبويبات العضويات) */
+  /* الرؤية والرسالة والأهداف: تبويبات بخط سفلي (نفس تبويبات العضويات) */
   .vmg { margin-top: 2rem; display: grid; gap: 1.25rem; }
   .vmg-p { display: grid; gap: .6rem; max-width: 46rem; }
   .vmg-p p { margin: 0; font-size: 1.125rem; }
   :global(.tabs-on) .vmg-p .h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .how-p { display: grid; gap: 1.1rem; padding-top: 1.5rem; }
-  .how-p .h3 { margin: 0; }
-  .how-sub { font-weight: 400; color: var(--muted); font-size: 1rem; }
-  .how-p .lead { margin: 0; }
-  .how-p .tiles { margin: 0; }
-  .how-p .series { margin: 0; }
-  .how-p .h4 { font-size: 1.1875rem; }
 </style>
 

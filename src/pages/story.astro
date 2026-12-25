@@ -1,12 +1,26 @@
 ---
-// «قصة التأسيس»: معنى شعار النادي، ومن أسّسه (قرار اجتماع 8 ديسمبر).
+// «قصة التأسيس»: القصة بشكل صفحة ربى (قرار اجتماع 24 ديسمبر)، ثم معنى شعار النادي، ثم المؤسسون.
+// نص القصة من «من نحن» (story وstoryLabels وstoryMarks). النص النهائي يرسله حازم، وينحط هناك فيظهر هنا وفي «فخم» معًا.
 // معنى الشعار من دليل هوية النادي (FIC_Design_Kit_v5)، وأجزاؤه الثلاثة صور مقصوصة من الدليل نفسه.
-// المؤسسان من «كلمة القيادة» في تقرير لجنة الأبحاث (10 ديسمبر 2026). سنة التأسيس ما وصلت، فمكانها معلَّم.
+// المؤسسان من «كلمة القيادة» في تقرير لجنة الأبحاث (10 ديسمبر 2026). سنة التأسيس لم تصل، فمكانها معلَّم.
 // «صنّاع الموقع» مؤجل بطلب مسؤول المشروع (12 ديسمبر).
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { asset } from '../lib/url';
+import { getEntry } from 'astro:content';
 const path = Astro.url.pathname;
+const a = (await getEntry('about', 'index'))!.data;
+// نفس تقسيم «فخم»: السطر الأول سؤال، ثم فقرات لكل واحدة عنوان، ثم الخاتمة، ثم الشعار اللفظي. العبارات الأساسية (storyMarks) تتظلل.
+const lines = (a.story ?? '').split('\n').filter(Boolean);
+const [first, ...rest] = lines;
+const motto = rest.length > 1 ? rest[rest.length - 1] : undefined;
+const close = rest.length > 2 ? rest[rest.length - 2] : undefined;
+const body = rest.slice(0, Math.max(0, rest.length - 2));
+const labels = (a.storyLabels ?? []).slice(1);
+const marks = a.storyMarks ?? [];
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
+const q = first ? first.split(/[:：]\s*/) : [];
 const parts = [
   { img: 'brand/logo-idea/support.png', w: 497, h: 263, t: 'الدعم' },
   { img: 'brand/logo-idea/resistance.png', w: 528, h: 444, t: 'المقاومة' },
@@ -17,10 +31,21 @@ const founders = [
   { n: 'حازم بن خالد نياز', r: 'المؤسس ورئيس نادي التمويل والاستثمار' },
 ];
 ---
-<Base title="قصة التأسيس" description="معنى شعار نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ومن أسّسه.">
-  <PageHead text="قصة التأسيس" stretched="قصة التأسيس" lead="معنى شعار النادي، ومن أسّسه." />
+<Base title="قصة التأسيس" description="قصة تأسيس نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ومعنى شعاره، ومن أسّسه.">
+  <PageHead text="قصة التأسيس" stretched="قصة التأسيس" lead={a.storySub ?? 'معنى شعار النادي، ومن أسّسه.'} />
   <section class="band">
     <div class="wrap story">
+      {first && (
+        <article class="st-saga" aria-labelledby="st-saga-h">
+          <h2 class="h2" id="st-saga-h">{a.storyTitle ?? 'قصة التأسيس'}</h2>
+          <blockquote class="st-ask" data-rv>{q.length > 1 ? <><span class="st-lead" set:html={mark(q[0]) + ':'} /><span class="st-q">{q.slice(1).join(': ')}</span></> : <span class="st-q">{first}</span>}</blockquote>
+          <ol class="st-thread">
+            {body.map((t, i) => <li data-rv>{labels[i] && <span class="st-ch">{labels[i]}</span>}<p set:html={mark(t)} /></li>)}
+          </ol>
+          {close && <p class="st-close" data-rv set:html={mark(close)} />}
+          {motto && <p class="st-motto" data-rv>{motto}</p>}
+        </article>
+      )}
       <h2 class="h2">معنى الشعار</h2>
       <p class="lead">يمتزج شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.</p>
       <figure class="logo-idea">
@@ -34,14 +59,6 @@ const founders = [
         <figcaption class="vh">فكرة شعار النادي: الدعم، ثم المقاومة، ثم الانطلاق، تكوّن معًا السهم الصاعد</figcaption>
       </figure>
 
-      <h2 class="h2">كيف بدأ النادي</h2>
-      <div class="tale">
-        <p>بدأت الفكرة من طالب مهتم بالمال والاستثمار، يدور في الجامعة على أحد يناقشه. تنقّل حازم نياز بين مكاتب أعضاء هيئة التدريس، وبعد قرابة عشرين رسالة حصل على لقاء امتد نحو ست ساعات.</p>
-        <p>بعده قضى سنة كاملة في البحث والتحليل، ثم جمع أكاديميين وطلابًا في ورشة عرض فيها ما وصل إليه. وقتها اتضح له أن الجامعة تحتاج مكانًا يجمع المهتمين بهذا المجال.</p>
-        <p>قدّم طلب التأسيس إلى إدارة الجامعة وعمادة شؤون الطلاب، وجاءت الموافقة، وصار النادي مفتوحًا لكل طالب يحمل الشغف نفسه.</p>
-        <p class="src">المصدر: سلسلة «أثر قائد»، جمعية الأندية الطلابية الجامعية.</p>
-      </div>
-
       <h2 class="h2">المؤسسون</h2>
       <ul class="founders">
         {founders.map((f) => <li data-rv><p class="fn">{f.n}</p><p class="fr">{f.r}</p></li>)}
@@ -51,9 +68,18 @@ const founders = [
   </section>
 </Base>
 <style>
-  .tale { max-width: 42rem; margin: 1rem 0 3rem; display: grid; gap: 1rem; line-height: 1.9; }
-  .tale p { margin: 0; }
-  .tale .src { color: var(--muted); font-size: .9375rem; }
+  /* القصة: سؤال، ثم فصول بعناوينها، ثم خاتمة. كل شكل يلبسها لباسه من ملف تنسيقه (html.look-… .st-saga) */
+  .st-saga { max-width: 46rem; margin: 0 0 3rem; display: grid; gap: 1.5rem; }
+  .st-saga .h2 { margin: 0; }
+  .st-ask { margin: 0; padding: 1.1rem 1.35rem; border-inline-start: 4px solid var(--vivid); background: var(--mint); display: grid; gap: .4rem; font-size: 1.1875rem; line-height: 1.8; color: var(--head); }
+  .st-q { font-weight: 700; }
+  .st-thread { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+  .st-thread li { display: grid; gap: .4rem; padding-inline-start: 1.25rem; border-inline-start: 2px solid var(--line); }
+  .st-ch { justify-self: start; font-weight: 700; color: var(--link); }
+  .st-thread p, .st-close, .st-motto { margin: 0; line-height: 1.95; }
+  .st-saga :global(mark) { background: linear-gradient(transparent 62%, var(--pastel) 62%); color: inherit; padding: 0 .1em; }
+  .st-close { font-size: 1.1875rem; font-weight: 500; color: var(--head); }
+  .st-motto { font-size: 1.375rem; font-weight: 700; color: var(--head); }
   .logo-idea { margin: 1.5rem 0 3rem; background: var(--mint); padding: 2rem 1.5rem; display: grid; justify-items: center; gap: 1.25rem; }
   .parts { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; flex-wrap: wrap; }
   .part { display: grid; justify-items: center; gap: .6rem; }

@@ -2,88 +2,39 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { getCollection, getEntry } from 'astro:content';
-import { lookOf, ideasOn } from '../lib/looks';
+import { lookOf } from '../lib/looks';
 import TeamLuxe from '../components/TeamLuxe.astro';
 import TeamSections from '../components/TeamSections.astro';
-import PersonCard from '../components/PersonCard.astro';
 import PeopleDialog from '../components/PeopleDialog.astro';
 import { isPair, numbered } from '../lib/people';
 // الشكل الرابع «فخم» له صفحة فريق خاصة بنفس أقسام «من نحن» (src/components/TeamLuxe.astro)
 const look = lookOf((await getEntry('site', 'index'))?.data.look);
 const luxe = look === 'luxe';
-// نسخ «مع الأفكار الإبداعية»: أقسام بالبطاقات بدل المخطط، ومعها الخبراء والخريجون (src/components/TeamSections.astro)
-const sections = ideasOn() && !luxe;
+// الهيكلة المعتمدة (قرار اجتماع 24 ديسمبر، كما في صفحة ربى): قيادة النادي، ثم قادة الأقسام واللجان بترتيب ثابت، ثم الخبراء والخريجون.
+// البطاقات والأقسام من src/components/TeamSections.astro، ونافذة السيرة من PeopleDialog.
 const all = (await getCollection('team')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const lead = all.find((u) => u.group === 'leadership')!;
-const [president, vpStudents, vpFemale] = lead.members;
+const [president, , vpFemale] = lead.members;
 const supervisor = all.find((u) => u.group === 'supervisor')?.members[0];
-const of = (g: string) => all.filter((u) => u.group === g);
-// شريط بأسماء الأقسام واللجان يمشي مع تمرير الزائر (طلب 12 ديسمبر). الحركة بيد الزائر، وتوقف مع «تقليل الحركة».
-const units = [...of('students'), ...of('female-students'), ...of('committee')].map((u) => u.unit);
-const strip = [...units, ...units, ...units];
-// كل شخص له بطاقة تفتح نافذته، والتنقل داخل مجموعته: القيادة، أو قسمه، أو مجلسه (src/lib/people.ts)
-const leaders = [...(supervisor ? [supervisor] : []), ...lead.members];
-const branches = [
-  { title: vpStudents.role, vp: vpStudents, units: of('students') },
-  { title: vpFemale.role, vp: vpFemale, units: of('female-students') },
-  { title: 'لجان ترتبط برئيس النادي', vp: undefined, units: of('committee') },
-];
-const tiers = sections ? (await getCollection('membership')).map((m) => m.data) : [];
-const boards = sections ? (await getCollection('boards')).map((b) => b.data).sort((a, b) => a.order - b.order)
-  .map((b) => ({ ...b, count: tiers.find((t) => t.code === b.code)?.members, id: b.code === 'EXP' ? 'experts' : 'alumni', kind: b.code === 'EXP' ? 'exp' as const : 'alm' as const })) : [];
+// بطاقات القيادة: المشرف العام، الرئيس، نائبة الرئيس (نفس بطاقات «فخم»)
+const leaders = [supervisor, president, vpFemale].filter((m): m is NonNullable<typeof m> => Boolean(m));
+const ORDER = ['لجنة الأبحاث', 'لجنة الإدارة المالية', 'قسم العلاقات العامة', 'قسم الأنشطة والفعاليات', 'قسم الموارد البشرية', 'قسم الإعلام'];
+const rank = (u: string) => { const i = ORDER.indexOf(u); return i < 0 ? 99 : i; };
+const units = all.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).sort((x, y) => rank(x.unit) - rank(y.unit));
+const tiers = (await getCollection('membership')).map((m) => m.data);
+const boards = (await getCollection('boards')).map((b) => b.data).sort((a, b) => a.order - b.order)
+  .map((b) => ({ ...b, count: tiers.find((t) => t.code === b.code)?.members, id: b.code === 'EXP' ? 'experts' : 'alumni', kind: b.code === 'EXP' ? 'exp' as const : 'alm' as const }));
 const people = [
   { title: 'قيادة النادي', members: leaders },
-  ...branches.flatMap((b) => b.units.map((u) => ({ title: u.unit, members: u.members.filter(isPair) }))),
+  ...units.map((u) => ({ title: u.unit, members: u.members.filter(isPair) })),
   ...boards.map((b) => ({ title: b.title, kind: b.kind, members: b.members })),
 ].filter((g) => g.members.length);
 const no = numbered(people);
 ---
-<Base title="الفريق" description="الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، اللجان، والأقسام في شطري الطلاب والطالبات.">
+<Base title="الفريق" description="الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، قادة الأقسام واللجان، مجلس الخبراء، وشبكة الخريجين.">
   {luxe ? <TeamLuxe /> : <>
   <PageHead text="فريق النادي" stretched="فريـــق النـــادي" lead="الهيكلة الإدارية للنادي: القيادة، اللجان، والأقسام." />
   <PeopleDialog groups={people} label="فريق النادي" />
-  {sections ? <TeamSections leaders={leaders} boards={boards} no={no} groups={branches.filter((b) => b.units.length).map((b) => ({ title: b.title, name: b.vp?.name, units: b.units }))} /> : <>
-  <section class="band">
-    <div class="wrap org">
-      <div class="top">
-        {supervisor && <><PersonCard m={supervisor} i={no(supervisor)} size="lead" /><div class="stem" aria-hidden="true"></div></>}
-        <PersonCard m={president} i={no(president)} size="lead" />
-        <div class="stem" aria-hidden="true"></div>
-      </div>
-      <div class="org-strip" aria-hidden="true"><div class="org-strip-in" data-strip>{strip.map((n) => <span>{n}</span>)}</div></div>
-      <div class="branches">
-        {branches.map((b) => (
-          <section class="branch" aria-label={b.vp ? b.title : 'اللجان'}>
-            {b.vp ? <PersonCard m={b.vp} i={no(b.vp)} size="row" /> : <div class="bl">{b.title}</div>}
-            {b.units.map((u) => (
-              <div class="unit">
-                <h2>{u.unit}</h2>{u.mandate && <p class="mand">{u.mandate}</p>}
-                <ul class="pp-list pp-two">{u.members.filter(isPair).map((m) => <li><PersonCard m={m} i={no(m)} size="sm" /></li>)}</ul>
-                {u.members.some((m) => !isPair(m)) && <dl class="pp-more">{u.members.filter((m) => !isPair(m)).map((m) => <div><dt>{m.role}</dt><dd>{m.name}</dd></div>)}</dl>}
-              </div>
-            ))}
-          </section>
-        ))}
-      </div>
-    </div>
-  </section>
-  <script is:inline>
-    (function () {
-      var el = document.querySelector('[data-strip]');
-      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var box = el.parentNode, ticking = false;
-      function move() {
-        ticking = false;
-        var r = box.getBoundingClientRect(), vh = window.innerHeight || 1;
-        var p = (vh - r.top) / (vh + r.height);
-        p = Math.max(0, Math.min(1, p));
-        el.style.transform = 'translate3d(' + (p * (el.offsetWidth / 3)) + 'px,0,0)';
-      }
-      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(move); } }, { passive: true });
-      window.addEventListener('resize', move);
-      move();
-    })();
-  </script>
-  </>}
+  <TeamSections leaders={leaders} boards={boards} no={no} groups={[{ title: '', units }]} />
   </>}
 </Base>

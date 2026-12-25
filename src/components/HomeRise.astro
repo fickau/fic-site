@@ -71,7 +71,7 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
     <section class="rs-hero" data-stop="hero">
       <div class="rs-say" data-rs-say>
         <h1 class="title rs-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span class="rs-l" style={`--w:${i}`} aria-hidden="true">{l.split(' ').map((w, k) => <>{k ? ' ' : ''}<span>{w}</span></>)}</span>{i ? '' : ' '}</>)}</h1>
-        <p class="rs-lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+        <p class="rs-lead">{about.vision}</p>
         <p class="rs-act"><a class="rs-btn" href={page('membership', path)}>انضم للنادي</a><a class="rs-a" href={page('about', path)}>من نحن</a></p>
         {total > 0 && <p class="rs-sum" data-rs-sumbox>
           <span class="vh">{total}</span><b data-rs-sum aria-hidden="true">{total}</b>

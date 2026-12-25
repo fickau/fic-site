@@ -63,7 +63,6 @@ const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
   <section class="cr-hero" data-cr-box="hero" data-cr-go="hero" data-cr-mark>
     <div class="cr-copy">
       <h1 class="title cr-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span aria-hidden="true" style={`--w:${i}`}>{l}</span>{i ? '' : ' '}</>)}</h1>
-      <p class="cr-lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
       <p class="cr-act"><a class="cr-btn" href={page('membership', path)}>انضم للنادي</a><a class="cr-a" href={page('about', path)}>من نحن</a></p>
     </div>
     <div class="cr-ground"><CrowdField f={wide} set="hero" class="w" /><CrowdField f={narrow} set="hero" class="n" /></div>

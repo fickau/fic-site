@@ -11,7 +11,7 @@ const { look } = Astro.props;
 const path = Astro.url.pathname;
 const p = prefixOf[look];
 const list = await loadNotices();
-const hash: Record<string, [string, string]> = { programs: ['about', '#programs'], join: ['membership', '#join'] };
+const hash: Record<string, [string, string]> = { programs: ['events', '#programs'], join: ['membership', '#join'] };
 const hrefOf = (to: string) => (/^https?:/.test(to) ? to : page((hash[to] ?? [to])[0], path) + (hash[to]?.[1] ?? ''));
 ---
 {list.length > 0 && <div class="spot-an" data-notice>

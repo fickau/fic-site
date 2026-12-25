@@ -5,7 +5,7 @@ import { getCollection } from 'astro:content';
 import { page, isCurrent } from './url';
 
 /** h: مكان داخل الصفحة (مثل #meetings). all: اسم صفحة القسم نفسه داخل قائمته المنسدلة، لو يختلف عن اسم القسم */
-export type NavLink = { t: string; l: string; h?: string; all?: string };
+export type NavLink = { t: string; l: string; h?: string; all?: string; tag?: string };
 export type NavItem = NavLink & { sub: NavLink[] };
 
 const HOME: NavLink = { t: '', l: 'الرئيسية' };
@@ -15,13 +15,19 @@ export const quizLink: NavLink = { t: 'quiz', l: 'وين أنت على الخط�
 const GROUPS: NavLink[][] = [
   [HOME],
   [{ t: 'about', l: 'من نحن' }, { t: 'team', l: 'الفريق' }, { t: 'story', l: 'قصة التأسيس' }],
-  [{ t: 'events', l: 'الفعاليات', all: 'كل الفعاليات' }, { t: 'events', h: '#meetings', l: 'اللقاءات' }, { t: 'events', h: '#courses', l: 'الدورات' }, { t: 'news', l: 'الأخبار' }, { t: 'albums', l: 'الألبومات' }],
+  [{ t: 'events', l: 'الفعاليات', all: 'كل الفعاليات' }, { t: 'events', h: '#meetings', l: 'اللقاءات' }, { t: 'events', h: '#programs', l: 'البرامج' }, { t: 'news', l: 'الأخبار' }, { t: 'albums', l: 'الألبومات' }],
   [{ t: 'knowledge', l: 'المعرفة' }, { t: 'newsletter', l: 'النشرة الأسبوعية' }],
   [{ t: 'membership', l: 'العضويات' }],
   [{ t: 'contact', l: 'التواصل والشراكات' }],
 ];
 // أسماء القائمة الجانبية في «قمة داكنة» و«الورقة» حرفيًا من مواصفة الشكل
 export const SIDE_NAMES: Record<string, string> = { knowledge: 'مكتبة المعرفة', team: 'الهيكل التنظيمي' };
+
+/** وسم بند «العضويات»: «مغلق» ما دامت العضوية الأساسية مغلقة. البند نفسه يبقى في مكانه دائمًا */
+async function tagOf(): Promise<(n: NavLink) => NavLink> {
+  const open = (await getCollection('membership')).some((m) => m.data.code === 'STD' && m.data.open);
+  return (n) => (n.t === 'membership' && !n.h && !open ? { ...n, tag: 'مغلق' } : n);
+}
 
 async function filled() {
   const [events, news, articles] = await Promise.all([getCollection('events'), getCollection('news'), getCollection('articles')]);
@@ -31,9 +37,9 @@ async function filled() {
 
 /** القائمة المجموعة: الأقسام الرئيسية، وداخل كل واحد صفحاته. names: أسماء خاصة بشكل معيّن */
 export async function siteNav(names: Record<string, string> = {}): Promise<NavItem[]> {
-  const shown = await filled();
+  const shown = await filled(), tag = await tagOf();
   return GROUPS.flatMap((g) => {
-    const [top, ...sub] = g.filter(shown).map((n) => ({ ...n, l: names[n.t] ?? n.l }));
+    const [top, ...sub] = g.filter(shown).map((n) => tag({ ...n, l: names[n.t] ?? n.l }));
     return top ? [{ ...top, sub }] : [];
   });
 }

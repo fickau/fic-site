@@ -3,7 +3,7 @@
 // النوع ما يظهر في الموقع إلا لو له فعالية أو رقم حضور، فالنوع الجديد يكفيه تعبئة البيانات.
 export const KINDS = [
   { key: 'meeting', list: 'meetings', title: 'اللقاءات', one: 'لقاء', two: 'لقاءين', few: 'لقاءات', many: 'لقاءً', per: 'للقاء' },
-  { key: 'course', list: 'courses', title: 'الدورات', one: 'دورة', two: 'دورتين', few: 'دورات', many: 'دورة', per: 'للدورة' },
+  { key: 'course', list: 'courses', title: 'البرامج', one: 'دورة', two: 'دورتين', few: 'دورات', many: 'دورة', per: 'للدورة' },
   { key: 'workshop', list: 'workshops', title: 'الورش', one: 'ورشة', two: 'ورشتين', few: 'ورش', many: 'ورشة', per: 'للورشة' },
   { key: 'visit', list: 'visits', title: 'الزيارات', one: 'زيارة', two: 'زيارتين', few: 'زيارات', many: 'زيارة', per: 'للزيارة' },
 ] as const;

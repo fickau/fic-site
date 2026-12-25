@@ -1,6 +1,6 @@
 ---
-// ترتيب صفحة «الفريق» في نسخ «مع الأفكار الإبداعية»: شريط أقسام، ثم القيادة، ثم قادة الأقسام، ثم الخبراء والخريجون.
-// البطاقات نفسها المستخدمة في باقي الأشكال (PersonCard.astro). تنسيق الترتيب في جزء ideas-only من src/styles/people.css.
+// ترتيب صفحة «الفريق» في كل الأشكال ما عدا «فخم»: شريط أقسام، ثم القيادة، ثم قادة الأقسام، ثم الخبراء والخريجون.
+// البطاقات نفسها المستخدمة في باقي الأشكال (PersonCard.astro). التنسيق في src/styles/people.css.
 import PersonCard from './PersonCard.astro';
 import { isPair, type Person } from '../lib/people';
 interface Unit { unit: string; mandate?: string; members: Person[] }
@@ -26,7 +26,7 @@ const jump = [{ id: 'leadership', t: 'قيادة النادي' }, { id: 'units',
       <h2 class="pp-h" id="pp-h-units">قادة الأقسام واللجان</h2>
       {groups.map((g) => (
         <div class="pp-group">
-          <div class="pp-gh"><h3>{g.title}</h3>{g.name && <p>{g.name}</p>}</div>
+          {g.title && <div class="pp-gh"><h3>{g.title}</h3>{g.name && <p>{g.name}</p>}</div>}
           <div class="pp-units">
             {g.units.map((u) => (
               <article class="pp-unit" data-rv>

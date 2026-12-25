@@ -184,7 +184,7 @@ html.look-mint .site .pp-list { gap: 1.75rem 1rem; } @media (max-width: 760px) {
 html.look-mint .site .pp-dlg { --pp-bg: var(--paper); --pp-bd: 0; --pp-ph: var(--mt-tint); border-top: 8px solid var(--citrus); }
 
 /* ideas-only: ترتيب صفحة «الفريق» في نسخ «مع الأفكار الإبداعية» (TeamSections.astro) */
-html.ideas { --pp-top: 0px; scroll-padding-top: calc(var(--pp-top) + 5rem); }
+html:has(.pp-page) { --pp-top: 0px; scroll-padding-top: calc(var(--pp-top) + 5rem); }
 .site .pp-page :is(ul, dd, p, h2, h3, h4) { margin: 0; }
 .site .pp-sec { padding-block: clamp(2.5rem, 2rem + 2.5vw, 4.5rem); }
 .site .pp-sec[id] { scroll-margin-top: 0; }
@@ -245,7 +245,7 @@ html.look-note .site .pp-jump li + li { border-inline-start: 1px dashed var(--vi
 html.look-note .site .pp-gh { padding-top: 1rem; border-top: 2px solid var(--emerald); }
 html.look-note .site .pp-unit { background: var(--white); border: 0; box-shadow: 0 1.5rem 3rem -1.75rem color-mix(in srgb, var(--emerald) 60%, transparent); }
 html.look-note .site .pp-unit header { padding-bottom: 1rem; border-bottom: 1px dashed var(--vivid); }
-@media (prefers-reduced-motion: no-preference) { html.ideas { scroll-behavior: smooth; } .site .pp-jump a { transition: background-color .2s, color .2s; } }
+@media (prefers-reduced-motion: no-preference) { html:has(.pp-page) { scroll-behavior: smooth; } .site .pp-jump a { transition: background-color .2s, color .2s; } }
 @media print { .site .pp-jump { display: none; } }
 /* ideas-end */
 

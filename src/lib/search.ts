@@ -28,7 +28,7 @@ export async function searchIndex(): Promise<Hit[]> {
     a.channels.forEach((x) => out.push({ k: 'قناة تنفيذ', t: x.title, d: cut(x.body), u: 'about#channels' }));
     a.faq.forEach((x) => out.push({ k: 'سؤال شائع', t: x.q, d: cut(x.a), u: '#faq' }));
   }
-  (await getCollection('programs')).forEach((e) => out.push({ k: 'برنامج', t: e.data.name, d: cut(e.data.summary), u: 'about#programs' }));
+  (await getCollection('programs')).forEach((e) => out.push({ k: 'برنامج', t: e.data.name, d: cut(e.data.summary), u: 'events#programs' }));
   (await getCollection('membership')).sort((x, y) => x.data.order - y.data.order).forEach((e) => out.push({ k: 'عضوية', t: e.data.name, d: cut(e.data.audience), u: `membership#track-${e.data.code}` }));
   (await getCollection('events')).sort((x, y) => +y.data.date - +x.data.date).forEach((e) => out.push({ k: 'فعالية', t: e.data.title, d: cut(`${arDate(e.data.date)}${e.data.speaker ? '، ' + e.data.speaker : ''}. ${e.data.summary}`), u: `events/${e.id}` }));
   (await getCollection('articles')).forEach((e) => out.push({ k: e.data.kind, t: e.data.title, d: cut(e.data.summary), u: `knowledge/${e.id}` }));

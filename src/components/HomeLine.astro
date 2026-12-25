@@ -33,7 +33,7 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
       {lines.map((ws, l) => <span class="ln-l" data-ln-l aria-hidden="true">{ws.map((w, i) => <><span class="ln-w" style={`--w:${l * 2 + i}`}><span>{w}</span></span>{i < ws.length - 1 ? ' ' : ''}</>)}</span>)}
     </h1>
     <div class="ln-sub">
-      <p>نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+      <p>{about.vision}</p>
       <p class="ln-act"><a class="ln-btn" href={page('membership', path)}>انضم للنادي</a><a class="ln-a" href={page('about', path)}>من نحن</a></p>
     </div>
     {stops.map((s) => <i class="ln-stop" data-ln-stop aria-hidden="true">{s}</i>)}

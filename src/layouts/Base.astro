@@ -27,6 +27,7 @@ import clipsJs from '../scripts/clips.js?raw';
 import tabsJs from '../scripts/tabs.js?raw';
 import dropJs from '../scripts/drop.js?raw';
 import navJs from '../scripts/nav.js?raw';
+import shellJs from '../scripts/shell.js?raw';
 import readbarJs from '../scripts/readbar.js?raw';
 import lenisJs from 'lenis/dist/lenis.min.js?raw';
 import luxeJs from '../scripts/luxe.js?raw';
@@ -55,6 +56,10 @@ interface Props { title?: string; description: string; image?: string; kicker?: 
 const { title, description, image, kicker, shareTitle, shareLine, shareLine2, ld = [], type = 'website', noindex = false, theme = 'modern', homeVariant, lang = 'ar', progress = false } = Astro.props;
 const en = lang === 'en';
 const cta = en ? null : await mainCta();
+// العضوية الأساسية مغلقة: زر «انضم للنادي» يصير «العضويات»، وبند العضويات في القوائم يحمل وسم «مغلق» (الزائر الدائم لا يتفاجأ باختفائه)
+const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
+// سطر التذييل: رؤية النادي من «من نحن» (قرار اجتماع 24 ديسمبر: التعريف القديم انحذف من الموقع كله)
+const vision = (await getEntry('about', 'index'))?.data.vision ?? '';
 // أشكال الرئيسية المقترحة. بعد اختيار واحد منها تُحذف الصفحات الأخرى وهذا الشريط.
 const lightHead = theme === 'editorial' || theme === 'poster' || theme === 'modern';
 const path = Astro.url.pathname;
@@ -78,9 +83,9 @@ const social = [
 // نصوص القالب بالعربية والإنجليزية. الصفحة الإنجليزية صفحة واحدة مختصرة (src/pages/en.astro).
 const T = en
   ? { aff: 'King Abdulaziz University, Deanship of Student Affairs', dark: 'Dark mode', light: 'Light mode', other: 'العربية', otherTo: '', otherLang: 'ar', join: 'Join the club', joinTo: 'membership', menu: 'Menu', skip: 'Skip to content', navLabel: 'Sections', home: 'Finance & Investment Club, home',
-      foot: 'A central student club under the Deanship of Student Affairs at King Abdulaziz University, bringing together students interested in finance and investment.', legal1: 'Content on this website is educational and is not investment advice or a recommendation.', legal2: 'Finance & Investment Club, King Abdulaziz University.', draft: 'Preview draft. Most of the website is in Arabic.' }
-  : { aff: 'جامعة الملك عبدالعزيز، عمادة شؤون الطلاب', dark: 'الوضع الداكن', light: 'الوضع الفاتح', other: 'English', otherTo: 'en', otherLang: 'en', join: 'انضم للنادي', joinTo: 'membership', menu: 'القائمة', skip: 'انتقل إلى المحتوى', navLabel: 'أقسام الموقع', home: 'نادي التمويل والاستثمار، الصفحة الرئيسية',
-      foot: 'نادٍ طلابي مركزي تابع لعمادة شؤون الطلاب بجامعة الملك عبدالعزيز، يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.', legal1: 'المحتوى المنشور في هذا الموقع تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.', legal2: 'نادي التمويل والاستثمار، جامعة الملك عبدالعزيز.', draft: '' };
+      foot: 'An institutional entity that connects the financial and investment sector with the university community, preparing an aware generation that creates investment opportunities and builds a thriving economy.', legal1: 'Content on this website is educational and is not investment advice or a recommendation.', legal2: 'Finance & Investment Club, King Abdulaziz University.', draft: 'Preview draft. Most of the website is in Arabic.' }
+  : { aff: 'جامعة الملك عبدالعزيز، عمادة شؤون الطلاب', dark: 'الوضع الداكن', light: 'الوضع الفاتح', other: 'English', otherTo: 'en', otherLang: 'en', join: joinOpen ? 'انضم للنادي' : 'العضويات', joinTo: 'membership', menu: 'القائمة', skip: 'انتقل إلى المحتوى', navLabel: 'أقسام الموقع', home: 'نادي التمويل والاستثمار، الصفحة الرئيسية',
+      foot: vision, legal1: 'المحتوى المنشور في هذا الموقع تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.', legal2: 'نادي التمويل والاستثمار، جامعة الملك عبدالعزيز.', draft: '' };
 const navEn = [
   { t: 'en', l: 'Overview' },
   { t: 'en', h: '#offer', l: 'What we offer' },
@@ -126,7 +131,7 @@ const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   ...(events.length || news.length ? [{ t: events.length ? 'events' : 'news', l: 'برامجنا والأخبار', sub: events.length && news.length ? [{ t: 'news', l: 'الأخبار' }] : [] }] : []),
   ...(articles.length ? [{ t: 'knowledge', l: 'الأبحاث' }] : []),
   { t: 'newsletter', l: 'النشرة الأسبوعية' },
-  { t: 'membership', l: 'العضويات' },
+  { t: 'membership', l: joinOpen ? 'العضويات' : 'العضويات (مغلق)' },
 ];
 // الشكل السادس «الحي» (city): شريط علوي نحيف.
 const city = look === 'city' && !en;
@@ -397,11 +402,6 @@ const fontCss = `
           </div>
           {progress && <div class="rb" aria-hidden="true" hidden><i></i></div>}
         </header>
-        <nav class="br-dock" aria-label="تنقل سريع">
-          {[{ t: '', l: 'الرئيسية', i: 'home' }, { t: 'events', l: 'الفعاليات', i: 'calendar' }, { t: 'membership', l: 'العضويات', i: 'card' }].map((n) => <a href={page(n.t, path)} aria-current={isCurrent(n.t, path) ? 'page' : undefined}><Icon name={n.i} /><span>{n.l}</span></a>)}
-          <a class="br-nojs" href="#br-links"><Icon name="menu" /><span>{T.menu}</span></a>
-          <button class="br-menu" type="button" aria-expanded="false" aria-controls="br-nav" hidden><Icon name="menu" /><span>{T.menu}</span></button>
-        </nav>
         <i class="br-wipe" aria-hidden="true"></i>
       </>}
       {mint && <MintTop cta={cta} progress={progress} />}
@@ -480,7 +480,7 @@ const fontCss = `
               </div>
               <nav aria-label={T.navLabel}>
                 {sideNav.map((n, i) => <>
-                  <a href={page(n.t, path)} style={`--n:${i}`} class={n.sub.length > 0 ? 'gt-p' : undefined} aria-current={inGroup(n, path) ? 'page' : undefined}>{n.l}</a>
+                  <a href={page(n.t, path)} style={`--n:${i}`} class={n.sub.length > 0 ? 'gt-p' : undefined} aria-current={inGroup(n, path) ? 'page' : undefined}>{n.l}{n.tag && <small class="nav-tag">{n.tag}</small>}</a>
                   {n.sub.length > 0 && <div class="gt-sub" role="group" aria-label={n.l}><a class="gt-a gt-self" href={page(n.t, path)} aria-current={isHere(n, path) ? 'page' : undefined} hidden>{n.all ?? n.l}</a>{n.sub.map((x) => <a class="gt-a" href={href(x, path)} style={`--n:${i}`} aria-current={isHere(x, path) ? 'page' : undefined}>{x.l}</a>)}</div>}
                 </>)}
               </nav>
@@ -544,7 +544,7 @@ const fontCss = `
               <p class="pill" aria-hidden="true"><b>Finance &amp; Investment Club</b><i></i></p>
               {!luxe && social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
             </div>
-            <nav id={brand ? 'br-links' : undefined} aria-label="روابط التذييل">
+            <nav id="foot-links" aria-label="روابط التذييل">
               <ul>
                 {ownNav ? ownNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
               </ul>
@@ -587,20 +587,27 @@ const fontCss = `
           if (a) window.ficToast(document.documentElement.lang === 'en' ? 'Calendar file downloaded. Open it to add the event.' : 'نزل ملف التقويم. افتحه ويضيف الموعد لتقويمك');
         });
       </script>
-      {!en && !peak && !luxe && !city && !crowd && !rise && !game && !line && !brand && !mint && (
-        <nav class="dock" aria-label="تنقل سريع">
+      {/* الشريط السفلي في الجوال، موحّد في كل الأشكال (قرار عبدالرحمن 25 ديسمبر): زر القائمة أول واحد على اليمين، وبعده أربع صفحات.
+          كل شكل يلبسه لباسه بمتغيرات --dock-* (src/styles/global.css). الزر يفتح قائمة الشكل نفسها (src/scripts/shell.js). */}
+      {!en && (
+        <nav class="dock" aria-label="تنقل سريع" data-dock>
+          <a class="dock-nojs" href="#foot-links"><Icon name="menu" /><span>{T.menu}</span></a>
+          <button class:list={['dock-m', brand && 'br-menu']} type="button" aria-expanded="false" aria-controls={brand ? 'br-nav' : undefined} hidden><Icon name="menu" /><span>{T.menu}</span></button>
           <a href={page('', path)} aria-current={isCurrent('', path) ? 'page' : undefined}><Icon name="home" /><span>الرئيسية</span></a>
           {events.length > 0 && <a href={page('events', path)} aria-current={isCurrent('events', path) ? 'page' : undefined}><Icon name="calendar" /><span>الفعاليات</span></a>}
           <a href={page('newsletter', path)} aria-current={isCurrent('newsletter', path) ? 'page' : undefined}><Icon name="doc" /><span>النشرة</span></a>
           <a href={page('membership', path)} aria-current={isCurrent('membership', path) ? 'page' : undefined}><Icon name="users" /><span>العضويات</span></a>
         </nav>
       )}
+      {/* هيكل التحميل: يظهر لو ضغط الزائر رابطًا وتأخرت الصفحة (src/scripts/shell.js) */}
+      <div class="skel" aria-hidden="true" hidden><div class="skel-in"><i class="s-h"></i><i class="s-l"></i>{[0, 1, 2].map(() => <div class="s-c"><i class="s-o"></i><i class="s-a"></i><i class="s-b"></i><i class="s-b w"></i></div>)}</div></div>
       <script is:inline set:html={fromJs}></script>
       <script is:inline set:html={motionJs}></script>
       <script is:inline set:html={lightboxJs}></script>
       <script is:inline set:html={clipsJs}></script>
       <script is:inline set:html={tabsJs}></script>
       <script is:inline set:html={navJs}></script>
+      <script is:inline set:html={shellJs}></script>
       {progress && <script is:inline set:html={readbarJs}></script>}
       {luxe && <script is:inline set:html={lenisJs}></script>}
       {luxeX && <script is:inline set:html={luxeIdeasJs}></script>}

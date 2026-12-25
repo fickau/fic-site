@@ -109,10 +109,6 @@
    "en": "Back to the home page"
   },
   {
-   "ar": "نادٍ طلابي مركزي تابع لعمادة شؤون الطلاب بجامعة الملك عبدالعزيز، يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.",
-   "en": "A central student club under the Deanship of Student Affairs at King Abdulaziz University, bringing together students interested in finance and investment."
-  },
-  {
    "ar": "منصة X",
    "en": "X"
   },
@@ -205,8 +201,8 @@
    "en": "A knowledge and practice platform focused on producing knowledge, building talent, and growing professional relationships."
   },
   {
-   "ar": "نادي التمويل والاستثمار هو نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار. يسعى النادي لأن يكون منارة للحالمين، عبر إلهامهم لبناء وعي مالي حقيقي وتطوير مهاراتهم للمساهمة في تحقيق طموحات رؤية المملكة {}",
-   "en": "The Finance & Investment Club is a student club at King Abdulaziz University that brings together students interested in finance and investment. The club aims to be a beacon for dreamers, inspiring them to build real financial awareness and develop their skills to contribute to the ambitions of Saudi Vision {1}"
+   "ar": "يسعى نادي التمويل والاستثمار لأن يكون منارة للحالمين، عبر إلهامهم لبناء وعي مالي حقيقي وتطوير مهاراتهم للمساهمة في تحقيق طموحات رؤية المملكة 2030.",
+   "en": "The Finance & Investment Club aims to be a beacon for dreamers, inspiring them to build real financial awareness and develop their skills to help achieve the ambitions of Saudi Vision 2030."
   },
   {
    "ar": "عضوًا في {}",
@@ -1101,8 +1097,8 @@
    "en": "average attendance per meeting"
   },
   {
-   "ar": "نادٍ طلابي بجامعة الملك عبدالعزيز يجمع المهتمين بالمال والاستثمار: نشرة أسبوعية، برامج، وعضويات للطلاب والخريجين والخبراء.",
-   "en": "A student club at King Abdulaziz University for those interested in finance and investment: a weekly newsletter, programs, and memberships for students, alumni and experts."
+   "ar": "نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: نشرة أسبوعية، برامج، وعضويات للطلاب والخريجين والخبراء.",
+   "en": "The Finance & Investment Club at King Abdulaziz University: a weekly newsletter, programs, and memberships for students, alumni and experts."
   },
   {
    "ar": "وعي",
@@ -1131,10 +1127,6 @@
   {
    "ar": "اقتصـــادٌ مزدهـــر",
    "en": "a thriving economy"
-  },
-  {
-   "ar": "نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.",
-   "en": "A student club at King Abdulaziz University that brings together students interested in finance and investment."
   },
   {
    "ar": "انضم للنادي",
@@ -4403,6 +4395,10 @@
   {
    "ar": "صفحة الفعالية: غرفة جدة التجارية (يومان)",
    "en": "Event page: Jeddah Chamber of Commerce (two days)"
+  },
+  {
+   "ar": "الأشكال:",
+   "en": "Looks:"
   }
  ]
 }
