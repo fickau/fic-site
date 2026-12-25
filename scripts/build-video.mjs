@@ -1,25 +1,15 @@
-// يبني نسخة كاملة من الموقع لكل شكل نقارنه مع الشكل 4، في نفس الرابط:
-// الشكل 4 على الجذر، وشكل الفيديو (modern) تحت /video، والشكل الثالث «الورقة» (note) تحت /note، والرابع «فخم» (luxe) تحت /luxe، و«الحي» (city) تحت /city، و«الحشد» (crowd) تحت /crowd، و«السهم» (rise) تحت /rise، و«اللعبة» (game) تحت /game، و«الخط» (line) تحت /line، و«الهوية» (brand) تحت /identity، و«النقش» (mint) تحت /mint.
+// يبني نسخة كاملة من الموقع لكل شكل من الأشكال الستة المعتمدة، في نفس الرابط:
+// شكل الفيديو (modern) على الجذر، و«فخم» تحت /luxe، و«الحشد» تحت /crowd، و«السهم» تحت /rise، و«الخط» تحت /line، و«الهوية» تحت /identity.
 // يشتغل آخر `npm run build` بعد بناء النسخة الأساسية. ينشال قبل الإطلاق مع شريط «نسخة أولية».
 import { execSync } from 'node:child_process';
 import { cpSync, rmSync } from 'node:fs';
 
 const VARIANTS = [
-  { look: 'modern', dir: 'video', name: 'شكل الفيديو' },
-  { look: 'note', dir: 'note', name: 'الورقة' },
   { look: 'luxe', dir: 'luxe', name: 'فخم' },
-  // «مع الأفكار الإبداعية»: نفس الأشكال الأربعة ومعها الأفكار الجديدة (ideasOn في src/lib/looks.ts)
-  { look: 'peak', dir: 'plus', name: 'قمة داكنة مع الأفكار', ideas: true },
-  { look: 'modern', dir: 'plus-video', name: 'شكل الفيديو مع الأفكار', ideas: true },
-  { look: 'note', dir: 'plus-note', name: 'الورقة مع الأفكار', ideas: true },
-  { look: 'luxe', dir: 'plus-luxe', name: 'فخم مع الأفكار', ideas: true },
-  { look: 'city', dir: 'city', name: 'الحي' },
   { look: 'crowd', dir: 'crowd', name: 'الحشد' },
   { look: 'rise', dir: 'rise', name: 'السهم' },
-  { look: 'game', dir: 'game', name: 'اللعبة' },
   { look: 'line', dir: 'line', name: 'الخط' },
   { look: 'brand', dir: 'identity', name: 'الهوية' },
-  { look: 'mint', dir: 'mint', name: 'النقش' },
 ];
 for (const v of VARIANTS) {
   const OUT = `dist-${v.dir}`;
@@ -30,6 +20,7 @@ for (const v of VARIANTS) {
   for (const s of ['make-en', 'make-images', 'make-share', 'check-site']) run(`node scripts/${s}.mjs`);
   rmSync(`dist/${v.dir}`, { recursive: true, force: true });
   cpSync(OUT, `dist/${v.dir}`, { recursive: true });
+  rmSync(`dist/${v.dir}/_redirects`, { force: true }); // التحويلات تُقرأ من جذر الموقع فقط
   rmSync(OUT, { recursive: true, force: true });
   console.log(`${v.dir}: نسخة «${v.name}» جاهزة في dist/${v.dir}`);
 }
