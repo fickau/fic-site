@@ -398,6 +398,9 @@ const fontCss = `
               <Search />
               <button class="mode" type="button" aria-pressed="false" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
               <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
+              {/* للشاشات المتوسطة (721 إلى 999): الشريط السفلي للجوال فقط، فزر القائمة هنا */}
+              <button class="br-menu br-mb" type="button" aria-expanded="false" aria-controls="br-nav" hidden><Icon name="menu" /><span>{T.menu}</span></button>
+              <a class="br-nojs" href="#foot-links"><Icon name="menu" /><span>{T.menu}</span></a>
             </div>
           </div>
           {progress && <div class="rb" aria-hidden="true" hidden><i></i></div>}

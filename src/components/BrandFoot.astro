@@ -1,12 +1,14 @@
 ---
-// شكل «الهوية»: أول التذييل على خلفية الخريطة: خطوط التدفق، والسهم الواصل، وفعل واحد.
+// شكل «الهوية»: أول التذييل على خلفية الخريطة: خطوط التدفق، والسهم الواصل، وفعل واحد (يتبع حالة العضوية الأساسية).
+import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
 import { flow, piece } from '../lib/brand';
 const path = Astro.url.pathname, a = piece('launch', 'z');
+const open = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
 ---
 <i class="br-map" style={`background-image:url(${asset('brand/bg_teal_map.jpg', path)})`} aria-hidden="true"></i>
 <div class="br-end">
   <svg class="br-flow" viewBox="0 0 800 260" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={flow} /></svg>
   <span class="br-land" aria-hidden="true"><svg viewBox={a.box} width={a.w} height={a.h} focusable="false" set:html={a.svg} /></span>
-  <div class="wrap"><a class="br-go" href={page('membership', path)}><i class="br-tri" aria-hidden="true"></i><span>انضم للنادي</span></a></div>
+  <div class="wrap"><a class="br-go" href={page('membership', path)}><i class="br-tri" aria-hidden="true"></i><span>{open ? 'انضم للنادي' : 'العضويات'}</span></a></div>
 </div>
