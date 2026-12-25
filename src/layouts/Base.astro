@@ -360,6 +360,7 @@ const fontCss = `
           <button class="rs-menu" type="button" aria-expanded="false" aria-controls="rs-nav" hidden>{T.menu}</button>
         </div>
         {progress && <div class="rb" aria-hidden="true" hidden><i></i></div>}
+        {!progress && clean !== '' && <i class="rs-way" data-rs-way aria-hidden="true"></i>}
       </header>}
       {game && <header class="gm-top" data-gm-top>
         <a class="logo" href={page('', path)}><img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt={T.home} width="520" height="144" /><img class="alt" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /></a>

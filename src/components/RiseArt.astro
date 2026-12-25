@@ -1,28 +1,26 @@
 ---
-// شكل «السهم»: قطعة من شريط السهم بجنب عنوان الصفحة، ومعها لافتة القسم. الفعاليات: السهم كامل بأبراجه. الرسم من src/lib/rise.ts وأرقامه حقيقية.
+// شكل «السهم»: قطعة من شريط السهم بجنب عنوان الصفحة، وقدّامها مشهد القسم. الفعاليات: السهم كامل، وصفحة الفعالية: طيّتها وحدها. الرسم من src/lib/rise.ts، زخرفة بلا أي رقم.
 import { getEntry } from 'astro:content';
-import { piece, whole, stop, CAP } from '../lib/rise';
+import { piece, whole, stop, heights } from '../lib/rise';
 import { page } from '../lib/url';
+import { loadEvents } from '../lib/events';
 const path = Astro.url.pathname;
 const seg = path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').split('/');
 const meets = (await getEntry('record', 'index'))?.data.meetings ?? [];
-// نفس مطابقة شكل «الحي»: صفحة الفعالية مع لقائها، من كلمة في عنوان اللقاء
-const KEY: Record<string, string> = { 'investment-step': 'خطوتك الاستثمارية', 'beyond-numbers': 'العالمي للمحاسبة', 'tax-workshop-ey': 'EY', riyadiyoon: 'غرفة جدة' };
 const ICON: Record<string, string> = {
   about: 'M6 20.5v-16M6 5h10.5l-2 3.5 2 3.5H6', team: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19.5a5.5 5.5 0 0 1 11 0M16 5.2a3 3 0 0 1 0 5.6M17.5 14.3a5.5 5.5 0 0 1 3 5.2',
   events: 'M4 6.5h16v13H4zM4 10.5h16M8 4v4M16 4v4', albums: 'M4 5.5h16v13H4zM4 15.5l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.1', news: 'M4 10v4a1 1 0 0 0 1 1h2.5l7.5 4V5L7.5 9H5a1 1 0 0 0-1 1zM18 9.5a3.5 3.5 0 0 1 0 5',
   knowledge: 'M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2v1.1h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z', newsletter: 'M7 3.5h7l4 4v13H7zM14 3.5v4h4M9.5 12h5M9.5 15.5h5',
   membership: 'M3.5 6.5h17v11h-17zM3.5 10.5h17M7 14.5h3', quiz: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 11.8v.4', contact: 'M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7',
 };
+const SCENES: Record<string, string> = { story: 'story', experts: 'team', alumni: 'team' };
 const ALSO: Record<string, string> = { story: 'about', behind: 'albums', alumni: 'membership', experts: 'membership', requests: 'membership' };
-const s0 = ALSO[seg[0]] ?? seg[0], at = seg[1] && s0 === 'events' ? meets.findIndex((m) => KEY[seg[1]] && m.title.includes(KEY[seg[1]])) : -1;
-const all = s0 === 'events' && !seg[1] && meets.length > 1, lost = s0 === '404';
-const art = all ? whole(meets.slice(-CAP).map((m) => m.count)) : at >= 0 ? stop(meets[at].count, at) : piece(lost ? '' : ICON[s0] ?? ICON.about, lost);
-const cap = all ? (meets.length > CAP ? `آخر ${CAP} لقاءات: كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد` : 'كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد') : at >= 0 ? `${meets[at].count} نافذة مضيئة، كل نافذة حضور واحد` : '';
+const s0 = ALSO[seg[0]] ?? seg[0], all = s0 === 'events' && !seg[1], one = s0 === 'events' && Boolean(seg[1]), lost = s0 === '404';
+const no = one ? (await loadEvents()).sort((x, y) => +x.date - +y.date).findIndex((e) => e.slug === seg[1]) : 0, H = heights(meets, 8);
+const art = all ? whole(H) : one ? stop(H[Math.max(0, no) % H.length], Math.max(0, no)) : piece(lost ? '' : ICON[s0] ?? ICON.about, lost, SCENES[seg[0]] ?? s0);
 const [x0, y0, x1, y1] = art.box.map(Math.round);
 ---
-<div class:list={['rs-art', { tall: at >= 0, whole: all }]}>
+<div class:list={['rs-art', { tall: one, whole: all }]}>
   <svg aria-hidden="true" focusable="false" class="rs-map" viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} width={x1 - x0} height={y1 - y0} preserveAspectRatio="xMidYMax meet" set:html={art.svg} />
-  {cap && <p class="rs-cap">{cap}</p>}
-  {lost && <p class="rs-cap">قطعة ناقصة من السهم. <a href={page('', path)}>كمّل من الرئيسية</a></p>}
+  {lost && <p class="rs-cap">قطعة ناقصة من السهم. <a href={page('', path)}>أكمل من الرئيسية</a></p>}
 </div>
