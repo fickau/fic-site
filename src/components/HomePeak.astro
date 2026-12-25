@@ -21,6 +21,8 @@ const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) =>
 const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
 // مقطع قصير يشتغل لما يأشّر الزائر على الألبوم (src/scripts/clips.js): مقطع الفعالية، وإلا مقطع من صورها.
 const clipOf = (e: EventItem) => e.clip || photos.find((p) => p.event === e.slug && p.clip)?.clip;
+// عنوان خانة العضوية يتبع حالة التقديم: يرجع «انضم للنادي» لحاله لما ينفتح (open في src/content/membership/standard.yaml).
+const joinOpen = (await getCollection('membership')).some((m) => m.data.code === 'STD' && m.data.open);
 const words = 'جيلٌ واعٍ، اقتصادٌ مزدهر'.split(' ');
 const albums = pastEvents.filter((e) => cover(e)).slice(0, 4);
 const day = (d: Date) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', timeZone: 'UTC' }).format(d);
@@ -32,7 +34,8 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
   <img class="pk-shot" src={asset('images/photos/tax-workshop-audience/image.jpg', path)} alt="" width="800" height="450" fetchpriority="high" />
   <div class="in">
     <h1 class="title" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{words.map((w, i) => <><span class="w" style={`--w:${i}`} aria-hidden="true">{w}</span>{i < words.length - 1 ? ' ' : ''}</>)}</h1>
-    <p class="lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+    <p class="lead">من الشغف بالمال والاستثمار إلى صناعة الفرص، نلتقي لنطوّر معرفتنا ومهاراتنا ونستعد لمستقبل مالي واعد.</p>
+    <p class="pk-know"><a href={page('about', path)}>تعرّف على النادي</a></p>
     {nextEvent ? (
       <div class="bar">
         <p class="d"><b data-count>{nextEvent.date.getUTCDate()}</b><small>{months[nextEvent.date.getUTCMonth()]}</small></p>
@@ -89,7 +92,7 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
     </div>
     <p class="all" data-rv="fade"><a href={page('albums', path)}>كل الألبومات</a></p>
     <div class="two">
-      <a href={page('membership', path)} data-rv><img src={asset('images/photos/riyadiyoon-booth/image.jpg', path)} alt="" width="220" height="220" loading="lazy" /><span><b>انضم للنادي</b><span>ثلاثة مسارات: للطلبة، للخريجين، وللخبراء.</span></span></a>
+      <a href={page('membership', path)} data-rv><img src={asset('images/photos/riyadiyoon-booth/image.jpg', path)} alt="" width="220" height="220" loading="lazy" /><span><b>{joinOpen ? 'انضم للنادي' : 'تعرّف على عضويات النادي'}</b><span>ثلاثة مسارات: للطلبة، للخريجين، وللخبراء.</span></span></a>
       <a href={page('story', path)} data-rv><img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="220" height="220" loading="lazy" /><span><b>قصة التأسيس</b><span>معنى شعار النادي، ومن أسّسه.</span></span></a>
     </div>
   </div>

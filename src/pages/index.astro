@@ -84,12 +84,12 @@ const joinOpen = (await getCollection('membership')).some((t) => t.data.code ===
           <span aria-hidden="true">جيـــلٌ واعٍ،</span>
           <span aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
         </h1>
-        <p class="m-hook">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+        <p class="m-hook">من الشغف بالمال والاستثمار إلى صناعة الفرص، نلتقي لنطوّر معرفتنا ومهاراتنا ونستعد لمستقبل مالي واعد.</p>
         <div class="actions">
           {/* بطاقة الفعالية تحت فيها زر التسجيل، فما نكرره هنا (ملاحظة عبدالرحمن: صار فيه زرين «سجّل في الفعالية») */}
           {cta && nextEvent
             ? <><a class="btn" href={page('about', path)}>تعرّف على النادي</a><a class="btn ghost" href={page('events', path)}>كل الفعاليات</a></>
-            : <><a class="btn" href={page('membership', path)}>انضم للنادي</a><a class="btn ghost" href={page('about', path)}>من نحن</a></>}
+            : <><a class="btn" href={page('membership', path)}>انضم للنادي</a><a class="btn ghost" href={page('about', path)}>تعرّف على النادي</a></>}
         </div>
       </div>
       {nextEvent ? (
@@ -228,7 +228,9 @@ const joinOpen = (await getCollection('membership')).some((t) => t.data.code ===
 
   <section class="m-end">
     <div class="m-endp" data-rv="scale">
-      <h2 class="title" aria-label="انضم للنادي"><span aria-hidden="true" class="tw">انضـــم للنـــادي</span><span aria-hidden="true" class="tp">انضم للنادي</span></h2>
+      {joinOpen
+        ? <h2 class="title" aria-label="انضم للنادي"><span aria-hidden="true" class="tw">انضـــم للنـــادي</span><span aria-hidden="true" class="tp">انضم للنادي</span></h2>
+        : <h2 class="title">تعرّف على عضويات النادي</h2>}
       <p>للطلبة والخريجين والخبراء، وللجهات الراغبة في التعاون مع النادي.</p>
       <div class="actions">
         <a class="btn end-a" href={page('membership', path)}>العضويات والتقديم</a>

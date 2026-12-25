@@ -59,6 +59,9 @@
 .pk-hero .vid i { width: 30px; height: 30px; border: 1.5px solid #fff; display: grid; place-items: center; flex: none; }
 .pk-hero .title { font-size: clamp(3.125rem, 2rem + 3.6vw, 5rem); line-height: 1.25; margin-top: auto; max-width: 9em; color: #fff; }
 .pk-hero .lead { font-size: 1.1875rem; color: #dbe8e0; max-width: 31em; margin: 10px 0 30px; }
+.site .pk-hero .pk-know a { display: inline-block; border: 1.5px solid #fff; color: #fff; font-weight: 700; padding: 10px 26px; text-decoration: none; }
+.site .pk-hero .pk-know a:hover { background: #fff; color: var(--head); }
+.pk-hero .pk-know { margin: -8px 0 28px; }
 .pk-hero .bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 26px; align-items: center; background: var(--card); color: var(--ink); padding: 18px 26px; position: relative; }
 .pk-hero .bar::before { content: ''; position: absolute; inset-inline: 0; top: -5px; height: 5px; background: var(--lime); transform-origin: right; }
 .pk-hero .bar p { margin: 0; }
