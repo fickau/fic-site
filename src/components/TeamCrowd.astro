@@ -1,6 +1,6 @@
 ---
 // «حشد الأعضاء» في صفحة الفريق (قرار اجتماع 24 ديسمبر): مجسم لكل عضو، والتأشير على واحد يظهر اسمه. لكل الأشكال ما عدا «فخم» (له شريطه).
-// العدد مجموع members في src/content/membership ناقص من لهم بطاقة في الهيكلة، والأسماء من src/content/members (الأسماء فقط). الأسماء أقل من العدد، فالباقي يقف بلا اسم.
+// العدد مجموع members في src/content/membership ناقص من لهم بطاقة في الهيكلة، والأسماء من src/content/members (الأسماء فقط). كل مجسم يعرض اسمًا عشوائيًا من الكشف مع كل تأشير (طلب المالك 26 ديسمبر).
 // التوزيع عشوائي ثابت وقت البناء: كل عضو له خانة، ويقف داخلها في مكان عشوائي، فلا يتكدّسون ولا يتداخلون على أي مقاس، ومساحة الضغط هي الخانة كاملة.
 // بلا جافاسكربت: القائمة المطوية تحت الحشد فيها كل الأسماء. كل شكل يلبسه لباسه بمتغيرات --tc-* على .tc:
 // --tc-bg الأرضية، --tc-ink العنوان والنص، --tc-a و--tc-b و--tc-c ألوان المجسمات الثلاثة، --tc-on المجسم المختار، --tc-tag و--tc-tag-ink لوحة الاسم، --tc-r زوايا اللوح.
@@ -20,18 +20,18 @@ for (let i = 0; blank.size < blanks; i++) blank.add(i);
 let px = 0.5, k = 0;
 const crowd = Array.from({ length: total }, (_, i) => {
   const c = [rand(), rand(), rand()].sort((a, b) => Math.abs(b - (1 - px)) - Math.abs(a - (1 - px)))[1]; px = c;
-  return { n: blank.has(i) ? '' : mixed[k++], x: c.toFixed(2), y: rand().toFixed(2), t: (0.9 + rand() * 0.14).toFixed(2), c: Math.floor(rand() * 3) };
+  return { n: mixed[k++ % mixed.length], x: c.toFixed(2), y: rand().toFixed(2), t: (0.9 + rand() * 0.14).toFixed(2), c: Math.floor(rand() * 3) };
 });
 ---
 {names.length > 0 && (
   <section class="tc" id="members" aria-labelledby="tc-h" data-tc>
     <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs><g id="tc-g"><path d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q-9.7 0-9.9-2.6L-8.1-14C-7.2-21-5-25 0-25Z" /><circle cy="-33" r="7" /><path class="s" d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q3.6-12 0-25ZM0-40A7 7 0 0 1 0-26A10.6 10.6 0 0 0 0-40Z" /></g></defs></svg>
     <div class="tc-in">
-      <header><h2 id="tc-h">أعضاء النادي</h2><p class="tc-p" id="tc-p" hidden>لكل عضو مجسم. أشِر إلى أي واحد أو المسه ليظهر اسمه.</p></header>
-      <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
+      <header><h2 id="tc-h">أعضاء النادي</h2><p class="tc-p" id="tc-p" hidden>لكل عضو مجسم. أشِر إلى أي مجسم أو المسه ليظهر اسم أحد الأعضاء.</p></header>
+      <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p" data-names={JSON.stringify(names)}>
         {crowd.map(({ n, x, y, t, c }) => {
           const style = `--x:${x};--y:${y};--t:${t}`, fig = <svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#tc-g" /></svg>;
-          return n ? <button type="button" class={`tc-m c${c}`} style={style} aria-label={n} lang="ar" tabindex="-1">{fig}</button> : <span class={`tc-m c${c}`} style={style}>{fig}</span>;
+          return <button type="button" class={`tc-m c${c}`} style={style} aria-label={n} lang="ar" tabindex="-1">{fig}</button>;
         })}
       </div>
       <details><summary>كل الأسماء</summary><ul lang="ar">{names.map((n) => <li>{n}</li>)}</ul></details>
@@ -71,12 +71,15 @@ const crowd = Array.from({ length: total }, (_, i) => {
   (function () {
     var box = document.querySelector('[data-tc]'); if (!box) return;
     var tag = box.querySelector('[data-tc-tag]'), field = box.querySelector('.tc-f'), hint = box.querySelector('.tc-p'), all = [].slice.call(field.querySelectorAll('button')), on = null, held = null;
+    // الاسم عشوائي من كشف الأعضاء مع كل تأشير، ولا يتكرر نفسه مرتين ورا بعض (طلب المالك 26 ديسمبر)
+    var pool = [], last = ''; try { pool = JSON.parse(field.getAttribute('data-names')) || []; } catch (e) {}
+    function nameFor(b) { var n = b.getAttribute('aria-label'), t = 0; if (pool.length > 2) do { n = pool[Math.floor(Math.random() * pool.length)]; } while (++t < 20 && (n === last || n === b.getAttribute('aria-label'))); last = n; b.setAttribute('aria-label', n); return n; }
     hint.hidden = false; all[0].tabIndex = 0; // محطة واحدة للتبويب، والأسهم تمشي بين الأعضاء
     // لوحة الاسم فوق رأس المجسم، ولا تخرج عن طرف الشاشة، ولو ما بقي مكان فوقه تنزل تحته
     function show(b) {
       if (on === b) return; if (on) on.classList.remove('on'); on = b;
       if (!b) { tag.classList.remove('on'); return; }
-      b.classList.add('on'); tag.textContent = b.getAttribute('aria-label'); tag.style.transform = 'none';
+      b.classList.add('on'); tag.textContent = nameFor(b); tag.style.transform = 'none';
       var r = box.getBoundingClientRect(), s = b.getBoundingClientRect(), g = getComputedStyle(b.firstElementChild), h = parseFloat(g.height), mid = s.left + parseFloat(g.left) + parseFloat(g.width) / 2, top = s.top + parseFloat(g.top);
       var vw = document.documentElement.clientWidth, w = tag.offsetWidth, t = tag.offsetHeight, x = Math.max(12, Math.min(vw - 12 - w, mid - w / 2)), y = top - h * 0.3 - t - 8, bar = document.querySelector('header'), lid = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
       if (y < (lid < innerHeight / 3 ? lid : 0) + 6) y = top + h + 10;

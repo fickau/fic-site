@@ -1,7 +1,7 @@
 // شكل «الحشد» (src/components/HomeCrowd.astro): قائمة الجوال، الوضع الداكن، مؤشر التقدم، ومشي المجسمات بين الأقسام.
-// مجموعة واحدة من المجسمات فوق الصفحة. التمرير يحدد التشكيل المطلوب فقط، والمشي إليه انتقال CSS على transform بسرعة ثابتة
-// (26 ديسمبر): كان مكان كل مجسم ينحسب مع كل إطار تمرير، فيسرع الحشد مع سرعة الزائر ويعلّق الصفحة. الآن يُكتب المكان مرة واحدة
-// عند تغيّر التشكيل والمتصفح يحرّكه، ولو تغيّر التشكيل والحشد في الطريق يكمل من مكانه إلى التشكيل الأحدث.
+// مجموعة واحدة من المجسمات فوق الصفحة. كل تشكيل يبقى واقفًا وقسمه ظاهر، وبعدها يمشي الحشد بقدر ما يتحرك الزائر بالتمرير
+// (طلب المالك 26 ديسمبر: «الشكل يبقى شوي، وبعدها يمشون مع السكرول»). الحركة مربوطة بالتمرير من المتصفح نفسه (ScrollTimeline)
+// فلا يُحسب مكان كل مجسم بالجافاسكربت مع كل إطار (كان هذا يعلّق الصفحة)، وللمتصفح الذي ما يدعمها كتابة مباشرة مع كل إطار.
 // الأماكن مرسومة أصلًا في الصفحة، فبدون هذا الملف أو مع «تقليل الحركة» كل قسم يعرض تشكيله ثابتًا.
 (function () {
   var root = document.documentElement;
@@ -71,9 +71,16 @@
   var keys = home ? home.querySelectorAll('[data-cr-key] button') : [], names = {}, tip = document.createElement('div'), picked = null, tipT = 0, onPick = null;
   each(keys, function (b) { names[b.getAttribute('data-k')] = b.textContent.trim(); });
   tip.className = 'cr-tip'; tip.setAttribute('aria-hidden', 'true');
-  function say(kind, x, y, hold) { // x، y: رأس المجسم بإحداثيات الصفحة
+  // اسم عضو مع كل تأشير، عشوائي من كشف الأعضاء، ولا يتكرر نفس الاسم مرتين ورا بعض على نفس المجسم (طلب المالك 26 ديسمبر). بلا كشف: اسم المسار
+  var pool = [], lastName = ''; try { pool = JSON.parse(home.querySelector('[data-cr-names]').textContent) || []; } catch (e) { pool = []; }
+  function nameOf(kind, who) {
+    if (!pool.length) return names[kind] || '';
+    var n, tries = 0; do { n = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 2 && ++tries < 20 && (n === lastName || (who && n === who.said)));
+    lastName = n; if (who) who.said = n; return n;
+  }
+  function say(text, kind, x, y, hold) { // x، y: رأس المجسم بإحداثيات الصفحة
     if (!tip.parentNode) document.querySelector('.site').appendChild(tip);
-    tip.textContent = names[kind] || ''; tip.className = 'cr-tip on ' + kind;
+    tip.textContent = text || ''; tip.className = 'cr-tip on ' + kind;
     var w = tip.offsetWidth / 2 + 8; tip.style.transform = 'translate(' + Math.round(Math.max(w, Math.min(root.clientWidth - w, x))) + 'px,' + Math.round(y) + 'px) translate(-50%,-100%)';
     clearTimeout(tipT); if (hold) tipT = setTimeout(hush, hold);
   }
@@ -89,7 +96,7 @@
   measure();
   if (home && root.classList.contains('cr-move')) { try { walk = crowd(); } catch (e) { walk = null; } if (!walk) { root.classList.remove('cr-move', 'cr-on'); measure(); } }
   if (home && !walk) {
-    var still = function (e) { var u = e.target.closest && e.target.closest('.cr-field use'); if (!u) return hush(); var r = u.getBoundingClientRect(); say(u.getAttribute('class').slice(0, 3), r.left + r.width / 2 + window.scrollX, r.top + window.scrollY - 6, e.type === 'click' ? 2200 : 0); };
+    var still = function (e) { var u = e.target.closest && e.target.closest('.cr-field use'); if (!u) { still.on = null; return hush(); } var r = u.getBoundingClientRect(); var k = u.getAttribute('class').slice(0, 3), dot = u.hasAttribute('data-dot') && home.getAttribute('data-say'); if (still.on === u && e.type !== 'click') return; still.on = u; say(dot || nameOf(k, u), dot ? 'vip' : k, r.left + r.width / 2 + window.scrollX, r.top + window.scrollY - 6, e.type === 'click' ? 2200 : 0); };
     home.addEventListener('click', still); home.addEventListener('pointerover', still);
   }
 
@@ -154,13 +161,13 @@
     function rules(n, c) {
       var out = '', svg = function (body) { return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -46 30 50">' + body + '</svg>') + '")'; };
       var add = function (sel, body) { out += '.cr-f.p' + n + sel + ' u{background-image:' + svg(body) + '}'; };
+      var fill = function (g, k) { return g.innerHTML.replace(/var\(--(\w+)\)/g, function (_, v) { return c[k][v]; }); };
       KINDS.forEach(function (k) {
-        var g = document.getElementById(IDS[k]), body = g.innerHTML.replace(/var\(--(\w+)\)/g, function (_, v) { return c[k][v]; }), kids = g.children, d = kids[2].getAttribute('d') + kids[kids.length - 2].getAttribute('d');
+        var g = document.getElementById(IDS[k]), body = fill(g, k), kids = g.children, d = kids[2].getAttribute('d') + kids[kids.length - 2].getAttribute('d');
         [0, 1, 2].forEach(function (h) { add('.' + k + '.sh' + h, body + (h ? '<path d="' + d + '" fill="' + (h === 1 ? 'black' : 'white') + '" opacity=".1"/>' : '')); });
       });
-      // المجسم الخاص: جسم دائري ورأس صغير بنفس أسلوب الباقين (نصف مضيء ونصف ظل)، وليس مجسمًا عاديًا معرّضًا (طلب عبدالرحمن)
-      var v = c.std, ball = 'M0-26.5A13 13 0 0 1 0-.5A13 13 0 0 1 0-26.5Z', top = 'M0-39A6.5 6.5 0 0 1 0-26A6.5 6.5 0 0 1 0-39Z';
-      add('.vip.vip.std', '<ellipse cx="1.5" cy="-1" rx="14" ry="2.8" fill="' + v.sh + '"/><path fill="' + v.o + '" stroke="' + v.o + '" stroke-width="2.4" stroke-linejoin="round" d="' + ball + top + '"/><path fill="' + v.a + '" d="' + ball + '"/><path fill="' + v.b + '" d="M0-26.5A13 13 0 0 1 0-.5A19.7 19.7 0 0 0 0-26.5Z"/><path fill="' + v.a + '" d="' + top + '"/><path fill="' + v.b + '" d="M0-39A6.5 6.5 0 0 1 0-26A9.85 9.85 0 0 0 0-39Z"/>');
+      // المجسم الخاص: جسم دائري ورأس صغير بنفس أسلوب الباقين (الرسمة cr-g-vip في CrowdSprite.astro)
+      add('.vip.vip.std', fill(document.getElementById('cr-g-vip'), 'std'));
       add('.you', '<g fill="' + c.you.a + '" stroke="' + c.you.b + '" stroke-width="2" stroke-linejoin="round">' + document.getElementById('cr-o').innerHTML + '</g>');
       return out;
     }
@@ -169,131 +176,165 @@
     var raw = {};
     function gather() {
       order.forEach(function (key) { each(home.querySelectorAll('[data-cr-set="' + key + '"]'), function (s, si) {
-        raw[key + si] = Array.prototype.map.call(s.querySelectorAll('use'), function (u) { var m = u.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)scale\(([\d.]+)/); return [+u.getAttribute('data-i'), u.getAttribute('class').slice(0, 3), +m[1], +m[2], +m[3]]; });
+        raw[key + si] = Array.prototype.map.call(s.querySelectorAll('use'), function (u) { var m = u.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)scale\(([\d.]+)/); return [+u.getAttribute('data-i'), u.getAttribute('class').slice(0, 3), +m[1], +m[2], +m[3], u.hasAttribute('data-dot')]; });
         s.querySelector('.m').remove();
       }); });
     }
 
     // --- القياس: أماكن كل تشكيل بإحداثيات الرئيسية، ومتى يبدأ المشي إليه ومتى يكتمل (بموضع التمرير). مرة لكل مقاس شاشة ---
-    var plans = [], spans = [], T = [], floors = [], O = { x: 0, y: 0 }, HOLD = 0.62, SPAN = 0.62;
+    // ARRIVE: التشكيل يكتمل ووسط رسمته عند 58% من ارتفاع الشاشة. LEAVE: يبقى واقفًا حتى يطلع وسطها إلى 30%، وبعدها يمشي مع التمرير.
+    var plans = [], T = [], floors = [], O = { x: 0, y: 0 }, dotAt = -1, endY = 1e9, ARRIVE = 0.58, LEAVE = 0.3;
+    var figs = [], you = null, introOn = false, gapOpen = false, timers = [], gen = 0, flip = 0, vip = null, mode = false, burst = 0, idleT = 0, live = false;
+    var EASE = 'cubic-bezier(.45, .05, .25, 1)', lastAt = 0;
     function survey() {
-      var hr = home.getBoundingClientRect(); O.y = hr.top + window.scrollY; O.x = hr.left;
+      var hr = home.getBoundingClientRect(), sy = window.scrollY; O.y = hr.top + sy; O.x = hr.left;
       floors = secs.map(function (s) { return s.getBoundingClientRect().bottom - hr.top; });
       plans = order.map(function (key) {
-        var out = [], flip = key === 'quiz' && root.lang === 'en';
+        var out = [], turn = key === 'quiz' && root.lang === 'en';
         each(home.querySelectorAll('[data-cr-set="' + key + '"]'), function (s, si) {
           var r = s.getBoundingClientRect(), v = s.viewBox.baseVal; if (!r.width) return;
           var z = Math.min(r.width / v.width, r.height / v.height), ox = r.left - hr.left + (r.width - v.width * z) / 2, oy = r.top - hr.top + (r.height - v.height * z) / 2;
-          raw[key + si].forEach(function (q) { out[q[0]] = { k: q[1], x: ox + (flip ? v.width - q[2] : q[2]) * z, y: oy + q[3] * z, s: q[4] * z }; });
+          raw[key + si].forEach(function (q) { out[q[0]] = { k: q[1], x: ox + (turn ? v.width - q[2] : q[2]) * z, y: oy + q[3] * z, s: q[4] * z }; if (q[5]) dotAt = q[0]; });
         });
         return out;
       });
+      seatDot();
       if (spot) { // دائرة النهاية: توصل مقفلة، وبعدها يفتح الصف مكانًا للزائر
         var g = gapSpot(), w = g.w; plans[plans.length - 1].forEach(function (p) { var dx = p.x - g.x, r = Math.abs(dx) / (w * 7); p.shut = Math.abs(p.y - g.y) < w * 0.75 && r < 1 ? -Math.sign(dx) * w * 0.5 * (1 - r) : 0; });
       }
-      // يكتمل التشكيل قبل ما يوصل العنوان، أو وسط الرسمة، لمنتصف الشاشة: الأسبق منهما
-      spans = boxes.map(function (b) { var r = b.getBoundingClientRect(); return [r.top - hr.top, r.bottom - hr.top]; });
-      T = order.map(function (key, i) {
-        if (!i) return { from: 0, to: 0, mid: 0 };
-        var h = gos[i].querySelector('h2'), hb = h.getBoundingClientRect(), bb = boxes[i].getBoundingClientRect(), y = window.scrollY;
-        return { from: 0, mid: hb.top + hb.height / 2 + y - M.vh * 0.5, to: Math.min(hb.top + hb.height / 2 + y - M.vh * HOLD, bb.top + Math.min(bb.height / 2, M.vh * 0.5) + y - M.vh * 0.5, M.max - 8) };
-      });
-      T.forEach(function (t, i) { if (!i) return; var p = T[i - 1].to; t.to = Math.max(t.to, p + 80); t.from = Math.min(t.to - 60, Math.max(p + M.vh * 0.1, t.to - M.vh * SPAN, i > 1 ? T[i - 1].mid + M.vh * 0.1 : 0)); }); // ولا يغادرون قبل ما يعدّي عنوان القسم السابق وسط الشاشة
+      var foc = boxes.map(function (b) { var r = b.getBoundingClientRect(); return r.top + sy + Math.min(r.height / 2, M.vh * 0.45); });
+      T = foc.map(function (c, i) { return { to: i ? Math.max(0, Math.min(c - M.vh * ARRIVE, M.max - 8)) : 0, from: 0, far: false }; });
+      for (var i = 1; i < T.length; i++) {
+        var p = T[i - 1], t = T[i]; t.to = Math.max(t.to, p.to + 240);
+        var room = t.to - p.to, leave = Math.max(foc[i - 1] - M.vh * LEAVE, p.to + Math.min(M.vh * 0.28, room * 0.4));
+        t.from = Math.min(leave, t.to - Math.min(M.vh * 0.35, room * 0.5));
+        // البعيد (بينهما كلمة ولي العهد، أو أقسام طويلة): يخرجون من الجنبين ويدخلون من الجنبين، فلا يمرون فوق الكلام
+        t.far = after[i - 1] !== after[i] || t.to - t.from > M.vh * 1.4;
+      }
+    }
+    // المجسم الخاص هو نقطة علامة الاستفهام: ياخذ مكانها وحجمها، وصاحب المكان ياخذ مكانه
+    function seatDot() {
+      var qi = order.indexOf('quiz'); if (!vip || qi < 0 || dotAt < 0 || !plans[qi][dotAt]) return;
+      var P = plans[qi], d = P[dotAt], v = P[vip.i];
+      if (dotAt !== vip.i) P[dotAt] = v;
+      P[vip.i] = { k: 'std', x: d.x, y: d.y, s: d.s / vip.wide };
     }
     function gapSpot() { var s = spot.querySelector('svg').getBoundingClientRect(); return { x: s.left + s.width / 2 - O.x, y: s.bottom + window.scrollY - O.y - s.height * 0.035, s: s.width / 26, w: s.width * 1.05 }; }
-    // موضع التمرير ← رقم على خط التشكيلات: 2 = التشكيل الثالث مكتمل، و2.4 = في الطريق للرابع
-    function lineAt(y) { var n = 0; for (var i = 1; i < T.length; i++) { if (y >= T[i].to) n = i; else { if (y > T[i].from) n = i - 1 + (y - T[i].from) / (T[i].to - T[i].from); break; } } return n; }
+    function sideOf(x, f) { return x < M.vw / 2 ? -70 - f.j * 200 : M.vw + 70 + f.j * 200; }
+    // مكان المجسم i في التشكيل n. دائرة النهاية توصل مقفلة (shut) ثم يفتح الصف مكانًا للزائر
+    function spotOf(n, i) { var p = plans[n][i]; return { x: p.x + (n === T.length - 1 ? p.shut || 0 : 0), y: p.y, s: p.s }; }
 
-    // --- المجسم: translate + scale في سطر واحد بانتقال CSS، وخطوات المشي والنطّة على صورته (u) لحالها ---
-    var figs = [], you = null, cur = 0, busyTo = 0, introOn = false, gapOpen = false, timers = [], gen = 0, flip = 0, vip = null;
-    var EASE = 'cubic-bezier(.45, .05, .25, 1)', REST = 'rotate .35s cubic-bezier(.2, .8, .3, 1), opacity .25s';
-    function make(o) { var e = document.createElement('b'); e.className = 'cr-f ' + o.k + (o.k === 'you' ? '' : ' sh' + o.shade); o.pic = document.createElement('u'); e.appendChild(o.pic); o.el = e; o.lean = 0; o.pal = -1; o.wide = 1; layer.appendChild(e); return o; }
+    // --- طريق كل مجسم: محطات مربوطة بموضع التمرير (Y). بين محطتين متساويتين يقف، وبين مختلفتين يمشي بقدر ما يتحرك الزائر ---
+    function route() {
+      var end = T.length - 1; endY = 0;
+      figs.forEach(function (f, i) {
+        var st = [], p = spotOf(0, i), lag = f.vip ? 0.3 : f.j * 0.22, len = f.vip ? 0.82 : 0.78; // المجسم الخاص يبدأ بعدهم ويوصل آخرهم
+        var add = function (Y, q) { var prev = st.length ? st[st.length - 1].Y : -1; st.push({ Y: Math.max(Y, prev + 0.01), x: q.x, y: q.y, s: q.s }); };
+        add(0, p);
+        for (var n = 1; n <= end; n++) {
+          var q = spotOf(n, i), t = T[n], span = t.to - t.from, cap = n < end ? T[n + 1].from - 2 : M.max - 2;
+          if (!t.far) { var a = t.from + lag * span; add(a, p); add(Math.min(a + len * span, cap), q); }
+          else {
+            var out = Math.min(M.vh * 0.4, span * 0.3), inn = Math.min(M.vh * 0.5, span * 0.35), a1 = t.from + lag * out, b1 = t.to - inn + lag * inn;
+            add(a1, p); add(a1 + len * out, { x: sideOf(p.x, f), y: p.y, s: p.s }); add(a1 + len * out + 0.5, { x: sideOf(q.x, f), y: q.y, s: q.s });
+            add(b1, { x: sideOf(q.x, f), y: q.y, s: q.s }); add(Math.min(b1 + len * inn, cap), q);
+          }
+          if (n === end) endY = Math.max(endY, st[st.length - 1].Y);
+          p = q;
+        }
+        add(Math.max(M.max, 0) + 1, p);
+        f.st = st; f.k = 0;
+      });
+    }
+    // مكان المجسم عند موضع التمرير y. يرجع true لو كان في الطريق
+    function at(f, y) {
+      var st = f.st, k = Math.min(f.k, st.length - 2);
+      while (k > 0 && y < st[k].Y) k--; while (k < st.length - 2 && y >= st[k + 1].Y) k++; f.k = k;
+      var a = st[k], b = st[k + 1], d = b.Y - a.Y, t = d > 0 ? Math.min(1, Math.max(0, (y - a.Y) / d)) : 1, e = t * t * (3 - 2 * t);
+      f.x = a.x + (b.x - a.x) * e; f.y = a.y + (b.y - a.y) * e; f.s = a.s + (b.s - a.s) * e;
+      return t > 0 && t < 1 && (a.x !== b.x || a.y !== b.y);
+    }
+    function tf(f, q) { return 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) scale(' + ((q.s * f.wide) / BASE).toFixed(3) + ',' + ((q.s * f.tall) / BASE).toFixed(3) + ')'; }
+    // الربط بالتمرير: المتصفح يحرّك المجسمات بنفسه مع التمرير (ScrollTimeline) بلا شغل في كل إطار، فلا تعلّق الصفحة مهما أسرع الزائر.
+    // المتصفح الذي ما يدعمها: نكتب المكان مع كل إطار تمرير (نفس المحطات).
+    var TL = null; try { if (window.ScrollTimeline) TL = new ScrollTimeline({ source: document.scrollingElement || root, axis: 'block' }); } catch (e) { TL = null; }
+    function bind() {
+      var sc = document.scrollingElement || root, range = sc.scrollHeight - sc.clientHeight;
+      figs.forEach(function (f) { if (f.an) { try { f.an.cancel(); } catch (e) {} f.an = null; } f.tfs = ''; });
+      if (!TL || range < 1) return false;
+      try {
+        figs.forEach(function (f) {
+          var kf = f.st.map(function (q) { return { offset: Math.min(1, Math.max(0, q.Y / range)), transform: tf(f, q), easing: 'cubic-bezier(.42, 0, .58, 1)' }; });
+          kf[0].offset = 0; kf[kf.length - 1].offset = 1;
+          f.an = f.el.animate(kf, { timeline: TL, fill: 'both' });
+          f.el.style.transform = tf(f, f.st[0]);
+        });
+        return true;
+      } catch (e) { figs.forEach(function (f) { if (f.an) { try { f.an.cancel(); } catch (x) {} f.an = null; } }); TL = null; return false; }
+    }
+
+    function make(o) { var e = document.createElement('b'); e.className = 'cr-f ' + o.k + (o.k === 'you' ? '' : ' sh' + o.shade); e.style.setProperty('--j', (o.j || 0).toFixed(2)); o.pic = document.createElement('u'); e.appendChild(o.pic); o.el = e; o.lean = 0; o.pal = -1; o.wide = 1; o.dx = 0; o.mv = false; layer.appendChild(e); return o; }
     function ground(y) { for (var i = 0; i < floors.length - 1; i++) if (y <= floors[i] + 1) return pals[i]; return pals[floors.length - 1]; }
     function tint(f) { var p = ground(f.y); if (p !== f.pal) { if (f.pal >= 0) f.el.classList.remove('p' + f.pal); f.el.classList.add('p' + p); f.pal = p; } }
-    // ms = 0: في مكانه فورًا. غير ذلك يمشي إليه في ms بعد انتظار wait (بالملي ثانية)
-    function put(f, x, y, s, ms, wait) {
-      var st = f.el.style, t = ms ? Math.round(ms) + 'ms ' + EASE + ' ' + Math.round(wait || 0) + 'ms' : '';
-      st.transition = t ? 'transform ' + t + ', ' + REST : REST;
-      st.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + ((s * f.wide) / BASE).toFixed(3) + ',' + ((s * f.tall) / BASE).toFixed(3) + ')';
-      // خطوات المشي: ثلاث مرات بالكثير، واسم الحركة يتبدّل (A/B) فتبدأ من جديد مع كل مشوار
-      if (t) { var per = f.vip ? 640 : 330; f.pic.style.animation = (f.vip ? 'cr-waddle' : 'cr-step') + (flip ? 'B ' : ' ') + per + 'ms ease-in-out ' + Math.round(wait || 0) + 'ms ' + Math.min(3, Math.max(1, Math.round(ms / per))); } else f.pic.style.animation = '';
-      f.x = x; f.y = y; f.s = s;
-      var z = Math.round(y); if (z !== f.z) st.zIndex = f.z = z;
-      if (!t) tint(f);
-    }
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
     function frames2(fn) { var g = gen; requestAnimationFrame(function () { requestAnimationFrame(function () { if (g === gen) fn(); }); }); }
-    function sideOf(x, f) { return x < M.vw / 2 ? -60 - f.j * 200 : M.vw + 60 + f.j * 200; }
-    // مكان المجسم i في التشكيل n. دائرة النهاية توصل مقفلة (shut) ثم يفتح الصف مكانًا للزائر
-    function spotOf(n, i, open) { var p = plans[n][i]; return { x: p.x + (n === T.length - 1 && !open ? p.shut : 0), y: p.y, s: p.s }; }
-    function openGap() { gapOpen = true; if (ring) ring.classList.add('open'); var n = T.length - 1; figs.forEach(function (f, i) { if (plans[n][i].shut) { var q = spotOf(n, i, true); put(f, q.x, q.y, q.s, 550, 0); } }); }
-    // التشكيل المطلوب عند موضع التمرير، بهامش يمنع التردد بين تشكيلين
-    function wantAt(y) { var b = lineAt(y), n = Math.floor(b + 1e-6), end = T.length - 1; if (n >= end) return end; return b - n > (cur > n ? 0.12 : 0.25) ? n + 1 : n; }
-    // المشي إلى التشكيل n: القريب مباشرة، والبعيد (أو ما بينهما كلمة ولي العهد، أو أكثر من قسم) يخرجون من الجنبين ويدخلون من الجنبين فلا يمرون فوق الكلام
-    function go(n) {
-      var from = cur, end = T.length - 1, y0 = window.scrollY - O.y, total = 0; cur = n; gen++; flip ^= 1;
-      timers.forEach(clearTimeout); timers = []; hush(); if (picked) pick(null);
-      gapOpen = false; if (ring) ring.classList.remove('open');
-      if (you && n !== end) { you.el.remove(); you = null; seated(false); }
-      var far = Math.abs(n - from) > 1 || after[from] !== after[n] || (n > from ? spans[n][0] - spans[from][1] : spans[from][0] - spans[n][1]) > M.vh * 0.6;
-      if (!far) {
-        figs.forEach(function (f, i) {
-          var q = spotOf(n, i, false), k = f.vip ? 1.9 : 1, ms = Math.max(700, Math.min(1250, 480 + Math.hypot(q.x - f.x, q.y - f.y) * 0.8)) * k, wait = f.j * 260 + (f.vip ? 250 : 0);
-          put(f, q.x, q.y, q.s, ms, wait); total = Math.max(total, ms + wait);
-        });
-        later(function () { figs.forEach(tint); }, 560);
-      } else {
-        var seen = false;
-        figs.forEach(function (f) { if (f.y > y0 - 140 && f.y < y0 + M.vh + 140) { seen = true; put(f, sideOf(f.x, f), f.y, f.s, 380, f.j * 140); } });
-        var lead = seen ? 540 : 0;
-        later(function () {
-          figs.forEach(function (f, i) { var q = spotOf(n, i, false); put(f, sideOf(q.x, f), q.y, q.s, 0); });
-          frames2(function () { figs.forEach(function (f, i) { var q = spotOf(n, i, false); put(f, q.x, q.y, q.s, 820 * (f.vip ? 1.9 : 1), f.j * 300 + (f.vip ? 250 : 0)); }); });
-        }, lead);
-        total = lead + 60 + 820 * 1.9 + 550;
-      }
-      busyTo = performance.now() + total;
-      if (vip) later(function () { puff(vip); }, total + 40);
-      if (n === end) later(openGap, total + 80);
+    // إزاحة مؤقتة فوق مكان المجسم (دخول أول الزيارة، وفتح مكان الزائر): خاصية translate لحالها، فلا تتعارض مع المشي المربوط بالتمرير
+    function shift(f, dx, ms, wait) { var st = f.el.style; st.transition = ms ? 'translate ' + Math.round(ms) + 'ms ' + EASE + ' ' + Math.round(wait || 0) + 'ms' : ''; st.translate = dx ? dx.toFixed(1) + 'px 0px' : ''; f.dx = dx; }
+    function openGap(on) {
+      gapOpen = on; if (ring) ring.classList.toggle('open', on); var n = T.length - 1;
+      figs.forEach(function (f, i) { var s = plans[n][i].shut; if (s) shift(f, on ? -s : 0, on ? 550 : 260, 0); });
+      if (!on && you) { you.el.remove(); you = null; seated(false); }
+    }
+    // كل المجسمات إلى مكانها عند موضع التمرير y، مع لون الأرض وترتيب العمق وحالة المشي
+    function apply(y) {
+      var any = false;
+      figs.forEach(function (f) {
+        var mv = at(f, y);
+        if (!mode) { var s = tf(f, f); if (s !== f.tfs) f.el.style.transform = f.tfs = s; }
+        if (mv !== f.mv) { f.mv = mv; if (mv && f.lean) { f.lean = 0; f.pic.style.rotate = ''; } if (!mv && f.vip && live) puff(f); }
+        if (mv) any = true; else { var z = Math.round(f.y); if (z !== f.z) f.el.style.zIndex = f.z = z; }
+        tint(f);
+      });
+      var open = y >= endY - 0.5 && endY <= M.max; if (open !== gapOpen) openGap(open);
+      return any;
     }
     // حركات المجسم الخاص: يلهث بعد ما يوصل (ثلاث مرات)، ويرقص لو أشّر عليه أحد
     function puff(f) { if (f.pic.animate) f.pic.animate([{ transform: 'none' }, { transform: 'scale(1.09, .91)' }, { transform: 'scale(.96, 1.06)' }, { transform: 'none' }], { duration: 560, iterations: 3, easing: 'ease-in-out' }); }
-    function dance(f) { if (busy() || (f.hop && f.hop.playState === 'running')) return; f.hop = f.pic.animate([{ transform: 'none' }, { transform: 'translateY(-22px) rotate(-14deg)' }, { transform: 'translateY(0) rotate(12deg) scale(1.06, .94)' }, { transform: 'translateY(-12px) rotate(-8deg)' }, { transform: 'none' }], { duration: 980, easing: 'ease-in-out' }); }
-
+    function dance(f) { if (f.hop && f.hop.playState === 'running') return; f.hop = f.pic.animate([{ transform: 'none' }, { transform: 'translateY(-22px) rotate(-14deg)' }, { transform: 'translateY(0) rotate(12deg) scale(1.06, .94)' }, { transform: 'translateY(-12px) rotate(-8deg)' }, { transform: 'none' }], { duration: 980, easing: 'ease-in-out' }); }
     var HOP = { transform: ['none', 'translateY(-30px)', 'none'], easing: ['cubic-bezier(.2, .7, .4, 1)', 'cubic-bezier(.6, 0, .8, .3)'] };
-    function hop(f, wait) { if (busy()) return; if (f === vip) return dance(f); if (f.hop && f.hop.playState === 'running') return; f.hop = f.pic.animate(HOP, { duration: 460, delay: wait || 0 }); }
+    function hop(f, wait) { if (introOn || f.mv) return; if (f === vip) return dance(f); if (f.hop && f.hop.playState === 'running') return; f.hop = f.pic.animate(HOP, { duration: 460, delay: wait || 0 }); }
     function wave(x, y, slow) { figs.concat(you || []).forEach(function (f) { hop(f, Math.hypot(f.x - x, f.y - y) * slow); }); }
-    function busy() { return introOn || performance.now() < busyTo; }
 
-    // --- البداية: يدخلون من الجهتين مرة وحدة في الزيارة ---
+    // --- البداية ---
     gather(); paint(); survey();
     plans[0].forEach(function (p, i) { var j = ((i * 61) % plans[0].length) / plans[0].length; figs.push(make({ i: i, k: p.k, tall: 0.94 + ((i * 37) % 13) / 100, shade: (i * 7) % 3, j: j, wait: 120 + j * 480 })); });
-    // المجسم الخاص (طلب عبدالرحمن 26 ديسمبر): واحد من الحشد دائري وأبطأ من الجميع، له حركاته. اسمه (data-say على الرئيسية) يظهر لما يؤشَّر عليه فقط، مثل اسم المسار عند الباقين
+    // المجسم الخاص (طلب عبدالرحمن 26 ديسمبر): واحد من الحشد دائري وآخر من يوصل، له حركاته، وهو نقطة علامة الاستفهام. اسمه (data-say على الرئيسية) يظهر لما يؤشَّر عليه
     var vipName = home.getAttribute('data-say');
     if (vipName) {
       var ys = plans[0].map(function (p) { return p.y; }).sort(function (a, b) { return a - b; }), yq = ys[Math.floor(ys.length * 0.55)], best = 1e9;
       figs.forEach(function (f, i) { var p = plans[0][i]; if (p.k !== 'std') return; var d = Math.abs(p.x - M.vw * 0.7) + Math.abs(p.y - yq) * 2; if (d < best) { best = d; vip = f; } });
-      if (vip) { vip.vip = true; vip.wide = vip.tall = 1.3; vip.j = 1; vip.wait = 700; vip.el.classList.add('vip'); names.vip = vipName; }
+      if (vip) { vip.vip = true; vip.wide = vip.tall = 1.3; vip.j = 1; vip.wait = 700; vip.el.classList.add('vip'); names.vip = vipName; seatDot(); }
     }
     home.insertBefore(layer, home.firstChild);
+    route(); mode = bind(); apply(window.scrollY);
     var seen = false; try { seen = sessionStorage.getItem('cr-in') === '1'; sessionStorage.setItem('cr-in', '1'); } catch (e) {}
-    cur = wantAt(window.scrollY); gapOpen = cur === T.length - 1; if (ring) ring.classList.toggle('open', gapOpen);
-    if (window.scrollY < 200 && !seen && cur === 0) { // يدخلون من الجهتين مرة واحدة في الزيارة
-      introOn = true; figs.forEach(function (f, i) { var p = spotOf(0, i); put(f, sideOf(p.x, f), p.y, p.s, 0); });
-      frames2(function () { figs.forEach(function (f, i) { var p = spotOf(0, i); put(f, p.x, p.y, p.s, 1000 * (f.vip ? 1.9 : 1), f.wait); }); later(function () { introOn = false; if (vip) puff(vip); }, 2700); });
-    } else figs.forEach(function (f, i) { var q = spotOf(cur, i, gapOpen); put(f, q.x, q.y, q.s, 0); });
-    root.classList.add('cr-on');
+    if (window.scrollY < 200 && !seen) { // يدخلون من الجهتين مرة واحدة في الزيارة
+      introOn = true; layer.classList.add('in');
+      figs.forEach(function (f) { f.el.style.setProperty('--w', Math.round(f.wait) + 'ms'); shift(f, sideOf(f.x, f) - f.x, 0); });
+      frames2(function () { figs.forEach(function (f) { shift(f, 0, 1000 * (f.vip ? 1.9 : 1), f.wait); }); later(function () { introOn = false; layer.classList.remove('in'); if (vip) puff(vip); }, 2700); });
+    }
+    live = true; root.classList.add('cr-on');
 
-    // --- المؤشر: القريب يميل له ويقول مساره. الضغط على واحد ينطّه، والضغط بينهم يطلق موجة وحدة ---
-    function hit(x, y, pad) { var b = null; if (vip && Math.abs(x - vip.x) < Math.max(14 * vip.s * vip.wide, pad + 6) && y < vip.y + 4 && y > vip.y - Math.max(41 * vip.s * vip.tall, pad * 2 + 12)) return vip; figs.forEach(function (f) { var h = 41 * f.s, w = Math.max(11 * f.s * f.wide, pad); if (Math.abs(x - f.x) < w && y < f.y + 4 && y > f.y - Math.max(h, pad * 2) && (!b || f.y > b.y)) b = f; }); return b; }
-    function tell(f, hold) { say(f.vip ? 'vip' : f.k, f.x + O.x, f.y + O.y - 41 * f.s * f.tall - 8, hold); }
-    var mv = null, over = null, lean = function (f, v) { if (f.lean !== v) { f.lean = v; f.el.style.rotate = v ? v + 'deg' : ''; } };
+    // --- المؤشر: القريب يميل له ويقول اسم عضو. الضغط على واحد ينطّه، والضغط بينهم يطلق موجة وحدة ---
+    function hit(x, y, pad) { var b = null, vx = vip ? vip.x + vip.dx : 0; if (vip && !vip.mv && Math.abs(x - vx) < Math.max(14 * vip.s * vip.wide, pad + 6) && y < vip.y + 4 && y > vip.y - Math.max(41 * vip.s * vip.tall, pad * 2 + 12)) return vip; figs.forEach(function (f) { if (f.mv) return; var h = 41 * f.s, w = Math.max(11 * f.s * f.wide, pad); if (Math.abs(x - f.x - f.dx) < w && y < f.y + 4 && y > f.y - Math.max(h, pad * 2) && (!b || f.y > b.y)) b = f; }); return b; }
+    function tell(f, hold) { say(f.vip ? names.vip : nameOf(f.k, f), f.vip ? 'vip' : f.k, f.x + f.dx + O.x, f.y + O.y - 41 * f.s * f.tall - 8, hold); }
+    var mv = null, over = null, lean = function (f, v) { if (f.lean !== v) { f.lean = v; f.pic.style.rotate = v ? v + 'deg' : ''; } };
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       home.addEventListener('pointermove', function (e) {
         var q = mv; mv = e; if (q) return;
         requestAnimationFrame(function () {
-          var x = mv.clientX - O.x, y = mv.clientY + window.scrollY - O.y, free = !mv.target.closest('a, button, .now-box'), stop = busy(); mv = null;
-          figs.forEach(function (f) { var dx = x - f.x, d = Math.hypot(dx, y - (f.y - 24 * f.s)); lean(f, d < 150 && !stop ? Math.round((dx / 150) * (1 - d / 150) * 40) : 0); });
+          var x = mv.clientX - O.x, y = mv.clientY + window.scrollY - O.y, free = !mv.target.closest('a, button, .now-box'), stop = introOn; mv = null;
+          figs.forEach(function (f) { var dx = x - f.x - f.dx, d = Math.hypot(dx, y - (f.y - 24 * f.s)); lean(f, d < 150 && !stop && !f.mv ? Math.round((dx / 150) * (1 - d / 150) * 40) : 0); });
           var f = free && !stop ? hit(x, y, 0) : null;
           if (f !== over) { over = f; if (f) { hop(f); tell(f, 0); } else hush(); }
         });
@@ -301,7 +342,7 @@
       home.addEventListener('pointerleave', function () { figs.forEach(function (f) { lean(f, 0); }); over = null; hush(); });
     }
     home.addEventListener('click', function (e) {
-      if (e.target.closest('a, button, input, .now-box') || busy()) return;
+      if (e.target.closest('a, button, input, .now-box') || introOn) return;
       var x = e.clientX - O.x, y = e.clientY + window.scrollY - O.y, f = hit(x, y, 9);
       if (f) { hop(f); tell(f, 2200); } else { hush(); if (figs.some(function (g) { return Math.hypot(g.x - x, g.y - y) < 90; })) wave(x, y, 0.9); }
     });
@@ -310,20 +351,30 @@
     new MutationObserver(function () { var d = root.classList.contains('dm'); if (d === wasDark) return; wasDark = d; paint(); figs.concat(you || []).forEach(function (f) { if (f.pal >= 0) f.el.classList.remove('p' + f.pal); f.pal = -1; tint(f); }); }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
     return {
-      // التمرير: نقارن رقمًا محفوظًا فقط، والمشي يبدأ لما يتغيّر التشكيل المطلوب
-      scroll: function () { if (over) { over = null; hush(); } var n = wantAt(window.scrollY); if (n !== cur) go(n); },
-      // تغيّر المقاس أو طول الصفحة: نحسب الأماكن من جديد، والكل إلى مكانه (بمشي قصير لو كانوا في الطريق)
+      // التمرير: المتصفح يحرّك المجسمات، وهنا نحدّث لون الأرض وترتيب العمق وخطوات المشي (ثلاث مرات مع كل دفعة تمرير)
+      // والمتصفح يحرّك (ScrollTimeline): هذا التحديث كل 90 ملي ثانية يكفي، ومرة أخيرة بعد توقف التمرير
+      scroll: function () {
+        if (over) { over = null; hush(); }
+        var now = performance.now();
+        clearTimeout(idleT); idleT = setTimeout(function () { burst = 0; lastAt = 0; apply(window.scrollY); layer.classList.remove('wa', 'wb'); }, 200);
+        if (mode && now - lastAt < 90) return;
+        lastAt = now;
+        if (apply(window.scrollY) && !burst) { burst = 1; flip ^= 1; layer.classList.remove('wa', 'wb'); layer.classList.add(flip ? 'wb' : 'wa'); if (picked) pick(null); }
+      },
+      // تغيّر المقاس أو طول الصفحة: نحسب الأماكن والمحطات من جديد
       fit: function () {
-        survey(); var ms = busy() ? 420 : 0; figs.forEach(function (f, i) { var q = spotOf(cur, i, gapOpen); put(f, q.x, q.y, q.s, ms, 0); if (ms) tint(f); });
-        if (you && you.set) { var g = gapSpot(); put(you, g.x, g.y, g.s, 0); }
-        var n = wantAt(window.scrollY); if (n !== cur) go(n);
+        survey(); route(); mode = bind(); apply(window.scrollY);
+        if (gapOpen) { var n = T.length - 1; figs.forEach(function (f, i) { var s = plans[n][i].shut; shift(f, s ? -s : 0, 0); }); }
+        if (you && you.set) { var g = gapSpot(); seat(you, g.x, g.y, g.s, 0); }
       },
       // الزائر يدخل من طرف الشاشة لمكانه، والدائرة ترحب فيه بموجة وحدة
       enter: function () {
         var g = gapSpot(), sd = root.dir === 'ltr' ? -1 : 1, me = make({ i: 0, k: 'you', tall: 1, shade: 0, j: 0 }); you = me;
-        put(me, sd < 0 ? -60 : M.vw + 60, g.y, g.s, 0);
-        frames2(function () { if (you !== me) return; g = gapSpot(); put(me, g.x, g.y, g.s, 1400, 0); later(function () { if (you !== me) return; me.set = true; tint(me); wave(g.x, g.y, 1.3); }, 1450); });
+        seat(me, sd < 0 ? -60 : M.vw + 60, g.y, g.s, 0);
+        frames2(function () { if (you !== me) return; g = gapSpot(); seat(me, g.x, g.y, g.s, 1400); later(function () { if (you !== me) return; me.set = true; tint(me); wave(g.x, g.y, 1.3); }, 1450); });
       },
     };
+    // مجسم الزائر: مكانه ثابت في الدائرة، يمشي إليه بانتقال عادي
+    function seat(f, x, y, s, ms) { var st = f.el.style; st.transition = ms ? 'transform ' + ms + 'ms ' + EASE : ''; f.x = x; f.y = y; f.s = s; st.transform = tf(f, f); st.zIndex = f.z = Math.round(y); if (!ms) tint(f); }
   }
 })();

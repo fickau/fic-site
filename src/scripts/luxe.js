@@ -410,19 +410,13 @@
       var tall = vid.getAttribute('data-src-tall') && matchMedia('(orientation: portrait)').matches;
       vid.addEventListener('playing', function () { vid.classList.add('on'); }, { once: true });
       // على الكمبيوتر يبدأ لما يتحمّل منه ما يكفي (أو بعد 8 ثواني)، عشان ما يقطّع أول ما يشتغل، ويوقف والواجهة خارج الشاشة
-      var ready = !fine, onScreen = true, held = false, vp = document.querySelector('[data-lx-vp]');
+      var ready = !fine, onScreen = true, held = false;
       var run = function () { if (!ready || !onScreen || held) return; var p = vid.play(); if (p && p.catch) p.catch(function () {}); };
       var go = function () { if (!ready) { ready = true; run(); } };
       if (fine) { vid.preload = 'auto'; vid.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 8000); }
       vid.src = vid.getAttribute(tall ? 'data-src-tall' : 'data-src'); // نسخة طولية للجوال
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; if (onScreen) run(); else vid.pause(); }).observe(vid.closest('.lx-hero') || vid);
       run();
-      // زر الإيقاف والتشغيل: كل حركة أطول من خمس ثوانٍ لها زر
-      if (vp) vid.addEventListener('playing', function () { vp.hidden = false; }, { once: true });
-      if (vp) vp.addEventListener('click', function () {
-        held = !held; if (held) vid.pause(); else run();
-        vp.classList.toggle('off', held); vp.setAttribute('aria-label', vp.getAttribute(held ? 'data-on' : 'data-off'));
-      });
     }
   }
 

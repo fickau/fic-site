@@ -16,13 +16,12 @@ import RiseLine from '../components/RiseLine.astro';
 import Board from '../components/Board.astro';
 import Market from '../components/Market.astro';
 import Compass from '../components/Compass.astro';
-import OtherPrograms from '../components/OtherPrograms.astro';
 import Mark from '../components/Mark.astro';
 import { asset } from '../lib/url';
 import { getCollection } from 'astro:content';
 import { page } from '../lib/url';
 import { arDate } from '../lib/format';
-import { loadHome, riseSpots, riseAt, iconFor } from '../lib/home';
+import { loadHome, riseSpots, riseAt } from '../lib/home';
 import { lookOf } from '../lib/looks';
 import HomeNote from '../components/HomeNote.astro';
 import HomeLuxe from '../components/HomeLuxe.astro';
@@ -41,7 +40,7 @@ import { ideasOn } from '../lib/looks';
 import Honors from '../components/Honors.astro';
 import Notice from '../components/Notice.astro';
 const path = Astro.url.pathname;
-const { about, latest, settings, nextEvent, partners, programs, offers, articles } = await loadHome();
+const { about, latest, settings, nextEvent, partners, offers, articles } = await loadHome();
 // «أرقامنا»: القيم الأربع من «إعدادات الموقع» فقط (قرار اجتماع 24 ديسمبر: لا إحصائيات غيرها)
 const stats = settings?.stats ?? [];
 // صورة بطاقة الفعاليات: أول صورة في «صور النادي»
@@ -53,7 +52,6 @@ const stopKf = stops.map((x) => ({ ...x, n: `m-stop${x.k}` })).map((x) => `@keyf
 // أعمدة خافتة أسفل اللوحة تتحرك بلا توقف، مثل أعمدة حجم التداول تحت الرسم البياني (زخرفة، ليست بيانات سوق).
 const vol = Array.from({ length: 48 }, (_, i) => ({ h: Math.max(10, Math.min(100, Math.round(18 + 60 * (i / 47) + 14 * Math.sin(i * 1.7)))), d: (2.2 + ((i * 37) % 23) / 10).toFixed(1), w: (-((i * 53) % 40) / 10).toFixed(1) }));
 const evOffer = offers.find((o) => o.href === 'events');
-const prOffer = offers.find((o) => o.hash === '#programs');
 const look = lookOf(settings?.look);
 const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: في نسخ «مع الأفكار الإبداعية» فقط
 ---
@@ -75,7 +73,6 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   <section class="m-hero mod">
     <div class="m-panel">
       <div class="m-bg" aria-hidden="true"><img src={asset('images/hero/modern-poster.webp', path)} alt="" width="640" height="360" fetchpriority="high" data-nosk /><video data-from="3" data-bg={asset('images/hero/loop.mp4', path)} data-bg-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
-      <button class="m-vctl" type="button" hidden aria-pressed="false" aria-label="أوقف الفيديو والحركة" data-on="أوقف الفيديو والحركة" data-off="شغّل الفيديو والحركة"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
       <RiseLine area uid="m" />
       <div class="m-vol" aria-hidden="true">{vol.map((b) => <i style={`--h:${b.h}%;--d:${b.d}s;--w:${b.w}s`}></i>)}</div>
       {stops.filter((x) => !x.last).map((x) => <i class="m-pin" aria-hidden="true" style={`left:${x.x}%;top:${x.y}%;animation-name:m-stop${x.k}`}></i>)}
@@ -131,14 +128,6 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
             <p>أبحاث وتقارير ومقالات يكتبها أعضاء النادي.</p>
             <ul class="m-rows">{articles.map((x, i) => <li style={`--k:${i}`}><Mark name="search" /><a href={page(`knowledge/${x.id}`, path)}>{x.data.title}</a></li>)}</ul>
             <a class="m-go" href={page('knowledge', path)}>كل الأبحاث والتقارير</a>
-          </article>
-        )}
-        {prOffer && (
-          <article class="m-card dark">
-            <h3>{prOffer.title}</h3>
-            <ul class="m-rows">{programs.slice(0, 4).map((x, i) => <li style={`--k:${i}`}><Mark name={iconFor(x.name)} /><span>{x.name}</span></li>)}</ul>
-            <OtherPrograms />
-            <a class="m-go" href={page(prOffer.href, path) + prOffer.hash}>{prOffer.cta}</a>
           </article>
         )}
       </div>
@@ -225,12 +214,6 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   .m-top { position: relative; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
   .m-h1 { font-size: clamp(2.6rem, 1.1rem + 7.4vw, 6.25rem); display: grid; gap: .08em; justify-items: center; line-height: 1.3; }
   .m-hook { margin: 0; max-width: 37rem; text-wrap: balance; font-size: clamp(1.0625rem, 1rem + .55vw, 1.3125rem); color: rgba(255, 255, 255, .92); line-height: 1.8; }
-  /* زر إيقاف الفيديو والحركة. في الزاوية العليا (الزاوية السفلى مقصوصة) */
-  .m-vctl { position: absolute; z-index: 3; top: 1rem; inset-inline-end: 1rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(3, 40, 23, .55); color: var(--white); display: grid; place-items: center; cursor: pointer; padding: 0; }
-  .m-vctl:hover { background: rgba(3, 40, 23, .8); border-color: var(--citrus); }
-  .m-vctl svg { width: 1rem; height: 1rem; }
-  .m-vctl .i-play, .m-vctl.is-paused .i-pause { display: none; }
-  .m-vctl.is-paused .i-play { display: block; }
 
   /* الأقسام */
   .m-sec { padding-block: clamp(3.5rem, 2.5rem + 5vw, 6.5rem); }

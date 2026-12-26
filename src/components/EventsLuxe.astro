@@ -22,14 +22,13 @@ const href = (l: string) => (/^https?:/.test(l) ? l : page(l, path));
 const early = upcoming.filter((e) => e.registrationOpen && e.registerUrl);
 const other = upcoming.filter((e) => e !== next && !early.includes(e));
 const line = (e: EventItem) => [arDate(e.date), e.time, e.place].filter(Boolean) as string[];
-// أقسام الفعاليات السابقة: نفس أقسام باقي الأشكال (src/pages/events.astro). «البرامج» يفتح ببرامج النادي نفسها
-const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y) => x.order - y.order);
+// أقسام الفعاليات السابقة: نفس أقسام باقي الأشكال (src/pages/events.astro)
 const groups = [
   { id: 'soon', h: 'برامج قادمة', l: other },
   { id: 'meetings', h: 'اللقاءات', l: past.filter((e) => e.kind === 'meeting') },
   { id: 'programs', h: 'البرامج', l: past.filter((e) => ['course', 'workshop'].includes(e.kind)) },
   { id: 'visits', h: 'الزيارات', l: past.filter((e) => e.kind === 'visit') },
-].filter((g) => g.l.length > 0 || (g.id === 'programs' && programs.length > 0));
+].filter((g) => g.l.length > 0);
 // الإعلان الطولي (بوستر) ما ينقص: يظهر كاملًا فوق نسخة مموّهة منه داخل نفس الإطار العريض
 const tall = new Set<string>();
 for (const e of all) { const d = await dims(e.image); if (e.image && (d.height ?? 0) > (d.width ?? 1)) tall.add(e.image); }
@@ -104,7 +103,6 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
     <section class="lx-sec lx-past" id={g.id} aria-labelledby={`lx-${g.id}`} data-lx-tone="dark">
       <div class="lx-wrap">
         <h2 class="lx-kc" id={`lx-${g.id}`}>{g.h}</h2>
-        {g.id === 'programs' && programs.length > 0 && <ul class="lx-pgs">{programs.map((p, i) => <li data-lx-rv><span class="n" dir="ltr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{p.name}</h3><p>{p.summary}</p></li>)}</ul>}
         {g.l.length > 0 && <ol class="lx-pl">
           {g.l.map((e) => (
             <li data-lx-rv data-clip-host>

@@ -15,7 +15,7 @@ export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'نادي التمويل والاستثمار' },
-    navigation: { 'المحتوى الدوري': ['announcements', 'newsletter', 'events', 'news', 'articles', 'quotes', 'honors'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'members', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
+    navigation: { 'المحتوى الدوري': ['announcements', 'newsletter', 'events', 'news', 'articles', 'quotes', 'honors'], 'صفحات ثابتة': ['about', 'record', 'team', 'members', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
   },
   collections: {
     newsletter: collection({
@@ -108,18 +108,6 @@ export default config({
         readingMinutes: fields.integer({ label: 'مدة القراءة بالدقائق' }),
         pdf: fields.file({ label: 'ملف PDF', directory: 'public/files/articles', publicPath: 'files/articles/' }),
         body: fields.text({ label: 'النص', description: 'سطر فاضي بين كل فقرة. ابدأ السطر بـ ## للعنوان الفرعي.', multiline: true }),
-      },
-    }),
-    programs: collection({
-      label: 'برامج النادي',
-      slugField: 'slug',
-      path: 'src/content/programs/*',
-      format: { data: 'yaml' },
-      schema: {
-        slug: fields.text({ label: 'اسم قصير بالإنجليزي', validation: { isRequired: true } }),
-        name: fields.text({ label: 'اسم البرنامج', validation: { isRequired: true } }),
-        order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
-        summary: fields.text({ label: 'وصف البرنامج', multiline: true, validation: { isRequired: true } }),
       },
     }),
     announcements: collection({

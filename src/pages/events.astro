@@ -19,13 +19,11 @@ const t = +todayRiyadh();
 const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
 const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
 // أقسام الفعاليات السابقة (قرار اجتماع 24 ديسمبر): «الفعاليات» تبقى، والدورات والورش تحت «البرامج». id القسم ثابت: القوائم تروح له.
-// «البرامج» يفتح ببرامج النادي نفسها (من «برامج النادي» في لوحة التحرير)، وتحتها الدورات والورش السابقة.
-const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y) => x.order - y.order);
 const sections = [
   { id: 'meetings', title: 'اللقاءات', keys: ['meeting'] },
   { id: 'programs', title: 'البرامج', keys: ['course', 'workshop'] },
   { id: 'visits', title: 'الزيارات', keys: ['visit'] },
-].map((x) => ({ ...x, list: past.filter((e) => x.keys.includes(e.kind)) })).filter((x) => x.list.length || (x.id === 'programs' && programs.length));
+].map((x) => ({ ...x, list: past.filter((e) => x.keys.includes(e.kind)) })).filter((x) => x.list.length);
 const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
 {luxe ? <EventsLuxe /> :
@@ -54,7 +52,6 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; //
     <section class="band" id={x.id}>
       <div class="wrap stack">
         <h2 class="h2"><span>{x.title}</span></h2>
-        {x.id === 'programs' && programs.length > 0 && <ul class="prog">{programs.map((p) => <li><h3>{p.name}</h3><p>{p.summary}</p></li>)}</ul>}
         {/* أول ثلاث فعاليات سابقة، والباقي خلف زر «عرض الكل» (ملاحظة رسيل). بدون جافاسكربت تظهر كلها. */}
         {x.list.length > 0 && <div class="evgrid" data-more="3" data-more-label={`عرض كل ${x.title} السابقة (${x.list.length})`}>{x.list.map((e) => <EventCard e={e} />)}</div>}
       </div>

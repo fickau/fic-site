@@ -11,6 +11,7 @@ import { dims } from '../lib/img';
 import { loadHome } from '../lib/home';
 import type { EventItem } from '../lib/events';
 import { ask, circle, digits, first, follow, mark, mixKinds, squad, standing, wedge, type Formation, type Kind } from '../lib/crowd';
+import { memberNames } from '../lib/members';
 import CrowdField from './CrowdField.astro';
 import CrowdRow from './CrowdRow.astro';
 import Leader from './Leader.astro';
@@ -59,9 +60,12 @@ const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) =>
 const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
 const film = await Promise.all(pastEvents.filter((e) => cover(e)).map(async (e, i, l) => ({ e, no: String(l.length - i).padStart(2, '0'), src: cover(e)!, d: await dims(cover(e)) })));
 const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
+// أسماء الأعضاء: يظهر واحد منها عشوائيًا فوق أي مجسم يؤشَّر عليه (طلب المالك 26 ديسمبر). الأسماء نفسها منشورة في صفحة الفريق
+const SAY = 'البراء باسودان', crowdNames = (await memberNames()).names.filter((n) => n !== SAY);
 ---
 {/* data-say: اسم المجسم الخاص في الحشد (src/scripts/crowd.js) */}
-<div class="cr-home" data-cr-home data-say="البراء باسودان">
+<div class="cr-home" data-cr-home data-say={SAY}>
+  <script type="application/json" data-cr-names is:inline set:html={JSON.stringify(crowdNames)} />
   <section class="cr-hero cr-D" data-cr-box="hero" data-cr-go="hero" data-cr-mark>
     {/* الشاشة خلف الحشد: لوحة بلون الهوية بلا مقطع (26 ديسمبر: مقطع الخلفية لشكل الفيديو و«فخم» فقط) */}
     <div class="cr-screen m-panel" aria-hidden="true"></div>
