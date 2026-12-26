@@ -18,16 +18,20 @@ import Leader from './Leader.astro';
 import Now from './Now.astro';
 import Board from './Board.astro';
 import Market from './Market.astro';
+import Gets from './Gets.astro';
+import HomeMore from './HomeMore.astro';
 const path = Astro.url.pathname;
 const { about, latest, nextEvent, pastEvents, tracks } = await loadHome();
 const quiz = (await getEntry('quiz', 'index'))?.data;
+const year = (await getEntry('record', 'index'))?.data.year;
+// نص العدّاد مثل بطاقات العضوية في كل الأشكال: «عضوًا في 2026» أو «أعضاء في 2026»
+const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${year ? ` في ${year}` : ''}`;
 
 // عدد المجسمات = مجموع أعضاء المسارات الثلاثة
 const kindOf: Record<string, Kind> = { STD: 'std', ALM: 'alm', EXP: 'exp' };
 const counts: Record<Kind, number> = { std: 0, alm: 0, exp: 0 };
 for (const t of tracks) if (t.members && kindOf[t.code]) counts[kindOf[t.code]] = t.members;
 const N = counts.std + counts.alm + counts.exp;
-const joinOpen = tracks.some((t) => t.code === 'STD' && t.open);
 
 /** يضع تشكيلات صغيرة في لوحة واحدة، فيختار كل عضو أقرب مجموعة له، ثم يرجّع كل مجموعة لحالها. */
 const lay = (from: Formation, cells: { f: Formation; dx: number; dy: number; k?: Kind }[], w: number, h: number) => {
@@ -81,35 +85,45 @@ const SAY = 'البراء باسودان', crowdNames = (await memberNames()).na
   <Market />
 
   <section class="cr-name cr-D" data-cr-go="logo" data-cr-mark>
-    <div class="cr-tx"><h2>نادي التمويل والاستثمار</h2><p>{about.vision}</p><a class="cr-a" href={page('about', path)}>من نحن</a></div>
+    <div class="cr-tx"><h2>نادي التمويل والاستثمار</h2><p>{about.vision}</p><a class="cr-a" href={page('about', path)}>تعرّف على النادي</a></div>
     <div class="cr-fig" data-cr-box="logo"><CrowdField f={logo} set="logo" /></div>
   </section>
 
   <section class="cr-count" data-cr-go="count" data-cr-mark>
-    <h2 class="cr-big"><b>{N}</b> <span>عضوًا في مسارات النادي الثلاثة</span></h2>
+    <h2 class="cr-big"><b>{N}</b> <span>{members(N)}</span></h2>
     <div class="cr-fig" data-cr-box="count"><CrowdField f={total} set="count" /></div>
     <div class="cr-key" role="group" aria-label="مسارات العضوية" data-cr-key>
       {groups.map(({ t }) => { const k = kindOf[t.code]; return <button type="button" aria-pressed="false" data-k={k}><svg viewBox="-12 -44 24 45" width="24" height="45" aria-hidden="true"><use href={k === 'exp' ? '#cr-g-exp' : k === 'alm' ? '#cr-g-alm' : '#cr-g'} class={k} /></svg><span>{t.name}</span></button>; })}
     </div>
   </section>
 
+  {/* الأقسام المشتركة بين المشاهد (HomeMore): فوق الحشد وبخلفية معتمة، فتمر المجسمات من ورائها */}
+  <HomeMore show={['nums']} />
+
   <section class="cr-tracks" data-cr-box="tracks" data-cr-go="tracks" data-cr-mark>
-    <h2 class="cr-big"><span>ثلاثة مسارات للعضوية</span></h2>
+    <div class="cr-th"><h2 class="cr-big"><span>العضويات</span></h2><p>ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.</p></div>
     <ul>
       {groups.map(({ t, f }) => (
         <li class={kindOf[t.code]} style={`--gw:${f.w}`}>
           <a href={page('membership', path) + `#track-${t.code}`}>
             <span class="cr-pad"><CrowdField f={f} set="tracks" /></span>
-            <p class="n"><b>{t.members}</b> <span>{t.members! >= 3 && t.members! <= 10 ? 'أعضاء' : 'عضوًا'}</span></p>
+            <p class="n"><b>{t.members}</b> <span>{members(t.members!)}</span></p>
             <h3>{t.name}</h3>
             <p class="d">{t.audience}</p>
           </a>
+          {t.open && t.formUrl ? <a class="cr-a cr-ap" href={t.formUrl} rel="noopener">قدّم على {t.name}</a> : <p class="cr-st">التقديم مغلق حاليًا</p>}
         </li>
       ))}
     </ul>
   </section>
 
+  <section class="sec hm hm-gets">
+    <div class="wrap"><Gets chips /><p class="hm-after"><a class="btn dark" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p></div>
+  </section>
+
   <div class="cr-ldr" data-cr-mark><Leader /></div>
+
+  <HomeMore show={['offers']} />
 
   {V > 0 && (
     <section class="cr-vals cr-D" data-cr-go="vals" data-cr-box="vals" data-cr-mark>
@@ -129,11 +143,12 @@ const SAY = 'البراء باسودان', crowdNames = (await memberNames()).na
   {film.length > 0 && (
     <section class="cr-albs cr-D" data-cr-mark data-cr-film>
       <div class="cr-hd"><h2>من لقاءات النادي</h2><a class="cr-a" href={page('albums', path)}>كل الألبومات</a></div>
+      {/* كل اللقاءات مكتوبة في الصفحة، وcrowd.js يُبقي المختار ويخفي الباقي (بلا جافاسكربت تظهر كلها تحت بعض، مثل شريط المرجع) */}
       <div class="cr-show">
-        {film.map(({ e, no, src, d }, i) => (
-          <figure id={`cr-shot-${no}`} hidden={i > 0}>
-            <span class="cr-im"><img src={asset(src, path)} alt="" width={d.width ?? 800} height={d.height ?? 450} loading="lazy" /></span>
-            <figcaption><h3>{e.title}</h3><p>{arDate(e.date)}</p><a class="cr-a" href={page(`events/${e.slug}`, path) + '#album'}>افتح الألبوم<span class="vh">{e.title}</span></a></figcaption>
+        {film.map(({ e, no, src, d }) => (
+          <figure id={`cr-shot-${no}`}>
+            <span class="cr-im"><img src={asset(src, path)} alt={e.title} width={d.width ?? 800} height={d.height ?? 450} loading="lazy" /></span>
+            <figcaption><h3>{e.title}</h3><p>{arDate(e.date)}</p><a class="cr-a" href={page(`events/${e.slug}`, path)}>صفحة الفعالية<span class="vh">{e.title}</span></a></figcaption>
           </figure>
         ))}
         <CrowdRow n={16} class="cr-aud" />
@@ -148,6 +163,8 @@ const SAY = 'البراء باسودان', crowdNames = (await memberNames()).na
     </section>
   )}
 
+  <HomeMore show={['compass', 'grow']} />
+
   {quiz && (
     <section class="cr-ask cr-D" data-cr-go="quiz" data-cr-mark>
       <div class="cr-tx"><h2>{quiz.title}</h2><p>{quiz.lead}</p><a class="cr-btn" href={page('quiz', path)}>ابدأ الاختبار</a></div>
@@ -157,22 +174,25 @@ const SAY = 'البراء باسودان', crowdNames = (await memberNames()).na
 
   {latest && (
     <section class="cr-n">
-      <div><p class="k">أحدث عدد من النشرة</p><h2>{latest.title}</h2><p>{arDate(latest.date)}</p><a class="cr-btn" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a></div>
+      <div><p class="k">أحدث عدد من النشرة الأسبوعية</p><h2>{latest.title}</h2><p>{arDate(latest.date)}</p><p class="cr-go"><a class="cr-btn" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد {latest.issue}</a><a class="cr-a" href={page('newsletter', path)}>كل الأعداد</a></p></div>
       <svg class="cr-one" viewBox="-13 -41 26 41" width="260" height="410" aria-hidden="true"><use href="#cr-g" /></svg>
     </section>
   )}
 
+  <HomeMore show={['quotes', 'faq', 'end']} />
+
+  {/* الدائرة بنص وجهة «أنضم للنادي» في بوصلة المرجع: العنوان، وزر «العضويات والتقديم»، والمكان الشاغر */}
   <section class="cr-end" data-cr-go="end" data-cr-mark>
     <div class="cr-ring" data-cr-box="end" style={gapAt} data-cr-ring>
       {ends.map(({ f, c }) => <CrowdField f={f} set="end" class={c} />)}
       <div class="cr-in">
-        <h2>{joinOpen ? 'اختر الفئة التي تناسبك وانضم للنادي.' : 'اختر الفئة التي تناسبك.'}</h2>
-        <a class="cr-btn cr-join" href={page('membership', path)}>{joinOpen ? 'انضم للنادي' : 'العضويات'}</a>
+        <h2>ثلاثة مسارات للعضوية</h2>
+        <a class="cr-btn cr-join" href={page('membership', path)}>العضويات والتقديم</a>
       </div>
       {/* المكان الفاضي: زر حقيقي. الضغط يدخل مجسمًا جديدًا مرسومًا بخط بس (الزائر، وليس من الأعضاء)، ويطلع جنبه زر العضويات */}
       <div class="cr-gap" data-cr-gap>
-        <button type="button" aria-expanded="false" aria-controls="cr-take"><span>مكانك</span><svg viewBox="-13 -41.5 26 43" width="60" height="99" aria-hidden="true"><use href="#cr-o" class="o" /></svg></button>
-        <a id="cr-take" class="cr-btn" href={page('membership', path)} hidden>{joinOpen ? 'انضم للنادي' : 'العضويات'}</a>
+        <button type="button" aria-expanded="false" aria-controls="cr-take"><span>أنضم للنادي</span><svg viewBox="-13 -41.5 26 43" width="60" height="99" aria-hidden="true"><use href="#cr-o" class="o" /></svg></button>
+        <a id="cr-take" class="cr-btn" href={page('membership', path)} hidden>العضويات والتقديم</a>
       </div>
     </div>
   </section>

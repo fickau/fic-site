@@ -31,6 +31,7 @@ import HomeRise from '../components/HomeRise.astro';
 import HomeGame from '../components/HomeGame.astro';
 import HomeLine from '../components/HomeLine.astro';
 import HomeBrand from '../components/HomeBrand.astro';
+import HomeMore from '../components/HomeMore.astro';
 import HomeMint from '../components/HomeMint.astro';
 import HomePeak from '../components/HomePeak.astro';
 import HomePeakCalm from '../components/HomePeakCalm.astro';
@@ -155,6 +156,8 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
 
   <section class="m-sec" id="calc">
     <div class="wrap"><Grow /></div>
+    {/* دعوة الاختبار «أين أنت على الخط؟»: نفس النص في الأشكال الستة (src/components/HomeMore.astro) */}
+    <HomeMore show={['quiz']} />
   </section>
 
   <Values />

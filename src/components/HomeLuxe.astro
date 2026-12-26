@@ -1,12 +1,14 @@
 ---
 // الرئيسية بالشكل الرابع «فخم» (luxe، ربى). مستوحى من srmg.com، ومختصرة بطلب ربى (23 ديسمبر): بلا زخرفة كثيرة.
-// الترتيب: واجهة فيديو تملأ الشاشة بالشعار، وعلى حافتها «الآن في النادي» ← شريط «جديد النادي» ← كلمة ولي العهد ← «عن النادي» (رؤية النادي من الاستراتيجية) ← الأرقام ← الشريط ← تواصل معنا.
+// الترتيب: واجهة فيديو تملأ الشاشة بالشعار، وعلى حافتها «الآن في النادي» ← شريط «جديد النادي» ← أحدث عدد ← كلمة ولي العهد ← رؤية النادي والأرقام ← باقي أقسام المرجع ← القيم ← العضويات والأسئلة ← الشريط ← التعاون مع النادي.
+// المحتوى مطابق لرئيسية شكل الفيديو (طلب المالك 26 ديسمبر: المحتوى واحد في كل الأشكال): الأقسام التي لا ترسمها ربى بطريقتها تأتي من HomeMore.astro بلباس محايد يتبع ألوان المشهد.
 // كل المحتوى من ملفات النادي (من نحن، الإعدادات). الحركة في src/scripts/luxe.js و luxe.css، ومن طلب «تقليل الحركة» يشوفها ثابتة.
 // خط «الحرف اليدوية» للعنوان الرئيسي فقط، بكشيدة متوسطة، وباقي العناوين DIN.
 import { getEntry, getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
 import Leader from './Leader.astro';
-import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
+import { CLUB_EMAIL } from '../lib/club';
+import HomeMore from './HomeMore.astro';
 import Now from './Now.astro';
 import Board from './Board.astro';
 import Market from './Market.astro';
@@ -20,14 +22,10 @@ const motto = 'جيلٌ واعٍ، اقتصادٌ مزدهر';
 const band = 'نفهم المال. نقرأ الفرص. نصنع أثرًا';
 // الإعلان اللي له تاريخ (from/until) يظهر في أيامه فقط، واللي بلا تاريخ يظهر ما دام مفعّلًا
 const today = iso(todayRiyadh());
-const ads = (await getCollection('announcements')).map((e) => e.data).filter((x) => x.active && (!x.from || iso(x.from) <= today) && (!x.until || iso(x.until) >= today)).sort((x, y) => x.order - y.order);
+// إعلان المثال (عنوانه بين أقواس أو عليه «(مثال)») لا يظهر: ما فيه محتوى حقيقي، وكان يجعل هذا الشكل يختلف عن الباقي
+const sample = (t: string) => /\(مثال\)/.test(t) || /^\s*\[/.test(t);
+const ads = (await getCollection('announcements')).map((e) => e.data).filter((x) => x.active && !sample(x.title) && (!x.from || iso(x.from) <= today) && (!x.until || iso(x.until) >= today)).sort((x, y) => x.order - y.order);
 const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, path);
-const social = [
-  { l: 'منصة X', u: settings?.social.x },
-  { l: 'إنستقرام', u: settings?.social.instagram },
-  { l: 'تيك توك', u: settings?.social.tiktok },
-  { l: 'لينكدإن', u: settings?.social.linkedin },
-].filter((s) => s.u);
 ---
 <section class="lx-hero" aria-labelledby="lx-title" data-lx-tone="dark">
   <div class="lx-pin">
@@ -50,16 +48,19 @@ const social = [
 
 <div class="lx-fresh" data-lx-tone="dark"><div class="lx-wrap"><Board /><Market /></div></div>
 
+<HomeMore show={['news']} tone="dark" />
+
 <Leader />
 
 <section class="lx-sec lx-statement" aria-labelledby="lx-about" data-lx-tone="light">
   <div class="lx-wrap">
-    <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>عن النادي</p>
+    <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>نادي التمويل والاستثمار</p>
     <p class="lx-big" data-lx-words>{about.vision}</p>
-    <a class="lx-more" href={page('about', path)}>اعرف أكثر عن النادي</a>
+    <a class="lx-more" href={page('about', path)}>تعرّف على النادي</a>
     {stats.length > 0 && (
       <div class="lx-nums" aria-labelledby="lx-nums">
         <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>أرقامنا</p>
+        <p class="lead hm-lead">{about.mission}</p>
         {/* الأرقام لحالها: كل رقم سطر كبير، والسطور تطلع درجة درجة، وخاناته تلفّ وتستقر أول ما يوصلها الزائر (مرة وحدة) */}
         <ul class="lx-tally">
           {stats.map((s, i) => <li style={`--i:${i}`}><b dir="ltr" data-lx-roll>{s.value}</b><i aria-hidden="true"></i><span>{s.label}</span></li>)}
@@ -68,6 +69,24 @@ const social = [
     )}
   </div>
 </section>
+
+<HomeMore show={['partners']} tone="light" />
+<HomeMore show={['offers', 'film', 'compass']} tone="white" />
+<HomeMore show={['grow', 'quiz']} tone="paper" />
+
+{/* القيم بلباس صفحة «من نحن» في هذا الشكل: العناوين الأربعة فقط */}
+{about.values.length > 0 && (
+  <section class="lx-sec lx-vals" aria-labelledby="lx-vals" data-lx-tone="deep">
+    <div class="lx-wrap">
+      <p class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</p>
+      <ul class="lx-vl">
+        {about.values.map((v) => <li data-lx-rv>{v.title}</li>)}
+      </ul>
+    </div>
+  </section>
+)}
+
+<HomeMore show={['quotes', 'join', 'faq']} tone="dark" />
 
 <section class="lx-sec lx-adsec" aria-label="إعلانات النادي" data-lx-tone="deep">
   <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>
@@ -90,14 +109,12 @@ const social = [
   )}
 </section>
 
+{/* الختام بنص المرجع: «للتعاون مع النادي» وجملته وزر «التواصل والشراكات». بريد النادي الكبير يبقى من تصميم ربى، وروابط الحسابات في القائمة */}
 <section class="lx-sec lx-contact" aria-labelledby="lx-contact" data-lx-tone="dark">
   <div class="lx-wrap">
-    <p class="lx-k" id="lx-contact"><i aria-hidden="true"></i>تواصل معنا</p>
+    <h2 class="lx-k" id="lx-contact" aria-label="للتعاون مع النادي"><i aria-hidden="true"></i><span aria-hidden="true">للتعاون مع النادي</span></h2>
+    <p class="lead hm-lead">نرحّب بالجهات الراغبة في تقديم لقاء أو ورشة للطلبة، أو رعاية برامج النادي.</p>
     <a class="lx-mail" href={`mailto:${CLUB_EMAIL}`} dir="ltr">{CLUB_EMAIL}</a>
-    <ul class="lx-links">
-      {social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}
-      <li><a href={PARTNERS_FORM} rel="noopener">الشراكات والرعايات</a></li>
-    </ul>
-    <a class="lx-more" href={page('contact', path)}>التواصل والشراكات</a>
+    <p class="hm-after"><a class="lx-more" href={page('contact', path)}>التواصل والشراكات</a></p>
   </div>
 </section>
