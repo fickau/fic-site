@@ -3,6 +3,8 @@
 // أي أرقام آخر عدد من النشرة الأسبوعية (stats في العدد). لا مصدر خارجي ولا مفاتيح: يتحدّث من نفسه مع كل عدد جديد.
 // للزوار يظهر فقط إذا كان العدد حديثًا (14 يومًا)، حتى لا تظهر أرقام قديمة. في نسخة المعاينة يظهر دائمًا ومعه تاريخ العدد.
 // الموقع ثابت، فالسكربت الصغير تحت يخفيه لو مرّت المدة قبل البناء التالي.
+// طلب عبدالرحمن (26 ديسمبر): الشريط يتحرك. المؤشرات تمشي ببطء في حلقة، وتقف عند التأشير أو التركيز، ولها زر إيقاف.
+// بلا جافاسكربت أو مع «تقليل الحركة» يبقى صفًّا ثابتًا يُسحب بالعرض.
 import { getCollection, getEntry } from 'astro:content';
 import { page } from '../lib/url';
 import { arDate, iso, todayRiyadh } from '../lib/format';
@@ -18,7 +20,7 @@ const arrow = (t: string) => (t === 'up' ? '▲' : t === 'down' ? '▼' : '');
 {show && latest && (
   <section class="mkt" aria-label="مؤشرات السوق من النشرة الأسبوعية" data-mkt data-date={iso(latest.date)} data-fresh={preview ? undefined : FRESH}>
     <p class="mkt-k"><a href={page(`newsletter/${latest.issue}`, path)}>مؤشرات السوق</a><span>من النشرة الأسبوعية، {arDate(latest.date)}</span></p>
-    <ul class="mkt-l" tabindex="0" aria-label="مؤشرات السوق">
+    <div class="mkt-v"><ul class="mkt-l" tabindex="0" aria-label="مؤشرات السوق">
       {stats.map((s) => (
         <li>
           <span class="mkt-n">{s.label}</span>
@@ -26,19 +28,49 @@ const arrow = (t: string) => (t === 'up' ? '▲' : t === 'down' ? '▼' : '');
           {s.note && <i class={s.trend} dir="ltr"><span aria-hidden="true">{arrow(s.trend)}</span>{s.note}</i>}
         </li>
       ))}
-    </ul>
+    </ul></div>
+    <button type="button" class="mkt-b" data-mkt-toggle hidden aria-label="إيقاف حركة المؤشرات" aria-pressed="false">
+      <svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></svg>
+      <svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+    </button>
   </section>
 )}
 <script is:inline>
   (function () {
-    var el = document.querySelector('[data-mkt][data-fresh]'); if (!el) return;
-    var days = (Date.now() + 3 * 3600 * 1000 - Date.parse(el.getAttribute('data-date') + 'T00:00:00Z')) / 864e5;
-    if (days > +el.getAttribute('data-fresh') + 1) el.hidden = true;
+    var el = document.querySelector('[data-mkt]'); if (!el) return;
+    if (el.hasAttribute('data-fresh')) {
+      var days = (Date.now() + 3 * 3600 * 1000 - Date.parse(el.getAttribute('data-date') + 'T00:00:00Z')) / 864e5;
+      if (days > +el.getAttribute('data-fresh') + 1) { el.hidden = true; return; }
+    }
+    // الحركة: نكرر المؤشرات حتى تغطي العرض مرتين، وننقل الصف بعرض مجموعة واحدة ثم يعيد، فلا يظهر قطع
+    var list = el.querySelector('.mkt-l'), btn = el.querySelector('[data-mkt-toggle]');
+    if (!list || !btn || !document.documentElement.classList.contains('js-motion')) return;
+    var own = Array.prototype.slice.call(list.children), paused = false, lastW = 0, SPEED = 30; // بكسل في الثانية
+    var clear = function () { Array.prototype.forEach.call(list.querySelectorAll('[data-c]'), function (n) { n.remove(); }); list.classList.remove('run'); list.setAttribute('tabindex', '0'); };
+    var build = function () {
+      clear(); if (paused) return;
+      var gap = parseFloat(getComputedStyle(list).columnGap) || 0, w = 0, box = list.parentNode.clientWidth;
+      own.forEach(function (li) { w += li.offsetWidth + gap; });
+      if (!w || !box) return;
+      for (var k = Math.ceil(box / w) + 1; k > 0; k--) own.forEach(function (li) { var c = li.cloneNode(true); c.setAttribute('data-c', ''); c.setAttribute('aria-hidden', 'true'); list.appendChild(c); });
+      list.style.setProperty('--mkt-w', w + 'px'); list.style.setProperty('--mkt-d', (w / SPEED) + 's');
+      list.removeAttribute('tabindex'); list.classList.add('run');
+    };
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      paused = !paused; el.classList.toggle('paused', paused);
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.setAttribute('aria-label', paused ? 'تشغيل حركة المؤشرات' : 'إيقاف حركة المؤشرات');
+      build();
+    });
+    var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var w = list.parentNode.clientWidth; if (w !== lastW) { lastW = w; build(); } }, 200); });
+    var start = function () { lastW = list.parentNode.clientWidth; build(); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
   })();
 </script>
 <style is:global>
   /* شريط مؤشرات السوق: صف واحد ينسحب بالعرض على الجوال. كل شكل يلبسه لباسه بـ --mkt-bg و--mkt-ink و--mkt-line */
-  .mkt { width: min(100% - 2rem, var(--w, 72rem)); margin: .75rem auto 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem 1.25rem; padding: .6rem 1rem; background: var(--mkt-bg, var(--card)); color: var(--mkt-ink, var(--ink)); border: 1px solid var(--mkt-line, var(--line)); }
+  .mkt { width: min(100% - 2rem, var(--w, 72rem)); margin: .75rem auto 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem 1.25rem; padding: .6rem 1rem; background: var(--mkt-bg, var(--card)); color: var(--mkt-ink, var(--ink)); border: 1px solid var(--mkt-line, var(--line)); }
   .mkt[hidden] { display: none; }
   .mkt-k { margin: 0; display: grid; gap: 0; line-height: 1.5; }
   .mkt-k a { font-weight: 700; color: var(--mkt-head, var(--head)); text-decoration: none; }
@@ -46,6 +78,21 @@ const arrow = (t: string) => (t === 'up' ? '▲' : t === 'down' ? '▼' : '');
   .mkt-k span { font-size: .8125rem; color: var(--mkt-muted, var(--muted)); }
   .mkt-l { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.75rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
   .mkt-l::-webkit-scrollbar { display: none; }
+  .mkt-v { min-width: 0; overflow: hidden; }
+  .mkt-b { width: 2rem; height: 2rem; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--mkt-line, var(--line)); background: none; color: var(--mkt-head, var(--head)); cursor: pointer; }
+  .mkt-b[hidden] { display: none; }
+  .mkt-b svg { width: 1rem; height: 1rem; }
+  .mkt-b .play, .mkt.paused .mkt-b .pause { display: none; }
+  .mkt.paused .mkt-b .play { display: block; }
+  .mkt-b:focus-visible { outline: 3px solid var(--citrus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* الصف يمشي نحو اليمين في العربي (كما تُقرأ الأشرطة العربية)، ونحو اليسار في الإنجليزي */
+    .mkt-l.run { width: max-content; overflow: visible; scroll-snap-type: none; --mkt-to: var(--mkt-w); animation: mkt-go var(--mkt-d, 40s) linear infinite; }
+    [dir="ltr"] .mkt-l.run { --mkt-to: calc(var(--mkt-w) * -1); }
+    .mkt-v:hover .mkt-l.run, .mkt-v:focus-within .mkt-l.run { animation-play-state: paused; }
+    .mkt-v:has(.run) { -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); }
+    @keyframes mkt-go { to { transform: translateX(var(--mkt-to)); } }
+  }
   .mkt-l li { flex: none; display: flex; align-items: baseline; gap: .5rem; white-space: nowrap; scroll-snap-align: start; }
   .mkt-n { font-size: .9375rem; color: var(--mkt-muted, var(--muted)); }
   .mkt-l b { font-family: var(--latin); font-weight: 500; font-size: 1.0625rem; font-variant-numeric: tabular-nums; color: var(--mkt-head, var(--head)); }
@@ -55,5 +102,5 @@ const arrow = (t: string) => (t === 'up' ? '▲' : t === 'down' ? '▼' : '');
   .mkt-l i span { margin-inline-end: .25rem; font-size: .7em; }
   .dm .mkt-l i.up { color: var(--mkt-up, var(--citrus)); }
   .dm .mkt-l i.down { color: var(--mkt-down, var(--down-on-dark)); }
-  @media (max-width: 720px) { .mkt { grid-template-columns: minmax(0, 1fr); } .mkt-k { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; } }
+  @media (max-width: 720px) { .mkt { grid-template-columns: minmax(0, 1fr) auto; } .mkt-k { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; } .mkt-v { grid-column: 1 / -1; grid-row: 2; } }
 </style>

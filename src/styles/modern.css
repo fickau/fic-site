@@ -8,7 +8,11 @@ html.look-modern {
   --skel-bg: var(--card);
   --dock-bg: var(--emerald); --dock-line: rgba(211, 230, 190, .28); --dock-ink: var(--white); --dock-on-bg: var(--citrus); --dock-on: var(--on-citrus);
 }
-html.look-modern.dm { --m-panel: radial-gradient(85% 130% at 50% -20%, var(--emerald) 0%, var(--m-deep) 70%); }
+/* الداكن: اللوحة الخضراء أفتح من سطح الصفحة بدرجة واضحة (1.3)، وبطاقة «الآن في النادي» وشريط الأخبار لا يذوبان في الصفحة */
+html.look-modern.dm { --m-deep: color-mix(in srgb, var(--emerald) 58%, var(--on-citrus)); --m-panel: radial-gradient(85% 130% at 50% -20%, var(--emerald) 0%, var(--m-deep) 70%); }
+html.look-modern.dm .now-box { --card: var(--mint); }
+html.look-modern.dm .m-board .board { background: var(--m-deep); }
+html.look-modern.dm .m-nums li:nth-child(4n + 1) b { color: var(--pastel); }
 
 /* ===== القائمة الجانبية والشريط السفلي ===== */
 @media (max-width: 900px) {
@@ -449,5 +453,5 @@ html.look-modern .m-panel.m-still :is(.rise-run, .rise-run b, .rise-ghost, .rise
   html.look-modern .site .btn { transition: background-color .15s, color .15s, transform .2s var(--m-ease); }
 }
 html.look-modern .t-modern .kc:hover { background: var(--pastel); }
-html.look-modern.dm .t-modern .kc:hover { background: var(--line); }
+html.look-modern.dm .t-modern .kc:hover { background: var(--info); }
 @media print { html.look-modern :is(.m-film, .vals, .vmg-p, .foot) { margin: 0; } }

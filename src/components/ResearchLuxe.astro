@@ -1,6 +1,7 @@
 ---
 // «الأبحاث» في شكل «فخم» (طلب ربى 24 ديسمبر): كل إصدار كتاب واقف بغلاف هوية النادي، على نفس أغلفة لجنة الأبحاث.
 // الغلاف ينفتح كم درجة عند التأشير. النص كله من ملفات «الأبحاث والمقالات».
+// طلب عبدالرحمن (25 و26 ديسمبر): على الغلاف العنوان القصير فقط، بلا التفاصيل (سطر نوع التحليل والملخص). التفاصيل تبقى داخل صفحة البحث.
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import HeadLuxe from './HeadLuxe.astro';
@@ -24,9 +25,8 @@ const READ = { 'بحث': 'اقرأ البحث', 'تقرير': 'اقرأ التق
                 <div class="cv">
                   <div class="up">
                     <p class="hd"><img src={asset('brand/club_horizontal_white.png', path)} alt="" width="520" height="144" loading="lazy" />{a.author && <span>{a.author}</span>}</p>
-                    <p class="ty">{a.typeLine ?? a.kind}</p>
+                    <p class="ty">{a.kind}</p>
                     <h2 class:list={[{ lg: a.title.length > 24 }]}><a href={page(`knowledge/${id}`, path)}><span>{a.title}</span></a></h2>
-                    <p class="sm">{a.summary}</p>
                     <svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M300 4 250 16 228 12 184 30 162 24 120 42 94 34 56 54 34 50 0 58" vector-effect="non-scaling-stroke" /></svg>
                   </div>
                   <div class="lo">

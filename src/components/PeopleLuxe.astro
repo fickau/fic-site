@@ -47,16 +47,18 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
   <div class="lx-wrap">
     <h2 class="lx-kc" id="lx-units">قادة الأقسام واللجان</h2>
     <div class="lx-ubs">
-      {units.map((u) => (
+      {units.map((u, ui) => (
         <article class="lx-ub" data-lx-rv>
           <header><h3>{u.unit}</h3>{u.mandate && <p>{u.mandate}</p>}</header>
           <ul class="lx-flips">
-            {u.members.map((m) => (
-              <li>
+            {u.members.map((m, mi) => (
+              <li data-lx-peek={ui === 0 && mi === 0 ? '' : undefined}>
+                <div class="lx-w">
+                {/* ظهر أول بطاقة: تنقلب مرة واحدة من نفسها لما تظهر، فيعرف الزائر أن البطاقات تُفتح (بدل علامة «+» التي طلب عبدالرحمن حذفها) */}
+                {ui === 0 && mi === 0 && <div class="lx-pk t-unit" aria-hidden="true"><b>{m.name}</b><span>{m.role} · {u.unit}</span></div>}
                 <button class="lx-fl" type="button" data-lx-flip aria-haspopup="dialog">
                   <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
                   <small>{m.role}</small><b>{m.name}</b>
-                  <span class="pl" aria-hidden="true"></span>
                 </button>
                 <div class="lx-fl-back" hidden>
                   <small><span>{m.role}</span> · <span>{u.unit}</span></small>
@@ -64,12 +66,14 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
                   <p>{m.bio ?? 'تُضاف النبذة بعد اعتمادها.'}</p>
                   {(m.cv || m.link) && <p class="lks">{m.cv && <a href={asset(m.cv, path)} target="_blank" rel="noopener">السيرة الذاتية</a>}{m.link && <a href={m.link} target="_blank" rel="noopener">لينكدإن</a>}</p>}
                 </div>
+                </div>
               </li>
             ))}
           </ul>
         </article>
       ))}
     </div>
+    <p class="lx-tap">اضغط على البطاقة لقراءة النبذة.</p>
   </div>
 </section>
 

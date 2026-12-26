@@ -1,6 +1,6 @@
 ---
 // الرئيسية بالشكل الخامس «الخط»: الموقع كله مرسوم بخط واحد متصل، خط النادي الصاعد من شعاره.
-// يصعد في الواجهة ومقطع النادي يملأ المساحة تحته (مثل رسم بياني مساحي)، يشير إلى «الآن في النادي»، يرتفع فوق «أرقامنا» كصعود الشعار،
+// يصعد في الواجهة والمساحة تحته مظلّلة بشعرات أفقية (مثل رسم بياني مساحي، بلا فيديو)، يشير إلى «الآن في النادي»، يرتفع فوق «أرقامنا» كصعود الشعار،
 // يمشي تحت القيم واحدة واحدة، يصير حبلًا تتعلق به إطارات الألبوم، يتفرع لثلاث عضويات، وينتهي سهمًا عند «انضم للنادي».
 // الخط نفسه يحسبه src/scripts/line.js من أماكن العناصر (data-ln)، فيبقى متصلًا على أي عرض. بدون جافاسكربت تبقى الصفحة كاملة بخط جانبي ثابت.
 // كل رقم ونص هنا من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
@@ -30,16 +30,13 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
 ---
 <div class="ln-home" data-ln-home>
   <section class="ln-hero" data-ln="hero">
-    <div class="ln-vid" data-ln-vid>
-      <div class="ln-vm" aria-hidden="true"><img src={asset('images/hero/poster.webp', path)} alt="" width="480" height="270" fetchpriority="high" data-nosk /><video data-ln-bg={asset('images/hero/loop.mp4', path)} data-ln-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
-    </div>
+    <div class="ln-area" data-ln-area aria-hidden="true"></div>
     <div class="ln-stage" data-ln-stage aria-hidden="true"></div>
     <h1 class="title ln-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">
       {lines.map((ws, l) => <span class="ln-l" data-ln-l aria-hidden="true">{ws.map((w, i) => <><span class="ln-w" style={`--w:${l * 2 + i}`}><span>{w}</span></span>{i < ws.length - 1 ? ' ' : ''}</>)}</span>)}
     </h1>
     <div class="ln-now" data-ln="now"><Now /></div>
     <p class="ln-sub">{about.vision}</p>
-    <button class="ln-vctl" type="button" hidden aria-label="أوقف الفيديو" data-on="أوقف الفيديو" data-off="شغّل الفيديو"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" /><rect x="13.5" y="5" width="3.5" height="14" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
     {stops.map((s) => <i class="ln-stop" data-ln-stop aria-hidden="true">{s}</i>)}
   </section>
 

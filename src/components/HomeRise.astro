@@ -2,7 +2,7 @@
 // الرئيسية بشكل «السهم» (فكرة المالك): سهم النادي شريط مطوي عملاق فوق حي مرسوم. كل طيّة لقاء من لقاءات النادي، والصعود الأخير طريق العضو من «وعي» إلى «ازدهار».
 // بلا إحصائيات (قرار اجتماع 24 ديسمبر): ارتفاع الطيّات زخرفة، وما ينكتب عليها إلا تاريخ اللقاء وعنوانه.
 // المشهد (rs-stage) خلفية ثابتة، والأقسام تمرّ فوقه بتمرير عادي، والكاميرا (src/scripts/rise.js) تنتقل لمكان كل قسم على السهم. بدون جافاسكربت يبان السهم كامل ثابت، ولقاءات الرسم مكتوبة.
-// أول شاشة: مقطع النادي وراء السهم بلون الهوية، والحي فوقه خطوط خفيفة، ومع النزول يختفي المقطع ويكتمل الحي.
+// أول شاشة: السهم والحي المرسوم على سماء فاتحة (ليل في الوضع الداكن)، والعنوان و«الآن في النادي» بجانبهما. لا فيديو في هذا الشكل.
 // اللقاءات: شريط أفلام مرقّم تحت السهم. الإطار يفتح صورة اللقاء ويحرّك الكاميرا لطيّته.
 import { getCollection, getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
@@ -41,10 +41,9 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
 <div class="rs-home" data-rs-home>
   <div class="rs-stage" data-rs-stage data-at="hero">
     <i class="rs-orb" data-rs-orb aria-hidden="true"></i>
-    <div class="rs-clip" data-rs-clip aria-hidden="true"><img src={asset('images/hero/poster.webp', path)} alt="" width="480" height="270" fetchpriority="high" data-nosk /><video data-src={asset('images/hero/loop.mp4', path)} data-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
     <div class="rs-cam" data-rs-cam style={`width:${vw}px;height:${vh}px`}>
       {/* من تحت لفوق: الحي، ستار الغروب، السهم وأبراجه، الهالة، ثم اللي يتحرك. كل طبقة تتحرك بـ transform أو opacity بس. */}
-      <svg class="rs-map rs-ground" data-rs-ground viewBox={R.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false" set:html={R.ground} />
+      <svg class="rs-map rs-ground" viewBox={R.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false" set:html={R.ground} />
       <i class="rs-veil" data-rs-veil></i>
       <svg class="rs-map" viewBox={R.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false" set:html={R.svg} />
       <svg class="rs-map rs-glow" data-rs-glow viewBox={R.view.join(' ')} width={vw} height={vh} aria-hidden="true" focusable="false" set:html={R.halo} />
@@ -68,7 +67,6 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
         <p class="rs-lead">{about.vision}</p>
         <Now />
       </div>
-      <button class="rs-vctl" type="button" data-rs-vctl hidden aria-label="أوقف الفيديو" data-on="أوقف الفيديو" data-off="شغّل الفيديو"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" /><rect x="13.5" y="5" width="3.5" height="14" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
     </section>
     <div class="rs-tick"><Board skip={nextEvent?.slug} /></div>
     <Market />

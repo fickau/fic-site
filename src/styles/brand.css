@@ -10,10 +10,15 @@ html.look-brand {
   --br-u: var(--citrus); --br-s: color-mix(in srgb, var(--emerald) 78%, var(--on-citrus)); --br-ground: var(--ground);
 }
 html.look-brand.dm {
-  --paper: color-mix(in srgb, var(--br-slate) 34%, #04130C); --br-surf: color-mix(in srgb, var(--br-slate) 62%, #04130C); --card: var(--br-surf); --mint: color-mix(in srgb, var(--br-slate) 80%, #04130C); --br-soft: var(--mint); --info: var(--mint); --bandc: var(--mint);
-  --line: color-mix(in srgb, var(--pastel) 24%, var(--br-surf)); --strip: color-mix(in srgb, var(--green) 62%, #04130C); --ink: var(--mint-t, #F1F7EC); --head: var(--white); --muted: color-mix(in srgb, var(--pastel) 82%, var(--br-surf)); --link: var(--citrus);
-  --br-ground: color-mix(in srgb, var(--ground) 70%, #04130C); --br-lo: var(--green-lo); --br-hi: color-mix(in srgb, var(--vivid) 74%, var(--citrus)); --br-s: #04130C;
+  --paper: color-mix(in srgb, var(--br-slate) 38%, var(--dk-deep)); --br-surf: color-mix(in srgb, var(--br-slate) 80%, var(--dk-deep)); --card: var(--br-surf); --mint: var(--br-slate); --br-soft: var(--mint); --info: var(--mint); --bandc: var(--mint);
+  --line: color-mix(in srgb, var(--pastel) 30%, var(--br-surf)); --strip: color-mix(in srgb, var(--green) 70%, var(--dk-deep)); --ink: var(--mint-t, #F1F7EC); --head: var(--white); --muted: color-mix(in srgb, var(--pastel) 90%, var(--br-surf)); --link: color-mix(in srgb, var(--citrus) 78%, var(--white));
+  --br-ground: color-mix(in srgb, var(--ground) 76%, var(--dk-deep)); --br-lo: var(--green-lo); --br-hi: color-mix(in srgb, var(--vivid) 74%, var(--citrus)); --br-s: var(--dk-deep);
 }
+/* الداكن أفتح (طلب المالك 26 ديسمبر 2026): البطاقات بحد رفيع حتى تبان فوق الأشرطة، وشريط القيم والتذييل وشريط الأخبار أوضح من الصفحة، وعناوين القيم غامقة فوق أشرطتها الفاتحة */
+html.look-brand.dm .site.t-modern main :is(.panel, .unit, .ev, .kc, .mc, .nextstep, .evside, .mt, .founders li, .alb, .bd li, .callout, .question, .person, .track, .stats, .empty) { box-shadow: inset 0 0 0 1px var(--line); }
+html.look-brand.dm .site .now-box { box-shadow: inset 0 0 0 1px var(--line), 0 14px 34px -14px color-mix(in srgb, var(--on-citrus) 45%, transparent); }
+html.look-brand.dm .site.t-modern .vals { background: var(--mint); } html.look-brand.dm .site .vals li > b { color: var(--on-citrus); }
+html.look-brand.dm .site.t-modern .foot { background: var(--teal-hi); } html.look-brand.dm .site .br-news .board { background: var(--br-surf); }
 html.look-brand body, html.look-brand .site { background: var(--paper); }
 html.look-brand .site { padding-bottom: 0; }
 html.look-brand .site :is(h1, h2, h3) { letter-spacing: 0; }
@@ -98,15 +103,11 @@ html.look-brand .skel i { border-radius: 4px; } html.look-brand .skel .s-h { rot
 .br-l .br-st { top: 46%; height: 44%; } .br-l1 .br-st { inset-inline: -.22em -.5em; } .br-l2 .br-st { inset-inline: -.16em -.2em; background: var(--citrus); } .br-l2 { margin-inline-start: .1em; }
 .dm .br-l2 .br-st { background: color-mix(in srgb, var(--citrus) 62%, var(--green-lo)); }
 .br-under { display: grid; gap: 1.5rem; } .br-lead { margin: 1.35rem 0 0; max-width: 31rem; font-size: 1.1875rem; line-height: 1.7; text-wrap: pretty; }
-/* المشهد: مقطع النادي في لوح حافته بميل السهم المنطلق، والأسهم واقفة أمامه */
+/* المشهد: أسهم الشعار الثلاثة واقفة على شريط الأرض، وخلفها ظل سهم الشعار كبيرًا وباهتًا */
 .br-scene { --h: min(74svh - var(--br-draft, 0px) * .7, 44vw); position: absolute; inset: 0; direction: ltr; pointer-events: none; }
-.br-clip { position: absolute; inset: 0 auto 0 0; width: 56%; background: var(--emerald); overflow: hidden; clip-path: polygon(0 0, 100% 0, 58% 100%, 0 100%); }
-.br-clip :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .br-clip video { opacity: 0; } .br-clip video.on { opacity: 1; }
-.br-clip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--emerald) 30%, transparent), color-mix(in srgb, var(--emerald) 34%, transparent) 40%, color-mix(in srgb, var(--emerald) 82%, transparent)); }
+.br-faint { position: absolute; height: calc(var(--h) * 1.05); width: auto; left: calc(50% - 50vw - var(--h) * .3); bottom: calc(var(--h) * .08); fill: var(--strip); opacity: .5; }
 .br-arrows { position: absolute; inset: 0; } .br-scene .br-gr { height: 128px; }
 .br-scene .br-support { height: calc(var(--h) * .36); left: calc(50% - 50vw - var(--h) * .16); bottom: 40px; } .br-scene .br-resistance { height: calc(var(--h) * .59); left: calc(50% - 50vw + var(--h) * .11); bottom: 48px; } .br-scene .br-launch { height: calc(var(--h) * .9); left: calc(50% - 50vw + var(--h) * .4); bottom: 56px; }
-.site .br-play { position: absolute; left: 1.25rem; bottom: 1.25rem; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 2px solid var(--white); border-radius: 6px; background: var(--emerald); color: var(--white); cursor: pointer; pointer-events: auto; } .site .br-play:hover { background: var(--citrus); color: var(--on-citrus); } .site .br-play[hidden] { display: none; }
-.br-play svg { width: 1.25rem; height: 1.25rem; } .br-play .i-play, .br-play.is-paused .i-pause { display: none; } .br-play.is-paused .i-play { display: block; }
 
 /* «الآن في النادي»: بطاقة البوست نفسها، وسمها شريط ليموني يطلع من زاويتها */
 html.look-brand .site .now-box { position: relative; width: 100%; margin: 1.15rem 0 0; padding: 2.1rem 1.5rem 1.25rem; gap: .75rem; background: var(--br-surf); border: 0; border-radius: 10px; box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--on-citrus) 45%, transparent); }
@@ -185,13 +186,12 @@ html.look-brand .site .vals :is(li > span, dt) { color: var(--on-citrus); font-s
 /* ===== الجوال ===== */
 @media (max-width: 1280px) { .br-scene { --h: min(74svh - var(--br-draft, 0px) * .7, 40vw); } }
 @media (max-width: 999px) {
-  /* العنوان، ثم المقطع والأسهم بلا نص فوقها، ثم «الآن في النادي» على الأرض، ثم السطر التعريفي */
+  /* العنوان، ثم الأسهم بلا نص فوقها، ثم «الآن في النادي» على الأرض، ثم السطر التعريفي */
   .br-hero { display: block; min-height: 0; padding: calc(var(--br-top) + .25rem) 0 0; }
   .br-words, .br-under { width: auto; } .br-words { padding-inline: var(--br-x); } .br-words .br-name { font-size: 1.0625rem; } .site .br-h1 { font-size: min(13vw, 6.25rem); margin-top: .65rem; gap: .12em; } .br-l1 .br-st { inset-inline: -.14em -.4em; } .br-l2 .br-st { inset-inline: -.1em -.14em; }
   .br-scene { --h: clamp(9rem, 42vw, 20rem); position: relative; inset: auto; height: var(--h); margin-top: .5rem; }
-  .br-clip { width: 100%; clip-path: polygon(0 1.5rem, 100% 0, 100% 100%, 0 100%); } .br-clip::after { background: linear-gradient(180deg, color-mix(in srgb, var(--emerald) 12%, transparent), color-mix(in srgb, var(--emerald) 45%, transparent)); }
+  .br-faint { height: calc(var(--h) * 1.25); left: auto; right: calc(var(--h) * .06); bottom: calc(var(--h) * -.32); }
   .br-scene .br-gr { height: 40px; } .br-scene .br-support { left: calc(var(--h) * -.12); bottom: 12px; } .br-scene .br-resistance { left: calc(var(--h) * .14); bottom: 14px; } .br-scene .br-launch { left: calc(var(--h) * .42); bottom: 17px; }
-  .site .br-play { left: auto; right: var(--br-x); bottom: 3.4rem; }
   .br-under { gap: 1.1rem; margin-top: -1px; padding: .35rem var(--br-x) 1.25rem; background: var(--br-ground); } .br-under .br-lead { order: 2; margin: 0; max-width: 40rem; color: var(--white); font-size: 1.0625rem; } html.look-brand .site .now-box { margin-top: .75rem; }
   html.look-brand .site .now-box { padding: 1.75rem 1.1rem 1rem; }
   .br-meet { padding-block: 1.75rem 2.75rem; } .br-frames { padding-block: 20px; } .site .br-frames a { flex: 0 0 7.25rem; }
@@ -375,7 +375,7 @@ html[dir="ltr"].look-brand .pagehead .wrap > .br-art { --ax: 100% - max(0px, 50%
 @media (prefers-reduced-motion: no-preference) {
   .site :is(.br-btn, .br-tix a, .br-go) { transition: background-color .15s cubic-bezier(.4, 0, .2, 1), scale .45s var(--br-spring); } .site :is(.br-btn, .br-tix a, .br-go):active { scale: .97; }
   .br-btn .br-tri, .br-stub svg { transition: transform .45s var(--br-spring); } .br-btn:hover .br-tri { transform: translateX(-5px); } [dir="ltr"] .br-btn:hover .br-tri { transform: translateX(5px); }
-  .br-top nav a, .br-tix a { transition: background-color .15s; } .br-frames img { transition: filter .25s; } .br-clip video { transition: opacity .8s; }
+  .br-top nav a, .br-tix a { transition: background-color .15s; } .br-frames img { transition: filter .25s; }
   .br-card.in { animation: br-swap .38s var(--br-out) both; } .br-card.in .br-fr::before { animation: br-pop .5s .08s var(--br-spring) both; } .br-card.in .br-fr::after { animation: br-pop .5s .15s var(--br-spring) both; }
   .js-motion .vals .wait { opacity: 0; transform: translate3d(3rem, 1rem, 0); } .js-motion .vals .wait.on { opacity: 1; transform: none; transition: opacity .35s calc(var(--n) * 90ms), transform .6s calc(var(--n) * 90ms) var(--br-out); }
   .js-motion .br-tix li.wait .br-stub svg { transform: translate(-16%, 24%); opacity: 0; } .js-motion .br-tix li.on .br-stub svg { transform: none; opacity: 1; transition: transform .7s var(--br-spring), opacity .2s; } .js-motion .br-tix li.on a:hover .br-stub svg { transform: translate(3%, -5%); }
@@ -393,6 +393,7 @@ html[dir="ltr"].look-brand .pagehead .wrap > .br-art { --ax: 100% - max(0px, 50%
   @supports (animation-timeline: view()) {
     .br-hero { view-timeline: --br-h; } .br-hero .br-launch svg { animation: br-fly linear both; animation-timeline: --br-h; animation-range: exit 0% exit 90%; }
     @keyframes br-fly { to { transform: translate(34%, -56%); } }
+    .br-hero .br-faint { animation: br-fly2 linear both; animation-timeline: --br-h; animation-range: exit 0% exit 100%; } @keyframes br-fly2 { to { transform: translate(8%, -13%); } }
     .br-bg { animation: br-drift linear both; animation-timeline: view(); } .br-bg.near { animation-name: br-drift2; } @keyframes br-drift { from { transform: translateY(3%); } to { transform: translateY(-3%); } } @keyframes br-drift2 { from { transform: translate(-3%, 7%); } to { transform: translate(3%, -7%); } }
     .foot { view-timeline: --br-f; } .br-land svg { animation: br-arrive linear both; animation-timeline: --br-f; animation-range: entry 5% entry 80%; } @keyframes br-arrive { from { transform: translate(-60%, 100%); } }
   }

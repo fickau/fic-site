@@ -4,6 +4,9 @@
 // feature: أول صورة بحجم أكبر ومعها أربع صور (للرئيسية). بدونها: شبكة متساوية بكل الصور.
 // لو للصورة مقطع قصير (clip) يشتغل لما يأشّر الزائر عليها (src/scripts/clips.js).
 // الضغط على الصورة يكبّرها (src/scripts/lightbox.js)، ولو الصورة مربوطة بفعالية يظهر زر «صفحة الفعالية».
+// طلب عبدالرحمن (26 ديسمبر): لكل صورة إطار يفصلها عن جاراتها، وشريط عليه اسم اللقاء فقط بلا تاريخ ولا تفاصيل.
+// الإطار خط رفيع داخل الصورة، واللوحة التي عليها الاسم تقطع ضلعه السفلي. الوصف الكامل يبقى في التكبير وللقارئ الآلي.
+// في ألبوم الفعالية (event) الاسم واحد لكل الصور، فتبقى اللوحة بوصف الصورة نفسه.
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
 interface Props { feature?: boolean; event?: string; }
@@ -11,16 +14,19 @@ const { feature = false, event } = Astro.props;
 const path = Astro.url.pathname;
 const all = (await getCollection('photos')).map((e) => e.data).filter((p) => !event || p.event === event).sort((a, b) => a.order - b.order);
 const list = feature ? all.slice(0, 5) : all;
-const eventIds = new Set((await getCollection('events')).map((e) => e.id));
+const events = await getCollection('events');
+const eventIds = new Set(events.map((e) => e.id));
+const titles = new Map(events.map((e) => [e.id, e.data.title]));
+const nameOf = (p: (typeof all)[number]) => (!event && p.event && titles.get(p.event)) || p.caption;
 ---
 {list.length > 0 && (<>
-  <ul class:list={['photos', { feature: feature && list.length >= 5 }]}>
+  <ul class:list={['photos', { feature: feature && list.length >= 5, album: Boolean(event) }]}>
     {list.map((p) => (
       <li data-rv="scale">
         <figure data-clip-host>
           <img src={asset(p.image, path)} alt="" width="800" height="450" loading="lazy" />
           {p.clip && <video class="clip" data-clip={asset(p.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
-          <figcaption>{p.caption}</figcaption>
+          <figcaption><span>{nameOf(p)}</span></figcaption>
           <a class="open" href={asset(p.image, path)} data-lb="photos" data-cap={p.caption} data-more={p.event && eventIds.has(p.event) ? page(`events/${p.event}`, path) : undefined} aria-label={`كبّر الصورة: ${p.caption}`}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
           </a>
@@ -36,17 +42,22 @@ const eventIds = new Set((await getCollection('events')).map((e) => e.id));
   </div>
 </>)}
 <style>
-  .photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 1.6vw, 1.5rem); }
   .photos.feature { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .photos.feature li:first-child { grid-column: span 2; grid-row: span 2; }
   li { min-width: 0; }
-  figure { position: relative; margin: 0; height: 100%; border-radius: 20px; overflow: hidden; background: var(--emerald); }
+  figure { position: relative; margin: 0; height: 100%; border-radius: 20px; overflow: hidden; background: var(--emerald); box-shadow: 0 0 0 1px var(--line); }
+  /* الإطار: خط رفيع داخل الصورة يبعد عن حوافها، وتحته مسافة أوسع تجلس فيها لوحة الاسم */
+  figure::after { content: ""; position: absolute; inset: .7rem .7rem 1.2rem; z-index: 1; border: 1.5px solid rgba(255, 255, 255, .92); border-radius: 10px; box-shadow: 0 0 0 1px rgba(3, 40, 23, .28), inset 0 0 0 1px rgba(3, 40, 23, .28); pointer-events: none; }
   img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-  figcaption { position: absolute; inset-inline: 0; bottom: 0; padding: 2.25rem 1rem .8rem; color: #fff; font-size: .875rem; line-height: 1.6; background: linear-gradient(transparent, rgba(3, 40, 23, .88)); }
-  .photos.feature li:first-child figcaption { font-size: 1.0625rem; padding: 3rem 1.25rem 1rem; }
+  /* لوحة الاسم: تقطع الضلع السفلي للإطار، سطر واحد */
+  figcaption { position: absolute; z-index: 2; inset-inline: 1.5rem; bottom: .25rem; display: flex; pointer-events: none; }
+  figcaption span { max-width: 100%; padding: .2rem .8rem; border-radius: 6px; background: var(--citrus); color: var(--on-citrus); font-size: .875rem; font-weight: 700; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .photos.album figcaption span { white-space: normal; font-weight: 500; }
+  .photos.feature li:first-child figcaption span { font-size: 1.0625rem; }
   /* رابط التكبير يغطي الصورة كلها، وأيقونته تظهر في الزاوية */
   .open { position: absolute; inset: 0; border-radius: inherit; color: #fff; }
-  .open svg { position: absolute; top: .7rem; inset-inline-start: .7rem; box-sizing: content-box; padding: .45rem; border-radius: 50%; background: rgba(3, 40, 23, .55); opacity: 0; }
+  .open svg { position: absolute; top: 1.25rem; inset-inline-start: 1.25rem; box-sizing: content-box; padding: .45rem; border-radius: 50%; background: rgba(3, 40, 23, .55); opacity: 0; }
   .open:focus-visible { outline: 3px solid var(--citrus); outline-offset: -3px; }
   .open:focus-visible svg, figure:hover .open svg { opacity: 1; }
   @media (hover: none) { .open svg { opacity: .9; } }

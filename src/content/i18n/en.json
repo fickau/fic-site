@@ -3689,8 +3689,8 @@
    "en": "for the world of finance and investment, and an intellectual curiosity that led him to research, to learn and to connect with academics. On his journey at King Abdulaziz University, he turned to"
   },
   {
-   "ar": "الأستاذ الدكتور محمد بن عبدالله آل عبدالرحيم",
-   "en": "Professor Mohammed bin Abdullah Al Abdulrahim"
+   "ar": "الأستاذ محمد بن عبدالله آل عبدالرحيم",
+   "en": "Mr. Mohammed bin Abdullah Al Abdulrahim"
   },
   {
    "ar": "، الذي شاركه الإيمان بأهمية احتضان الطموحات الطلابية، وأسهم بخبرته ورؤيته الأكاديمية في بلورة فكرة النادي ووضع أسس تأسيسه.",
@@ -5547,6 +5547,22 @@
   {
    "ar": "عزّز جاهزيتك لسوق العمل.",
    "en": "Strengthen your readiness for the job market."
+  },
+  {
+   "ar": "سنة التأسيس:",
+   "en": "Founded:"
+  },
+  {
+   "ar": "اضغط على البطاقة لقراءة النبذة.",
+   "en": "Tap a card to read the bio."
+  },
+  {
+   "ar": "إيقاف حركة المؤشرات",
+   "en": "Pause the moving indicators"
+  },
+  {
+   "ar": "تشغيل حركة المؤشرات",
+   "en": "Play the moving indicators"
   }
  ]
 }

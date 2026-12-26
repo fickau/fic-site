@@ -6,8 +6,8 @@ html.look-line {
   --line: var(--ln-hair); --ln-top: 68px; --ln-s: 48px; --ln-e: 48px; --ln-ps: 120px; --ln-pe: 120px; --pk-ink: var(--head); --lime: var(--citrus);
 }
 html.look-line.dm {
-  --paper: #03281a; --card: #03281a; --mint: color-mix(in srgb, var(--white) 5%, #03281a); --info: color-mix(in srgb, var(--white) 9%, #03281a); --strip: var(--info); --bandc: var(--info);
-  --ln-hair: color-mix(in srgb, var(--pastel) 24%, #03281a); --muted: color-mix(in srgb, var(--pastel) 78%, #03281a); --ink: #F1F7EC; --head: var(--ink); --ln-c: var(--link); --ln-num: var(--citrus);
+  --paper: color-mix(in srgb, var(--emerald) 38%, var(--dk-deep)); --card: var(--paper); --mint: color-mix(in srgb, var(--white) 5%, var(--paper)); --info: color-mix(in srgb, var(--white) 10%, var(--paper)); --strip: var(--info); --bandc: var(--info);
+  --ln-hair: color-mix(in srgb, var(--pastel) 30%, var(--paper)); --muted: color-mix(in srgb, var(--pastel) 84%, var(--paper)); --ink: #F1F7EC; --head: var(--ink); --ln-c: var(--link); --ln-num: var(--citrus);
 }
 /* الشريط السفلي وهيكل التحميل */
 html.look-line { --dock-bg: var(--paper); --dock-line: var(--ln-c); --dock-ink: var(--muted); --dock-on-bg: transparent; --dock-on: var(--head); --skel-bg: var(--paper); --sk-a: color-mix(in srgb, var(--emerald) 9%, var(--paper)); --sk-b: color-mix(in srgb, var(--emerald) 20%, var(--paper)); }
@@ -87,18 +87,11 @@ html:not(.ln-on) .ln-stop { display: none; }
 .ln-hero { display: flex; flex-direction: column; justify-content: center; min-height: min(calc(100svh - var(--ln-top) - 20px), 62rem); padding-block: clamp(5.5rem, 12svh, 7rem) 2.5rem; }
 .ln-hero > * { position: relative; }
 .ln-hero .ln-stage { position: absolute; inset: 52px var(--ln-e) 5rem; }
-/* المقطع يملأ المساحة تحت الخط (JS يحسب --ln-area من نقاط الخط نفسه). أبيضه ورق الصفحة وغامقه أخضر النادي، ويخفت تمامًا خلف الكلام */
-.ln-hero .ln-vid { position: absolute; inset: 0; z-index: -1; overflow: hidden; clip-path: var(--ln-area); -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
-html.ln-js .ln-vid:not(.on) { visibility: hidden; }
-.ln-vm { position: absolute; inset: 0; isolation: isolate; background: var(--paper); -webkit-mask-image: linear-gradient(to right, #000, rgba(0, 0, 0, .8) calc(var(--ln-vx, 30%) * .8), rgba(0, 0, 0, .1) calc(var(--ln-vx, 30%) + 6rem)); mask-image: linear-gradient(to right, #000, rgba(0, 0, 0, .8) calc(var(--ln-vx, 30%) * .8), rgba(0, 0, 0, .1) calc(var(--ln-vx, 30%) + 6rem)); }
-html[lang="en"] .ln-vm { -webkit-mask-image: none; mask-image: none; }
-.site .ln-vm :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15) brightness(1.12); }
-.ln-vm video { opacity: 0; } .ln-vm video.on { opacity: 1; }
-.ln-vm::after { content: ""; position: absolute; inset: 0; background: var(--emerald); mix-blend-mode: screen; } .dm .ln-vm::after { background: var(--green); mix-blend-mode: multiply; }
-.site .ln-vctl { position: absolute; z-index: 2; left: calc(var(--ln-e) + 1rem); bottom: 1.5rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: var(--paper); color: var(--head); box-shadow: 0 0 0 1px var(--ln-c); cursor: pointer; }
-html[lang="en"] .site .ln-vctl { left: auto; right: calc(var(--ln-e) + 1rem); }
-.site .ln-vctl[hidden] { display: none; } .ln-vctl svg { width: 1.35rem; } .ln-vctl .i-play, .ln-vctl.is-paused .i-pause { display: none; } .ln-vctl.is-paused .i-play { display: block; }
-.site .ln-vctl:hover { background: var(--green); color: var(--white); }
+/* المساحة تحت خط الواجهة مظلّلة مثل رسم بياني مساحي: لون الخط خفيفًا وفوقه شعرات أفقية (JS يحسب --ln-poly من نقاط الخط نفسه). تخفت نحو الكلام ونحو أسفل الواجهة */
+.ln-hero .ln-area { position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: var(--ln-poly); -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
+.ln-area:not(.on) { visibility: hidden; }
+.ln-area::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--ln-c) 26%, transparent) 0 1px, transparent 1px 3rem), color-mix(in srgb, var(--ln-c) 13%, transparent); -webkit-mask-image: linear-gradient(to right, #000, rgba(0, 0, 0, .8) calc(var(--ln-tx, 30%) * .8), rgba(0, 0, 0, .12) calc(var(--ln-tx, 30%) + 6rem)); mask-image: linear-gradient(to right, #000, rgba(0, 0, 0, .8) calc(var(--ln-tx, 30%) * .8), rgba(0, 0, 0, .12) calc(var(--ln-tx, 30%) + 6rem)); }
+@media (min-width: 1000px) { html[lang="en"] .ln-area::before { -webkit-mask-image: none; mask-image: none; } }
 .site .ln-h1 { font-size: min(11.6vw, 18svh, 11.5rem); line-height: 1.16; color: var(--head); display: grid; justify-items: start; }
 .ln-l { display: block; width: max-content; white-space: nowrap; }
 .ln-w, .ln-w > span { display: inline-block; }
@@ -192,11 +185,9 @@ html:not(.ln-js) .ln-strip { display: none; }
   .ln-hero { min-height: 0; padding-block: 0 2.25rem; }
   .ln-hero .ln-stop { font-size: .9375rem; transform: translate(-50%, -1.6rem); } .ln-hero .ln-stop:nth-of-type(1) { transform: translate(.6rem, -.4rem); } .ln-hero .ln-stop:nth-of-type(4) { transform: translate(-88%, -1.6rem); }
   .ln-hero .ln-stage { position: static; height: clamp(9.5rem, 23svh, 15rem); margin: 2.75rem 0 1rem; margin-inline: calc(var(--ln-s) - var(--ln-ps)) calc(var(--ln-e) - var(--ln-pe)); }
-  /* المقطع شريط تحت الخط، ويخفت كله قبل أن يصل إلى العنوان */
-  .ln-hero .ln-vid { -webkit-mask-image: none; mask-image: none; }
-  .ln-hero .ln-vm { -webkit-mask-image: linear-gradient(#000 calc(var(--ln-vs, 14rem) - 5.5rem), transparent calc(var(--ln-vs, 14rem) + 2rem)); mask-image: linear-gradient(#000 calc(var(--ln-vs, 14rem) - 5.5rem), transparent calc(var(--ln-vs, 14rem) + 2rem)); bottom: auto; height: calc(var(--ln-vs, 14rem) + 2rem); }
-  .site .ln-vctl, html[lang="en"] .site .ln-vctl { bottom: auto; top: calc(2.75rem + clamp(9.5rem, 23svh, 15rem) - 50px); left: auto; right: calc(var(--ln-s) + 12px); }
-  html[lang="en"] .site .ln-vctl { right: calc(var(--ln-e) + 12px); }
+  /* التظليل شريط تحت الخط، ويخفت كله عند خط القاعدة قبل العنوان */
+  .ln-hero .ln-area { -webkit-mask-image: none; mask-image: none; }
+  .ln-hero .ln-area::before { -webkit-mask-image: linear-gradient(#000 calc(var(--ln-base, 14rem) - 7rem), transparent var(--ln-base, 14rem)); mask-image: linear-gradient(#000 calc(var(--ln-base, 14rem) - 7rem), transparent var(--ln-base, 14rem)); bottom: auto; height: var(--ln-base, 14rem); }
   .site .ln-h1 { font-size: 16vw; line-height: 1.12; }
   .ln-end { display: block; min-height: 0; padding-block: 5.5rem 1.5rem; padding-inline: var(--ln-pe) var(--ln-ps); }
   html[lang="en"] .ln-end { padding-inline: var(--ln-ps) var(--ln-pe); }
@@ -231,7 +222,7 @@ html[lang="en"] .ln-hero .ln-stop:nth-of-type(4) { transform: translate(-100%, -
   html.ln-on .ln-stop { opacity: 0; transition: opacity .5s; } html.ln-on .ln-stop.on { opacity: 1; }
   .ln-svg .ln-tip { transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); }
   .ln-head { transition: opacity .2s; }
-  .ln-vm video { transition: opacity .8s; }
+  html.js-motion .ln-area.on { animation: ln-fade 1.2s .5s both; }
   .ln-svg .ln-node { transform: scale(0); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); } .ln-svg .ln-tick { transform: scaleX(0); transition: transform .35s cubic-bezier(.16, 1, .3, 1); } .ln-svg :is(.ln-node, .ln-tick).on { transform: none; }
   html.ln-on .ln-film:not(.on) .ln-strip a { opacity: 0; } html.ln-on .ln-film.on .ln-strip a { animation: ln-in .5s cubic-bezier(.16, 1, .3, 1) backwards; }
   .ln-strip .ln-clip { transition: height .25s, background-color .25s; } .site .ln-strip img { transition: filter .3s; }
@@ -239,6 +230,7 @@ html[lang="en"] .ln-hero .ln-stop:nth-of-type(4) { transform: translate(-100%, -
   .site .ln-cta a { transition: background-color .25s, color .25s; }
   html.ln-open .ln-top nav { animation: ln-in .35s cubic-bezier(.16, 1, .3, 1) both; }
   @keyframes ln-word { from { opacity: 0; transform: translate3d(0, .5em, 0); } to { opacity: 1; transform: none; } }
+  @keyframes ln-fade { from { opacity: 0; } }
   @keyframes ln-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
 }
 
@@ -261,7 +253,7 @@ html[lang="en"].look-line .site .pagehead .wrap::after { right: calc(var(--ln-e)
 
 /* المحتوى: زوايا مستقيمة وشعرات، بلا تعبئات ثقيلة. --mint يصير لون الورق، فتختفي أغلب الصناديق من جذرها. */
 html.look-line { --mint: var(--paper); --ln-soft: color-mix(in srgb, var(--emerald) 6%, var(--white)); --info: var(--ln-soft); --bandc: var(--ln-soft); }
-html.look-line.dm { --mint: #03281a; --ln-soft: color-mix(in srgb, var(--white) 9%, #03281a); }
+html.look-line.dm { --mint: var(--paper); --ln-soft: color-mix(in srgb, var(--white) 10%, var(--paper)); }
 html.look-line .site a.skip { color: var(--on-citrus); z-index: 60; }
 html.look-line .wrap { max-width: 1440px; padding-inline: max(var(--ln-s), env(safe-area-inset-right, 0px)) max(var(--ln-e), 16px, env(safe-area-inset-left, 0px)); }
 /* محتوى الصفحة يترك للخط هامشه، بنفس مقاس الرئيسية. ولا طبقة لونية تغطي العمود */

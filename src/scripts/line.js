@@ -1,4 +1,4 @@
-// الشكل الخامس «الخط»: قائمة الجوال، ومقطع الواجهة، والخط الواحد الذي يرسم الرئيسية ويقود الزائر في كل صفحة داخلية.
+// الشكل الخامس «الخط»: قائمة الجوال، والخط الواحد الذي يرسم الرئيسية ويقود الزائر في كل صفحة داخلية.
 // كيف ينرسم: مسار SVG واحد بمقاس الصفحة الحقيقي، نقاطه من أماكن العناصر (data-ln)، فما فيه وصلات تنكسر بين الأقسام على أي عرض.
 // في الصفحات الداخلية: يصعد بجنب العنوان، ينزل مع هامش الصفحة ويشير إلى كل قسم، وينتهي سهمًا عند الصفحة التالية.
 // زوايا حادة = صعود الشعار. زوايا مدوّرة = الخط يتنقل بين الأقسام.
@@ -34,23 +34,7 @@
     window.addEventListener('pageshow', function (e) { if (e.persisted) set(false); });
   }
 
-  // ٢) مقطع النادي تحت خط الواجهة: الصورة أولًا، والمقطع بعد اكتمال الصفحة ومع السماح بالحركة وبلا «توفير البيانات». الزر يوقفه ويشغّله.
-  (function () {
-    var v = document.querySelector('video[data-ln-bg]'), b = document.querySelector('.ln-vctl'); if (!v || !b || !window.IntersectionObserver) return;
-    var want = !(calm.matches || (navigator.connection && navigator.connection.saveData)), seen = false;
-    var ui = function (on) { b.hidden = false; b.classList.toggle('is-paused', !on); b.setAttribute('aria-label', b.getAttribute(on ? 'data-on' : 'data-off')); };
-    var go = function () {
-      if (!v.getAttribute('src')) v.src = v.getAttribute(window.matchMedia('(max-width: 699px)').matches ? 'data-ln-sm' : 'data-ln-bg');
-      v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () { if (v.paused && seen) { want = false; ui(false); } });
-    };
-    v.addEventListener('playing', function () { v.classList.add('on'); ui(true); });
-    b.addEventListener('click', function () { want = !want; if (want) go(); else v.pause(); ui(want); });
-    ui(want);
-    var start = function () { new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen && want) go(); else if (!seen && !v.paused) v.pause(); }).observe(v); };
-    if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
-  })();
-
-  // ٣) الخط: مضيفه الرئيسية، أو محتوى أي صفحة داخلية (ما عدا صفحة الخطأ، لها رسمها)
+  // ٢) الخط: مضيفه الرئيسية، أو محتوى أي صفحة داخلية (ما عدا صفحة الخطأ، لها رسمها)
   var home = document.querySelector('[data-ln-home]'), host = home || document.getElementById('main'), ph = document.querySelector('.pagehead:not(.nf)');
   if (!host || (!home && !ph)) return;
   var NS = 'http://www.w3.org/2000/svg', R = 26;
@@ -122,16 +106,18 @@
 
     function homePlan() {
       // الواجهة: يدخل من طرف الصفحة، يصعد بشكل سهم الشعار حول العنوان، ثم يمشي فوقه وينزل مع الهامش، ويشير إلى «الآن في النادي»
-      var hero = q('hero'), hb = box(hero), ls = all('[data-ln-l]', hero).map(box), stops = all('[data-ln-stop]', hero), st = box(hero.querySelector('[data-ln-stage]')), vid = hero.querySelector('[data-ln-vid]'), Z;
+      var hero = q('hero'), hb = box(hero), ls = all('[data-ln-l]', hero).map(box), stops = all('[data-ln-stop]', hero), st = box(hero.querySelector('[data-ln-stage]')), area = hero.querySelector('[data-ln-area]'), Z;
       if (W < 1000) Z = zig(left, st.b, right, st.t);
       else if (rtl) {
         var a = ls[0], b = ls[1], x1 = b.l - left;
         Z = [[left, b.b + b.h * .12], [left + x1 * .5, b.t + b.h * .28], [left + x1 * .74, b.t + b.h * .72], [b.l + (a.l - b.l) * .28, a.t + a.h * .42], [b.l + (a.l - b.l) * .52, a.b - a.h * .12], [a.l - (a.l - b.l) * .02, st.t]];
       } else Z = zig(Math.max(ls[0].r, ls[1].r) + 56, ls[1].b + 12, right, st.t);
-      // المقطع يملأ ما تحت الخط
-      var poly = Z.slice(), xr = rtl && W >= 1000 ? right : Z[5][0]; if (xr > Z[5][0] + 1) poly.push([xr, Z[5][1]]); poly.push([xr, hb.b], [Z[0][0], hb.b]);
-      vid.style.setProperty('--ln-area', 'polygon(' + poly.map(function (p) { return (p[0] - hb.l).toFixed(1) + 'px ' + (p[1] - hb.t).toFixed(1) + 'px'; }).join(',') + ')');
-      vid.style.setProperty('--ln-vs', st.b - hb.t + 'px'); vid.style.setProperty('--ln-vx', ls[1].l - hb.l + 'px'); vid.classList.add('on');
+      // المساحة تحت الخط مظلّلة مثل رسم بياني مساحي: حدودها نقاط الخط نفسه
+      if (area) {
+        var poly = Z.slice(), xr = rtl && W >= 1000 ? right : Z[5][0]; if (xr > Z[5][0] + 1) poly.push([xr, Z[5][1]]); poly.push([xr, hb.b], [Z[0][0], hb.b]);
+        area.style.setProperty('--ln-poly', 'polygon(' + poly.map(function (p) { return (p[0] - hb.l).toFixed(1) + 'px ' + (p[1] - hb.t).toFixed(1) + 'px'; }).join(',') + ')');
+        area.style.setProperty('--ln-base', st.b - hb.t + 'px'); area.style.setProperty('--ln-tx', ls[1].l - hb.l + 'px'); area.classList.add('on');
+      }
       if (rtl) add(-2, Z[0][1]); else add(W + 2, Z[5][1]);
       var o = rtl ? Z : Z.slice().reverse(), i0 = v.length; o.forEach(function (p) { add(p[0], p[1]); });
       [0, 1, 3, 5].forEach(function (z, i) { var s = stops[i]; if (!s) return; s.style.left = Z[z][0] - hb.l + 'px'; s.style.top = Z[z][1] - hb.t + 'px'; marks.push([i0 + (rtl ? z : 5 - z), s]); });

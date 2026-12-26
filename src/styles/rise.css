@@ -23,12 +23,14 @@ html.look-rise {
 }
 html.look-rise.dm {
   --rs-foldbg: linear-gradient(90deg, var(--citrus) 0 35%, var(--green) 35% 51%, var(--vivid) 51%); --rs-hair2: color-mix(in srgb, var(--pastel) 9%, transparent); --dock-bg: var(--rs-surf); --dock-ink: var(--ink); --dock-on-bg: var(--citrus); --dock-on: var(--on-citrus); --skel-bg: var(--rs-night);
-  --rs-night: color-mix(in srgb, var(--emerald) 34%, #04130C); --paper: var(--rs-night); --rs-ground: color-mix(in srgb, var(--emerald) 46%, #04130C); --rs-sky: #04130C; --rs-surf: color-mix(in srgb, var(--emerald) 62%, #04130C); --card: var(--rs-surf); --mint: var(--rs-surf);
-  --rs-a: color-mix(in srgb, var(--emerald) 88%, #04130C); --rs-b: color-mix(in srgb, var(--green) 78%, #04130C); --rs-roof: color-mix(in srgb, var(--green) 90%, #04130C); --rs-dim: color-mix(in srgb, #04130C 55%, transparent); --rs-door: #04130C; --rs-seam: color-mix(in srgb, var(--pastel) 14%, transparent);
-  --rs-ca: color-mix(in srgb, var(--emerald) 38%, #04130C); --rs-cb: color-mix(in srgb, var(--emerald) 56%, #04130C); --rs-ct: color-mix(in srgb, var(--emerald) 72%, #04130C); --rs-plate: color-mix(in srgb, var(--emerald) 58%, #04130C); --rs-stone: color-mix(in srgb, var(--pastel) 86%, var(--emerald));
+  --rs-night: color-mix(in srgb, var(--emerald) 40%, var(--dk-deep)); --paper: var(--rs-night); --rs-ground: color-mix(in srgb, var(--emerald) 50%, var(--dk-deep)); --rs-sky: color-mix(in srgb, var(--emerald) 14%, var(--dk-deep)); --rs-surf: color-mix(in srgb, var(--emerald) 80%, var(--dk-deep)); --card: var(--rs-surf); --mint: var(--rs-surf);
+  --rs-a: color-mix(in srgb, var(--emerald) 88%, var(--dk-deep)); --rs-b: color-mix(in srgb, var(--green) 78%, var(--dk-deep)); --rs-roof: color-mix(in srgb, var(--green) 90%, var(--dk-deep)); --rs-dim: color-mix(in srgb, #04130C 55%, transparent); --rs-door: #04130C; --rs-seam: color-mix(in srgb, var(--pastel) 14%, transparent);
+  --rs-ca: color-mix(in srgb, var(--emerald) 44%, var(--dk-deep)); --rs-cb: color-mix(in srgb, var(--emerald) 62%, var(--dk-deep)); --rs-ct: color-mix(in srgb, var(--emerald) 82%, var(--dk-deep)); --rs-plate: color-mix(in srgb, var(--emerald) 64%, var(--dk-deep)); --rs-stone: color-mix(in srgb, var(--pastel) 86%, var(--emerald));
   --rs-ink: var(--pastel); --rs-hair: color-mix(in srgb, var(--pastel) 20%, transparent); --rs-shade: color-mix(in srgb, #04130C 45%, transparent); --rs-c2: color-mix(in srgb, var(--citrus) 82%, var(--white));
-  --rs-edge: var(--green); --rs-line: color-mix(in srgb, var(--pastel) 22%, var(--rs-night)); --ink: #F1F7EC; --head: var(--white); --muted: color-mix(in srgb, var(--pastel) 84%, var(--rs-night)); --link: var(--citrus); --info: var(--rs-surf); --strip: var(--rs-surf); --bandc: var(--rs-surf);
+  --rs-edge: var(--green); --rs-line: color-mix(in srgb, var(--pastel) 28%, var(--rs-night)); --ink: #F1F7EC; --head: var(--white); --muted: color-mix(in srgb, var(--pastel) 92%, var(--rs-night)); --link: var(--rs-c2); --info: var(--rs-surf); --strip: var(--rs-surf); --bandc: var(--rs-surf);
 }
+/* الداكن أفتح (طلب المالك 26 ديسمبر 2026): شريط الصور من سماء الحي بدل الأسود المخضرّ */
+html.look-rise.dm .rs-film { background: var(--rs-sky); }
 /* حافة بميل 2:1: كل درجة بكسل يمين ونصف تحت */
 /* على العناصر نفسها مو على html، حتى يتبع كل عنصر لون حافته --rs-edge */
 html.look-rise .site :is(a, button, li, div, article, section, aside, p, figure, form, ul, dl) { --rs-3d: 1px .5px 0 var(--rs-edge), 2px 1px 0 var(--rs-edge), 3px 1.5px 0 var(--rs-edge), 4px 2px 0 var(--rs-edge), 5px 2.5px 0 var(--rs-edge), 6px 3px 0 var(--rs-edge), 7px 3.5px 0 var(--rs-edge), 8px 4px 0 var(--rs-edge); --rs-3s: 1px .5px 0 var(--rs-edge), 2px 1px 0 var(--rs-edge), 3px 1.5px 0 var(--rs-edge), 4px 2px 0 var(--rs-edge); }
@@ -140,19 +142,14 @@ html.look-rise .srch, html.look-rise .srch :is(a, kbd), html.look-rise .toaster 
 .rs-map .tw.on .t { fill: var(--citrus); }
 
 /* ===== الأقسام فوق المشهد ===== */
-/* مقطع النادي وراء السهم في أول شاشة، بلون الهوية. الطبقة الخضراء فوقه تثبّت تباين النص */
-.rs-clip { position: absolute; inset: 0; background: var(--emerald); will-change: opacity; }
-.rs-clip :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.7) contrast(1.05); } .rs-clip video { opacity: 0; } .rs-clip video.on { opacity: 1; }
-.rs-clip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, color-mix(in srgb, var(--emerald) 90%, transparent) 20%, color-mix(in srgb, var(--emerald) 58%, transparent) 62%), linear-gradient(transparent 45%, var(--emerald)); } [dir="ltr"] .rs-clip::after { background: linear-gradient(90deg, color-mix(in srgb, var(--emerald) 90%, transparent) 20%, color-mix(in srgb, var(--emerald) 58%, transparent) 62%), linear-gradient(transparent 45%, var(--emerald)); }
-.rs-ground { opacity: .13; will-change: opacity; -webkit-mask: linear-gradient(black 84%, transparent 97%); mask: linear-gradient(black 84%, transparent 97%); }
-.site .rs-vctl { position: absolute; inset-inline-end: var(--rs-x); bottom: 1.25rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid color-mix(in srgb, var(--white) 60%, transparent); background: color-mix(in srgb, var(--emerald) 70%, transparent); color: var(--white); cursor: pointer; pointer-events: auto; } .site .rs-vctl[hidden] { display: none; } .site .rs-vctl:hover { background: var(--green); } .rs-vctl svg { width: 20px; height: 20px; } .rs-vctl .i-play, .rs-vctl.off .i-pause { display: none; } .rs-vctl.off .i-play { display: block; }
-html.look-rise .site .rs-hero :focus-visible { outline-color: var(--citrus); }
+/* حافة الحي السفلية تذوب في الأرض، حتى لا تظهر مقصوصة عندما يرتفع السهم مع التمرير في الجوال */
+.rs-ground { -webkit-mask: linear-gradient(black 84%, transparent 97%); mask: linear-gradient(black 84%, transparent 97%); }
 
 .rs-flow { position: relative; z-index: 1; pointer-events: none; } .rs-pane, .rs-solid, .rs-tick, .rs-film, .rs-all a, .rs-say > * { pointer-events: auto; }
 .rs-hero { --rs-tk: 64px; position: relative; display: flex; align-items: center; min-height: calc(100vh - var(--rs-top) - var(--rs-tk)); min-height: calc(100svh - var(--rs-top) - var(--rs-draft, 0px) - var(--rs-tk)); padding: 1rem var(--rs-x); }
 .rs-say { width: min(36vw, 38rem); }
-.site .rs-h1 { font-size: min(6.5vw, 15svh, 8.5rem); line-height: 1.24; color: var(--white); } .rs-l { display: block; white-space: nowrap; }
-.rs-say p { margin: 0; } .rs-say .rs-lead { margin-top: .9rem; font-size: 1.1875rem; line-height: 1.7; max-width: 30rem; text-wrap: pretty; color: var(--white); }
+.site .rs-h1 { font-size: min(6.5vw, 15svh, 8.5rem); line-height: 1.24; color: var(--head); } .rs-l { display: block; white-space: nowrap; }
+.rs-say p { margin: 0; } .rs-say .rs-lead { margin-top: .9rem; font-size: 1.1875rem; line-height: 1.7; max-width: 30rem; text-wrap: pretty; }
 .rs-more { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; }
 /* «الآن في النادي»: لوح بحافة الرسم، وزاويته مطوية */
 html.look-rise .now-box { position: relative; width: auto; margin: 1.5rem 0 0; margin-inline-end: 8px; padding: 1rem 1.25rem 1.2rem; background: var(--rs-surf); border: 0; box-shadow: var(--rs-3d); --rs-edge: var(--citrus); }
@@ -236,8 +233,6 @@ html.look-rise .site .vals :is(li b, dt) { position: relative; margin: 0; font-w
   .rs-hero { --rs-tk: 0px; display: block; padding-top: 1.75rem; min-height: max(calc(100svh - var(--rs-top) - var(--rs-draft, 0px)), 44rem); padding-bottom: 17rem; } .rs-say { width: auto; }
   .site .rs-h1 { font-size: min(14.5vw, 7rem); line-height: 1.2; } .rs-say .rs-lead { margin-top: .4rem; font-size: 1.0625rem; line-height: 1.6; }
   html.look-rise .now-box { margin-top: .9rem; padding: .75rem 1rem .9rem; gap: .35rem; } html.look-rise .now-box .now-a { gap: .25rem .9rem; } html.look-rise .site .now-box .btn { padding: .4rem .8rem; font-size: 1rem; } html.look-rise .now-box .now-l { font-size: .9375rem; }
-  .rs-clip::after { background: linear-gradient(color-mix(in srgb, var(--emerald) 86%, transparent) 30%, color-mix(in srgb, var(--emerald) 52%, transparent) 62%, var(--emerald)) !important; }
-  .site .rs-vctl { bottom: calc(var(--rs-dk) + 1rem); inset-inline: 1rem auto; }
   .rs-tick { padding-inline: 1rem; } html.look-rise .rs-tick .board { padding: .75rem 0; }
   .rs-orb { top: 2.2%; width: 40px; }
   .rs-sec { align-items: flex-end; min-height: 104vh; min-height: 104svh; padding: 42svh 1rem calc(1.25rem + var(--rs-dk)); padding-inline-end: calc(1rem + 8px); }
@@ -282,7 +277,7 @@ html.look-rise .site .vals :is(li b, dt) { position: relative; margin: 0; font-w
 
 /* ===== التذييل: مستوى الشارع ===== */
 html.look-rise .site.t-modern .foot { position: relative; background: var(--emerald); color: var(--white); border: 0; padding-top: 4.5rem; }
-html.look-rise.dm .site.t-modern .foot { background: #04130C; }
+html.look-rise.dm .site.t-modern .foot { background: var(--rs-sky); }
 html.look-rise .site .foot::before { content: ""; position: absolute; inset: 0 0 auto; height: 3.25rem; background: linear-gradient(90deg, var(--rs-hair) 0 34px, transparent 34px) 0 50% / 62px 3px repeat-x, var(--rs-surf); border-block: 6px solid var(--rs-plate); }
 html.look-rise .site .foot .wrap { padding-block: 2.5rem 2rem; }
 html.look-rise .site .foot :is(p, a, li) { color: var(--white); } html.look-rise .site .foot a:hover { color: var(--citrus); }
@@ -410,9 +405,9 @@ html.look-rise .skel :is(i, .s-c) { border-radius: 0; } html.look-rise .skel .s-
 }
 @media (prefers-reduced-motion: no-preference) {
   html.look-rise .site.t-modern main :is(.ev, .kc, .alb, .track, .prog li, .pp-unit)::after { transition: width .25s cubic-bezier(.2, .8, .2, 1), height .25s cubic-bezier(.2, .8, .2, 1); }
-  .rs-fr img { transition: opacity .2s; } .rs-clip video { transition: opacity .8s; }
+  .rs-fr img { transition: opacity .2s; }
 }
-@media print { .rs-way, .rs-tick, .rs-film, .rs-clip { display: none !important; } html.look-rise .pagehead::after, html.look-rise .site .foot::after { display: none; } }
+@media print { .rs-way, .rs-tick, .rs-film { display: none !important; } html.look-rise .pagehead::after, html.look-rise .site .foot::after { display: none; } }
 /* العدّاد يقسم الرقم إلى خانات span: تأخذ مقاس الرقم نفسه */
 html.look-rise .site main .tiles b span { font-size: inherit; color: inherit; line-height: inherit; }
 @media (max-width: 760px) { html.look-rise .site main .pp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem .9rem; } }

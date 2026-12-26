@@ -32,7 +32,7 @@ const items = await loadFresh(skip);
 )}
 <script is:inline>
   (function () {
-    var HOLD = 5000;
+    var HOLD = 8000; // مدة بقاء كل خبر (كانت 5 ثوانٍ، وطلب عبدالرحمن 26 ديسمبر تخفيف السرعة)
     Array.prototype.forEach.call(document.querySelectorAll('[data-board]:not(.live)'), function (board) {
       var items = board.querySelectorAll('.board-list li');
       if (items.length < 2) return;

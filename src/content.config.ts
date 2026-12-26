@@ -90,6 +90,8 @@ const about = defineCollection({
     storyTitle: z.string().optional(), storySub: z.string().optional(), story: z.string().optional(), storyLabels: z.array(z.string()).optional(), storyMarks: z.array(z.string()).optional(),
     tagline: z.string().optional(),
     base: z.string().optional(),
+    // سنة التأسيس كما تُعرض في صفحة القصة. فارغة = خانة معلّمة
+    founded: z.coerce.string().optional(),
     milestones: z.array(z.string()).default([]),
     vision: z.string(),
     mission: z.string(),

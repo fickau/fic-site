@@ -97,13 +97,12 @@
       };
       b.addEventListener('click', function () {
         if (reduce) { open(); return; }
-        // على مراحل: الصورة تتلوّن أول، وبعدها تنفتح النافذة وتطلع السيرة
+        // على مراحل قصيرة: الصورة تتلوّن، ثم تنفتح النافذة وتطلع السيرة
         if (wait) return; wait = true;
         var big = pps[+b.getAttribute('data-lx-open')].querySelector('.ph img'); if (big) big.loading = 'eager';
         b.classList.add('lit'); dlg.classList.add('staged');
-        var im = b.querySelector('.ph img'), anims = im && im.getAnimations ? im.getAnimations().map(function (a) { return a.finished.catch(function () {}); }) : [];
-        var rest = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
-        Promise.all([rest(350), Promise.race([Promise.all(anims), rest(850)])]).then(function () { wait = false; open(); });
+        // الفتح سريع (طلب عبدالرحمن 26 ديسمبر: «يطول عبال يفتح»): لمحة تلوين قصيرة ثم النافذة، بدل انتظار يصل إلى 0.85 ثانية
+        setTimeout(function () { wait = false; open(); }, 140);
       });
     });
     dlg.querySelector('[data-lx-close]').addEventListener('click', function () { dlg.close(); });
@@ -121,7 +120,7 @@
   var fd = document.querySelector('[data-lx-flipd]');
   if (fd) {
     var fc = fd.querySelector('[data-lx-fcard]'), ff = fd.querySelector('[data-lx-ff]'), fb = fd.querySelector('[data-lx-fb]'), from = null, busy = false;
-    var DUR = 'transform .85s cubic-bezier(.65,0,.25,1)';
+    var DUR = 'transform .5s cubic-bezier(.65,0,.25,1)'; // كان .85 ثانية
     var toSource = function () {
       var r = from.getBoundingClientRect(), R = fc.getBoundingClientRect();
       var dx = (r.left + r.width / 2) - (R.left + R.width / 2), dy = (r.top + r.height / 2) - (R.top + R.height / 2);
@@ -189,19 +188,24 @@
       var soft = mix(c, fg, 0.76);
       return { bg: c, fg: fg, ac: pick(fg === WHITE ? onDark : onLight), fg2: ratio(c, soft) >= AA ? soft : fg };
     };
-    var tTick = false, tops = [], lastTone = '', lastCol = '';
+    var tTick = false, tops = [], lastTone = '', lastCol = '', lastY = window.scrollY, settle = 0;
     var numOf = function (el, k, d) { var v = parseFloat(el.getAttribute(k)); return v > 0 ? v : d; };
     var measureT = function () { tops = tones.map(function (t) { return t.getBoundingClientRect().top + window.scrollY; }); };
     var blend = function () {
       tTick = false;
-      var vh = window.innerHeight, y = window.scrollY, i = 0;
+      var vh = window.innerHeight, y = window.scrollY, i = 0, dy = Math.abs(y - lastY); lastY = y;
+      // التمرير السريع (زر عجلة الماوس أو سحب الشريط): كل تغيّر في اللون يعيد تلوين الصفحة كلها، وكان يحصل في كل إطار فيعلّق الموقع.
+      // الحل: والصفحة تتحرك ينزل التدرّج على درجات (20 درجة في التمرير الهادي، وأقل كلما زادت السرعة)، وluxe.css ينعّم ما بين الدرجتين
+      // بانتقال قصير على لون الخلفية، فيبقى التدرّج متصلًا للعين. ولما يقف التمرير يرجع اللون إلى قيمته المضبوطة.
+      var stepsT = dy > 45 ? 1 : dy > 18 ? 3 : dy > 8 ? 10 : dy > 0.5 ? 20 : 0;
+      if (stepsT) { clearTimeout(settle); settle = setTimeout(onT, 160); }
       var at = function (k) { return y + vh * numOf(tones[k], 'data-lx-line', 0.62); };
       for (var k = 0; k < tops.length; k++) if (tops[k] <= at(k)) i = k;
       var a = toneOf(tones[i]), c = PAL[a] || PAL.dark, tone = a;
       var nx = tones[i + 1];
       if (nx) { // نقترب من القسم الجاي: نمزج اللونين
         var Z = vh * numOf(nx, 'data-lx-z', 0.9), t = (at(i + 1) - (tops[i + 1] - Z)) / Z;
-        if (t > 0) { t = Math.min(1, t); t = t * t * (3 - 2 * t); var b = toneOf(nx), d = PAL[b] || PAL.dark; c = Math.abs(lum(c) - lum(d)) > 0.4 ? mix(mix(c, VIA, t), mix(VIA, d, t), t) : mix(c, d, t); if (t > 0.5) tone = b; }
+        if (t > 0) { t = Math.min(1, t); if (stepsT) t = Math.round(t * stepsT) / stepsT; t = t * t * (3 - 2 * t); var b = toneOf(nx), d = PAL[b] || PAL.dark; c = Math.abs(lum(c) - lum(d)) > 0.4 ? mix(mix(c, VIA, t), mix(VIA, d, t), t) : mix(c, d, t); if (t > 0.5) tone = b; }
       }
       var o = inkFor(c), col = css(o.bg);
       if (col !== lastCol) {
@@ -225,12 +229,12 @@
   // ---------- قصة التأسيس: الخيط الأخضر يمتلي مع النزول ----------
   var thread = document.querySelector('[data-lx-thread]');
   if (thread && !reduce) {
-    var thTick = false;
+    var thTick = false, thLast = '';
     var tFill = function () {
       thTick = false;
       var r = thread.getBoundingClientRect();
       var p = Math.min(1, Math.max(0, (window.innerHeight * 0.65 - r.top) / r.height));
-      thread.style.setProperty('--lx-thread', (p * 100) + '%');
+      var pc = (Math.round(p * 200) / 2) + '%'; if (pc !== thLast) { thLast = pc; thread.style.setProperty('--lx-thread', pc); }
     };
     window.addEventListener('scroll', function () { if (!thTick) { thTick = true; requestAnimationFrame(tFill); } }, { passive: true });
     tFill();
@@ -291,36 +295,14 @@
     if (!cv || reduce || !cv.getContext) return;
     var saga = cv.closest('.lx-saga'), steps = [].slice.call(saga.querySelectorAll('[data-lx-shape]'));
     root.classList.add('lx-saga-on');
-    var ask = saga.querySelector('.ask'), fam = ask ? getComputedStyle(ask).fontFamily : 'sans-serif', TAU = 6.2832;
-    var disc = function (c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
     var logo = new Image();
-    var text = function (txt, part) { return function (c, w, h) {
-      var f = Math.min(w, h) * 0.95; c.font = '700 ' + f + 'px ' + fam; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.direction = 'rtl';
-      var m = c.measureText(txt), top = m.actualBoundingBoxAscent, bot = m.actualBoundingBoxDescent, k = Math.min(1, Math.min(w, h) * 0.72 / (top + bot));
-      f *= k; c.font = '700 ' + f + 'px ' + fam; var y = h / 2 + (top - bot) * k / 2, H2 = (top + bot) * k;
-      if (part) { c.beginPath(); c.rect(0, h / 2 + H2 * 0.24, w, h); c.clip(); } // نقطة علامة الاستفهام
-      c.fillText(txt, w / 2, y);
-    }; };
-    var mark = function (part) { return function (c, w, h) {
-      var s = Math.min(w, h) * 0.78, r = logo.width / logo.height, lw = r > 1 ? s : s * r, lh = r > 1 ? s / r : s, x = (w - lw) / 2, y = (h - lh) / 2;
-      if (part) { c.beginPath(); c.rect(x + lw * 0.72, y, lw, lh * 0.42); c.clip(); } // رأس السهم
-      c.drawImage(logo, x, y, lw, lh);
-    }; };
-    var QM = root.lang === 'en' ? '?' : '\u061F';
-    var MAKE = {
-      ask: { draw: text(QM), acc: text(QM, true) },
-      logo: { draw: mark(), acc: mark(true) },
-      // لقاء: دائرتان تتقاطعان (الطالب والأستاذ)، والمشترك بينهما بالأخضر الفاتح
-      meet: { draw: function (c, w, h) { var u = Math.min(w, h), r = u * 0.25, k = u * 0.15; c.lineWidth = u * 0.055; [-1, 1].forEach(function (s) { c.beginPath(); c.arc(w / 2 + s * k, h / 2, r, 0, TAU); c.stroke(); }); MAKE.meet.acc(c, w, h); },
-        acc: function (c, w, h) { var u = Math.min(w, h), r = u * 0.2, k = u * 0.15; c.save(); c.beginPath(); c.arc(w / 2 - k, h / 2, r, 0, TAU); c.clip(); disc(c, w / 2 + k, h / 2, r); c.restore(); } },
-      // جسر: المجتمع الجامعي في طرف والقطاع في طرف، والخط يربطهم
-      bridge: { draw: function (c, w, h) { var u = Math.min(w, h), X = w / 2, Y = h / 2, k = u * 0.28; c.lineWidth = u * 0.05; c.lineCap = 'round';
-          [-1, 1].forEach(function (s) { [-0.62, 0, 0.62].forEach(function (a) { var x = X + s * (k + Math.cos(a) * u * 0.0 + u * 0.12 * (1 - Math.abs(a))), y = Y + a * u * 0.42; c.lineWidth = u * 0.022; c.beginPath(); c.moveTo(X + s * k, Y); c.lineTo(x, y); c.stroke(); disc(c, x, y, u * 0.045); }); disc(c, X + s * k, Y, u * 0.1); });
-          MAKE.bridge.acc(c, w, h); },
-        acc: function (c, w, h) { var u = Math.min(w, h), k = u * 0.17; c.lineWidth = u * 0.05; c.lineCap = 'round'; c.beginPath(); c.moveTo(w / 2 - k, h / 2); c.quadraticCurveTo(w / 2, h / 2 - u * 0.2, w / 2 + k, h / 2); c.stroke(); } }
-    };
+    // الشكل واحد في كل الفصول: شعار النادي (طلب عبدالرحمن 26 ديسمبر، بدل علامة الاستفهام والحلقتين والجسر).
+    // خط الشعار يطول فصلًا بعد فصل من أوله، ويكتمل السهم في آخر فصل. رأس الخط بالأخضر الفاتح، وفي الآخر رأس السهم.
+    var box = function (w, h) { var m = Math.min(w, h) * 0.78, r = logo.width / logo.height, lw = r > 1 ? m : m * r, lh = r > 1 ? m / r : m; return { x: (w - lw) / 2, y: (h - lh) / 2, w: lw, h: lh }; };
+    var part = function (c, w, h, from, to, top) { var q = box(w, h); c.beginPath(); c.rect(q.x + q.w * from, q.y, q.w * (to - from), top ? q.h * 0.42 : q.h); c.clip(); c.drawImage(logo, q.x, q.y, q.w, q.h); };
+    var grow = function (f, last) { return { draw: function (c, w, h) { part(c, w, h, 0, f); }, acc: function (c, w, h) { if (last) part(c, w, h, 0.72, 1, true); else part(c, w, h, Math.max(0, f - 0.16), f); } }; };
     logo.onload = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-      var D = halftone(cv, steps.map(function (st) { return MAKE[st.getAttribute('data-lx-shape')] || MAKE.logo; }), function (k) { steps.forEach(function (st, i) { st.classList.toggle('now', i === k); }); });
+      var n = steps.length, D = halftone(cv, steps.map(function (st, i) { return grow(n > 1 ? 0.34 + 0.66 * i / (n - 1) : 1, i === n - 1); }), function (k) { steps.forEach(function (st, i) { st.classList.toggle('now', i === k); }); });
       new IntersectionObserver(function (es) { var on = es[es.length - 1].isIntersecting; D.live(on); if (on && D.cur() < 0) D.to(0); }, { threshold: 0.2 }).observe(cv);
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) D.to(steps.indexOf(e.target)); }); }, { rootMargin: '-48% 0px -48% 0px' });
       steps.forEach(function (st) { io.observe(st); });
