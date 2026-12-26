@@ -275,7 +275,6 @@ html.look-crowd .site main .track :is(h3, p, li) { color: inherit; } html.look-c
 html.look-crowd .site main .track .cnt b { display: block; font-size: clamp(4rem, 2.6rem + 4vw, 7rem); font-weight: 800; line-height: 1; letter-spacing: -.05em; } html.look-crowd .site main .track .list li::before { background: currentColor; border-radius: 50%; opacity: 1; }
 html.look-crowd .site main .track .state { background: var(--white); color: var(--cr-oc); opacity: 1; }
 html.look-crowd .site main .vals { background: var(--emerald); color: var(--white); }
-html.look-crowd .site main .vals dt { color: var(--white); } html.look-crowd .site main .vals dl > div { border-top: 6px solid var(--citrus); }
 html.look-crowd .site main .person { background: var(--emerald); } html.look-crowd .site main .person.sup { background: var(--citrus); } html.look-crowd .site main .person.sup :is(.r, .n) { color: var(--cr-oc); } html.look-crowd .site main .person .n { font-weight: 700; }
 html.look-crowd .site main .branch { border-top: 6px solid var(--cr-deep); } html.look-crowd .stem { width: 6px; background: var(--cr-deep); }
 
@@ -319,10 +318,10 @@ html.look-crowd .site main .note, html.look-crowd .site main .nextstep { border-
 html.look-crowd .site main .nextstep { padding: 1.75rem clamp(1.25rem, 3vw, 2.5rem); margin-bottom: 4.5rem; position: relative; rotate: -.4deg; } html.look-crowd .site main .nextstep::after { content: ""; position: absolute; top: 100%; inset-inline: 16%; height: 3.5rem; border-inline: 10px solid var(--cr-deep); pointer-events: none; }
 
 /* من نحن: القيم لوحات مرفوعة، بعناوينها فقط */
-html.look-crowd .site main .vals dd { display: none; } html.look-crowd .site main .vals dl { gap: 1rem clamp(1rem, 2.5vw, 2rem); }
-html.look-crowd .site main .vals dl > div { position: relative; border: 0; padding: 0 0 3.6rem; background: none; } html.look-crowd .site main .vals dt { margin: 0; padding: .7rem 1rem 1rem; text-align: center; background: var(--citrus); color: var(--cr-oc); font-weight: 700; font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem); line-height: 1.4; rotate: -1deg; position: relative; }
-html.look-crowd .site main .vals dl > div:nth-child(2) dt { background: var(--white); rotate: .9deg; } html.look-crowd .site main .vals dl > div:nth-child(3) dt { background: var(--pastel); } html.look-crowd .site main .vals dl > div:nth-child(4) dt { background: var(--cr-oc); color: var(--citrus); rotate: .9deg; }
-html.look-crowd .site main .vals dl > div::after { content: ""; position: absolute; inset: auto 12% 0; height: 3.4rem; background: var(--citrus); opacity: 1; -webkit-mask: var(--fig) 50% 100% / 1.95rem 3.3rem repeat-x; mask: var(--fig) 50% 100% / 1.95rem 3.3rem space; mask-repeat: space no-repeat; -webkit-mask-repeat: space no-repeat; }
+html.look-crowd .site main .vals .vals-l { gap: 1rem clamp(1rem, 2.5vw, 2rem); }
+html.look-crowd .site main .vals .vals-l > li { position: relative; border: 0; padding: 0 0 3.6rem; background: none; } html.look-crowd .site main .vals .vals-l b { display: block; margin: 0; padding: .7rem 1rem 1rem; text-align: center; background: var(--citrus); color: var(--cr-oc); font-weight: 700; font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem); line-height: 1.4; rotate: -1deg; position: relative; }
+html.look-crowd .site main .vals .vals-l > li:nth-child(2) b { background: var(--white); rotate: .9deg; } html.look-crowd .site main .vals .vals-l > li:nth-child(3) b { background: var(--pastel); } html.look-crowd .site main .vals .vals-l > li:nth-child(4) b { background: var(--cr-oc); color: var(--citrus); rotate: .9deg; }
+html.look-crowd .site main .vals .vals-l > li::after { content: ""; position: absolute; inset: auto 12% 0; height: 3.4rem; background: var(--citrus); opacity: 1; -webkit-mask: var(--fig) 50% 100% / 1.95rem 3.3rem repeat-x; mask: var(--fig) 50% 100% / 1.95rem 3.3rem space; mask-repeat: space no-repeat; -webkit-mask-repeat: space no-repeat; }
 
 /* قصة التأسيس: كل فصل ينضم له عضو جديد */
 html.look-crowd .site main .st-saga { max-width: 62rem; gap: 2.25rem; } html.look-crowd .st-saga .st-ask { border: 0; background: var(--citrus); color: var(--cr-oc); padding: clamp(1.25rem, 3vw, 2.25rem); font-size: clamp(1.1875rem, 1rem + .8vw, 1.5rem); position: relative; margin-bottom: 1.25rem; } html.look-crowd .st-saga .st-ask::after { content: ""; position: absolute; top: calc(100% - 1px); inset-inline-start: 2.5rem; border: solid transparent; border-width: 0 0 1.75rem 2.25rem; border-inline-start-color: var(--citrus); }
