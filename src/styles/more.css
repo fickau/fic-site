@@ -91,10 +91,10 @@ html.look-modern .m-sec > .hm-quiz { padding-block: 1rem 0; }
 
 /* «فخم»: الأقسام المشتركة على خلفية الصفحة المتبدّلة. الكلام الذي على الخلفية مباشرة يأخذ ألوان المشهد المحسوبة (‎--lx-fg، ‎--lx-fg2، ‎--lx-ac)،
    والبطاقات ترجع لحبرها، كما تفعل الصفحات الداخلية المشتركة في هذا الشكل (luxe.css: lx-auto) */
-html.look-luxe .hm { --ink: var(--lx-fg); --muted: var(--lx-fg2); --head: var(--lx-fg); --link: var(--lx-ac); --line: var(--lx-ln); color: var(--ink); padding-block: clamp(3rem, 9vh, 6rem); }
+html.look-luxe .hm { --ink: var(--lx-fg); --muted: var(--lx-fg2); --head: var(--lx-fg); --link: var(--lx-ac); color: var(--ink); padding-block: clamp(3rem, 9vh, 6rem); }
+html.look-luxe .hm-faq .faq, html.look-luxe .hm-faq .faq details, html.look-luxe .hm .cmp-tabs { border-color: var(--lx-ln); }
 html.look-luxe .hm + .hm { padding-top: 0; }
-html.look-luxe .hm :is(.nextstep, .panel, .tiles li, .grow, .gets li, .quotes figure) { --ink: var(--lx-i); --muted: var(--lx-m); --head: var(--lx-h); --link: var(--lx-l); --line: #D2E2D8; color: var(--ink); }
-html.look-luxe.dm .hm :is(.nextstep, .panel, .tiles li, .grow, .gets li, .quotes figure) { --line: var(--dk-line); }
+html.look-luxe .hm :is(.nextstep, .panel, .tiles li, .grow, .gets li, .quotes figure) { --ink: var(--lx-i); --muted: var(--lx-m); --head: var(--lx-h); --link: var(--lx-l); color: var(--ink); }
 html.look-luxe .hm > .wrap, html.look-luxe .hm-film .wrap { width: var(--lx-wrap); max-width: none; padding-inline: 0; }
 html.look-luxe .hm-film { padding-block: 0; } html.look-luxe .hm-film .m-film { padding-top: 0; }
 html.look-luxe .hm :is(.nextstep, .panel, .tiles li) { border-radius: 1.1rem; } html.look-luxe .hm .panel { background: var(--mint); }
