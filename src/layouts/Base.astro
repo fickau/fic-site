@@ -58,8 +58,6 @@ const en = lang === 'en';
 const cta = en ? null : await mainCta();
 // العضوية الأساسية مغلقة: زر «انضم للنادي» يصير «العضويات»، وبند العضويات في القوائم يحمل وسم «مغلق» (الزائر الدائم لا يتفاجأ باختفائه)
 const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
-// سطر التذييل: رؤية النادي من «من نحن» (قرار اجتماع 24 ديسمبر: التعريف القديم انحذف من الموقع كله)
-const vision = (await getEntry('about', 'index'))?.data.vision ?? '';
 // أشكال الرئيسية المقترحة. بعد اختيار واحد منها تُحذف الصفحات الأخرى وهذا الشريط.
 const lightHead = theme === 'editorial' || theme === 'poster' || theme === 'modern';
 const path = Astro.url.pathname;
@@ -83,9 +81,9 @@ const social = [
 // نصوص القالب بالعربية والإنجليزية. الصفحة الإنجليزية صفحة واحدة مختصرة (src/pages/en.astro).
 const T = en
   ? { aff: 'King Abdulaziz University, Deanship of Student Affairs', dark: 'Dark mode', light: 'Light mode', other: 'العربية', otherTo: '', otherLang: 'ar', join: 'Join the club', joinTo: 'membership', menu: 'Menu', skip: 'Skip to content', navLabel: 'Sections', home: 'Finance & Investment Club, home',
-      foot: 'An institutional entity that connects the financial and investment sector with the university community, preparing an aware generation that creates investment opportunities and builds a thriving economy.', legal1: 'Content on this website is educational and is not investment advice or a recommendation.', legal2: 'Finance & Investment Club, King Abdulaziz University.', draft: 'Preview draft. Most of the website is in Arabic.' }
+      legal1: 'Content on this website is educational and is not investment advice or a recommendation.', legal2: 'Finance & Investment Club, King Abdulaziz University.', draft: 'Preview draft. Most of the website is in Arabic.' }
   : { aff: 'جامعة الملك عبدالعزيز، عمادة شؤون الطلاب', dark: 'الوضع الداكن', light: 'الوضع الفاتح', other: 'English', otherTo: 'en', otherLang: 'en', join: joinOpen ? 'انضم للنادي' : 'العضويات', joinTo: 'membership', menu: 'القائمة', skip: 'انتقل إلى المحتوى', navLabel: 'أقسام الموقع', home: 'نادي التمويل والاستثمار، الصفحة الرئيسية',
-      foot: vision, legal1: 'المحتوى المنشور في هذا الموقع تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.', legal2: 'نادي التمويل والاستثمار، جامعة الملك عبدالعزيز.', draft: '' };
+      legal1: 'المحتوى المنشور في هذا الموقع تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.', legal2: 'نادي التمويل والاستثمار، جامعة الملك عبدالعزيز.', draft: '' };
 const navEn = [
   { t: 'en', l: 'Overview' },
   { t: 'en', h: '#offer', l: 'What we offer' },
@@ -552,7 +550,6 @@ const fontCss = `
             <div>
               {!peak && theme === 'modern' && <img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt="" width="520" height="144" sizes="200px" loading="lazy" />}
               {!peak && <img class:list={{ alt: theme === 'modern' }} src={asset('brand/club_horizontal_white.png', path)} alt="" width="520" height="144" sizes="200px" loading="lazy" />}
-              <p>{T.foot}</p>
               <p class="pill" aria-hidden="true"><b>Finance &amp; Investment Club</b><i></i></p>
               {!luxe && social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
             </div>
