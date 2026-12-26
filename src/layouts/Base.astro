@@ -180,7 +180,7 @@ const graph = canonical ? [
   })),
 ] : [];
 const ldJson = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
-const crowdBand = crowd ? (clean === '' ? 'citrus' : pageBand[seg[0]]?.band ?? 'pastel') : null;
+const crowdBand = crowd ? (clean === '' ? 'night' : pageBand[seg[0]]?.band ?? 'pastel') : null;
 const f = (file: string) => asset(`fonts/${file}`, path);
 const fontCss = `
 @font-face{font-family:"DIN Next";font-weight:400;font-display:swap;src:url("${f('din-Regular.woff2')}") format("woff2")}

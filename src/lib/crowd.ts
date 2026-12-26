@@ -146,33 +146,15 @@ export function ask(n: number): Formation {
   const dot = Math.round(n * 0.13);
   return { w: 440, h: 600, spots: clean([...fill([ASK[0]], n - dot, Math.round((n - dot) * 0.62), 5, corners), ...fill([ASK[1]], dot, Math.round(dot * 0.6), 4, corners)].map(([x, y]) => ({ x: x + 32, y: y + 62, s: 0.92 }))) };
 }
-const VS = 1.18; // حجم المجسم في أشكال القيم
-const box = (pts: Pt[]): Formation => ({ w: 640, h: 620, spots: clean(pts.map(([x, y]) => ({ x, y, s: VS }))) });
-
-/** النزاهة: درع. */
-export function shield(n: number): Formation {
-  const half: Pt[] = [];
-  for (let i = 0; i <= 24; i++) { const t = i / 24; half.push([320 + 215 * (1 - t) ** 1 * (1 + 1.05 * t) * (t < 1 ? 1 : 0), 330 + 265 * t]); }
-  const poly: Pt[] = [[320, 72], [430, 112], [535, 118], ...half, ...half.slice(0, -1).reverse().map(([x, y]) => [640 - x, y] as Pt), [105, 118], [210, 112]];
-  return box(fill([poly], n, Math.round(n * 0.37)));
-}
-/** صناعة الأثر: نقطة وحولها دوائر تتوسع (1 + 10 + 20 + 30 + 40 + 50 = 151). */
-export function ripples(n: number): Formation {
-  const pts: Pt[] = [[320, 335]], rings = 5, unit = (n - 1) / ((rings * (rings + 1)) / 2);
-  let used = 1;
-  for (let r = 1; r <= rings; r++) { const c = r === rings ? n - used : Math.round(unit * r), R = 54 * r + (r - 1) * 1.5; for (let i = 0; i < c; i++) { const a = (i / c) * 2 * Math.PI + r * 0.3; pts.push([320 + R * Math.cos(a), 335 + R * 0.94 * Math.sin(a)]); } used += c; }
-  return box(pts);
-}
-/** التميز: نجمة. */
-export function star(n: number): Formation {
-  const poly: Pt[] = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, R = i % 2 ? 142 : 300; return [320 + R * Math.cos(a), 356 + R * 0.98 * Math.sin(a)]; });
-  return box(fill([poly], n, Math.round(n / 10) * 5));
-}
-/** العمل المشترك: حلقتان متداخلتان. */
-export function links(n: number): Formation {
-  const a = Math.ceil(n / 2), pts: Pt[] = [];
-  [[218, a], [422, n - a]].forEach(([cx, c], k) => { const out = Math.round(c * 0.56); [[196, out], [152, c - out]].forEach(([R, m]) => { for (let i = 0; i < m; i++) { const t = (i / m) * 2 * Math.PI + (k ? 0.11 : 0.04); pts.push([cx + R * Math.cos(t), 335 + R * 1.08 * Math.sin(t)]); } }); });
-  return box(pts);
+/** حملة اللوحة: ثلاثة صفوف متبادلة تحت لوحة كل قيمة. الأمامي أكبر، والصفوف متراصّة مثل من يرفع لوحة واحدة. */
+export function squad(n: number): Formation {
+  const rand = rng(23), w = 600, rows = 3, base = Math.floor(n / rows), spots: Spot[] = [];
+  let left = n - base * rows;
+  for (let r = 0; r < rows; r++) {
+    const c = base + (left-- > 0 ? 1 : 0), step = (w - 24) / c;
+    for (let i = 0; i < c; i++) spots.push({ x: 12 + (i + (r % 2 ? 0.72 : 0.28)) * step + (rand() - 0.5) * step * 0.22, y: 98 + r * 26 + (rand() - 0.5) * 6, s: 1.75 + r * 0.22 });
+  }
+  return { w, h: 158, spots: clean(spots) };
 }
 /** الدائرة الأخيرة: حلقات متوازية، ومكان واحد فاضي في مقدمة الحلقة الداخلية. */
 export function circle(n: number, o: { w: number; h: number; s: number; rings: [number, number][]; cy: number }): Formation & { gap: Spot } {
