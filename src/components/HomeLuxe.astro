@@ -9,6 +9,7 @@ import { asset, page } from '../lib/url';
 import Leader from './Leader.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import HomeMore from './HomeMore.astro';
+import FilmLuxe from './FilmLuxe.astro';
 import Now from './Now.astro';
 import Board from './Board.astro';
 import Market from './Market.astro';
@@ -71,8 +72,11 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
 </section>
 
 <HomeMore show={['partners']} tone="light" />
-<HomeMore show={['offers', 'film', 'compass']} tone="white" />
+<HomeMore show={['offers', 'compass']} tone="white" />
 <HomeMore show={['grow', 'quiz']} tone="paper" />
+
+{/* شريط اللقاءات بلباس هذا الشكل (نفس شريط صفحة «برامجنا والأخبار»)، بعنوان المرجع ونصه */}
+<FilmLuxe title="من لقاءات النادي" plain />
 
 {/* القيم بلباس صفحة «من نحن» في هذا الشكل: العناوين الأربعة فقط */}
 {about.values.length > 0 && (

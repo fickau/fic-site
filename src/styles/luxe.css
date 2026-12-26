@@ -889,3 +889,19 @@ html.look-luxe .lx-fresh .board-list li { position: relative; } html.look-luxe .
 html.look-luxe .site .pagehead.nf .wrap { width: 100%; padding: clamp(6rem, 16vh, 9rem) var(--lx-pad) calc(var(--band) + 1.5rem); position: relative; }
 html.look-luxe.lx-auto .site main .cols2 > * { align-content: start; align-self: start; }
 @media (max-width: 720px) { html.look-luxe .site main li > a[href*="newsletter/"] { display: inline-flex; align-items: center; min-height: 2.75rem; } }
+
+/* ---------- توحيد المحتوى مع باقي الأشكال (طلب المالك 26 ديسمبر): عناصر أضيفت بلباس هذا الشكل ---------- */
+/* الفعاليات: حالة الفعالية وحقولها (التاريخ مع الوقت، المكان، الضيف، الحضور) */
+html.look-luxe .lx-pl .bd { line-height: 1.4; } html.look-luxe .lx-pl :is(.lx-st, .badge) { display: inline-block; padding: .15rem .85rem; border: 1px solid var(--lx-ln); border-radius: 99px; background: none; color: var(--lx-ac); font-weight: 700; font-size: .9rem; } html.look-luxe .lx-pl .lx-st.on { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); }
+html.look-luxe .lx-evd { margin: .35rem 0 0; display: grid; gap: .3rem; } html.look-luxe .lx-evd div { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: .75rem; line-height: 1.8; }
+html.look-luxe .lx-evd dt { color: var(--lx-ac); font-weight: 700; font-size: .95rem; } html.look-luxe .lx-evd dd { margin: 0; color: var(--lx-fg); } html.look-luxe .site .lx-evd a { position: relative; z-index: 2; color: var(--lx-ac); }
+html.look-luxe .lx-early .empty { max-width: 44rem; margin-inline: auto; border-radius: 1.1rem; }
+/* الفريق ومن نحن: من له دور غير القائد والنائب، سطر تحت بطاقات قسمه */
+html.look-luxe .lx-also { margin: 1rem 0 0; display: grid; gap: .35rem; } html.look-luxe .lx-also div { display: flex; flex-wrap: wrap; gap: .15rem .6rem; align-items: baseline; }
+html.look-luxe .lx-also dt { color: var(--lx-fg2); font-size: .92rem; } html.look-luxe .lx-also dd { margin: 0; color: var(--lx-fg); font-weight: 700; }
+/* العضويات: «يحصل العضو على» */
+html.look-luxe .lx-gets { --head: var(--lx-fg); max-width: 46rem; margin: clamp(2.5rem, 7vh, 4rem) auto 0; color: var(--lx-fg2); } html.look-luxe .lx-gets li::before { border-color: var(--lx-ac); }
+/* الأبحاث: سطر «استكشف أيضًا» */
+html.look-luxe .lx-shelf .fin.also { color: var(--lx-fg2); } html.look-luxe .lx-shelf .fin.also strong { color: var(--lx-fg); } html.look-luxe .site .lx-shelf .fin.also a { color: var(--lx-ac); } html.look-luxe .lx-shelf .fin.also + .fin { margin-top: 1rem; }
+/* من نحن: صور اللقاءات */
+html.look-luxe .lx-shots .ph-nav { color: var(--lx-fg); }

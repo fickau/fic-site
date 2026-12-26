@@ -15,7 +15,8 @@ const ORDER = ['لجنة الأبحاث', 'لجنة الإدارة المالي�
 const rank = (u: string) => { const i = ORDER.indexOf(u); return i < 0 ? 99 : i; };
 // قائد ونائب فقط لكل قسم أو لجنة
 const pair = /^(القائدة?|النائبة?)$/;
-const units = team.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).map((u) => ({ ...u, members: u.members.filter((m) => pair.test(m.role ?? '')) })).sort((x, y) => rank(x.unit) - rank(y.unit));
+// ومن له دور آخر في القسم يُكتب سطرًا تحت البطاقات (نفس ما تعرضه صفحة الفريق في باقي الأشكال)
+const units = team.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).map((u) => ({ ...u, members: u.members.filter((m) => pair.test(m.role ?? '')), others: u.members.filter((m) => !pair.test(m.role ?? '')) })).sort((x, y) => rank(x.unit) - rank(y.unit));
 const tiers = (await getCollection('membership')).map((m) => m.data);
 const boards = (await getCollection('boards')).map((b) => b.data).sort((x, y) => x.order - y.order)
   .map((b) => ({ ...b, count: tiers.find((t) => t.code === b.code)?.members, id: b.code === 'EXP' ? 'experts' : 'alumni' }));
@@ -70,6 +71,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
               </li>
             ))}
           </ul>
+          {u.others.length > 0 && <dl class="lx-also">{u.others.map((m) => <div><dt>{m.role}</dt><dd>{m.name}</dd></div>)}</dl>}
         </article>
       ))}
     </div>
