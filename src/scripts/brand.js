@@ -1,4 +1,4 @@
-// شكل «الهوية»: قائمة الجوال، وشريط اللقاءات يبدّل البطاقة (ضغط وأسهم لوحة المفاتيح)، ومقطع الواجهة، وظهور أشرطة القيم والتذاكر.
+// شكل «الهوية»: قائمة الجوال، وشريط اللقاءات يبدّل البطاقة (ضغط وأسهم لوحة المفاتيح)، وظهور أشرطة القيم والتذاكر.
 // التمرير عادي ما نلمسه. وبلا جافاسكربت كل شي ظاهر بشكله الأخير.
 (function () {
   var root = document.documentElement, $ = function (q, el) { return (el || document).querySelector(q); }, $$ = function (q, el) { return Array.prototype.slice.call((el || document).querySelectorAll(q)); };
@@ -45,24 +45,7 @@
     });
     pick(tabs[0], false, true);
   }
-  // ٣) مقطع الواجهة: الصورة أولًا، والمقطع بعد اكتمال الصفحة. من طلب «تقليل الحركة» أو «توفير البيانات» يبدأ موقوفًا، والزر يشغّله
-  var clip = $('video[data-br-clip]'), play = $('.br-play');
-  if (clip && play && 'IntersectionObserver' in window) {
-    var net = navigator.connection, want = !(window.matchMedia('(prefers-reduced-motion: reduce)').matches || (net && net.saveData)), seen = false;
-    var ui = function (on) { play.hidden = false; play.setAttribute('aria-label', play.getAttribute(on ? 'data-on' : 'data-off')); play.classList.toggle('is-paused', !on); };
-    var go = function () {
-      if (!clip.getAttribute('src')) clip.src = clip.getAttribute(window.matchMedia('(max-width: 999px)').matches ? 'data-br-clip-sm' : 'data-br-clip');
-      clip.muted = true; var p = clip.play(); if (p && p.catch) p.catch(function () { if (clip.paused && seen) { want = false; ui(false); } });
-    };
-    var start = function () {
-      clip.addEventListener('playing', function () { clip.classList.add('on'); ui(true); });
-      new IntersectionObserver(function (es) { es.forEach(function (e) { seen = e.isIntersecting; if (seen && want) go(); else if (!seen && !clip.paused) clip.pause(); }); }).observe(clip);
-      play.addEventListener('click', function () { want = !want; if (want) go(); else { clip.pause(); ui(false); } });
-      ui(want);
-    };
-    if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
-  }
-  // ٤) يتحرك مرة واحدة عند ظهوره: أشرطة القيم والتذاكر
+  // ٣) يتحرك مرة واحدة عند ظهوره: أشرطة القيم والتذاكر
   if (root.classList.contains('js-motion')) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { threshold: .25 });
     $$('.vals :is(li, dl > div), .br-tix li').forEach(function (el) { el.classList.add('wait'); io.observe(el); });
@@ -76,6 +59,6 @@
       raf = requestAnimationFrame(function () { raf = 0; var x = e.clientX / window.innerWidth - .5, y = e.clientY / window.innerHeight - .5; parts.forEach(function (p, i) { p.style.translate = (x * -9 * (i + 1)).toFixed(1) + 'px ' + (y * -5 * (i + 1)).toFixed(1) + 'px'; }); });
     });
   }
-  // ٥) لوح الانتقال للصفحة الداخلة بس (تنسيقه في brand.css تحت html.vt-in)، فالصفحة الطالعة تنصوّر بدونه
+  // ٤) لوح الانتقال للصفحة الداخلة بس (تنسيقه في brand.css تحت html.vt-in)، فالصفحة الطالعة تنصوّر بدونه
   window.addEventListener('pageswap', function () { root.classList.remove('vt-in'); });
 })();

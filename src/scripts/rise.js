@@ -112,7 +112,7 @@
   var NAMES = ['hero', 'trip', 'gates', 'kiosk', 'line', 'head'];
 
   // ===== الحياة المربوطة بالتمرير =====
-  var cart = $('[data-rs-cart]'), walks = $$('[data-rs-walk]'), veil = $('[data-rs-veil]'), glow = $('[data-rs-glow]'), orb = $('[data-rs-orb]'), clip = $('[data-rs-clip]'), land = $('[data-rs-ground]'), was = {};
+  var cart = $('[data-rs-cart]'), walks = $$('[data-rs-walk]'), veil = $('[data-rs-veil]'), glow = $('[data-rs-glow]'), orb = $('[data-rs-orb]'), was = {};
   function set(el, key, prop, v) { if (el && was[key] !== v) { was[key] = v; el.style[prop] = v; } }
   var T = function (x, y) { return 'translate(' + (x - V[0]).toFixed(1) + 'px,' + (y - V[1]).toFixed(1) + 'px)'; };
   function curve(u, ks) { for (var i = 1; i < ks.length; i++) if (u <= ks[i][0]) return mix(ks[i - 1][1], ks[i][1], ramp(u, ks[i - 1][0], ks[i][0])); return ks[ks.length - 1][1]; }
@@ -123,31 +123,9 @@
     // النهار يمشي للغروب، وحافة السهم تتوهج. الوضع الداكن ليل كامل (rise.css)
     var d = curve(u, [[0, 0], [3, 0], [3.8, .8], [4, .84], [5, .92]]);
     set(veil, 'v', 'opacity', d.toFixed(3)); set(glow, 'g', 'opacity', ramp(u, 3.1, 3.9).toFixed(3));
-    // أول شاشة: المقطع وراء السهم والحي خطوط خفيفة. مع النزول يطلع النهار: يختفي المقطع ويكتمل الحي
-    var day = ramp(u, .12, .7); set(clip, 'cl', 'opacity', (1 - day).toFixed(3)); set(land, 'gr', 'opacity', mix(.13, 1, day).toFixed(3)); set(clip, 'cv', 'visibility', day >= 1 ? 'hidden' : 'visible');
-    var o = ramp(u, .3, 1.8); set(orb, 'op', 'opacity', Math.min(day, 1 - ramp(u, 1.5, 1.9)).toFixed(2)); set(orb, 'o', 'transform', 'translate(' + (o * vw * -.1).toFixed(1) + 'px,' + (o * vh * .12).toFixed(1) + 'px)');
+    var o = ramp(u, 0, 1.8); set(orb, 'op', 'opacity', (1 - ramp(u, 1.5, 1.9)).toFixed(2)); set(orb, 'o', 'transform', 'translate(' + (o * vw * -.1).toFixed(1) + 'px,' + (o * vh * .12).toFixed(1) + 'px)');
     // في الجوال السهم تحت النص: يطلع مع الصفحة أول ما ينزل الزائر، ولا يختفي وراء اللوحات اللي تمرّ فوقه
     var lift = phone.matches && S.trip ? -Math.min(window.scrollY, vh * .45) * (1 - ramp(u, .5, .95)) : 0; set(cam, 'tr', 'translate', '0 ' + lift.toFixed(1) + 'px');
-    play(day < .95);
-  }
-
-  // ===== مقطع الواجهة: الصورة أولًا، والمقطع بعد اكتمال الصفحة، وما دامت الواجهة ظاهرة. مع «تقليل الحركة» أو «توفير البيانات» يبدأ موقوفًا =====
-  var vid = clip && clip.querySelector('video'), vb = $('[data-rs-vctl]'), ready = false, seen = false;
-  var want = !(mq('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData));
-  function ui() { vb.hidden = false; vb.setAttribute('aria-label', vb.getAttribute(want ? 'data-on' : 'data-off')); vb.classList.toggle('off', !want); }
-  function play(on) {
-    seen = on; if (!ready) return;
-    if (!on || !want) { if (!vid.paused) vid.pause(); return; }
-    if (!vid.paused) return;
-    if (!vid.getAttribute('src')) vid.src = vid.getAttribute(mq('(max-width: 699px)').matches ? 'data-sm' : 'data-src');
-    vid.muted = true; var p = vid.play(); if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') { want = false; ui(); } });
-  }
-  if (vid && vb) {
-    vid.addEventListener('playing', function () { vid.classList.add('on'); });
-    vb.addEventListener('click', function () { want = !want; ui(); play(true); });
-    document.addEventListener('visibilitychange', function () { play(!document.hidden && stop === 'hero'); });
-    var begin = function () { ready = true; ui(); play(seen); };
-    if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin, { once: true });
   }
 
   function choose(i, first) {

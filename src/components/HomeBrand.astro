@@ -1,6 +1,6 @@
 ---
 // الرئيسية بشكل «الهوية»: تصاميم النادي نفسها تتحرك. كل قسم خلفية من خلفيات الهوية، وكل حركة هي حركة عنصر منها:
-// ١) الواجهة: العنوان على أشرطة مائلة، ومقطع النادي في لوح مقصوص بميل سهم الشعار، وأسهم الشعار الثلاثة أمامه على شريط الأرض،
+// ١) الواجهة: الخلفية الفاتحة، والعنوان على أشرطة مائلة، وأسهم الشعار الثلاثة على شريط الأرض وخلفها ظل سهم الشعار كبيرًا (بلا فيديو)،
 //    و«الآن في النادي» بطاقة على الأرض نفسها. ٢) «جديد النادي» شريط على الأرض.
 // ٣) شريط اللقاءات: إطار مرقّم لكل لقاء، واختياره يفتح بطاقة بوست الفعالية بصورته الكبيرة. بلا جافاسكربت كل البطاقات ظاهرة.
 // ٤) كلمة ولي العهد كما هي. ٥) القيم: كل قيمة على شريط مائل، والأشرطة تصعد درجة درجة. ٦) أرقامنا الأربعة من الإعدادات. ٧) العضويات: تذكرة لكل مسار.
@@ -42,12 +42,11 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
       </h1>
     </div>
     <div class="br-scene">
-      <div class="br-clip" aria-hidden="true"><img src={asset('images/hero/poster.webp', path)} alt="" width="480" height="270" fetchpriority="high" data-nosk /><video data-br-clip={asset('images/hero/loop.mp4', path)} data-br-clip-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
       <div class="br-arrows" aria-hidden="true">
+        <svg class="br-faint" viewBox="0 0 543 693" focusable="false"><path d={launchPath} /></svg>
         {pieces.map((p) => <span class={`br-pc br-${p.k}`}><svg viewBox={p.box} width={p.w} height={p.h} focusable="false" set:html={`<g id="br-g-${p.k}">${p.svg}</g>`} /></span>)}
         <i class="br-gr"></i>
       </div>
-      <button class="br-play" type="button" hidden aria-label="أوقف الفيديو" data-on="أوقف الفيديو" data-off="شغّل الفيديو"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
     </div>
     <div class="br-under">
       <p class="br-lead">{about.vision}</p>
