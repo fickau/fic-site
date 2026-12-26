@@ -10,10 +10,15 @@ html.look-brand {
   --br-u: var(--citrus); --br-s: color-mix(in srgb, var(--emerald) 78%, var(--on-citrus)); --br-ground: var(--ground);
 }
 html.look-brand.dm {
-  --paper: color-mix(in srgb, var(--br-slate) 34%, #04130C); --br-surf: color-mix(in srgb, var(--br-slate) 62%, #04130C); --card: var(--br-surf); --mint: color-mix(in srgb, var(--br-slate) 80%, #04130C); --br-soft: var(--mint); --info: var(--mint); --bandc: var(--mint);
-  --line: color-mix(in srgb, var(--pastel) 24%, var(--br-surf)); --strip: color-mix(in srgb, var(--green) 62%, #04130C); --ink: var(--mint-t, #F1F7EC); --head: var(--white); --muted: color-mix(in srgb, var(--pastel) 82%, var(--br-surf)); --link: var(--citrus);
-  --br-ground: color-mix(in srgb, var(--ground) 70%, #04130C); --br-lo: var(--green-lo); --br-hi: color-mix(in srgb, var(--vivid) 74%, var(--citrus)); --br-s: #04130C;
+  --paper: color-mix(in srgb, var(--br-slate) 38%, var(--dk-deep)); --br-surf: color-mix(in srgb, var(--br-slate) 80%, var(--dk-deep)); --card: var(--br-surf); --mint: var(--br-slate); --br-soft: var(--mint); --info: var(--mint); --bandc: var(--mint);
+  --line: color-mix(in srgb, var(--pastel) 30%, var(--br-surf)); --strip: color-mix(in srgb, var(--green) 70%, var(--dk-deep)); --ink: var(--mint-t, #F1F7EC); --head: var(--white); --muted: color-mix(in srgb, var(--pastel) 90%, var(--br-surf)); --link: color-mix(in srgb, var(--citrus) 78%, var(--white));
+  --br-ground: color-mix(in srgb, var(--ground) 76%, var(--dk-deep)); --br-lo: var(--green-lo); --br-hi: color-mix(in srgb, var(--vivid) 74%, var(--citrus)); --br-s: var(--dk-deep);
 }
+/* الداكن أفتح (طلب المالك 26 ديسمبر 2026): البطاقات بحد رفيع حتى تبان فوق الأشرطة، وشريط القيم والتذييل وشريط الأخبار أوضح من الصفحة، وعناوين القيم غامقة فوق أشرطتها الفاتحة */
+html.look-brand.dm .site.t-modern main :is(.panel, .unit, .ev, .kc, .mc, .nextstep, .evside, .mt, .founders li, .alb, .bd li, .callout, .question, .person, .track, .stats, .empty) { box-shadow: inset 0 0 0 1px var(--line); }
+html.look-brand.dm .site .now-box { box-shadow: inset 0 0 0 1px var(--line), 0 14px 34px -14px color-mix(in srgb, var(--on-citrus) 45%, transparent); }
+html.look-brand.dm .site.t-modern .vals { background: var(--mint); } html.look-brand.dm .site .vals li > b { color: var(--on-citrus); }
+html.look-brand.dm .site.t-modern .foot { background: var(--teal-hi); } html.look-brand.dm .site .br-news .board { background: var(--br-surf); }
 html.look-brand body, html.look-brand .site { background: var(--paper); }
 html.look-brand .site { padding-bottom: 0; }
 html.look-brand .site :is(h1, h2, h3) { letter-spacing: 0; }

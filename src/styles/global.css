@@ -28,6 +28,19 @@
   --text: "DIN Next", "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
   --latin: "Montserrat", "DIN Next", "Segoe UI", sans-serif;
   --w: 70rem;
+  /* سلّم الوضع الداكن: درجات الأخضر الداكن من الأعمق إلى الأفتح، ومعها ألوان النص فوقها. الوضع الداكن في كل الأشكال يأخذ أسطحه من هنا
+     حتى يبقى الفرق واضحًا بين الصفحة والبطاقة والحد (طلب المالك 26 ديسمبر 2026: «الألوان الغامقة مرة بزيادة»).
+     التباين: النص 8.9 فوق البطاقة، والثانوي 6.1، والرابط 6.4، والبطاقة 1.35 فوق الصفحة، والحد 1.7 فوق البطاقة و2.3 فوق الصفحة.
+     القيم السابقة للمرجع: الصفحة #0A1711، السطح #11241A، البطاقة #152C20، الحد #27432F، المرفوع #1D3A29، الشريط #18301F، النص #E6EEE8، الثانوي #A4B6AB، الرابط #8FD3A6، الأخضر الحي #5CC47E. */
+  --dk-shade: #04130C;   /* الأسود المخضرّ القديم: للظلال وعمق الرسم فقط، لا لسطح فيه نص */
+  --dk-deep: #0D2318;    /* أعمق درجة: التذييل والأشرطة العلوية */
+  --dk-paper: #142B1F;   /* خلفية الصفحة خلف المحتوى */
+  --dk-card: #193326;    /* سطح الصفحة */
+  --dk-band: #213F2E;    /* شريط بين سطحين */
+  --dk-mint: #294837;    /* البطاقات والألواح */
+  --dk-info: #31523F;    /* سطح مرفوع: التأشير والوسوم */
+  --dk-line: #476B55;    /* الحدود والفواصل */
+  --dk-ink: #EAF2EC; --dk-muted: #B8CEC0; --dk-link: #99DCAF; --dk-vivid: #6ECF8B;
   color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -485,14 +498,17 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 @media (max-width: 860px) { .t-modern .head { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* ===== الوضع الداكن (v1.9): زر في الرأس يبدّل بين الفاتح والداكن، والموقع يتذكر اختيار الزائر ===== */
-.dm { color-scheme: dark; --paper: #0A1711; --card: #11241A; --mint: #152C20; --line: #27432F; --ink: #E6EEE8; --muted: #A4B6AB; --head: #DCEFCB; --link: #8FD3A6; --vivid: #5CC47E; --up-text: #5CC47E; --down: #FFA79C; --info: #1D3A29; --strip: #1D3A29; --bandc: #18301F; }
+.dm { color-scheme: dark; --paper: var(--dk-paper); --card: var(--dk-card); --mint: var(--dk-mint); --line: var(--dk-line); --ink: var(--dk-ink); --muted: var(--dk-muted); --head: #DCEFCB; --link: var(--dk-link); --vivid: var(--dk-vivid); --up-text: var(--dk-vivid); --down: #FFA79C; --info: var(--dk-info); --strip: var(--dk-info); --bandc: var(--dk-band); }
 .dm body { background: var(--paper); }
 .dm .h2 span { background: linear-gradient(transparent 58%, rgba(134, 194, 66, .3) 58%, rgba(134, 194, 66, .3) 92%, transparent 92%); }
 .dm .hl.p { background-image: linear-gradient(transparent 44%, rgba(134, 194, 66, .34) 44%, rgba(134, 194, 66, .34) 86%, transparent 86%); }
 /* شعارات الجهات مصممة للخلفية البيضاء، فتبقى بطاقتها بيضاء في الوضعين */
+.dm .badge.closed { background: var(--info); }
+/* بطاقة عضوية الخبراء الكحلية تبقى أفتح من سطح الصفحة بدرجة واضحة */
+.dm .track.EXP { background: color-mix(in srgb, var(--exp) 94%, var(--white)); }
 .dm .site .btn.dark { background: var(--green); border-color: var(--green); }
 .dm .site .btn.dark:hover { background: var(--green-hi); border-color: var(--green-hi); }
-.dm .site.t-modern .head { background: rgba(10, 23, 17, .88); }
+.dm .site.t-modern .head { background: color-mix(in srgb, var(--card) 88%, transparent); }
 .dm .site.t-modern .head-cta { background: var(--green); }
 /* شعار النادي: الملون على الرأس الفاتح، والأبيض في الوضع الداكن */
 .site img.alt { display: none; }
@@ -689,7 +705,7 @@ html.lb-open { overflow: hidden; }
 .util .mode svg { width: 1rem; height: 1rem; }
 .util .mode .i-sun, .dm .util .mode .i-moon { display: none; }
 .dm .util .mode .i-sun { display: block; }
-.dm .util { background: #04130C; }
+.dm .util { background: var(--dk-deep); }
 @media (max-width: 560px) { .util .mode-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 
 /* الرأس: روابط نصية بخط سفلي، وأزرار بزوايا هادئة */

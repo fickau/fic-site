@@ -225,7 +225,7 @@ ${model}
   .g-r:hover span { background: var(--pastel); color: var(--emerald); }
   .g-r input:checked + span { background: var(--emerald); color: var(--white); }
   .g-r input:focus-visible + span { outline: 3px solid var(--citrus); outline-offset: 2px; }
-  :global(.dm) .g-try button:hover, :global(.dm) .g-r:hover span { background: var(--line); color: var(--head); }
+  :global(.dm) .g-try button:hover, :global(.dm) .g-r:hover span { background: var(--info); color: var(--head); }
   :global(.dm) .g-r input:checked + span, :global(.dm) .g-try button[aria-pressed="true"] { background: var(--citrus); color: #03381F; }
   .g-next { margin: 1.4rem 0 0; }
   .g-next a { font-weight: 500; }
@@ -233,7 +233,7 @@ ${model}
   /* اللوحة الخضراء: النتيجة والرسم */
   .g-out { position: relative; isolation: isolate; overflow: hidden; min-width: 0; display: grid; gap: .85rem; color: var(--white); background: radial-gradient(95% 120% at 85% -10%, #0B7F52 0%, var(--emerald) 55%, #03381F 100%); border-radius: 22px; padding: clamp(1.1rem, .9rem + 1.4vw, 1.9rem); }
   .g-total { margin: 0; display: grid; gap: .1rem; }
-  .g-k { color: rgba(255, 255, 255, .82); font-size: .9375rem; }
+  .g-k { color: rgba(255, 255, 255, .82); font-size: .9375rem; } :global(.dm) .g-k { color: rgba(255, 255, 255, .92); }
   .g-v { display: flex; align-items: baseline; gap: .5rem; }
   .g-v b { font-family: var(--latin); font-weight: 500; font-size: clamp(2.5rem, 1.7rem + 3.6vw, 4.25rem); line-height: 1.05; direction: ltr; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   small { font-size: .875rem; color: rgba(255, 255, 255, .75); }

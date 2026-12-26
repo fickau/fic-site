@@ -6,8 +6,8 @@ html.look-line {
   --line: var(--ln-hair); --ln-top: 68px; --ln-s: 48px; --ln-e: 48px; --ln-ps: 120px; --ln-pe: 120px; --pk-ink: var(--head); --lime: var(--citrus);
 }
 html.look-line.dm {
-  --paper: #03281a; --card: #03281a; --mint: color-mix(in srgb, var(--white) 5%, #03281a); --info: color-mix(in srgb, var(--white) 9%, #03281a); --strip: var(--info); --bandc: var(--info);
-  --ln-hair: color-mix(in srgb, var(--pastel) 24%, #03281a); --muted: color-mix(in srgb, var(--pastel) 78%, #03281a); --ink: #F1F7EC; --head: var(--ink); --ln-c: var(--link); --ln-num: var(--citrus);
+  --paper: color-mix(in srgb, var(--emerald) 38%, var(--dk-deep)); --card: var(--paper); --mint: color-mix(in srgb, var(--white) 5%, var(--paper)); --info: color-mix(in srgb, var(--white) 10%, var(--paper)); --strip: var(--info); --bandc: var(--info);
+  --ln-hair: color-mix(in srgb, var(--pastel) 30%, var(--paper)); --muted: color-mix(in srgb, var(--pastel) 84%, var(--paper)); --ink: #F1F7EC; --head: var(--ink); --ln-c: var(--link); --ln-num: var(--citrus);
 }
 /* الشريط السفلي وهيكل التحميل */
 html.look-line { --dock-bg: var(--paper); --dock-line: var(--ln-c); --dock-ink: var(--muted); --dock-on-bg: transparent; --dock-on: var(--head); --skel-bg: var(--paper); --sk-a: color-mix(in srgb, var(--emerald) 9%, var(--paper)); --sk-b: color-mix(in srgb, var(--emerald) 20%, var(--paper)); }
@@ -253,7 +253,7 @@ html[lang="en"].look-line .site .pagehead .wrap::after { right: calc(var(--ln-e)
 
 /* المحتوى: زوايا مستقيمة وشعرات، بلا تعبئات ثقيلة. --mint يصير لون الورق، فتختفي أغلب الصناديق من جذرها. */
 html.look-line { --mint: var(--paper); --ln-soft: color-mix(in srgb, var(--emerald) 6%, var(--white)); --info: var(--ln-soft); --bandc: var(--ln-soft); }
-html.look-line.dm { --mint: #03281a; --ln-soft: color-mix(in srgb, var(--white) 9%, #03281a); }
+html.look-line.dm { --mint: var(--paper); --ln-soft: color-mix(in srgb, var(--white) 10%, var(--paper)); }
 html.look-line .site a.skip { color: var(--on-citrus); z-index: 60; }
 html.look-line .wrap { max-width: 1440px; padding-inline: max(var(--ln-s), env(safe-area-inset-right, 0px)) max(var(--ln-e), 16px, env(safe-area-inset-left, 0px)); }
 /* محتوى الصفحة يترك للخط هامشه، بنفس مقاس الرئيسية. ولا طبقة لونية تغطي العمود */

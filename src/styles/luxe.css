@@ -5,9 +5,10 @@
 /* مشاهد الصفحة (data-lx-tone) لكل وضع مجموعة ألوان: luxe.js يقرأ ‎--lx-p-* ويمزج بينها مع النزول.
    الداكن نفس التبدّل: أسود مخضر، ثم أخضر الهوية الغامق، ثم أزرقها المخضرّ، ثم الأخضر الرمادي (‎--slate) */
 html.look-luxe { --lx-p-dark: var(--lx-ink); --lx-p-deep: var(--lx-deep); --lx-p-light: var(--mint); --lx-p-white: var(--white); --lx-p-paper: color-mix(in srgb, var(--mint) 45%, var(--white)); }
-html.look-luxe.dm { --lx-p-light: color-mix(in srgb, var(--teal) 82%, #04130C); --lx-p-white: color-mix(in srgb, var(--slate) 52%, #04130C); --lx-p-paper: var(--teal-lo); }
+html.look-luxe.dm { --lx-p-light: color-mix(in srgb, var(--teal-hi) 25%, var(--teal)); --lx-p-white: color-mix(in srgb, var(--slate) 64%, var(--dk-deep)); --lx-p-paper: var(--teal); }
 html.look-luxe { --lx-ink: #04130C; --lx-deep: color-mix(in srgb, var(--emerald) 40%, #04130C); --lx-wrap: min(86rem, 100% - 2 * var(--lx-pad)); --lx-pad: clamp(1.25rem, 4vw, 4rem); --lx-ease: cubic-bezier(.16, 1, .3, 1); background: var(--lx-ink); }
-html.look-luxe.dm { --lx-ink: color-mix(in srgb, #04130C 64%, black); --lx-deep: color-mix(in srgb, var(--emerald) 24%, #04130C); }
+/* الداكن أفتح بدرجة معتدلة (طلب المالك 26 ديسمبر 2026): نفس تبدّل الألوان، وكل درجة أفتح قليلًا من السابق */
+html.look-luxe.dm { --lx-ink: color-mix(in srgb, var(--dk-deep) 60%, #04130C); --lx-deep: color-mix(in srgb, var(--emerald) 30%, var(--dk-deep)); }
 html.look-luxe body { background: var(--lx-ink); }
 html.look-luxe .site { background: var(--lx-bg, var(--lx-ink)); color: var(--mint); }
 /* ألوان الرئيسية تتبدّل مع النزول: داكن، فاتح، داكن (على طريقة srmg.com). الألوان من الهوية */
