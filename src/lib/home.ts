@@ -8,7 +8,7 @@ export const ordinals = ['الأول', 'الثاني', 'الثالث', 'الرا
 
 export async function loadHome() {
   const about = (await getEntry('about', 'index'))!.data;
-  const latest = (await getCollection('newsletter')).sort((a, b) => b.data.issue - a.data.issue)[0]?.data;
+  const issues = (await getCollection('newsletter')).sort((a, b) => b.data.issue - a.data.issue), latest = issues[0]?.data;
   const settings = (await getEntry('site', 'index'))?.data;
   const t = +todayRiyadh();
   const events = await loadEvents();
@@ -29,8 +29,8 @@ export async function loadHome() {
   const plural = (n: number, few: string, many: string) => (n >= 3 && n <= 10 ? few : many);
   const offers = [
     { title: 'فعاليات ولقاءات', line: meetCount ? `${meetCount} ${plural(meetCount, 'لقاءات', 'لقاءً')} في ${rec!.year}، بمتوسط ${attendAvg} حاضرًا للقاء.` : 'لقاءات وورش مع جهات ومختصين في المال والاستثمار.', href: 'events', hash: '', cta: 'كل الفعاليات', big: meetCount ? String(attendAvg) : '', bigLabel: 'متوسط الحضور للقاء', icons: meetCount ? [] : ['calendar'] },
-    ...(latest ? [{ title: 'النشرة الأسبوعية', line: 'قراءة أسبوعية للأسواق يعدّها قسم الأبحاث.', href: `newsletter/${latest.issue}`, hash: '', cta: `اقرأ العدد ${latest.issue}`, big: String(latest.issue), bigLabel: `${plural(latest.issue, 'أعداد صدرت', 'عددًا صدر')} من النشرة`, icons: [] as string[] }] : []),
-    ...(programs.length ? [{ title: 'برامج النادي', line: programs.map((x) => x.name).join('، ') + '.', href: 'about', hash: '#programs', cta: 'تفاصيل البرامج', big: '', bigLabel: '', icons: programs.map((x) => iconFor(x.name)) }] : []),
+    ...(latest ? [{ title: 'النشرة الأسبوعية', line: 'قراءة أسبوعية للأسواق يعدّها قسم الأبحاث.', href: `newsletter/${latest.issue}`, hash: '', cta: `اقرأ العدد ${latest.issue}`, big: String(issues.length), bigLabel: `${issues.length === 1 ? 'عدد صدر' : plural(issues.length, 'أعداد صدرت', 'عددًا صدر')} من النشرة`, icons: [] as string[] }] : []),
+    ...(programs.length ? [{ title: 'برامج النادي', line: programs.map((x) => x.name).join('، ') + '.', href: 'events', hash: '#programs', cta: 'تفاصيل البرامج', big: '', bigLabel: '', icons: programs.map((x) => iconFor(x.name)) }] : []),
   ];
   return { about, latest, settings, nextEvent, pastEvents, programs, partners, articles, tracks, weekly, weeklyMax, offers };
 }

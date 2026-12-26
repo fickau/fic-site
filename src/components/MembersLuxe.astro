@@ -1,0 +1,32 @@
+---
+// «أعضاء النادي» في صفحة الفريق (شكل «فخم»): العضو يكتب اسمه وتطلع له بطاقة يصوّرها، وتحتها شريط بكل الأسماء ينسحب بالعرض.
+// الأسماء من src/content/members (من لوحة التحرير، بموافقة أصحابها). القائمة فاضية = مثال معلّم بلا عدد.
+// بدون جافاسكربت: الأسماء تنقرأ في قائمة عادية. البحث والبطاقة في src/scripts/luxe.js.
+import { asset } from '../lib/url';
+import { memberNames } from '../lib/members';
+const path = Astro.url.pathname;
+// من له بطاقة في الهيكلة ما يتكرر في الشريط (src/lib/members.ts)
+const { names } = await memberNames();
+const sample = names.length === 0;
+const list = sample ? Array.from({ length: 6 }, () => '[اسم العضو]') : names;
+---
+<section class="lx-sec lx-mem" id="members" aria-labelledby="lx-mem" data-lx-tone="dark" data-lx-members>
+  <div class="lx-wrap">
+    <h2 class="lx-kc" id="lx-mem">أعضاء النادي</h2>
+    {sample && <p class="lx-eg"><span class="lx-tag">(مثال)</span> <span>تُضاف الأسماء بعد موافقة أصحابها.</span></p>}
+    <div class="g">
+      <div class="q" data-lx-mq hidden>
+        <label for="lx-mname">اكتب اسمك</label>
+        <input id="lx-mname" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="lx-mhint" />
+        <p class="h" id="lx-mhint" role="status" aria-live="polite" data-lx-mhint>تظهر لك بطاقة باسمك، فصوّرها وشاركها.</p>
+      </div>
+      <div class="lx-mcard" data-lx-mcard hidden>
+        <img src={asset('brand/club_horizontal_white.png', path)} alt="" width="520" height="144" loading="lazy" />
+        <p class="nm" data-lx-mout data-idle="اسمك هنا">اسمك هنا</p>
+        <p class="cl"><span>نادي التمويل والاستثمار</span><span>جامعة الملك عبدالعزيز</span></p>
+      </div>
+    </div>
+    <div class="rib" data-lx-mrib role="group" aria-label="كل الأسماء" hidden></div>
+    <details data-lx-mall open><summary>كل الأسماء</summary><ul>{list.map((n) => <li>{n}</li>)}</ul></details>
+  </div>
+</section>

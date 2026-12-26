@@ -15,7 +15,7 @@ const id = [
   { k: 'رسالتنا', t: a.mission },
 ];
 ---
-<section class="lx-ahero" aria-labelledby="lx-at">
+<section class="lx-ahero" aria-labelledby="lx-at" data-lx-tone="dark">
   {/* صورة أعضاء النادي من اليوم التعريفي */}
   <img class="bg" src={asset('images/team/club-members.jpg', path)} alt="أعضاء نادي التمويل والاستثمار" width="2400" height="633" fetchpriority="high" />
   <div class="lx-wrap">
@@ -23,23 +23,87 @@ const id = [
   </div>
 </section>
 
-<JumpLuxe items={[{ id: 'intro', t: 'النبذة' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }]} />
+<JumpLuxe items={[{ id: 'intro', t: 'قصتنا' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }]} />
 
-<section class="lx-sec lx-id" id="intro" aria-label="النبذة والرؤية والرسالة">
+<section class="lx-sec lx-id" id="intro" aria-label="قصة التأسيس والرؤية والرسالة" data-lx-tone="dark">
   <div class="lx-wrap">
-    <ol class="lx-idl">
-      {id.map((x, i) => (
+    {/* قصة التأسيس كاملة (طلب ربى 24 ديسمبر): العنوان على الداكن، ومع السؤال تتحول الصفحة بالتدريج للأبيض، ومن «فما بدأ بشغف» ترجع للداكن.
+        العبارات الأساسية (storyMarks) تحتها سطر أخضر مستطيل */}
+    {a.story ? (() => {
+      const lines = a.story.split('\n').filter(Boolean);
+      const [first, ...rest] = lines;
+      const motto = rest.length > 1 ? rest[rest.length - 1] : undefined;
+      const close = rest.length > 2 ? rest[rest.length - 2] : undefined;
+      const body = rest.slice(0, Math.max(0, rest.length - 2));
+      const labels = (a.storyLabels ?? []).slice(1);
+      const marks = a.storyMarks ?? [];
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
+      const q = first.split(/[:：]\s*/);
+      // شكل النقاط لكل فقرة، من نصها: لقاء الطالب بالأستاذ، ثم شعار النادي عند التأسيس، ثم جسر يربط المجتمع الجامعي بالقطاع
+      const shapes = ['meet', 'logo', 'bridge'];
+      return (
+        <div class="lx-saga">
+          <header data-lx-rv>
+            <p class="lx-k"><i aria-hidden="true"></i>{a.storyTitle ?? 'قصة التأسيس'}</p>
+            <h2>{a.storySub}</h2>
+          </header>
+          <div class="sc" data-lx-tone="white" data-lx-line=".34" data-lx-z=".5">
+            {/* شبكة نقاط ثابتة المكان جنب القصة: النقاط تكبر وتصغر فيطلع الشكل، والتبدّل موجة من الوسط */}
+            <div class="art" aria-hidden="true"><canvas data-lx-story-dots data-logo={asset('brand/arrow_mark_color.png', path)}></canvas></div>
+            <div class="flow">
+              <blockquote class="open" data-lx-rv data-lx-shape="ask">
+                {q.length > 1 ? <><span class="lead" set:html={mark(q[0]) + ":"} /><span class="ask">{q.slice(1).join(': ')}</span></> : <span class="ask">{first}</span>}
+              </blockquote>
+              <ol class="thread" data-lx-thread>
+                {body.map((t, i) => (
+                  <li data-lx-rv data-lx-shape={shapes[i] ?? 'logo'}>
+                    {labels[i] && <span class="ch">{labels[i]}</span>}
+                    <p set:html={mark(t)} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+          {(close || motto) && (
+            <div class="end" data-lx-tone="dark" data-lx-line=".3" data-lx-z=".5">
+              {close && <p class="cl" data-lx-rv set:html={mark(close)} />}
+              {motto && <p class="mt" data-lx-rv>{motto}</p>}
+            </div>
+          )}
+        </div>
+      );
+    })() : (
+      <div class="lx-story" data-lx-rv>
+        <p class="lx-k"><i aria-hidden="true"></i>{id[0].k}</p>
+        <p class="t">{id[0].t}</p>
+      </div>
+    )}
+    <ul class="lx-vm" data-lx-tone="dark">
+      {id.slice(1).map((x, i) => (
         <li data-lx-rv>
-          <p class="lx-k"><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><i aria-hidden="true"></i>{x.k}</p>
-          <p class="t">{x.t}</p>
+          <span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span>
+          <h2>{x.k}</h2>
+          <p>{x.t}</p>
         </li>
       ))}
-    </ol>
+    </ul>
   </div>
 </section>
 
+{a.values.length > 0 && (
+  <section class="lx-sec lx-vals" aria-labelledby="lx-vals" data-lx-tone="deep">
+    <div class="lx-wrap">
+      <p class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</p>
+      <ul class="lx-vl">
+        {a.values.map((v) => <li data-lx-rv>{v.title}</li>)}
+      </ul>
+    </div>
+  </section>
+)}
+
 {a.goals.length > 0 && (
-  <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals">
+  <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals" data-lx-tone="dark">
     <div class="lx-wrap">
       <p class="lx-k" id="lx-goals"><i aria-hidden="true"></i>أهدافنا</p>
       <ol class="lx-gl">
@@ -49,13 +113,14 @@ const id = [
   </section>
 )}
 
-{a.values.length > 0 && (
-  <section class="lx-sec lx-vals" aria-labelledby="lx-vals">
+{/* «لماذا تنضم إلينا؟» (طلب سنا، صاحبة صفحة «من نحن»): بنفس لباس «أهدافنا» */}
+{a.whyJoin.length > 0 && (
+  <section class="lx-sec lx-goals lx-why" id="why" aria-labelledby="lx-why" data-lx-tone="dark">
     <div class="lx-wrap">
-      <p class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</p>
-      <ul class="lx-vl">
-        {a.values.map((v) => <li data-lx-rv>{v.title}</li>)}
-      </ul>
+      <p class="lx-k" id="lx-why"><i aria-hidden="true"></i>لماذا تنضم إلينا؟</p>
+      <ol class="lx-gl">
+        {a.whyJoin.map((x, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p><b>{x.title}</b><span>{x.body}</span></p></li>)}
+      </ol>
     </div>
   </section>
 )}

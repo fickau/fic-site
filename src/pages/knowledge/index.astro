@@ -1,14 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { page } from '../../lib/url';
 import { arDate, minutesRead } from '../../lib/format';
+import { lookOf } from '../../lib/looks';
+import ResearchLuxe from '../../components/ResearchLuxe.astro';
 const path = Astro.url.pathname;
 const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
 const kinds = [['بحث', 'الأبحاث', 'research'], ['تقرير', 'التقارير', 'reports'], ['مقال', 'المقالات', 'articles']] as const;
 const used = kinds.filter(([k]) => all.some((a) => a.data.kind === k));
+const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
+{luxe ? <ResearchLuxe /> :
 <Base title="المعرفة" description="أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.">
   <PageHead text="المعرفة" stretched="المعرفـــة" lead="أبحاث وتقارير ومقالات يكتبها أعضاء النادي." />
   {all.length === 0 && <section class="band"><div class="wrap"><p class="note">لا يوجد محتوى منشور حاليًا.</p></div></section>}
@@ -48,4 +52,4 @@ const used = kinds.filter(([k]) => all.some((a) => a.data.kind === k));
     <p class="also"><strong>استكشف أيضًا:</strong> <a href={page('newsletter', path)}>النشرة الأسبوعية</a>، <a href={page('events', path)}>الفعاليات</a></p>
     <p class="note">المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.</p>
   </div></section>
-</Base>
+</Base>}

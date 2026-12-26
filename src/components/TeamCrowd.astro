@@ -1,0 +1,107 @@
+---
+// «حشد الأعضاء» في صفحة الفريق (قرار اجتماع 24 ديسمبر): مجسم لكل عضو، والتأشير على واحد يظهر اسمه. لكل الأشكال ما عدا «فخم» (له شريطه).
+// العدد مجموع members في src/content/membership ناقص من لهم بطاقة في الهيكلة، والأسماء من src/content/members (الأسماء فقط). الأسماء أقل من العدد، فالباقي يقف بلا اسم.
+// التوزيع عشوائي ثابت وقت البناء: كل عضو له خانة، ويقف داخلها في مكان عشوائي، فلا يتكدّسون ولا يتداخلون على أي مقاس، ومساحة الضغط هي الخانة كاملة.
+// بلا جافاسكربت: القائمة المطوية تحت الحشد فيها كل الأسماء. كل شكل يلبسه لباسه بمتغيرات --tc-* على .tc:
+// --tc-bg الأرضية، --tc-ink العنوان والنص، --tc-a و--tc-b و--tc-c ألوان المجسمات الثلاثة، --tc-on المجسم المختار، --tc-tag و--tc-tag-ink لوحة الاسم، --tc-r زوايا اللوح.
+import { getCollection } from 'astro:content';
+import { memberNames } from '../lib/members';
+// من له بطاقة في الهيكلة تحت الحشد ما يتكرر فيه: يُستثنى اسمه ومجسمه (src/lib/members.ts)
+const { names, inTeam } = await memberNames();
+const sum = (await getCollection('membership')).reduce((s, t) => s + (t.data.members ?? 0), 0);
+const total = Math.max(sum - inTeam, names.length);
+const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rand = rng(2026), mixed = [...names];
+for (let i = mixed.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [mixed[i], mixed[j]] = [mixed[j], mixed[i]]; }
+// من يقف بلا اسم: موزّعون بالتساوي بين الباقين
+const blanks = total - names.length, blank = new Set(Array.from({ length: blanks }, (_, i) => Math.floor(((i + 0.3 + rand() * 0.4) / blanks) * total)));
+for (let i = 0; blank.size < blanks; i++) blank.add(i);
+// مكان كل واحد داخل خانته (0 إلى 1)، أبعد ما يكون عن مكان جاره السابق فلا يلتصق اثنان
+let px = 0.5, k = 0;
+const crowd = Array.from({ length: total }, (_, i) => {
+  const c = [rand(), rand(), rand()].sort((a, b) => Math.abs(b - (1 - px)) - Math.abs(a - (1 - px)))[1]; px = c;
+  return { n: blank.has(i) ? '' : mixed[k++], x: c.toFixed(2), y: rand().toFixed(2), t: (0.9 + rand() * 0.14).toFixed(2), c: Math.floor(rand() * 3) };
+});
+---
+{names.length > 0 && (
+  <section class="tc" id="members" aria-labelledby="tc-h" data-tc>
+    <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs><g id="tc-g"><path d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q-9.7 0-9.9-2.6L-8.1-14C-7.2-21-5-25 0-25Z" /><circle cy="-33" r="7" /><path class="s" d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q3.6-12 0-25ZM0-40A7 7 0 0 1 0-26A10.6 10.6 0 0 0 0-40Z" /></g></defs></svg>
+    <div class="tc-in">
+      <header><h2 id="tc-h">أعضاء النادي</h2><p class="tc-p" id="tc-p" hidden>لكل عضو مجسم. أشِر إلى أي واحد أو المسه ليظهر اسمه.</p></header>
+      <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
+        {crowd.map(({ n, x, y, t, c }) => {
+          const style = `--x:${x};--y:${y};--t:${t}`, fig = <svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#tc-g" /></svg>;
+          return n ? <button type="button" class={`tc-m c${c}`} style={style} aria-label={n} lang="ar" tabindex="-1">{fig}</button> : <span class={`tc-m c${c}`} style={style}>{fig}</span>;
+        })}
+      </div>
+      <details><summary>كل الأسماء</summary><ul lang="ar">{names.map((n) => <li>{n}</li>)}</ul></details>
+    </div>
+    <span class="tc-tag" aria-hidden="true" data-tc-tag></span>
+  </section>
+)}
+<style is:global>
+  /* عام لأن الأصناف كلها tc-، وبعض القواعد تبدأ من .site لتغلب تنسيق الأزرار في الأشكال */
+  .tc { --_bg: var(--tc-bg, var(--mint)); --_ink: var(--tc-ink, var(--head)); position: relative; background: var(--_bg); color: var(--_ink); padding: clamp(2.5rem, 5vw, 4.5rem) max(16px, env(safe-area-inset-left, 0px)); overflow-x: clip; }
+  .tc-d { position: absolute; }
+  .tc-in { max-width: 78rem; margin-inline: auto; }
+  .tc h2 { margin: 0; color: inherit; font-weight: 700; font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem); line-height: 1.3; }
+  .tc header p { margin: .35rem 0 0; font-size: 1.125rem; line-height: 1.7; color: inherit; } .tc header p[hidden] { display: none; }
+  .tc-f { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); margin: 1.5rem auto 0; max-width: 34rem; }
+  /* الخانة كاملة هي الزر، والمجسم داخلها في مكانه العشوائي */
+  .site .tc-m { all: unset; box-sizing: border-box; position: relative; display: block; height: 58px; --w: 20px; --h: 35px; }
+  .site button.tc-m { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .tc .tc-m svg { position: absolute; width: var(--w); height: var(--h); left: calc((100% - var(--w)) * var(--x)); top: calc((100% - var(--h)) * var(--y)); overflow: visible; transform: scaleY(var(--t)); transform-origin: 50% 100%; fill: var(--tc-a, var(--green)); pointer-events: none; }
+  .tc .tc-m.c1 svg { fill: var(--tc-b, var(--emerald)); } .tc .tc-m.c2 svg { fill: var(--tc-c, var(--green-hi)); }
+  .tc-d .s { opacity: .22; fill: var(--tc-shade, var(--on-citrus)); }
+  .site .tc-m.on { z-index: 1; } .tc .tc-m.on svg { fill: var(--tc-on, var(--citrus)); transform: scale(1.3); }
+  .site .tc-m:focus-visible { outline: 3px solid var(--_ink); outline-offset: -3px; border-radius: 6px; }
+  .tc-tag { position: absolute; z-index: 5; left: 0; top: 0; max-width: calc(100vw - 24px); width: max-content; padding: .35rem 1.1rem .5rem; border-radius: 99px; background: var(--tc-tag, var(--emerald)); color: var(--tc-tag-ink, var(--white)); font-weight: 700; font-size: 1.125rem; line-height: 1.35; text-align: center; pointer-events: none; visibility: hidden; }
+  .tc-tag.on { visibility: visible; }
+  .tc details { margin-top: 1.5rem; } .tc summary { display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; padding: .2rem 1.4rem .35rem; border: 2px solid currentColor; border-radius: 99px; font-weight: 700; cursor: pointer; list-style: none; } .tc summary::-webkit-details-marker { display: none; }
+  .tc summary::after { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0; rotate: 45deg; margin-top: -.2rem; } .tc details[open] summary::after { rotate: 225deg; margin-top: .3rem; }
+  .site .tc summary:focus-visible { outline: 3px solid var(--_ink); outline-offset: 3px; border-radius: 99px; }
+  .tc details ul { list-style: none; margin: 1.25rem 0 0; padding: 0; columns: 2 9rem; column-gap: 1.5rem; } .tc details li { padding: .35rem 0; line-height: 1.6; break-inside: avoid; }
+  @media (min-width: 700px) { .tc-f { grid-template-columns: repeat(12, minmax(0, 1fr)); max-width: none; } .site .tc-m { height: 80px; --w: 25px; --h: 43px; } }
+  @media (min-width: 1000px) { .tc-f { grid-template-columns: repeat(18, minmax(0, 1fr)); } .tc details ul { columns: 5 11rem; } }
+  @media (max-width: 380px) { .site .tc-m { --w: 19px; --h: 34px; } }
+  @media (prefers-reduced-motion: no-preference) { .tc .tc-m svg { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), fill .15s; } }
+  @media print { .tc-f, .tc-tag { display: none; } }
+</style>
+<script is:inline>
+  (function () {
+    var box = document.querySelector('[data-tc]'); if (!box) return;
+    var tag = box.querySelector('[data-tc-tag]'), field = box.querySelector('.tc-f'), hint = box.querySelector('.tc-p'), all = [].slice.call(field.querySelectorAll('button')), on = null, held = null;
+    hint.hidden = false; all[0].tabIndex = 0; // محطة واحدة للتبويب، والأسهم تمشي بين الأعضاء
+    // لوحة الاسم فوق رأس المجسم، ولا تخرج عن طرف الشاشة، ولو ما بقي مكان فوقه تنزل تحته
+    function show(b) {
+      if (on === b) return; if (on) on.classList.remove('on'); on = b;
+      if (!b) { tag.classList.remove('on'); return; }
+      b.classList.add('on'); tag.textContent = b.getAttribute('aria-label'); tag.style.transform = 'none';
+      var r = box.getBoundingClientRect(), s = b.getBoundingClientRect(), g = getComputedStyle(b.firstElementChild), h = parseFloat(g.height), mid = s.left + parseFloat(g.left) + parseFloat(g.width) / 2, top = s.top + parseFloat(g.top);
+      var vw = document.documentElement.clientWidth, w = tag.offsetWidth, t = tag.offsetHeight, x = Math.max(12, Math.min(vw - 12 - w, mid - w / 2)), y = top - h * 0.3 - t - 8, bar = document.querySelector('header'), lid = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+      if (y < (lid < innerHeight / 3 ? lid : 0) + 6) y = top + h + 10;
+      tag.style.transform = 'translate(' + Math.round(x - r.left) + 'px,' + Math.round(y - r.top) + 'px)'; tag.classList.add('on');
+    }
+    var pick = function (e) { var b = e.target.closest && e.target.closest('button.tc-m'); return b; };
+    field.addEventListener('pointerover', function (e) { if (e.pointerType !== 'touch') show(pick(e) || held); });
+    field.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') show(held); });
+    // اللمس والضغط: يثبت الاسم، والضغط عليه مرة ثانية أو خارج الحشد يخفيه
+    field.addEventListener('click', function (e) { var b = pick(e); held = b === held ? null : b; if (!held) on === b && show(null); else show(b); });
+    document.addEventListener('pointerdown', function (e) { if (!field.contains(e.target)) { held = null; show(null); } });
+    field.addEventListener('focusin', function (e) { var b = pick(e); if (!b) return; all.forEach(function (x) { x.tabIndex = x === b ? 0 : -1; }); if (b.matches(':focus-visible')) { held = null; show(b); } });
+    field.addEventListener('focusout', function () { held = null; show(null); });
+    field.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { held = null; show(null); return; }
+      var i = all.indexOf(document.activeElement); if (i < 0) return;
+      var rtl = getComputedStyle(field).direction === 'rtl', n = -1;
+      if (e.key === 'Home') n = 0; else if (e.key === 'End') n = all.length - 1;
+      else if (e.key === 'ArrowRight') n = i + (rtl ? -1 : 1); else if (e.key === 'ArrowLeft') n = i + (rtl ? 1 : -1);
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { // أقرب عضو في الصف التالي أو السابق
+        var a = all[i].getBoundingClientRect(), d = e.key === 'ArrowDown' ? 1 : -1, best = 1e9;
+        all.forEach(function (x, j) { var r = x.getBoundingClientRect(), dy = (r.top - a.top) * d; if (dy > 4) { var c = dy * 10 + Math.abs(r.left - a.left); if (c < best) { best = c; n = j; } } });
+      } else return;
+      e.preventDefault(); if (all[n]) all[n].focus();
+    });
+    window.addEventListener('resize', function () { held = null; show(null); });
+  })();
+</script>

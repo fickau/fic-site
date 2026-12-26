@@ -1,0 +1,110 @@
+---
+// الرئيسية بالشكل الخامس «الخط»: الموقع كله مرسوم بخط واحد متصل، خط النادي الصاعد من شعاره.
+// يصعد في الواجهة ومقطع النادي يملأ المساحة تحته (مثل رسم بياني مساحي)، يشير إلى «الآن في النادي»، يرتفع فوق «أرقامنا» كصعود الشعار،
+// يمشي تحت القيم واحدة واحدة، يصير حبلًا تتعلق به إطارات الألبوم، يتفرع لثلاث عضويات، وينتهي سهمًا عند «انضم للنادي».
+// الخط نفسه يحسبه src/scripts/line.js من أماكن العناصر (data-ln)، فيبقى متصلًا على أي عرض. بدون جافاسكربت تبقى الصفحة كاملة بخط جانبي ثابت.
+// كل رقم ونص هنا من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
+import { getCollection, getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate } from '../lib/format';
+import { loadHome } from '../lib/home';
+import Leader from './Leader.astro';
+import Now from './Now.astro';
+import Board from './Board.astro';
+import Market from './Market.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { about, settings, pastEvents, tracks } = await loadHome();
+const year = (await getEntry('record', 'index'))?.data.year;
+const stats = settings?.stats ?? [];
+// ألبوم اللقاءات: إطار لكل فعالية سابقة لها صورة. صورة من ألبومها أولًا، وإلا إعلانها (poster: يظهر كاملًا بلا قص)
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const film = pastEvents.map((e) => {
+  const own = photos.filter((p) => p.event === e.slug);
+  return { e, img: own[0]?.image ?? e.image, poster: !own.length, more: own.length > 0 };
+}).filter((x) => x.img);
+const firstPic = Math.max(0, film.findIndex((x) => !x.poster));
+const stops = ['وعي', 'ادخار', 'استثمار', 'ازدهار'];
+const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'].map((l) => l.split(' '));
+const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${year ? ` في ${year}` : ''}`;
+---
+<div class="ln-home" data-ln-home>
+  <section class="ln-hero" data-ln="hero">
+    <div class="ln-vid" data-ln-vid>
+      <div class="ln-vm" aria-hidden="true"><img src={asset('images/hero/poster.webp', path)} alt="" width="480" height="270" fetchpriority="high" data-nosk /><video data-ln-bg={asset('images/hero/loop.mp4', path)} data-ln-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
+    </div>
+    <div class="ln-stage" data-ln-stage aria-hidden="true"></div>
+    <h1 class="title ln-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">
+      {lines.map((ws, l) => <span class="ln-l" data-ln-l aria-hidden="true">{ws.map((w, i) => <><span class="ln-w" style={`--w:${l * 2 + i}`}><span>{w}</span></span>{i < ws.length - 1 ? ' ' : ''}</>)}</span>)}
+    </h1>
+    <div class="ln-now" data-ln="now"><Now /></div>
+    <p class="ln-sub">{about.vision}</p>
+    <button class="ln-vctl" type="button" hidden aria-label="أوقف الفيديو" data-on="أوقف الفيديو" data-off="شغّل الفيديو"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" /><rect x="13.5" y="5" width="3.5" height="14" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
+    {stops.map((s) => <i class="ln-stop" data-ln-stop aria-hidden="true">{s}</i>)}
+  </section>
+
+  <div class="ln-tape"><Board /></div>
+  <Market />
+
+  {stats.length > 0 && (
+    <section class="ln-sec ln-num">
+      <h2>أرقامنا</h2>
+      <ul class="ln-nums" data-ln="nums" style={`--n:${stats.length}`}>
+        {stats.map((s) => <li data-ln-num><b dir="ltr" data-count>{s.value}</b><span>{s.label}</span></li>)}
+      </ul>
+    </section>
+  )}
+
+  <div class="ln-ldr"><Leader /></div>
+
+  {about.values.length > 0 && (
+    <section class="ln-sec ln-vals">
+      <h2>قيمنا</h2>
+      <ul data-ln="vals">{about.values.map((v) => <li data-ln-val><h3>{v.title}</h3></li>)}</ul>
+    </section>
+  )}
+
+  {film.length > 1 && (
+    <section class="ln-sec ln-ev">
+      <div class="ln-row"><h2>من لقاءات النادي</h2><a class="ln-a" href={page('albums', path)}>كل الألبومات</a></div>
+      <div class="ln-film" data-ln="film" data-tabs>
+        <div class="ln-strip" role="tablist" aria-label="ألبوم اللقاءات" data-ln-strip>
+          {film.map((x, i) => (
+            <a role="tab" href={`#film-${x.e.slug}`} id={`film-t-${x.e.slug}`} aria-controls={`film-${x.e.slug}`} aria-selected={i === firstPic ? 'true' : 'false'} aria-label={x.e.title}>
+              <i class="ln-clip" aria-hidden="true"></i><img src={asset(x.img!, path)} alt="" width="320" height="240" loading="lazy" /><b aria-hidden="true">{i + 1}</b>
+            </a>
+          ))}
+        </div>
+        {film.map((x) => (
+          <figure class:list={['ln-frame', { poster: x.poster }]} role="tabpanel" id={`film-${x.e.slug}`} aria-labelledby={`film-t-${x.e.slug}`}>
+            <a class="im" href={page(`events/${x.e.slug}`, path) + (x.more ? '#album' : '')} tabindex="-1" aria-hidden="true"><img src={asset(x.img!, path)} alt="" width="1280" height="720" loading="lazy" /></a>
+            <figcaption><h3 id={`film-h-${x.e.slug}`}>{x.e.title}</h3><p>{arDate(x.e.date)}</p><a class="ln-a" href={page(`events/${x.e.slug}`, path) + (x.more ? '#album' : '')} aria-describedby={`film-h-${x.e.slug}`}>{x.more ? 'افتح الألبوم' : 'صفحة الفعالية'}</a></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="ln-sec ln-mem">
+    <div class="ln-row"><h2>العضويات</h2><a class="ln-a" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></div>
+    <ul class="ln-tracks" data-ln="split">
+      {tracks.map((t) => (
+        <li data-ln-track><a href={page('membership', path) + `#track-${t.code}`}>
+          {t.members && <p><b data-count>{t.members}</b><span>{members(t.members)}</span></p>}
+          <h3>{t.name}</h3>
+          <span class="d">{t.audience}</span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ln-end" data-ln="end">
+    <div class="ln-stage" data-ln-stage aria-hidden="true"></div>
+    <div class="ln-cta">
+      <h2 class="vh">انضم للنادي</h2>
+      <a href={page('membership', path)} data-ln-cta>انضم للنادي</a>
+      <p>للطلبة والخريجين والخبراء، وللجهات الراغبة في التعاون مع النادي.</p>
+    </div>
+  </section>
+  <Dated />
+</div>

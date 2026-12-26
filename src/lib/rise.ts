@@ -1,8 +1,10 @@
 // هندسة شكل «السهم»: سهم النادي شريط مطوي عملاق يصعد وينزل فوق الحي، مرسوم متساوي القياس (isometric) بنسبة 2:1، وينحسب وقت البناء من محتوى الموقع.
 // الشاشة: X = (x − y) × 12، و Y = (x + y) × 6 − z.
-// تسع نقاط على الشريط = لقاءات src/content/record/index.yaml بترتيبها. ارتفاع كل نقطة = الحضور × K بالضبط، وتحتها برج نوافذه المضيئة = الحضور حرفيًا.
-// الصعود الأخير ورأس السهم هو القادم: بلا رقم. لو ما تطابق العدد يوقف البناء. الأصناف تلوّنها src/styles/rise.css.
+// كل طيّة في الشريط لقاء، من الأقدم إلى الأحدث، والصعود الأخير طريق العضو من «وعي» إلى «ازدهار». الارتفاعات زخرفة مأخوذة من سجل اللقاءات (heights) حتى يبقى الشكل حيًّا، ولا يُكتب منها أي رقم على الشاشة (قرار اجتماع 24 ديسمبر: لا إحصائيات). لو ما تطابق العدد يوقف البناء. الأصناف تلوّنها src/styles/rise.css.
 const U = 12, FL = 15, PER = 4, K = 4, P = 9, BASE = 16; // K بكسل لكل حضور، و BASE قاعدة موحّدة تحت كل الأبراج
+export const CAP = 9; // أكثر عدد لقاءات ينرسم
+/** ارتفاعات n طيّات: شكل السهم من السجل، ويتكرر لو زادت اللقاءات عنه. */
+export const heights = (rec: { count: number }[], n: number): number[] => { const base = rec.length ? rec.map((m) => m.count) : [100, 70, 80]; return Array.from({ length: n }, (_, i) => base[i % base.length]); };
 export type Pt = [number, number];
 export type Box = [number, number, number, number]; // يسار، أعلى، يمين، أسفل
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -79,7 +81,7 @@ export function kiosk(cx: number, cy: number, label = '') {
   const [tx, ty] = at(sx0 + sw / 2, sy, z + 6);
   return el('sh', poly([at(x0, y1), at(x1, y1), at(x1, y1 + 2.4), at(x0 + 1, y1 + 2.4)])) + box(x0, y0, x1, y1, 0, h) + el('do', wall(.3, 5.3, 4, 19)) + el('pp', papers)
     + el('ln', [.6, 4].map((u) => poly([at(sx0 + u, sy, h), at(sx0 + u, sy, z)], false)).join('')) + box(sx0, sy - .35, sx0 + sw, sy, z, z + sh, ' s') + aw + side
-    + (label ? `<text class="num" transform="matrix(1 .5 0 1 ${tx} ${ty})" text-anchor="middle">${label}</text>` : '');
+    + (label ? `<text class="num" transform="matrix(1 .5 0 1 ${tx} ${ty})" text-anchor="middle">${label}</text>` : el('ln', `M${tx - 17} ${ty - 14}l34 17M${tx - 17} ${ty - 6}l34 17M${tx - 17} ${ty + 2}l20 10`));
 }
 
 // ===== الشريط =====
@@ -126,16 +128,16 @@ const TA = 2.4, WU = .75, TB = PER * WU; // خانة الشباك 0.75 وحدة
 export interface Tower { svg: string; halo: string; top: Pt; box: Box; h: number }
 export function tower(count: number, i: number, cx: number, cy: number, id: string, no = 0): Tower {
   const x0 = cx - TA / 2, x1 = cx + TA / 2, y0 = cy - TB / 2, y1 = cy + TB / 2, h = BASE + count * K, z0 = BASE + 5;
-  const w = winR[SHAPE[i % 9]], floors = Math.ceil(count / PER);
+  const w = winR[SHAPE[i % 9]], floors = Math.ceil(count / PER), fl = Math.min(FL, (h - z0 + 6) / floors); // لقاء حضوره قليل: أدواره أقصر شوي حتى تكفي كل نوافذه
   let d = '', n = 0;
   // من فوق لتحت: الدور الناقص هو الأخير تحت
   for (let f = 0; f < floors; f++) for (let k = 0; k < PER && n < count; k++, n++) {
-    const [sx, sy] = at(x1, y1 - k * WU, h - (f + 1) * FL - 1); d += `M${sx + w[0]} ${sy - w[0] / 2 - w[1]}${w[2]}`;
+    const [sx, sy] = at(x1, y1 - k * WU, h - (f + 1) * fl - 1); d += `M${sx + w[0]} ${sy - w[0] / 2 - w[1]}${w[2]}`;
   }
   if (n !== count) throw new Error(`rise: برج «${i + 1}» فيه ${n} نافذة والحضور ${count}`);
-  if (h - floors * FL < z0 - 6) throw new Error(`rise: نوافذ برج «${i + 1}» أطول من ارتفاعه`);
+  if (h - floors * fl < z0 - 6.01) throw new Error(`rise: نوافذ برج «${i + 1}» أطول من ارتفاعه`);
   let slab = '', fin = '';
-  for (let f = 4; f < floors; f += 4) slab += poly([at(x1, y1, h - f * FL), at(x1, y0, h - f * FL)], false);
+  for (let f = 4; f < floors; f += 4) slab += poly([at(x1, y1, h - f * fl), at(x1, y0, h - f * fl)], false);
   for (let k = 1; k < 4; k++) fin += poly([at(x0 + k * .6, y1, BASE), at(x0 + k * .6, y1, h)], false);
   const [tx, ty] = at(cx, y1 + 1.1, 1);
   const sign = no ? box(cx - .95, y1 + .8, cx + .95, y1 + 1.1, 0, 22, ' s') + `<text class="num no" transform="matrix(1 .5 0 1 ${tx} ${ty - 3})" text-anchor="middle">${no}</text>` : '';
@@ -175,6 +177,7 @@ const foldOf = (x: number, y: number, z: number): Pt => at(x + TX - WX, y, z);
 
 /** السهم وأبراجه: من البعيد للقريب، والضربات الصاعدة فوق النازلة مثل الشعار. */
 export function arrow(counts: number[], pre: string, labels = true) {
+  if (counts.length > CAP) throw new Error(`rise: ${counts.length} لقاء في الرسم والحد ${CAP}`);
   const N = counts.length, pl = plan(counts), best = counts.indexOf(Math.max(...counts));
   const ts = counts.map((n, i) => tower(n, i, pl[i][0], pl[i][1], `${pre}${i}`, labels ? i + 1 : 0));
   const drawn = counts.reduce((a, b) => a + b, 0), wins = ts.reduce((s, t) => s + (t.svg.match(/ id="[^"]+" d="([^"]*)"/)![1].match(/z/g) ?? []).length, 0);
@@ -206,7 +209,7 @@ const KP: Pt = [49, -13];
 export interface Rise { view: Box; ground: string; svg: string; halo: string; towers: Tower[]; route: Pt[]; rungs: Pt[]; seat: Pt; spots: Record<string, Pt>; stops: Record<string, Box>; gates: Pt[]; walks: Pt[][]; piers: Pt[]; folds: Pt[] }
 export function rise(counts: number[], gates: number, issue: string, values: number, levels: number): Rise {
   uid = 0;
-  const N = counts.length, A = arrow(counts, 'rs-w'), [ex, ey] = A.end, hN = A.ts[N - 1].h;
+  const N = counts.length, A = arrow(counts, 'rs-w', false), [ex, ey] = A.end, hN = A.ts[N - 1].h;
   const foot: Pt[] = [[0, TAIL], ...A.pl, [ex, ey - UPY]];
   // خط الأرض تحت الشريط: عمق السهم عند كل عمود، والمسافة عنه (الساحة المرصوفة حوله)
   const line = (c: number) => { const q = foot.map(([x, y]) => [(x - y) / P, (x + y) / P]); if (c <= q[0][0]) return q[0][1]; for (let k = 1; k < q.length; k++) if (c <= q[k][0]) return q[k - 1][1] + ((q[k][1] - q[k - 1][1]) * (c - q[k - 1][0])) / (q[k][0] - q[k - 1][0]); return q[q.length - 1][1]; };
@@ -275,23 +278,38 @@ export function rise(counts: number[], gates: number, issue: string, values: num
 const G = (x: number, y: number, z: number) => foldOf(x, y, z);
 const bbox = (ps: Pt[], m = 14): Box => [Math.min(...ps.map((p) => p[0])) - m, Math.min(...ps.map((p) => p[1])) - m, Math.max(...ps.map((p) => p[0])) + m, Math.max(...ps.map((p) => p[1])) + m];
 const post = (x: number, y: number, z: number) => flat('sh', x - 1.2, y + 1.4, x + 1.8, y + 3) + box(x - 1.6, y - 1.6, x + 1.6, y + 1.6, 0, 12) + box(x - 1.8, y - 1.8, x + 1.8, y + 1.8, 12, 16, ' c') + box(x - .9, y - .9, x + .9, y + .9, 16, z, ' p');
-/** قطعة قصيرة من الشريط: طيّة ثم صعود برأس السهم، وقدامها لافتة القسم. gap: قطعة ناقصة من الصعود (صفحة الخطأ). */
-export function piece(icon: string, gap = false): { svg: string; box: Box } {
+const spot = (x: number, y: number, g: string, z = 0) => { const [a, b] = at(x, y, z); return `<g transform="translate(${a} ${b})scale(1.7)">${g}</g>`; };
+const crew = (ps: number[][]) => ps.map(([x, y, z = 0]) => spot(x, y, walker(), z)).join('');
+/** مشهد كل صفحة في الساحة قدّام الشريط: الفريق ناس واقفون، والنشرة كشك، والعضويات درج، والمعرفة رفّ كتب… */
+const SCENE: Record<string, () => string> = {
+  about: () => crew([[15, 9]]), story: () => spot(13, 9, cart()), news: () => crew([[14, 7], [16, 10]]), albums: () => crew([[15.5, 9]]),
+  team: () => crew([[4, 5], [8, 4], [12, 3], [6, 9], [10, 8], [14, 7], [9, 12], [13, 11]]),
+  knowledge: () => box(12, 5, 18, 10, 0, 9, ' s') + box(12.4, 5.3, 17.7, 9.8, 9, 17) + box(12, 5.2, 17.4, 9.6, 17, 23, ' c') + box(12.6, 5.4, 17.8, 9.7, 23, 33, ' s') + box(12.9, 5.6, 17.3, 9.4, 33, 41),
+  newsletter: () => kiosk(11, 7) + crew([[6, 13], [15.4, 11.5]]),
+  membership: () => box(4, 1.5, 12, 4, 0, 40) + box(3.8, 1.3, 12.2, 4.2, 40, 44, ' s') + stairs(4.6, 4, 6.8, 40, 9, .9) + crew([[7, 14.2]]) + spot(9.5, 2.8, seat(), 44),
+  contact: () => crew([[13.5, 9], [16.5, 7.5]]), quiz: () => crew([[15, 9]]),
+};
+/** قطعة قصيرة من الشريط: طيّة ثم صعود برأس السهم، وقدامها مشهد القسم ولافتته. gap: قطعة ناقصة من الصعود (صفحة الخطأ). */
+export function piece(icon: string, gap = false, key = ''): { svg: string; box: Box } {
   uid = 0;
   const f = [G(0, 8, 14), G(0, 0, 118), G(12, -3, 74), G(12, -17, 236)], cut = (t: number) => mid(f[2], f[3], t);
   const l0 = leg({ a: f[0], b: f[1], tl: 34, bl: 14, br: 14 }, 0), l1 = leg({ a: f[1], b: f[2] }, 1), l2 = leg({ a: f[2], b: gap ? cut(.2) : f[3], br: 16, last: !gap }, 2), l3 = gap ? leg({ a: cut(.78), b: f[3], last: true }, 3).svg : '', hd = head(f[2], f[3], 3);
   const lost = gap ? `<path class="gh" d="${poly([cut(.24), cut(.7), add(cut(.7), W), add(cut(.24), W)])}"/>` : '';
   const X = 6.5, Y = 11, w = 7.6, z = 16, h = 92, [tx, ty] = at(X + w / 2, Y, z + h / 2);
   const sign = icon ? flat('sh', X, Y, X + w, Y + 1.8) + el('ln', poly([at(X + 1, Y), at(X + 1, Y, z)], false) + poly([at(X + w - 1, Y), at(X + w - 1, Y, z)], false)) + box(X, Y - .7, X + w, Y, z, z + h, ' s') + `<path class="ic" transform="matrix(1 .5 0 1 ${tx} ${ty})scale(2.9)translate(-12 -12)" d="${icon}"/>` : '';
-  return { svg: flat('pz', -12, -20, 18, 13) + post(9, -13, gap ? 40 : 176) + post(9.5, -3, 66) + l1.svg + l2.svg + lost + l3 + hd.svg + post(-3.5, 0, 108) + l0.svg + sign, box: bbox([...f, ...f.map((p) => add(p, W)), hd.tip, at(-12, 13), at(18, -20), at(18, 13)], 10) };
+  // محطات الصعود الأربع على صفحة الاختبار
+  const rungs = key === 'quiz' ? el('rg', [.2, .4, .6, .8].map((t) => { const a = mid(f[2], f[3], t), b = mid(f[2], f[3], t + .035); return poly([add(a, W, .08), add(a, W, .92), add(b, W, .92), add(b, W, .08)]); }).join('')) : '';
+  const back = `<g class="cx">${[[-9, -19, 14, 60], [-3, -20, 10, 96], [15, -19, 8, 44], [15, -11, 6, 26]].map(([x, y, , h]) => box(x, y, x + 4.6, y + 5, 0, h)).join('')}</g>`;
+  const own = SCENE[key] && ['newsletter', 'membership', 'team'].includes(key), scene = own || !SCENE[key] ? '' : SCENE[key]();
+  return { svg: flat('pl', -15, -23, 21, 16) + flat('pz', -12, -14, 18, 13) + back + palms([[-13, -10, 26], [19, -2, 24], [-13.5, 14, 22], [19.5, 14, 26]]) + post(9, -13, gap ? 40 : 176) + post(9.5, -3, 66) + l1.svg + l2.svg + lost + l3 + rungs + hd.svg + post(-3.5, 0, 108) + l0.svg + (own ? SCENE[key]() : sign) + scene, box: bbox([...f, ...f.map((p) => add(p, W)), hd.tip, at(-15, 16), at(21, -23), at(21, 16)], 8) };
 }
 /** السهم كامل بأبراجه (صفحة الفعاليات). */
 export function whole(counts: number[]): { svg: string; box: Box } {
   uid = 0; const A = arrow(counts, 'rs-e', false), t = A.ts.map((x) => x.box);
   return { svg: A.svg + A.flag, box: bbox([...A.f, ...A.f.map((p) => add(p, W)), A.tip, ...t.map((b): Pt => [b[0], b[1]]), ...t.map((b): Pt => [b[2], b[3]])], 12) };
 }
-/** برج لقاء واحد والسهم طالع من فوقه (صفحة فعالية). */
+/** طيّة لقاء واحد وبرجها، والسهم صاعد منها (صفحة فعالية). */
 export function stop(count: number, i: number): { svg: string; box: Box } {
   uid = 0; const t = tower(count, i, 0, 0, 'rs-s'), f = [G(0, 9, t.h - 60), G(0, 0, t.h), G(0, -8, t.h + 96)], hd = head(f[1], f[2], 2);
-  return { svg: flat('pz', -9, -9, 9, 9) + t.svg + leg({ a: f[1], b: f[2], last: true }, 1).svg + hd.svg + leg({ a: f[0], b: f[1], bl: 14, br: 14 }, 0).svg, box: bbox([...f, ...f.map((p) => add(p, W)), hd.tip, at(-9, 9), at(9, -9), at(9, 9)], 10) };
+  return { svg: flat('pl', -16, -14, 16, 14) + flat('pz', -8, -9, 8, 10) + `<g class="cx">${box(-14, -12, -9, -6, 0, 52) + box(10, -12, 14.5, -7, 0, 74) + box(10, -3, 14.5, 2, 0, 34)}</g>` + palms([[-13, 2, 26], [-12, 11, 24], [13, 10, 28]]) + t.svg + leg({ a: f[1], b: f[2], last: true }, 1).svg + hd.svg + leg({ a: f[0], b: f[1], bl: 14, br: 14 }, 0).svg, box: bbox([...f, ...f.map((p) => add(p, W)), hd.tip, at(-16, 14), at(16, -14), at(16, 14)], 8) };
 }

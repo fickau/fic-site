@@ -1,0 +1,137 @@
+---
+// «برامجنا والأخبار» في شكل «فخم» (طلب ربى 24 ديسمبر): إعلان أقرب برنامج، ثم التسجيل المبكر، ثم «اللقاءات» و«البرامج» و«الزيارات» (قرار اجتماع 24 ديسمبر)، ثم ألبوم اللقاءات.
+// يقرأ من «الفعاليات» و«إعلانات الواجهة» فقط. برنامج قادم وتسجيله مفتوح (registrationOpen وregisterUrl) ينزل تذكرة في «التسجيل المبكر» من نفسه.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HeadLuxe from './HeadLuxe.astro';
+import JumpLuxe from './JumpLuxe.astro';
+import FilmLuxe from './FilmLuxe.astro';
+import Dated from './Dated.astro';
+import { loadEvents, type EventItem } from '../lib/events';
+import { asset, page } from '../lib/url';
+import { dims } from '../lib/img';
+import { arDate, iso, todayRiyadh } from '../lib/format';
+const path = Astro.url.pathname;
+const all = await loadEvents();
+const t = +todayRiyadh();
+const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
+const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
+const next = upcoming[0];
+const ad = (await getCollection('announcements')).map((e) => e.data).filter((x) => x.active).sort((x, y) => x.order - y.order)[0];
+const href = (l: string) => (/^https?:/.test(l) ? l : page(l, path));
+const early = upcoming.filter((e) => e.registrationOpen && e.registerUrl);
+const other = upcoming.filter((e) => e !== next && !early.includes(e));
+const line = (e: EventItem) => [arDate(e.date), e.time, e.place].filter(Boolean) as string[];
+// أقسام الفعاليات السابقة: نفس أقسام باقي الأشكال (src/pages/events.astro). «البرامج» يفتح ببرامج النادي نفسها
+const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y) => x.order - y.order);
+const groups = [
+  { id: 'soon', h: 'برامج قادمة', l: other },
+  { id: 'meetings', h: 'اللقاءات', l: past.filter((e) => e.kind === 'meeting') },
+  { id: 'programs', h: 'البرامج', l: past.filter((e) => ['course', 'workshop'].includes(e.kind)) },
+  { id: 'visits', h: 'الزيارات', l: past.filter((e) => e.kind === 'visit') },
+].filter((g) => g.l.length > 0 || (g.id === 'programs' && programs.length > 0));
+// الإعلان الطولي (بوستر) ما ينقص: يظهر كاملًا فوق نسخة مموّهة منه داخل نفس الإطار العريض
+const tall = new Set<string>();
+for (const e of all) { const d = await dims(e.image); if (e.image && (d.height ?? 0) > (d.width ?? 1)) tall.add(e.image); }
+const live = Boolean(process.env.SITE_URL);
+const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
+const day = (d: Date) => String(d.getUTCDate());
+const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
+---
+<Base title="برامجنا والأخبار" description="برامج وورش نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: أقرب برنامج، والتسجيل المبكر، والبرامج السابقة.">
+  <HeadLuxe id="lx-et" text="برامجنا والأخبار" stretched="برامجنـــا والأخبـــار" img="images/photos/investment-step/image.jpg" alt="ضيف يتحدث للحضور في لقاء «خطوتك الاستثمارية»" />
+
+  <JumpLuxe items={[{ id: 'early', t: 'التسجيل المبكر' }, ...groups.map((g) => ({ id: g.id, t: g.h })), { id: 'album', t: 'الألبوم' }]} />
+
+  {(next || ad) && (
+    <section class="lx-near" aria-label="أقرب برنامج" data-lx-tone="deep">
+      <div class="lx-wrap">
+        <ul class="lx-ads">
+          {next ? (
+            <li data-lx-rv data-date={iso(next.date)} data-next>
+              {next.image && <img src={asset(next.image, path)} alt="" width="800" height="500" />}
+              <div class="tx"><span class="tag">أقرب برنامج</span><h2>{next.title}</h2><p>{line(next).map((x, i) => <>{i > 0 && ' · '}<span>{x}</span></>)}</p></div>
+              <a class="go" href={page(`events/${next.slug}`, path)}>التفاصيل</a>
+            </li>
+          ) : (
+            <li data-lx-rv>
+              {ad.image && <img src={asset(ad.image, path)} alt="" width="800" height="500" />}
+              <div class="tx"><span class="tag">إعلان</span><h2>{ad.title}</h2>{ad.text && <p>{ad.text}</p>}</div>
+              {ad.link && <a class="go" href={href(ad.link)} rel={/^https?:/.test(ad.link) ? 'noopener' : undefined}>{ad.linkLabel ?? 'التفاصيل'}</a>}
+            </li>
+          )}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="lx-sec lx-early" id="early" aria-labelledby="lx-early" data-lx-tone="deep">
+    <div class="lx-wrap">
+      <h2 class="lx-kc" id="lx-early">التسجيل المبكر</h2>
+      {early.length === 0 && <p class="lx-eg"><span class="lx-tag">(مثال)</span> <span>تظهر البرامج هنا فور فتح التسجيل فيها.</span></p>}
+      {/* التذاكر تبدأ مرصوصة فوق بعض وتنفرد مع النزول، وتميل مع المؤشر، وكعب التذكرة ينفصل شوي عند التأشير */}
+      <ul class="lx-tix" data-lx-tix>
+        {early.length > 0 ? early.map((e, i) => (
+          <li style={`--i:${i - (early.length - 1) / 2}`} data-date={iso(e.date)} data-next>
+            <article class="tk" data-lx-tilt>
+              <div class="b">
+                <img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
+                <h3>{e.title}</h3>
+                <p>{e.summary}</p>
+                <dl>{e.place && <div><dt>المكان</dt><dd>{e.place}</dd></div>}{e.time && <div><dt>الوقت</dt><dd>{e.time}</dd></div>}</dl>
+              </div>
+              <div class="s"><p class="d"><b dir="ltr">{day(e.date)}</b><span>{rest(e.date)}</span></p><a class="go" href={e.registerUrl} rel="noopener" data-register>سجّل الآن</a></div>
+            </article>
+          </li>
+        )) : [-1, 0, 1].map((i) => (
+          <li style={`--i:${i}`}>
+            <article class="tk eg" data-lx-tilt>
+              <div class="b">
+                <img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
+                <h3>[اسم البرنامج] (مثال)</h3>
+                <p>[سطر عن البرنامج: لمن هو، وماذا يقدّم]</p>
+                <dl><div><dt>المكان</dt><dd>[المكان]</dd></div><div><dt>الوقت</dt><dd>[الوقت]</dd></div></dl>
+              </div>
+              <div class="s"><p class="d"><span>[التاريخ]</span></p><span class="go">[رابط التسجيل]</span></div>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {groups.map((g) => (
+    <section class="lx-sec lx-past" id={g.id} aria-labelledby={`lx-${g.id}`} data-lx-tone="dark">
+      <div class="lx-wrap">
+        <h2 class="lx-kc" id={`lx-${g.id}`}>{g.h}</h2>
+        {g.id === 'programs' && programs.length > 0 && <ul class="lx-pgs">{programs.map((p, i) => <li data-lx-rv><span class="n" dir="ltr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{p.name}</h3><p>{p.summary}</p></li>)}</ul>}
+        {g.l.length > 0 && <ol class="lx-pl">
+          {g.l.map((e) => (
+            <li data-lx-rv data-clip-host>
+              <div class:list={['im', { no: !e.image, tall: e.image && tall.has(e.image) }]} style={e.image && tall.has(e.image) ? `--im:url(${asset(e.image, path)})` : undefined}>
+                {e.image ? <img src={asset(e.image, path)} alt="" width="800" height="450" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}
+                {e.image && e.clip && <video class="clip" data-clip={asset(e.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
+              </div>
+              <div class="tx">
+                <p class="d">{arDate(e.date)}</p>
+                <h3><a href={page(`events/${e.slug}`, path)}>{e.title}</a></h3>
+                <p>{e.summary}</p>
+                {e.speaker && <p class="w"><span>الضيف</span> <b>{e.speaker}</b></p>}
+              </div>
+            </li>
+          ))}
+        </ol>}
+      </div>
+    </section>
+  ))}
+
+  <FilmLuxe />
+
+  <section class="lx-feed" aria-label="تقويم النادي والأخبار" data-lx-tone="dark">
+    <div class="lx-wrap">
+      <p>اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.</p>
+      <p class="a"><a class="lx-more" href={feed}>اشترك في تقويم النادي</a><a class="lx-more" href={page('news', path)}>أخبار النادي</a></p>
+    </div>
+  </section>
+  <Dated />
+</Base>

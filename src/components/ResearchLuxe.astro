@@ -1,0 +1,48 @@
+---
+// «الأبحاث» في شكل «فخم» (طلب ربى 24 ديسمبر): كل إصدار كتاب واقف بغلاف هوية النادي، على نفس أغلفة لجنة الأبحاث.
+// الغلاف ينفتح كم درجة عند التأشير. النص كله من ملفات «الأبحاث والمقالات».
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import HeadLuxe from './HeadLuxe.astro';
+import { asset, page } from '../lib/url';
+import { arDate, minutesRead } from '../lib/format';
+const path = Astro.url.pathname;
+const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
+const READ = { 'بحث': 'اقرأ البحث', 'تقرير': 'اقرأ التقرير', 'مقال': 'اقرأ المقال' } as const;
+---
+<Base title="الأبحاث" description="أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.">
+  <HeadLuxe id="lx-rt" text="الأبحاث" stretched="الأبحـــاث" lead="أبحاث وتقارير ومقالات يكتبها أعضاء النادي." />
+  <section class="lx-sec lx-shelf" aria-label="إصدارات النادي" data-lx-tone="white" data-lx-line=".2" data-lx-z=".22">
+    <div class="lx-wrap">
+      {all.length === 0 && <p class="lx-blead">لا يوجد محتوى منشور حاليًا.</p>}
+      <ul class="lx-bks">
+        {all.map(({ id, data: a }) => (
+          <li data-lx-rv>
+            <article class="lx-bk">
+              <div class="vol">
+                <div class="pg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="cv">
+                  <div class="up">
+                    <p class="hd"><img src={asset('brand/club_horizontal_white.png', path)} alt="" width="520" height="144" loading="lazy" />{a.author && <span>{a.author}</span>}</p>
+                    <p class="ty">{a.typeLine ?? a.kind}</p>
+                    <h2 class:list={[{ lg: a.title.length > 24 }]}><a href={page(`knowledge/${id}`, path)}><span>{a.title}</span></a></h2>
+                    <p class="sm">{a.summary}</p>
+                    <svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M300 4 250 16 228 12 184 30 162 24 120 42 94 34 56 54 34 50 0 58" vector-effect="non-scaling-stroke" /></svg>
+                  </div>
+                  <div class="lo">
+                    {a.authors.length > 0 && <div><p class="k">إعداد وكتابة</p><p>{a.authors.map((p) => p.name).join('، ')}</p></div>}
+                    {a.supervisors.length > 0 && <div><p class="k">تحت إشراف</p><p>{a.supervisors.map((p) => p.name).join('، ')}</p></div>}
+                    <p class="dt">{arDate(a.date)}{a.readingMinutes ? `، ${minutesRead(a.readingMinutes)}` : ''}</p>
+                  </div>
+                </div>
+              </div>
+              {/* الغلاف والزر الأساسي لصفحة البحث نفسها (فيها قارئ الصفحات)، والملف للتنزيل (قرار الاجتماع) */}
+              <p class="ac"><a class="on" href={page(`knowledge/${id}`, path)} aria-label={`${READ[a.kind]}: ${a.title}`}>{READ[a.kind]}</a>{a.pdf && <a class="pdf" href={asset(a.pdf, path)} download aria-label={`تنزيل الملف (PDF): ${a.title}`}>تنزيل الملف (PDF)</a>}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
+      <p class="lx-blead fin">المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.</p>
+    </div>
+  </section>
+</Base>

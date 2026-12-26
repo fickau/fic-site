@@ -1,0 +1,57 @@
+---
+// ترتيب صفحة «الفريق» في كل الأشكال ما عدا «فخم»: شريط أقسام، ثم القيادة، ثم قادة الأقسام، ثم الخبراء والخريجون.
+// البطاقات نفسها المستخدمة في باقي الأشكال (PersonCard.astro). التنسيق في src/styles/people.css.
+import PersonCard from './PersonCard.astro';
+import { isPair, type Person } from '../lib/people';
+interface Unit { unit: string; mandate?: string; members: Person[] }
+interface Board { id: string; title: string; lead?: string; count?: number; kind: 'exp' | 'alm'; members: Person[] }
+interface Props { leaders: Person[]; groups: { title: string; name?: string; units: Unit[] }[]; boards: Board[]; no: (m: Person) => number }
+const { leaders, groups, boards, no } = Astro.props;
+const jump = [{ id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, ...boards.map((b) => ({ id: b.id, t: b.id === 'experts' ? 'الخبراء' : 'الخريجون' }))];
+---
+<div class="pp-page">
+  <nav class="pp-jump" aria-label="أقسام الصفحة">
+    <ul class="wrap">{jump.map((x) => <li><a href={`#${x.id}`}>{x.t}</a></li>)}</ul>
+  </nav>
+
+  <section class="pp-sec" id="leadership" aria-labelledby="pp-h-lead">
+    <div class="wrap">
+      <h2 class="pp-h" id="pp-h-lead">قيادة النادي</h2>
+      <ul class="pp-list">{leaders.map((m) => <li data-rv><PersonCard m={m} i={no(m)} /></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="pp-sec" id="units" aria-labelledby="pp-h-units">
+    <div class="wrap">
+      <h2 class="pp-h" id="pp-h-units">قادة الأقسام واللجان</h2>
+      {groups.map((g) => (
+        <div class="pp-group">
+          {g.title && <div class="pp-gh"><h3>{g.title}</h3>{g.name && <p>{g.name}</p>}</div>}
+          <div class="pp-units">
+            {g.units.map((u) => (
+              <article class="pp-unit" data-rv>
+                <header><h4>{u.unit}</h4>{u.mandate && <p>{u.mandate}</p>}</header>
+                <ul class="pp-list pp-two">{u.members.filter(isPair).map((m) => <li><PersonCard m={m} i={no(m)} size="sm" /></li>)}</ul>
+                {u.members.some((m) => !isPair(m)) && <dl class="pp-more">{u.members.filter((m) => !isPair(m)).map((m) => <div><dt>{m.role}</dt><dd>{m.name}</dd></div>)}</dl>}
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {boards.map((b) => (
+    <section class="pp-sec pp-board" id={b.id} aria-labelledby={`pp-h-${b.id}`}>
+      <div class="wrap">
+        <div class="pp-bt">
+          <h2 class="pp-h" id={`pp-h-${b.id}`}>{b.title}</h2>
+          {b.lead && <p>{b.lead}</p>}
+          {b.members.length === 0 && <p class="pp-none">تُضاف أسماء الأعضاء هنا بعد اعتمادها.</p>}
+          {b.count && b.members.length > 0 && b.members.length < b.count && <p class="pp-none">يُضاف باقي الأعضاء بعد اعتماد أسمائهم.</p>}
+        </div>
+        {b.members.length > 0 && <ul class="pp-list">{b.members.map((m) => <li data-rv><PersonCard m={m} i={no(m)} kind={b.kind} /></li>)}</ul>}
+      </div>
+    </section>
+  ))}
+</div>

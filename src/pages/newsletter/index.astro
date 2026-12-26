@@ -4,6 +4,8 @@ import PageHead from '../../components/PageHead.astro';
 import { getCollection, getEntry } from 'astro:content';
 import { page } from '../../lib/url';
 import { arDate } from '../../lib/format';
+import MintIssue from '../../components/MintIssue.astro';
+import { lookOf } from '../../lib/looks';
 const path = Astro.url.pathname;
 const signup = (await getEntry('site', 'index'))?.data.newsletterSignupUrl;
 const issues = (await getCollection('newsletter')).map((e) => e.data).sort((a, b) => b.issue - a.issue);
@@ -12,7 +14,8 @@ const issues = (await getCollection('newsletter')).map((e) => e.data).sort((a, b
   <PageHead text="النشرة الأسبوعية" stretched="النشـــرة الأسبوعيـــة" lead="قراءة تعليمية أسبوعية لحركة السوق، بلغة تناسب المبتدئ." />
   <section class="band">
     <div class="wrap stack">
-      {signup && <div class="signup"><div><h2>اشترك في النشرة</h2><p>يوصلك كل عدد جديد على بريدك أول ما ينشر.</p></div><a class="btn" href={signup} rel="noopener">اشترك بالبريد</a></div>}
+      {signup && <div class="signup"><div><h2>اشترك في النشرة</h2><p>يصلك كل عدد جديد على بريدك فور نشره.</p></div><a class="btn" href={signup} rel="noopener">اشترك بالبريد</a></div>}
+      {lookOf((await getEntry('site', 'index'))?.data.look) === 'mint' && <div class="mt-nlp"><MintIssue /></div>}
       <h2 class="h2"><span>الأعداد</span></h2>
       <ul class="archive">
         {issues.map((i) => (

@@ -3,22 +3,32 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import EventCard from '../components/EventCard.astro';
 import Dated from '../components/Dated.astro';
-import Meetings from '../components/Meetings.astro';
-import { getEntry } from 'astro:content';
+import { lookOf } from '../lib/looks';
+import { getEntry, getCollection } from 'astro:content';
 import { loadEvents } from '../lib/events';
 import { asset, page } from '../lib/url';
 import Icon from '../components/Icon.astro';
 import { todayRiyadh } from '../lib/format';
+import EventsLuxe from '../components/EventsLuxe.astro';
 const all = await loadEvents();
 const path = Astro.url.pathname;
 const live = Boolean(process.env.SITE_URL);
 const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
-const rec = (await getEntry('record', 'index'))?.data;
 const xUrl = (await getEntry('site', 'index'))?.data.social.x;
 const t = +todayRiyadh();
 const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
 const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
+// أقسام الفعاليات السابقة (قرار اجتماع 24 ديسمبر): «الفعاليات» تبقى، والدورات والورش تحت «البرامج». id القسم ثابت: القوائم تروح له.
+// «البرامج» يفتح ببرامج النادي نفسها (من «برامج النادي» في لوحة التحرير)، وتحتها الدورات والورش السابقة.
+const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y) => x.order - y.order);
+const sections = [
+  { id: 'meetings', title: 'اللقاءات', keys: ['meeting'] },
+  { id: 'programs', title: 'البرامج', keys: ['course', 'workshop'] },
+  { id: 'visits', title: 'الزيارات', keys: ['visit'] },
+].map((x) => ({ ...x, list: past.filter((e) => x.keys.includes(e.kind)) })).filter((x) => x.list.length || (x.id === 'programs' && programs.length));
+const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
+{luxe ? <EventsLuxe /> :
 <Base title="الفعاليات" description="فعاليات وبرامج نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: المواعيد، الأماكن، وروابط التسجيل.">
   <PageHead text="الفعاليات" stretched="الفعاليـــات" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." />
   <section class="band">
@@ -28,34 +38,33 @@ const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
       {upcoming.length === 0 && (
         <div class="empty">
           <span class="empty-i" aria-hidden="true"><Icon name="calendar" /></span>
-          <h3>ما فيه فعاليات قادمة معلنة الحين</h3>
-          <p>أول ما نعلن فعالية تنزل هنا وفي حسابات النادي. إلى ذلك الوقت تقدر تشوف الفعاليات السابقة تحت، أو تتابعنا على X.</p>
+          <h3>لا توجد فعاليات قادمة معلنة حاليًا</h3>
+          <p>تُنشر كل فعالية جديدة هنا وفي حسابات النادي فور إعلانها. وإلى ذلك الوقت يمكنك تصفّح الفعاليات السابقة أدناه، أو متابعتنا على X.</p>
           <p class="actions"><a class="btn dark" href={xUrl ?? page('contact', path)} rel="noopener">{xUrl ? 'تابع النادي على X' : 'حسابات النادي'}</a></p>
         </div>
       )}
       <div class="evgrid">{upcoming.map((e) => <EventCard e={e} />)}</div>
       <div class="nextstep feedbox">
-        <p>اشترك في تقويم النادي مرة واحدة، وكل فعالية جديدة تظهر في تقويم جوالك من نفسها.</p>
+        <p>اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.</p>
         <a class="btn dark" href={feed}>اشترك في تقويم النادي</a>
       </div>
     </div>
   </section>
-  {past.length > 0 && (
-    <section class="band">
+  {sections.map((x) => (
+    <section class="band" id={x.id}>
       <div class="wrap stack">
-        <h2 class="h2"><span>فعاليات سابقة</span></h2>
+        <h2 class="h2"><span>{x.title}</span></h2>
+        {x.id === 'programs' && programs.length > 0 && <ul class="prog">{programs.map((p) => <li><h3>{p.name}</h3><p>{p.summary}</p></li>)}</ul>}
         {/* أول ثلاث فعاليات سابقة، والباقي خلف زر «عرض الكل» (ملاحظة رسيل). بدون جافاسكربت تظهر كلها. */}
-        <div class="evgrid" data-more="3" data-more-label={`عرض كل الفعاليات السابقة (${past.length})`}>{past.map((e) => <EventCard e={e} />)}</div>
+        {x.list.length > 0 && <div class="evgrid" data-more="3" data-more-label={`عرض كل ${x.title} السابقة (${x.list.length})`}>{x.list.map((e) => <EventCard e={e} />)}</div>}
       </div>
     </section>
-  )}
-  {rec && rec.meetings.length > 0 && (
-    <section class="band">
-      <div class="wrap stack">
-        <h2 class="h2"><span>لقاءات {rec.year} بالأرقام</span></h2>
-        <Meetings tone="white" />
-      </div>
-    </section>
-  )}
+  ))}
   <Dated />
-</Base>
+</Base>}
+<style>
+  .prog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+  .prog li { background: var(--mint); border-top: 3px solid var(--vivid); padding: 1.1rem 1.25rem 1.25rem; display: grid; gap: .35rem; align-content: start; }
+  .prog h3 { margin: 0; font-size: 1.1875rem; line-height: 1.4; font-weight: 700; color: var(--head); }
+  .prog p { margin: 0; line-height: 1.75; }
+</style>

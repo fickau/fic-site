@@ -1,13 +1,10 @@
 ---
 // «بوصلتك في النادي»: الزائر يختار وجهته، والإبرة تشير لها، ويظهر له الطريق بروابطه.
-// الفكرة من نسخة ربى («بوصلة المعرفة»). الأرقام والروابط تُقرأ من محتوى الموقع نفسه.
-import { getCollection, getEntry } from 'astro:content';
+// الفكرة من نسخة ربى («بوصلة المعرفة»). الروابط تُقرأ من محتوى الموقع نفسه.
+import { getCollection } from 'astro:content';
 import { page } from '../lib/url';
 const path = Astro.url.pathname;
 const latest = (await getCollection('newsletter')).sort((a, b) => b.data.issue - a.data.issue)[0]?.data;
-const rec = (await getEntry('record', 'index'))?.data;
-const n = rec?.meetings.length ?? 0;
-const avg = n ? Math.round(rec!.meetings.reduce((s, m) => s + m.count, 0) / n) : 0;
 const hasKnowledge = (await getCollection('articles')).length > 0;
 const partners = (await getCollection('partners')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const dest = [
@@ -18,17 +15,17 @@ const dest = [
   },
   {
     id: 'attend', tab: 'أحضر وأتعلّم', a: 45, title: 'لقاءات وورش مع جهات ومختصين',
-    text: n ? `${n} ${n >= 3 && n <= 10 ? 'لقاءات' : 'لقاءً'} في ${rec!.year}، بمتوسط ${avg} حاضرًا للقاء. ومعها برامج النادي طوال الفصل.` : 'لقاءات وورش وبرامج طوال الفصل الدراسي.',
-    links: [{ l: 'كل الفعاليات', t: 'events' }, { l: 'برامج النادي', t: 'about', h: '#programs' }],
+    text: 'لقاءات مع مختصين، ودورات وورش، وزيارات ميدانية طوال الفصل الدراسي.',
+    links: [{ l: 'كل الفعاليات', t: 'events' }, { l: 'برامج النادي', t: 'events', h: '#programs' }],
   },
   {
     id: 'join', tab: 'أنضم للنادي', a: 135, title: 'ثلاثة مسارات للعضوية',
-    text: 'للطلبة، للخريجين، وللخبراء. التقديم على العضوية الأساسية يُفتح كل فصل دراسي.',
+    text: 'للطلبة، وللخريجين، وللخبراء. التقديم على العضوية الأساسية يُفتح كل فصل دراسي.',
     links: [{ l: 'العضويات والتقديم', t: 'membership' }, { l: 'تعرّف على الفريق', t: 'team' }],
   },
   {
     id: 'partner', tab: 'أتعاون مع النادي', a: 225, title: 'للجهات والشركات',
-    text: partners.length ? `تعاون النادي مع ${partners.map((p) => p.name).join('، ')}. لو جهتك تبغى تقدّم لقاءً أو ورشة للطلبة، راسلنا.` : 'لو جهتك تبغى تقدّم لقاءً أو ورشة للطلبة، راسلنا.',
+    text: partners.length ? `تعاون النادي مع ${partners.map((p) => p.name).join('، ')}. إذا رغبت جهتك في تقديم لقاء أو ورشة للطلبة، فراسلنا.` : 'إذا رغبت جهتك في تقديم لقاء أو ورشة للطلبة، فراسلنا.',
     links: [{ l: 'التواصل والشراكات', t: 'contact' }],
   },
 ];
@@ -36,14 +33,14 @@ const dest = [
 <div class="cmp" data-tabs style="--a:-45deg">
   <div class="cmp-intro">
     <h2 class="m-h2">بوصلتك في النادي</h2>
-    <p>وش تبغى من النادي؟ اختر وجهتك.</p>
+    <p>ماذا تريد من النادي؟ اختر وجهتك.</p>
     <svg class="cmp-dial" viewBox="0 0 120 120" aria-hidden="true">
       <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5" />
       <g stroke="currentColor" stroke-opacity=".45" stroke-width="1.5" stroke-linecap="round">
         {Array.from({ length: 12 }, (_, i) => <line x1="60" y1="10" x2="60" y2={i % 3 === 0 ? 20 : 15} transform={`rotate(${i * 30} 60 60)`} />)}
       </g>
       <g class="cmp-needle">
-        <path d="M60 18 L68 60 L60 66 L52 60 Z" fill="#86C242" />
+        <path d="M60 18 L68 60 L60 66 L52 60 Z" fill="var(--citrus)" />
         <path d="M60 102 L68 60 L60 54 L52 60 Z" fill="currentColor" fill-opacity=".3" />
       </g>
       <circle cx="60" cy="60" r="4.5" fill="var(--card)" stroke="currentColor" stroke-width="1.5" />

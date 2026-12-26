@@ -1,0 +1,60 @@
+---
+// «الآن في النادي» (فكرة عبدالرحمن، 25 ديسمبر): خانة ثابتة أول الرئيسية في كل الأشكال. لا تختفي أبدًا، ومحتواها يتبدل من نفسه:
+// 1) العضوية الأساسية مفتوحة: «انضم للنادي». 2) مغلقة وفيه فعالية قادمة: الفعالية وزر تسجيلها. 3) لا هذا ولا ذاك: التنبيه وتقويم النادي.
+// النصوص من محتوى النادي نفسه (العضوية الأساسية والفعالية القادمة). الموقع ثابت، فلو مرّ تاريخ الفعالية قبل البناء التالي
+// يبدّل السكربت الصغير تحت الحالة 2 إلى الحالة 3. التنسيق الأساسي في src/styles/global.css (.now-box)، وكل شكل يلبسها لباسه.
+import { getCollection } from 'astro:content';
+import { loadEvents } from '../lib/events';
+import { page, asset } from '../lib/url';
+import { arDate, iso, todayRiyadh } from '../lib/format';
+import Notify from './Notify.astro';
+import AddCal from './AddCal.astro';
+const path = Astro.url.pathname;
+const std = (await getCollection('membership')).map((t) => t.data).find((t) => t.code === 'STD');
+const joinOpen = Boolean(std?.open);
+const t = +todayRiyadh();
+const next = (await loadEvents()).filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date)[0];
+const canReg = Boolean(next && next.registrationOpen && next.registerUrl);
+const live = Boolean(process.env.SITE_URL);
+const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
+const line = next ? ([arDate(next.date), next.time, next.place].filter(Boolean) as string[]) : [];
+---
+<section class="now-box" aria-labelledby="now-k" data-now>
+  <p class="now-k" id="now-k"><i aria-hidden="true"></i>الآن في النادي</p>
+  {joinOpen && (
+    <div class="now-b">
+      <div class="now-t"><h2>التسجيل في العضوية الأساسية مفتوح</h2>{std?.audience && <p>{std.audience}</p>}</div>
+      <div class="now-a">
+        <a class="btn" href={page('membership', path) + '#join'}>انضم للنادي</a>
+        {next && <a class="now-l" href={page(`events/${next.slug}`, path)} data-now-ev data-date={iso(next.date)}><span>الفعالية القادمة:</span> <span>{next.title}</span></a>}
+      </div>
+    </div>
+  )}
+  {!joinOpen && next && (
+    <div class="now-b" data-now-ev data-date={iso(next.date)}>
+      <div class="now-t"><p class="now-s">الفعالية القادمة</p><h2><a href={page(`events/${next.slug}`, path)}>{next.title}</a></h2><p>{line.map((x, i) => <>{i > 0 && ' · '}<span>{x}</span></>)}</p></div>
+      <div class="now-a">
+        {canReg
+          ? <a class="btn" href={next.registerUrl} rel="noopener">سجّل في الفعالية</a>
+          : <a class="btn" href={page(`events/${next.slug}`, path)}>تفاصيل الفعالية</a>}
+        <AddCal e={next} />
+      </div>
+    </div>
+  )}
+  {!joinOpen && (
+    <div class="now-b" data-now-idle hidden={Boolean(next)}>
+      <div class="now-t"><h2>التسجيل في العضوية الأساسية مغلق حاليًا</h2>{std?.points[0] && <p>{std.points[0]}</p>}</div>
+      <div class="now-a"><Notify /><a class="now-l" href={feed}>اشترك في تقويم النادي</a></div>
+    </div>
+  )}
+</section>
+<script is:inline>
+  (function () {
+    var box = document.querySelector('[data-now]'); if (!box) return;
+    var today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10), idle = box.querySelector('[data-now-idle]');
+    [].forEach.call(box.querySelectorAll('[data-now-ev]'), function (el) {
+      if (el.getAttribute('data-date') >= today) return;
+      el.hidden = true; if (idle) idle.hidden = false;
+    });
+  })();
+</script>

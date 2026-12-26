@@ -80,8 +80,82 @@ html.look-modern.js-motion .badge.open { background-image: linear-gradient(110de
   .odo-r { transition: none; }
 }
 
-/* مبدّل المقارنة بين الشكلين في شريط «نسخة أولية» (Base.astro: .lk2). */
-.draft .lk2 { display: inline-flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.draft .lk2 a { color: inherit; text-decoration: none; padding: .15rem .7rem; border: 1px solid currentColor; border-radius: 999px; line-height: 1.6; }
-.draft .lk2 a[aria-current="page"] { background: var(--on-citrus); color: var(--citrus); border-color: var(--on-citrus); }
-.draft .lk2 a:focus-visible { outline: 2px solid var(--on-citrus); outline-offset: 2px; }
+/* شريط المقارنة في «نسخة أولية» (Base.astro): ثلاثة صفوف، وزر يخفيها. على الجوال كل صف سطر واحد. */
+.draft .wrap > span { flex: 1 1 0; min-width: 0; }
+.draft .lk2 { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px .6rem; }
+.draft .lk2[hidden], .draft .lk-t[hidden] { display: none; }
+.draft .lk-r { display: contents; }
+.draft .lk-r b { font-weight: 700; }
+.draft .lk-r span { display: flex; flex-wrap: wrap; gap: 4px; }
+.draft .lk2 a { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; min-height: 32px; padding: 0 .7rem; color: inherit; text-decoration: none; border: 1px solid currentColor; border-radius: 999px; line-height: 1.3; }
+html .site .draft .lk2 a[aria-current="page"] { background: var(--on-citrus); color: var(--citrus); border-color: var(--on-citrus); }
+html.look-crowd .site .draft .lk2 a[aria-current="page"] { background: var(--citrus); color: var(--on-citrus); border-color: var(--citrus); } /* شريط «الحشد» داكن */
+.draft .lk-t { min-height: 32px; padding: 0 .25rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+.draft :is(.lk2 a, .lk-t):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.draft .lk-show, .draft.lk-off .lk-hide { display: none; }
+.draft.lk-off .lk-show { display: inline; }
+@media (max-width: 900px) {
+  .draft .wrap { gap: 2px .75rem; }
+  .draft { font-size: .8125rem; }
+  .draft .wrap > span { font-size: .75rem; line-height: 1.45; }
+  .draft.lk-off .wrap > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .draft .lk2 { flex: 0 0 100%; grid-template-columns: 4.1rem minmax(0, 1fr); column-gap: 6px; }
+  .draft .lk-r b { font-size: .75rem; line-height: 1.3; }
+  .draft .lk2 a { flex: 1 1 auto; padding: 0 .4rem; }
+}
+@media (max-width: 600px) { .site.en .draft .lk2 { grid-template-columns: minmax(0, 1fr); } } /* الأسماء الإنجليزية أطول: عنوان الصف فوقه */
+
+/* ideas-only: من هنا لـ ideas-end ينزل في نسخ «مع الأفكار الإبداعية» بس (astro.config.mjs) */
+/* ===== «لوحة الشهر» و«إعلان الواجهة» (فكرتا ربى، نسخ «مع الأفكار الإبداعية» فقط) =====
+   هنا الهيكل المشترك وتصميم شكل الفيديو. قمة داكنة في peak.css، والورقة في note.css، وفخم في luxe.css. */
+html.ideas :is(.spot-hn, .spot-an) [hidden] { display: none; }
+html.ideas :is(.spot-hn, .spot-an) :is(p, h2, h3) { margin: 0; overflow-wrap: anywhere; }
+html.ideas .spot-hn [data-car] { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+html.ideas .spot-hn [data-car]::-webkit-scrollbar { display: none; }
+html.ideas .spot-hn [data-car] > li { flex: none; min-width: 0; scroll-snap-align: start; }
+html.ideas .spot-hn header { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; }
+html.ideas .spot-hn header > p { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+html.ideas .spot-hn header em { margin-inline-start: .6rem; }
+@media (max-width: 600px) { html.ideas .spot-hn header { display: grid; grid-template-columns: minmax(0, 1fr) auto; } html.ideas .spot-hn [data-car-nav] { grid-column: 2; grid-row: 1 / span 2; } }
+html.ideas .spot-hn [data-car-nav]:not([hidden]) { display: flex; gap: .5rem; margin-inline-start: auto; }
+html.ideas .spot-hn [data-car-nav] button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; font: inherit; cursor: pointer; }
+html.ideas .spot-hn [data-car-nav] svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+html.ideas .site.en .spot-hn [data-car-nav] svg { transform: scaleX(-1); }
+
+/* شكل الفيديو: الإعلان لوح بزوايا مقصوصة فوق الواجهة، والبطاقات تدور: اللي في النص أكبر والباقي يميل وراها */
+html.ideas.look-modern .m-an { margin: 12px 12px 0; padding: .9rem 1.4rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: .5rem 1.5rem; align-items: center; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); background: var(--mint); color: var(--ink); }
+html.ideas.look-modern .m-an .k { display: inline-flex; align-items: center; gap: .5rem; font-weight: 500; font-size: .9375rem; color: var(--on-citrus); background: var(--citrus); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); padding: .1rem 1.1rem; }
+html.ideas.look-modern .m-an .t { font-size: 1.1875rem; font-weight: 500; line-height: 1.5; color: var(--head); }
+html.ideas.look-modern .m-an :is(.x, .d) { color: var(--muted); font-size: .9375rem; }
+html.ideas.look-modern .site .m-an .go { padding: .6rem 1.9rem; clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%); background: var(--green); color: var(--white); font-weight: 500; text-align: center; text-decoration: none; }
+html.ideas.look-modern .site .m-an .go:hover { background: var(--emerald); }
+html.ideas.look-modern .site .m-an .go:focus-visible { clip-path: none; outline-color: var(--emerald); }
+html.ideas.look-modern .m-eg { font-style: normal; font-size: .8125rem; font-weight: 500; border: 1px dashed currentColor; padding: 0 .7rem; }
+html.ideas.look-modern .m-hn { padding-block: clamp(3.5rem, 2.5rem + 5vw, 6.5rem) 0; overflow: hidden; }
+html.ideas.look-modern .m-hn-hd { width: 100%; max-width: var(--w); margin-inline: auto; padding-inline: 16px; }
+html.ideas.look-modern .m-hn-hd h2 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.625rem); font-weight: 500; line-height: 1.3; color: var(--head); }
+html.ideas.look-modern .m-hn-mo { font-size: 1.125rem; color: var(--muted); }
+html.ideas.look-modern .m-hn-nav button { border: 0; border-radius: 50%; background: var(--mint); color: var(--head); }
+html.ideas.look-modern .m-hn-nav button:hover { background: var(--citrus); color: var(--on-citrus); }
+html.ideas.look-modern .m-hn .m-hn-list { --cw: min(18.5rem, 74vw); gap: 1rem; padding: 1.75rem calc(50% - var(--cw) / 2) 2rem; perspective: 1100px; }
+html.ideas.look-modern .m-hn .m-hn-card { position: relative; width: var(--cw); aspect-ratio: 4 / 5; scroll-snap-align: center; overflow: hidden; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); color: var(--white); background: radial-gradient(120% 90% at 50% 0%, var(--green-hi) 0%, var(--emerald) 62%, var(--on-citrus) 100%); }
+html.ideas.look-modern .m-hn-card .ph { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 34%; }
+html.ideas.look-modern .m-hn-card .ph:has(img:not(.mk)) { padding: 0; }
+html.ideas.look-modern .m-hn-card .ph img:not(.mk) { width: 100%; height: 100%; object-fit: cover; }
+html.ideas.look-modern .m-hn-card .ph .mk { width: 42%; filter: brightness(0) invert(1); opacity: .9; }
+html.ideas.look-modern .m-hn-card .tx { position: absolute; inset-inline: 0; bottom: 0; display: grid; gap: .15rem; justify-items: start; padding: 4.5rem 1.4rem 1.4rem; background: linear-gradient(transparent, rgba(3, 40, 23, .88) 48%); }
+html.ideas.look-modern .m-hn-card .k { margin-bottom: .35rem; padding: 0 1rem; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); background: var(--pastel); color: var(--on-citrus); font-size: .875rem; font-weight: 500; }
+html.ideas.look-modern .m-hn-card.lead .k { background: var(--citrus); }
+html.ideas.look-modern .m-hn-card h3 { font-size: 1.4375rem; font-weight: 500; line-height: 1.4; color: var(--white); }
+html.ideas.look-modern .m-hn-card :is(.u, .w) { font-size: .9375rem; line-height: 1.6; color: rgba(255, 255, 255, .88); }
+@media (max-width: 760px) {
+  html.ideas.look-modern .m-an { margin: 8px 8px 0; grid-template-columns: minmax(0, 1fr) auto; padding: 1rem; }
+  html.ideas.look-modern .m-an .k { justify-self: start; } html.ideas.look-modern .m-an .d { grid-row: 1; grid-column: 2; }
+  html.ideas.look-modern .m-an :is(.b, .go) { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.ideas.look-modern .m-hn .m-hn-card { transform: scale(.88) rotateY(calc(var(--turn, 1) * 16deg)); transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+  html.ideas.look-modern .m-hn .m-hn-card.on ~ .m-hn-card { --turn: -1; }
+  html.ideas.look-modern .m-hn .m-hn-card.on { transform: none; }
+}
+/* ideas-end */

@@ -288,3 +288,54 @@ html.look-peak .pk main .st h2 .ico { display: none; }
 html.look-peak .pk main :is(.sec.mint, .band.mint, .sec.paper) { background: var(--pk-bg); }
 html.look-peak .pk main :is(.sec.mint, .sec.paper) .mc.w { background: var(--card); }
 html.look-peak .pk main .cats a[aria-selected="true"] { border-bottom-color: var(--lime); font-weight: 700; }
+
+/* ideas-only: من هنا لـ ideas-end ينزل في نسخ «مع الأفكار الإبداعية» بس (astro.config.mjs) */
+/* ===== «إعلان الواجهة» و«لوحة الشهر» في قمة داكنة (نسخة «مع الأفكار الإبداعية» فقط) =====
+   الإعلان شريط داكن فوق القمة بعرض الصفحة، والقائمة الجانبية الشفافة تمر فوقه (ارتفاعه --spot-an من src/scripts/spot.js). */
+html.ideas.look-peak .pk-an { position: relative; margin-inline-start: calc(-1 * var(--side)); padding: 14px 56px 19px; padding-inline-start: calc(var(--side) + 56px); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px 26px; align-items: center; background: var(--on-citrus); color: var(--white); }
+html.ideas.look-peak .pk-an::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 5px; background: var(--citrus); transform-origin: right; }
+html.ideas.look-peak .pk-an .k { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--citrus); }
+html.ideas.look-peak .pk-an .t { font-size: 1.1875rem; font-weight: 700; line-height: 1.5; }
+html.ideas.look-peak .pk-an .x { font-size: .9375rem; line-height: 1.6; color: var(--pastel); }
+html.ideas.look-peak .pk-an .d { font-size: .9375rem; color: var(--pastel); }
+html.ideas.look-peak .site .pk-an .go { padding: 9px 24px; background: var(--citrus); color: var(--on-citrus); font-weight: 700; text-align: center; text-decoration: none; }
+html.ideas.look-peak .site .pk-an .go:hover { background: var(--white); }
+html.ideas.look-peak .pk-eg { font-style: normal; font-size: .84rem; font-weight: 700; padding: 0 10px; border: 1px dashed currentColor; }
+html.ideas.look-peak.side-off .pk-an { margin-inline-start: 0; padding-top: 76px; padding-inline-start: 56px; }
+html.ideas.look-peak.side-off.has-an .pk-hero .in { padding-top: 40px; }
+@media (min-width: 901px) { html.ideas.look-peak .pk.home .side .dk { height: calc(var(--pk-h) + var(--spot-an, 0px)); } }
+
+html.ideas.look-peak .pk-hn-in { padding: 44px 56px 56px; }
+html.ideas.look-peak .pk-hn .pk-hn-hd { position: relative; border-bottom: 2px solid var(--pk-ink); padding-bottom: 8px; }
+html.ideas.look-peak .pk-hn-hd::after { content: ''; position: absolute; inset-inline-start: 0; bottom: -2px; width: 120px; height: 4px; background: var(--citrus); }
+html.ideas.look-peak .pk-hn-hd h2 { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); font-weight: 700; line-height: 1.3; color: var(--pk-ink); }
+html.ideas.look-peak .pk-hn-mo { font-weight: 700; color: var(--link); }
+html.ideas.look-peak .pk-hn-nav button { border: 1px solid var(--line); background: var(--card); color: var(--pk-ink); }
+html.ideas.look-peak .pk-hn-nav button:hover { background: var(--emerald); border-color: var(--emerald); color: var(--white); }
+html.ideas.look-peak .pk-hn .pk-hn-list { gap: 18px; margin-top: 20px; }
+html.ideas.look-peak .pk-hn .pk-hn-card { width: min(27rem, 100%); display: grid; grid-template-columns: 42% minmax(0, 1fr); min-height: 13.5rem; background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+html.ideas.look-peak .pk-hn-card .ph { position: relative; display: grid; place-items: center; background: var(--mint); }
+html.ideas.look-peak .pk-hn-card .ph img:not(.mk) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html.ideas.look-peak .pk-hn-card .ph .mk { width: 84px; }
+html.ideas.look-peak .pk-hn-card .tx { display: grid; align-content: center; justify-items: start; gap: 4px; padding: 18px 20px; }
+html.ideas.look-peak .pk-hn-card .k { margin-bottom: 6px; padding: 1px 12px; background: var(--pastel); color: var(--on-citrus); font-size: .875rem; font-weight: 700; }
+html.ideas.look-peak .pk-hn-card h3 { font-size: 1.3125rem; font-weight: 700; line-height: 1.45; color: var(--pk-ink); }
+html.ideas.look-peak .pk-hn-card .u { color: var(--muted); font-size: .9375rem; }
+html.ideas.look-peak .pk-hn-card .w { font-size: .9375rem; line-height: 1.65; }
+html.ideas.look-peak .pk-hn-card.lead { background: var(--emerald); border-color: var(--emerald); color: var(--white); }
+html.ideas.look-peak .pk-hn-card.lead h3 { color: var(--white); }
+html.ideas.look-peak .pk-hn-card.lead .u { color: var(--pastel); }
+html.ideas.look-peak .pk-hn-card.lead .k { background: var(--citrus); }
+@media (max-width: 900px) {
+  html.ideas.look-peak .pk-an, html.ideas.look-peak.side-off .pk-an { margin-inline-start: 0; padding: 78px 18px 21px; grid-template-columns: minmax(0, 1fr) auto; }
+  html.ideas.look-peak .pk-an .d { grid-row: 1; grid-column: 2; }
+  html.ideas.look-peak .pk-an :is(.b, .go) { grid-column: 1 / -1; }
+  html.ideas.look-peak .site .pk-an .go { margin-top: 6px; }
+  html.ideas.look-peak.has-an .pk-hero .in { padding-top: 24px; }
+  html.ideas.look-peak .pk-hn-in { padding: 28px 16px 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.ideas.look-peak.js-motion .pk-an::after { animation: pk-draw 1s .3s cubic-bezier(.65, 0, .35, 1) both; }
+  html.ideas.look-peak .site .pk-an .go, html.ideas.look-peak .pk-hn-nav button { transition: background-color .25s, color .25s; }
+}
+/* ideas-end */

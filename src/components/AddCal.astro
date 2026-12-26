@@ -8,7 +8,7 @@ const { e, tone = 'light' } = Astro.props;
 const path = Astro.url.pathname;
 ---
 <details class={`addcal ${tone}`} data-upcoming>
-  <summary><Icon name="calendar" />أضف لتقويمك</summary>
+  <summary><Icon name="calendar" />أضف إلى تقويمك</summary>
   <div class="opts">
     <a href={gcal(e)} target="_blank" rel="noopener">تقويم Google</a>
     <a href={asset(`events/${e.slug}.ics`, path)}>آبل وأوتلوك</a>

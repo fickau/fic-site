@@ -1,0 +1,16 @@
+---
+// صورة الشخص في البطاقة والنافذة. من ما له صورة يظهر مكانه رمز السهم، وفي «الحشد» مجسم بلا وجه من نفس الحشد.
+import { getEntry } from 'astro:content';
+import { asset } from '../lib/url';
+import { lookOf } from '../lib/looks';
+interface Props { photo?: string; alt?: string; kind?: 'std' | 'exp' | 'alm'; sizes: string }
+const { photo, alt = '', kind = 'std', sizes } = Astro.props;
+const path = Astro.url.pathname;
+const crowd = lookOf((await getEntry('site', 'index'))?.data.look) === 'crowd';
+const fig = { std: '#cr-g', alm: '#cr-g-alm', exp: '#cr-g-exp' }[kind];
+---
+{photo
+  ? <img class="pp-im" src={asset(photo, path)} alt={alt} width="800" height="1000" sizes={sizes} loading="lazy" />
+  : crowd
+    ? <svg class="pp-fig" viewBox="-17 -47 34 42.5" width="136" height="170" aria-hidden="true"><use href={fig} class={kind} /></svg>
+    : <img class="pp-mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}

@@ -1,16 +1,21 @@
 // لوحة التحرير. تشغيلها: ASTRO_ENABLE_KEYSTATIC=true npm run dev ثم افتح /keystatic
 import { config, collection, singleton, fields } from '@keystatic/core';
+import { KINDS } from './src/lib/kinds';
 
 const pair = (a: string, b: string) =>
   fields.array(fields.object({ title: fields.text({ label: a }), body: fields.text({ label: b, multiline: true }) }), {
     label: 'العناصر', itemLabel: (p) => p.fields.title.value,
   });
 
+const list = (label: string) =>
+  fields.array(fields.object({ title: fields.text({ label: 'الاسم' }), count: fields.integer({ label: 'عدد الحضور' }) }), { label, itemLabel: (p) => `${p.fields.title.value}: ${p.fields.count.value ?? ''}` });
+const counted = Object.fromEntries(KINDS.map((k) => [k.list, list(k.title)])) as Record<(typeof KINDS)[number]['list'], ReturnType<typeof list>>;
+
 export default config({
   storage: { kind: 'local' },
   ui: {
     brand: { name: 'نادي التمويل والاستثمار' },
-    navigation: { 'المحتوى الدوري': ['newsletter', 'events', 'news', 'articles', 'quotes'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
+    navigation: { 'المحتوى الدوري': ['announcements', 'newsletter', 'events', 'news', 'articles', 'quotes', 'honors'], 'صفحات ثابتة': ['about', 'record', 'programs', 'team', 'members', 'boards', 'membership', 'partners', 'quiz', 'i18n'], 'الإعدادات': ['site'] },
   },
   collections: {
     newsletter: collection({
@@ -20,7 +25,7 @@ export default config({
       format: { data: 'yaml' },
       columns: ['title', 'date'],
       schema: {
-        slug: fields.text({ label: 'رقم العدد في الرابط', description: 'مثال: 20', validation: { isRequired: true } }),
+        slug: fields.text({ label: 'رقم العدد في الرابط', description: 'مثال: 2', validation: { isRequired: true } }),
         issue: fields.integer({ label: 'رقم العدد', validation: { isRequired: true } }),
         date: fields.date({ label: 'تاريخ العدد', validation: { isRequired: true } }),
         title: fields.text({ label: 'عنوان العدد', validation: { isRequired: true, length: { min: 5, max: 120 } } }),
@@ -65,6 +70,7 @@ export default config({
       schema: {
         slug: fields.text({ label: 'اسم قصير بالإنجليزي للرابط', validation: { isRequired: true } }),
         title: fields.text({ label: 'اسم الفعالية', validation: { isRequired: true } }),
+        kind: fields.select({ label: 'النوع', description: 'يحدد قسمها في صفحة الفعاليات.', defaultValue: 'meeting', options: KINDS.map((k) => ({ label: k.one, value: k.key })) }),
         date: fields.date({ label: 'التاريخ', validation: { isRequired: true } }),
         time: fields.text({ label: 'الوقت', description: 'اكتبه بهذا الشكل حتى يدخل التقويم صحيحًا: 7:00 مساءً، أو 1:15 – 2:15 مساءً. أي صيغة أخرى تظهر في الموقع عادي وتدخل التقويم «طوال اليوم».' }),
         place: fields.text({ label: 'المكان' }),
@@ -92,6 +98,7 @@ export default config({
         slug: fields.text({ label: 'اسم قصير بالإنجليزي للرابط', validation: { isRequired: true } }),
         title: fields.text({ label: 'العنوان', validation: { isRequired: true, length: { min: 5, max: 120 } } }),
         kind: fields.select({ label: 'النوع', defaultValue: 'مقال', options: [{ label: 'بحث', value: 'بحث' }, { label: 'تقرير', value: 'تقرير' }, { label: 'مقال', value: 'مقال' }] }),
+        typeLine: fields.text({ label: 'سطر النوع كما هو على الغلاف (اختياري)', description: 'مثل: بحث · تحليل مالي ومحاسبي' }),
         date: fields.date({ label: 'تاريخ النشر', validation: { isRequired: true } }),
         author: fields.text({ label: 'الجهة أو الكاتب (يظهر في البطاقة)', description: 'مثل: لجنة الأبحاث' }),
         authors: fields.array(fields.object({ name: fields.text({ label: 'الاسم' }), url: fields.url({ label: 'رابط حسابه (اختياري)', description: 'لينكدإن أو X مثلًا' }) }), { label: 'إعداد وكتابة', itemLabel: (p) => p.fields.name.value }),
@@ -113,6 +120,23 @@ export default config({
         name: fields.text({ label: 'اسم البرنامج', validation: { isRequired: true } }),
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
         summary: fields.text({ label: 'وصف البرنامج', multiline: true, validation: { isRequired: true } }),
+      },
+    }),
+    announcements: collection({
+      label: 'إعلانات الواجهة',
+      slugField: 'title',
+      path: 'src/content/announcements/*',
+      format: { data: 'yaml' },
+      schema: {
+        title: fields.slug({ name: { label: 'عنوان الإعلان' } }),
+        text: fields.text({ label: 'النص', multiline: true }),
+        link: fields.text({ label: 'الرابط', description: 'اسم صفحة في الموقع (مثل membership) أو رابط كامل يبدأ بـ https' }),
+        linkLabel: fields.text({ label: 'نص الزر', description: 'مثل: سجّل الآن' }),
+        image: fields.image({ label: 'صورة (اختياري)', directory: 'public/images/announcements', publicPath: 'images/announcements/' }),
+        order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
+        active: fields.checkbox({ label: 'ظاهر في الموقع', defaultValue: true }),
+        from: fields.date({ label: 'يظهر من يوم (اختياري)', description: 'لو تُرك فارغًا يظهر الإعلان من الحين.' }),
+        until: fields.date({ label: 'إلى يوم (اختياري)', description: 'آخر يوم يظهر فيه الإعلان، وبعده يختفي لحاله. لو تُرك فارغًا يبقى لين يُلغى تفعيله.' }),
       },
     }),
     photos: collection({
@@ -160,6 +184,23 @@ export default config({
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
       },
     }),
+    honors: collection({
+      label: 'عضو وقائد الشهر',
+      slugField: 'slug',
+      path: 'src/content/honors/*',
+      format: { data: 'yaml' },
+      columns: ['name', 'month'],
+      schema: {
+        slug: fields.text({ label: 'اسم قصير بالإنجليزي', description: 'للملف فقط، ما يظهر في الموقع. مثال: 2027-01-member', validation: { isRequired: true } }),
+        month: fields.text({ label: 'الشهر', description: 'السنة ثم الشهر بهذا الشكل: 2027-01. تظهر البطاقة طول هذا الشهر، وتختفي لحالها أول الشهر اللي بعده.', validation: { isRequired: true, pattern: { regex: /^\d{4}-(0[1-9]|1[0-2])$/, message: 'اكتبه بهذا الشكل: 2027-01' } } }),
+        kind: fields.select({ label: 'النوع', defaultValue: 'member', options: [{ label: 'عضو الشهر', value: 'member' }, { label: 'قائد الشهر', value: 'leader' }] }),
+        name: fields.text({ label: 'الاسم', validation: { isRequired: true } }),
+        unit: fields.text({ label: 'القسم أو اللجنة', description: 'مثال: قسم الإعلام', validation: { isRequired: true } }),
+        why: fields.text({ label: 'سبب الاختيار في سطر (اختياري)', validation: { length: { max: 140 } } }),
+        photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', description: 'صورة طولية، والوجه في النص. لو تُركت فارغة يظهر شعار النادي.', directory: 'public/images/honors', publicPath: 'images/honors/' }),
+        consent: fields.checkbox({ label: 'وافق صاحبها على نشر صورته', description: 'بدون هذه العلامة ما تظهر الصورة في الموقع.', defaultValue: false }),
+      },
+    }),
     news: collection({
       label: 'الأخبار',
       slugField: 'slug',
@@ -187,7 +228,7 @@ export default config({
         }),
         order: fields.integer({ label: 'الترتيب', defaultValue: 1 }),
         mandate: fields.text({ label: 'مهمة القسم في سطر' }),
-        members: fields.array(fields.object({ role: fields.text({ label: 'المنصب' }), name: fields.text({ label: 'الاسم' }), photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/team', publicPath: 'images/team/' }), bio: fields.text({ label: 'السيرة الذاتية المختصرة (تظهر لما يضغط الزائر على الصورة)', multiline: true }) }), { label: 'الأعضاء', itemLabel: (p) => `${p.fields.role.value}: ${p.fields.name.value}` }),
+        members: fields.array(fields.object({ role: fields.text({ label: 'المنصب' }), name: fields.text({ label: 'الاسم' }), photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/team', publicPath: 'images/team/' }), bio: fields.text({ label: 'السيرة الذاتية المختصرة (تظهر لما يضغط الزائر على الصورة)', multiline: true }), link: fields.url({ label: 'رابط لينكدإن (اختياري)' }), cv: fields.file({ label: 'السيرة الذاتية PDF (اختياري)', directory: 'public/cv', publicPath: 'cv/' }) }), { label: 'الأعضاء', itemLabel: (p) => `${p.fields.role.value}: ${p.fields.name.value}` }),
       },
     }),
     boards: collection({
@@ -206,6 +247,7 @@ export default config({
           role: fields.text({ label: 'الصفة أو المنصب' }),
           photo: fields.image({ label: 'الصورة (اختياري، بموافقة صاحبها)', directory: 'public/images/boards', publicPath: 'images/boards/' }),
           bio: fields.text({ label: 'النبذة (تظهر لما يضغط الزائر على البطاقة)', multiline: true }),
+          link: fields.url({ label: 'رابط لينكدإن (اختياري)' }),
           certs: fields.array(fields.object({ title: fields.text({ label: 'الشهادة' }), issuer: fields.text({ label: 'الجهة المانحة' }) }), { label: 'الشهادات المهنية', itemLabel: (p) => p.fields.title.value }),
           licenses: fields.array(fields.object({ title: fields.text({ label: 'الترخيص' }), issuer: fields.text({ label: 'الجهة المانحة' }) }), { label: 'التراخيص المهنية', itemLabel: (p) => p.fields.title.value }),
         }), { label: 'الأعضاء', itemLabel: (p) => p.fields.name.value }),
@@ -250,12 +292,21 @@ export default config({
       format: { data: 'yaml' },
       schema: {
         showDraftBanner: fields.checkbox({ label: 'إظهار شريط «نسخة أولية»', defaultValue: false }),
-        look: fields.select({ label: 'شكل الموقع', description: 'قمة داكنة: الشكل 4. فيديو: الشكل العصري. الحي: حي مرسوم، كل لقاء برج. الحشد: 151 مجسمًا يمشون مع التمرير. السهم: سهم النادي مجسّم فوق الحي، ارتفاعه حضور اللقاءات. الأعماق: غوصة من السطح للقاع، كل سمكة حضور واحد. اللعبة: مرحلة تمشيها، وكل عملة حضور.', options: [{ label: 'قمة داكنة', value: 'peak' }, { label: 'فيديو', value: 'modern' }, { label: 'الحي', value: 'city' }, { label: 'الحشد', value: 'crowd' }, { label: 'السهم', value: 'rise' }, { label: 'الأعماق', value: 'deep' }, { label: 'اللعبة', value: 'game' }], defaultValue: 'peak' }),
+        look: fields.select({ label: 'شكل الموقع', description: 'فيديو: الشكل العصري. فخم: واجهة سينمائية. الحشد: مجسم لكل عضو يمشي مع التمرير. السهم: سهم النادي مجسّم فوق الحي. الخط: خط واحد متصل يمشي مع التمرير. الهوية: أسهم الشعار مجسّمة وبطاقات البوستات وخلفياتها.', options: [{ label: 'فيديو', value: 'modern' }, { label: 'فخم', value: 'luxe' }, { label: 'الحشد', value: 'crowd' }, { label: 'السهم', value: 'rise' }, { label: 'الخط', value: 'line' }, { label: 'الهوية', value: 'brand' }], defaultValue: 'modern' }),
         social: fields.object({ x: fields.url({ label: 'حساب X' }), instagram: fields.url({ label: 'حساب إنستقرام' }), tiktok: fields.url({ label: 'حساب تيك توك' }), linkedin: fields.url({ label: 'حساب لينكدإن' }) }, { label: 'حسابات النادي' }),
         newsletterSignupUrl: fields.url({ label: 'رابط الاشتراك بالبريد في النشرة' }),
         contactFormUrl: fields.url({ label: 'رابط نموذج التواصل' }),
         notifyUrl: fields.url({ label: 'رابط نموذج «نبّهني لما يفتح التقديم»', description: 'اختياري. نموذج يجمع بريد من يريد التنبيه عند فتح العضويات (مثل Google Forms). لو تُرك فارغًا يفتح الزر رسالة بريد جاهزة إلى بريد النادي.' }),
-        stats: fields.array(fields.object({ value: fields.text({ label: 'الرقم' }), label: fields.text({ label: 'الوصف' }), labelEn: fields.text({ label: 'الوصف بالإنجليزية (للصفحة الإنجليزية)' }) }), { label: 'أرقام النادي في الرئيسية (تظهر من رقمين فأكثر)', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }),
+        stats: fields.array(fields.object({ from: fields.select({ label: 'مصدر الرقم', defaultValue: 'text', options: [{ label: 'أكتبه في خانة «الرقم»', value: 'text' }, { label: 'عدد اللقاءات (ينحسب)', value: 'meetings' }, { label: 'حضور اللقاءات (ينحسب)', value: 'attendance' }] }), value: fields.text({ label: 'الرقم', description: 'يُترك فارغًا لو الرقم ينحسب.' }), label: fields.text({ label: 'الوصف' }), labelEn: fields.text({ label: 'الوصف بالإنجليزية (للصفحة الإنجليزية)' }) }), { label: 'أرقام النادي في الرئيسية (تظهر من رقمين فأكثر)', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }),
+      },
+    }),
+    members: singleton({
+      label: 'أسماء الأعضاء',
+      path: 'src/content/members/index',
+      format: { data: 'yaml' },
+      schema: {
+        names: fields.text({ label: 'الأسماء، كل اسم في سطر', description: 'بموافقة أصحابها فقط. من له بطاقة في الهيكلة يُستثنى من الحشد تلقائيًا. لو فاضية يظهر مثال.', multiline: true }),
+        hide: fields.text({ label: 'أسماء تُستثنى يدويًا، كل اسم في سطر', description: 'للأسماء المتشابهة فقط: اكتب الاسم كما هو في القائمة فوق لمن له بطاقة في الهيكلة وما استُثني تلقائيًا.', multiline: true }),
       },
     }),
     about: singleton({
@@ -264,6 +315,12 @@ export default config({
       format: { data: 'yaml' },
       schema: {
         intro: fields.text({ label: 'نبذة عن النادي', multiline: true }),
+        whyJoin: pair('لماذا تنضم إلينا؟', 'الوصف'),
+        storyTitle: fields.text({ label: 'قصة التأسيس: العنوان' }),
+        storySub: fields.text({ label: 'قصة التأسيس: العنوان الفرعي' }),
+        story: fields.text({ label: 'قصة التأسيس: النص (كل فقرة في سطر، وآخر سطر هو الشعار)', multiline: true }),
+        storyMarks: fields.array(fields.text({ label: 'عبارة' }), { label: 'قصة التأسيس: عبارات تتظلّل بالأخضر (تنكتب حرفيًا مثل النص)', itemLabel: (p) => p.value }),
+        storyLabels: fields.array(fields.text({ label: 'عنوان الفصل' }), { label: 'قصة التأسيس: عناوين الفصول (بنفس ترتيب الفقرات)', itemLabel: (p) => p.value }),
         tagline: fields.text({ label: 'وصف النادي في سطر' }),
         base: fields.text({ label: 'المقر والإشراف', multiline: true }),
         milestones: fields.array(fields.text({ label: 'محطة' }), { label: 'محطات أولى', itemLabel: (p) => p.value }),
@@ -286,7 +343,7 @@ export default config({
         strategy: fields.object({
           period: fields.text({ label: 'فترة الاستراتيجية', defaultValue: '2027–2029' }),
           intro: fields.text({ label: 'مقدمة الاستراتيجية', multiline: true }),
-          figures: fields.array(fields.object({ value: fields.text({ label: 'الرقم' }), label: fields.text({ label: 'الوصف' }) }), { label: 'أرقام الاستراتيجية', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }),
+          figures: fields.array(fields.object({ from: fields.select({ label: 'مصدر الرقم', defaultValue: 'text', options: [{ label: 'أكتبه في خانة «الرقم»', value: 'text' }, { label: 'عدد اللقاءات (ينحسب)', value: 'meetings' }, { label: 'حضور اللقاءات (ينحسب)', value: 'attendance' }] }), value: fields.text({ label: 'الرقم', description: 'يُترك فارغًا لو الرقم ينحسب.' }), label: fields.text({ label: 'الوصف' }) }), { label: 'أرقام الاستراتيجية', itemLabel: (p) => `${p.fields.value.value} ${p.fields.label.value}` }),
           pillars: fields.array(fields.object({
             title: fields.text({ label: 'الركيزة' }),
             body: fields.text({ label: 'وصفها', multiline: true }),
@@ -343,12 +400,13 @@ export default config({
       },
     }),
     record: singleton({
-      label: 'أرقام اللقاءات',
+      label: 'أرقام الحضور',
       path: 'src/content/record/index',
       format: { data: 'yaml' },
       schema: {
         year: fields.integer({ label: 'السنة', defaultValue: 2026 }),
-        meetings: fields.array(fields.object({ title: fields.text({ label: 'اسم اللقاء' }), count: fields.integer({ label: 'عدد الحضور' }) }), { label: 'اللقاءات الموثقة', itemLabel: (p) => `${p.fields.title.value}: ${p.fields.count.value ?? ''}` }),
+        // قائمة لكل نوع (src/lib/kinds.ts)
+        ...counted,
       },
     }),
   },

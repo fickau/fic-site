@@ -109,10 +109,6 @@
    "en": "Back to the home page"
   },
   {
-   "ar": "نادٍ طلابي مركزي تابع لعمادة شؤون الطلاب بجامعة الملك عبدالعزيز، يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.",
-   "en": "A central student club under the Deanship of Student Affairs at King Abdulaziz University, bringing together students interested in finance and investment."
-  },
-  {
    "ar": "منصة X",
    "en": "X"
   },
@@ -205,8 +201,8 @@
    "en": "A knowledge and practice platform focused on producing knowledge, building talent, and growing professional relationships."
   },
   {
-   "ar": "نادي التمويل والاستثمار هو نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار. يسعى النادي لأن يكون منارة للحالمين، عبر إلهامهم لبناء وعي مالي حقيقي وتطوير مهاراتهم للمساهمة في تحقيق طموحات رؤية المملكة {}",
-   "en": "The Finance & Investment Club is a student club at King Abdulaziz University that brings together students interested in finance and investment. The club aims to be a beacon for dreamers, inspiring them to build real financial awareness and develop their skills to contribute to the ambitions of Saudi Vision {1}"
+   "ar": "يسعى نادي التمويل والاستثمار لأن يكون منارة للحالمين، عبر إلهامهم لبناء وعي مالي حقيقي وتطوير مهاراتهم للمساهمة في تحقيق طموحات رؤية المملكة {}",
+   "en": "The Finance & Investment Club aims to be a beacon for dreamers, inspiring them to build real financial awareness and develop their skills to help achieve the ambitions of Saudi Vision {1}"
   },
   {
    "ar": "عضوًا في {}",
@@ -589,7 +585,7 @@
    "en": "Contact form"
   },
   {
-   "ar": "اكتب رسالتك في النموذج، وتوصل مباشرة لبريد النادي.",
+   "ar": "اكتب رسالتك في النموذج، وستصل مباشرة إلى بريد النادي.",
    "en": "Write your message in the form and it goes straight to the club's inbox."
   },
   {
@@ -945,7 +941,7 @@
    "en": "Register for the event"
   },
   {
-   "ar": "أضف لتقويمك",
+   "ar": "أضف إلى تقويمك",
    "en": "Add to your calendar"
   },
   {
@@ -1045,6 +1041,10 @@
    "en": "Subscribe to the club's calendar once, and every new event appears in your phone's calendar by itself."
   },
   {
+   "ar": "اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.",
+   "en": "Subscribe to the club's calendar once, and every new event appears in your phone's calendar by itself."
+  },
+  {
    "ar": "اشترك في تقويم النادي",
    "en": "Subscribe to the club's calendar"
   },
@@ -1067,10 +1067,6 @@
   {
    "ar": "«خطوتك الاستثمارية» مع أبيان المالية",
    "en": "“Your Investment Step” with Abyan Capital"
-  },
-  {
-   "ar": "لقاء الإقناع في الأعمال",
-   "en": "Persuasion in business meeting"
   },
   {
    "ar": "«بوصلة الاستثمار» مع سهم كابيتال",
@@ -1105,8 +1101,8 @@
    "en": "average attendance per meeting"
   },
   {
-   "ar": "نادٍ طلابي بجامعة الملك عبدالعزيز يجمع المهتمين بالمال والاستثمار: نشرة أسبوعية، برامج، وعضويات للطلاب والخريجين والخبراء.",
-   "en": "A student club at King Abdulaziz University for those interested in finance and investment: a weekly newsletter, programs, and memberships for students, alumni and experts."
+   "ar": "نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: نشرة أسبوعية، برامج، وعضويات للطلاب والخريجين والخبراء.",
+   "en": "The Finance & Investment Club at King Abdulaziz University: a weekly newsletter, programs, and memberships for students, alumni and experts."
   },
   {
    "ar": "وعي",
@@ -1135,10 +1131,6 @@
   {
    "ar": "اقتصـــادٌ مزدهـــر",
    "en": "a thriving economy"
-  },
-  {
-   "ar": "نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.",
-   "en": "A student club at King Abdulaziz University that brings together students interested in finance and investment."
   },
   {
    "ar": "انضم للنادي",
@@ -1377,20 +1369,12 @@
    "en": "What the club offers"
   },
   {
-   "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}، {}",
-   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}"
-  },
-  {
    "ar": "اللقاء التعريفي: {}",
    "en": "Introductory meeting: {1}"
   },
   {
    "ar": "«خطوتك الاستثمارية» مع أبيان المالية: {}",
    "en": "“Your Investment Step” with Abyan Capital: {1}"
-  },
-  {
-   "ar": "لقاء الإقناع في الأعمال: {}",
-   "en": "Persuasion in business meeting: {1}"
   },
   {
    "ar": "«بوصلة الاستثمار» مع سهم كابيتال: {}",
@@ -1465,7 +1449,7 @@
    "en": "For experts and practitioners in finance and investment."
   },
   {
-   "ar": "نبّهني لما يفتح التقديم",
+   "ar": "نبّهني عند فتح التقديم",
    "en": "Notify me when applications open"
   },
   {
@@ -1589,11 +1573,19 @@
    "en": "Applications are currently closed. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
   },
   {
+   "ar": "التقديم مغلق حاليًا. اضغط «نبّهني» لنراسلك فور فتحه، وسيظهر رابط التقديم في هذه الصفحة حينها.",
+   "en": "Applications are currently closed. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
+  },
+  {
    "ar": "الزر يفتح رسالة جاهزة في بريدك. لو ما فتحت، راسلنا على",
    "en": "The button opens a ready-made message in your email. If it doesn't open, write to us at"
   },
   {
-   "ar": "نبّهني لما يفتح التقديم على العضوية",
+   "ar": "يفتح الزر رسالة جاهزة في بريدك. إن لم تُفتح، فراسلنا على",
+   "en": "The button opens a ready-made message in your email. If it doesn't open, write to us at"
+  },
+  {
+   "ar": "نبّهني عند فتح التقديم على العضوية",
    "en": "Notify me when membership applications open"
   },
   {
@@ -1601,7 +1593,7 @@
    "en": "Hello,"
   },
   {
-   "ar": "أرغب أن تنبّهوني عند فتح التقديم على عضوية النادي.",
+   "ar": "أرغب في أن تنبّهوني عند فتح التقديم على عضوية النادي.",
    "en": "Please notify me when applications for club membership open."
   },
   {
@@ -1793,6 +1785,266 @@
    "en": "Member affairs, attendance, and evaluation"
   },
   {
+   "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}",
+   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}"
+  },
+  {
+   "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}، {}",
+   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}"
+  },
+  {
+   "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}، {}، {}",
+   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}"
+  },
+  {
+   "ar": "حالة حضور في اللقاءات",
+   "en": "attendances at meetings"
+  },
+  {
+   "ar": "الدورات",
+   "en": "Courses"
+  },
+  {
+   "ar": "النقش",
+   "en": "The Engraving"
+  },
+  {
+   "ar": "اقلب الورقة",
+   "en": "Turn the sheet"
+  },
+  {
+   "ar": "ارجع للوجه",
+   "en": "Back to the front"
+  },
+  {
+   "ar": "الأعضاء",
+   "en": "Members"
+  },
+  {
+   "ar": "الأعضاء في {}",
+   "en": "Members in {1}"
+  },
+  {
+   "ar": "العضوية الأساسية: {}، عضوية الخريجين: {}، عضوية الخبراء: {}",
+   "en": "Standard membership: {1}, alumni membership: {2}, experts membership: {3}"
+  },
+  {
+   "ar": "لقاءات في {}",
+   "en": "meetings in {1}"
+  },
+  {
+   "ar": "لقاءً في {}",
+   "en": "meetings in {1}"
+  },
+  {
+   "ar": "{} حالة حضور",
+   "en": "{1} attendances"
+  },
+  {
+   "ar": "كل اللقاءات",
+   "en": "All meetings"
+  },
+  {
+   "ar": "دورة",
+   "en": "course"
+  },
+  {
+   "ar": "دورات",
+   "en": "courses"
+  },
+  {
+   "ar": "صفحة الدورة",
+   "en": "Course page"
+  },
+  {
+   "ar": "كل الدورات",
+   "en": "All courses"
+  },
+  {
+   "ar": "حالات الحضور في اللقاءات",
+   "en": "Attendances at meetings"
+  },
+  {
+   "ar": "حالات الحضور في الدورات",
+   "en": "Attendances at courses"
+  },
+  {
+   "ar": "حالات الحضور في {}",
+   "en": "Attendances in {1}"
+  },
+  {
+   "ar": "أعداد النشرة",
+   "en": "Newsletter issues"
+  },
+  {
+   "ar": "تفاصيل العضوية",
+   "en": "Membership details"
+  },
+  {
+   "ar": "{} لقاءات",
+   "en": "{1} meetings"
+  },
+  {
+   "ar": "{} لقاءات في {}",
+   "en": "{1} meetings in {2}"
+  },
+  {
+   "ar": "{} لقاءً",
+   "en": "{1} meetings"
+  },
+  {
+   "ar": "اللقاءات الأقدم: {}، وحضورها: {}",
+   "en": "Earlier meetings: {1}, attendance: {2}"
+  },
+  {
+   "ar": "مقارنة المسارات",
+   "en": "Track comparison"
+  },
+  {
+   "ar": "البند",
+   "en": "Item"
+  },
+  {
+   "ar": "التقديم",
+   "en": "Applications"
+  },
+  {
+   "ar": "الدورات:",
+   "en": "Courses:"
+  },
+  {
+   "ar": "الورش",
+   "en": "Workshops"
+  },
+  {
+   "ar": "الورش:",
+   "en": "Workshops:"
+  },
+  {
+   "ar": "الزيارات",
+   "en": "Visits"
+  },
+  {
+   "ar": "الزيارات:",
+   "en": "Visits:"
+  },
+  {
+   "ar": "عدد صدر من النشرة",
+   "en": "newsletter issue published"
+  },
+  {
+   "ar": "أعداد صدرت من النشرة",
+   "en": "newsletter issues published"
+  },
+  {
+   "ar": "دورات {} بالأرقام",
+   "en": "{1} courses in numbers"
+  },
+  {
+   "ar": "حالات الحضور في دورات {}",
+   "en": "Attendance at {1} courses"
+  },
+  {
+   "ar": "حالة حضور في دورتين",
+   "en": "attendances at two courses"
+  },
+  {
+   "ar": "حالة حضور في {} دورات",
+   "en": "attendances across {1} courses"
+  },
+  {
+   "ar": "حالة حضور في {} دورة",
+   "en": "attendances across {1} courses"
+  },
+  {
+   "ar": "متوسط الحضور للدورة",
+   "en": "average attendance per course"
+  },
+  {
+   "ar": "{} دورات",
+   "en": "{1} courses"
+  },
+  {
+   "ar": "{} دورة",
+   "en": "{1} courses"
+  },
+  {
+   "ar": "دورتين",
+   "en": "Two courses"
+  },
+  {
+   "ar": "ورش {} بالأرقام",
+   "en": "{1} workshops in numbers"
+  },
+  {
+   "ar": "حالات الحضور في ورش {}",
+   "en": "Attendance at {1} workshops"
+  },
+  {
+   "ar": "حالة حضور في ورشتين",
+   "en": "attendances at two workshops"
+  },
+  {
+   "ar": "حالة حضور في {} ورش",
+   "en": "attendances across {1} workshops"
+  },
+  {
+   "ar": "حالة حضور في {} ورشة",
+   "en": "attendances across {1} workshops"
+  },
+  {
+   "ar": "متوسط الحضور للورشة",
+   "en": "average attendance per workshop"
+  },
+  {
+   "ar": "{} ورش",
+   "en": "{1} workshops"
+  },
+  {
+   "ar": "{} ورشة",
+   "en": "{1} workshops"
+  },
+  {
+   "ar": "ورشتين",
+   "en": "Two workshops"
+  },
+  {
+   "ar": "زيارات {} بالأرقام",
+   "en": "{1} visits in numbers"
+  },
+  {
+   "ar": "حالات الحضور في زيارات {}",
+   "en": "Attendance at {1} visits"
+  },
+  {
+   "ar": "حالة حضور في زيارتين",
+   "en": "attendances at two visits"
+  },
+  {
+   "ar": "حالة حضور في {} زيارات",
+   "en": "attendances across {1} visits"
+  },
+  {
+   "ar": "حالة حضور في {} زيارة",
+   "en": "attendances across {1} visits"
+  },
+  {
+   "ar": "متوسط الحضور للزيارة",
+   "en": "average attendance per visit"
+  },
+  {
+   "ar": "{} زيارات",
+   "en": "{1} visits"
+  },
+  {
+   "ar": "{} زيارة",
+   "en": "{1} visits"
+  },
+  {
+   "ar": "زيارتين",
+   "en": "Two visits"
+  },
+  {
    "ar": "تاله الشريف",
    "en": "Tala Alsharif"
   },
@@ -1891,6 +2143,10 @@
   {
    "ar": "القائمة",
    "en": "Menu"
+  },
+  {
+   "ar": "صفحات القسم",
+   "en": "Pages in this section"
   },
   {
    "ar": "أقسام الموقع",
@@ -2049,11 +2305,15 @@
    "en": "Not sure where to start? Five questions place you on the line and suggest your next step."
   },
   {
+   "ar": "لا تعرف من أين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية.",
+   "en": "Not sure where to start? Five questions place you on the line and suggest your next step."
+  },
+  {
    "ar": "ابدأ الاختبار",
    "en": "Start the quiz"
   },
   {
-   "ar": "وين أنت على الخط؟ | نادي التمويل والاستثمار",
+   "ar": "أين أنت على الخط؟ | نادي التمويل والاستثمار",
    "en": "Where are you on the line? | Finance & Investment Club"
   },
   {
@@ -2061,7 +2321,7 @@
    "en": "A short quiz from the Finance & Investment Club: five questions that place you between awareness and prosperity, and suggest your next step."
   },
   {
-   "ar": "وين أنت على الخط؟",
+   "ar": "أين أنت على الخط؟",
    "en": "Where are you on the line?"
   },
   {
@@ -2073,7 +2333,7 @@
    "en": "Five short questions that place you between awareness and prosperity, and suggest your next step in the club."
   },
   {
-   "ar": "ويـــن أنـــت علـــى الخـــط؟",
+   "ar": "أيـــن أنـــت علـــى الخـــط؟",
    "en": "Where are you on the line?"
   },
   {
@@ -2097,7 +2357,7 @@
    "en": "I try to save if anything is left at the end of the month"
   },
   {
-   "ar": "أقتطع مبلغًا ثابتًا للادخار أول ما يصل",
+   "ar": "أقتطع مبلغًا ثابتًا للادخار فور وصوله",
    "en": "I set aside a fixed amount for saving as soon as it arrives"
   },
   {
@@ -2105,11 +2365,11 @@
    "en": "I split it by a plan: spending, saving, and investing"
   },
   {
-   "ar": "لو تعطّل جوالك اليوم واحتجت إصلاحه أو استبداله، من أين تدفع؟",
+   "ar": "لو تعطّل جوالك اليوم واحتجت إلى إصلاحه أو استبداله، من أين تدفع؟",
    "en": "If your phone broke today and you had to repair or replace it, where would the money come from?"
   },
   {
-   "ar": "أستلف أو أطلب من أهلي",
+   "ar": "أقترض أو أطلب من أهلي",
    "en": "I borrow or ask my family"
   },
   {
@@ -2169,7 +2429,7 @@
    "en": "If your investment lost {1} of its value in a single month, what would you do?"
   },
   {
-   "ar": "ليس عندي استثمار",
+   "ar": "ليس لديّ استثمار",
    "en": "I have no investments"
   },
   {
@@ -2185,19 +2445,19 @@
    "en": "I review why I bought, and decide on that, not on the price"
   },
   {
-   "ar": "أنا عند محطة «وعي» على خط نادي التمويل والاستثمار. وأنت وين؟",
+   "ar": "أنا عند محطة «وعي» على خط نادي التمويل والاستثمار. وأين أنت؟",
    "en": "I am at the “Awareness” station on the Finance & Investment Club line. Where are you?"
   },
   {
-   "ar": "أنا عند محطة «ادخار» على خط نادي التمويل والاستثمار. وأنت وين؟",
+   "ar": "أنا عند محطة «ادخار» على خط نادي التمويل والاستثمار. وأين أنت؟",
    "en": "I am at the “Saving” station on the Finance & Investment Club line. Where are you?"
   },
   {
-   "ar": "أنا عند محطة «استثمار» على خط نادي التمويل والاستثمار. وأنت وين؟",
+   "ar": "أنا عند محطة «استثمار» على خط نادي التمويل والاستثمار. وأين أنت؟",
    "en": "I am at the “Investing” station on the Finance & Investment Club line. Where are you?"
   },
   {
-   "ar": "أنا عند محطة «ازدهار» على خط نادي التمويل والاستثمار. وأنت وين؟",
+   "ar": "أنا عند محطة «ازدهار» على خط نادي التمويل والاستثمار. وأين أنت؟",
    "en": "I am at the “Prosperity” station on the Finance & Investment Club line. Where are you?"
   },
   {
@@ -2221,7 +2481,7 @@
    "en": "The start of the road, and its most important station. What you need now is to understand the basics before any financial decision."
   },
   {
-   "ar": "عندك عادة الادخار أو بدأت تبنيها. الخطوة التالية أن تفهم كيف يعمل المال المدّخر.",
+   "ar": "لديك عادة الادخار أو بدأت تبنيها. الخطوة التالية أن تفهم كيف يعمل المال المدّخر.",
    "en": "You have the saving habit, or you have started building it. The next step is to understand how saved money works."
   },
   {
@@ -2289,7 +2549,7 @@
    "en": "You get to know the basic concepts (income, spending, and saving) and why they all matter."
   },
   {
-   "ar": "تبني عادة الاقتطاع المنتظم، ويكون عندك مبلغ للطوارئ.",
+   "ar": "تبني عادة الاقتطاع المنتظم، ويكون لديك مبلغ للطوارئ.",
    "en": "You build the habit of setting money aside regularly, and you have an emergency fund."
   },
   {
@@ -2297,7 +2557,7 @@
    "en": "You choose your investment tools, and you read before you buy."
   },
   {
-   "ar": "تحلّل وتقيّم بنفسك، وتنقل ما تعرفه لغيرك.",
+   "ar": "تحلّل وتقيّم بنفسك، وتنقل ما تعرفه إلى غيرك.",
    "en": "You analyze and judge for yourself, and you pass on what you know."
   },
   {
@@ -2341,7 +2601,7 @@
    "en": "Plain"
   },
   {
-   "ar": "نزل ملف التقويم. افتحه ويضيف الموعد لتقويمك",
+   "ar": "تم تنزيل ملف التقويم. افتحه لإضافة الموعد إلى تقويمك",
    "en": "Calendar file downloaded. Open it to add the date to your calendar"
   },
   {
@@ -2489,6 +2749,70 @@
    "en": "Albums"
   },
   {
+   "ar": "لوحة الشهر",
+   "en": "Stars of the month"
+  },
+  {
+   "ar": "عضو الشهر",
+   "en": "Member of the month"
+  },
+  {
+   "ar": "قائد الشهر",
+   "en": "Leader of the month"
+  },
+  {
+   "ar": "مثال",
+   "en": "Sample"
+  },
+  {
+   "ar": "البطاقة السابقة",
+   "en": "Previous card"
+  },
+  {
+   "ar": "البطاقة التالية",
+   "en": "Next card"
+  },
+  {
+   "ar": "[اسم العضو]",
+   "en": "[Member name]"
+  },
+  {
+   "ar": "[اسم القائد]",
+   "en": "[Leader name]"
+  },
+  {
+   "ar": "[القسم أو اللجنة]",
+   "en": "[Department or committee]"
+  },
+  {
+   "ar": "[سبب الاختيار في سطر]",
+   "en": "[Why they were chosen, in one line]"
+  },
+  {
+   "ar": "[عنوان الإعلان]",
+   "en": "[Announcement title]"
+  },
+  {
+   "ar": "[سطر يشرح الإعلان]",
+   "en": "[One line about the announcement]"
+  },
+  {
+   "ar": "[نص الزر]",
+   "en": "[Button label]"
+  },
+  {
+   "ar": "حتى [تاريخ الانتهاء]",
+   "en": "Until [end date]"
+  },
+  {
+   "ar": "حتى {}",
+   "en": "Until {1}"
+  },
+  {
+   "ar": "التفاصيل",
+   "en": "Details"
+  },
+  {
    "ar": "مكتبة المعرفة",
    "en": "Knowledge library"
   },
@@ -2517,11 +2841,11 @@
    "en": "Event album"
   },
   {
-   "ar": "ما فيه فعاليات قادمة معلنة الحين",
+   "ar": "لا توجد فعاليات قادمة معلنة حاليًا",
    "en": "No upcoming events announced yet"
   },
   {
-   "ar": "أول ما نعلن فعالية تنزل هنا وفي حسابات النادي. إلى ذلك الوقت تقدر تشوف الفعاليات السابقة تحت، أو تتابعنا على X.",
+   "ar": "تُنشر كل فعالية جديدة هنا وفي حسابات النادي فور إعلانها. وإلى ذلك الوقت يمكنك تصفّح الفعاليات السابقة أدناه، أو متابعتنا على X.",
    "en": "New events appear here and on the club's accounts as soon as we announce them. Until then, browse the past events below or follow us on X."
   },
   {
@@ -2633,7 +2957,7 @@
    "en": "For King Abdulaziz University students of any major."
   },
   {
-   "ar": "نسخة تجربة: التقديم الرسمي يفتح مع بداية الترم، واللي ينرسل الحين ينحسب تجربة.",
+   "ar": "نسخة تجريبية: يُفتح التقديم الرسمي مع بداية الفصل الدراسي، وما يُرسل الآن يُعدّ تجربة.",
    "en": "Trial version: applications officially open at the start of the term. Anything sent now counts as a test."
   },
   {
@@ -2669,7 +2993,7 @@
    "en": "Enter your major"
   },
   {
-   "ar": "القسم اللي تبي تنضم له",
+   "ar": "القسم الذي تريد الانضمام إليه",
    "en": "Department you want to join"
   },
   {
@@ -2677,7 +3001,7 @@
    "en": "Choose a department"
   },
   {
-   "ar": "اختر قسم",
+   "ar": "اختر قسمًا",
    "en": "Choose a department"
   },
   {
@@ -2705,7 +3029,7 @@
    "en": "Research"
   },
   {
-   "ar": "اترك هذي الخانة فاضية",
+   "ar": "اترك هذه الخانة فارغة",
    "en": "Leave this field empty"
   },
   {
@@ -2713,15 +3037,15 @@
    "en": "Send your application"
   },
   {
-   "ar": "جاري الإرسال…",
+   "ar": "جارٍ الإرسال…",
    "en": "Sending…"
   },
   {
-   "ar": "نستخدم بياناتك لمراجعة طلبك والتواصل معك بس.",
+   "ar": "نستخدم بياناتك لمراجعة طلبك والتواصل معك فقط.",
    "en": "We only use your details to review your application and contact you."
   },
   {
-   "ar": "ما وصل طلبك. تأكد من الاتصال وأرسله مرة ثانية.",
+   "ar": "لم يصل طلبك. تأكد من الاتصال وأرسله مرة أخرى.",
    "en": "Your application didn't go through. Check your connection and send it again."
   },
   {
@@ -2733,11 +3057,11 @@
    "en": "Your application number is"
   },
   {
-   "ar": "نراجعه ونتواصل معك على جوالك أو بريدك لموعد المقابلة.",
+   "ar": "نراجعه ونتواصل معك عبر جوالك أو بريدك لتحديد موعد المقابلة.",
    "en": "We'll review it and contact you by phone or email to set an interview."
   },
   {
-   "ar": "لا. تعبّي نموذج التسجيل في صفحة العضويات، وتُراجع الطلبات وتُجرى مقابلات قبل القبول.",
+   "ar": "لا. تعبّئ نموذج التسجيل في صفحة العضويات، ثم تُراجع الطلبات وتُجرى مقابلات قبل القبول.",
    "en": "No. Fill in the form on the membership page. We review applications and hold interviews before accepting members."
   },
   {
@@ -2757,20 +3081,44 @@
    "en": "Department"
   },
   {
-   "ar": "جا من",
-   "en": "Came from"
+   "ar": "المصدر",
+   "en": "Source"
   },
   {
    "ar": "بريد",
    "en": "Email"
   },
   {
-   "ar": "قارن الأشكال:",
-   "en": "Compare the looks:"
+   "ar": "مع الأفكار الإبداعية:",
+   "en": "With the creative ideas:"
+  },
+  {
+   "ar": "قارن الأشكال",
+   "en": "Compare the looks"
+  },
+  {
+   "ar": "الأساس:",
+   "en": "Base:"
+  },
+  {
+   "ar": "الجديدة:",
+   "en": "New:"
+  },
+  {
+   "ar": "إخفاء الأشكال",
+   "en": "Hide the looks"
+  },
+  {
+   "ar": "إظهار الأشكال",
+   "en": "Show the looks"
   },
   {
    "ar": "الورقة",
    "en": "The banknote"
+  },
+  {
+   "ar": "الخط",
+   "en": "The line"
   },
   {
    "ar": "يصدرها نادي التمويل والاستثمار، جامعة الملك عبدالعزيز",
@@ -2903,6 +3251,34 @@
   {
    "ar": "قيمنا",
    "en": "Our values"
+  },
+  {
+   "ar": "الأحد",
+   "en": "Sunday"
+  },
+  {
+   "ar": "الاثنين",
+   "en": "Monday"
+  },
+  {
+   "ar": "الثلاثاء",
+   "en": "Tuesday"
+  },
+  {
+   "ar": "الأربعاء",
+   "en": "Wednesday"
+  },
+  {
+   "ar": "الخميس",
+   "en": "Thursday"
+  },
+  {
+   "ar": "الجمعة",
+   "en": "Friday"
+  },
+  {
+   "ar": "السبت",
+   "en": "Saturday"
   },
   {
    "ar": "الأخبار",
@@ -3217,31 +3593,19 @@
    "en": "Alumni"
   },
   {
-   "ar": "التقديم مفتوح",
-   "en": "Applications open"
-  },
-  {
-   "ar": "قدّم على العضوية الأساسية",
-   "en": "Apply for Standard membership"
-  },
-  {
-   "ar": "قدّم على عضوية الخريجين",
-   "en": "Apply for Alumni membership"
-  },
-  {
-   "ar": "قدّم على عضوية الخبراء",
-   "en": "Apply for Experts membership"
-  },
-  {
    "ar": "التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.",
    "en": "Applications for Standard membership are currently closed and open every semester. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
   },
   {
-   "ar": "نبّهني لما يفتح التقديم على العضوية الأساسية",
+   "ar": "التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» لنراسلك فور فتحه، وسيظهر رابط التقديم في هذه الصفحة حينها.",
+   "en": "Applications for Standard membership are currently closed and open every semester. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
+  },
+  {
+   "ar": "نبّهني عند فتح التقديم على العضوية الأساسية",
    "en": "Notify me when Standard membership applications open"
   },
   {
-   "ar": "أرغب أن تنبّهوني عند فتح التقديم على العضوية الأساسية في النادي.",
+   "ar": "أرغب في أن تنبّهوني عند فتح التقديم على العضوية الأساسية في النادي.",
    "en": "Please notify me when applications for Standard membership open."
   },
   {
@@ -3255,6 +3619,842 @@
   {
    "ar": "قدّم طلب رعاية أو شراكة",
    "en": "Submit a sponsorship or partnership request"
+  },
+  {
+   "ar": "إعداد وكتابة",
+   "en": "Prepared and written by"
+  },
+  {
+   "ar": "تحت إشراف",
+   "en": "Supervised by"
+  },
+  {
+   "ar": "أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.",
+   "en": "Research, reports and articles on finance and investment by the Finance & Investment Club at King Abdulaziz University."
+  },
+  {
+   "ar": "الأبحـــاث",
+   "en": "Research"
+  },
+  {
+   "ar": "أبحاث وتقارير ومقالات يكتبها أعضاء النادي.",
+   "en": "Research, reports and articles written by club members."
+  },
+  {
+   "ar": "إصدارات النادي",
+   "en": "Club Publications"
+  },
+  {
+   "ar": "عن الإصدار",
+   "en": "About this publication"
+  },
+  {
+   "ar": "افتح الملف PDF",
+   "en": "Open the PDF"
+  },
+  {
+   "ar": "المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.",
+   "en": "This content is educational and for awareness. It is not a recommendation or investment advice."
+  },
+  {
+   "ar": "الكل",
+   "en": "All"
+  },
+  {
+   "ar": "أسهم المنح",
+   "en": "Bonus Shares"
+  },
+  {
+   "ar": "تكافل الراجحي",
+   "en": "Al Rajhi Takaful"
+  },
+  {
+   "ar": "من الشغف إلى أثر مستدام",
+   "en": "From passion to sustainable impact"
+  },
+  {
+   "ar": "لم تبدأ حكاية نادي التمويل والاستثمار بقرار تأسيس،",
+   "en": "The story of the Finance & Investment Club did not begin with a decision to establish it,"
+  },
+  {
+   "ar": "بل بتساؤل",
+   "en": "but with a question"
+  },
+  {
+   "ar": "انطلقت الفكرة من شغف الطالب",
+   "en": "The idea grew out of the passion of the student"
+  },
+  {
+   "ar": "بعالم المال والاستثمار، وفضوله المعرفي الذي قاده إلى البحث والتعلّم والتواصل مع الأكاديميين. وفي رحلته بجامعة الملك عبدالعزيز، لجأ إلى",
+   "en": "for the world of finance and investment, and an intellectual curiosity that led him to research, to learn and to connect with academics. On his journey at King Abdulaziz University, he turned to"
+  },
+  {
+   "ar": "الأستاذ الدكتور محمد بن عبدالله آل عبدالرحيم",
+   "en": "Professor Mohammed bin Abdullah Al Abdulrahim"
+  },
+  {
+   "ar": "، الذي شاركه الإيمان بأهمية احتضان الطموحات الطلابية، وأسهم بخبرته ورؤيته الأكاديمية في بلورة فكرة النادي ووضع أسس تأسيسه.",
+   "en": ", who shared his belief in the importance of nurturing student ambitions and, with his academic experience and vision, helped shape the idea of the club and lay the foundations for its establishment."
+  },
+  {
+   "ar": "ومن هذا اللقاء، وبتكامل الطموح الطلابي والخبرة الأكاديمية، عمل المؤسسان معًا على تأسيس نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ليكون منصةً معرفية وتطبيقية تستهدف",
+   "en": "From this meeting, and by bringing student ambition and academic experience together, the two founders worked side by side to establish the Finance & Investment Club at King Abdulaziz University as a platform for knowledge and practice, dedicated to"
+  },
+  {
+   "ar": "إنتاج المعرفة، وبناء الكفاءات، وتنمية العلاقات المهنية",
+   "en": "producing knowledge, building competencies and developing professional relationships"
+  },
+  {
+   "ar": "واليوم، يواصل النادي مسيرته نحو بناء كيان مؤسسي يربط المجتمع الجامعي بالقطاع المالي والاستثماري، وينتقل بالمعرفة من اكتسابها إلى إنتاجها، وبالكفاءات من تأهيلها إلى تمكينها من صناعة الفرص وتحقيق",
+   "en": "Today, the club continues its journey towards building an institutional entity that connects the university community with the financial and investment sector, moving knowledge from acquisition to production, and competencies from preparation to being empowered to create opportunities and achieve"
+  },
+  {
+   "ar": "أثر اقتصادي مستدام",
+   "en": "sustainable economic impact"
+  },
+  {
+   "ar": "فما بدأ بشغف، وتأسّس برؤية مشتركة، أصبح",
+   "en": "What began with passion, and was founded on a shared vision, has become"
+  },
+  {
+   "ar": "رسالةً تمتد عبر الأجيال",
+   "en": "a mission that extends across generations"
+  },
+  {
+   "ar": "برامجنا والأخبار",
+   "en": "Our Programmes & News"
+  },
+  {
+   "ar": "برامجنـــا والأخبـــار",
+   "en": "Our Programmes & News"
+  },
+  {
+   "ar": "برامجنا والأخبار | نادي التمويل والاستثمار",
+   "en": "Our Programmes & News | Finance & Investment Club"
+  },
+  {
+   "ar": "برامج وورش نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: أقرب برنامج، والتسجيل المبكر، والبرامج السابقة.",
+   "en": "Programmes and workshops of the Finance & Investment Club at King Abdulaziz University: the next programme, early registration, and past programmes."
+  },
+  {
+   "ar": "ضيف يتحدث للحضور في لقاء «خطوتك الاستثمارية»",
+   "en": "A guest speaking to the audience at the “Your Investment Step” meeting"
+  },
+  {
+   "ar": "أقرب برنامج",
+   "en": "Next programme"
+  },
+  {
+   "ar": "التسجيل المبكر",
+   "en": "Early registration"
+  },
+  {
+   "ar": "هنا تنزل البرامج أول ما يُفتح التسجيل فيها.",
+   "en": "Programmes appear here as soon as registration opens."
+  },
+  {
+   "ar": "(مثال)",
+   "en": "(Example)"
+  },
+  {
+   "ar": "[اسم البرنامج] (مثال)",
+   "en": "[Programme name] (Example)"
+  },
+  {
+   "ar": "[سطر عن البرنامج: لمن هو، وماذا يقدّم]",
+   "en": "[One line about the programme: who it is for and what it offers]"
+  },
+  {
+   "ar": "[المكان]",
+   "en": "[Venue]"
+  },
+  {
+   "ar": "الوقت",
+   "en": "Time"
+  },
+  {
+   "ar": "[الوقت]",
+   "en": "[Time]"
+  },
+  {
+   "ar": "[التاريخ]",
+   "en": "[Date]"
+  },
+  {
+   "ar": "[رابط التسجيل]",
+   "en": "[Registration link]"
+  },
+  {
+   "ar": "برامج قادمة",
+   "en": "Upcoming programmes"
+  },
+  {
+   "ar": "برامج وورش سابقة",
+   "en": "Past programmes and workshops"
+  },
+  {
+   "ar": "تقويم النادي والأخبار",
+   "en": "Club calendar and news"
+  },
+  {
+   "ar": "أخبار النادي",
+   "en": "Club news"
+  },
+  {
+   "ar": "حضور اليوم التعريفي للنادي في القاعة",
+   "en": "Attendees in the hall at the club’s introductory day"
+  },
+  {
+   "ar": "تعريف العضوية",
+   "en": "About this membership"
+  },
+  {
+   "ar": "قدّم على العضوية الأساسية",
+   "en": "Apply for the Standard membership"
+  },
+  {
+   "ar": "قدّم على عضوية الخريجين",
+   "en": "Apply for the Alumni membership"
+  },
+  {
+   "ar": "قدّم على عضوية الخبراء",
+   "en": "Apply for the Experts membership"
+  },
+  {
+   "ar": "أعضاء النادي",
+   "en": "Club members"
+  },
+  {
+   "ar": "تنضاف الأسماء بعد موافقة أصحابها.",
+   "en": "Names are added once their owners agree."
+  },
+  {
+   "ar": "اكتب اسمك",
+   "en": "Type your name"
+  },
+  {
+   "ar": "تطلع لك بطاقة باسمك، صوّرها وشاركها.",
+   "en": "You get a card with your name. Take a screenshot and share it."
+  },
+  {
+   "ar": "اسمك هنا",
+   "en": "Your name here"
+  },
+  {
+   "ar": "كل الأسماء",
+   "en": "All names"
+  },
+  {
+   "ar": "ما لقينا الاسم. جرّب الاسم الأول بس.",
+   "en": "No match. Try the first name only."
+  },
+  {
+   "ar": "لقينا أكثر من اسم. كمّل الكتابة أو اختر اسمك من الشريط.",
+   "en": "More than one match. Keep typing or pick your name from the strip."
+  },
+  {
+   "ar": "هذي بطاقتك، صوّرها وشاركها.",
+   "en": "This is your card. Take a screenshot and share it."
+  },
+  {
+   "ar": "عبدالعزيز رجب",
+   "en": "Abdulaziz Rajab"
+  },
+  {
+   "ar": "محلل استثمار أول في الاستثمارات العقارية الإقليمية لدى سدكو كابيتال. عمل مشارك استثمار أول في آرك كابيتال على صناديق العقار والملكية الخاصة، ومحلل استثمار أول في رؤى المدينة القابضة، وتدرّب في الخبير المالية محللًا ماليًا في أسواق المال وفي الوساطة. ترأس فريق المالية في جامعة الملك عبدالعزيز بعد أن قاد فريقه الإعلامي.",
+   "en": "Senior Investment Analyst in Regional Real Estate at SEDCO Capital. He was a Senior Investment Associate at ArchCapital working on real estate and private equity funds, and a Senior Investment Analyst at RUA Al Madinah Holding, and interned at Alkhabeer Capital as a capital markets financial analyst and in brokerage. He was president of the Finance Team at King Abdulaziz University after leading its media team."
+  },
+  {
+   "ar": "اجتاز المستوى الأول من CAIA",
+   "en": "Passed CAIA Level I"
+  },
+  {
+   "ar": "جمعية CAIA",
+   "en": "CAIA Association"
+  },
+  {
+   "ar": "النمذجة المالية العقارية",
+   "en": "Real Estate Financial Modeling"
+  },
+  {
+   "ar": "Wall Street Prep",
+   "en": "Wall Street Prep"
+  },
+  {
+   "ar": "الشهادة الدولية في إدارة الثروات والاستثمار (CME{})",
+   "en": "International Certificate in Wealth and Investment Management (CME{1})"
+  },
+  {
+   "ar": "معهد الأوراق المالية والاستثمار (CISI)",
+   "en": "Chartered Institute for Securities & Investment (CISI)"
+  },
+  {
+   "ar": "معهد تمويل الشركات (CFI)",
+   "en": "Corporate Finance Institute (CFI)"
+  },
+  {
+   "ar": "اختبار التأهيل للوساطة (CME{})",
+   "en": "Broker-Dealer Qualification Exam (CME{1})"
+  },
+  {
+   "ar": "هيئة السوق المالية",
+   "en": "Capital Market Authority"
+  },
+  {
+   "ar": "محلل النمذجة المالية والتقييم (FMVA)",
+   "en": "Financial Modeling & Valuation Analyst (FMVA)"
+  },
+  {
+   "ar": "CME-1",
+   "en": "CME-1"
+  },
+  {
+   "ar": "حسن العطاس",
+   "en": "Hassan Alattas"
+  },
+  {
+   "ar": "محلل أول لإدارة الأصول في رؤى المدينة القابضة. عمل في مجموعة تداول السعودية في إدراج الأوراق المالية والإشراف على المُصدرين، وتدرّب في الاستشارات الاستراتيجية لدى KPMG السعودية. كان ضمن أفضل أربعة فرق في تحدي أبحاث الأسهم من جمعية CFA السعودية.",
+   "en": "Senior Asset Management Analyst at RUA Al Madinah Holding. He worked at Saudi Tadawul Group in listing authorization and issuer oversight, and interned in strategy advisory at KPMG Saudi Arabia. He was among the top four teams in the CFA Society Saudi Arabia Equity Research Challenge."
+  },
+  {
+   "ar": "تحدي أبحاث الأسهم (أفضل {})",
+   "en": "Equity Research Challenge (Top {1})"
+  },
+  {
+   "ar": "جمعية CFA السعودية",
+   "en": "CFA Society Saudi Arabia"
+  },
+  {
+   "ar": "أساسيات تمويل الشركات",
+   "en": "Corporate Finance Fundamentals"
+  },
+  {
+   "ar": "قراءة القوائم المالية",
+   "en": "Reading Financial Statements"
+  },
+  {
+   "ar": "أساسيات Excel: معادلات التمويل",
+   "en": "Excel Fundamentals – Formulas for Finance"
+  },
+  {
+   "ar": "بدر الغاشم",
+   "en": "Bader Alghashem"
+  },
+  {
+   "ar": "اقتصادي مساعد في البنك المركزي السعودي (ساما)، ومرشح للمستوى الثالث في برنامج CFA، ومنتسب لبرنامج الاقتصاديين السعوديين، وماجستير الاقتصاد من جامعة باث. عمل محلل استثمار في سدرة المالية، وأخصائي مالية في مجموعة السليمان، وتدرّب محللًا ماليًا في لوبريف وفي التسعير التحويلي لدى PwC. وصل لنهائيات تحدي أبحاث CFA {}، وأدار الفريق الإعلامي في فريق المالية بجامعة الملك عبدالعزيز.",
+   "en": "Assistant Economist at the Saudi Central Bank (SAMA), a CFA Level III candidate, part of the Saudi Economists Program, and MSc in Economics at the University of Bath. He worked as an Investment Analyst at Sidra Capital and a finance specialist at Alsulaiman Group, and interned as a financial analyst at Luberef and in transfer pricing at PwC. He was a finalist in the CFA Research Challenge {1} and directed the media team of the Finance Team at King Abdulaziz University."
+  },
+  {
+   "ar": "اجتاز المستوى الثاني من برنامج CFA",
+   "en": "Passed CFA Program Level II"
+  },
+  {
+   "ar": "معهد CFA",
+   "en": "CFA Institute"
+  },
+  {
+   "ar": "الشهادة الدولية في إدارة الثروات والاستثمار (ICWIM)",
+   "en": "International Certificate in Wealth and Investment Management (ICWIM)"
+  },
+  {
+   "ar": "CME-5 تمويل الشركات",
+   "en": "CME-5 Corporate Finance"
+  },
+  {
+   "ar": "CME-4 مديرو الأصول",
+   "en": "CME-4 Asset Managers"
+  },
+  {
+   "ar": "CME{} مديرو الأصول",
+   "en": "CME{1} Asset Managers"
+  },
+  {
+   "ar": "CME{} تمويل الشركات",
+   "en": "CME{1} Corporate Finance"
+  },
+  {
+   "ar": "السوق",
+   "en": "Market"
+  },
+  {
+   "ar": "السؤال",
+   "en": "The question"
+  },
+  {
+   "ar": "الشغف",
+   "en": "The passion"
+  },
+  {
+   "ar": "التأسيس",
+   "en": "The founding"
+  },
+  {
+   "ar": "الفصل السابق",
+   "en": "Previous chapter"
+  },
+  {
+   "ar": "الفصل التالي",
+   "en": "Next chapter"
+  },
+  {
+   "ar": "لم تبدأ حكاية نادي التمويل والاستثمار بقرار تأسيس، بل بتساؤل:",
+   "en": "The story of the Finance and Investment Club did not begin with a decision to found it, but with a question:"
+  },
+  {
+   "ar": "أين يجد الطالب الشغوف بعالم المال والاستثمار بيئةً تجمع المعرفة بالممارسة، وتمنحه القدرة على صناعة الفرص؟",
+   "en": "where can a student passionate about finance and investment find an environment that brings knowledge and practice together and gives them the ability to create opportunities?"
+  },
+  {
+   "ar": "منذ الخامسة عشرة من عمره",
+   "en": "From the age of fifteen"
+  },
+  {
+   "ar": "، بدأ حازم بن خالد نياز رحلته في استكشاف عالم المال والاستثمار، مدفوعًا بفضول معرفي قاده إلى البحث والتعلّم. ومع التحاقه بجامعة الملك عبدالعزيز، لجأ إلى الأستاذ الدكتور محمد آل عبد الرحيم، لتتبلور بينهما فكرة تأسيس كيان جامعي يحتضن الاهتمامات المالية والاستثمارية، وينمّي القدرات، ويتيح للطلاب آفاقًا تتجاوز حدود المعرفة الأكاديمية.",
+   "en": ", Hazem bin Khalid Niaz began exploring the world of finance and investment, driven by a curiosity that led him to research and learn. When he joined King Abdulaziz University, he turned to Prof. Mohammed Al Abdulrahim, and together they shaped the idea of a university body that embraces financial and investment interests, develops capabilities, and opens horizons for students beyond academic knowledge."
+  },
+  {
+   "ar": "ومن خلال",
+   "en": "Through a"
+  },
+  {
+   "ar": "رؤية مشتركة",
+   "en": "shared vision"
+  },
+  {
+   "ar": "جمعت الطموح الطلابي بالخبرة الأكاديمية، أسّس حازم بن خالد نياز والأستاذ الدكتور محمد آل عبد الرحيم نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ليكون",
+   "en": "that combined student ambition with academic experience, Hazem bin Khalid Niaz and Prof. Mohammed Al Abdulrahim founded the Finance and Investment Club at King Abdulaziz University, as a"
+  },
+  {
+   "ar": "منصةً لإنتاج المعرفة، وبناء الكفاءات، وتنمية العلاقات المهنية",
+   "en": "platform for producing knowledge, building talent, and developing professional relationships"
+  },
+  {
+   "ar": "واليوم، يواصل النادي مسيرته نحو بناء كيان مؤسسي يربط المجتمع الجامعي بالقطاع المالي والاستثماري، وينتقل بالمعرفة",
+   "en": "Today, the club continues its journey towards becoming an institution that connects the university community with the financial and investment sector, moving knowledge"
+  },
+  {
+   "ar": "من اكتسابها إلى إنتاجها",
+   "en": "from acquisition to production"
+  },
+  {
+   "ar": "، وبالكفاءات من تأهيلها إلى تمكينها من صناعة الفرص.",
+   "en": ", and talent from preparation to the ability to create opportunities."
+  },
+  {
+   "ar": "تُضاف النبذة بعد اعتمادها.",
+   "en": "A short bio will be added once approved."
+  },
+  {
+   "ar": "د. سعود واصلي",
+   "en": "Dr. Saud Wasly"
+  },
+  {
+   "ar": "عضو الخريجين",
+   "en": "Alumni member"
+  },
+  {
+   "ar": "سلمان نمنقاني",
+   "en": "Salman Namanqani"
+  },
+  {
+   "ar": "مدير مركز الابتكار وريادة الأعمال في جامعة الملك عبدالعزيز، وأستاذ مساعد في هندسة الحاسب. يقود في الجامعة مبادرات نقل التقنية وتسويق الملكية الفكرية واحتضان الشركات الناشئة، إلى جانب برنامج موهبة للإثراء البحثي في العلوم الهندسية ومختبر الطائرات المسيّرة والروبوتات. مخترع له عدة براءات اختراع، وأسّس ثلاث شركات تقنية ناشئة، ويرشد رواد الأعمال. حاصل على الدكتوراه والماجستير في هندسة الحاسب من جامعة واترلو، والبكالوريوس في الهندسة الكهربائية وهندسة الحاسب من جامعة الملك عبدالعزيز.",
+   "en": "Director of the Innovation and Entrepreneurship Center at King Abdulaziz University and Assistant Professor of Computer Engineering. He leads the university's technology transfer, intellectual property commercialization and startup development initiatives, as well as the Mawhiba Research Enrichment Program in Engineering Sciences and the Drone and Robotics Laboratory. An inventor with several patents, he has founded three technology startups and mentors entrepreneurs. He holds a PhD and a master's in Computer Engineering from the University of Waterloo, and a bachelor's in Electrical and Computer Engineering from King Abdulaziz University."
+  },
+  {
+   "ar": "حسابه في لينكدإن",
+   "en": "LinkedIn profile"
+  },
+  {
+   "ar": "مستشار في المحاسبة الجنائية والإفلاس. رئيس فرع جامعة الملك عبدالعزيز في جمعية Beta Alpha Psi الدولية، وكان رئيسًا لنادي المحاسبة في كلية الاقتصاد والإدارة. عمل في التخطيط والتحليل المالي في شركة صافولا للأغذية، وتدرّب في المراجعة لدى EY على مراجعة قوائم شركات في قطاعات الرعاية الصحية والبنية التحتية والتجزئة. عضو كامل في الجمعية السعودية لمكافحة الاحتيال، وعضو منتسب في الجمعية السعودية للمحاسبة.",
+   "en": "Forensic accounting and insolvency consultant. He is president of the King Abdulaziz University chapter of Beta Alpha Psi International and previously led the Accounting Club at the Faculty of Economics and Administration. He worked in financial planning and analysis at Savola Foods Company, and interned in audit at EY on statutory audits of companies in healthcare, infrastructure and retail. He is a full member of the Saudi Anti-Fraud Association and an associate member of the Saudi Accounting Association."
+  },
+  {
+   "ar": "المحاسبة الجنائية ومراقبة الاحتيال المالي",
+   "en": "Forensic Accounting and Financial Fraud Monitoring"
+  },
+  {
+   "ar": "نظام الإفلاس: منظور محاسبي",
+   "en": "Bankruptcy Law: An Accounting View"
+  },
+  {
+   "ar": "معسكر المحاسبة الجنائية",
+   "en": "Forensic Accounting Training Camp"
+  },
+  {
+   "ar": "الجمعية السعودية للمحاسبة",
+   "en": "Saudi Accounting Association"
+  },
+  {
+   "ar": "تطور أساليب وتقنيات الاحتيال المالي",
+   "en": "The Evolution of Financial Fraud Methods and Techniques"
+  },
+  {
+   "ar": "الجمعية السعودية لمكافحة الاحتيال",
+   "en": "Saudi Anti-Fraud Association"
+  },
+  {
+   "ar": "الحوكمة والمخاطر والامتثال (GRC)",
+   "en": "Governance, Risk, and Compliance (GRC)"
+  },
+  {
+   "ar": "الهيئة السعودية للمراجعين الداخليين",
+   "en": "Saudi Authority of Internal Auditors (SAIA)"
+  },
+  {
+   "ar": "شهادة المعايير الدولية للتقرير المالي (CertIFR)",
+   "en": "Certificate in International Financial Reporting (CertIFR)"
+  },
+  {
+   "ar": "نبذة القائد",
+   "en": "Leader bio"
+  },
+  {
+   "ar": "السيرة الذاتية",
+   "en": "CV"
+  },
+  {
+   "ar": "تقرير",
+   "en": "Report"
+  },
+  {
+   "ar": "أرقامنا",
+   "en": "Our numbers"
+  },
+  {
+   "ar": "إعلانات النادي",
+   "en": "Club announcements"
+  },
+  {
+   "ar": "[اسم البرنامج أو الإعلان] (مثال)",
+   "en": "[Programme or announcement name] (example)"
+  },
+  {
+   "ar": "[سطر أو سطرين عن البرنامج: لمن هو، وموعده، وكيفية التسجيل]",
+   "en": "[A line or two about the programme: who it is for, when, and how to register]"
+  },
+  {
+   "ar": "سجّل الآن",
+   "en": "Register now"
+  },
+  {
+   "ar": "لم تبدأ حكاية نادي التمويل والاستثمار بقرار تأسيس، بل بتساؤل: أين يجد الطالب الشغوف بعالم المال والاستثمار بيئةً تجمع المعرفة بالممارسة، وتمنحه القدرة على صناعة الفرص؟",
+   "en": "The story of the Finance and Investment Club did not begin with a decision to found it, but with a question: where can a student passionate about finance and investment find an environment that brings knowledge and practice together and gives them the ability to create opportunities?"
+  },
+  {
+   "ar": "منذ الخامسة عشرة من عمره، بدأ حازم بن خالد نياز رحلته في استكشاف عالم المال والاستثمار، مدفوعًا بفضول معرفي قاده إلى البحث والتعلّم. ومع التحاقه بجامعة الملك عبدالعزيز، لجأ إلى الأستاذ الدكتور محمد آل عبد الرحيم، لتتبلور بينهما فكرة تأسيس كيان جامعي يحتضن الاهتمامات المالية والاستثمارية، وينمّي القدرات، ويتيح للطلاب آفاقًا تتجاوز حدود المعرفة الأكاديمية.",
+   "en": "From the age of fifteen, Hazem bin Khalid Niaz began exploring the world of finance and investment, driven by a curiosity that led him to research and learn. When he joined King Abdulaziz University, he turned to Prof. Mohammed Al Abdulrahim, and together they shaped the idea of a university body that embraces financial and investment interests, develops capabilities, and opens horizons for students beyond academic knowledge."
+  },
+  {
+   "ar": "ومن خلال رؤية مشتركة جمعت الطموح الطلابي بالخبرة الأكاديمية، أسّس حازم بن خالد نياز والأستاذ الدكتور محمد آل عبد الرحيم نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ليكون منصةً لإنتاج المعرفة، وبناء الكفاءات، وتنمية العلاقات المهنية.",
+   "en": "Through a shared vision that combined student ambition with academic experience, Hazem bin Khalid Niaz and Prof. Mohammed Al Abdulrahim founded the Finance and Investment Club at King Abdulaziz University, as a platform for producing knowledge, building talent, and developing professional relationships."
+  },
+  {
+   "ar": "واليوم، يواصل النادي مسيرته نحو بناء كيان مؤسسي يربط المجتمع الجامعي بالقطاع المالي والاستثماري، وينتقل بالمعرفة من اكتسابها إلى إنتاجها، وبالكفاءات من تأهيلها إلى تمكينها من صناعة الفرص.",
+   "en": "Today, the club continues its journey towards becoming an institution that connects the university community with the financial and investment sector, moving knowledge from acquisition to production, and talent from preparation to the ability to create opportunities."
+  },
+  {
+   "ar": "فما بدأ بشغف، وتأسّس برؤية مشتركة، أصبح رسالةً تمتد عبر الأجيال.",
+   "en": "What began with passion, and was founded on a shared vision, has become a message that carries across generations."
+  },
+  {
+   "ar": "جيلٌ واعٍ، اقتصادٌ مزدهر.",
+   "en": "An aware generation, a thriving economy."
+  },
+  {
+   "ar": "قصتنا",
+   "en": "Our story"
+  },
+  {
+   "ar": "قصة التأسيس والرؤية والرسالة",
+   "en": "Founding story, vision and mission"
+  },
+  {
+   "ar": "من الشغف إلى صناعة الأثر",
+   "en": "From passion to impact"
+  },
+  {
+   "ar": "اقرأ القصة كاملة",
+   "en": "Read the full story"
+  },
+  {
+   "ar": "الحشد",
+   "en": "The crowd"
+  },
+  {
+   "ar": "تفاصيل الفعالية",
+   "en": "Event details"
+  },
+  {
+   "ar": "مكانك",
+   "en": "Your place"
+  },
+  {
+   "ar": "جيلٌ واعٍ،",
+   "en": "An aware generation,"
+  },
+  {
+   "ar": "اقتصادٌ مزدهر",
+   "en": "a thriving economy"
+  },
+  {
+   "ar": "السهم",
+   "en": "The Arrow"
+  },
+  {
+   "ar": "محطات السهم",
+   "en": "Stops on the arrow"
+  },
+  {
+   "ar": "صعود السهم ونزوله هو حضور لقاءاتنا",
+   "en": "The arrow rises and falls with attendance at our meetings"
+  },
+  {
+   "ar": "ارتفاع السهم عند كل محطة هو حضور لقائها، وكل نافذة مضيئة تحته حضور واحد.",
+   "en": "At each stop the arrow is as high as that meeting’s attendance. Every lit window below it is one attendance."
+  },
+  {
+   "ar": "المحطة السابقة",
+   "en": "Previous stop"
+  },
+  {
+   "ar": "المحطة التالية",
+   "en": "Next stop"
+  },
+  {
+   "ar": "المحطة {} من {}",
+   "en": "Stop {1} of {2}"
+  },
+  {
+   "ar": "اللقاء السابق",
+   "en": "Previous meeting"
+  },
+  {
+   "ar": "اللقاء التالي",
+   "en": "Next meeting"
+  },
+  {
+   "ar": "صعود السهم ونزوله هو حضور آخر {} لقاءات",
+   "en": "The arrow rises and falls with attendance at the latest {1} meetings"
+  },
+  {
+   "ar": "الرسم لآخر {} لقاءات. اللقاءات الأقدم: {}، وحضورها: {}",
+   "en": "The drawing shows the latest {1} meetings. Earlier meetings: {2}, attendance: {3}"
+  },
+  {
+   "ar": "آخر {} لقاءات: كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "The latest {1} meetings: each point on the arrow is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "الراية لأعلى حضور في آخر {} لقاءات",
+   "en": "The flag marks the highest attendance of the latest {1} meetings"
+  },
+  {
+   "ar": "الأبراج لآخر {} لقاءات، وكل نافذة مضيئة حضور واحد",
+   "en": "The towers are the latest {1} meetings, and every lit window is one attendance"
+  },
+  {
+   "ar": "الأبراج لآخر {} لقاءات. اللقاءات الأقدم: {}، وحضورها: {}",
+   "en": "The towers are the latest {1} meetings. Earlier meetings: {2}, attendance: {3}"
+  },
+  {
+   "ar": "آخر {} لقاءات: كل برج لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "The latest {1} meetings: each tower is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "اللقاءات الأقدم",
+   "en": "Earlier meetings"
+  },
+  {
+   "ar": "كل عملة حضور واحد، والعملات لآخر {} لقاءات",
+   "en": "Every coin is one attendance, from the latest {1} meetings"
+  },
+  {
+   "ar": "العملات لآخر {} لقاءات. اللقاءات الأقدم: {}، وحضورها: {}",
+   "en": "The coins are from the latest {1} meetings. Earlier meetings: {2}, attendance: {3}"
+  },
+  {
+   "ar": "ثلاثة أدراج تصعد إلى السهم، درج لكل مسار.",
+   "en": "Three stairways lead up to the arrow, one for each track."
+  },
+  {
+   "ar": "أربع قواعد تحمل السهم، قاعدة لكل قيمة.",
+   "en": "Four foundations carry the arrow, one for each value."
+  },
+  {
+   "ar": "رأس السهم للقاءات القادمة، وفيه مكان فارغ ينتظرك.",
+   "en": "The arrowhead is for the meetings to come, with an empty place waiting for you."
+  },
+  {
+   "ar": "كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد",
+   "en": "Each point on the arrow is a meeting, each lit window one attendance"
+  },
+  {
+   "ar": "قطعة ناقصة من السهم.",
+   "en": "A piece of the arrow is missing."
+  },
+  {
+   "ar": "كمّل من الرئيسية",
+   "en": "Carry on from the home page"
+  },
+  {
+   "ar": "الهوية",
+   "en": "Identity"
+  },
+  {
+   "ar": "طريقة العرض",
+   "en": "View"
+  },
+  {
+   "ar": "رسم",
+   "en": "Chart"
+  },
+  {
+   "ar": "قائمة",
+   "en": "List"
+  },
+  {
+   "ar": "آخر لقاء",
+   "en": "Latest meeting"
+  },
+  {
+   "ar": "اللقاء {}",
+   "en": "Meeting {1}"
+  },
+  {
+   "ar": "ارتفاع كل سهم هو حضور لقائه. اضغط أي سهم ويطلع لك لقاؤه.",
+   "en": "Each arrow is as high as its meeting’s attendance. Press any arrow to see its meeting."
+  },
+  {
+   "ar": "كل خلية حضور واحد، وكل شريط لقاء",
+   "en": "Every cell is one attendance, every band one meeting"
+  },
+  {
+   "ar": "كل خلية في السهم حضور واحد",
+   "en": "Every cell in the arrow is one attendance"
+  },
+  {
+   "ar": "كل خلية في السهم {} حالات حضور",
+   "en": "Every cell in the arrow is {1} attendances"
+  },
+  {
+   "ar": "كل خلية عضو واحد",
+   "en": "Every cell is one member"
+  },
+  {
+   "ar": "كل سهم لقاء واحد",
+   "en": "Every arrow is one meeting"
+  },
+  {
+   "ar": "لقاءات",
+   "en": "meetings"
+  },
+  {
+   "ar": "لقاءً",
+   "en": "meetings"
+  },
+  {
+   "ar": "اللقاءات",
+   "en": "Meetings"
+  },
+  {
+   "ar": "التقديم مفتوح",
+   "en": "Applications are open"
+  },
+  {
+   "ar": "واعٍ",
+   "en": "generation"
+  },
+  {
+   "ar": "اللعبة",
+   "en": "The game"
+  },
+  {
+   "ar": "كل عملة حضور واحد",
+   "en": "Every coin is one attendance"
+  },
+  {
+   "ar": "مرّر لتمشي",
+   "en": "Scroll to walk"
+  },
+  {
+   "ar": "المرحلة",
+   "en": "Stage"
+  },
+  {
+   "ar": "تجاوز الرحلة",
+   "en": "Skip"
+  },
+  {
+   "ar": "أعضاء",
+   "en": "members"
+  },
+  {
+   "ar": "{} حالة حضور في {} لقاءات",
+   "en": "{1} attendances across {2} meetings"
+  },
+  {
+   "ar": "{} حالة حضور في {} لقاءً",
+   "en": "{1} attendances across {2} meetings"
+  },
+  {
+   "ar": "حالة حضور في {} لقاءً",
+   "en": "attendances across {1} meetings"
+  },
+  {
+   "ar": "صفحة الفعالية: «خطوتك الاستثمارية» مع أبيان المالية",
+   "en": "Event page: “Your Investment Step” with Abyan Capital"
+  },
+  {
+   "ar": "صفحة الفعالية: اليوم العالمي للمحاسبة",
+   "en": "Event page: International Accounting Day"
+  },
+  {
+   "ar": "صفحة الفعالية: ورشة EY الضريبية",
+   "en": "Event page: EY tax workshop"
+  },
+  {
+   "ar": "صفحة الفعالية: غرفة جدة التجارية (يومان)",
+   "en": "Event page: Jeddah Chamber of Commerce (two days)"
+  },
+  {
+   "ar": "الأشكال:",
+   "en": "Looks:"
+  },
+  {
+   "ar": "البرامج:",
+   "en": "Programs:"
+  },
+  {
+   "ar": "العضويات (مغلق)",
+   "en": "Memberships (closed)"
+  },
+  {
+   "ar": "مغلق",
+   "en": "Closed"
+  },
+  {
+   "ar": "الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، قادة الأقسام واللجان، مجلس الخبراء، وشبكة الخريجين.",
+   "en": "The administrative structure of the Finance & Investment Club: club leadership, unit and committee leaders, the Experts Council, and the Alumni Network."
+  },
+  {
+   "ar": "نادي التمويل والاستثمار بجامعة الملك عبدالعزيز",
+   "en": "Finance & Investment Club at King Abdulaziz University"
+  },
+  {
+   "ar": "الآن في النادي",
+   "en": "Now at the club"
+  },
+  {
+   "ar": "التسجيل في العضوية الأساسية مفتوح",
+   "en": "Registration for standard membership is open"
+  },
+  {
+   "ar": "التسجيل في العضوية الأساسية مغلق حاليًا",
+   "en": "Registration for standard membership is currently closed"
+  },
+  {
+   "ar": "الفعالية القادمة:",
+   "en": "Next event:"
   },
   {
    "ar": "ركن نادي التمويل والاستثمار في مبادرة «رياديون» بغرفة جدة",
@@ -3381,12 +4581,12 @@
    "en": "Extracurricular points are awarded."
   },
   {
-   "ar": "اللقاء التعريفي لنادي التمويل والاستثمار بجامعة الملك عبدالعزيز، بمشاركة {} حاضرًا.",
-   "en": "The introductory meeting of the Finance & Investment Club at King Abdulaziz University, with {1} attendees."
+   "ar": "اللقاء التعريفي لنادي التمويل والاستثمار بجامعة الملك عبدالعزيز.",
+   "en": "The introductory meeting of the Finance & Investment Club at King Abdulaziz University."
   },
   {
-   "ar": "ورشة «بوصلة الاستثمار» بالتعاون مع سهم كابيتال في اليوم العالمي للادخار، بمشاركة {} حاضرًا.",
-   "en": "The “Investment Compass” workshop in partnership with Sahm Capital on World Savings Day, with {1} attendees."
+   "ar": "ورشة «بوصلة الاستثمار» بالتعاون مع سهم كابيتال في اليوم العالمي للادخار.",
+   "en": "The “Investment Compass” workshop in partnership with Sahm Capital on World Savings Day."
   },
   {
    "ar": "جلسة ضمن سلسلة «مكسب» مع عبدالإله الصالح حول عالم الـ Buy-Side، وما قبل قرار الشراء، وبناء المحفظة، والمسارات المهنية.",
@@ -3413,176 +4613,940 @@
    "en": "Session topics: {1}) principles of persuasion and influence, {2}) presenting ideas and building credibility, {3}) self-confidence and openness to other views."
   },
   {
-   "ar": "أسهم المنح",
-   "en": "Bonus Shares"
+   "ar": "مؤشرات السوق",
+   "en": "Market indicators"
   },
   {
-   "ar": "تكافل الراجحي",
-   "en": "Al Rajhi Takaful"
+   "ar": "من النشرة الأسبوعية، {}",
+   "en": "From the weekly newsletter, {1}"
   },
   {
-   "ar": "الحشد",
-   "en": "The crowd"
+   "ar": "مؤشرات السوق من النشرة الأسبوعية",
+   "en": "Market indicators from the weekly newsletter"
   },
   {
-   "ar": "مكانك",
-   "en": "Your place"
+   "ar": "إغلاق تاسي",
+   "en": "TASI close"
   },
   {
-   "ar": "جيلٌ واعٍ،",
-   "en": "An aware generation,"
+   "ar": "منذ بداية العام",
+   "en": "Year to date"
   },
   {
-   "ar": "اقتصادٌ مزدهر",
-   "en": "a thriving economy"
+   "ar": "نفط برنت",
+   "en": "Brent crude"
   },
   {
-   "ar": "السهم",
-   "en": "The Arrow"
+   "ar": "سند أمريكا {} سنوات",
+   "en": "US {1}-year bond"
   },
   {
-   "ar": "محطات السهم",
-   "en": "Stops on the arrow"
+   "ar": "تداول يومي",
+   "en": "Daily turnover"
   },
   {
-   "ar": "صعود السهم ونزوله هو حضور لقاءاتنا",
-   "en": "The arrow rises and falls with attendance at our meetings"
+   "ar": "صفقات يومية",
+   "en": "Daily trades"
   },
   {
-   "ar": "ارتفاع السهم عند كل محطة هو حضور لقائها، وكل نافذة مضيئة تحته حضور واحد.",
-   "en": "At each stop the arrow is as high as that meeting’s attendance. Every lit window below it is one attendance."
+   "ar": "موجب",
+   "en": "Positive"
   },
   {
-   "ar": "المحطة السابقة",
-   "en": "Previous stop"
+   "ar": "ذروة {}",
+   "en": "Peak of {1}"
   },
   {
-   "ar": "المحطة التالية",
-   "en": "Next stop"
+   "ar": "نشط",
+   "en": "Active"
   },
   {
-   "ar": "المحطة {} من {}",
-   "en": "Stop {1} of {2}"
+   "ar": "ربى عبدالرحمن الدريم",
+   "en": "ربى عبدالرحمن الدريم"
   },
   {
-   "ar": "ثلاثة أدراج تصعد إلى السهم، درج لكل مسار.",
-   "en": "Three stairways lead up to the arrow, one for each track."
+   "ar": "ريفال الجديعي",
+   "en": "ريفال الجديعي"
   },
   {
-   "ar": "أربع قواعد تحمل السهم، قاعدة لكل قيمة.",
-   "en": "Four foundations carry the arrow, one for each value."
+   "ar": "رؤى أحمد الشنقيطي",
+   "en": "رؤى أحمد الشنقيطي"
   },
   {
-   "ar": "رأس السهم للقاءات القادمة، وفيه مكان فارغ ينتظرك.",
-   "en": "The arrowhead is for the meetings to come, with an empty place waiting for you."
+   "ar": "جوانا الغامدي",
+   "en": "جوانا الغامدي"
   },
   {
-   "ar": "كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد",
-   "en": "Each point on the arrow is a meeting, each lit window one attendance"
+   "ar": "روز الحازمي",
+   "en": "روز الحازمي"
   },
   {
-   "ar": "قطعة ناقصة من السهم.",
-   "en": "A piece of the arrow is missing."
+   "ar": "عبير محمد العمري",
+   "en": "عبير محمد العمري"
   },
   {
-   "ar": "كمّل من الرئيسية",
+   "ar": "محمد ماهر",
+   "en": "محمد ماهر"
+  },
+  {
+   "ar": "البراء الاحمدي",
+   "en": "البراء الاحمدي"
+  },
+  {
+   "ar": "سعود بن لادن",
+   "en": "سعود بن لادن"
+  },
+  {
+   "ar": "حنان اليوبي",
+   "en": "حنان اليوبي"
+  },
+  {
+   "ar": "سهل الرفاعي",
+   "en": "سهل الرفاعي"
+  },
+  {
+   "ar": "جنى الحربي",
+   "en": "جنى الحربي"
+  },
+  {
+   "ar": "باسل حسن الغامدي",
+   "en": "باسل حسن الغامدي"
+  },
+  {
+   "ar": "خالد عزام",
+   "en": "خالد عزام"
+  },
+  {
+   "ar": "هتون الفتني",
+   "en": "هتون الفتني"
+  },
+  {
+   "ar": "البراء عصام باسودان",
+   "en": "البراء عصام باسودان"
+  },
+  {
+   "ar": "رغد خالد الزهراني",
+   "en": "رغد خالد الزهراني"
+  },
+  {
+   "ar": "رشا العركي",
+   "en": "رشا العركي"
+  },
+  {
+   "ar": "جنى المطوع",
+   "en": "جنى المطوع"
+  },
+  {
+   "ar": "املاك باصقر",
+   "en": "املاك باصقر"
+  },
+  {
+   "ar": "وئام علاء الدين سيت",
+   "en": "وئام علاء الدين سيت"
+  },
+  {
+   "ar": "مريم حامد فلاته",
+   "en": "مريم حامد فلاته"
+  },
+  {
+   "ar": "مشاري مقبول المقعدي",
+   "en": "مشاري مقبول المقعدي"
+  },
+  {
+   "ar": "جود عبد الرحمن القرشي",
+   "en": "جود عبد الرحمن القرشي"
+  },
+  {
+   "ar": "ريماز يوسف خان",
+   "en": "ريماز يوسف خان"
+  },
+  {
+   "ar": "جود فائق البيشي",
+   "en": "جود فائق البيشي"
+  },
+  {
+   "ar": "رهف المالكي",
+   "en": "رهف المالكي"
+  },
+  {
+   "ar": "خالد عبدالقادر الفتني",
+   "en": "خالد عبدالقادر الفتني"
+  },
+  {
+   "ar": "عادل فلاته",
+   "en": "عادل فلاته"
+  },
+  {
+   "ar": "لمى عبدالناصر الحربي",
+   "en": "لمى عبدالناصر الحربي"
+  },
+  {
+   "ar": "طارق باحداد",
+   "en": "طارق باحداد"
+  },
+  {
+   "ar": "ليان بدوي",
+   "en": "ليان بدوي"
+  },
+  {
+   "ar": "يامن مؤذن",
+   "en": "يامن مؤذن"
+  },
+  {
+   "ar": "لطيفه خالد الشريف",
+   "en": "لطيفه خالد الشريف"
+  },
+  {
+   "ar": "لمى محمد الحربي",
+   "en": "لمى محمد الحربي"
+  },
+  {
+   "ar": "ريماس محمد الحربي",
+   "en": "ريماس محمد الحربي"
+  },
+  {
+   "ar": "عبدالرحمن الردادي",
+   "en": "عبدالرحمن الردادي"
+  },
+  {
+   "ar": "منيرة خاتم الجحدلي",
+   "en": "منيرة خاتم الجحدلي"
+  },
+  {
+   "ar": "دانة ثابت",
+   "en": "دانة ثابت"
+  },
+  {
+   "ar": "عبدالله عاشور",
+   "en": "عبدالله عاشور"
+  },
+  {
+   "ar": "امين هيثم باعشن",
+   "en": "امين هيثم باعشن"
+  },
+  {
+   "ar": "بأسل محمد الغامدي",
+   "en": "بأسل محمد الغامدي"
+  },
+  {
+   "ar": "ايمن الغاشم",
+   "en": "ايمن الغاشم"
+  },
+  {
+   "ar": "سهل مندوره",
+   "en": "سهل مندوره"
+  },
+  {
+   "ar": "زياد بانواس",
+   "en": "زياد بانواس"
+  },
+  {
+   "ar": "نواف الجهني",
+   "en": "نواف الجهني"
+  },
+  {
+   "ar": "بتال الجعيد",
+   "en": "بتال الجعيد"
+  },
+  {
+   "ar": "لما هرساني",
+   "en": "لما هرساني"
+  },
+  {
+   "ar": "ليان الشريف",
+   "en": "ليان الشريف"
+  },
+  {
+   "ar": "عمر عبدالله خلاف",
+   "en": "عمر عبدالله خلاف"
+  },
+  {
+   "ar": "سنا عبدالله الشهري",
+   "en": "سنا عبدالله الشهري"
+  },
+  {
+   "ar": "باسل عطار",
+   "en": "باسل عطار"
+  },
+  {
+   "ar": "ابراهيم الانصاري",
+   "en": "ابراهيم الانصاري"
+  },
+  {
+   "ar": "الهنوف المطيري",
+   "en": "الهنوف المطيري"
+  },
+  {
+   "ar": "فراس الشهري",
+   "en": "فراس الشهري"
+  },
+  {
+   "ar": "شهد هتان محمد",
+   "en": "شهد هتان محمد"
+  },
+  {
+   "ar": "لمار محمد الغامدي",
+   "en": "لمار محمد الغامدي"
+  },
+  {
+   "ar": "غلا فواز الحربي",
+   "en": "غلا فواز الحربي"
+  },
+  {
+   "ar": "اروى شارع البقمي",
+   "en": "اروى شارع البقمي"
+  },
+  {
+   "ar": "سلطان المدني",
+   "en": "سلطان المدني"
+  },
+  {
+   "ar": "ليان وليد",
+   "en": "ليان وليد"
+  },
+  {
+   "ar": "ريناد موسى العبدلي",
+   "en": "ريناد موسى العبدلي"
+  },
+  {
+   "ar": "لينا خالد المالكي",
+   "en": "لينا خالد المالكي"
+  },
+  {
+   "ar": "عائشة محمد الطيب",
+   "en": "عائشة محمد الطيب"
+  },
+  {
+   "ar": "شهد محمد باعطيه",
+   "en": "شهد محمد باعطيه"
+  },
+  {
+   "ar": "سارة إبراهيم الموسى",
+   "en": "سارة إبراهيم الموسى"
+  },
+  {
+   "ar": "همس الحربي",
+   "en": "همس الحربي"
+  },
+  {
+   "ar": "لين الشهراني",
+   "en": "لين الشهراني"
+  },
+  {
+   "ar": "اسيل البلبيسي",
+   "en": "اسيل البلبيسي"
+  },
+  {
+   "ar": "صابر ريحان",
+   "en": "صابر ريحان"
+  },
+  {
+   "ar": "عبدالباسط ابو رافع",
+   "en": "عبدالباسط ابو رافع"
+  },
+  {
+   "ar": "ريما المالكي",
+   "en": "ريما المالكي"
+  },
+  {
+   "ar": "لمى حسن الشهري",
+   "en": "لمى حسن الشهري"
+  },
+  {
+   "ar": "جنى الاحمدي",
+   "en": "جنى الاحمدي"
+  },
+  {
+   "ar": "لمار الشمراني",
+   "en": "لمار الشمراني"
+  },
+  {
+   "ar": "خولة حسن السميري",
+   "en": "خولة حسن السميري"
+  },
+  {
+   "ar": "تولين تعباني",
+   "en": "تولين تعباني"
+  },
+  {
+   "ar": "دينا سالم اليزيدي",
+   "en": "دينا سالم اليزيدي"
+  },
+  {
+   "ar": "منار كردي",
+   "en": "منار كردي"
+  },
+  {
+   "ar": "راما حسام نصيف",
+   "en": "راما حسام نصيف"
+  },
+  {
+   "ar": "جوري خلاف",
+   "en": "جوري خلاف"
+  },
+  {
+   "ar": "مودة المسعري",
+   "en": "مودة المسعري"
+  },
+  {
+   "ar": "وجود أحمد القحطاني",
+   "en": "وجود أحمد القحطاني"
+  },
+  {
+   "ar": "ريناد معروف",
+   "en": "ريناد معروف"
+  },
+  {
+   "ar": "عبدالله اكرم",
+   "en": "عبدالله اكرم"
+  },
+  {
+   "ar": "الجوهره الجحدلي",
+   "en": "الجوهره الجحدلي"
+  },
+  {
+   "ar": "جوري الجدعاني",
+   "en": "جوري الجدعاني"
+  },
+  {
+   "ar": "جوليان مسعود",
+   "en": "جوليان مسعود"
+  },
+  {
+   "ar": "جودي القرني",
+   "en": "جودي القرني"
+  },
+  {
+   "ar": "علي الهذلي",
+   "en": "علي الهذلي"
+  },
+  {
+   "ar": "ليان بدر الزهراني",
+   "en": "ليان بدر الزهراني"
+  },
+  {
+   "ar": "غلا بسام عشي",
+   "en": "غلا بسام عشي"
+  },
+  {
+   "ar": "ابراهيم العشي",
+   "en": "ابراهيم العشي"
+  },
+  {
+   "ar": "حمزة خوجه",
+   "en": "حمزة خوجه"
+  },
+  {
+   "ar": "طلال دقل",
+   "en": "طلال دقل"
+  },
+  {
+   "ar": "صهيب باجابر",
+   "en": "صهيب باجابر"
+  },
+  {
+   "ar": "عالية الحربي",
+   "en": "عالية الحربي"
+  },
+  {
+   "ar": "عبدالله الشريف",
+   "en": "عبدالله الشريف"
+  },
+  {
+   "ar": "لمار فيصل الانصاري",
+   "en": "لمار فيصل الانصاري"
+  },
+  {
+   "ar": "جوري السموم",
+   "en": "جوري السموم"
+  },
+  {
+   "ar": "تيم انور الشنقيطي",
+   "en": "تيم انور الشنقيطي"
+  },
+  {
+   "ar": "ريماس الزهراني",
+   "en": "ريماس الزهراني"
+  },
+  {
+   "ar": "منصور الصبياني",
+   "en": "منصور الصبياني"
+  },
+  {
+   "ar": "ريما الحربي",
+   "en": "ريما الحربي"
+  },
+  {
+   "ar": "أصايل عبدالله",
+   "en": "أصايل عبدالله"
+  },
+  {
+   "ar": "لمار طه البار",
+   "en": "لمار طه البار"
+  },
+  {
+   "ar": "تركي البلوي",
+   "en": "تركي البلوي"
+  },
+  {
+   "ar": "تاله عبدالله الشريف",
+   "en": "تاله عبدالله الشريف"
+  },
+  {
+   "ar": "راما يوسف الزهراني",
+   "en": "راما يوسف الزهراني"
+  },
+  {
+   "ar": "ريماز الحربي",
+   "en": "ريماز الحربي"
+  },
+  {
+   "ar": "دينا ال ناصر",
+   "en": "دينا ال ناصر"
+  },
+  {
+   "ar": "فرح الجهني",
+   "en": "فرح الجهني"
+  },
+  {
+   "ar": "لمار خالد العماد",
+   "en": "لمار خالد العماد"
+  },
+  {
+   "ar": "جنى فواز",
+   "en": "جنى فواز"
+  },
+  {
+   "ar": "جنى حافظ جاري",
+   "en": "جنى حافظ جاري"
+  },
+  {
+   "ar": "احمد بابقي",
+   "en": "احمد بابقي"
+  },
+  {
+   "ar": "ريماس كلنتن",
+   "en": "ريماس كلنتن"
+  },
+  {
+   "ar": "دينا مشعل السلمي",
+   "en": "دينا مشعل السلمي"
+  },
+  {
+   "ar": "يزيد الحجيري",
+   "en": "يزيد الحجيري"
+  },
+  {
+   "ar": "فارس فلاته",
+   "en": "فارس فلاته"
+  },
+  {
+   "ar": "ليان عمر البقمي",
+   "en": "ليان عمر البقمي"
+  },
+  {
+   "ar": "قراءة {}",
+   "en": "Reading {1}"
+  },
+  {
+   "ar": "الصفحة {} من {} من {}",
+   "en": "Page {1} of {2} of {3}"
+  },
+  {
+   "ar": "تكبير الصفحة",
+   "en": "Enlarge page"
+  },
+  {
+   "ar": "تعذّر عرض الملف هنا.",
+   "en": "The file could not be displayed here."
+  },
+  {
+   "ar": "فتح الملف (PDF)",
+   "en": "Open the file (PDF)"
+  },
+  {
+   "ar": "صفحة {} من {}",
+   "en": "Page {1} of {2}"
+  },
+  {
+   "ar": "تنزيل الملف (PDF)",
+   "en": "Download file (PDF)"
+  },
+  {
+   "ar": "{} بملء الشاشة",
+   "en": "{1}, full screen"
+  },
+  {
+   "ar": "تكبير",
+   "en": "Zoom in"
+  },
+  {
+   "ar": "تصغير",
+   "en": "Zoom out"
+  },
+  {
+   "ar": "الصفحة السابقة",
+   "en": "Previous page"
+  },
+  {
+   "ar": "الصفحة التالية",
+   "en": "Next page"
+  },
+  {
+   "ar": "العدد {} من النشرة الأسبوعية: {}",
+   "en": "Issue {1} of the weekly newsletter: {2}"
+  },
+  {
+   "ar": "كل طيّة في السهم لقاء، من الأقدم إلى الأحدث.",
+   "en": "Each fold in the arrow is a meeting, from the oldest to the latest."
+  },
+  {
+   "ar": "رأس السهم للقاءات القادمة، وفيه مكان ينتظرك.",
+   "en": "The arrowhead is for the meetings to come, with a place waiting for you."
+  },
+  {
+   "ar": "أكمل من الرئيسية",
    "en": "Carry on from the home page"
   },
   {
-   "ar": "الأعماق",
-   "en": "The depths"
+   "ar": "صور اللقاءات",
+   "en": "Meeting photos"
   },
   {
-   "ar": "السطح",
-   "en": "Surface"
+   "ar": "الأساسية",
+   "en": "Standard"
   },
   {
-   "ar": "اللقاءات",
-   "en": "Meetings"
+   "ar": "الخريجين",
+   "en": "Alumni"
   },
   {
-   "ar": "الشعاب",
-   "en": "The reef"
+   "ar": "ملصق دورة «فن الإقناع في بيئة الأعمال»",
+   "en": "Poster of “The Art of Persuasion in Business” course"
   },
   {
-   "ar": "النشرة والاختبار",
-   "en": "Newsletter and quiz"
+   "ar": "ملصق سلسلة «مكسب»: كيف تُدار الملايين؟ رحلة السهم من التحليل إلى المحفظة",
+   "en": "Poster of the “Maksab” series: How are millions managed? A stock’s journey from analysis to portfolio"
   },
   {
-   "ar": "القاع",
-   "en": "Sea floor"
+   "ar": "خطوتك الاستثمارية، {}",
+   "en": "Your Investment Step, {1}"
   },
   {
-   "ar": "كل سمكة حضور واحد",
-   "en": "Every fish is one attendance"
+   "ar": "اللقاء التعريفي لنادي التمويل والاستثمار، {}",
+   "en": "The Finance & Investment Club’s introductory meeting, {1}"
   },
   {
-   "ar": "تفاصيل الفعالية",
-   "en": "Event details"
+   "ar": "دورة «فن الإقناع في بيئة الأعمال»، {}",
+   "en": "“The Art of Persuasion in Business” course, {1}"
   },
   {
-   "ar": "شعاب النادي",
-   "en": "The club reef"
+   "ar": "ورشة «بوصلة الاستثمار» مع سهم كابيتال، {}",
+   "en": "“Investment Compass” workshop with Sahm Capital, {1}"
   },
   {
-   "ar": "كل لؤلؤة عضو",
-   "en": "Every pearl is one member"
+   "ar": "{} يناير",
+   "en": "{1} January"
   },
   {
-   "ar": "الشبكة طلعت فاضية.",
-   "en": "The net came up empty."
+   "ar": "{} فبراير",
+   "en": "{1} February"
   },
   {
-   "ar": "اللعبة",
-   "en": "The game"
+   "ar": "{} مارس",
+   "en": "{1} March"
   },
   {
-   "ar": "كل عملة حضور واحد",
-   "en": "Every coin is one attendance"
+   "ar": "{} أبريل",
+   "en": "{1} April"
   },
   {
-   "ar": "مرّر لتمشي",
-   "en": "Scroll to walk"
+   "ar": "{} مايو",
+   "en": "{1} May"
   },
   {
-   "ar": "المرحلة",
-   "en": "Stage"
+   "ar": "{} يونيو",
+   "en": "{1} June"
   },
   {
-   "ar": "تجاوز الرحلة",
-   "en": "Skip"
+   "ar": "{} يوليو",
+   "en": "{1} July"
   },
   {
-   "ar": "أعضاء",
-   "en": "members"
+   "ar": "{} أغسطس",
+   "en": "{1} August"
   },
   {
-   "ar": "{} حالة حضور في {} لقاءات",
-   "en": "{1} attendances across {2} meetings"
+   "ar": "{} سبتمبر",
+   "en": "{1} September"
   },
   {
-   "ar": "{} حالة حضور في {} لقاءً",
-   "en": "{1} attendances across {2} meetings"
+   "ar": "{} أكتوبر",
+   "en": "{1} October"
   },
   {
-   "ar": "حالة حضور في {} لقاءً",
-   "en": "attendances across {1} meetings"
+   "ar": "{} نوفمبر",
+   "en": "{1} November"
   },
   {
-   "ar": "صفحة الفعالية: «خطوتك الاستثمارية» مع أبيان المالية",
-   "en": "Event page: “Your Investment Step” with Abyan Capital"
+   "ar": "{} ديسمبر",
+   "en": "{1} December"
   },
   {
-   "ar": "صفحة الفعالية: اليوم العالمي للمحاسبة",
-   "en": "Event page: International Accounting Day"
+   "ar": "ألبوم اللقاءات",
+   "en": "Meetings album"
   },
   {
-   "ar": "صفحة الفعالية: ورشة EY الضريبية",
-   "en": "Event page: EY tax workshop"
+   "ar": "لقاءات النادي وفعالياته",
+   "en": "The club's meetings and events"
   },
   {
-   "ar": "صفحة الفعالية: غرفة جدة التجارية (يومان)",
-   "en": "Event page: Jeddah Chamber of Commerce (two days)"
+   "ar": "صور الفعالية",
+   "en": "Event photos"
+  },
+  {
+   "ar": "للشراكات والتواصل مع النادي",
+   "en": "Partnerships and contact"
+  },
+  {
+   "ar": "أوقف الفيديو والحركة",
+   "en": "Pause the video and motion"
+  },
+  {
+   "ar": "شغّل الفيديو والحركة",
+   "en": "Play the video and motion"
+  },
+  {
+   "ar": "أحدث عدد من النشرة الأسبوعية",
+   "en": "Latest issue of the weekly newsletter"
+  },
+  {
+   "ar": "كل الأعداد",
+   "en": "All issues"
+  },
+  {
+   "ar": "لقاءات وورش مع جهات ومختصين في المال والاستثمار.",
+   "en": "Meetings and workshops with organizations and specialists in finance and investment."
+  },
+  {
+   "ar": "كل الأبحاث والتقارير",
+   "en": "All research and reports"
+  },
+  {
+   "ar": "لقطات اللقاءات",
+   "en": "Meeting frames"
+  },
+  {
+   "ar": "ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.",
+   "en": "Three tracks: for students, alumni and experts."
+  },
+  {
+   "ar": "ألم تجد إجابتك؟",
+   "en": "Didn't find your answer?"
+  },
+  {
+   "ar": "للتعاون مع النادي",
+   "en": "Work with the club"
+  },
+  {
+   "ar": "للتعـــاون مع النـــادي",
+   "en": "Work with the club"
+  },
+  {
+   "ar": "نرحّب بالجهات الراغبة في تقديم لقاء أو ورشة للطلبة، أو رعاية برامج النادي.",
+   "en": "We welcome organizations that want to give students a talk or workshop, or to sponsor club programs."
+  },
+  {
+   "ar": "ماذا تريد من النادي؟ اختر وجهتك.",
+   "en": "What do you want from the club? Pick your direction."
+  },
+  {
+   "ar": "لقاءات مع مختصين، ودورات وورش، وزيارات ميدانية طوال الفصل الدراسي.",
+   "en": "Talks with specialists, courses, workshops and field visits throughout the semester."
+  },
+  {
+   "ar": "للطلبة، وللخريجين، وللخبراء. التقديم على العضوية الأساسية يُفتح كل فصل دراسي.",
+   "en": "For students, alumni and experts. Applications for the Standard membership open every semester."
+  },
+  {
+   "ar": "إذا رغبت جهتك في تقديم لقاء أو ورشة للطلبة، فراسلنا.",
+   "en": "If your organization would like to offer students a talk or workshop, write to us."
+  },
+  {
+   "ar": "أين أنت اليوم على هذا الخط؟ اختبر نفسك",
+   "en": "Where are you on this line today? Take the quiz"
+  },
+  {
+   "ar": "كل ريال ادّخرته أصبح",
+   "en": "Every riyal you saved became"
+  },
+  {
+   "ar": "تقريبًا يصبح عائد الشهر أكبر من ادخارك الشهري.",
+   "en": "is when the monthly return overtakes what you save each month."
+  },
+  {
+   "ar": "تقريبًا. أطِل المدة لتراها على الرسم.",
+   "en": "(extend the period to see it on the chart)."
+  },
+  {
+   "ar": "العودة إلى القسم",
+   "en": "Back to section"
+  },
+  {
+   "ar": "العودة إلى",
+   "en": "Back to"
+  },
+  {
+   "ar": "التالي",
+   "en": "Next"
+  },
+  {
+   "ar": "صفحة",
+   "en": "Page"
+  },
+  {
+   "ar": "التقارير",
+   "en": "Reports"
+  },
+  {
+   "ar": "المدة",
+   "en": "Term"
+  },
+  {
+   "ar": "الإغلاق",
+   "en": "Close"
+  },
+  {
+   "ar": "الأعداد",
+   "en": "Issues"
+  },
+  {
+   "ar": "الانطلاق",
+   "en": "Launch"
+  },
+  {
+   "ar": "عضوًا في مسارات النادي الثلاثة",
+   "en": "members across the club's three tracks"
+  },
+  {
+   "ar": "اختر الفئة التي تناسبك وانضم للنادي.",
+   "en": "Choose the track that suits you and join the club."
+  },
+  {
+   "ar": "اختر الفئة التي تناسبك.",
+   "en": "Choose the track that suits you."
+  },
+  {
+   "ar": "لكل عضو مجسم. أشِر إلى أي واحد أو المسه ليظهر اسمه.",
+   "en": "One figure per member. Point at or tap any figure to see the name."
+  },
+  {
+   "ar": "تشغيل الفيديو",
+   "en": "Play video"
+  },
+  {
+   "ar": "إيقاف الفيديو",
+   "en": "Pause video"
+  },
+  {
+   "ar": "الألبوم",
+   "en": "Album"
+  },
+  {
+   "ar": "اختر لقاءً من الألبوم",
+   "en": "Choose a meeting from the album"
+  },
+  {
+   "ar": "تظهر البرامج هنا فور فتح التسجيل فيها.",
+   "en": "Programs appear here as soon as registration opens."
+  },
+  {
+   "ar": "اضغط على البطاقة لقراءة تفاصيل العضوية.",
+   "en": "Select a card to read the membership details."
+  },
+  {
+   "ar": "تُضاف الأسماء بعد موافقة أصحابها.",
+   "en": "Names are added with each member's consent."
+  },
+  {
+   "ar": "تظهر لك بطاقة باسمك، فصوّرها وشاركها.",
+   "en": "A card with your name appears. Take a screenshot and share it."
+  },
+  {
+   "ar": "لم نجد الاسم. جرّب كتابة الاسم الأول فقط.",
+   "en": "Name not found. Try typing the first name only."
+  },
+  {
+   "ar": "وجدنا أكثر من اسم. أكمل الكتابة أو اختر اسمك من الشريط.",
+   "en": "More than one name matches. Keep typing or pick yours from the strip."
+  },
+  {
+   "ar": "هذه بطاقتك، فصوّرها وشاركها.",
+   "en": "This is your card. Take a screenshot and share it."
+  },
+  {
+   "ar": "اقرأ البحث",
+   "en": "Read the study"
+  },
+  {
+   "ar": "اقرأ التقرير",
+   "en": "Read the report"
+  },
+  {
+   "ar": "اقرأ المقال",
+   "en": "Read the article"
+  },
+  {
+   "ar": "اقرأ البحث: {}",
+   "en": "Read the study: {1}"
+  },
+  {
+   "ar": "اقرأ التقرير: {}",
+   "en": "Read the report: {1}"
+  },
+  {
+   "ar": "اقرأ المقال: {}",
+   "en": "Read the article: {1}"
+  },
+  {
+   "ar": "تنزيل الملف (PDF): {}",
+   "en": "Download the file (PDF): {1}"
+  },
+  {
+   "ar": "لماذا تنضم إلينا؟",
+   "en": "Why join us?"
+  },
+  {
+   "ar": "طوّر مهاراتك",
+   "en": "Build your skills"
+  },
+  {
+   "ar": "حوّل معرفتك الأكاديمية إلى مهارات عملية.",
+   "en": "Turn your academic knowledge into practical skills."
+  },
+  {
+   "ar": "وسّع دائرة علاقاتك",
+   "en": "Grow your network"
+  },
+  {
+   "ar": "كن جزءًا من مجتمع يشاركك اهتماماتك وطموحاتك.",
+   "en": "Be part of a community that shares your interests and ambitions."
+  },
+  {
+   "ar": "اكتشف مسارك",
+   "en": "Find your path"
+  },
+  {
+   "ar": "تعرّف على المجالات والفرص في القطاع المالي.",
+   "en": "Explore the fields and opportunities in the financial sector."
+  },
+  {
+   "ar": "استعد لمستقبلك",
+   "en": "Prepare for your future"
+  },
+  {
+   "ar": "عزّز جاهزيتك لسوق العمل.",
+   "en": "Strengthen your readiness for the job market."
   }
  ]
 }

@@ -2,8 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import ShareBar from '../../components/ShareBar.astro';
+import Reader from '../../components/Reader.astro';
 import { getCollection } from 'astro:content';
-import { page, asset } from '../../lib/url';
 import { arDate } from '../../lib/format';
 import { articleLd } from '../../lib/seo';
 
@@ -12,7 +12,6 @@ export async function getStaticPaths() {
   return issues.map((e) => ({ params: { issue: String(e.data.issue) }, props: { n: e.data } }));
 }
 const { n } = Astro.props;
-const path = Astro.url.pathname;
 const isNum = (c: string) => /^[+\-−]?[\d.,$]+[%BKM]?$/.test(c.trim());
 const tone = (c: string) => (/^[-−]/.test(c.trim()) ? 'neg' : /^\+/.test(c.trim()) ? 'pos' : '');
 const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
@@ -21,6 +20,13 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
   <PageHead text={n.title} stretched={n.title} parent={{ l: 'النشرة الأسبوعية', t: 'newsletter' }}>
     <p>النشرة الأسبوعية، العدد {n.issue}، {arDate(n.date)}</p>
   </PageHead>
+
+  {/* القارئ أولًا: من يأتي من رابط في وسائل التواصل يرى العدد نفسه مباشرة */}
+  {n.pdf && (
+    <section class="band rd-band">
+      <div class="rd-layout"><Reader pdf={n.pdf} folder={`newsletter/${n.issue}/pages`} name={`العدد ${n.issue} من النشرة الأسبوعية: ${n.title}`} /></div>
+    </section>
+  )}
 
   <section class="band">
     <div class="wrap stack light">
@@ -80,7 +86,6 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
       {n.question && (
         <div class="question"><p class="k">سؤال الأسبوع</p><p class="q">{n.question}</p></div>
       )}
-      {n.pdf && <div><a class="btn dark" href={asset(n.pdf, path)}>افتح العدد بصيغة PDF</a></div>}
       <ShareBar noun="العدد" title={`العدد ${n.issue}: ${n.title}`} />
       <p class="note">هذا العدد محتوى تعليمي وتوعوي من نادٍ طلابي، وليس توصية أو مشورة استثمارية. الأرقام كما وردت في العدد بتاريخ {arDate(n.date)}.</p>
     </div>

@@ -6,15 +6,17 @@ import { getCollection, getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
 import { arDate, iso } from '../lib/format';
 import { loadHome } from '../lib/home';
-import { city, tight, cart, boat, walker, palms } from '../lib/city';
+import { city, CAP, tight, cart, boat, walker, palms } from '../lib/city';
 import { loadEvents } from '../lib/events';
 import Leader from './Leader.astro';
+import OtherPrograms from './OtherPrograms.astro';
 import Dated from './Dated.astro';
 const path = Astro.url.pathname;
 const { about, latest, nextEvent, tracks } = await loadHome();
 const rec = (await getEntry('record', 'index'))?.data;
-const meets = rec?.meetings ?? [];
-const total = meets.reduce((s, m) => s + m.count, 0);
+// الرسم والبطاقات لآخر CAP لقاءات، والمجاميع من كل اللقاءات
+const every = rec?.meetings ?? [], meets = every.slice(-CAP), older = every.slice(0, -CAP);
+const total = every.reduce((s, m) => s + m.count, 0), before = older.reduce((s, m) => s + m.count, 0), more = older.length > 0;
 // صورة اللقاء من «صور النادي»، بكلمة من عنوانه موجودة في وصف الصورة نفسها. لقاء بلا صورة يعرض نوافذه.
 const PICS: [string, string][] = [['التعريفي', 'intro-meeting'], ['خطوتك الاستثمارية', 'investment-step'], ['بوصلة الاستثمار', 'investment-compass'], ['العالمي للمحاسبة', 'beyond-numbers'], ['EY', 'tax-workshop-ey'], ['غرفة جدة', 'riyadiyoon-booth']];
 const photos = await getCollection('photos');
@@ -37,7 +39,7 @@ const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
 const put = ([x, y]: [number, number]) => `translate(${Math.round((x - vx) * 10) / 10}px,${Math.round((y - vy) * 10) / 10}px)`;
 const LB = [-900, -340, 1420, 760]; // حدود طبقة النوافذ: الأبراج والقناة
 const layer = `left:${LB[0] - vx}px;top:${LB[1] - vy}px`;
-const data = { view: C.view, stops: C.stops, walks: C.walks, towers: C.towers.map((t) => t.box), n: meets.map((m) => m.count), floors: C.towers.map((t) => t.floors), route: C.route };
+const data = { view: C.view, stops: C.stops, walks: C.walks, towers: C.towers.map((t) => t.box), n: meets.map((m) => m.count), before, floors: C.towers.map((t) => t.floors), route: C.route };
 const wide = 17; // نوافذ في الصف لبطاقة لقاء بلا صورة
 ---
 {/* ارتفاع شريط «نسخة أولية» ينقص من الواجهة، حتى يبان العدّاد كامل من أول شاشة */}
@@ -84,8 +86,8 @@ const wide = 17; // نوافذ في الصف لبطاقة لقاء بلا صور
           <p class="ct-act"><a class="ct-btn" href={page('membership', path)}>انضم للنادي</a><a class="ct-a" href={page('about', path)}>من نحن</a></p>
           {total > 0 && <p class="ct-sum" data-ct-sumbox>
             <span class="vh">{total}</span><b data-ct-sum aria-hidden="true">{total}</b>
-            <span>حالة حضور في {meets.length} {plural(meets.length)}</span>
-            <small>كل نافذة مضيئة حضور واحد</small>
+            <span>حالة حضور في {every.length} {plural(every.length)}</span>
+            <small>{more ? `الأبراج لآخر ${meets.length} لقاءات، وكل نافذة مضيئة حضور واحد` : 'كل نافذة مضيئة حضور واحد'}</small>
           </p>}
         </div>
       </div>
@@ -94,6 +96,7 @@ const wide = 17; // نوافذ في الصف لبطاقة لقاء بلا صور
     {meets.length > 0 && <section class="ct-sec ct-tw" data-stop="towers" id="ct-tour">
       <div class="ct-pane">
         <h2>من لقاءات النادي</h2>
+        {more && <p class="ct-old">{`الأبراج لآخر ${meets.length} لقاءات. اللقاءات الأقدم: ${older.length}، وحضورها: ${before}`}</p>}
         <ol class="ct-meets" data-ct-meets tabindex="0" aria-label="من لقاءات النادي">
           {info.map((m) => <li>
               {m.p ? <img src={asset(m.p.image, path)} alt={m.p.caption} width="800" height="450" loading="lazy" />
@@ -101,7 +104,7 @@ const wide = 17; // نوافذ في الصف لبطاقة لقاء بلا صور
               <p class="ct-c"><b>{m.count}</b><span>حالة حضور</span></p>
               <div class="ct-w"><h3>{m.title}</h3>
                 {m.date && <p class="ct-d">{m.date}</p>}
-                {m.best && <p class="ct-flag"><i aria-hidden="true"></i><span>الراية لأعلى حضور</span></p>}
+                {m.best && <p class="ct-flag"><i aria-hidden="true"></i><span>{more ? `الراية لأعلى حضور في آخر ${meets.length} لقاءات` : 'الراية لأعلى حضور'}</span></p>}
                 {m.e && <p class="ct-ls"><a class="ct-a" href={page(`events/${m.e.slug}`, path)}>صفحة الفعالية</a><a class="ct-a ct-al" href={page(`events/${m.e.slug}`, path) + '#album'}>افتح الألبوم</a></p>}
               </div>
             </li>)}
@@ -112,12 +115,13 @@ const wide = 17; // نوافذ في الصف لبطاقة لقاء بلا صور
           <button type="button" data-go="1" aria-label="البرج التالي"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
         </div>
         <p class="vh" aria-live="polite" data-ct-live></p>
+        <OtherPrograms class="ct-also" link="ct-a" />
         <p class="ct-more"><a class="ct-btn" href={page('events', path)}>كل الفعاليات</a></p>
         <details class="ct-tbl">
           <summary>الأرقام في جدول</summary>
           <table>
             <thead><tr><th scope="col">اللقاء</th><th scope="col">الحضور</th></tr></thead>
-            <tbody>{meets.map((m) => <tr><th scope="row">{m.title}</th><td>{m.count}</td></tr>)}</tbody>
+            <tbody>{meets.map((m) => <tr><th scope="row">{m.title}</th><td>{m.count}</td></tr>)}{more && <tr><th scope="row">اللقاءات الأقدم</th><td>{before}</td></tr>}</tbody>
           </table>
         </details>
       </div>

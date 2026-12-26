@@ -9,6 +9,10 @@ import type { EventItem } from '../lib/events';
 import { getCollection, getEntry } from 'astro:content';
 import AddCal from './AddCal.astro';
 import Leader from './Leader.astro';
+import OtherPrograms from './OtherPrograms.astro';
+import { ideasOn } from '../lib/looks';
+import Honors from './Honors.astro';
+import Notice from './Notice.astro';
 const path = Astro.url.pathname;
 const { latest, nextEvent, pastEvents } = await loadHome();
 const rec = (await getEntry('record', 'index'))!.data;
@@ -19,7 +23,9 @@ const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) =>
 const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
 const spent = pastEvents.filter((e) => cover(e)).slice(0, 5);
 const canJoin = nextEvent && nextEvent.registrationOpen && nextEvent.registerUrl;
+const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: في نسخ «مع الأفكار الإبداعية» فقط
 ---
+{ideas && <Notice look="note" />}
 <section class="nt-hero" data-note>
   <div class="nt-bill" data-bill>
     <canvas class="nt-field" data-field aria-hidden="true"></canvas>
@@ -53,6 +59,7 @@ const canJoin = nextEvent && nextEvent.registrationOpen && nextEvent.registerUrl
 )}
 
 <div class="nt-ldr"><Leader /></div>
+{ideas && <Honors look="note" />}
 
 <section class="nt-sec nt-kinds">
   <div class="nt-hd"><h2>ثلاث فئات، وكلها أصلية</h2><p>اختر الفئة اللي تناسبك وانضم للنادي.</p></div>
@@ -77,7 +84,8 @@ const canJoin = nextEvent && nextEvent.registrationOpen && nextEvent.registerUrl
       </a></li>
     ))}
   </ol>
-  <p class="nt-total"><span>المجموع</span><b>{total}</b><span>{`حالة حضور في ${rec.meetings.length} لقاءات`}</span><a href={page('albums', path)}>كل الألبومات</a></p>
+  <p class="nt-total"><span>المجموع</span><b>{total}</b><span>{`حالة حضور في ${rec.meetings.length} ${rec.meetings.length >= 3 && rec.meetings.length <= 10 ? 'لقاءات' : 'لقاءً'}`}</span><a href={page('albums', path)}>كل الألبومات</a></p>
+  <OtherPrograms class="nt-also" />
 </section>
 
 {latest && (

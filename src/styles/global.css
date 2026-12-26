@@ -15,6 +15,7 @@
   --line: #D2E2D8;
   --down: #B8372A;       /* نِسب سالبة على فاتح */
   --down-on-dark: #FFA79C;
+  --slate: #2C5444;      /* الأخضر الرمادي الداكن من دليل الهوية: للصفحات كثيرة النص */
   --teal: #0A353E; --teal-lo: #072A32; --teal-hi: #114854;  /* الأزرق المخضرّ الداكن من خلفيات النادي */
   --strip: #D2E2D8; --bandc: #E1E7E2; --info: #D2E4BE; --ground: #187230;
   --std: #0A4A2E; --exp: #0B3B63; --alm: #6E4F1F;  /* ألوان بطاقات العضوية */
@@ -321,7 +322,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); }
 .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tiles li { background: var(--mint); border-radius: 8px; padding: 1.1rem .6rem 1rem; display: grid; justify-items: center; text-align: center; gap: .15rem; min-width: 0; }
 .tiles b { font-family: var(--latin); font-weight: 500; font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem); color: var(--link); line-height: 1.1; direction: ltr; }
-.tiles span { color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+/* وصف الرقم فقط (ابن مباشر للبطاقة): خانات العدّاد داخل الرقم (odometer.js) لا تتأثر */
+.tiles li > span { color: var(--muted); font-size: .9375rem; line-height: 1.5; }
 .tiles.w li { background: var(--card); }
 
 /* شريط التمييز الليموني خلف عنوان الخط الرئيسي: يغطي وسط السطر ويتجاوز الكلمة قليلًا */
@@ -844,14 +846,65 @@ html.js-motion .dots.in .dots-grid i { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: no-preference) { .m-bg video { transition: opacity .8s; } }
 .m-panel::after { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: linear-gradient(180deg, rgba(5, 89, 52, 0) 30%, rgba(3, 56, 31, .75) 100%); }
 
-/* ===== شريط سفلي في الجوال ===== */
+/* ===== شريط سفلي في الجوال، موحّد في كل الأشكال =====
+   حبة عائمة فيها زر القائمة (أول واحد على اليمين) وأربع صفحات. كل شكل يغيّر ألوانه بهذه المتغيرات على html.look-…:
+   --dock-bg (الخلفية)، --dock-line (الحد)، --dock-ink (النص)، --dock-on-bg و--dock-on (الصفحة الحالية). */
 .dock { display: none; }
 @media (max-width: 720px) {
-  .dock { position: fixed; z-index: 35; inset-inline: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .site .dock a { display: grid; justify-items: center; gap: .1rem; padding: .5rem .25rem .45rem; color: var(--muted); text-decoration: none; font-size: .75rem; font-weight: 500; border-top: 3px solid transparent; margin-top: -1px; }
-  .site .dock a[aria-current="page"] { color: var(--head); border-top-color: var(--citrus); }
+  .dock { position: fixed; z-index: 70; inset-inline: .65rem; bottom: calc(.55rem + env(safe-area-inset-bottom, 0px)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .1rem; padding: .3rem; border-radius: 999px; background: var(--dock-bg, var(--card)); border: 1px solid var(--dock-line, var(--line)); box-shadow: 0 8px 28px rgba(3, 40, 23, .22); }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dock { background: color-mix(in srgb, var(--dock-bg, var(--card)) 84%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); }
+  }
+  .site .dock :is(a, button) { display: grid; justify-items: center; align-content: center; gap: .1rem; min-width: 0; min-height: 3.25rem; padding: .3rem .15rem; border: 0; border-radius: 999px; background: none; color: var(--dock-ink, var(--muted)); font: inherit; font-size: .75rem; font-weight: 500; line-height: 1.3; text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .site .dock :is(a[aria-current="page"], button[aria-expanded="true"]) { background: var(--dock-on-bg, var(--mint)); color: var(--dock-on, var(--head)); }
+  .dock span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dock svg { width: 1.35rem; height: 1.35rem; }
-  .site { padding-bottom: calc(3.6rem + env(safe-area-inset-bottom, 0px)); }
+  .dock [hidden] { display: none; }
+  .site { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); }
+}
+/* وسم صغير بجانب بند في القائمة (مثل «مغلق» بجانب العضويات) */
+.nav-tag { display: inline-block; margin-inline-start: .45rem; padding: 0 .55rem; border-radius: 99px; background: var(--mint); color: var(--head); font-size: .75rem; font-weight: 500; line-height: 1.7; vertical-align: middle; white-space: nowrap; }
+
+/* ===== «الآن في النادي»: خانة ثابتة أول الرئيسية (src/components/Now.astro) =====
+   الصنف الجذر now-box وليس now: الصنف now مستخدم في حركة الظهور (motion.js) وفي الحشد وفخم. */
+.now-box { width: min(100% - 2rem, 60rem); margin: 1rem auto; display: grid; gap: .55rem; padding: 1rem 1.25rem 1.15rem; background: var(--card); border: 1px solid var(--line); border-inline-start: 4px solid var(--citrus); color: var(--ink); }
+.now-k { margin: 0; display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .9375rem; color: var(--link); }
+.now-k i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--citrus); }
+.now-b { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1.5rem; align-items: center; }
+.now-b[hidden], .now-box [hidden] { display: none; }
+.now-t { display: grid; gap: .15rem; min-width: 0; }
+.now-t h2 { margin: 0; font-size: clamp(1.1875rem, 1.05rem + .7vw, 1.5rem); font-weight: 700; line-height: 1.45; color: var(--head); text-wrap: balance; }
+.now-t h2 a { color: inherit; text-decoration: none; }
+.now-t h2 a:hover { text-decoration: underline; }
+.now-t p { margin: 0; color: var(--muted); }
+.now-t .now-s { font-size: .9375rem; font-weight: 500; }
+.now-a { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.now-l { font-weight: 500; }
+@media (max-width: 640px) { .now-b { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  .now-k i { animation: now-dot 1.6s ease-in-out 3; }
+  @keyframes now-dot { 50% { transform: scale(1.7); opacity: .45; } }
+}
+
+/* ===== هيكل التحميل (src/scripts/shell.js) =====
+   الصورة التي لم تصل: مربع رمادي يلمع مكانها. والصفحة المتأخرة: هيكلها الرمادي فوق المحتوى. اللمعة ثلاث مرات ثم تثبت. */
+:root { --sk-a: rgba(128, 128, 128, .16); --sk-b: rgba(128, 128, 128, .3); }
+img.sk-ld, .skel i { background: linear-gradient(100deg, var(--sk-a) 30%, var(--sk-b) 50%, var(--sk-a) 70%) 0 0 / 300% 100%; }
+.skel { position: fixed; z-index: 65; inset: 0; overflow: hidden; background: var(--skel-bg, var(--paper)); padding: clamp(4.5rem, 3rem + 6vw, 7rem) 1rem 6rem; }
+.skel[hidden] { display: none; }
+.skel-in { width: min(100%, 60rem); margin-inline: auto; display: grid; gap: 1rem; }
+.skel i { display: block; border-radius: 10px; }
+.skel .s-h { width: min(60%, 22rem); height: 2.6rem; }
+.skel .s-l { width: min(85%, 34rem); height: 1.1rem; margin-bottom: 1rem; }
+.skel .s-c { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .75rem 1rem; padding: 1.25rem; border: 1px solid var(--sk-a); border-radius: 18px; }
+.skel .s-o { width: 4.5rem; height: 4.5rem; border-radius: 50%; grid-row: span 2; }
+.skel .s-a { height: 1.1rem; width: 45%; align-self: end; }
+.skel .s-b { height: 3.2rem; grid-column: 1 / -1; }
+.skel .s-b.w { height: 2rem; }
+.skel .s-a + .s-b { grid-column: 2; height: 1rem; width: 70%; align-self: start; }
+@media (prefers-reduced-motion: no-preference) {
+  img.sk-ld, .skel i { animation: sk-run 1.3s linear 3; }
+  @keyframes sk-run { from { background-position: 100% 0; } to { background-position: 0 0; } }
 }
 @media print { .dock { display: none; } }
 
@@ -911,7 +964,7 @@ html.look-modern .rb i { clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%); }
   *, *::before, *::after { background: transparent !important; color: #1B1B1B !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
   *:not(.vh) { clip-path: none !important; }
   html, body { background: #fff !important; }
-  .skip, .draft, .util, .foot, .dock, .rb, .sharebar, .btn, form, video, dialog.lb, .crumbs, .pagehead .rise { display: none !important; }
+  .skip, .draft, .util, .foot, .dock, .skel, .rb, .sharebar, .btn, form, video, dialog.lb, .crumbs, .pagehead .rise { display: none !important; }
   /* من الرأس يبقى شعار النادي فقط (يُطبع كصورة عادية، فلا يتأثر بخيار «طباعة الخلفيات»)، والباقي من قائمة وأزرار يختفي */
   .head { position: static !important; }
   .head .wrap { display: block !important; padding: 0 0 6mm !important; }

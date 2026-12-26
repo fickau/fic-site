@@ -2,11 +2,11 @@
 // الشكل السادس «الحي»: خريطة الحي المصغّرة تحت رأس كل صفحة داخلية. كل قسم قطعة أرض وفوقها مبناه، وعلى قسمك لافتة «أنت هنا».
 // روابط حقيقية بأسمائها. على الجوال تنسحب بالإصبع وتبدأ من مكانك. الرسم من src/lib/city.ts وأعداده من محتوى الموقع.
 import { getCollection, getEntry } from 'astro:content';
-import { mini } from '../lib/city';
+import { mini, CAP } from '../lib/city';
 import { isCurrent, page } from '../lib/url';
 const path = Astro.url.pathname;
 const size = async (c: 'news' | 'articles') => (await getCollection(c)).length;
-const counts = ((await getEntry('record', 'index'))?.data.meetings ?? []).map((m) => m.count);
+const counts = ((await getEntry('record', 'index'))?.data.meetings ?? []).slice(-CAP).map((m) => m.count);
 const team = (await getCollection('team')).map((u) => u.data.members.length).filter(Boolean);
 const issue = String((await getCollection('newsletter')).reduce((m, x) => Math.max(m, x.data.issue), 0) || '');
 const [news, articles] = [await size('news'), await size('articles')];

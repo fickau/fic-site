@@ -1,0 +1,99 @@
+---
+// الرئيسية الهادية لشكل «قمة داكنة»، في نسخة «مع الأفكار الإبداعية» (/plus) فقط.
+// السبب: رئيس النادي وصف الرئيسية الحالية بأنها «مقربعة»، فصار لكل قسم شي واحد: صناديق أقل ومساحات أوسع.
+// الترتيب: الإعلان ← واجهة الفيديو ← سطر الفعالية القادمة ← كلمة ولي العهد ← لوحة الشهر ← الألبومات ← القيم.
+// الشكل الأصلي في HomePeak.astro ما يتغيّر. التنسيق ينكتب داخل الصفحة هنا حتى ما يزيد وزن الأشكال الأصلية.
+import { asset, page } from '../lib/url';
+import { arDate, todayRiyadh } from '../lib/format';
+import { loadHome } from '../lib/home';
+import { loadEvents, type EventItem } from '../lib/events';
+import { getCollection } from 'astro:content';
+import Leader from './Leader.astro';
+import AddCal from './AddCal.astro';
+import Honors from './Honors.astro';
+import Notice from './Notice.astro';
+import css from '../styles/peak-calm.css?raw';
+import videoJs from '../scripts/peak-calm.js?raw';
+const path = Astro.url.pathname;
+const { about, latest, nextEvent, pastEvents } = await loadHome();
+const t = +todayRiyadh();
+const upcoming = (await loadEvents()).filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
+// صف واحد من أربع بطاقات: القادمة أول لو فيه، والباقي من السابقة اللي لها صورة
+const cards = [...upcoming.map((e) => ({ e, soon: true })), ...pastEvents.filter((e) => cover(e)).map((e) => ({ e, soon: false }))].slice(0, 4);
+const day = (d: Date) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', timeZone: 'UTC' }).format(d);
+const open = nextEvent && nextEvent.registrationOpen && nextEvent.registerUrl;
+// كل جزء لحاله حتى تلقى الترجمة الإنجليزية نصه (الفاصل من التنسيق)
+const when = nextEvent ? [day(nextEvent.date), arDate(nextEvent.date), nextEvent.time, nextEvent.place].filter(Boolean) : [];
+---
+<style is:inline set:html={css}></style>
+<Notice look="peak" />
+<section class="pkc-hero" data-pkc-hero>
+  <div class="pkc-media" aria-hidden="true">
+    <img src={asset('images/hero/luxe-poster.webp', path)} alt="" width="960" height="540" fetchpriority="high" />
+    <video data-src={asset('images/hero/luxe.mp4', path)} data-src-tall={asset('images/hero/luxe-tall.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video>
+  </div>
+  <div class="pkc-in">
+    <h1 class="title">جيلٌ واعٍ، اقتصادٌ مزدهر</h1>
+    <p class="pkc-lead">نادٍ طلابي بجامعة الملك عبدالعزيز يجمع الطلاب والطالبات المهتمين بمجالات المال والاستثمار.</p>
+    <div class="pkc-act">
+      <a class="pkc-go" href={page('membership', path)}>انضم للنادي</a>
+      <a class="pkc-more" href={page('about', path)}>من نحن</a>
+      <button class="pkc-vctl" type="button" hidden aria-label="أوقف الفيديو" data-on="أوقف الفيديو" data-off="شغّل الفيديو"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
+    </div>
+  </div>
+</section>
+<script is:inline set:html={videoJs}></script>
+
+{nextEvent ? (
+  <section class="pkc-next" aria-labelledby="pkc-next">
+    <p class="k">الفعالية القادمة</p>
+    <h2 id="pkc-next"><a href={page(`events/${nextEvent.slug}`, path)}>{nextEvent.title}</a></h2>
+    <p class="w">{when.map((x) => <><span>{x}</span> </>)}</p>
+    <AddCal e={nextEvent} />
+    {open
+      ? <a class="go" href={nextEvent.registerUrl} rel="noopener">سجّل في الفعالية</a>
+      : <a class="go" href={page(`events/${nextEvent.slug}`, path)}>تفاصيل الفعالية</a>}
+  </section>
+) : latest && (
+  <section class="pkc-next" aria-labelledby="pkc-next">
+    <p class="k">أحدث عدد من النشرة</p>
+    <h2 id="pkc-next"><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
+    <p class="w"><span>العدد {latest.issue}</span> <span>{arDate(latest.date)}</span></p>
+    <a class="go" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a>
+  </section>
+)}
+
+<Leader />
+<Honors look="peak" />
+
+{cards.length > 0 && (
+  <section class="pkc-sec" aria-labelledby="pkc-ev">
+    <div class="pkc-hd">
+      <h2 id="pkc-ev">الفعاليات وألبوماتها</h2>
+      <a href={page('albums', path)}>كل الألبومات</a>
+    </div>
+    <ul class="pkc-albs">
+      {cards.map(({ e, soon }) => (
+        <li>
+          <a href={page(`events/${e.slug}`, path) + (soon ? '' : '#album')}>
+            {cover(e)
+              ? <span class="im"><img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /></span>
+              : <span class="im mk"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" /></span>}
+            {soon && <em>القادمة</em>}
+            <b>{e.title}</b>
+            <small>{arDate(e.date)}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+{about.values.length > 0 && (
+  <section class="pkc-sec pkc-vals" id="values" aria-labelledby="pkc-vals">
+    <h2 id="pkc-vals">قيمنا</h2>
+    <dl>{about.values.map((x) => <div><dt>{x.title}</dt><dd>{x.body}</dd></div>)}</dl>
+  </section>
+)}

@@ -220,14 +220,14 @@
   var sum = home.querySelector('[data-ct-sum]'), lifts = home.querySelectorAll('.ct-cam .lift'), STEP = 330, DUR = 1000;
   if (!still && sum && lifts.length && window.scrollY < 80) {
     var end = sum.textContent, last = home.querySelector('.ct-cam .tw[data-t="' + (N - 1) + '"] .lift'), done = false;
-    sum.textContent = '0';
+    sum.textContent = String(D.before || 0); // حضور اللقاءات الأقدم من الرسم، ثم تنضاف نوافذ الأبراج
     var finish = function () { done = true; sum.textContent = end; };
     var count = function () {
       var t0 = performance.now();
       if (phone.matches && stop === 'hero') { panning = false; go('hero', 0, STEP * (N - 1) + 500, 'cubic-bezier(.45,.05,.55,.95)'); }
       requestAnimationFrame(function step() {
         if (done) return;
-        var el = performance.now() - t0, s = 0;
+        var el = performance.now() - t0, s = D.before || 0;
         for (var i = 0; i < N; i++) { var p = Math.max(0, Math.min(1, (el - (N - 1 - i) * STEP) / DUR)), f = D.floors[i] + 2; s += Math.min(D.n[i], Math.floor(p * f) * 8); }
         sum.textContent = String(s);
         if (el >= (N - 1) * STEP + DUR) finish(); else requestAnimationFrame(step);
@@ -250,5 +250,6 @@
   window.addEventListener('load', function () { measure(); wake(); });
   var rs = 0, lastW = window.innerWidth;
   window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { if (phone.matches && window.innerWidth === lastW) return; lastW = window.innerWidth; hang(); measure(); wake(); go(stop, stop === 'hero' ? 0 : pick, 0); }, 120); });
+  window.addEventListener('fic:bar', function () { hang(); measure(); wake(); go(stop, stop === 'hero' ? (panning ? N - 1 : 0) : pick, 0); }); // انخفى شريط المعاينة أو رجع
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); wake(); if (stop === 'hero') { hang(); go('hero', panning ? N - 1 : 0, 0); } });
 })();

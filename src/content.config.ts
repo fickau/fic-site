@@ -1,6 +1,8 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { KINDS, KIND_KEYS } from './lib/kinds';
+import { siteLoader } from './lib/site-loader';
 
 const yaml = (dir: string) => glob({ base: `./src/content/${dir}`, pattern: '**/[^_]*.yaml' });
 
@@ -39,9 +41,10 @@ const team = defineCollection({
     group: z.enum(['supervisor', 'leadership', 'committee', 'students', 'female-students']),
     mandate: z.string().optional(),
     order: z.number().default(0),
-    // photo: صورة معتمدة اختيارية (تظهر في بطاقات «قيادة النادي» بشكل «فخم»)، ولا تنرفع إلا بموافقة صاحبها
-    // bio: نبذة قصيرة تظهر في نافذة الشخص لما يضغط الزائر على صورته (شكل «فخم»)
-    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional() })),
+    // photo: صورة معتمدة اختيارية (تظهر في بطاقة الشخص بكل الأشكال)، ولا تنرفع إلا بموافقة صاحبها
+    // bio: نبذة قصيرة تظهر في نافذة الشخص لما يضغط الزائر على صورته
+    // link: رابط حساب لينكدإن، cv: ملف السيرة الذاتية (PDF) — اختياريان
+    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional(), link: z.string().url().optional(), cv: z.string().optional() })),
   }),
 });
 
@@ -56,7 +59,7 @@ const boards = defineCollection({
     order: z.number().default(0),
     // bio: نبذة تظهر لما يضغط الزائر على البطاقة. certs و licenses: الشهادات والتراخيص المهنية (العنوان والجهة المانحة)
     members: z.array(z.object({
-      name: z.string(), role: z.string().optional(), photo: z.string().optional(), bio: z.string().optional(),
+      name: z.string(), role: z.string().optional(), photo: z.string().optional(), bio: z.string().optional(), link: z.string().url().optional(),
       certs: z.array(z.object({ title: z.string(), issuer: z.string().optional() })).default([]),
       licenses: z.array(z.object({ title: z.string(), issuer: z.string().optional() })).default([]),
     })).default([]),
@@ -81,6 +84,10 @@ const about = defineCollection({
   loader: yaml('about'),
   schema: z.object({
     intro: z.string(),
+    // «لماذا تنضم إلينا؟» في صفحة من نحن، بعد النبذة (طلب سنا، صاحبة الصفحة). يختفي لو القائمة فاضية.
+    whyJoin: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
+    // قصة التأسيس (شكل «فخم»): العنوان والعنوان الفرعي والنص
+    storyTitle: z.string().optional(), storySub: z.string().optional(), story: z.string().optional(), storyLabels: z.array(z.string()).optional(), storyMarks: z.array(z.string()).optional(),
     tagline: z.string().optional(),
     base: z.string().optional(),
     milestones: z.array(z.string()).default([]),
@@ -108,11 +115,13 @@ const about = defineCollection({
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
   }),
 });
+// حضور البرامج: قائمة لكل نوع (meetings و courses…) من src/lib/kinds.ts. اللقاءات هي اللي تنرسم في الأشكال.
+const counted = z.array(z.object({ title: z.string(), count: z.number() })).default([]);
 const record = defineCollection({
   loader: yaml('record'),
   schema: z.object({
     year: z.number(),
-    meetings: z.array(z.object({ title: z.string(), count: z.number() })).default([]),
+    ...(Object.fromEntries(KINDS.map((k) => [k.list, counted])) as Record<(typeof KINDS)[number]['list'], typeof counted>),
   }),
 });
 
@@ -125,6 +134,7 @@ const events = defineCollection({
   loader: yaml('events'),
   schema: z.object({
     title: z.string(),
+    kind: z.enum(KIND_KEYS).default('meeting'), // نوع البرنامج، وقسمه في صفحة الفعاليات
     date: z.coerce.date(),
     time: z.string().optional(),
     place: z.string().optional(),
@@ -148,6 +158,8 @@ const articles = defineCollection({
   schema: z.object({
     title: z.string().min(5).max(120),
     kind: z.enum(['بحث', 'تقرير', 'مقال']).default('مقال'),
+    // typeLine: سطر النوع كما هو مطبوع على الغلاف (اختياري)، يظهر على غلاف البحث في شكل «فخم»
+    typeLine: z.string().optional(),
     date: z.coerce.date(),
     author: z.string().optional(),
     // طلب رئيس النادي (12 ديسمبر): روابط لحسابات كتّاب البحث، وخانة لقادة النادي.
@@ -183,18 +195,29 @@ const partners = defineCollection({
 });
 
 const site = defineCollection({
-  loader: yaml('site'),
+  loader: siteLoader,
   schema: z.object({
     showDraftBanner: z.boolean().default(false),
-    look: z.enum(['peak', 'modern', 'photo', 'bold', 'formal', 'calm', 'pro', 'city', 'crowd', 'rise', 'deep', 'game']).default('peak'), // pro: الاسم القديم لـ«خارج الإطار»
+    look: z.enum(['peak', 'modern', 'photo', 'bold', 'formal', 'calm', 'pro', 'city', 'crowd', 'rise', 'game', 'line', 'brand', 'mint', 'luxe']).default('modern'), // pro: الاسم القديم لـ«خارج الإطار»
     social: z.object({ x: z.string().optional(), instagram: z.string().optional(), tiktok: z.string().optional(), linkedin: z.string().optional() }).default({}),
     newsletterSignupUrl: z.string().optional(),
     contactFormUrl: z.string().optional(),
     notifyUrl: z.string().optional(),
-    stats: z.array(z.object({ value: z.string(), label: z.string(), labelEn: z.string().nullish() })).default([]),
+    // from: الرقم من سجل اللقاءات (عددها، أو حضورها)، ينحسب في src/lib/site-loader.ts
+    stats: z.array(z.object({ from: z.enum(['text', 'meetings', 'attendance']).default('text'), value: z.string(), label: z.string(), labelEn: z.string().nullish() })).default([]),
   }),
 });
 
+// إعلانات الواجهة: تنكتب مرة وحدة وتظهر في «فخم» (قسم تحت «نفهم المال…») وفي نسخ «مع الأفكار الإبداعية» (شريط أعلى الرئيسية).
+// link: اسم صفحة في الموقع أو رابط كامل. active: يخفي الإعلان بلا حذف. from/until اختياريان: لو انكتبا يظهر الإعلان في أيامه فقط.
+const announcements = defineCollection({
+  loader: yaml('announcements'),
+  schema: z.object({
+    title: z.string(), text: z.string().nullish(), link: z.string().nullish(), linkLabel: z.string().nullish(), image: z.string().nullish(),
+    order: z.number().default(1), active: z.boolean().default(true),
+    from: z.coerce.date().nullish(), until: z.coerce.date().nullish(),
+  }).refine((d) => !d.from || !d.until || d.until >= d.from, { message: 'تاريخ النهاية قبل تاريخ البداية' }),
+});
 const photos = defineCollection({
   loader: yaml('photos'),
   schema: z.object({
@@ -203,6 +226,17 @@ const photos = defineCollection({
     order: z.number().default(0),
     event: z.string().nullish(),
     clip: z.string().nullish(),
+  }),
+});
+
+// أسماء أعضاء النادي (صفحة الفريق في شكل «فخم»): كل اسم في سطر. لا تُضاف إلا بموافقة أصحابها، والمستودع عام.
+// وهي فاضية يظهر مثال معلّم.
+const members = defineCollection({
+  loader: yaml('members'),
+  schema: z.object({
+    names: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
+    // أسماء من الكشف لها بطاقة في الهيكلة وما انطابقت تلقائيًا (تشابه أسماء): تُستثنى من الحشد. انظر src/lib/members.ts
+    hide: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
   }),
 });
 
@@ -235,4 +269,18 @@ const quiz = defineCollection({
   }),
 });
 
-export const collections = { newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz };
+// «لوحة الشهر»: عضو أو قائد الشهر. يظهر في الرئيسية طول شهره بس (month بصيغة 2026-12). الصورة ما تظهر إلا بموافقة صاحبها (consent).
+const honors = defineCollection({
+  loader: yaml('honors'),
+  schema: z.object({
+    month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'الشهر بهذا الشكل: 2026-12'),
+    kind: z.enum(['member', 'leader']).default('member'),
+    name: z.string().min(2),
+    unit: z.string().min(2),
+    why: z.string().max(140).nullish(),
+    photo: z.string().nullish(),
+    consent: z.boolean().default(false),
+  }),
+});
+
+export const collections = { announcements, members, newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz, honors };

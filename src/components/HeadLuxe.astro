@@ -1,0 +1,15 @@
+---
+// واجهة الصفحات الداخلية في شكل «فخم»: نفس واجهة «من نحن» (صورة بأخضر النادي تذوب في الداكن، والعنوان بخط الهوية تحتها).
+// img اختيارية: بدونها العنوان لحاله.
+import { asset } from '../lib/url';
+interface Props { id: string; text: string; stretched: string; lead?: string; img?: string; alt?: string }
+const { id, text, stretched, lead, img, alt = '' } = Astro.props;
+const path = Astro.url.pathname;
+---
+<section class:list={['lx-ahero', img ? 'tint' : 'bare']} aria-labelledby={id} data-lx-tone="dark">
+  {img && <div class="pic"><img class="bg" src={asset(img, path)} alt={alt} width="1280" height="720" fetchpriority="high" /></div>}
+  <div class="lx-wrap">
+    <h1 class="lx-title" id={id} aria-label={text}><span aria-hidden="true">{stretched}</span></h1>
+    {lead && <p class="lx-hlead">{lead}</p>}
+  </div>
+</section>

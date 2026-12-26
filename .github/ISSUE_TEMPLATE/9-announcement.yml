@@ -1,0 +1,60 @@
+name: إعلان في الواجهة
+description: برنامج جديد أو فتح التسجيل، يظهر أعلى الرئيسية من يوم إلى يوم
+title: "إعلان: "
+labels: ["محتوى"]
+body:
+  - type: markdown
+    attributes:
+      value: "عبّ الخانات واضغط الزر الأخضر. الإعلان يظهر ويختفي لحاله بالتواريخ اللي تكتبها. هذي الصفحة عامة، فلا تحط أرقام جوالات ولا رسائل خاصة."
+  - type: input
+    id: title
+    attributes:
+      label: عنوان الإعلان
+      description: قصير، 80 حرف بالكثير
+      placeholder: مثل فتحنا التسجيل في النادي
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: سطر يشرحه
+      description: اختياري. 160 حرف بالكثير
+    validations:
+      required: false
+  - type: input
+    id: from
+    attributes:
+      label: يظهر من يوم
+      placeholder: مثل 2027-01-10
+    validations:
+      required: true
+  - type: input
+    id: until
+    attributes:
+      label: إلى يوم
+      description: آخر يوم يظهر فيه
+      placeholder: مثل 2027-01-24
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: وين يودّي الزر؟
+      description: اختياري. اسم صفحة في الموقع مثل العضوية، أو رابط كامل.
+    validations:
+      required: false
+  - type: input
+    id: label
+    attributes:
+      label: وش مكتوب على الزر؟
+      description: اختياري. لو تركته يطلع «التفاصيل».
+      placeholder: مثل سجّل الآن
+    validations:
+      required: false
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: الموافقة
+      options:
+        - label: لو فيه اسم أو صورة شخص في الإعلان، فهو وافق على نشرها
+          required: true

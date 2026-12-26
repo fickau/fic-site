@@ -60,16 +60,19 @@ if (existsSync('dist')) {
 
 // ٥. البناء والروابط والصور
 if (existsSync('dist')) {
-  // كل شكل يتفحص لحاله: الشكل 4 في dist، وشكل الفيديو في dist/video
-  const runs = [['الشكل 4', 'node scripts/check-site.mjs || true', (l) => !/(video|note|luxe|city|crowd|rise|deep|game)\//.test(l)]];
+  // كل شكل يتفحص لحاله: شكل الفيديو في dist، وكل شكل ثانٍ في مجلده
+  const runs = [['شكل الفيديو', 'node scripts/check-site.mjs || true', (l) => !/(luxe|crowd|rise|line|identity)\//.test(l)]];
   if (existsSync('dist/video')) runs.push(['شكل الفيديو', 'DIST_DIR=dist/video node scripts/check-site.mjs || true', () => true]);
   if (existsSync('dist/note')) runs.push(['شكل الورقة', 'DIST_DIR=dist/note node scripts/check-site.mjs || true', () => true]);
   if (existsSync('dist/luxe')) runs.push(['شكل فخم', 'DIST_DIR=dist/luxe node scripts/check-site.mjs || true', () => true]);
   if (existsSync('dist/city')) runs.push(['شكل الحي', 'DIST_DIR=dist/city node scripts/check-site.mjs || true', () => true]);
   if (existsSync('dist/crowd')) runs.push(['شكل الحشد', 'DIST_DIR=dist/crowd node scripts/check-site.mjs || true', () => true]);
   if (existsSync('dist/rise')) runs.push(['شكل السهم', 'DIST_DIR=dist/rise node scripts/check-site.mjs || true', () => true]);
-  if (existsSync('dist/deep')) runs.push(['شكل الأعماق', 'DIST_DIR=dist/deep node scripts/check-site.mjs || true', () => true]);
   if (existsSync('dist/game')) runs.push(['شكل اللعبة', 'DIST_DIR=dist/game node scripts/check-site.mjs || true', () => true]);
+  for (const d of ['plus', 'plus-video', 'plus-note', 'plus-luxe']) if (existsSync(`dist/${d}`)) runs.push([`الأفكار الإبداعية (${d})`, `DIST_DIR=dist/${d} node scripts/check-site.mjs || true`, () => true]);
+  if (existsSync('dist/line')) runs.push(['شكل الخط', 'DIST_DIR=dist/line node scripts/check-site.mjs || true', () => true]);
+  if (existsSync('dist/mint')) runs.push(['شكل النقش', 'DIST_DIR=dist/mint node scripts/check-site.mjs || true', () => true]);
+  if (existsSync('dist/identity')) runs.push(['شكل الهوية', 'DIST_DIR=dist/identity node scripts/check-site.mjs || true', () => true]);
   for (const [name, cmd, keep] of runs) {
     const probs = sh(cmd).split('\n').filter((l) => l.includes('✗') && keep(l));
     for (const p of probs.slice(0, 20)) errors.push(`فحص ${name}: ${p.replace('✗', '').trim()}`);

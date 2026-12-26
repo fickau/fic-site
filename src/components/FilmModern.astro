@@ -1,0 +1,61 @@
+---
+// شريط الفيلم (شكل الفيديو): لقطة مرقّمة لكل فعالية سابقة لها صورة، واختيار اللقطة يعرض صورتها الكبيرة وعنوانها وتاريخها.
+// الفكرة من ألبوم شكل «النقش» الذي أعجب الاجتماع. تبويبات عادية (src/scripts/tabs.js): الأسهم تتنقل، وبلا جافاسكربت تظهر كل الصور تحت بعض.
+// التنسيق في src/styles/modern.css (الأصناف تبدأ بـ m-film).
+import { getCollection } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate, todayRiyadh } from '../lib/format';
+import { loadEvents } from '../lib/events';
+import { dims } from '../lib/img';
+const path = Astro.url.pathname;
+const t = +todayRiyadh();
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
+const list = (await Promise.all(past.map(async (e) => {
+  const p = photos.find((x) => x.event === e.slug), src = p?.image ?? e.image;
+  if (!src) return null;
+  const d = await dims(src);
+  return { e, src, clip: p ? p.clip : e.clip, w: d.width, h: d.height, tall: (d.width ?? 16) / (d.height ?? 9) < 1.4 };
+}))).filter((x) => x !== null);
+const two = (n: number) => String(n).padStart(2, '0');
+---
+{list.length > 1 && (
+  <section class="m-film" id="film" aria-labelledby="m-film-h">
+    <div class="wrap" data-tabs>
+      <div class="m-film-hd">
+        <h2 class="m-h2" id="m-film-h">من لقاءات النادي</h2>
+        <a class="m-film-all" href={page('albums', path)}>كل الألبومات</a>
+      </div>
+      <div class="m-film-st">
+        {list.map(({ e, src, clip, w, h, tall }) => (
+          <figure class:list={['m-film-p', { tall }]} role="tabpanel" id={`film-${e.slug}`} aria-labelledby={`film-t-${e.slug}`}>
+            <div class="m-film-im" data-clip-host>
+              <img src={asset(src, path)} alt={e.title} width={w} height={h} loading="lazy" />
+              {clip && <video class="clip" data-clip={asset(clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
+            </div>
+            <figcaption><b>{e.title}</b><span>{arDate(e.date)}</span><a href={page(`events/${e.slug}`, path)}>صفحة الفعالية</a></figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="m-film-r" role="tablist" aria-label="لقطات اللقاءات">
+        {list.map(({ e, src }, i) => (
+          <a role="tab" href={`#film-${e.slug}`} id={`film-t-${e.slug}`} aria-controls={`film-${e.slug}`} aria-selected={i === 0 ? 'true' : 'false'} aria-label={e.title}>
+            <img src={asset(src, path)} alt="" width="320" height="180" loading="lazy" sizes="10rem" /><i aria-hidden="true">{two(i + 1)}</i>
+          </a>
+        ))}
+      </div>
+    </div>
+    <script is:inline>
+      // اللقطة المختارة تنزلق إلى وسط الشريط
+      (function () {
+        var r = document.querySelector('.m-film-r'); if (!r) return;
+        r.addEventListener('click', mid); r.addEventListener('focusin', mid);
+        function mid(e) {
+          var a = e.target.closest('a'); if (!a) return;
+          var b = a.getBoundingClientRect(), c = r.getBoundingClientRect();
+          r.scrollBy({ left: b.left + b.width / 2 - (c.left + c.width / 2), behavior: document.documentElement.classList.contains('js-motion') ? 'smooth' : 'auto' });
+        }
+      })();
+    </script>
+  </section>
+)}

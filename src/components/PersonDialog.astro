@@ -2,12 +2,12 @@
 // نافذة الشخص في شكل «فخم» على طريقة srmg.com: الصورة تنكشف، والسيرة جنبها، والتنقل بالأسهم داخل نفس المجموعة
 // (قيادة النادي، أو لجنة بعينها، أو مجلس الخبراء). تفتحها أزرار data-lx-open={رقم الشخص}، والحركة في src/scripts/luxe.js.
 import { asset } from '../lib/url';
-export interface Person { name: string; role?: string; photo?: string; bio?: string; group: string; certs?: { title: string; issuer?: string }[]; licenses?: { title: string; issuer?: string }[] }
+export interface Person { name: string; role?: string; photo?: string; bio?: string; link?: string; group: string; certs?: { title: string; issuer?: string }[]; licenses?: { title: string; issuer?: string }[] }
 interface Props { people: Person[]; label: string }
 const { people, label } = Astro.props;
 const path = Astro.url.pathname;
 ---
-<dialog class="lx-dlg" data-lx-dlg aria-label={label}>
+<dialog class="lx-dlg" data-lx-dlg data-lenis-prevent aria-label={label}>
   {people.map((m, i) => (
     <article class="lx-pp" data-lx-pp={i} data-group={m.group} hidden aria-labelledby={`lx-pp-${i}`}>
       <figure class="ph">{m.photo ? <img src={asset(m.photo, path)} alt={m.name} width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</figure>
@@ -17,6 +17,7 @@ const path = Astro.url.pathname;
         <p class="b">{m.bio ?? 'تُضاف السيرة الذاتية بعد اعتمادها.'}</p>
         {m.certs && m.certs.length > 0 && <div class="cr"><h3>الشهادات المهنية</h3><ul>{m.certs.map((c) => <li><b>{c.title}</b>{c.issuer && <small>{c.issuer}</small>}</li>)}</ul></div>}
         {m.licenses && m.licenses.length > 0 && <div class="cr"><h3>التراخيص المهنية</h3><ul>{m.licenses.map((c) => <li><b>{c.title}</b>{c.issuer && <small>{c.issuer}</small>}</li>)}</ul></div>}
+        {m.link && <p class="lk"><a href={m.link} target="_blank" rel="noopener">حسابه في لينكدإن</a></p>}
       </div>
     </article>
   ))}

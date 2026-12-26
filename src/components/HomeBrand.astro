@@ -1,0 +1,125 @@
+---
+// الرئيسية بشكل «الهوية»: تصاميم النادي نفسها تتحرك. كل قسم خلفية من خلفيات الهوية، وكل حركة هي حركة عنصر منها:
+// ١) الواجهة: العنوان على أشرطة مائلة، ومقطع النادي في لوح مقصوص بميل سهم الشعار، وأسهم الشعار الثلاثة أمامه على شريط الأرض،
+//    و«الآن في النادي» بطاقة على الأرض نفسها. ٢) «جديد النادي» شريط على الأرض.
+// ٣) شريط اللقاءات: إطار مرقّم لكل لقاء، واختياره يفتح بطاقة بوست الفعالية بصورته الكبيرة. بلا جافاسكربت كل البطاقات ظاهرة.
+// ٤) كلمة ولي العهد كما هي. ٥) القيم: كل قيمة على شريط مائل، والأشرطة تصعد درجة درجة. ٦) أرقامنا الأربعة من الإعدادات. ٧) العضويات: تذكرة لكل مسار.
+// الرسم من src/lib/brand.ts، وكل رقم ونص من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي واسم الضيف فقط.
+import { getCollection } from 'astro:content';
+import { asset, page } from '../lib/url';
+import { arDate } from '../lib/format';
+import { dims } from '../lib/img';
+import { loadHome } from '../lib/home';
+import { piece, launchPath, bigHex } from '../lib/brand';
+import Icon from './Icon.astro';
+import Leader from './Leader.astro';
+import Now from './Now.astro';
+import Board from './Board.astro';
+import Market from './Market.astro';
+import Dated from './Dated.astro';
+const path = Astro.url.pathname;
+const { about, tracks, settings, pastEvents } = await loadHome();
+const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
+// إطار لكل فعالية سابقة لها صورة: صورة من «صور النادي» لو وُجدت، وإلا صورة الفعالية (إعلانها يظهر كاملًا بلا قص)
+const film = (await Promise.all(pastEvents.map(async (e) => {
+  const shots = photos.filter((p) => p.event === e.slug), src = shots[0]?.image ?? e.image; if (!src) return null;
+  const d = await dims(src);
+  return { e, src, alt: shots[0]?.caption ?? e.title, album: shots.length > 0, tall: (d.width ?? 16) / (d.height ?? 9) < 1.25, ...d };
+}))).filter((x): x is NonNullable<typeof x> => Boolean(x));
+const pieces = (['support', 'resistance', 'launch'] as const).map((k) => ({ k, ...piece(k, 'h') }));
+const stats = settings?.stats ?? [];
+const few = (n: number, a: string, b: string) => (n >= 3 && n <= 10 ? a : b);
+const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
+---
+<script is:inline>(function () { var d = document.querySelector('.draft'); if (d) document.documentElement.style.setProperty('--br-draft', d.offsetHeight + 'px'); })();</script>
+<div class="br-home" data-br-home>
+  <section class="br-hero">
+    <div class="br-words">
+      <p class="br-tab br-name">نادي التمويل والاستثمار</p>
+      <h1 class="title br-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">
+        <span class="br-l br-l1" aria-hidden="true"><i class="br-st"></i><span class="br-m"><span>جيـــلٌ واعٍ،</span></span></span>
+        <span class="br-l br-l2" aria-hidden="true"><i class="br-st"></i><span class="br-m"><span>اقتصـــادٌ مزدهـــر</span></span></span>
+      </h1>
+    </div>
+    <div class="br-scene">
+      <div class="br-clip" aria-hidden="true"><img src={asset('images/hero/poster.webp', path)} alt="" width="480" height="270" fetchpriority="high" data-nosk /><video data-br-clip={asset('images/hero/loop.mp4', path)} data-br-clip-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
+      <div class="br-arrows" aria-hidden="true">
+        {pieces.map((p) => <span class={`br-pc br-${p.k}`}><svg viewBox={p.box} width={p.w} height={p.h} focusable="false" set:html={`<g id="br-g-${p.k}">${p.svg}</g>`} /></span>)}
+        <i class="br-gr"></i>
+      </div>
+      <button class="br-play" type="button" hidden aria-label="أوقف الفيديو" data-on="أوقف الفيديو" data-off="شغّل الفيديو"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
+    </div>
+    <div class="br-under">
+      <p class="br-lead">{about.vision}</p>
+      <Now />
+    </div>
+  </section>
+
+  <div class="br-news"><div class="br-in"><Board /></div></div>
+  <Market />
+
+  {film.length > 0 && <section class="br-meet" id="br-meet" aria-labelledby="br-mh">
+    <svg class="br-bg far" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><path id="br-up" d={launchPath} /></defs><use href="#br-up" transform="translate(-60 40) scale(.62)" /><use href="#br-up" transform="translate(640 -120) scale(.7)" /><use href="#br-up" transform="translate(1180 330) scale(.55)" /></svg>
+    <svg class="br-bg near" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#br-up" transform="translate(180 300) scale(1.15)" /><use href="#br-up" transform="translate(930 90) scale(1.05)" /></svg>
+    <div class="br-in" data-br-film>
+      <h2 id="br-mh"><span>ألبوم اللقاءات</span></h2>
+      <div class="br-reel">
+        <div class="br-frames" role="tablist" aria-label="لقاءات النادي وفعالياته">
+          {film.map((f, i) => <a role="tab" href={`#br-c${i + 1}`} id={`br-t${i + 1}`} aria-controls={`br-c${i + 1}`} aria-selected={i === 0 ? 'true' : 'false'} aria-label={f.e.title}>
+            <img src={asset(f.src, path)} alt="" width="160" height="100" sizes="160px" loading="lazy" /><b aria-hidden="true">{String(i + 1).padStart(2, '0')}</b></a>)}
+        </div>
+      </div>
+      <div class="br-cards">
+        {film.map((f, i) => <article class:list={['br-card', { on: i === 0 }]} id={`br-c${i + 1}`} role="tabpanel" aria-labelledby={`br-t${i + 1}`}>
+          <p class="br-tab">{i === 0 ? 'آخر لقاء' : arDate(f.e.date)}</p>
+          <div class:list={['br-fr', { tall: f.tall }]}><img src={asset(f.src, path)} alt={f.alt} width={f.width} height={f.height} sizes="(min-width: 900px) 46rem, 92vw" loading="lazy" /></div>
+          <div class="br-tx">
+            <h3 class="br-box">{f.e.title}</h3>
+            {f.e.speaker && <p class="br-who">{f.e.speaker}</p>}
+            <ul class="br-info">
+              <li><Icon name="calendar" /><span>{arDate(f.e.date)}</span></li>
+              {f.e.time && <li><Icon name="clock" /><span>{f.e.time}</span></li>}
+              {f.e.place && <li><Icon name="pin" /><span>{f.e.place}</span></li>}
+            </ul>
+            <p class="br-ls"><a class="br-a" href={page(`events/${f.e.slug}`, path)}>صفحة الفعالية</a>{f.album && <a class="br-a" href={page(`events/${f.e.slug}`, path) + '#album'}>صور الفعالية</a>}</p>
+          </div>
+        </article>)}
+      </div>
+      <p class="br-all"><a class="br-btn br-lime" href={page('events', path)}><i class="br-tri" aria-hidden="true"></i>كل الفعاليات</a></p>
+    </div>
+  </section>}
+
+  <div class="br-ldr"><Leader /></div>
+
+  <section class="vals br-vals" id="values" aria-labelledby="br-vh">
+    <svg class="br-bg far" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><path id="br-hx" d={bigHex} /></defs><use href="#br-hx" transform="translate(120 60) rotate(12) scale(2.6)" /><use href="#br-hx" transform="translate(980 -90) rotate(-8) scale(3.4)" /><use href="#br-hx" transform="translate(620 640) rotate(20) scale(2.2)" /></svg>
+    <div class="wrap">
+      <h2 id="br-vh">قيمنا</h2>
+      <ul>{about.values.map((v) => <li><span>{v.title}</span></li>)}</ul>
+    </div>
+  </section>
+
+  {stats.length > 0 && <section class="br-num" aria-labelledby="br-nh">
+    <div class="br-in">
+      <h2 id="br-nh"><i class="br-st" aria-hidden="true"></i><span>أرقامنا</span></h2>
+      <ul class="br-figs">{stats.map((s) => <li><b>{s.value}</b><span>{s.label}</span></li>)}</ul>
+    </div>
+  </section>}
+
+  <section class="br-join" aria-labelledby="br-jh">
+    <div class="br-in">
+      <h2 id="br-jh"><i class="br-st" aria-hidden="true"></i><span>العضويات</span></h2>
+      <ul class="br-tix">
+        {tracks.map((t) => <li><a href={page('membership', path) + `#track-${t.code}`}>
+          {t.members && <span class="br-tab"><b>{t.members}</b> {few(t.members, 'أعضاء', 'عضوًا')}</span>}
+          <strong>{t.name}</strong>
+          <span class="s">{t.audience}</span>
+          <span class="c">{t.open ? 'التقديم مفتوح' : 'التقديم مغلق حاليًا'}</span>
+          {PIECE[t.code as keyof typeof PIECE] && <span class="br-stub" aria-hidden="true">{pieces.filter((p) => p.k === PIECE[t.code as keyof typeof PIECE]).map((p) => <svg viewBox={p.box} width={p.w} height={p.h} focusable="false"><use href={`#br-g-${p.k}`} /></svg>)}</span>}
+        </a></li>)}
+      </ul>
+      <p class="br-act"><a class="br-a" href={page('contact', path)}>للشراكات والتواصل مع النادي</a></p>
+    </div>
+  </section>
+  <Dated />
+</div>

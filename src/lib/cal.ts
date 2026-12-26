@@ -2,7 +2,7 @@
 // وقت الفعالية يُقرأ من الخانة النصية «الوقت» (مثل: 7:00 مساءً، أو 1:15 – 2:15 مساءً).
 // إذا ما انفهم النص تُضاف الفعالية للتقويم «طوال اليوم» بدل وقت خاطئ.
 
-export interface CalEvent { slug: string; title: string; date: Date; time?: string; place?: string; summary?: string; mapUrl?: string; }
+export interface CalEvent { slug: string; title: string; date: Date; time?: string; place?: string; summary?: string; mapUrl?: string; registrationOpen?: boolean; registerUrl?: string; }
 
 type HM = [number, number];
 const DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -87,7 +87,9 @@ function fold(line: string): string {
 
 function vevent(e: CalEvent, url?: string): string[] {
   const s = span(e);
-  const desc = [e.summary, e.time && s.allDay ? `الوقت: ${e.time}` : '', url ? `التفاصيل: ${url}` : ''].filter(Boolean).join('\n');
+  // رابط التسجيل داخل الموعد نفسه (طلب الاجتماع): من يشترك في تقويم النادي يسجّل في الفعالية من تقويم جواله مباشرة
+  const reg = e.registrationOpen && e.registerUrl ? `التسجيل: ${e.registerUrl}` : '';
+  const desc = [e.summary, e.time && s.allDay ? `الوقت: ${e.time}` : '', reg, url ? `التفاصيل: ${url}` : ''].filter(Boolean).join('\n');
   return [
     'BEGIN:VEVENT',
     `UID:${e.slug}@fic-kau`,

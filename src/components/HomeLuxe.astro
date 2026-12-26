@@ -1,12 +1,16 @@
 ---
 // الرئيسية بالشكل الرابع «فخم» (luxe، ربى). مستوحى من srmg.com، ومختصرة بطلب ربى (23 ديسمبر): بلا زخرفة كثيرة.
-// الترتيب: واجهة فيديو تملأ الشاشة بالشعار ← كلمة ولي العهد ← «عن النادي» (رؤية النادي من الاستراتيجية) ← الأرقام ← الشريط ← تواصل معنا.
+// الترتيب: واجهة فيديو تملأ الشاشة بالشعار، وعلى حافتها «الآن في النادي» ← شريط «جديد النادي» ← كلمة ولي العهد ← «عن النادي» (رؤية النادي من الاستراتيجية) ← الأرقام ← الشريط ← تواصل معنا.
 // كل المحتوى من ملفات النادي (من نحن، الإعدادات). الحركة في src/scripts/luxe.js و luxe.css، ومن طلب «تقليل الحركة» يشوفها ثابتة.
 // خط «الحرف اليدوية» للعنوان الرئيسي فقط، بكشيدة متوسطة، وباقي العناوين DIN.
-import { getEntry } from 'astro:content';
+import { getEntry, getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
 import Leader from './Leader.astro';
 import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
+import Now from './Now.astro';
+import Board from './Board.astro';
+import Market from './Market.astro';
+import { iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
@@ -14,6 +18,10 @@ const stats = settings?.stats ?? [];
 const motto = 'جيلٌ واعٍ، اقتصادٌ مزدهر';
 // عبارة الشريط (طلب ربى): بدل تكرار الشعار اللي في الواجهة
 const band = 'نفهم المال. نقرأ الفرص. نصنع أثرًا';
+// الإعلان اللي له تاريخ (from/until) يظهر في أيامه فقط، واللي بلا تاريخ يظهر ما دام مفعّلًا
+const today = iso(todayRiyadh());
+const ads = (await getCollection('announcements')).map((e) => e.data).filter((x) => x.active && (!x.from || iso(x.from) <= today) && (!x.until || iso(x.until) >= today)).sort((x, y) => x.order - y.order);
+const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, path);
 const social = [
   { l: 'منصة X', u: settings?.social.x },
   { l: 'إنستقرام', u: settings?.social.instagram },
@@ -21,44 +29,69 @@ const social = [
   { l: 'لينكدإن', u: settings?.social.linkedin },
 ].filter((s) => s.u);
 ---
-<section class="lx-hero" aria-labelledby="lx-title">
-  <div class="lx-media" aria-hidden="true">
+<section class="lx-hero" aria-labelledby="lx-title" data-lx-tone="dark">
+  <div class="lx-pin">
+  <div class="lx-media" aria-hidden="true" data-lx-hmedia>
     <img src={asset('images/hero/luxe-poster.webp', path)} alt="" width="960" height="540" fetchpriority="high" />
     <video data-lx-video data-src={asset('images/hero/luxe.mp4', path)} data-src-tall={asset('images/hero/luxe-tall.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video>
+    <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
   </div>
   <div class="lx-veil" aria-hidden="true"></div>
-  <div class="lx-copy">
+  <div class="lx-copy" data-lx-hcopy>
     <h1 class="lx-title" id="lx-title" aria-label={motto}>
       <span class="l" aria-hidden="true">جيـــلٌ واعٍ،</span>
       <span class="l" aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
     </h1>
   </div>
-  <p class="lx-cue" aria-hidden="true"><i></i></p>
+  <button class="lx-vp" type="button" data-lx-vp data-on="تشغيل الفيديو" data-off="إيقاف الفيديو" aria-label="إيقاف الفيديو" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="i-play" d="M8 5.5v13l11-6.5z" /></svg></button>
+  {/* «الآن في النادي» سطر على حافة الواجهة: أول شيء يراه الزائر، ويحل محل زر الانضمام القديم في الرأس */}
+  <Now />
+  </div>
 </section>
+
+<div class="lx-fresh" data-lx-tone="dark"><div class="lx-wrap"><Board /><Market /></div></div>
 
 <Leader />
 
-<section class="lx-sec lx-statement" aria-labelledby="lx-about">
+<section class="lx-sec lx-statement" aria-labelledby="lx-about" data-lx-tone="light">
   <div class="lx-wrap">
     <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>عن النادي</p>
     <p class="lx-big" data-lx-words>{about.vision}</p>
     <a class="lx-more" href={page('about', path)}>اعرف أكثر عن النادي</a>
+    {stats.length > 0 && (
+      <div class="lx-nums" aria-labelledby="lx-nums">
+        <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>أرقامنا</p>
+        {/* الأرقام لحالها: كل رقم سطر كبير، والسطور تطلع درجة درجة، وخاناته تلفّ وتستقر أول ما يوصلها الزائر (مرة وحدة) */}
+        <ul class="lx-tally">
+          {stats.map((s, i) => <li style={`--i:${i}`}><b dir="ltr" data-lx-roll>{s.value}</b><i aria-hidden="true"></i><span>{s.label}</span></li>)}
+        </ul>
+      </div>
+    )}
   </div>
 </section>
 
-{stats.length > 0 && (
-  <section class="lx-sec lx-nums" aria-labelledby="lx-nums">
+<section class="lx-sec lx-adsec" aria-label="إعلانات النادي" data-lx-tone="deep">
+  <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>
+  {ads.length > 0 && (
     <div class="lx-wrap">
-      <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>بالأرقام</p>
-      <ul class="lx-stats">
-        {stats.map((s) => <li data-lx-rv><b dir="ltr">{s.value}</b><span>{s.label}</span></li>)}
+      <ul class="lx-ads">
+        {ads.map((x) => (
+          <li data-lx-rv>
+            {x.image && <img src={asset(x.image, path)} alt="" width="800" height="500" loading="lazy" />}
+            <div class="tx">
+              <span class="tag">إعلان</span>
+              <h2>{x.title}</h2>
+              {x.text && <p>{x.text}</p>}
+            </div>
+            {x.link && <a class="go" href={href(x.link)} rel={/^https?:/.test(x.link) ? 'noopener' : undefined}>{x.linkLabel ?? 'التفاصيل'}</a>}
+          </li>
+        ))}
       </ul>
     </div>
-    <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>
-  </section>
-)}
+  )}
+</section>
 
-<section class="lx-sec lx-contact" aria-labelledby="lx-contact">
+<section class="lx-sec lx-contact" aria-labelledby="lx-contact" data-lx-tone="dark">
   <div class="lx-wrap">
     <p class="lx-k" id="lx-contact"><i aria-hidden="true"></i>تواصل معنا</p>
     <a class="lx-mail" href={`mailto:${CLUB_EMAIL}`} dir="ltr">{CLUB_EMAIL}</a>
