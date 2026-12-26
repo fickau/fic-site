@@ -767,6 +767,9 @@ html.look-luxe .lx-fresh .board-btn { width: 2.75rem; height: 2.75rem; border-ra
 html.look-luxe .lx-fresh .board-btn:hover { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); }
 html.look-luxe .lx-fresh .board.live { padding: .6rem 0; }
 @media (max-width: 720px) { html.look-luxe .lx-fresh .board-n { display: none; } }
+/* شريط مؤشرات السوق (قرار الاجتماع): سطر ثانٍ تحت «جديد النادي» بنفس لباسه، وأرقامه من آخر عدد نشرة */
+html.look-luxe .lx-fresh .mkt { width: 100%; margin: 0; padding: .7rem 0 .85rem; background: none; border: 0; border-top: 1px solid var(--lx-ln); border-radius: 0; --mkt-head: var(--lx-fg); --mkt-muted: var(--lx-fg2); --mkt-up: var(--citrus); --mkt-down: var(--down-on-dark); }
+html.look-luxe .lx-fresh .mkt-k a { color: var(--lx-ac); }
 
 /* ---------- برامج النادي، والإعلان الطولي ---------- */
 html.look-luxe .lx-pgs { list-style: none; margin: 0 0 clamp(3rem, 8vh, 5rem); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--lx-ln); }

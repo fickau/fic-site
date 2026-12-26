@@ -9,6 +9,7 @@ import Leader from './Leader.astro';
 import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
 import Now from './Now.astro';
 import Board from './Board.astro';
+import Market from './Market.astro';
 import { iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const about = (await getEntry('about', 'index'))!.data;
@@ -48,7 +49,7 @@ const social = [
   </div>
 </section>
 
-<div class="lx-fresh" data-lx-tone="dark"><div class="lx-wrap"><Board /></div></div>
+<div class="lx-fresh" data-lx-tone="dark"><div class="lx-wrap"><Board /><Market /></div></div>
 
 <Leader />
 

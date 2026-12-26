@@ -5439,6 +5439,78 @@
   {
    "ar": "لكل عضو مجسم. أشِر إلى أي واحد أو المسه ليظهر اسمه.",
    "en": "One figure per member. Point at or tap any figure to see the name."
+  },
+  {
+   "ar": "تشغيل الفيديو",
+   "en": "Play video"
+  },
+  {
+   "ar": "إيقاف الفيديو",
+   "en": "Pause video"
+  },
+  {
+   "ar": "الألبوم",
+   "en": "Album"
+  },
+  {
+   "ar": "اختر لقاءً من الألبوم",
+   "en": "Choose a meeting from the album"
+  },
+  {
+   "ar": "تظهر البرامج هنا فور فتح التسجيل فيها.",
+   "en": "Programs appear here as soon as registration opens."
+  },
+  {
+   "ar": "اضغط على البطاقة لقراءة تفاصيل العضوية.",
+   "en": "Select a card to read the membership details."
+  },
+  {
+   "ar": "تُضاف الأسماء بعد موافقة أصحابها.",
+   "en": "Names are added with each member's consent."
+  },
+  {
+   "ar": "تظهر لك بطاقة باسمك، فصوّرها وشاركها.",
+   "en": "A card with your name appears. Take a screenshot and share it."
+  },
+  {
+   "ar": "لم نجد الاسم. جرّب كتابة الاسم الأول فقط.",
+   "en": "Name not found. Try typing the first name only."
+  },
+  {
+   "ar": "وجدنا أكثر من اسم. أكمل الكتابة أو اختر اسمك من الشريط.",
+   "en": "More than one name matches. Keep typing or pick yours from the strip."
+  },
+  {
+   "ar": "هذه بطاقتك، فصوّرها وشاركها.",
+   "en": "This is your card. Take a screenshot and share it."
+  },
+  {
+   "ar": "اقرأ البحث",
+   "en": "Read the study"
+  },
+  {
+   "ar": "اقرأ التقرير",
+   "en": "Read the report"
+  },
+  {
+   "ar": "اقرأ المقال",
+   "en": "Read the article"
+  },
+  {
+   "ar": "اقرأ البحث: {}",
+   "en": "Read the study: {1}"
+  },
+  {
+   "ar": "اقرأ التقرير: {}",
+   "en": "Read the report: {1}"
+  },
+  {
+   "ar": "اقرأ المقال: {}",
+   "en": "Read the article: {1}"
+  },
+  {
+   "ar": "تنزيل الملف (PDF): {}",
+   "en": "Download the file (PDF): {1}"
   }
  ]
 }
