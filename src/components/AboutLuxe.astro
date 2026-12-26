@@ -113,4 +113,16 @@ const id = [
   </section>
 )}
 
+{/* «لماذا تنضم إلينا؟» (طلب سنا، صاحبة صفحة «من نحن»): بنفس لباس «أهدافنا» */}
+{a.whyJoin.length > 0 && (
+  <section class="lx-sec lx-goals lx-why" id="why" aria-labelledby="lx-why" data-lx-tone="dark">
+    <div class="lx-wrap">
+      <p class="lx-k" id="lx-why"><i aria-hidden="true"></i>لماذا تنضم إلينا؟</p>
+      <ol class="lx-gl">
+        {a.whyJoin.map((x, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p><b>{x.title}</b><span>{x.body}</span></p></li>)}
+      </ol>
+    </div>
+  </section>
+)}
+
 <PeopleLuxe />

@@ -1,0 +1,25 @@
+---
+// «لماذا تنضم إلينا؟» في صفحة «من نحن»، بعد النبذة (طلب سنا، صاحبة الصفحة). النص من whyJoin في src/content/about/index.yaml، ويختفي القسم لو القائمة فاضية.
+// كل شكل يلبسه بمتغيرات --why-* على .whyj: --why-bg أرضية البطاقة، --why-line خطها العلوي، --why-ink العنوان، --why-r الزوايا.
+import { getEntry } from 'astro:content';
+import Mark from './Mark.astro';
+const items = (await getEntry('about', 'index'))!.data.whyJoin;
+const icons = ['flask', 'users', 'route', 'trend'];
+---
+{items.length > 0 && (
+  <div class="whyj">
+    <h2>لماذا تنضم إلينا؟</h2>
+    <ul>{items.map((x, i) => <li><Mark name={icons[i % icons.length]} /><h3>{x.title}</h3><p>{x.body}</p></li>)}</ul>
+  </div>
+)}
+<style is:global>
+  .whyj { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  .whyj h2 { margin: 0 0 1.1rem; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); line-height: 1.35; font-weight: 700; color: var(--why-ink, var(--head)); }
+  .whyj ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .whyj li { background: var(--why-bg, var(--mint)); border-top: 3px solid var(--why-line, var(--vivid)); border-radius: var(--why-r, 0); padding: 1.25rem 1.25rem 1.4rem; display: grid; gap: .4rem; align-content: start; }
+  .whyj li svg { width: 2.25rem; height: 2.25rem; }
+  .whyj h3 { margin: .35rem 0 0; font-size: 1.25rem; line-height: 1.4; font-weight: 700; color: var(--why-ink, var(--head)); }
+  .whyj p { margin: 0; line-height: 1.75; }
+  @media (max-width: 1080px) { .whyj ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .whyj ul { grid-template-columns: minmax(0, 1fr); gap: .75rem; } }
+</style>

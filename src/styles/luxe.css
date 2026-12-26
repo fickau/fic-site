@@ -144,6 +144,9 @@ html.look-luxe .lx-gl li { background: var(--lx-ink); padding: clamp(1.75rem, 4v
 html.look-luxe .lx-gl li:hover { background: color-mix(in srgb, var(--emerald) 45%, var(--lx-ink)); }
 html.look-luxe .lx-gl .n { font-family: var(--latin); font-weight: 700; font-size: clamp(2.6rem, 1.8rem + 2.5vw, 4rem); line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--citrus); }
 html.look-luxe .lx-gl p { margin: 0; font-size: clamp(1.1rem, 1rem + .4vw, 1.35rem); line-height: 1.8; color: #fff; }
+/* «لماذا تنضم إلينا؟»: العنوان سطر والوصف تحته */
+html.look-luxe .lx-why .lx-gl p b { display: block; margin-bottom: .35rem; font-size: clamp(1.3rem, 1.1rem + .7vw, 1.7rem); line-height: 1.4; color: var(--citrus); }
+html.look-luxe .lx-why .lx-gl p span { display: block; }
 html.look-luxe .lx-vl { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem clamp(1.5rem, 4vw, 3.5rem); }
 html.look-luxe .lx-vl li { display: inline-flex; align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); font-weight: 700; font-size: clamp(2.2rem, 1.2rem + 4.5vw, 6rem); line-height: 1.35; color: #fff; transition: color .4s; }
 html.look-luxe .lx-vl li:hover { color: var(--citrus); }

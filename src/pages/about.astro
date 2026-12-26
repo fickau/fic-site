@@ -4,6 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 import Photos from '../components/Photos.astro';
 import Values from '../components/Values.astro';
+import WhyJoin from '../components/WhyJoin.astro';
 import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import AboutLuxe from '../components/AboutLuxe.astro';
@@ -28,6 +29,7 @@ const luxe = lookOf(settings?.look) === 'luxe';
           </aside>
         )}
       </div>
+      <WhyJoin />
       {/* الرؤية والرسالة والأهداف في تبويبات (ملاحظة رسيل: كلام كثير في قسم واحد). بدون جافاسكربت تظهر الثلاثة تحت بعض. */}
       <div class="vmg" data-tabs>
         <div class="cats" role="tablist" aria-label="الرؤية والرسالة والأهداف">

@@ -301,11 +301,12 @@ export default config({
       },
     }),
     members: singleton({
-      label: 'أسماء الأعضاء (فخم)',
+      label: 'أسماء الأعضاء',
       path: 'src/content/members/index',
       format: { data: 'yaml' },
       schema: {
-        names: fields.text({ label: 'الأسماء، كل اسم في سطر', description: 'بموافقة أصحابها فقط، وبدون أسماء القادة لأن لهم بطاقات. لو فاضية يظهر مثال.', multiline: true }),
+        names: fields.text({ label: 'الأسماء، كل اسم في سطر', description: 'بموافقة أصحابها فقط. من له بطاقة في الهيكلة يُستثنى من الحشد تلقائيًا. لو فاضية يظهر مثال.', multiline: true }),
+        hide: fields.text({ label: 'أسماء تُستثنى يدويًا، كل اسم في سطر', description: 'للأسماء المتشابهة فقط: اكتب الاسم كما هو في القائمة فوق لمن له بطاقة في الهيكلة وما استُثني تلقائيًا.', multiline: true }),
       },
     }),
     about: singleton({
@@ -314,6 +315,7 @@ export default config({
       format: { data: 'yaml' },
       schema: {
         intro: fields.text({ label: 'نبذة عن النادي', multiline: true }),
+        whyJoin: pair('لماذا تنضم إلينا؟', 'الوصف'),
         storyTitle: fields.text({ label: 'قصة التأسيس: العنوان' }),
         storySub: fields.text({ label: 'قصة التأسيس: العنوان الفرعي' }),
         story: fields.text({ label: 'قصة التأسيس: النص (كل فقرة في سطر، وآخر سطر هو الشعار)', multiline: true }),

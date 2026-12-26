@@ -84,6 +84,8 @@ const about = defineCollection({
   loader: yaml('about'),
   schema: z.object({
     intro: z.string(),
+    // «لماذا تنضم إلينا؟» في صفحة من نحن، بعد النبذة (طلب سنا، صاحبة الصفحة). يختفي لو القائمة فاضية.
+    whyJoin: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
     // قصة التأسيس (شكل «فخم»): العنوان والعنوان الفرعي والنص
     storyTitle: z.string().optional(), storySub: z.string().optional(), story: z.string().optional(), storyLabels: z.array(z.string()).optional(), storyMarks: z.array(z.string()).optional(),
     tagline: z.string().optional(),
@@ -231,7 +233,11 @@ const photos = defineCollection({
 // وهي فاضية يظهر مثال معلّم.
 const members = defineCollection({
   loader: yaml('members'),
-  schema: z.object({ names: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)) }),
+  schema: z.object({
+    names: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
+    // أسماء من الكشف لها بطاقة في الهيكلة وما انطابقت تلقائيًا (تشابه أسماء): تُستثنى من الحشد. انظر src/lib/members.ts
+    hide: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
+  }),
 });
 
 // «قالوا عن النادي»: كلام حقيقي فقط، ولا يظهر إلا بموافقة صاحبه (consent).

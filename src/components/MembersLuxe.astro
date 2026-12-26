@@ -2,10 +2,11 @@
 // «أعضاء النادي» في صفحة الفريق (شكل «فخم»): العضو يكتب اسمه وتطلع له بطاقة يصوّرها، وتحتها شريط بكل الأسماء ينسحب بالعرض.
 // الأسماء من src/content/members (من لوحة التحرير، بموافقة أصحابها). القائمة فاضية = مثال معلّم بلا عدد.
 // بدون جافاسكربت: الأسماء تنقرأ في قائمة عادية. البحث والبطاقة في src/scripts/luxe.js.
-import { getEntry } from 'astro:content';
 import { asset } from '../lib/url';
+import { memberNames } from '../lib/members';
 const path = Astro.url.pathname;
-const names = (await getEntry('members', 'index'))?.data.names ?? [];
+// من له بطاقة في الهيكلة ما يتكرر في الشريط (src/lib/members.ts)
+const { names } = await memberNames();
 const sample = names.length === 0;
 const list = sample ? Array.from({ length: 6 }, () => '[اسم العضو]') : names;
 ---
