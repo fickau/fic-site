@@ -101,7 +101,7 @@ html:not(.cr-js) .cr-read { display: none; } .cr-top:has(.cr-read) .cr-prog { di
 .cr-home { position: relative; isolation: isolate; overflow-x: clip; color: var(--cr-deep); }
 /* المجموعة المتحركة (src/scripts/crowd.js): كل مجسم <b> يتحرك وداخله <u> صورته بألوان الأرض الواقف عليها، قدمه عند (0،0) ثم transform لمكانه. و.cr-probe عينات ألوان يقرأها السكربت */
 .cr-live { position: absolute; inset: 0; z-index: 0; pointer-events: none; contain: layout style; }
-.cr-f { position: absolute; left: -30px; top: -92px; width: 60px; height: 100px; transform-origin: 30px 92px; } .cr-f u { display: block; width: 60px; height: 100px; background: center / 100% 100% no-repeat; transform-origin: 50% 92%; }
+.cr-f { position: absolute; left: -30px; top: -92px; width: 60px; height: 100px; transform-origin: 30px 92px; will-change: transform; } .cr-f u { display: block; width: 60px; height: 100px; background: center / 100% 100% no-repeat; transform-origin: 50% 92%; }
 .cr-live.hl-std .cr-f:not(.std), .cr-live.hl-alm .cr-f:not(.alm), .cr-live.hl-exp .cr-f:not(.exp) { opacity: .22; }
 .cr-probe { position: absolute; } .cr-probe i { position: absolute; visibility: hidden; border: 1px solid; color: var(--a); background-color: var(--b); border-color: var(--o) var(--k, var(--b)) var(--sh); } .cr-probe i.you { --a: var(--g); --b: var(--cr-deep); --o: var(--g); }
 html.cr-move .cr-home .cr-field .m { display: none; }
@@ -131,6 +131,8 @@ html.look-crowd .site .now-l { display: inline-flex; align-items: center; min-he
 
 /* شريط «جديد النادي» */
 .cr-news { --g: var(--cr-hi); background: var(--g); padding: .6rem var(--cr-x); }
+/* شريطا «جديد النادي» و«مؤشرات السوق» فوق الحشد: المجسمات تمر من وراهم وهي ماشية مع التمرير، فلا تغطي الكلام */
+.cr-news, .cr-home > .mkt { position: relative; z-index: 1; }
 html.look-crowd .cr-news .board { border: 0; border-radius: 0; background: none; padding: 0; color: var(--cr-deep); }
 html.look-crowd .cr-news .board-k { background: var(--cr-oc); color: var(--white); border-radius: 99px; font-weight: 700; padding: .3rem 1.2rem .45rem; } .dm .cr-news .board-k { background: var(--citrus) !important; color: var(--cr-oc) !important; }
 html.look-crowd .cr-news :is(.board-list .tg, .board-n, .board-n b) { color: var(--cr-deep); } html.look-crowd .site .cr-news .board-list :is(a, a:hover, .tx) { color: var(--cr-deep); font-weight: 700; font-size: 1.125rem; }
@@ -161,6 +163,14 @@ html.look-crowd .cr-news .board.live::after { background: var(--cr-deep); }
 .site .cr-tracks h3 { margin: .6rem 0 .3rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); font-weight: 700; line-height: 1.35; color: var(--cr-deep); }
 .site .cr-tracks a:is(:hover, :focus-visible) h3 { text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--citrus); text-underline-offset: .3em; }
 .cr-tracks .d { line-height: 1.75; max-width: 26em; min-height: 5.25em; }
+/* عنوان القسم وجملته كتلة واحدة، وتحت كل مسار حالة التقديم أو رابطه (نفس حقول بطاقات العضوية في كل الأشكال) */
+/* الجملة والحالة على لوح بلون أرض القسم: المجسمات تمر من ورائه وهي ماشية، فلا تغطي الكلام الصغير */
+.cr-th { position: relative; z-index: 1; } .cr-th p { width: fit-content; margin: .75rem 0 0; font-size: clamp(1.125rem, 1rem + .5vw, 1.4375rem); font-weight: 500; line-height: 1.6; max-width: 22em; background: var(--g); box-shadow: 0 0 0 .3rem var(--g); }
+@media (min-width: 1000px) { .cr-tracks > .cr-th { align-self: start; justify-self: end; width: calc((100% - 7vw) * .4651 + 3.5vw); } .site .cr-tracks .cr-th h2 { width: auto; } }
+.cr-tracks li { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
+.cr-tracks .cr-st, .site .cr-tracks .cr-ap { position: relative; z-index: 1; justify-self: start; margin-top: .75rem; } .site .cr-tracks li .cr-ap { display: inline-flex; height: auto; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; } .site .cr-tracks li .cr-ap:hover { text-decoration-thickness: 4px; } .cr-tracks .cr-st, .site .cr-tracks li .cr-ap { background: var(--g); } .cr-tracks .cr-st { padding: .2rem 1rem .35rem; border: 2px solid var(--cr-deep); border-radius: 99px; font-weight: 700; font-size: 1rem; line-height: 1.5; }
+.site.en .cr-gap button span { font-size: .8em; }
+.cr-n .cr-go { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; margin-top: 2rem; } .cr-n .cr-go .cr-btn { margin-top: 0; }
 
 /* ٣. كلمة ولي العهد: قسم هادئ لحالها، بلا مجسمات */
 .cr-ldr { background: var(--paper); padding-block: clamp(3rem, 7vw, 6.5rem); } .cr-ldr .ldr { z-index: 1; }
@@ -378,7 +388,11 @@ html.look-crowd .foot img.lg-c { display: none; } html.look-crowd .site .foot im
   @keyframes cr-stepB { 0%, 100% { transform: none; } 25% { transform: translateY(-4px) rotate(4deg); } 75% { transform: translateY(-4px) rotate(-4deg); } }
   @keyframes cr-waddle { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(10deg); } 75% { transform: translateY(-2px) rotate(-10deg); } }
   @keyframes cr-waddleB { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(10deg); } 75% { transform: translateY(-2px) rotate(-10deg); } }
-  .cr-f { transition: rotate .35s cubic-bezier(.2, .8, .3, 1), opacity .25s; } .cr-tip { transition: opacity .15s; } .site .cr-key button { transition: background-color .2s, color .2s; }
+  .cr-f { transition: opacity .25s; } .cr-f u { transition: rotate .35s cubic-bezier(.2, .8, .3, 1); }
+  /* خطوات المشي: ثلاث مرات مع كل دفعة تمرير (wa/wb يتبادلان فتبدأ من جديد)، ومع دخول أول الزيارة (in) */
+  .cr-live.wa .cr-f u { animation: cr-step .33s ease-in-out calc(var(--j, 0) * .2s) 3; } .cr-live.wb .cr-f u { animation: cr-stepB .33s ease-in-out calc(var(--j, 0) * .2s) 3; }
+  .cr-live.wa .cr-f.vip u { animation: cr-waddle .64s ease-in-out 3; } .cr-live.wb .cr-f.vip u { animation: cr-waddleB .64s ease-in-out 3; }
+  .cr-live.in .cr-f u { animation: cr-step .33s ease-in-out var(--w, 0s) 3; } .cr-live.in .cr-f.vip u { animation: cr-waddle .64s ease-in-out var(--w, 0s) 3; } .cr-tip { transition: opacity .15s; } .site .cr-key button { transition: background-color .2s, color .2s; }
   :is(.cr-prog, .cr-read) svg { transition: transform .45s cubic-bezier(.3, 1.7, .5, 1), opacity .25s; }
   .cr-top { transition: background-color .25s, color .25s; }
   html.look-crowd .site main :is(.ev, .kc, .prog)::before { transition: transform .35s cubic-bezier(.3, 1.5, .5, 1), opacity .15s; }

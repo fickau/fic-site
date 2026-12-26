@@ -1,7 +1,7 @@
 ---
 // الرئيسية بالشكل الخامس «الخط»: الموقع كله مرسوم بخط واحد متصل، خط النادي الصاعد من شعاره.
 // يصعد في الواجهة والمساحة تحته مظلّلة بشعرات أفقية (مثل رسم بياني مساحي، بلا فيديو)، يشير إلى «الآن في النادي»، يرتفع فوق «أرقامنا» كصعود الشعار،
-// يمشي تحت القيم واحدة واحدة، يصير حبلًا تتعلق به إطارات الألبوم، يتفرع لثلاث عضويات، وينتهي سهمًا عند «انضم للنادي».
+// يمشي تحت القيم واحدة واحدة، يصير حبلًا تتعلق به إطارات الألبوم، يتفرع لثلاث عضويات، وينتهي سهمًا عند زر «التواصل والشراكات».
 // الخط نفسه يحسبه src/scripts/line.js من أماكن العناصر (data-ln)، فيبقى متصلًا على أي عرض. بدون جافاسكربت تبقى الصفحة كاملة بخط جانبي ثابت.
 // كل رقم ونص هنا من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
 import { getCollection, getEntry } from 'astro:content';
@@ -13,6 +13,7 @@ import Now from './Now.astro';
 import Board from './Board.astro';
 import Market from './Market.astro';
 import Dated from './Dated.astro';
+import HomeMore from './HomeMore.astro';
 const path = Astro.url.pathname;
 const { about, settings, pastEvents, tracks } = await loadHome();
 const year = (await getEntry('record', 'index'))?.data.year;
@@ -43,16 +44,24 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
   <div class="ln-tape"><Board /></div>
   <Market />
 
+  {/* الأقسام المشتركة (HomeMore) بين أقسام الخط: محتواها داخل هامش الصفحة، والخط يمر بجانبها */}
+  <HomeMore show={['news']} />
+
   {stats.length > 0 && (
     <section class="ln-sec ln-num">
       <h2>أرقامنا</h2>
+      <p class="ln-lead">{about.mission}</p>
       <ul class="ln-nums" data-ln="nums" style={`--n:${stats.length}`}>
         {stats.map((s) => <li data-ln-num><b dir="ltr" data-count>{s.value}</b><span>{s.label}</span></li>)}
       </ul>
     </section>
   )}
 
+  <HomeMore show={['partners']} />
+
   <div class="ln-ldr"><Leader /></div>
+
+  <HomeMore show={['offers']} />
 
   {about.values.length > 0 && (
     <section class="ln-sec ln-vals">
@@ -74,33 +83,39 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
         </div>
         {film.map((x) => (
           <figure class:list={['ln-frame', { poster: x.poster }]} role="tabpanel" id={`film-${x.e.slug}`} aria-labelledby={`film-t-${x.e.slug}`}>
-            <a class="im" href={page(`events/${x.e.slug}`, path) + (x.more ? '#album' : '')} tabindex="-1" aria-hidden="true"><img src={asset(x.img!, path)} alt="" width="1280" height="720" loading="lazy" /></a>
-            <figcaption><h3 id={`film-h-${x.e.slug}`}>{x.e.title}</h3><p>{arDate(x.e.date)}</p><a class="ln-a" href={page(`events/${x.e.slug}`, path) + (x.more ? '#album' : '')} aria-describedby={`film-h-${x.e.slug}`}>{x.more ? 'افتح الألبوم' : 'صفحة الفعالية'}</a></figcaption>
+            <a class="im" href={page(`events/${x.e.slug}`, path)} tabindex="-1"><img src={asset(x.img!, path)} alt={x.e.title} width="1280" height="720" loading="lazy" /></a>
+            <figcaption><h3 id={`film-h-${x.e.slug}`}>{x.e.title}</h3><p>{arDate(x.e.date)}</p><a class="ln-a" href={page(`events/${x.e.slug}`, path)} aria-describedby={`film-h-${x.e.slug}`}>صفحة الفعالية</a></figcaption>
           </figure>
         ))}
       </div>
     </section>
   )}
 
+  <HomeMore show={['compass', 'grow', 'quiz', 'quotes']} />
+
   <section class="ln-sec ln-mem">
     <div class="ln-row"><h2>العضويات</h2><a class="ln-a" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></div>
+    <p class="ln-lead">ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.</p>
     <ul class="ln-tracks" data-ln="split">
       {tracks.map((t) => (
         <li data-ln-track><a href={page('membership', path) + `#track-${t.code}`}>
           {t.members && <p><b data-count>{t.members}</b><span>{members(t.members)}</span></p>}
           <h3>{t.name}</h3>
           <span class="d">{t.audience}</span>
-        </a></li>
+        </a>{t.open && t.formUrl ? <a class="ln-a ln-ap" href={t.formUrl} rel="noopener">قدّم على {t.name}</a> : <p class="ln-st">التقديم مغلق حاليًا</p>}</li>
       ))}
     </ul>
   </section>
 
+  <HomeMore show={['gets', 'faq']} />
+
+  {/* الختام بنص المرجع: الخط ينتهي سهمًا عند زر «التواصل والشراكات» */}
   <section class="ln-end" data-ln="end">
     <div class="ln-stage" data-ln-stage aria-hidden="true"></div>
     <div class="ln-cta">
-      <h2 class="vh">انضم للنادي</h2>
-      <a href={page('membership', path)} data-ln-cta>انضم للنادي</a>
-      <p>للطلبة والخريجين والخبراء، وللجهات الراغبة في التعاون مع النادي.</p>
+      <h2 aria-label="للتعاون مع النادي"><span aria-hidden="true">للتعاون مع النادي</span></h2>
+      <p>نرحّب بالجهات الراغبة في تقديم لقاء أو ورشة للطلبة، أو رعاية برامج النادي.</p>
+      <a href={page('contact', path)} data-ln-cta>التواصل والشراكات</a>
     </div>
   </section>
   <Dated />

@@ -1,0 +1,172 @@
+---
+// أقسام الرئيسية المشتركة (طلب المالك 26 ديسمبر: المحتوى واحد في الأشكال الستة، والتصميم وحده يختلف).
+// المرجع رئيسية شكل الفيديو (src/pages/index.astro). كل شكل يرسم بعض الأقسام بطريقته، والباقي يأخذه من هنا بنفس النص والبيانات:
+//   <HomeMore show={['news', 'offers']} />
+// المفاتيح بترتيب المرجع: news (أحدث عدد من النشرة) · offers (ماذا يقدّم النادي) · film (من لقاءات النادي) · compass (بوصلتك في النادي)
+// · nums (أرقامنا مع الرسالة والجهات) · partners (الجهات وحدها، لشكل يرسم أرقامه) · grow (كم ينمو ريالك؟) · quiz (أين أنت على الخط؟)
+// · vals (قيمنا) · quotes (قالوا عن النادي) · join (العضويات كاملة) · gets (يحصل العضو على، لشكل يرسم مساراته) · faq (أسئلة شائعة) · end (للتعاون مع النادي).
+// اللباس محايد من أصناف الصفحات الداخلية (sec، wrap، h2، panel، tiles، nextstep، btn) فيلبسه كل شكل كما يلبس صفحاته، والباقي في src/styles/more.css (أصنافه hm-).
+// tone: لشكل «فخم» فقط، لون المشهد الذي تتبدّل معه خلفية الصفحة (data-lx-tone).
+import '../styles/more.css';
+import { getEntry } from 'astro:content';
+import { page } from '../lib/url';
+import { arDate } from '../lib/format';
+import { loadHome } from '../lib/home';
+import Film from './FilmModern.astro';
+import Compass from './Compass.astro';
+import Grow from './Grow.astro';
+import Values from './Values.astro';
+import Quotes from './Quotes.astro';
+import Gets from './Gets.astro';
+import Tracks from './Tracks.astro';
+import Faq from './Faq.astro';
+import PartnerList from './PartnerList.astro';
+type Key = 'news' | 'offers' | 'film' | 'compass' | 'nums' | 'partners' | 'grow' | 'quiz' | 'vals' | 'quotes' | 'join' | 'gets' | 'faq' | 'end';
+interface Props { show: Key[]; tone?: 'dark' | 'deep' | 'light' | 'white' | 'paper' }
+const { show, tone } = Astro.props;
+const on = (k: Key) => show.includes(k);
+const path = Astro.url.pathname;
+const { about, latest, settings, partners, offers, articles } = await loadHome();
+const stats = settings?.stats ?? [];
+const evOffer = offers.find((o) => o.href === 'events');
+const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
+---
+{on('news') && latest && (
+  <section class="sec hm hm-news" aria-labelledby="hm-nl-h" data-lx-tone={tone}>
+    <div class="wrap">
+      <div class="nextstep hm-nx">
+        <div class="hm-nxt">
+          <p class="hm-k">أحدث عدد من النشرة الأسبوعية</p>
+          <h2 id="hm-nl-h"><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
+          <p class="hm-d">{arDate(latest.date)}</p>
+        </div>
+        <div class="acts"><a class="btn dark" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد {latest.issue}</a><a class="hm-go" href={page('newsletter', path)}>كل الأعداد</a></div>
+      </div>
+    </div>
+  </section>
+)}
+
+{on('offers') && (evOffer || articles.length > 0) && (
+  <section class="sec hm hm-offers" data-lx-tone={tone}>
+    <div class="wrap">
+      <div class="hm-row">
+        <h2 class="h2">ماذا يقدّم النادي</h2>
+        <a class="hm-go" href={page('about', path)}>تعرّف على النادي</a>
+      </div>
+      <div class="hm-two">
+        {evOffer && (
+          <article class="panel hm-card">
+            <h3>{evOffer.title}</h3>
+            <p>لقاءات وورش مع جهات ومختصين في المال والاستثمار.</p>
+            <a class="hm-go" href={page(evOffer.href, path)}>{evOffer.cta}</a>
+          </article>
+        )}
+        {articles.length > 0 && (
+          <article class="panel hm-card">
+            <h3>المعرفة</h3>
+            <p>أبحاث وتقارير ومقالات يكتبها أعضاء النادي.</p>
+            <ul class="hm-rows">{articles.map((x) => <li><a href={page(`knowledge/${x.id}`, path)}>{x.data.title}</a></li>)}</ul>
+            <a class="hm-go" href={page('knowledge', path)}>كل الأبحاث والتقارير</a>
+          </article>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+{on('film') && <div class="hm hm-film" data-lx-tone={tone}><Film /></div>}
+
+{on('compass') && (
+  <section class="sec hm hm-cmp" data-lx-tone={tone}>
+    <div class="wrap"><Compass /></div>
+  </section>
+)}
+
+{on('nums') && stats.length > 0 && (
+  <section class="sec hm hm-nums" data-lx-tone={tone}>
+    <div class="wrap">
+      <h2 class="h2">أرقامنا</h2>
+      <p class="hm-lead">{about.mission}</p>
+      <ul class="tiles hm-figs">{stats.map((s) => <li><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>
+      {partners.length > 0 && <div class="hm-with"><h3>جهات تعاون معها النادي</h3><PartnerList /></div>}
+    </div>
+  </section>
+)}
+
+{on('partners') && stats.length > 0 && partners.length > 0 && (
+  <section class="sec hm hm-part" data-lx-tone={tone}>
+    <div class="wrap"><div class="hm-with"><h3>جهات تعاون معها النادي</h3><PartnerList /></div></div>
+  </section>
+)}
+
+{on('grow') && (
+  <section class="sec hm hm-grow" id="calc" data-lx-tone={tone}>
+    <div class="wrap"><Grow /></div>
+  </section>
+)}
+
+{on('quiz') && quiz && (
+  <section class="sec hm hm-quiz" aria-labelledby="hm-qz-h" data-lx-tone={tone}>
+    <div class="wrap">
+      <div class="nextstep hm-nx">
+        <div class="hm-nxt">
+          <h2 id="hm-qz-h">{quiz.title}</h2>
+          <p class="hm-d">{quiz.lead}</p>
+        </div>
+        <div class="acts"><a class="btn dark" href={page('quiz', path)}>ابدأ الاختبار</a></div>
+      </div>
+    </div>
+  </section>
+)}
+
+{on('vals') && <Values />}
+
+{on('quotes') && <Quotes />}
+
+{on('join') && (
+  <section class="sec hm hm-join" data-lx-tone={tone}>
+    <div class="wrap">
+      <div class="hm-row">
+        <h2 class="h2">العضويات</h2>
+        <p>ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.</p>
+      </div>
+      <Gets chips />
+      <Tracks compact />
+      <p class="hm-after"><a class="btn dark" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
+    </div>
+  </section>
+)}
+
+{on('gets') && about.memberGets.length > 0 && (
+  <section class="sec hm hm-gets" data-lx-tone={tone}>
+    <div class="wrap"><Gets chips /></div>
+  </section>
+)}
+
+{on('faq') && about.faq.length > 0 && (
+  <section class="sec hm hm-faq" id="faq" data-lx-tone={tone}>
+    <div class="wrap hm-split">
+      <div class="hm-intro">
+        <h2 class="h2">أسئلة شائعة</h2>
+        <p class="hm-lead">ألم تجد إجابتك؟</p>
+        <a class="hm-go" href={page('contact', path)}>راسل النادي</a>
+      </div>
+      <Faq more={3} />
+    </div>
+  </section>
+)}
+
+{on('end') && (
+  <section class="sec hm hm-end" data-lx-tone={tone}>
+    <div class="wrap">
+      <div class="nextstep hm-nx">
+        <div class="hm-nxt">
+          {/* العنوان مثل المرجع: الاسم في aria-label والنص الظاهر مخفي عن قارئ الشاشة، فلا يُقرأ مرتين */}
+          <h2 aria-label="للتعاون مع النادي"><span aria-hidden="true">للتعاون مع النادي</span></h2>
+          <p class="hm-d">نرحّب بالجهات الراغبة في تقديم لقاء أو ورشة للطلبة، أو رعاية برامج النادي.</p>
+        </div>
+        <div class="acts"><a class="btn dark" href={page('contact', path)}>التواصل والشراكات</a></div>
+      </div>
+    </div>
+  </section>
+)}

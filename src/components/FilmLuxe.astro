@@ -6,18 +6,21 @@ import { loadEvents } from '../lib/events';
 import { asset, page } from '../lib/url';
 import { dims } from '../lib/img';
 import { arDate, todayRiyadh } from '../lib/format';
+// title: عنوان القسم (في الرئيسية «من لقاءات النادي» مثل باقي الأشكال). plain: النص البديل للصورة عنوان اللقاء فقط، مثل شريط المرجع
+interface Props { title?: string; plain?: boolean }
+const { title = 'ألبوم اللقاءات', plain = false } = Astro.props;
 const path = Astro.url.pathname;
 const t = +todayRiyadh();
 const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
 const list = await Promise.all((await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date)
-  .map((e) => { const p = photos.find((x) => x.event === e.slug); return { e, src: p?.image ?? e.image, alt: p?.caption ?? e.title }; })
+  .map((e) => { const p = photos.find((x) => x.event === e.slug); return { e, src: p?.image ?? e.image, alt: plain ? e.title : p?.caption ?? e.title }; })
   .filter((x) => x.src).map(async (x) => ({ ...x, d: await dims(x.src) })));
 const no = (i: number) => String(i + 1).padStart(2, '0');
 ---
 {list.length > 1 && (
   <section class="lx-sec lx-film" id="album" aria-labelledby="lx-film" data-lx-tone="deep">
     <div class="lx-wrap">
-      <h2 class="lx-kc" id="lx-film">ألبوم اللقاءات</h2>
+      <h2 class="lx-kc" id="lx-film">{title}</h2>
       <div data-tabs data-lx-film>
         <div class="stage">
           {list.map((x, i) => (

@@ -192,6 +192,10 @@ html.look-rise .site .rs-film :focus-visible { outline: 3px solid var(--white); 
 .rs-gates { list-style: none; margin: 0; padding: 0; } .site .rs-gates a { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem 0; color: var(--ink); text-decoration: none; border-top: 1px solid var(--rs-line); }
 .rs-gates b { font: 700 2.5rem/1 var(--latin); color: var(--head); font-variant-numeric: tabular-nums; } .dm .rs-gates b { color: var(--citrus); } .rs-gates span { display: grid; line-height: 1.6; } .rs-gates strong { font-size: 1.1875rem; color: var(--head); } .rs-gates em { font-style: normal; color: var(--muted); } .rs-gates small { font-size: 1rem; }
 .site .rs-gates a:hover strong { text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+/* حالة التقديم أو رابطه تحت كل مسار (نفس حقول بطاقات العضوية في كل الأشكال) */
+.rs-gates li { border-top: 1px solid var(--rs-line); padding-bottom: .5rem; } .site .rs-gates li > a:first-child { border-top: 0; padding-bottom: .25rem; }
+.rs-gates .rs-st, .site .rs-gates .rs-ap { margin: 0; margin-inline-start: 7.25rem; } .rs-gates .rs-st { color: var(--muted); font-weight: 500; }
+.site .rs-gates .rs-ap { display: inline-flex; padding: 0; border: 0; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .4em; }
 /* كلمة ولي العهد: قسم مستقل بعرض الصفحة، فوق المشهد وبلا أي رسم */
 .rs-ldr { position: relative; background: var(--card); border-block: 1px solid var(--rs-line); } .rs-ldr .ldr { align-items: end; }
 .rs-lv { list-style: none; margin: 1.25rem 0 0; padding: 0; } .rs-lv li { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .75rem; padding: .65rem 0; border-top: 1px solid var(--rs-line); line-height: 1.6; } .rs-lv b { font-size: 1.125rem; color: var(--head); }
@@ -242,7 +246,8 @@ html.look-rise .site .vals :is(li b, dt) { position: relative; margin: 0; font-w
   .rs-trip .rs-pane { width: calc(100% - 8px); } .rs-intro { padding: .7rem 1rem; margin-bottom: clamp(10rem, 27svh, 18rem); } .rs-intro p { font-size: 1rem; line-height: 1.6; } .site .rs-intro h2 { margin-bottom: 0; }
   .rs-w { padding: .6rem 1rem .4rem; } .site .rs-cards img { aspect-ratio: 2 / 1; max-height: 19svh; } .site .rs-cards h3 { font-size: 1.125rem; }
   .rs-film { margin-inline: -1rem; padding-inline: 0; } .rs-roll { padding-inline: 1rem; } .site .rs-fr { width: 6.75rem; }
-  .site .rs-gates a { grid-template-columns: 5rem minmax(0, 1fr); padding: .6rem 0; gap: .75rem; } .rs-gates b { font-size: 2.125rem; } .rs-gates small { display: none; } .rs-gates strong { font-size: 1.125rem; }
+  .site .rs-gates a { grid-template-columns: 5rem minmax(0, 1fr); padding: .6rem 0; gap: .75rem; } .rs-gates b { font-size: 2.125rem; } .rs-gates small { font-size: .9375rem; line-height: 1.55; } .rs-gates strong { font-size: 1.125rem; }
+  .rs-gates .rs-st, .site .rs-gates .rs-ap { margin-inline-start: 5.75rem; } .rs-gates li { padding-bottom: .25rem; }
   .rs-lv { margin-top: .75rem; } .rs-lv li { grid-template-columns: 4.5rem minmax(0, 1fr); padding: .4rem 0; line-height: 1.5; } .rs-lv b { font-size: 1rem; }
 }
 @media (max-width: 720px) { .rs-home { --rs-dk: calc(4.6rem + env(safe-area-inset-bottom, 0px)); } .site .rs-go { display: none; } }

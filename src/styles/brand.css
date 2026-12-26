@@ -148,6 +148,8 @@ html.br-js .br-card { grid-area: 1 / 1; } html.br-js .br-card:not(.on) { visibil
 .br-card p { margin: 0; } .br-card .br-who { font: 700 1.3125rem/1.55 var(--display); color: var(--head); text-wrap: balance; }
 .br-info { display: grid; gap: .3rem; margin: 0; padding: .8rem 1.1rem; list-style: none; background: var(--info); color: var(--head); border-radius: 4px; font-weight: 500; } .br-info li { display: flex; align-items: center; gap: .6rem; } .br-info svg { width: 1.35rem; height: 1.35rem; flex: none; }
 .br-ls { display: flex; flex-wrap: wrap; gap: 0 1.5rem; } .site .br-meet .br-all { margin: 1.75rem 0 0; }
+/* رأس شريط اللقاءات: العنوان ورابط «كل الألبومات» (نفس المرجع) */
+.br-mhd { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 2rem; } .site .br-meet .br-mhd .br-a { color: var(--white); margin-bottom: .75rem; }
 
 /* ===== ٣) كلمة ولي العهد: بلا أي رسم فوقها ===== */
 .br-ldr { background: var(--card); }
@@ -182,6 +184,11 @@ html.look-brand .site .vals :is(li > span, dt) { color: var(--on-citrus); font-s
 .br-tix strong { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.375rem); line-height: 1.35; color: var(--head); } .br-tix .s { grid-column: 1; font-size: 1.125rem; } .br-tix .c { grid-column: 1; justify-self: start; margin-top: .6rem; padding: .2rem .85rem .3rem; border: 2px solid var(--citrus); border-radius: 6px; font-weight: 700; font-size: .9375rem; color: var(--head); }
 .br-stub { position: absolute; inset-block: 0; left: 0; width: 15rem; overflow: hidden; border-inline-start: 3px dashed var(--paper); background: linear-gradient(var(--br-ground) 0 0) bottom / 100% 26% no-repeat var(--br-soft); border-start-end-radius: 10px; border-end-end-radius: 10px; } .br-stub svg { position: absolute; left: 50%; bottom: 14%; height: 74%; translate: -50% 0; }
 .br-tix li:nth-child(1) .br-stub svg { height: 58%; } .br-tix li:nth-child(3) .br-stub svg { height: 78%; }
+/* جملة تحت عنوان القسم، و«يحصل العضو على»، ورابط التقديم على التذكرة (نفس حقول المرجع) */
+.br-sub { margin: -1.5rem 0 2.25rem; max-width: 46rem; font-size: 1.125rem; line-height: 1.8; text-wrap: pretty; }
+.br-join .gets.chips { margin-bottom: 2.5rem; }
+.br-tix li { position: relative; } .site .br-tix li.ap > a:first-child { padding-bottom: 4.6rem; }
+.site .br-tix .br-ap { position: absolute; z-index: 1; inset-inline: 2.25rem 17rem; bottom: 1.1rem; display: inline-flex; padding: 0; background: none; border-radius: 0; color: var(--head); text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 3px; text-underline-offset: .45em; } .site .br-tix .br-ap:hover { color: var(--link); }
 
 /* ===== الجوال ===== */
 @media (max-width: 1280px) { .br-scene { --h: min(74svh - var(--br-draft, 0px) * .7, 40vw); } }
@@ -200,6 +207,7 @@ html.look-brand .site .vals :is(li > span, dt) { color: var(--on-citrus); font-s
 @media (max-width: 699px) {
   .br-cards { margin-top: 2.25rem; } .br-card { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .75rem; padding: 1.75rem 1rem 1rem; } .br-card > .br-tab { inset-inline-start: 12px; font-size: 1.0625rem; } .br-fr { grid-column: 1; margin: 10px 12px 14px; } .br-tx { grid-row: 2; gap: .85rem; } .site .br-fr.tall img { aspect-ratio: 1; }
   .site .br-box { padding: .8rem 1rem .9rem; font-size: 1.3125rem; } .br-box::before { width: 30px; height: 26px; top: -7px; inset-inline-start: -7px; border-width: 7px; } .br-card .br-who { font-size: 1.125rem; }
+  .br-sub { margin: -.75rem 0 1.75rem; } .site .br-tix li.ap > a:first-child { padding-bottom: 4.1rem; } .site .br-tix .br-ap { inset-inline: 1.1rem 7.25rem; bottom: .7rem; line-height: 1.5; }
   .site :is(.br-join, .br-num) h2 { margin-bottom: 2rem; margin-inline-start: .5rem; } .site .br-tix a { padding: 1.6rem 1.1rem 1.1rem; padding-inline-end: 7.25rem; } .br-tix .s { font-size: 1.0625rem; line-height: 1.6; } .br-stub { width: 6.25rem; } .br-stub svg { width: 86%; } .br-tix li:nth-child(n) .br-stub svg { height: auto; } .br-tix li:nth-child(3) .br-stub svg { width: 104%; } .br-tix .br-tab { inset-inline-start: 12px; }
 }
 

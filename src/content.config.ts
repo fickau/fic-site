@@ -175,15 +175,6 @@ const articles = defineCollection({
   }),
 });
 
-const programs = defineCollection({
-  loader: yaml('programs'),
-  schema: z.object({
-    name: z.string(),
-    order: z.number().default(0),
-    summary: z.string(),
-  }),
-});
-
 const partners = defineCollection({
   loader: yaml('partners'),
   schema: z.object({
@@ -285,4 +276,4 @@ const honors = defineCollection({
   }),
 });
 
-export const collections = { announcements, members, newsletter, team, boards, membership, about, record, news, events, articles, programs, partners, photos, quotes, site, quiz, honors };
+export const collections = { announcements, members, newsletter, team, boards, membership, about, record, news, events, articles, partners, photos, quotes, site, quiz, honors };

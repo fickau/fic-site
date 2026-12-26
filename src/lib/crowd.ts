@@ -1,7 +1,7 @@
 // أماكن مجسمات «الحشد» في كل تشكيل، تنحسب مرة وحدة وقت البناء (src/components/HomeCrowd.astro و CrowdPose.astro).
 // كل مجسم له نقطة وقوف (x، y عند قدمه) وحجم s. المجسم نفسه مرسوم في src/components/CrowdSprite.astro بمقاس 24×40.
 // أول عناصر القائمة هم أعضاء العضوية الأساسية، ثم الخريجون، ثم الخبراء: كل عضو يحتفظ بلونه في كل التشكيلات.
-export interface Spot { x: number; y: number; s: number; r?: number; k?: Kind; i?: number }
+export interface Spot { x: number; y: number; s: number; r?: number; k?: Kind; i?: number; d?: 1 }
 export type Kind = 'std' | 'alm' | 'exp';
 export interface Formation { w: number; h: number; spots: Spot[] }
 
@@ -143,8 +143,9 @@ export function digits(n: number): Formation {
 }
 /** علامة الاستفهام. */
 export function ask(n: number): Formation {
-  const dot = Math.round(n * 0.13);
-  return { w: 440, h: 600, spots: clean([...fill([ASK[0]], n - dot, Math.round((n - dot) * 0.62), 5, corners), ...fill([ASK[1]], dot, Math.round(dot * 0.6), 4, corners)].map(([x, y]) => ({ x: x + 32, y: y + 62, s: 0.92 }))) };
+  // النقطة مجسم واحد دائري (d): المجسم الخاص في الحشد (طلب المالك 26 ديسمبر). قطر كرته 84 من قطر النقطة 104، وقاعدته على قاعدتها، فيبقى رأسه تحت ساق العلامة
+  const hook = fill([ASK[0]], n - 1, Math.round((n - 1) * 0.62), 5, corners).map(([x, y]) => ({ x: x + 32, y: y + 62, s: 0.92 }));
+  return { w: 440, h: 600, spots: clean([...hook, { x: 192 + 32, y: 521.6 + 62, s: 3.23, d: 1 as const }]) };
 }
 /** حملة اللوحة: ثلاثة صفوف متبادلة تحت لوحة كل قيمة. الأمامي أكبر، والصفوف متراصّة مثل من يرفع لوحة واحدة. */
 export function squad(n: number): Formation {

@@ -14,7 +14,6 @@ export async function loadHome() {
   const events = await loadEvents();
   const nextEvent = events.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date)[0];
   const pastEvents = events.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
-  const programs = (await getCollection('programs')).map((e) => e.data).sort((a, b) => a.order - b.order);
   const partners = (await getCollection('partners')).map((e) => e.data).sort((a, b) => a.order - b.order);
   const articles = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 2);
   const tracks = (await getCollection('membership')).map((e) => e.data).sort((a, b) => a.order - b.order);
@@ -30,9 +29,8 @@ export async function loadHome() {
   const offers = [
     { title: 'فعاليات ولقاءات', line: meetCount ? `${meetCount} ${plural(meetCount, 'لقاءات', 'لقاءً')} في ${rec!.year}، بمتوسط ${attendAvg} حاضرًا للقاء.` : 'لقاءات وورش مع جهات ومختصين في المال والاستثمار.', href: 'events', hash: '', cta: 'كل الفعاليات', big: meetCount ? String(attendAvg) : '', bigLabel: 'متوسط الحضور للقاء', icons: meetCount ? [] : ['calendar'] },
     ...(latest ? [{ title: 'النشرة الأسبوعية', line: 'قراءة أسبوعية للأسواق يعدّها قسم الأبحاث.', href: `newsletter/${latest.issue}`, hash: '', cta: `اقرأ العدد ${latest.issue}`, big: String(issues.length), bigLabel: `${issues.length === 1 ? 'عدد صدر' : plural(issues.length, 'أعداد صدرت', 'عددًا صدر')} من النشرة`, icons: [] as string[] }] : []),
-    ...(programs.length ? [{ title: 'برامج النادي', line: programs.map((x) => x.name).join('، ') + '.', href: 'events', hash: '#programs', cta: 'تفاصيل البرامج', big: '', bigLabel: '', icons: programs.map((x) => iconFor(x.name)) }] : []),
   ];
-  return { about, latest, settings, nextEvent, pastEvents, programs, partners, articles, tracks, weekly, weeklyMax, offers };
+  return { about, latest, settings, nextEvent, pastEvents, partners, articles, tracks, weekly, weeklyMax, offers };
 }
 
 // أيقونة لكل مجال أو قناة أو برنامج حسب كلمة في عنوانه. عنوان جديد بلا كلمة معروفة يأخذ سهم النادي.

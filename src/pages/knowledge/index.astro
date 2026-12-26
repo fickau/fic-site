@@ -4,12 +4,15 @@ import PageHead from '../../components/PageHead.astro';
 import { getCollection, getEntry } from 'astro:content';
 import { page } from '../../lib/url';
 import { arDate, minutesRead } from '../../lib/format';
+import { asset } from '../../lib/url';
 import { lookOf } from '../../lib/looks';
 import ResearchLuxe from '../../components/ResearchLuxe.astro';
 const path = Astro.url.pathname;
 const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
 const kinds = [['بحث', 'الأبحاث', 'research'], ['تقرير', 'التقارير', 'reports'], ['مقال', 'المقالات', 'articles']] as const;
 const used = kinds.filter(([k]) => all.some((a) => a.data.kind === k));
+// حقول البطاقة مطابقة لبطاقات شكل «فخم» (ResearchLuxe.astro): من أعدّ ومن أشرف، وزر القراءة، وتنزيل الملف
+const READ = { 'بحث': 'اقرأ البحث', 'تقرير': 'اقرأ التقرير', 'مقال': 'اقرأ المقال' } as const;
 const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
 {luxe ? <ResearchLuxe /> :
@@ -40,6 +43,13 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; //
                   <span>{arDate(a.date)}</span>
                   {a.readingMinutes && <span>{minutesRead(a.readingMinutes)}</span>}
                 </p>
+                {(a.authors.length > 0 || a.supervisors.length > 0) && (
+                  <dl class="kc-by">
+                    {a.authors.length > 0 && <div><dt>إعداد وكتابة</dt><dd>{a.authors.map((p) => p.name).join('، ')}</dd></div>}
+                    {a.supervisors.length > 0 && <div><dt>تحت إشراف</dt><dd>{a.supervisors.map((p) => p.name).join('، ')}</dd></div>}
+                  </dl>
+                )}
+                <p class="kc-ac"><a href={page(`knowledge/${id}`, path)} aria-label={`${READ[a.kind]}: ${a.title}`}>{READ[a.kind]}</a>{a.pdf && <a href={asset(a.pdf, path)} download aria-label={`تنزيل الملف (PDF): ${a.title}`}>تنزيل الملف (PDF)</a>}</p>
               </article>
             ))}
           </div>

@@ -14,6 +14,7 @@ import Leader from './Leader.astro';
 import Now from './Now.astro';
 import Board from './Board.astro';
 import Market from './Market.astro';
+import HomeMore from './HomeMore.astro';
 const path = Astro.url.pathname;
 const { about, latest, nextEvent, tracks } = await loadHome();
 const quiz = (await getEntry('quiz', 'index'))?.data;
@@ -22,7 +23,7 @@ const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) =>
 const t0 = +todayRiyadh();
 const meets = (await loadEvents()).filter((e) => +e.date < t0 && e.image).sort((a, b) => +a.date - +b.date).slice(-CAP).map((e, i) => {
   const p = photos.find((x) => x.event === e.slug);
-  return { i, slug: e.slug, title: e.title, place: e.place, date: arDate(e.date), day: `${e.date.getUTCDate()} ${months[e.date.getUTCMonth()]}`, thumb: e.image!, img: p?.image ?? e.image!, alt: p?.caption ?? `ملصق ${e.title}`, poster: !p, album: Boolean(p) };
+  return { i, slug: e.slug, title: e.title, date: arDate(e.date), day: `${e.date.getUTCDate()} ${months[e.date.getUTCMonth()]}`, thumb: e.image!, img: p?.image ?? e.image!, poster: !p };
 });
 const N = meets.length, last = N - 1;
 const levels = quiz?.levels ?? [];
@@ -52,9 +53,9 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
       <i class="rs-mv" data-rs-cart style={`transform:${put(R.route[0])}`} aria-hidden="true"><svg class="rs-map" width="1" height="1" focusable="false" set:html={cart()} /></i>
       <div class="rs-pins">
         {meets.map((m, i) => <span class="rs-pin rs-day" aria-hidden="true" data-in="trip" data-t={i} style={pos(R.folds[i])}>{m.day}</span>)}
-        {tracks.map((t, i) => R.gates[i] && <a class="rs-pin rs-under" data-in="gates" href={page('membership', path) + `#track-${t.code}`} aria-label={t.name} style={pos(R.gates[i])}>{short(t.name)}</a>)}
+        {tracks.map((t, i) => R.gates[i] && <a class="rs-pin rs-under" data-in="gates" href={page('membership', path) + `#track-${t.code}`} aria-label={t.name} style={pos(R.gates[i])}><span aria-hidden="true">{short(t.name)}</span></a>)}
         {levels.map((l, i) => R.rungs[i] && <span class="rs-pin rs-side" aria-hidden="true" data-in="line" style={pos(R.rungs[i])}>{l.word}</span>)}
-        <a class="rs-pin rs-you" data-in="hero line head" href={page('membership', path)} style={pos(R.spots.seat)}>مكانك</a>
+        <a class="rs-pin rs-you" data-in="hero line head" href={page('membership', path)} style={pos(R.spots.seat)}>أنضم للنادي</a>
       </div>
     </div>
   </div>
@@ -77,10 +78,10 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
           <div class="rs-intro"><h2 id="rs-th">من لقاءات النادي</h2><p>كل طيّة في السهم لقاء، من الأقدم إلى الأحدث.</p></div>
           <ol class="rs-cards" data-rs-cards>
             {meets.map((m) => <li id={`rs-f-${m.slug}`} class:list={{ on: m.i === last }}>
-                <img class:list={{ poster: m.poster }} src={asset(m.img, path)} alt={m.alt} width="800" height="450" sizes="(min-width: 900px) 38vw, 92vw" loading="lazy" />
+                <img class:list={{ poster: m.poster }} src={asset(m.img, path)} alt={m.title} width="800" height="450" sizes="(min-width: 900px) 38vw, 92vw" loading="lazy" />
                 <div class="rs-w"><h3>{m.title}</h3>
-                  <p class="rs-d"><span>{m.date}</span>{m.place && <><span aria-hidden="true"> · </span><span>{m.place}</span></>}</p>
-                  <p class="rs-ls"><a class="rs-a" href={page(`events/${m.slug}`, path)}>صفحة الفعالية</a>{m.album && <a class="rs-a" href={page(`events/${m.slug}`, path) + '#album'}>افتح الألبوم</a>}</p>
+                  <p class="rs-d">{m.date}</p>
+                  <p class="rs-ls"><a class="rs-a" href={page(`events/${m.slug}`, path)}>صفحة الفعالية</a></p>
                 </div>
               </li>)}
           </ol>
@@ -93,23 +94,28 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
           </div>
           <button type="button" class="rs-go" data-go="1" aria-label="اللقاء التالي" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={arrowR} /></svg></button>
         </div>
-        <p class="rs-all"><a class="rs-a" href={page('events', path)}>كل الفعاليات</a></p>
+        <p class="rs-all"><a class="rs-a" href={page('albums', path)}>كل الألبومات</a></p>
       </div>
     </section>}
+
+    {/* الأقسام المشتركة (HomeMore): ألواح معتمة بعرض الصفحة تمر فوق المشهد بين محطات الكاميرا */}
+    <HomeMore show={['offers', 'compass', 'nums']} />
 
     <section class="rs-sec" data-stop="gates">
       <div class="rs-pane">
         <h2>العضويات</h2>
-        {tracks.length === 3 && <p class="rs-sub">ثلاثة أدراج تصعد إلى السهم، درج لكل مسار.</p>}
+        <p class="rs-sub">ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.</p>
         <ul class="rs-gates">
           {tracks.map((t) => <li><a href={page('membership', path) + `#track-${t.code}`}>
             {t.members && <b>{t.members}</b>}
             <span><strong>{t.name}</strong>{t.members && <em>{members(t.members)}</em>}<small>{t.audience}</small></span>
-          </a></li>)}
+          </a>{t.open && t.formUrl ? <a class="rs-a rs-ap" href={t.formUrl} rel="noopener">قدّم على {t.name}</a> : <p class="rs-st">التقديم مغلق حاليًا</p>}</li>)}
         </ul>
         <p class="rs-more"><a class="rs-btn" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
       </div>
     </section>
+
+    <HomeMore show={['gets']} />
 
     {about.values.length > 0 && <section class="vals rs-solid" aria-labelledby="rs-vh">
       <div class="wrap">
@@ -118,31 +124,37 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
       </div>
     </section>}
 
+    <HomeMore show={['quotes']} />
+
     {latest && <section class="rs-sec" data-stop="kiosk">
       <div class="rs-pane">
-        <p class="rs-k">أحدث عدد من النشرة</p>
+        <p class="rs-k">أحدث عدد من النشرة الأسبوعية</p>
         <h2>{latest.title}</h2>
         <p>{arDate(latest.date)}</p>
-        <p class="rs-more"><a class="rs-btn" href={page(`newsletter/${latest.issue}`, path)}>{`اقرأ العدد ${latest.issue}`}</a></p>
+        <p class="rs-more"><a class="rs-btn" href={page(`newsletter/${latest.issue}`, path)}>{`اقرأ العدد ${latest.issue}`}</a><a class="rs-a" href={page('newsletter', path)}>كل الأعداد</a></p>
       </div>
     </section>}
 
     <div class="rs-ldr rs-solid"><Leader /></div>
 
+    <HomeMore show={['grow']} />
+
     {quiz && levels.length > 0 && <section class="rs-sec" data-stop="line">
       <div class="rs-pane">
         <h2>{quiz.title}</h2>
         <p>{quiz.lead}</p>
-        <ol class="rs-lv" reversed>{[...levels].reverse().map((l) => <li><b>{l.word}</b><span>{l.about}</span></li>)}</ol>
         <p class="rs-more"><a class="rs-btn" href={page('quiz', path)}>ابدأ الاختبار</a></p>
       </div>
     </section>}
 
+    <HomeMore show={['faq']} />
+
+    {/* الختام بنص المرجع، عند رأس السهم */}
     <section class="rs-sec rs-last" data-stop="head">
       <div class="rs-pane">
-        <h2>مكانك</h2>
-        <p>رأس السهم للقاءات القادمة، وفيه مكان ينتظرك.</p>
-        <p class="rs-more"><a class="rs-btn" href={page('contact', path)}>تواصل معنا</a><a class="rs-a" href={page('about', path)}>من نحن</a></p>
+        <h2 aria-label="للتعاون مع النادي"><span aria-hidden="true">للتعاون مع النادي</span></h2>
+        <p>نرحّب بالجهات الراغبة في تقديم لقاء أو ورشة للطلبة، أو رعاية برامج النادي.</p>
+        <p class="rs-more"><a class="rs-btn" href={page('contact', path)}>التواصل والشراكات</a></p>
       </div>
     </section>
   </div>
