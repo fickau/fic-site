@@ -35,7 +35,6 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; //
               <article class="kc">
                 <span class="kind">{a.kind}</span>
                 <h3><a href={page(`knowledge/${id}`, path)}>{a.title}</a></h3>
-                <p>{a.summary}</p>
                 <p class="meta">
                   {a.author && <span>{a.author}</span>}
                   <span>{arDate(a.date)}</span>

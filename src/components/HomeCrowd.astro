@@ -60,13 +60,11 @@ const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug
 const film = await Promise.all(pastEvents.filter((e) => cover(e)).map(async (e, i, l) => ({ e, no: String(l.length - i).padStart(2, '0'), src: cover(e)!, d: await dims(cover(e)) })));
 const lines = ['جيلٌ واعٍ،', 'اقتصادٌ مزدهر'];
 ---
-<div class="cr-home" data-cr-home>
+{/* data-say: اسم المجسم الخاص في الحشد (src/scripts/crowd.js) */}
+<div class="cr-home" data-cr-home data-say="البراء باسودان">
   <section class="cr-hero cr-D" data-cr-box="hero" data-cr-go="hero" data-cr-mark>
-    {/* الشاشة خلف الحشد: مقطع النادي. نفس محمّل «شكل الفيديو» (src/scripts/clips.js)، ويحتاج الصنف m-panel */}
-    <div class="cr-screen m-panel">
-      <div class="m-bg" aria-hidden="true"><img src={asset('images/hero/poster.webp', path)} alt="" width="480" height="270" fetchpriority="high" /><video data-bg={asset('images/hero/loop.mp4', path)} data-bg-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
-      <button class="cr-vctl m-vctl" type="button" hidden aria-pressed="false" aria-label="أوقف الفيديو" data-on="أوقف الفيديو" data-off="شغّل الفيديو"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>
-    </div>
+    {/* الشاشة خلف الحشد: لوحة بلون الهوية بلا مقطع (26 ديسمبر: مقطع الخلفية لشكل الفيديو و«فخم» فقط) */}
+    <div class="cr-screen m-panel" aria-hidden="true"></div>
     <div class="cr-copy">
       <h1 class="title cr-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span aria-hidden="true" style={`--w:${i}`}>{l}</span>{i ? '' : ' '}</>)}</h1>
       <div class="cr-lift"><Now /></div>

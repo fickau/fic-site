@@ -1,6 +1,7 @@
 // شكل «الحشد» (src/components/HomeCrowd.astro): قائمة الجوال، الوضع الداكن، مؤشر التقدم، ومشي المجسمات بين الأقسام.
-// مجموعة واحدة من المجسمات فوق الصفحة، ومكان كل مجسم محسوب من موضع التمرير نفسه وليس من ساعة: كلما نزل الزائر مشى الحشد بقدره،
-// فيكتمل التشكيل دائمًا قبل ما يوصل عنوان القسم لمنتصف الشاشة، مهما كانت السرعة (بلا تحكم بالتمرير). ولو وقف الزائر في نص الطريق يكمل الحشد مشيه لأقرب تشكيل.
+// مجموعة واحدة من المجسمات فوق الصفحة. التمرير يحدد التشكيل المطلوب فقط، والمشي إليه انتقال CSS على transform بسرعة ثابتة
+// (26 ديسمبر): كان مكان كل مجسم ينحسب مع كل إطار تمرير، فيسرع الحشد مع سرعة الزائر ويعلّق الصفحة. الآن يُكتب المكان مرة واحدة
+// عند تغيّر التشكيل والمتصفح يحرّكه، ولو تغيّر التشكيل والحشد في الطريق يكمل من مكانه إلى التشكيل الأحدث.
 // الأماكن مرسومة أصلًا في الصفحة، فبدون هذا الملف أو مع «تقليل الحركة» كل قسم يعرض تشكيله ثابتًا.
 (function () {
   var root = document.documentElement;
@@ -200,76 +201,89 @@
     // موضع التمرير ← رقم على خط التشكيلات: 2 = التشكيل الثالث مكتمل، و2.4 = في الطريق للرابع
     function lineAt(y) { var n = 0; for (var i = 1; i < T.length; i++) { if (y >= T[i].to) n = i; else { if (y > T[i].from) n = i - 1 + (y - T[i].from) / (T[i].to - T[i].from); break; } } return n; }
 
-    // --- المجسم: translate + rotate + scale في سطر واحد، والنطّة على صورته لحالها ---
-    var figs = [], you = null, line = 0, off = 0, busyTo = 0, moving = true, gapK = 0, gapTo = 0, intro = 0, idle = 0, raf = 0, last = 0, still = 0, sy = -1;
-    function make(o) { var e = document.createElement('b'); e.className = 'cr-f ' + o.k + (o.k === 'you' ? '' : ' sh' + o.shade); o.pic = document.createElement('u'); e.appendChild(o.pic); o.el = e; o.lean = 0; o.pal = -1; layer.appendChild(e); return o; }
-    var ease = function (u) { return u * u * (3 - 2 * u); }, clamp = function (u) { return u < 0 ? 0 : u > 1 ? 1 : u; };
+    // --- المجسم: translate + scale في سطر واحد بانتقال CSS، وخطوات المشي والنطّة على صورته (u) لحالها ---
+    var figs = [], you = null, cur = 0, busyTo = 0, introOn = false, gapOpen = false, timers = [], gen = 0, flip = 0, vip = null, tag = null;
+    var EASE = 'cubic-bezier(.45, .05, .25, 1)', REST = 'rotate .35s cubic-bezier(.2, .8, .3, 1), opacity .25s';
+    function make(o) { var e = document.createElement('b'); e.className = 'cr-f ' + o.k + (o.k === 'you' ? '' : ' sh' + o.shade); o.pic = document.createElement('u'); e.appendChild(o.pic); o.el = e; o.lean = 0; o.pal = -1; o.wide = 1; layer.appendChild(e); return o; }
     function ground(y) { for (var i = 0; i < floors.length - 1; i++) if (y <= floors[i] + 1) return pals[i]; return pals[floors.length - 1]; }
-    function put(f, x, y, s, r) {
-      var tr = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' + (r ? ' rotate(' + r.toFixed(1) + 'deg)' : '') + ' scale(' + (s / BASE).toFixed(3) + ',' + ((s * f.tall) / BASE).toFixed(3) + ')';
-      if (tr !== f.tr) f.el.style.transform = f.tr = tr;
+    function tint(f) { var p = ground(f.y); if (p !== f.pal) { if (f.pal >= 0) f.el.classList.remove('p' + f.pal); f.el.classList.add('p' + p); f.pal = p; } }
+    // ms = 0: في مكانه فورًا. غير ذلك يمشي إليه في ms بعد انتظار wait (بالملي ثانية)
+    function put(f, x, y, s, ms, wait) {
+      var st = f.el.style, t = ms ? Math.round(ms) + 'ms ' + EASE + ' ' + Math.round(wait || 0) + 'ms' : '';
+      st.transition = t ? 'transform ' + t + ', ' + REST : REST;
+      st.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + ((s * f.wide) / BASE).toFixed(3) + ',' + ((s * f.tall) / BASE).toFixed(3) + ')';
+      // خطوات المشي: ثلاث مرات بالكثير، واسم الحركة يتبدّل (A/B) فتبدأ من جديد مع كل مشوار
+      if (t) { var per = f.vip ? 640 : 330; f.pic.style.animation = (f.vip ? 'cr-waddle' : 'cr-step') + (flip ? 'B ' : ' ') + per + 'ms ease-in-out ' + Math.round(wait || 0) + 'ms ' + Math.min(3, Math.max(1, Math.round(ms / per))); } else f.pic.style.animation = '';
       f.x = x; f.y = y; f.s = s;
-      var z = Math.round(y); if (Math.abs(z - (f.z || -99)) > 6) f.el.style.zIndex = f.z = z;
-      var p = ground(y); if (p !== f.pal) { if (f.pal >= 0) f.el.classList.remove('p' + f.pal); f.el.classList.add('p' + p); f.pal = p; }
+      var z = Math.round(y); if (z !== f.z) st.zIndex = f.z = z;
+      if (!t) tint(f);
+      if (f === vip && tag) { tag.style.transition = t ? 'transform ' + t : 'none'; tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - 43 * s * f.tall).toFixed(1) + 'px) translate(-50%, -100%)'; }
     }
-    // خطوات المشي من المسافة المقطوعة، فتمشي وترجع مع التمرير
-    function walkTo(f, ax, ay, as, bx, by, bs, u) {
-      var e = ease(u), dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1, bow = Math.sin(Math.PI * u) * Math.min(34, d * 0.07) * (f.i % 2 ? 1 : -1), env = Math.min(1, u * (1 - u) * 7), w = d > 24 ? Math.sin((e * d) / 17 + f.i) * env : 0;
-      put(f, ax + dx * e - (dy / d) * bow, ay + dy * e + (dx / d) * bow - Math.abs(w) * 4, as + (bs - as) * e, w * 5);
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function frames2(fn) { var g = gen; requestAnimationFrame(function () { requestAnimationFrame(function () { if (g === gen) fn(); }); }); }
+    function sideOf(x, f) { return x < M.vw / 2 ? -60 - f.j * 200 : M.vw + 60 + f.j * 200; }
+    // مكان المجسم i في التشكيل n. دائرة النهاية توصل مقفلة (shut) ثم يفتح الصف مكانًا للزائر
+    function spotOf(n, i, open) { var p = plans[n][i]; return { x: p.x + (n === T.length - 1 && !open ? p.shut : 0), y: p.y, s: p.s }; }
+    function openGap() { gapOpen = true; if (ring) ring.classList.add('open'); var n = T.length - 1; figs.forEach(function (f, i) { if (plans[n][i].shut) { var q = spotOf(n, i, true); put(f, q.x, q.y, q.s, 550, 0); } }); }
+    // التشكيل المطلوب عند موضع التمرير، بهامش يمنع التردد بين تشكيلين
+    function wantAt(y) { var b = lineAt(y), n = Math.floor(b + 1e-6), end = T.length - 1; if (n >= end) return end; return b - n > (cur > n ? 0.12 : 0.25) ? n + 1 : n; }
+    // المشي إلى التشكيل n: القريب مباشرة، والبعيد (أو ما بينهما كلمة ولي العهد، أو أكثر من قسم) يخرجون من الجنبين ويدخلون من الجنبين فلا يمرون فوق الكلام
+    function go(n) {
+      var from = cur, end = T.length - 1, y0 = window.scrollY - O.y, total = 0; cur = n; gen++; flip ^= 1;
+      timers.forEach(clearTimeout); timers = []; hush(); if (picked) pick(null);
+      gapOpen = false; if (ring) ring.classList.remove('open');
+      if (you && n !== end) { you.el.remove(); you = null; seated(false); }
+      var far = Math.abs(n - from) > 1 || after[from] !== after[n] || (n > from ? spans[n][0] - spans[from][1] : spans[from][0] - spans[n][1]) > M.vh * 0.6;
+      if (!far) {
+        figs.forEach(function (f, i) {
+          var q = spotOf(n, i, false), k = f.vip ? 1.9 : 1, ms = Math.max(700, Math.min(1250, 480 + Math.hypot(q.x - f.x, q.y - f.y) * 0.8)) * k, wait = f.j * 260 + (f.vip ? 250 : 0);
+          put(f, q.x, q.y, q.s, ms, wait); total = Math.max(total, ms + wait);
+        });
+        later(function () { figs.forEach(tint); }, 560);
+      } else {
+        var seen = false;
+        figs.forEach(function (f) { if (f.y > y0 - 140 && f.y < y0 + M.vh + 140) { seen = true; put(f, sideOf(f.x, f), f.y, f.s, 380, f.j * 140); } });
+        var lead = seen ? 540 : 0;
+        later(function () {
+          figs.forEach(function (f, i) { var q = spotOf(n, i, false); put(f, sideOf(q.x, f), q.y, q.s, 0); });
+          frames2(function () { figs.forEach(function (f, i) { var q = spotOf(n, i, false); put(f, q.x, q.y, q.s, 820 * (f.vip ? 1.9 : 1), f.j * 300 + (f.vip ? 250 : 0)); }); });
+        }, lead);
+        total = lead + 60 + 820 * 1.9 + 550;
+      }
+      busyTo = performance.now() + total;
+      if (vip) later(function () { puff(vip); }, total + 40);
+      if (n === end) later(openGap, total + 80);
     }
-    function draw() {
-      var n = Math.min(T.length - 1, Math.floor(line + 1e-6)), t = clamp(line - n), A = plans[n], B = plans[n + 1], end = T.length - 1, now = performance.now(), W = M.vw, far = false;
-      // القسم التالي بعيد، أو بينهما كلمة ولي العهد: يطلعون من الجنبين ويدخلون من الجنبين، فما يمرون فوق الكلام
-      if (t && B) far = after[n] !== after[n + 1] || spans[n + 1][0] - spans[n][1] > M.vh * 0.6;
-      figs.forEach(function (f, i) {
-        var p = A[i], px = p.x + (n === end ? p.shut * (1 - gapK) : 0), q = B && B[i];
-        if (!t || !q) {
-          var k = intro ? clamp((now - intro - f.wait) / 1000) : 1;
-          if (k < 1) { var side = p.x < W / 2 ? -1 : 1, from = side < 0 ? -50 - f.j * 160 : W + 50 + f.j * 160; walkTo(f, from, p.y, p.s, px, p.y, p.s, 1 - Math.pow(1 - k, 1.6)); } else put(f, px, p.y, p.s, 0);
-          return;
-        }
-        var qx = q.x + (n + 1 === end ? q.shut : 0), u = clamp(t * 1.22 - f.j * 0.22);
-        if (!far) return walkTo(f, px, p.y, p.s, qx, q.y, q.s, u);
-        var out = function (x) { return x < W / 2 ? -60 - f.j * 220 : W + 60 + f.j * 220; };
-        if (u < 0.4) walkTo(f, px, p.y, p.s, out(px), p.y, p.s, u / 0.4); else walkTo(f, out(qx), q.y, q.s, qx, q.y, q.s, (u - 0.4) / 0.6);
-      });
-      if (you && you.set) { var g = gapSpot(); put(you, g.x, g.y, g.s, 0); }
-    }
-    // حلقة واحدة تشتغل وقت الحاجة بس: التمرير، أو إكمال المشي بعد الوقوف، أو الدخول الأول، أو فتح الدائرة
-    function step(now) {
-      raf = 0; var dt = Math.min(50, now - last || 16); last = now;
-      // الموضع ينقرأ مع كل إطار (وليس مع حدث التمرير بس)، والوقوف = وقت وأربعة إطارات بلا حركة، فما ينخدع بجهاز بطيء
-      var y = window.scrollY; if (y !== sy) { off *= Math.exp(-Math.abs(y - sy) / (M.vh * 0.09)); if (Math.abs(off) < 0.004) off = 0; sy = y; still = 0; idle = now + 170; } else still++;
-      var base = lineAt(y), goal = 0, more = false, end = T.length - 1;
-      if (idle && now > idle && still > 3) { var fr = (base + off) % 1, whole = Math.floor(base + off + 1e-6); if (fr > 0.001 && fr < 0.999) goal = whole + (fr > 0.45 ? 1 : 0) - base; else goal = off; var mv = dt / 620; off += Math.max(-mv, Math.min(mv, goal - off)); more = Math.abs(goal - off) > 0.001; if (!more) { off = goal; idle = 0; } }
-      else if (idle) more = true;
-      var lo = Math.floor(base + 1e-6), hi = base - lo > 1e-6 ? lo + 1 : lo; // الإزاحة ما تتعدّى التشكيلين حوله
-      line = Math.max(lo, Math.min(hi, base + off)); if (hi === lo) off = 0;
-      var arrived = line >= end - 0.001, gk = arrived ? 1 : 0;
-      if (gapK !== gk) { gapK = gk ? Math.min(1, gapK + dt / 550) : 0; if (gapK !== gk) more = true; }
-      if (ring) ring.classList.toggle('open', arrived);
-      if (you && !arrived) { you.el.remove(); you = null; seated(false); }
-      if (intro) { if (now > intro + 1700 || line > 0) intro = 0; else more = true; }
-      if (more || line !== step.was || moving) { draw(); }
-      moving = more; step.was = line; if (more) kick();
-    }
-    function kick() { if (!raf) raf = requestAnimationFrame(step); }
+    // حركات المجسم الخاص: يلهث بعد ما يوصل (ثلاث مرات)، ويرقص لو أشّر عليه أحد
+    function puff(f) { if (f.pic.animate) f.pic.animate([{ transform: 'none' }, { transform: 'scale(1.09, .91)' }, { transform: 'scale(.96, 1.06)' }, { transform: 'none' }], { duration: 560, iterations: 3, easing: 'ease-in-out' }); }
+    function dance(f) { if (busy() || (f.hop && f.hop.playState === 'running')) return; f.hop = f.pic.animate([{ transform: 'none' }, { transform: 'translateY(-22px) rotate(-14deg)' }, { transform: 'translateY(0) rotate(12deg) scale(1.06, .94)' }, { transform: 'translateY(-12px) rotate(-8deg)' }, { transform: 'none' }], { duration: 980, easing: 'ease-in-out' }); }
 
     var HOP = { transform: ['none', 'translateY(-30px)', 'none'], easing: ['cubic-bezier(.2, .7, .4, 1)', 'cubic-bezier(.6, 0, .8, .3)'] };
-    function hop(f, wait) { if (busy()) return; if (f.hop && f.hop.playState === 'running') return; f.hop = f.pic.animate(HOP, { duration: 460, delay: wait || 0 }); }
+    function hop(f, wait) { if (busy()) return; if (f === vip) return dance(f); if (f.hop && f.hop.playState === 'running') return; f.hop = f.pic.animate(HOP, { duration: 460, delay: wait || 0 }); }
     function wave(x, y, slow) { figs.concat(you || []).forEach(function (f) { hop(f, Math.hypot(f.x - x, f.y - y) * slow); }); }
-    function busy() { return line % 1 > 0.001 || !!intro; }
+    function busy() { return introOn || performance.now() < busyTo; }
 
     // --- البداية: يدخلون من الجهتين مرة وحدة في الزيارة ---
     gather(); paint(); survey();
     plans[0].forEach(function (p, i) { var j = ((i * 61) % plans[0].length) / plans[0].length; figs.push(make({ i: i, k: p.k, tall: 0.94 + ((i * 37) % 13) / 100, shade: (i * 7) % 3, j: j, wait: 120 + j * 480 })); });
+    // المجسم الخاص (طلب عبدالرحمن 26 ديسمبر): واحد من الحشد أعرض وأبطأ من الجميع، له حركاته، وعليه اسمه. الاسم من data-say على الرئيسية
+    var vipName = home.getAttribute('data-say');
+    if (vipName) {
+      var ys = plans[0].map(function (p) { return p.y; }).sort(function (a, b) { return a - b; }), yq = ys[Math.floor(ys.length * 0.55)], best = 1e9;
+      figs.forEach(function (f, i) { var p = plans[0][i]; if (p.k !== 'std') return; var d = Math.abs(p.x - M.vw * 0.7) + Math.abs(p.y - yq) * 2; if (d < best) { best = d; vip = f; } });
+      if (vip) { vip.vip = true; vip.wide = 1.5; vip.tall = 0.86; vip.j = 1; vip.wait = 700; vip.el.classList.add('vip'); tag = document.createElement('i'); tag.className = 'cr-vip'; tag.textContent = vipName; layer.appendChild(tag); }
+    }
     home.insertBefore(layer, home.firstChild);
     var seen = false; try { seen = sessionStorage.getItem('cr-in') === '1'; sessionStorage.setItem('cr-in', '1'); } catch (e) {}
-    if (window.scrollY < 200 && !seen) intro = performance.now();
-    sy = window.scrollY; line = lineAt(sy); gapK = line >= T.length - 1 ? 1 : 0; draw(); idle = performance.now() + 200; kick(); root.classList.add('cr-on');
+    cur = wantAt(window.scrollY); gapOpen = cur === T.length - 1; if (ring) ring.classList.toggle('open', gapOpen);
+    if (window.scrollY < 200 && !seen && cur === 0) { // يدخلون من الجهتين مرة واحدة في الزيارة
+      introOn = true; figs.forEach(function (f, i) { var p = spotOf(0, i); put(f, sideOf(p.x, f), p.y, p.s, 0); });
+      frames2(function () { figs.forEach(function (f, i) { var p = spotOf(0, i); put(f, p.x, p.y, p.s, 1000 * (f.vip ? 1.9 : 1), f.wait); }); later(function () { introOn = false; if (vip) puff(vip); }, 2700); });
+    } else figs.forEach(function (f, i) { var q = spotOf(cur, i, gapOpen); put(f, q.x, q.y, q.s, 0); });
+    root.classList.add('cr-on');
 
     // --- المؤشر: القريب يميل له ويقول مساره. الضغط على واحد ينطّه، والضغط بينهم يطلق موجة وحدة ---
-    function hit(x, y, pad) { var b = null; figs.forEach(function (f) { var h = 41 * f.s, w = Math.max(11 * f.s, pad); if (Math.abs(x - f.x) < w && y < f.y + 4 && y > f.y - Math.max(h, pad * 2) && (!b || f.y > b.y)) b = f; }); return b; }
+    function hit(x, y, pad) { var b = null; figs.forEach(function (f) { var h = 41 * f.s, w = Math.max(11 * f.s * f.wide, pad); if (Math.abs(x - f.x) < w && y < f.y + 4 && y > f.y - Math.max(h, pad * 2) && (!b || f.y > b.y)) b = f; }); return b; }
     function tell(f, hold) { say(f.k, f.x + O.x, f.y + O.y - 41 * f.s * f.tall - 8, hold); }
     var mv = null, over = null, lean = function (f, v) { if (f.lean !== v) { f.lean = v; f.el.style.rotate = v ? v + 'deg' : ''; } };
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -279,7 +293,7 @@
           var x = mv.clientX - O.x, y = mv.clientY + window.scrollY - O.y, free = !mv.target.closest('a, button, .now-box'), stop = busy(); mv = null;
           figs.forEach(function (f) { var dx = x - f.x, d = Math.hypot(dx, y - (f.y - 24 * f.s)); lean(f, d < 150 && !stop ? Math.round((dx / 150) * (1 - d / 150) * 40) : 0); });
           var f = free && !stop ? hit(x, y, 0) : null;
-          if (f !== over) { over = f; if (f) { hop(f); tell(f, 0); } else hush(); }
+          if (f !== over) { over = f; if (f && f !== vip) { hop(f); tell(f, 0); } else { hush(); if (f) dance(f); } }
         });
       }, { passive: true });
       home.addEventListener('pointerleave', function () { figs.forEach(function (f) { lean(f, 0); }); over = null; hush(); });
@@ -287,25 +301,26 @@
     home.addEventListener('click', function (e) {
       if (e.target.closest('a, button, input, .now-box') || busy()) return;
       var x = e.clientX - O.x, y = e.clientY + window.scrollY - O.y, f = hit(x, y, 9);
-      if (f) { hop(f); tell(f, 2200); } else { hush(); if (figs.some(function (g) { return Math.hypot(g.x - x, g.y - y) < 90; })) wave(x, y, 0.9); }
+      if (f === vip && vip) { hush(); dance(f); } else if (f) { hop(f); tell(f, 2200); } else { hush(); if (figs.some(function (g) { return Math.hypot(g.x - x, g.y - y) < 90; })) wave(x, y, 0.9); }
     });
     onPick = function (k) { layer.classList.remove('hl-std', 'hl-alm', 'hl-exp'); if (!k) return; layer.classList.add('hl-' + k); figs.forEach(function (f) { if (f.k === k) hop(f, f.j * 260); }); };
     var wasDark = root.classList.contains('dm');
-    new MutationObserver(function () { var d = root.classList.contains('dm'); if (d === wasDark) return; wasDark = d; paint(); figs.concat(you || []).forEach(function (f) { if (f.pal >= 0) f.el.classList.remove('p' + f.pal); f.pal = -1; }); draw(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(function () { var d = root.classList.contains('dm'); if (d === wasDark) return; wasDark = d; paint(); figs.concat(you || []).forEach(function (f) { if (f.pal >= 0) f.el.classList.remove('p' + f.pal); f.pal = -1; tint(f); }); }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
     return {
-      scroll: function () {
-        if (over) { over = null; hush(); } if (picked && line % 1) pick(null);
-        // ما سبق أن كمّله الحشد وقت الوقوف يذوب مع أول تمرير بعده، بلا قفزة (في step)
-        idle = performance.now() + 170; if (raf) cancelAnimationFrame(raf); step(performance.now());
+      // التمرير: نقارن رقمًا محفوظًا فقط، والمشي يبدأ لما يتغيّر التشكيل المطلوب
+      scroll: function () { if (over) { over = null; hush(); } var n = wantAt(window.scrollY); if (n !== cur) go(n); },
+      // تغيّر المقاس أو طول الصفحة: نحسب الأماكن من جديد، والكل إلى مكانه (بمشي قصير لو كانوا في الطريق)
+      fit: function () {
+        survey(); var ms = busy() ? 420 : 0; figs.forEach(function (f, i) { var q = spotOf(cur, i, gapOpen); put(f, q.x, q.y, q.s, ms, 0); if (ms) tint(f); });
+        if (you && you.set) { var g = gapSpot(); put(you, g.x, g.y, g.s, 0); }
+        var n = wantAt(window.scrollY); if (n !== cur) go(n);
       },
-      // تغيّر المقاس أو طول الصفحة: نحسب الأماكن من جديد، والكل في مكانه
-      fit: function () { survey(); moving = true; idle = performance.now() + 60; kick(); },
       // الزائر يدخل من طرف الشاشة لمكانه، والدائرة ترحب فيه بموجة وحدة
       enter: function () {
-        var g = gapSpot(), side = root.dir === 'ltr' ? -1 : 1, t0 = performance.now(), x0 = side < 0 ? -60 : M.vw + 60;
-        you = make({ i: 0, k: 'you', tall: 1, shade: 0, j: 0 });
-        (function come() { var y = you; if (!y) return; var u = clamp((performance.now() - t0) / 1400); g = gapSpot(); walkTo(y, x0, g.y, g.s, g.x, g.y, g.s, u); if (u < 1) requestAnimationFrame(come); else { y.set = true; wave(g.x, g.y, 1.3); } })();
+        var g = gapSpot(), sd = root.dir === 'ltr' ? -1 : 1, me = make({ i: 0, k: 'you', tall: 1, shade: 0, j: 0 }); you = me;
+        put(me, sd < 0 ? -60 : M.vw + 60, g.y, g.s, 0);
+        frames2(function () { if (you !== me) return; g = gapSpot(); put(me, g.x, g.y, g.s, 1400, 0); later(function () { if (you !== me) return; me.set = true; tint(me); wave(g.x, g.y, 1.3); }, 1450); });
       },
     };
   }

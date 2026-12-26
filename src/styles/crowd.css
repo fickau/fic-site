@@ -94,7 +94,10 @@ html:not(.cr-js) .cr-read { display: none; } .cr-top:has(.cr-read) .cr-prog { di
 .cr-home { position: relative; isolation: isolate; overflow-x: clip; color: var(--cr-deep); }
 /* المجموعة المتحركة (src/scripts/crowd.js): كل مجسم <b> يتحرك وداخله <u> صورته بألوان الأرض الواقف عليها، قدمه عند (0،0) ثم transform لمكانه. و.cr-probe عينات ألوان يقرأها السكربت */
 .cr-live { position: absolute; inset: 0; z-index: 0; pointer-events: none; contain: layout style; }
-.cr-f { position: absolute; left: -30px; top: -92px; width: 60px; height: 100px; transform-origin: 30px 92px; } .cr-f u { display: block; width: 60px; height: 100px; background: center / 100% 100% no-repeat; }
+.cr-f { position: absolute; left: -30px; top: -92px; width: 60px; height: 100px; transform-origin: 30px 92px; } .cr-f u { display: block; width: 60px; height: 100px; background: center / 100% 100% no-repeat; transform-origin: 50% 92%; }
+/* المجسم الخاص: أعرض من الباقين (المقاس في crowd.js)، وعليه اسمه في لوحة صغيرة تمشي معه */
+.cr-vip { position: absolute; left: 0; top: 0; z-index: 99999; padding: .05rem .6rem .25rem; border-radius: 99px; background: var(--white); color: var(--cr-oc); font-style: normal; font-weight: 700; font-size: .8125rem; line-height: 1.45; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 0 var(--sh); }
+.cr-vip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--white); border-bottom: 0; }
 .cr-live.hl-std .cr-f:not(.std), .cr-live.hl-alm .cr-f:not(.alm), .cr-live.hl-exp .cr-f:not(.exp) { opacity: .22; }
 .cr-probe { position: absolute; } .cr-probe i { position: absolute; visibility: hidden; border: 1px solid; color: var(--a); background-color: var(--b); border-color: var(--o) var(--k, var(--b)) var(--sh); } .cr-probe i.you { --a: var(--g); --b: var(--cr-deep); --o: var(--g); }
 html.cr-move .cr-home .cr-field .m { display: none; }
@@ -110,8 +113,6 @@ html.cr-move .cr-home .cr-field .m { display: none; }
 .cr-hero { --g: var(--cr-oc); position: relative; color: var(--white); display: flex; flex-direction: column; min-height: min(calc(100svh - var(--cr-top) - 5.5rem), 62rem); text-align: center; }
 .cr-hero .cr-screen { position: absolute; inset: 0; z-index: -1; border-radius: 0; background: var(--emerald); } .cr-screen.m-panel::after { z-index: -1; background: linear-gradient(180deg, color-mix(in srgb, var(--cr-oc) 74%, transparent), color-mix(in srgb, var(--cr-oc) 34%, transparent) 55%, color-mix(in srgb, var(--cr-oc) 88%, transparent)); }
 /* بلا filter على الفيديو: يثقل اللابتوبات الضعيفة. التعتيم من لون الأرضية والتدرج فوقه */
-.cr-screen .m-bg { opacity: .46; } .cr-screen .m-bg :is(img, video) { filter: none; }
-.site .cr-vctl { position: absolute; z-index: 2; top: .75rem; inset-inline-end: var(--cr-x); width: 44px; height: 44px; border: 2px solid var(--white); border-radius: 50%; background: var(--cr-oc); color: var(--white); display: grid; place-items: center; padding: 0; cursor: pointer; } .site .cr-vctl[hidden] { display: none; } .cr-vctl svg { width: 1.1rem; height: 1.1rem; } .cr-vctl .i-play, .cr-vctl.is-paused .i-pause { display: none; } .cr-vctl.is-paused .i-play { display: block; }
 .cr-copy { flex: 1; display: grid; align-content: center; justify-items: center; padding: clamp(1.25rem, 3.5svh, 2.5rem) var(--cr-x) 0; }
 .site .cr-h1 { position: relative; z-index: 1; font-size: min(9.6vw, 14svh, 10rem); line-height: 1.17; color: var(--white); text-wrap: initial; }
 .cr-h1 span { display: block; } .cr-h1 span + span { color: var(--citrus); }
@@ -210,7 +211,7 @@ html.look-crowd .cr-ldr mark { background: linear-gradient(transparent 62%, var(
 
 @media (max-width: 760px) {
   .cr-hero { min-height: calc(100svh - var(--cr-top) - 6.5rem); } .cr-copy { padding-top: 1.5rem; }
-  .site .cr-h1 { font-size: min(14.5vw, 11svh); line-height: 1.2; } .site .cr-vctl { top: .5rem; inset-inline-end: .75rem; }
+  .site .cr-h1 { font-size: min(14.5vw, 11svh); line-height: 1.2; }
   .cr-ground { margin-top: -1.75rem; } .cr-ground .w { display: none; } .cr-ground .n { display: block; } .cr-hero .cr-poles { height: 2.5rem; border-inline-width: 8px; margin-inline: 0; width: 76%; justify-self: center; }
   .cr-news { padding-block: .75rem; }
   .cr-name { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; padding-block: 3.5rem; } .cr-name .cr-fig { margin-inline: calc(var(--cr-x) * -.5); }
@@ -368,6 +369,11 @@ html.look-crowd .foot img.lg-c { display: none; } html.look-crowd .site .foot im
 @media (prefers-reduced-motion: no-preference) {
   html.js-motion .cr-h1 span { animation: cr-up .8s calc(var(--w) * .1s) cubic-bezier(.16, 1, .3, 1) both; }
   html.js-motion .cr-lift { animation: cr-up .8s .22s cubic-bezier(.16, 1, .3, 1) both; }
+  /* خطوات المشي على صورة المجسم (crowd.js يضبط المدة والعدد، ثلاث مرات بالكثير). النسختان A وB متطابقتان: تبديل الاسم يعيد الحركة مع كل مشوار */
+  @keyframes cr-step { 0%, 100% { transform: none; } 25% { transform: translateY(-4px) rotate(4deg); } 75% { transform: translateY(-4px) rotate(-4deg); } }
+  @keyframes cr-stepB { 0%, 100% { transform: none; } 25% { transform: translateY(-4px) rotate(4deg); } 75% { transform: translateY(-4px) rotate(-4deg); } }
+  @keyframes cr-waddle { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(10deg); } 75% { transform: translateY(-2px) rotate(-10deg); } }
+  @keyframes cr-waddleB { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(10deg); } 75% { transform: translateY(-2px) rotate(-10deg); } }
   .cr-f { transition: rotate .35s cubic-bezier(.2, .8, .3, 1), opacity .25s; } .cr-tip { transition: opacity .15s; } .site .cr-key button { transition: background-color .2s, color .2s; }
   :is(.cr-prog, .cr-read) svg { transition: transform .45s cubic-bezier(.3, 1.7, .5, 1), opacity .25s; }
   .cr-top { transition: background-color .25s, color .25s; }
