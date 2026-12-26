@@ -1,7 +1,7 @@
 // شكل «الحشد» (src/components/HomeCrowd.astro): قائمة الجوال، الوضع الداكن، مؤشر التقدم، ومشي المجسمات بين الأقسام.
 // مجموعة واحدة من المجسمات فوق الصفحة. كل تشكيل يبقى واقفًا وقسمه ظاهر، وبعدها يمشي الحشد بقدر ما يتحرك الزائر بالتمرير
-// (طلب المالك 26 ديسمبر: «الشكل يبقى شوي، وبعدها يمشون مع السكرول»). الحركة مربوطة بالتمرير من المتصفح نفسه (ScrollTimeline)
-// فلا يُحسب مكان كل مجسم بالجافاسكربت مع كل إطار (كان هذا يعلّق الصفحة)، وللمتصفح الذي ما يدعمها كتابة مباشرة مع كل إطار.
+// (طلب المالك 26 ديسمبر: «الشكل يبقى شوي، وبعدها يمشون مع السكرول»). الهدف مربوط بالتمرير، والمجسم يلحقه بانتقال CSS قصير،
+// فتطلع الحركة ناعمة مع عجلة الماوس، ولا يُكتب مكان كل مجسم مع كل إطار (كان هذا يعلّق الصفحة).
 // الأماكن مرسومة أصلًا في الصفحة، فبدون هذا الملف أو مع «تقليل الحركة» كل قسم يعرض تشكيله ثابتًا.
 (function () {
   var root = document.documentElement;
@@ -185,7 +185,7 @@
     // ARRIVE: التشكيل يكتمل ووسط رسمته عند 58% من ارتفاع الشاشة. LEAVE: يبقى واقفًا حتى يطلع وسطها إلى 30%، وبعدها يمشي مع التمرير.
     var plans = [], T = [], floors = [], O = { x: 0, y: 0 }, dotAt = -1, endY = 1e9, ARRIVE = 0.58, LEAVE = 0.3;
     var figs = [], you = null, introOn = false, gapOpen = false, timers = [], gen = 0, flip = 0, vip = null, mode = false, burst = 0, idleT = 0, live = false;
-    var EASE = 'cubic-bezier(.45, .05, .25, 1)', lastAt = 0;
+    var EASE = 'cubic-bezier(.45, .05, .25, 1)', lastAt = 0, restT = 0, bobAt = 0;
     function survey() {
       var hr = home.getBoundingClientRect(), sy = window.scrollY; O.y = hr.top + sy; O.x = hr.left;
       floors = secs.map(function (s) { return s.getBoundingClientRect().bottom - hr.top; });
@@ -255,46 +255,40 @@
       return t > 0 && t < 1 && (a.x !== b.x || a.y !== b.y);
     }
     function tf(f, q) { return 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) scale(' + ((q.s * f.wide) / BASE).toFixed(3) + ',' + ((q.s * f.tall) / BASE).toFixed(3) + ')'; }
-    // الربط بالتمرير: المتصفح يحرّك المجسمات بنفسه مع التمرير (ScrollTimeline) بلا شغل في كل إطار، فلا تعلّق الصفحة مهما أسرع الزائر.
-    // المتصفح الذي ما يدعمها: نكتب المكان مع كل إطار تمرير (نفس المحطات).
-    var TL = null; try { if (window.ScrollTimeline) TL = new ScrollTimeline({ source: document.scrollingElement || root, axis: 'block' }); } catch (e) { TL = null; }
-    function bind() {
-      var sc = document.scrollingElement || root, range = sc.scrollHeight - sc.clientHeight;
-      figs.forEach(function (f) { if (f.an) { try { f.an.cancel(); } catch (e) {} f.an = null; } f.tfs = ''; });
-      if (!TL || range < 1) return false;
-      try {
-        figs.forEach(function (f) {
-          var kf = f.st.map(function (q) { return { offset: Math.min(1, Math.max(0, q.Y / range)), transform: tf(f, q), easing: 'cubic-bezier(.42, 0, .58, 1)' }; });
-          kf[0].offset = 0; kf[kf.length - 1].offset = 1;
-          f.an = f.el.animate(kf, { timeline: TL, fill: 'both' });
-          f.el.style.transform = tf(f, f.st[0]);
-        });
-        return true;
-      } catch (e) { figs.forEach(function (f) { if (f.an) { try { f.an.cancel(); } catch (x) {} f.an = null; } }); TL = null; return false; }
-    }
-
+    // المشي الناعم (طلب المالك 26 ديسمبر: «صارت حركة الحشد مو سموذ»): الربط الصلب بالتمرير كان يتبع نطّات عجلة الماوس نطّة نطّة.
+    // الحين الهدف مربوط بالتمرير (محطات كل مجسم)، والمجسم يلحقه بانتقال CSS قصير على transform يشتغل في المتصفح نفسه:
+    // نكتب الهدف كل 100 ملي ثانية بالكثير، والمتصفح يكمل الحركة بينها بنعومة، فلا نطّات ولا شغل في كل إطار.
     function make(o) { var e = document.createElement('b'); e.className = 'cr-f ' + o.k + (o.k === 'you' ? '' : ' sh' + o.shade); e.style.setProperty('--j', (o.j || 0).toFixed(2)); o.pic = document.createElement('u'); e.appendChild(o.pic); o.el = e; o.lean = 0; o.pal = -1; o.wide = 1; o.dx = 0; o.mv = false; layer.appendChild(e); return o; }
     function ground(y) { for (var i = 0; i < floors.length - 1; i++) if (y <= floors[i] + 1) return pals[i]; return pals[floors.length - 1]; }
     function tint(f) { var p = ground(f.y); if (p !== f.pal) { if (f.pal >= 0) f.el.classList.remove('p' + f.pal); f.el.classList.add('p' + p); f.pal = p; } }
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
     function frames2(fn) { var g = gen; requestAnimationFrame(function () { requestAnimationFrame(function () { if (g === gen) fn(); }); }); }
     // إزاحة مؤقتة فوق مكان المجسم (دخول أول الزيارة، وفتح مكان الزائر): خاصية translate لحالها، فلا تتعارض مع المشي المربوط بالتمرير
-    function shift(f, dx, ms, wait) { var st = f.el.style; st.transition = ms ? 'translate ' + Math.round(ms) + 'ms ' + EASE + ' ' + Math.round(wait || 0) + 'ms' : ''; st.translate = dx ? dx.toFixed(1) + 'px 0px' : ''; f.dx = dx; }
+    function shift(f, dx, ms, wait) { var st = f.el.style; st.setProperty('--sm', ms ? Math.round(ms) + 'ms' : '0s'); st.setProperty('--sw', Math.round(wait || 0) + 'ms'); st.translate = dx ? dx.toFixed(1) + 'px 0px' : ''; f.dx = dx; }
     function openGap(on) {
       gapOpen = on; if (ring) ring.classList.toggle('open', on); var n = T.length - 1;
       figs.forEach(function (f, i) { var s = plans[n][i].shut; if (s) shift(f, on ? -s : 0, on ? 550 : 260, 0); });
       if (!on && you) { you.el.remove(); you = null; seated(false); }
     }
     // كل المجسمات إلى مكانها عند موضع التمرير y، مع لون الأرض وترتيب العمق وحالة المشي
-    function apply(y) {
-      var any = false;
+    function apply(y, snap) {
+      var any = false, far = [];
+      if (snap) layer.classList.add('snap');
       figs.forEach(function (f) {
-        var mv = at(f, y);
-        if (!mode) { var s = tf(f, f); if (s !== f.tfs) f.el.style.transform = f.tfs = s; }
+        var mv = at(f, y), s = tf(f, f);
+        if (s !== f.tfs) {
+          // قفزة بعيدة (زر End أو رابط داخل الصفحة): ما يطير فوق الأقسام، يدخل من الجنب عند مكانه الجديد
+          if (!snap && f.py !== undefined && Math.abs(f.y - f.py) > M.vh * 1.1) { far.push(f); f.el.style.transition = 'none'; f.el.style.transform = tf(f, { x: sideOf(f.x, f), y: f.y, s: f.s }); }
+          else f.el.style.transform = s;
+          f.tfs = s; f.py = f.y;
+        }
         if (mv !== f.mv) { f.mv = mv; if (mv && f.lean) { f.lean = 0; f.pic.style.rotate = ''; } if (!mv && f.vip && live) puff(f); }
         if (mv) any = true; else { var z = Math.round(f.y); if (z !== f.z) f.el.style.zIndex = f.z = z; }
         tint(f);
       });
+      if (far.length || snap) void layer.offsetWidth;
+      far.forEach(function (f) { f.el.style.transition = ''; f.el.style.transform = f.tfs; });
+      if (snap) layer.classList.remove('snap');
       var open = y >= endY - 0.5 && endY <= M.max; if (open !== gapOpen) openGap(open);
       return any;
     }
@@ -316,7 +310,7 @@
       if (vip) { vip.vip = true; vip.wide = vip.tall = 1.3; vip.j = 1; vip.wait = 700; vip.el.classList.add('vip'); names.vip = vipName; seatDot(); }
     }
     home.insertBefore(layer, home.firstChild);
-    route(); mode = bind(); apply(window.scrollY);
+    route(); apply(window.scrollY, true);
     var seen = false; try { seen = sessionStorage.getItem('cr-in') === '1'; sessionStorage.setItem('cr-in', '1'); } catch (e) {}
     if (window.scrollY < 200 && !seen) { // يدخلون من الجهتين مرة واحدة في الزيارة
       introOn = true; layer.classList.add('in');
@@ -352,18 +346,20 @@
 
     return {
       // التمرير: المتصفح يحرّك المجسمات، وهنا نحدّث لون الأرض وترتيب العمق وخطوات المشي (ثلاث مرات مع كل دفعة تمرير)
-      // والمتصفح يحرّك (ScrollTimeline): هذا التحديث كل 90 ملي ثانية يكفي، ومرة أخيرة بعد توقف التمرير
+      // الهدف يتحدّث كل 100 ملي ثانية بالكثير، ومرة أخيرة بعد توقف التمرير. خطوات المشي تبدأ مع أول الدفعة،
+      // وتتجدد كل 1.3 ثانية ما دام الزائر يمرر (ما تعيد نفسها مع كل نطّة عجلة)
       scroll: function () {
         if (over) { over = null; hush(); }
         var now = performance.now();
-        clearTimeout(idleT); idleT = setTimeout(function () { burst = 0; lastAt = 0; apply(window.scrollY); layer.classList.remove('wa', 'wb'); }, 200);
-        if (mode && now - lastAt < 90) return;
+        clearTimeout(idleT); idleT = setTimeout(function () { lastAt = 0; apply(window.scrollY); }, 110);
+        clearTimeout(restT); restT = setTimeout(function () { burst = 0; layer.classList.remove('wa', 'wb'); }, 650);
+        if (now - lastAt < 100) return;
         lastAt = now;
-        if (apply(window.scrollY) && !burst) { burst = 1; flip ^= 1; layer.classList.remove('wa', 'wb'); layer.classList.add(flip ? 'wb' : 'wa'); if (picked) pick(null); }
+        if (apply(window.scrollY) && (!burst || now - bobAt > 1300)) { burst = 1; bobAt = now; flip ^= 1; layer.classList.remove('wa', 'wb'); layer.classList.add(flip ? 'wb' : 'wa'); if (picked) pick(null); }
       },
       // تغيّر المقاس أو طول الصفحة: نحسب الأماكن والمحطات من جديد
       fit: function () {
-        survey(); route(); mode = bind(); apply(window.scrollY);
+        survey(); route(); apply(window.scrollY, true);
         if (gapOpen) { var n = T.length - 1; figs.forEach(function (f, i) { var s = plans[n][i].shut; shift(f, s ? -s : 0, 0); }); }
         if (you && you.set) { var g = gapSpot(); seat(you, g.x, g.y, g.s, 0); }
       },
