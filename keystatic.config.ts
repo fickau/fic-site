@@ -323,6 +323,7 @@ export default config({
         storyLabels: fields.array(fields.text({ label: 'عنوان الفصل' }), { label: 'قصة التأسيس: عناوين الفصول (بنفس ترتيب الفقرات)', itemLabel: (p) => p.value }),
         tagline: fields.text({ label: 'وصف النادي في سطر' }),
         base: fields.text({ label: 'المقر والإشراف', multiline: true }),
+        founded: fields.text({ label: 'سنة التأسيس (تظهر في صفحة القصة)' }),
         milestones: fields.array(fields.text({ label: 'محطة' }), { label: 'محطات أولى', itemLabel: (p) => p.value }),
         vision: fields.text({ label: 'الرؤية', multiline: true }),
         mission: fields.text({ label: 'الرسالة', multiline: true }),

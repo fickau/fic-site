@@ -40,8 +40,7 @@ const id = [
       const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
       const q = first.split(/[:：]\s*/);
-      // شكل النقاط لكل فقرة، من نصها: لقاء الطالب بالأستاذ، ثم شعار النادي عند التأسيس، ثم جسر يربط المجتمع الجامعي بالقطاع
-      const shapes = ['meet', 'logo', 'bridge'];
+      // شكل النقاط واحد في كل الفصول: شعار النادي، يطول خطه فصلًا بعد فصل ويكتمل سهمه في الأخير (طلب عبدالرحمن 26 ديسمبر). الرسم في src/scripts/luxe.js
       return (
         <div class="lx-saga">
           <header data-lx-rv>
@@ -52,12 +51,12 @@ const id = [
             {/* شبكة نقاط ثابتة المكان جنب القصة: النقاط تكبر وتصغر فيطلع الشكل، والتبدّل موجة من الوسط */}
             <div class="art" aria-hidden="true"><canvas data-lx-story-dots data-logo={asset('brand/arrow_mark_color.png', path)}></canvas></div>
             <div class="flow">
-              <blockquote class="open" data-lx-rv data-lx-shape="ask">
+              <blockquote class="open" data-lx-rv data-lx-shape="logo">
                 {q.length > 1 ? <><span class="lead" set:html={mark(q[0]) + ":"} /><span class="ask">{q.slice(1).join(': ')}</span></> : <span class="ask">{first}</span>}
               </blockquote>
               <ol class="thread" data-lx-thread>
                 {body.map((t, i) => (
-                  <li data-lx-rv data-lx-shape={shapes[i] ?? 'logo'}>
+                  <li data-lx-rv data-lx-shape="logo">
                     {labels[i] && <span class="ch">{labels[i]}</span>}
                     <p set:html={mark(t)} />
                   </li>

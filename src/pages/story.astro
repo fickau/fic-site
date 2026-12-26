@@ -2,7 +2,7 @@
 // «قصة التأسيس»: القصة بشكل صفحة ربى (قرار اجتماع 24 ديسمبر)، ثم معنى شعار النادي، ثم المؤسسون.
 // نص القصة من «من نحن» (story وstoryLabels وstoryMarks). النص النهائي يرسله حازم، وينحط هناك فيظهر هنا وفي «فخم» معًا.
 // معنى الشعار من دليل هوية النادي (FIC_Design_Kit_v5)، وأجزاؤه الثلاثة صور مقصوصة من الدليل نفسه.
-// المؤسسان من «كلمة القيادة» في تقرير لجنة الأبحاث (10 ديسمبر 2026). سنة التأسيس لم تصل، فمكانها معلَّم.
+// المؤسسان من «كلمة القيادة» في تقرير لجنة الأبحاث (10 ديسمبر 2026). سنة التأسيس من سنا صاحبة الصفحة (المهمة 42)، وتُعدَّل من «من نحن» في لوحة التحرير (founded).
 // «صنّاع الموقع» مؤجل بطلب مسؤول المشروع (12 ديسمبر).
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
@@ -63,7 +63,7 @@ const founders = [
       <ul class="founders">
         {founders.map((f) => <li data-rv><p class="fn">{f.n}</p><p class="fr">{f.r}</p></li>)}
       </ul>
-      <p class="todo">[سنة تأسيس النادي]</p>
+      {a.founded ? <p class="yr">سنة التأسيس: <b dir="ltr">{a.founded}</b></p> : <p class="todo">[سنة تأسيس النادي]</p>}
     </div>
   </section>
 </Base>
@@ -91,6 +91,7 @@ const founders = [
   .eq span { font-family: "Montserrat", var(--text); font-size: 1.75rem; color: var(--muted); }
   .whole { width: clamp(120px, 18vw, 180px); height: auto; }
   .founders { list-style: none; margin: 1rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+  .yr { margin: 0; font-size: 1.0625rem; color: var(--head); } .yr b { font-family: var(--latin); font-weight: 500; font-variant-numeric: tabular-nums; }
   .founders li { background: var(--card); border: 1px solid var(--line); border-top: 4px solid #86C242; padding: 1rem 1.25rem; }
   .fn { margin: 0; font-weight: 700; font-size: 1.1875rem; color: var(--pk-ink, var(--head)); }
   .fr { margin: .25rem 0 0; color: var(--muted); font-size: .9375rem; }

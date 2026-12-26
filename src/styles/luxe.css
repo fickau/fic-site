@@ -297,9 +297,7 @@ html.look-luxe .lx-fl { all: unset; box-sizing: border-box; position: relative; 
 html.look-luxe .lx-fl::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(115deg, transparent 0 18px, rgba(255, 255, 255, .04) 18px 19px); }
 html.look-luxe .lx-fl small { color: var(--citrus); font-size: .82rem; font-weight: 700; }
 html.look-luxe .lx-fl b { color: #fff; font-size: 1.12rem; line-height: 1.5; }
-html.look-luxe .lx-fl .pl { position: absolute; top: 1rem; inset-inline-end: 1rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: linear-gradient(#fff, #fff) center / .7rem 1.5px no-repeat, linear-gradient(#fff, #fff) center / 1.5px .7rem no-repeat; transition: background-color .3s, border-color .3s; }
 html.look-luxe .lx-fl:hover, html.look-luxe .lx-fl:focus-visible { transform: translateY(-3px); border-color: var(--citrus); box-shadow: 0 18px 40px -24px rgba(4, 19, 12, .35); }
-html.look-luxe .lx-fl:hover .pl, html.look-luxe .lx-fl:focus-visible .pl { background-color: var(--citrus); border-color: var(--citrus); }
 html.look-luxe .lx-flipd { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0; background: transparent; display: none; place-items: center; overflow: visible; perspective: 1600px; }
 html.look-luxe .lx-flipd[open] { display: grid; }
 html.look-luxe .lx-flipd::backdrop { background: rgba(4, 19, 12, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
@@ -307,7 +305,6 @@ html.look-luxe .lx-fcard { position: relative; width: min(34rem, 100%); transfor
 html.look-luxe .lx-fcard .f, html.look-luxe .lx-fcard .bk { border-radius: 1.25rem; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 html.look-luxe .lx-fcard .f { position: absolute; inset: 0; display: grid; align-content: end; gap: .4rem; padding: 2rem; background: linear-gradient(150deg, var(--emerald), var(--lx-ink)); }
 html.look-luxe .lx-fcard .f small { color: var(--citrus); font-weight: 700; } html.look-luxe .lx-fcard .f b { color: #fff; font-size: 1.6rem; }
-html.look-luxe .lx-fcard .f .pl { display: none; }
 html.look-luxe .lx-fcard .bk { position: relative; transform: rotateY(180deg); min-height: 20rem; max-height: 80dvh; overflow-y: auto; padding: clamp(1.75rem, 5vw, 3rem); background: var(--lx-ink); color: #fff; display: grid; align-content: start; gap: .9rem; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .6); }
 html.look-luxe .lx-fcard.on { transform: rotateY(180deg); }
 html.look-luxe .lx-fcard .bk small { color: var(--citrus); font-weight: 700; }
@@ -356,7 +353,6 @@ html.look-luxe .lx-fl-story small { font-size: .9rem; }
 html.look-luxe .lx-fl-story b { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.4rem); }
 html.look-luxe .lx-fl-story .q { max-width: 52rem; color: rgba(255, 255, 255, .8); line-height: 1.9; font-size: clamp(1rem, .95rem + .3vw, 1.15rem); }
 html.look-luxe .lx-fl-story .more { margin-top: .4rem; color: var(--citrus); font-weight: 700; font-size: .9rem; }
-html.look-luxe .lx-fl-story .pl { top: clamp(1.5rem, 3vw, 2.25rem); inset-inline-end: clamp(1.5rem, 3.5vw, 2.5rem); }
 html.look-luxe .lx-fcard { width: min(44rem, 100%); }
 html.look-luxe .lx-fcard .f .q, html.look-luxe .lx-fcard .f .more { display: none; }
 html.look-luxe .lx-fcard .bk p.motto { color: var(--citrus); font-weight: 700; }
@@ -374,11 +370,11 @@ html.look-luxe :is(.lx-dlg, .lx-pp .tx, .lx-fcard .bk, .lx-nav) { overscroll-beh
 /* فتح السيرة على مراحل (طلب ربى): الصورة تتلوّن في مكانها، ثم تنكشف النافذة، ثم تطلع السيرة */
 html.look-luxe .lx-pc.lit .ph img:not(.mk) { filter: grayscale(0); transform: scale(1.03); }
 @media (prefers-reduced-motion: no-preference) {
-  html.look-luxe .lx-dlg.staged[open] { animation-duration: .7s; }
-  html.look-luxe .lx-dlg.staged .lx-pp.in .ph { animation-duration: 1.4s; }
-  html.look-luxe .lx-dlg.staged .lx-pp.in .tx > * { animation-duration: 1.1s; animation-delay: 1.2s; }
-  html.look-luxe .lx-dlg.staged .lx-pp.in .tx > :nth-child(1) { animation-delay: .9s; }
-  html.look-luxe .lx-dlg.staged .lx-pp.in .tx > :nth-child(2) { animation-delay: 1.05s; }
+  html.look-luxe .lx-dlg.staged[open] { animation-duration: .35s; }
+  html.look-luxe .lx-dlg.staged .lx-pp.in .ph { animation-duration: .7s; }
+  html.look-luxe .lx-dlg.staged .lx-pp.in .tx > * { animation-duration: .5s; animation-delay: .4s; }
+  html.look-luxe .lx-dlg.staged .lx-pp.in .tx > :nth-child(1) { animation-delay: .25s; }
+  html.look-luxe .lx-dlg.staged .lx-pp.in .tx > :nth-child(2) { animation-delay: .32s; }
 }
 html.look-luxe .lx-nav-foot { align-items: center; }
 
@@ -813,12 +809,20 @@ html.look-luxe .lx-mcs li { perspective: 1400px; }
 html.look-luxe .lx-w { position: relative; transform-style: preserve-3d; }
 html.look-luxe .lx-pk { display: none; }
 html.look-luxe .lx-w.peek .lx-pk { position: absolute; inset: 0; display: grid; gap: .5rem; align-content: center; padding: 1.5rem; border-radius: 1rem; color: #fff; transform: rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+/* بطاقات قادة الأقسام: بلا علامة «+»، وأول بطاقة تنقلب مرة واحدة من نفسها ليعرف الزائر أنها تُفتح (نفس تلميح بطاقات العضوية) */
+html.look-luxe .lx-flips li[data-lx-peek] { perspective: 1000px; }
+html.look-luxe .lx-w.peek .lx-pk.t-unit { padding: 1.2rem; gap: .35rem; background: var(--lx-ink); border: 1px solid var(--citrus); }
+html.look-luxe .lx-pk.t-unit b { font-size: 1.05rem; line-height: 1.5; } html.look-luxe .lx-pk.t-unit span { font-size: .82rem; font-weight: 700; color: var(--citrus); }
 html.look-luxe .lx-pk b { font-size: 1.35rem; } html.look-luxe .lx-pk span { line-height: 1.8; color: rgba(255, 255, 255, .9); }
 html.look-luxe .lx-w.peek .lx-fl { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 html.look-luxe .lx-tap { display: none; margin: 1.5rem 0 0; text-align: center; color: var(--lx-fg2); }
 @media (prefers-reduced-motion: no-preference) {
   html.look-luxe .lx-w.peek { animation: lx-peek 3.4s cubic-bezier(.65, 0, .25, 1) both; }
   @keyframes lx-peek { 0% { transform: none; } 28%, 68% { transform: rotateY(180deg); } 100% { transform: none; } }
+  /* تدرّج ألوان الصفحة مع النزول ينزل على درجات (src/scripts/luxe.js)، وهذا الانتقال القصير ينعّم ما بينها */
+  html.look-luxe .site, html.look-luxe.lx-saga-on .lx-saga .art { transition: background-color .16s linear; }
+  html.look-luxe .lx-saga .thread li::before { transition: transform .5s var(--lx-ease), background-color .16s linear; }
+  html.look-luxe .site .st-thread li::before { transition: background-color .16s linear; }
   html.look-luxe.lx-fade .site, html.look-luxe.lx-fade :is(.lx-head, .lx-jump, .foot, .dock) { transition: background-color .6s ease, color .6s ease; }
 }
 @media (prefers-reduced-motion: reduce) { html.look-luxe .lx-tap { display: block; } }
