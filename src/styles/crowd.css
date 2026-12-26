@@ -13,12 +13,19 @@ html.look-crowd {
 }
 /* الوضع الداكن: أرضية خضراء عميقة، مجسمات مضيئة، ولمسات ليمونية */
 html.look-crowd.dm {
-  --cr-deep: #DCEFCB; --cr-btn: var(--citrus); --cr-bt: var(--cr-oc); --cr-hi: var(--cr-oc); --cr-soft: #1D3A29; --paper: #0A1711; --mint: #152C20; --line: #27432F; --skel-bg: var(--paper); --dock-line: color-mix(in srgb, var(--pastel) 40%, transparent);
-  --band: var(--cr-oc); --band-t: var(--white); --band-s: var(--pastel);
+  --cr-deep: var(--head); --cr-btn: var(--citrus); --cr-bt: var(--cr-oc); --cr-hi: var(--cr-band); --cr-soft: var(--dk-info); --paper: var(--dk-paper); --mint: var(--dk-mint); --line: var(--dk-line); --skel-bg: var(--paper); --dock-line: color-mix(in srgb, var(--pastel) 40%, transparent);
+  --cr-band: color-mix(in srgb, var(--emerald) 58%, var(--cr-oc)); --band: var(--cr-band); --band-t: var(--white); --band-s: var(--pastel);
 }
 /* المجسمات على الخلفيات الداكنة: الأساسية ليموني، والخريجون أبيض بحزام، والخبراء كحلي بحد فاتح */
 html.look-crowd.dm, .look-crowd .cr-D, html.look-crowd:is([data-band="green"], [data-band="emerald"]) .pagehead { --s1: var(--citrus); --s2: color-mix(in srgb, var(--citrus) 62%, var(--emerald)); --mo: var(--g); --eo: var(--pastel); --sh: color-mix(in srgb, var(--cr-oc) 45%, transparent); }
 html.look-crowd.dm { --sh: rgba(0, 0, 0, .35); }
+/* الداكن: لافتة «الخطوة التالية» نصها فاتح وزرها ليموني مثل صندوق التقويم (كان نصها غامقًا فوق غامق)، وزر بطاقة الخريجين غامق فوق الليموني */
+html.look-crowd.dm .site main .nextstep, html.look-crowd.dm .site main .nextstep :is(p, .hint, a:not(.btn), h2, h3) { color: var(--cr-deep); }
+html.look-crowd.dm .site.t-modern main .nextstep .btn { background: var(--cr-btn); border-color: var(--cr-btn); color: var(--cr-bt); } html.look-crowd.dm .site.t-modern main .nextstep .btn.ghost { background: none; color: var(--cr-deep); }
+html.look-crowd.dm .site.t-modern main .track.ALM .btn { background: var(--cr-oc); border-color: var(--cr-oc); color: var(--white); } html.look-crowd.dm .site.t-modern main .track.ALM .btn:hover { background: var(--emerald); border-color: var(--emerald); }
+/* الداكن أفتح (طلب المالك 26 ديسمبر 2026): شريط الرأس والأخبار والتذييل أفتح من الصفحة بدرجة واضحة، وبطاقة الخبراء كذلك، واسم النادي الليموني فوق الأخضر أوضح */
+html.look-crowd.dm[data-band="night"] { --band: var(--cr-band); } html.look-crowd.dm .site.t-modern .foot { background: var(--cr-band); } html.look-crowd.dm .site.t-modern main .track.EXP { background: var(--teal-hi); }
+html.look-crowd.dm .site .cr-name h2 { color: color-mix(in srgb, var(--citrus) 72%, var(--white)); }
 html.look-crowd[data-band="pastel"] { --band: var(--cr-soft); }
 html.look-crowd[data-band="green"] { --band: var(--green); --band-t: var(--white); --band-s: var(--white); } html.look-crowd.dm[data-band="green"] { --band: var(--emerald); }
 html.look-crowd[data-band="night"] { --band: var(--cr-oc); --band-t: var(--white); --band-s: var(--pastel); }
