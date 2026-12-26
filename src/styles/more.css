@@ -1,0 +1,124 @@
+/* أقسام الرئيسية المشتركة (src/components/HomeMore.astro): لباس محايد يقرأ في الأشكال الستة، فاتحًا وداكنًا، والجوال أولًا.
+   الهيكل من أصناف الصفحات الداخلية (sec، wrap، h2، panel، tiles، nextstep، btn) فيلبسه كل شكل بطريقته، وهنا الترتيب فقط.
+   الألوان من متغيرات global.css. آخر الملف: ما يحتاجه كل شكل ليجلس القسم في رئيسيته (طبقة فوق الحشد، سطح فوق مشهد السهم، ألوان مشهد «فخم»). */
+.hm-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 2rem; margin-bottom: 1.25rem; }
+.site .hm-row .h2 { margin: 0; }
+.hm-row > p { margin: 0; color: var(--muted); font-size: 1.125rem; }
+.site .hm-go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; color: var(--link); text-underline-offset: .3em; }
+.site .hm-go:hover { color: var(--head); }
+.hm-lead { margin: -.4rem 0 1.5rem; max-width: 46rem; color: var(--muted); font-size: 1.125rem; text-wrap: pretty; }
+
+/* لوح بسطرين وزر: أحدث عدد، الاختبار، التعاون */
+.hm-nx { align-items: center; }
+.hm-nxt { flex: 1 1 18rem; display: grid; gap: .2rem; min-width: 0; }
+.site .hm-nx h2 { margin: 0; font-size: clamp(1.25rem, 1.05rem + .9vw, 1.75rem); font-weight: 500; line-height: 1.45; color: var(--head); text-wrap: balance; }
+.site .hm-nx h2 a { color: inherit; text-decoration: none; }
+.site .hm-nx h2 a:hover { text-decoration: underline; }
+.hm-nx .hm-k { font-size: .9375rem; color: var(--link); }
+.hm-nx .hm-d { font-weight: 400; color: var(--muted); max-width: 40rem; }
+.hm-nx .acts { align-items: center; gap: .35rem 1.25rem; }
+
+/* ماذا يقدّم النادي */
+.hm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.hm-card { display: grid; align-content: start; justify-items: start; gap: .5rem; }
+.site .hm-card h3 { margin: 0; font-size: 1.375rem; font-weight: 500; line-height: 1.4; color: var(--head); }
+.hm-rows { list-style: none; margin: .25rem 0 0; padding: 0; display: grid; justify-self: stretch; }
+.hm-rows li { border-top: 1px solid var(--line); }
+.site .hm-rows a { display: flex; align-items: center; min-height: 48px; padding-block: .4rem; font-weight: 500; text-decoration: none; }
+.site .hm-rows a:hover { text-decoration: underline; }
+
+/* أرقامنا */
+.hm-figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hm-figs span { line-height: 1.5; }
+.hm-with { margin-top: 2rem; display: grid; gap: 1rem; }
+.hm-with h3 { margin: 0; font-size: 1rem; font-weight: 400; color: var(--muted); }
+
+/* العضويات */
+.hm-after { margin: 1.5rem 0 0; }
+.hm-gets .gets.chips { margin-bottom: 0; }
+
+/* أسئلة شائعة */
+.hm-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1.5rem 4rem; align-items: start; }
+.hm-intro { display: grid; gap: .5rem; align-content: start; justify-items: start; }
+.site .hm-intro .h2, .hm-intro .hm-lead { margin: 0; }
+/* خطوط فاصلة بدل الصناديق، مثل المرجع: تقرأ على أي خلفية */
+.hm-faq .faq { max-width: none; gap: 0; border-top: 1px solid var(--line); }
+.hm-faq .faq details { background: none; border-radius: 0; border-bottom: 1px solid var(--line); }
+.hm-faq .faq summary { padding: 1.1rem 0; font-size: 1.125rem; }
+.hm-faq .faq details p { padding: 0 0 1.2rem; color: var(--muted); }
+
+@media (max-width: 960px) { .hm-split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .hm-two { grid-template-columns: minmax(0, 1fr); }
+  .hm-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-nx .acts { width: 100%; }
+}
+
+/* «قالوا عن النادي» خارج شكل الفيديو: نفس مسافات الأقسام وعنوانها */
+html.lk-alt .quotes-sec { padding-block: clamp(2.75rem, 2rem + 3.5vw, 5rem); }
+html.lk-alt .site .quotes-sec .m-h2 { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem); font-weight: 500; line-height: 1.35; color: var(--head); }
+
+/* شريط اللقاءات (FilmModern.astro) خارج شكل الفيديو: لباسه هناك في modern.css تحت html.look-modern، وهنا أساس محايد لأي شكل آخر */
+html.lk-alt .m-film { padding-block: clamp(2.75rem, 2rem + 3.5vw, 5rem); }
+html.lk-alt .m-film-hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 2rem; margin-bottom: 1.25rem; }
+html.lk-alt .site .m-film .m-h2 { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem); font-weight: 500; line-height: 1.35; color: var(--head); }
+html.lk-alt .m-film-all { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+html.lk-alt .m-film-st { display: grid; gap: 1.5rem; }
+html.lk-alt .m-film-p { margin: 0; display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 1rem clamp(1.25rem, 3vw, 2.5rem); align-items: end; }
+html.lk-alt .m-film-im { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--emerald); border-radius: 8px; }
+html.lk-alt .m-film-im img { display: block; width: 100%; height: 100%; object-fit: cover; }
+html.lk-alt .m-film-p.tall .m-film-im img { object-fit: contain; }
+html.lk-alt .m-film-p figcaption { display: grid; justify-items: start; gap: .35rem; border-top: 4px solid var(--citrus); padding-top: 1rem; }
+html.lk-alt .m-film-p figcaption b { font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem); font-weight: 500; line-height: 1.5; color: var(--head); text-wrap: balance; }
+html.lk-alt .m-film-p figcaption span { color: var(--muted); }
+html.lk-alt .m-film-p figcaption a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+html.lk-alt .m-film-r { display: flex; gap: 8px; margin-top: 1.25rem; padding: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+html.lk-alt .site .m-film-r a { position: relative; flex: 1 0 8.5rem; aspect-ratio: 16 / 10; overflow: hidden; background: var(--emerald); border-radius: 6px; }
+html.lk-alt .m-film-r img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .62; }
+html.lk-alt .m-film-r i { position: absolute; inset-inline-start: 0; bottom: 0; padding: .1rem .6rem; background: var(--emerald); color: var(--white); font: 500 .8125rem/1.7 var(--latin); }
+html.lk-alt .m-film-r a[aria-selected="true"] { box-shadow: 0 0 0 3px var(--citrus); }
+html.lk-alt .m-film-r a[aria-selected="true"] img, html.lk-alt .m-film-r a:hover img { opacity: 1; }
+html.lk-alt .m-film-r a[aria-selected="true"] i { background: var(--citrus); color: var(--on-citrus); }
+@media (max-width: 720px) {
+  html.lk-alt .m-film-p { grid-template-columns: minmax(0, 1fr); }
+  html.lk-alt .tabs-on .m-film-p figcaption { min-height: 9rem; align-content: start; }
+}
+@media (prefers-reduced-motion: no-preference) { html.lk-alt .m-film-r img { transition: opacity .25s; } }
+
+/* ===== ما يخص كل شكل ===== */
+/* شكل الفيديو: دعوة الاختبار تجلس تحت الحاسبة داخل قسمها */
+html.look-modern .m-sec > .hm-quiz { padding-block: 1rem 0; }
+
+/* «فخم»: الأقسام المشتركة على خلفية الصفحة المتبدّلة. الكلام الذي على الخلفية مباشرة يأخذ ألوان المشهد المحسوبة (‎--lx-fg، ‎--lx-fg2، ‎--lx-ac)،
+   والبطاقات ترجع لحبرها، كما تفعل الصفحات الداخلية المشتركة في هذا الشكل (luxe.css: lx-auto) */
+html.look-luxe .hm { --ink: var(--lx-fg); --muted: var(--lx-fg2); --head: var(--lx-fg); --link: var(--lx-ac); color: var(--ink); padding-block: clamp(3rem, 9vh, 6rem); }
+html.look-luxe .hm-faq .faq, html.look-luxe .hm-faq .faq details, html.look-luxe .hm .cmp-tabs { border-color: var(--lx-ln); }
+html.look-luxe .hm + .hm { padding-top: 0; }
+html.look-luxe .hm :is(.nextstep, .panel, .tiles li, .grow, .gets li, .quotes figure) { --ink: var(--lx-i); --muted: var(--lx-m); --head: var(--lx-h); --link: var(--lx-l); color: var(--ink); }
+html.look-luxe .hm > .wrap, html.look-luxe .hm-film .wrap { width: var(--lx-wrap); max-width: none; padding-inline: 0; }
+html.look-luxe .hm-film { padding-block: 0; } html.look-luxe .hm-film .m-film { padding-top: 0; }
+html.look-luxe .hm :is(.nextstep, .panel, .tiles li) { border-radius: 1.1rem; } html.look-luxe .hm .panel { background: var(--mint); }
+html.look-luxe .site .hm .h2 { font-weight: 700; font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.4; color: var(--lx-fg); }
+html.look-luxe .site .hm .h2 span { background: none; }
+html.look-luxe .site .hm :is(.cmp-intro h2, .m-film .m-h2) { font-weight: 700; color: var(--lx-fg); }
+html.look-luxe .site .hm .hm-go, html.look-luxe .site .hm .m-film a, html.look-luxe .site .hm .cmp-link { color: var(--lx-ac); }
+html.look-luxe .site .hm .cmp-tabs a { color: var(--lx-fg2); } html.look-luxe .site .hm .cmp-tabs a[aria-selected="true"] { color: var(--lx-fg); }
+html.look-luxe .site .hm :is(.panel, .nextstep) .hm-go { color: var(--lx-l); }
+html.look-luxe :is(.lx-nums, .lx-contact) .hm-lead { margin: 0 0 1.5rem; max-width: 46rem; font-size: clamp(1.05rem, .95rem + .55vw, 1.35rem); line-height: 1.8; }
+html.look-luxe .lx-contact .hm-after { margin: 0; }
+html.look-luxe .lx-contact h2.lx-k { line-height: 1.75; }
+html.look-luxe .site.t-modern .hm :is(.hm-after .btn.dark, .more-btn, .cmp-go .btn.dark) { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); }
+html.look-luxe .site.t-modern .hm :is(.hm-after .btn.dark, .more-btn, .cmp-go .btn.dark):is(:hover, :focus-visible) { background: var(--pastel); border-color: var(--pastel); color: var(--on-citrus); }
+
+/* «الحشد»: القسم المشترك فوق المجسمات وبخلفية معتمة، فتمر من ورائه وهي ماشية ولا تغطي الكلام. وعرضه مثل باقي أقسام الرئيسية */
+html.look-crowd .site main .cr-home > .hm { position: relative; z-index: 1; --g: var(--paper); background: var(--paper); padding-block: clamp(3rem, 5.5vw, 5.5rem); }
+html.look-crowd .site main .cr-home > .hm + .hm { padding-top: 0; }
+html.look-crowd .cr-home > .hm > .wrap { max-width: calc(1440px + 2 * var(--cr-x)); padding-inline: var(--cr-x); }
+
+/* «السهم»: القسم المشترك لوح معتم بعرض الصفحة فوق المشهد الثابت، مثل لوح كلمة ولي العهد */
+html.look-rise .site main .rs-flow > .hm { pointer-events: auto; background: var(--card); border-top: 1px solid var(--rs-line); }
+html.look-rise .site main .rs-flow > .hm + .hm { border-top: 0; padding-top: 0; }
+
+/* «الخط»: القسم المشترك بعرض أقسام الرئيسية وإيقاعها، ومحتواه داخل الهامش (‎.wrap) فيمر الخط بجانبه */
+html.look-line .site main .ln-home > .hm { padding-inline: 0; padding-block: clamp(4rem, 8vw, 7rem) 0; }
+html.look-line .site.t-modern main .ln-home .hm .h2 { font-size: clamp(2.125rem, 1.4rem + 3vw, 4rem); line-height: 1.25; }

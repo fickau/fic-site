@@ -163,6 +163,14 @@ html.look-crowd .cr-news .board.live::after { background: var(--cr-deep); }
 .site .cr-tracks h3 { margin: .6rem 0 .3rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); font-weight: 700; line-height: 1.35; color: var(--cr-deep); }
 .site .cr-tracks a:is(:hover, :focus-visible) h3 { text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--citrus); text-underline-offset: .3em; }
 .cr-tracks .d { line-height: 1.75; max-width: 26em; min-height: 5.25em; }
+/* عنوان القسم وجملته كتلة واحدة، وتحت كل مسار حالة التقديم أو رابطه (نفس حقول بطاقات العضوية في كل الأشكال) */
+/* الجملة والحالة على لوح بلون أرض القسم: المجسمات تمر من ورائه وهي ماشية، فلا تغطي الكلام الصغير */
+.cr-th { position: relative; z-index: 1; } .cr-th p { width: fit-content; margin: .75rem 0 0; font-size: clamp(1.125rem, 1rem + .5vw, 1.4375rem); font-weight: 500; line-height: 1.6; max-width: 22em; background: var(--g); box-shadow: 0 0 0 .3rem var(--g); }
+@media (min-width: 1000px) { .cr-tracks > .cr-th { align-self: start; justify-self: end; width: calc((100% - 7vw) * .4651 + 3.5vw); } .site .cr-tracks .cr-th h2 { width: auto; } }
+.cr-tracks li { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
+.cr-tracks .cr-st, .site .cr-tracks .cr-ap { position: relative; z-index: 1; justify-self: start; margin-top: .75rem; } .site .cr-tracks li .cr-ap { display: inline-flex; height: auto; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; } .site .cr-tracks li .cr-ap:hover { text-decoration-thickness: 4px; } .cr-tracks .cr-st, .site .cr-tracks li .cr-ap { background: var(--g); } .cr-tracks .cr-st { padding: .2rem 1rem .35rem; border: 2px solid var(--cr-deep); border-radius: 99px; font-weight: 700; font-size: 1rem; line-height: 1.5; }
+.site.en .cr-gap button span { font-size: .8em; }
+.cr-n .cr-go { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; margin-top: 2rem; } .cr-n .cr-go .cr-btn { margin-top: 0; }
 
 /* ٣. كلمة ولي العهد: قسم هادئ لحالها، بلا مجسمات */
 .cr-ldr { background: var(--paper); padding-block: clamp(3rem, 7vw, 6.5rem); } .cr-ldr .ldr { z-index: 1; }

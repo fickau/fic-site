@@ -37,9 +37,9 @@ const luxe = lookOf(settings?.look) === 'luxe';
           <a role="tab" href="#mission" id="mission-t" aria-controls="mission" aria-selected="false">الرسالة</a>
           <a role="tab" href="#goals" id="goals-t" aria-controls="goals" aria-selected="false">الأهداف</a>
         </div>
-        <div class="vmg-p" role="tabpanel" id="vision" aria-labelledby="vision-t"><h2 class="h3">رؤية النادي</h2><p>{a.vision}</p></div>
-        <div class="vmg-p" role="tabpanel" id="mission" aria-labelledby="mission-t"><h2 class="h3">رسالة النادي</h2><p>{a.mission}</p></div>
-        <div class="vmg-p" role="tabpanel" id="goals" aria-labelledby="goals-t"><h2 class="h3">أهداف النادي</h2><ul class="list">{a.goals.map((g) => <li>{g}</li>)}</ul></div>
+        <div class="vmg-p" role="tabpanel" id="vision" aria-labelledby="vision-t"><h2 class="h3">الرؤية</h2><p>{a.vision}</p></div>
+        <div class="vmg-p" role="tabpanel" id="mission" aria-labelledby="mission-t"><h2 class="h3">الرسالة</h2><p>{a.mission}</p></div>
+        <div class="vmg-p" role="tabpanel" id="goals" aria-labelledby="goals-t"><h2 class="h3">الأهداف</h2><ul class="list">{a.goals.map((g) => <li>{g}</li>)}</ul></div>
       </div>
     </div>
   </section>
