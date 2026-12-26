@@ -5,6 +5,7 @@ import { getCollection, getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import TeamLuxe from '../components/TeamLuxe.astro';
 import TeamSections from '../components/TeamSections.astro';
+import TeamCrowd from '../components/TeamCrowd.astro';
 import PeopleDialog from '../components/PeopleDialog.astro';
 import { isPair, numbered } from '../lib/people';
 // الشكل الرابع «فخم» له صفحة فريق خاصة بنفس أقسام «من نحن» (src/components/TeamLuxe.astro)
@@ -34,6 +35,7 @@ const no = numbered(people);
 <Base title="الفريق" description="الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، قادة الأقسام واللجان، مجلس الخبراء، وشبكة الخريجين.">
   {luxe ? <TeamLuxe /> : <>
   <PageHead text="فريق النادي" stretched="فريـــق النـــادي" lead="الهيكلة الإدارية للنادي: القيادة، اللجان، والأقسام." />
+  <TeamCrowd />
   <PeopleDialog groups={people} label="فريق النادي" />
   <TeamSections leaders={leaders} boards={boards} no={no} groups={[{ title: '', units }]} />
   </>}

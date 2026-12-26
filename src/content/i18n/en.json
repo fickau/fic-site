@@ -5423,6 +5423,22 @@
   {
    "ar": "الانطلاق",
    "en": "Launch"
+  },
+  {
+   "ar": "عضوًا في مسارات النادي الثلاثة",
+   "en": "members across the club's three tracks"
+  },
+  {
+   "ar": "اختر الفئة التي تناسبك وانضم للنادي.",
+   "en": "Choose the track that suits you and join the club."
+  },
+  {
+   "ar": "اختر الفئة التي تناسبك.",
+   "en": "Choose the track that suits you."
+  },
+  {
+   "ar": "لكل عضو مجسم. أشِر إلى أي واحد أو المسه ليظهر اسمه.",
+   "en": "One figure per member. Point at or tap any figure to see the name."
   }
  ]
 }
