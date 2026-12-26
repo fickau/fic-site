@@ -439,7 +439,7 @@
       if (vp) vid.addEventListener('playing', function () { vp.hidden = false; }, { once: true });
       if (vp) vp.addEventListener('click', function () {
         held = !held; if (held) vid.pause(); else run();
-        vp.classList.toggle('off', held); vp.setAttribute('aria-label', vp.getAttribute(held ? 'data-play' : 'data-pause'));
+        vp.classList.toggle('off', held); vp.setAttribute('aria-label', vp.getAttribute(held ? 'data-on' : 'data-off'));
       });
     }
   }

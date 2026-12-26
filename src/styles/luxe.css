@@ -880,3 +880,5 @@ html.look-luxe .site .lx-bk .ac a.on:is(:hover, :focus-visible) { background: va
 /* مساحة اللمس على الجوال */
 html.look-luxe .lx-fresh .board-list li { position: relative; } html.look-luxe .lx-fresh .board-list a::after { content: ""; position: absolute; inset: 0; }
 @media (max-width: 720px) { html.look-luxe .lx-mail { padding-block: .7rem; } html.look-luxe .site main :is(.ph-nav button, .evlink) { min-width: 2.75rem; min-height: 2.75rem; } }
+/* 404: خط التداول تحت الأزرار، ما يمر عليها */
+html.look-luxe .site .pagehead.nf .wrap { width: 100%; padding: clamp(6rem, 16vh, 9rem) var(--lx-pad) calc(var(--band) + 1.5rem); position: relative; }
