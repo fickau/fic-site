@@ -51,7 +51,7 @@ const apply = (t: (typeof tracks)[number]) => t.open ? (t.formUrl ?? (t.code ===
       {!stdOpen && (
         <div class="lx-ntf">
           <p>التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» لنراسلك فور فتحه، وسيظهر رابط التقديم في هذه الصفحة حينها.</p>
-          {!settings?.notifyUrl && <p>يفتح الزر رسالة جاهزة في بريدك. إن لم تفتح، فراسلنا على <span dir="ltr">{CLUB_EMAIL}</span></p>}
+          {!settings?.notifyUrl && <p>يفتح الزر رسالة جاهزة في بريدك. إن لم تُفتح، فراسلنا على <span dir="ltr">{CLUB_EMAIL}</span></p>}
           <div class="acts"><Notify />{social?.x && <a class="btn dark" href={social.x} rel="noopener">تابع النادي على X</a>}</div>
         </div>
       )}

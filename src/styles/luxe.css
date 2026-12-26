@@ -882,3 +882,5 @@ html.look-luxe .lx-fresh .board-list li { position: relative; } html.look-luxe .
 @media (max-width: 720px) { html.look-luxe .lx-mail { padding-block: .7rem; } html.look-luxe .site main :is(.ph-nav button, .evlink) { min-width: 2.75rem; min-height: 2.75rem; } }
 /* 404: خط التداول تحت الأزرار، ما يمر عليها */
 html.look-luxe .site .pagehead.nf .wrap { width: 100%; padding: clamp(6rem, 16vh, 9rem) var(--lx-pad) calc(var(--band) + 1.5rem); position: relative; }
+html.look-luxe.lx-auto .site main .cols2 > * { align-content: start; align-self: start; }
+@media (max-width: 720px) { html.look-luxe .site main li > a[href*="newsletter/"] { display: inline-flex; align-items: center; min-height: 2.75rem; } }
