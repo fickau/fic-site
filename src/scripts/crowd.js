@@ -158,6 +158,9 @@
         var g = document.getElementById(IDS[k]), body = g.innerHTML.replace(/var\(--(\w+)\)/g, function (_, v) { return c[k][v]; }), kids = g.children, d = kids[2].getAttribute('d') + kids[kids.length - 2].getAttribute('d');
         [0, 1, 2].forEach(function (h) { add('.' + k + '.sh' + h, body + (h ? '<path d="' + d + '" fill="' + (h === 1 ? 'black' : 'white') + '" opacity=".1"/>' : '')); });
       });
+      // المجسم الخاص: جسم دائري ورأس صغير بنفس أسلوب الباقين (نصف مضيء ونصف ظل)، وليس مجسمًا عاديًا معرّضًا (طلب عبدالرحمن)
+      var v = c.std, ball = 'M0-26.5A13 13 0 0 1 0-.5A13 13 0 0 1 0-26.5Z', top = 'M0-39A6.5 6.5 0 0 1 0-26A6.5 6.5 0 0 1 0-39Z';
+      add('.vip.vip.std', '<ellipse cx="1.5" cy="-1" rx="14" ry="2.8" fill="' + v.sh + '"/><path fill="' + v.o + '" stroke="' + v.o + '" stroke-width="2.4" stroke-linejoin="round" d="' + ball + top + '"/><path fill="' + v.a + '" d="' + ball + '"/><path fill="' + v.b + '" d="M0-26.5A13 13 0 0 1 0-.5A19.7 19.7 0 0 0 0-26.5Z"/><path fill="' + v.a + '" d="' + top + '"/><path fill="' + v.b + '" d="M0-39A6.5 6.5 0 0 1 0-26A9.85 9.85 0 0 0 0-39Z"/>');
       add('.you', '<g fill="' + c.you.a + '" stroke="' + c.you.b + '" stroke-width="2" stroke-linejoin="round">' + document.getElementById('cr-o').innerHTML + '</g>');
       return out;
     }
@@ -202,7 +205,7 @@
     function lineAt(y) { var n = 0; for (var i = 1; i < T.length; i++) { if (y >= T[i].to) n = i; else { if (y > T[i].from) n = i - 1 + (y - T[i].from) / (T[i].to - T[i].from); break; } } return n; }
 
     // --- المجسم: translate + scale في سطر واحد بانتقال CSS، وخطوات المشي والنطّة على صورته (u) لحالها ---
-    var figs = [], you = null, cur = 0, busyTo = 0, introOn = false, gapOpen = false, timers = [], gen = 0, flip = 0, vip = null, tag = null;
+    var figs = [], you = null, cur = 0, busyTo = 0, introOn = false, gapOpen = false, timers = [], gen = 0, flip = 0, vip = null;
     var EASE = 'cubic-bezier(.45, .05, .25, 1)', REST = 'rotate .35s cubic-bezier(.2, .8, .3, 1), opacity .25s';
     function make(o) { var e = document.createElement('b'); e.className = 'cr-f ' + o.k + (o.k === 'you' ? '' : ' sh' + o.shade); o.pic = document.createElement('u'); e.appendChild(o.pic); o.el = e; o.lean = 0; o.pal = -1; o.wide = 1; layer.appendChild(e); return o; }
     function ground(y) { for (var i = 0; i < floors.length - 1; i++) if (y <= floors[i] + 1) return pals[i]; return pals[floors.length - 1]; }
@@ -217,7 +220,6 @@
       f.x = x; f.y = y; f.s = s;
       var z = Math.round(y); if (z !== f.z) st.zIndex = f.z = z;
       if (!t) tint(f);
-      if (f === vip && tag) { tag.style.transition = t ? 'transform ' + t : 'none'; tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y - 43 * s * f.tall).toFixed(1) + 'px) translate(-50%, -100%)'; }
     }
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
     function frames2(fn) { var g = gen; requestAnimationFrame(function () { requestAnimationFrame(function () { if (g === gen) fn(); }); }); }
@@ -266,12 +268,12 @@
     // --- البداية: يدخلون من الجهتين مرة وحدة في الزيارة ---
     gather(); paint(); survey();
     plans[0].forEach(function (p, i) { var j = ((i * 61) % plans[0].length) / plans[0].length; figs.push(make({ i: i, k: p.k, tall: 0.94 + ((i * 37) % 13) / 100, shade: (i * 7) % 3, j: j, wait: 120 + j * 480 })); });
-    // المجسم الخاص (طلب عبدالرحمن 26 ديسمبر): واحد من الحشد أعرض وأبطأ من الجميع، له حركاته، وعليه اسمه. الاسم من data-say على الرئيسية
+    // المجسم الخاص (طلب عبدالرحمن 26 ديسمبر): واحد من الحشد دائري وأبطأ من الجميع، له حركاته. اسمه (data-say على الرئيسية) يظهر لما يؤشَّر عليه فقط، مثل اسم المسار عند الباقين
     var vipName = home.getAttribute('data-say');
     if (vipName) {
       var ys = plans[0].map(function (p) { return p.y; }).sort(function (a, b) { return a - b; }), yq = ys[Math.floor(ys.length * 0.55)], best = 1e9;
       figs.forEach(function (f, i) { var p = plans[0][i]; if (p.k !== 'std') return; var d = Math.abs(p.x - M.vw * 0.7) + Math.abs(p.y - yq) * 2; if (d < best) { best = d; vip = f; } });
-      if (vip) { vip.vip = true; vip.wide = 1.5; vip.tall = 0.86; vip.j = 1; vip.wait = 700; vip.el.classList.add('vip'); tag = document.createElement('i'); tag.className = 'cr-vip'; tag.textContent = vipName; layer.appendChild(tag); }
+      if (vip) { vip.vip = true; vip.wide = vip.tall = 1.3; vip.j = 1; vip.wait = 700; vip.el.classList.add('vip'); names.vip = vipName; }
     }
     home.insertBefore(layer, home.firstChild);
     var seen = false; try { seen = sessionStorage.getItem('cr-in') === '1'; sessionStorage.setItem('cr-in', '1'); } catch (e) {}
@@ -283,8 +285,8 @@
     root.classList.add('cr-on');
 
     // --- المؤشر: القريب يميل له ويقول مساره. الضغط على واحد ينطّه، والضغط بينهم يطلق موجة وحدة ---
-    function hit(x, y, pad) { var b = null; figs.forEach(function (f) { var h = 41 * f.s, w = Math.max(11 * f.s * f.wide, pad); if (Math.abs(x - f.x) < w && y < f.y + 4 && y > f.y - Math.max(h, pad * 2) && (!b || f.y > b.y)) b = f; }); return b; }
-    function tell(f, hold) { say(f.k, f.x + O.x, f.y + O.y - 41 * f.s * f.tall - 8, hold); }
+    function hit(x, y, pad) { var b = null; if (vip && Math.abs(x - vip.x) < Math.max(14 * vip.s * vip.wide, pad + 6) && y < vip.y + 4 && y > vip.y - Math.max(41 * vip.s * vip.tall, pad * 2 + 12)) return vip; figs.forEach(function (f) { var h = 41 * f.s, w = Math.max(11 * f.s * f.wide, pad); if (Math.abs(x - f.x) < w && y < f.y + 4 && y > f.y - Math.max(h, pad * 2) && (!b || f.y > b.y)) b = f; }); return b; }
+    function tell(f, hold) { say(f.vip ? 'vip' : f.k, f.x + O.x, f.y + O.y - 41 * f.s * f.tall - 8, hold); }
     var mv = null, over = null, lean = function (f, v) { if (f.lean !== v) { f.lean = v; f.el.style.rotate = v ? v + 'deg' : ''; } };
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       home.addEventListener('pointermove', function (e) {
@@ -293,7 +295,7 @@
           var x = mv.clientX - O.x, y = mv.clientY + window.scrollY - O.y, free = !mv.target.closest('a, button, .now-box'), stop = busy(); mv = null;
           figs.forEach(function (f) { var dx = x - f.x, d = Math.hypot(dx, y - (f.y - 24 * f.s)); lean(f, d < 150 && !stop ? Math.round((dx / 150) * (1 - d / 150) * 40) : 0); });
           var f = free && !stop ? hit(x, y, 0) : null;
-          if (f !== over) { over = f; if (f && f !== vip) { hop(f); tell(f, 0); } else { hush(); if (f) dance(f); } }
+          if (f !== over) { over = f; if (f) { hop(f); tell(f, 0); } else hush(); }
         });
       }, { passive: true });
       home.addEventListener('pointerleave', function () { figs.forEach(function (f) { lean(f, 0); }); over = null; hush(); });
@@ -301,7 +303,7 @@
     home.addEventListener('click', function (e) {
       if (e.target.closest('a, button, input, .now-box') || busy()) return;
       var x = e.clientX - O.x, y = e.clientY + window.scrollY - O.y, f = hit(x, y, 9);
-      if (f === vip && vip) { hush(); dance(f); } else if (f) { hop(f); tell(f, 2200); } else { hush(); if (figs.some(function (g) { return Math.hypot(g.x - x, g.y - y) < 90; })) wave(x, y, 0.9); }
+      if (f) { hop(f); tell(f, 2200); } else { hush(); if (figs.some(function (g) { return Math.hypot(g.x - x, g.y - y) < 90; })) wave(x, y, 0.9); }
     });
     onPick = function (k) { layer.classList.remove('hl-std', 'hl-alm', 'hl-exp'); if (!k) return; layer.classList.add('hl-' + k); figs.forEach(function (f) { if (f.k === k) hop(f, f.j * 260); }); };
     var wasDark = root.classList.contains('dm');

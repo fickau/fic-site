@@ -95,9 +95,6 @@ html:not(.cr-js) .cr-read { display: none; } .cr-top:has(.cr-read) .cr-prog { di
 /* المجموعة المتحركة (src/scripts/crowd.js): كل مجسم <b> يتحرك وداخله <u> صورته بألوان الأرض الواقف عليها، قدمه عند (0،0) ثم transform لمكانه. و.cr-probe عينات ألوان يقرأها السكربت */
 .cr-live { position: absolute; inset: 0; z-index: 0; pointer-events: none; contain: layout style; }
 .cr-f { position: absolute; left: -30px; top: -92px; width: 60px; height: 100px; transform-origin: 30px 92px; } .cr-f u { display: block; width: 60px; height: 100px; background: center / 100% 100% no-repeat; transform-origin: 50% 92%; }
-/* المجسم الخاص: أعرض من الباقين (المقاس في crowd.js)، وعليه اسمه في لوحة صغيرة تمشي معه */
-.cr-vip { position: absolute; left: 0; top: 0; z-index: 99999; padding: .05rem .6rem .25rem; border-radius: 99px; background: var(--white); color: var(--cr-oc); font-style: normal; font-weight: 700; font-size: .8125rem; line-height: 1.45; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 0 var(--sh); }
-.cr-vip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--white); border-bottom: 0; }
 .cr-live.hl-std .cr-f:not(.std), .cr-live.hl-alm .cr-f:not(.alm), .cr-live.hl-exp .cr-f:not(.exp) { opacity: .22; }
 .cr-probe { position: absolute; } .cr-probe i { position: absolute; visibility: hidden; border: 1px solid; color: var(--a); background-color: var(--b); border-color: var(--o) var(--k, var(--b)) var(--sh); } .cr-probe i.you { --a: var(--g); --b: var(--cr-deep); --o: var(--g); }
 html.cr-move .cr-home .cr-field .m { display: none; }
