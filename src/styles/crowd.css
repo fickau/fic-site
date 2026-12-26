@@ -117,8 +117,9 @@ html.cr-move .cr-home .cr-field .m { display: none; }
 .cr-hero { --g: var(--cr-oc); position: relative; color: var(--white); display: flex; flex-direction: column; min-height: min(calc(100svh - var(--cr-top) - 5.5rem), 62rem); text-align: center; }
 .cr-hero .cr-screen { position: absolute; inset: 0; z-index: -1; border-radius: 0; background: var(--emerald); } .cr-screen.m-panel::after { z-index: -1; background: linear-gradient(180deg, color-mix(in srgb, var(--cr-oc) 74%, transparent), color-mix(in srgb, var(--cr-oc) 34%, transparent) 55%, color-mix(in srgb, var(--cr-oc) 88%, transparent)); }
 /* بلا filter على الفيديو: يثقل اللابتوبات الضعيفة. التعتيم من لون الأرضية والتدرج فوقه */
-.cr-copy { flex: 1; display: grid; align-content: center; justify-items: center; padding: clamp(1.25rem, 3.5svh, 2.5rem) var(--cr-x) 0; }
-.site .cr-h1 { position: relative; z-index: 1; font-size: min(9.6vw, 14svh, 10rem); line-height: 1.17; color: var(--white); text-wrap: initial; }
+/* المسافة فوق العنوان بنصف حجم خطه تقريبًا: تشكيل «جيلٌ» يطلع فوق سطره، وكان يدخل تحت الشريط العلوي (ملاحظة المالك 26 ديسمبر). وحجم الخط 12.6svh بدل 14 حتى تبقى الواجهة بنفس ارتفاعها والحشد ظاهر في أول شاشة */
+.cr-copy { flex: 1; display: grid; align-content: center; justify-items: center; padding: max(clamp(1.25rem, 3.5svh, 2.5rem), calc(min(9.6vw, 12.6svh, 10rem) * .55)) var(--cr-x) 0; }
+.site .cr-h1 { position: relative; z-index: 1; font-size: min(9.6vw, 12.6svh, 10rem); line-height: 1.17; color: var(--white); text-wrap: initial; }
 .cr-h1 span { display: block; } .cr-h1 span + span { color: var(--citrus); }
 .cr-lift { position: relative; z-index: 1; width: min(100%, 56rem); margin-top: clamp(.75rem, 2.4svh, 1.5rem); }
 html.look-crowd .now-box { width: 100%; margin: 0; border: 0; padding: 1.1rem clamp(1.1rem, 2.4vw, 2rem) 1.35rem; background: var(--citrus); color: var(--cr-oc); text-align: start; gap: .35rem; }
@@ -224,7 +225,7 @@ html.look-crowd .cr-ldr mark { background: linear-gradient(transparent 62%, var(
 .cr-ring.in .cr-join { visibility: hidden; } .cr-ring.in .cr-gap .o { fill: var(--g); stroke-dasharray: none; } html.cr-on .cr-ring.in .cr-gap .o { opacity: 0; }
 
 @media (max-width: 760px) {
-  .cr-hero { min-height: calc(100svh - var(--cr-top) - 6.5rem); } .cr-copy { padding-top: 1.5rem; }
+  .cr-hero { min-height: calc(100svh - var(--cr-top) - 6.5rem); } .cr-copy { padding-top: max(1.5rem, calc(min(14.5vw, 11svh) * .55)); }
   .site .cr-h1 { font-size: min(14.5vw, 11svh); line-height: 1.2; }
   .cr-ground { margin-top: -1.75rem; } .cr-ground .w { display: none; } .cr-ground .n { display: block; } .cr-hero .cr-poles { height: 2.5rem; border-inline-width: 8px; margin-inline: 0; width: 76%; justify-self: center; }
   .cr-news { padding-block: .75rem; }
@@ -242,6 +243,7 @@ html.look-crowd .cr-ldr mark { background: linear-gradient(transparent 62%, var(
   .cr-in { inset: 25% 21% auto; gap: 1.25rem; } .site .cr-in h2 { font-size: 1.625rem; } .site .cr-in .cr-btn { padding-inline: 1.5rem; }
   .cr-ring { --x: var(--xn); --y: var(--yn); --gg: var(--gn); } .site .cr-gap .cr-btn { min-height: 48px; padding-inline: 1.5rem; }
 }
+.site.en .cr-copy { padding-top: clamp(1.25rem, 3.5svh, 2.5rem); }
 .site.en .cr-h1 { font-family: var(--latin); font-weight: 800; font-size: min(7vw, 11svh, 6rem); letter-spacing: -.045em; line-height: 1.1; }
 @media (min-width: 1000px) { .site.en .cr-tracks h2 { font-size: clamp(1.75rem, 2.6vw, 3rem); } }
 
@@ -388,7 +390,9 @@ html.look-crowd .foot img.lg-c { display: none; } html.look-crowd .site .foot im
   @keyframes cr-stepB { 0%, 100% { transform: none; } 25% { transform: translateY(-4px) rotate(4deg); } 75% { transform: translateY(-4px) rotate(-4deg); } }
   @keyframes cr-waddle { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(10deg); } 75% { transform: translateY(-2px) rotate(-10deg); } }
   @keyframes cr-waddleB { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(10deg); } 75% { transform: translateY(-2px) rotate(-10deg); } }
-  .cr-f { transition: opacity .25s; } .cr-f u { transition: rotate .35s cubic-bezier(.2, .8, .3, 1); }
+  /* المجسم يلحق هدفه (المربوط بالتمرير) بانتقال قصير: هذا اللي يخلي المشي ناعمًا. --sm و--sw: الإزاحة المؤقتة (دخول أول الزيارة وفتح مكان الزائر) */
+  .cr-f { transition: transform .65s cubic-bezier(.33, .33, .55, 1), translate var(--sm, 0s) cubic-bezier(.45, .05, .25, 1) var(--sw, 0s), opacity .25s; } .cr-live.snap .cr-f { transition: none; }
+  .cr-f u { transition: rotate .35s cubic-bezier(.2, .8, .3, 1); }
   /* خطوات المشي: ثلاث مرات مع كل دفعة تمرير (wa/wb يتبادلان فتبدأ من جديد)، ومع دخول أول الزيارة (in) */
   .cr-live.wa .cr-f u { animation: cr-step .33s ease-in-out calc(var(--j, 0) * .2s) 3; } .cr-live.wb .cr-f u { animation: cr-stepB .33s ease-in-out calc(var(--j, 0) * .2s) 3; }
   .cr-live.wa .cr-f.vip u { animation: cr-waddle .64s ease-in-out 3; } .cr-live.wb .cr-f.vip u { animation: cr-waddleB .64s ease-in-out 3; }
