@@ -1,14 +1,14 @@
 ---
 // الرئيسية بالشكل الرابع «فخم» (luxe، ربى). مستوحى من srmg.com، ومختصرة بطلب ربى (23 ديسمبر): بلا زخرفة كثيرة.
-// الترتيب: واجهة فيديو تملأ الشاشة بالشعار ← كلمة ولي العهد ← «عن النادي» (رؤية النادي من الاستراتيجية) ← الأرقام ← الشريط ← تواصل معنا.
+// الترتيب: واجهة فيديو تملأ الشاشة بالشعار، وعلى حافتها «الآن في النادي» ← شريط «جديد النادي» ← كلمة ولي العهد ← «عن النادي» (رؤية النادي من الاستراتيجية) ← الأرقام ← الشريط ← تواصل معنا.
 // كل المحتوى من ملفات النادي (من نحن، الإعدادات). الحركة في src/scripts/luxe.js و luxe.css، ومن طلب «تقليل الحركة» يشوفها ثابتة.
 // خط «الحرف اليدوية» للعنوان الرئيسي فقط، بكشيدة متوسطة، وباقي العناوين DIN.
 import { getEntry, getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
 import Leader from './Leader.astro';
 import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
-import { ideasOn } from '../lib/looks';
-import Honors from './Honors.astro';
+import Now from './Now.astro';
+import Board from './Board.astro';
 import { iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const about = (await getEntry('about', 'index'))!.data;
@@ -27,7 +27,6 @@ const social = [
   { l: 'تيك توك', u: settings?.social.tiktok },
   { l: 'لينكدإن', u: settings?.social.linkedin },
 ].filter((s) => s.u);
-const ideas = ideasOn(); // لوحة الشهر: في نسخ «مع الأفكار الإبداعية» فقط. الإعلان صار قسمًا أصليًا في «فخم»
 ---
 <section class="lx-hero" aria-labelledby="lx-title" data-lx-tone="dark">
   <div class="lx-pin">
@@ -43,12 +42,15 @@ const ideas = ideasOn(); // لوحة الشهر: في نسخ «مع الأفكا
       <span class="l" aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
     </h1>
   </div>
-  <p class="lx-cue" aria-hidden="true"><i></i></p>
+  <button class="lx-vp" type="button" data-lx-vp data-on="تشغيل الفيديو" data-off="إيقاف الفيديو" aria-label="إيقاف الفيديو" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="i-play" d="M8 5.5v13l11-6.5z" /></svg></button>
+  {/* «الآن في النادي» سطر على حافة الواجهة: أول شيء يراه الزائر، ويحل محل زر الانضمام القديم في الرأس */}
+  <Now />
   </div>
 </section>
 
+<div class="lx-fresh" data-lx-tone="dark"><div class="lx-wrap"><Board /></div></div>
+
 <Leader />
-{ideas && <Honors look="luxe" />}
 
 <section class="lx-sec lx-statement" aria-labelledby="lx-about" data-lx-tone="light">
   <div class="lx-wrap">

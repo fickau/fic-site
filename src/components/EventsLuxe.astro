@@ -1,12 +1,15 @@
 ---
-// «برامجنا والأخبار» في شكل «فخم» (طلب ربى 24 ديسمبر): إعلان أقرب برنامج، ثم التسجيل المبكر، ثم برامج وورش سابقة.
+// «برامجنا والأخبار» في شكل «فخم» (طلب ربى 24 ديسمبر): إعلان أقرب برنامج، ثم التسجيل المبكر، ثم «اللقاءات» و«البرامج» و«الزيارات» (قرار اجتماع 24 ديسمبر)، ثم ألبوم اللقاءات.
 // يقرأ من «الفعاليات» و«إعلانات الواجهة» فقط. برنامج قادم وتسجيله مفتوح (registrationOpen وregisterUrl) ينزل تذكرة في «التسجيل المبكر» من نفسه.
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import HeadLuxe from './HeadLuxe.astro';
+import JumpLuxe from './JumpLuxe.astro';
+import FilmLuxe from './FilmLuxe.astro';
 import Dated from './Dated.astro';
 import { loadEvents, type EventItem } from '../lib/events';
 import { asset, page } from '../lib/url';
+import { dims } from '../lib/img';
 import { arDate, iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const all = await loadEvents();
@@ -19,6 +22,17 @@ const href = (l: string) => (/^https?:/.test(l) ? l : page(l, path));
 const early = upcoming.filter((e) => e.registrationOpen && e.registerUrl);
 const other = upcoming.filter((e) => e !== next && !early.includes(e));
 const line = (e: EventItem) => [arDate(e.date), e.time, e.place].filter(Boolean) as string[];
+// أقسام الفعاليات السابقة: نفس أقسام باقي الأشكال (src/pages/events.astro). «البرامج» يفتح ببرامج النادي نفسها
+const programs = (await getCollection('programs')).map((e) => e.data).sort((x, y) => x.order - y.order);
+const groups = [
+  { id: 'soon', h: 'برامج قادمة', l: other },
+  { id: 'meetings', h: 'اللقاءات', l: past.filter((e) => e.kind === 'meeting') },
+  { id: 'programs', h: 'البرامج', l: past.filter((e) => ['course', 'workshop'].includes(e.kind)) },
+  { id: 'visits', h: 'الزيارات', l: past.filter((e) => e.kind === 'visit') },
+].filter((g) => g.l.length > 0 || (g.id === 'programs' && programs.length > 0));
+// الإعلان الطولي (بوستر) ما ينقص: يظهر كاملًا فوق نسخة مموّهة منه داخل نفس الإطار العريض
+const tall = new Set<string>();
+for (const e of all) { const d = await dims(e.image); if (e.image && (d.height ?? 0) > (d.width ?? 1)) tall.add(e.image); }
 const live = Boolean(process.env.SITE_URL);
 const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
 const day = (d: Date) => String(d.getUTCDate());
@@ -26,6 +40,8 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
 ---
 <Base title="برامجنا والأخبار" description="برامج وورش نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: أقرب برنامج، والتسجيل المبكر، والبرامج السابقة.">
   <HeadLuxe id="lx-et" text="برامجنا والأخبار" stretched="برامجنـــا والأخبـــار" img="images/photos/investment-step/image.jpg" alt="ضيف يتحدث للحضور في لقاء «خطوتك الاستثمارية»" />
+
+  <JumpLuxe items={[{ id: 'early', t: 'التسجيل المبكر' }, ...groups.map((g) => ({ id: g.id, t: g.h })), { id: 'album', t: 'الألبوم' }]} />
 
   {(next || ad) && (
     <section class="lx-near" aria-label="أقرب برنامج" data-lx-tone="deep">
@@ -52,7 +68,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
   <section class="lx-sec lx-early" id="early" aria-labelledby="lx-early" data-lx-tone="deep">
     <div class="lx-wrap">
       <h2 class="lx-kc" id="lx-early">التسجيل المبكر</h2>
-      {early.length === 0 && <p class="lx-eg"><span class="lx-tag">(مثال)</span> <span>هنا تنزل البرامج أول ما يُفتح التسجيل فيها.</span></p>}
+      {early.length === 0 && <p class="lx-eg"><span class="lx-tag">(مثال)</span> <span>تظهر البرامج هنا فور فتح التسجيل فيها.</span></p>}
       {/* التذاكر تبدأ مرصوصة فوق بعض وتنفرد مع النزول، وتميل مع المؤشر، وكعب التذكرة ينفصل شوي عند التأشير */}
       <ul class="lx-tix" data-lx-tix>
         {early.length > 0 ? early.map((e, i) => (
@@ -84,14 +100,15 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
     </div>
   </section>
 
-  {[{ id: 'soon', h: 'برامج قادمة', l: other }, { id: 'past', h: 'برامج وورش سابقة', l: past }].map((g) => g.l.length > 0 && (
+  {groups.map((g) => (
     <section class="lx-sec lx-past" id={g.id} aria-labelledby={`lx-${g.id}`} data-lx-tone="dark">
       <div class="lx-wrap">
         <h2 class="lx-kc" id={`lx-${g.id}`}>{g.h}</h2>
-        <ol class="lx-pl">
+        {g.id === 'programs' && programs.length > 0 && <ul class="lx-pgs">{programs.map((p, i) => <li data-lx-rv><span class="n" dir="ltr" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{p.name}</h3><p>{p.summary}</p></li>)}</ul>}
+        {g.l.length > 0 && <ol class="lx-pl">
           {g.l.map((e) => (
             <li data-lx-rv data-clip-host>
-              <div class:list={['im', { no: !e.image }]}>
+              <div class:list={['im', { no: !e.image, tall: e.image && tall.has(e.image) }]} style={e.image && tall.has(e.image) ? `--im:url(${asset(e.image, path)})` : undefined}>
                 {e.image ? <img src={asset(e.image, path)} alt="" width="800" height="450" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}
                 {e.image && e.clip && <video class="clip" data-clip={asset(e.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
               </div>
@@ -103,14 +120,16 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
               </div>
             </li>
           ))}
-        </ol>
+        </ol>}
       </div>
     </section>
   ))}
 
+  <FilmLuxe />
+
   <section class="lx-feed" aria-label="تقويم النادي والأخبار" data-lx-tone="dark">
     <div class="lx-wrap">
-      <p>اشترك في تقويم النادي مرة واحدة، وكل فعالية جديدة تظهر في تقويم جوالك من نفسها.</p>
+      <p>اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.</p>
       <p class="a"><a class="lx-more" href={feed}>اشترك في تقويم النادي</a><a class="lx-more" href={page('news', path)}>أخبار النادي</a></p>
     </div>
   </section>

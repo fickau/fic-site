@@ -21,16 +21,18 @@ const apply = (t: (typeof tracks)[number]) => t.open ? (t.formUrl ?? (t.code ===
     <div class="lx-wrap">
       <h2 class="lx-kc" id="lx-ms">مسارات العضوية</h2>
       <ul class="lx-mcs">
-        {tracks.map((t) => (
-          <li id={`track-${t.code}`} data-lx-rv>
+        {tracks.map((t, i) => (
+          <li id={`track-${t.code}`} data-lx-rv data-lx-peek={i === 0 ? '' : undefined}>
             {/* أزرار «انضم للنادي» في باقي الموقع توصل هنا (نفس الصفحة الأساسية) */}
             {t.code === 'STD' && <i id="join" aria-hidden="true" style="position: absolute; scroll-margin-top: 7rem"></i>}
+            <div class="lx-w">
+            {/* ظهر البطاقة الأولى: تنقلب مرة واحدة من نفسها أول ما تظهر، فيعرف الزائر أن البطاقات تُفتح */}
+            {i === 0 && <div class={`lx-pk t-${t.code.toLowerCase()}`} aria-hidden="true"><b>{t.name}</b><span>{t.audience}</span></div>}
             <button class={`lx-fl lx-mc t-${t.code.toLowerCase()}`} type="button" data-lx-flip data-k={t.code.toLowerCase()} aria-haspopup="dialog">
               <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
               <span class="cd" aria-hidden="true">{t.code}</span>
               <b>{t.name}</b>
               <small>نادي التمويل والاستثمار</small>
-              <span class="pl" aria-hidden="true"></span>
             </button>
             <div class="lx-mback">
               <h3>{t.name}</h3>
@@ -40,14 +42,16 @@ const apply = (t: (typeof tracks)[number]) => t.open ? (t.formUrl ?? (t.code ===
               <ul>{t.points.map((p) => <li>{p}</li>)}</ul>
               {apply(t) && <p class="lks"><a href={apply(t)} rel="noopener">قدّم على {t.name}</a></p>}
             </div>
+            </div>
           </li>
         ))}
       </ul>
-      <p class="lx-blead qz"><span>ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية.</span> <a class="lx-more" href={page('quiz', path)}>ابدأ الاختبار</a></p>
+      <p class="lx-tap">اضغط على البطاقة لقراءة تفاصيل العضوية.</p>
+      <p class="lx-blead qz"><span>لا تعرف من أين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية.</span> <a class="lx-more" href={page('quiz', path)}>ابدأ الاختبار</a></p>
       {!stdOpen && (
         <div class="lx-ntf">
-          <p>التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.</p>
-          {!settings?.notifyUrl && <p>الزر يفتح رسالة جاهزة في بريدك. لو ما فتحت، راسلنا على <span dir="ltr">{CLUB_EMAIL}</span></p>}
+          <p>التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» لنراسلك فور فتحه، وسيظهر رابط التقديم في هذه الصفحة حينها.</p>
+          {!settings?.notifyUrl && <p>يفتح الزر رسالة جاهزة في بريدك. إن لم تُفتح، فراسلنا على <span dir="ltr">{CLUB_EMAIL}</span></p>}
           <div class="acts"><Notify />{social?.x && <a class="btn dark" href={social.x} rel="noopener">تابع النادي على X</a>}</div>
         </div>
       )}

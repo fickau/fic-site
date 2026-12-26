@@ -12,13 +12,12 @@ const list = sample ? Array.from({ length: 6 }, () => '[اسم العضو]') : n
 <section class="lx-sec lx-mem" id="members" aria-labelledby="lx-mem" data-lx-tone="dark" data-lx-members>
   <div class="lx-wrap">
     <h2 class="lx-kc" id="lx-mem">أعضاء النادي</h2>
-    {sample && <p class="lx-eg"><span class="lx-tag">(مثال)</span> <span>تنضاف الأسماء بعد موافقة أصحابها.</span></p>}
+    {sample && <p class="lx-eg"><span class="lx-tag">(مثال)</span> <span>تُضاف الأسماء بعد موافقة أصحابها.</span></p>}
     <div class="g">
       <div class="q" data-lx-mq hidden>
         <label for="lx-mname">اكتب اسمك</label>
         <input id="lx-mname" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="lx-mhint" />
-        <p class="h" id="lx-mhint" role="status" aria-live="polite" data-lx-mhint>تطلع لك بطاقة باسمك، صوّرها وشاركها.</p>
-        {!sample && <p class="n"><b dir="ltr">{names.length}</b> <span>عضوًا</span></p>}
+        <p class="h" id="lx-mhint" role="status" aria-live="polite" data-lx-mhint>تظهر لك بطاقة باسمك، فصوّرها وشاركها.</p>
       </div>
       <div class="lx-mcard" data-lx-mcard hidden>
         <img src={asset('brand/club_horizontal_white.png', path)} alt="" width="520" height="144" loading="lazy" />
