@@ -4129,7 +4129,7 @@
    "en": "[Programme or announcement name] (example)"
   },
   {
-   "ar": "[سطر أو سطرين عن البرنامج: لمن هو، وموعده، وكيف التسجيل]",
+   "ar": "[سطر أو سطرين عن البرنامج: لمن هو، وموعده، وكيفية التسجيل]",
    "en": "[A line or two about the programme: who it is for, when, and how to register]"
   },
   {
@@ -5399,6 +5399,30 @@
   {
    "ar": "التالي",
    "en": "Next"
+  },
+  {
+   "ar": "صفحة",
+   "en": "Page"
+  },
+  {
+   "ar": "التقارير",
+   "en": "Reports"
+  },
+  {
+   "ar": "المدة",
+   "en": "Term"
+  },
+  {
+   "ar": "الإغلاق",
+   "en": "Close"
+  },
+  {
+   "ar": "الأعداد",
+   "en": "Issues"
+  },
+  {
+   "ar": "الانطلاق",
+   "en": "Launch"
   }
  ]
 }
