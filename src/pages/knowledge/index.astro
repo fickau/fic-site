@@ -16,8 +16,8 @@ const READ = { 'بحث': 'اقرأ البحث', 'تقرير': 'اقرأ التق
 const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
 {luxe ? <ResearchLuxe /> :
-<Base title="المعرفة" description="أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.">
-  <PageHead text="المعرفة" stretched="المعرفـــة" lead="أبحاث وتقارير ومقالات يكتبها أعضاء النادي." />
+<Base title="الأبحاث" description="أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.">
+  <PageHead text="الأبحاث" stretched="الأبحـــاث" lead="أبحاث وتقارير ومقالات يكتبها أعضاء النادي." />
   {all.length === 0 && <section class="band"><div class="wrap"><p class="note">لا يوجد محتوى منشور حاليًا.</p></div></section>}
   {used.length > 1 && (
     <div class="wrap catbar" data-tabs>
@@ -58,7 +58,7 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; //
     );
   })}
   <section class="band"><div class="wrap stack">
-    <p class="also"><strong>استكشف أيضًا:</strong> <a href={page('newsletter', path)}>النشرة الأسبوعية</a>، <a href={page('events', path)}>الفعاليات</a></p>
+    <p class="also"><strong>استكشف أيضًا:</strong> <a href={page('newsletter', path)}>النشرة الأسبوعية</a>، <a href={page('events', path)}>برامجنا والأخبار</a></p>
     <p class="note">المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.</p>
   </div></section>
 </Base>}

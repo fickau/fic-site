@@ -23,7 +23,7 @@
     return root + p + ext + hash;
   };
   // اختصارات تظهر قبل ما يكتب الزائر شي
-  var START = ['العضويات', 'الفعاليات', 'كم ينمو ريالك؟', 'اختبار المستثمر', 'فريق النادي', 'النشرة'];
+  var START = ['العضويات', 'برامجنا والأخبار', 'كم ينمو ريالك؟', 'اختبار المستثمر', 'فريق النادي', 'النشرة'];
 
   var shown = [], active = -1;
   var find = function (q) {
@@ -71,9 +71,9 @@
     if (!shown.length) {
       empty.textContent = '';
       empty.appendChild(document.createTextNode('لا توجد نتائج لكلمة «' + q + '». جرّب كلمة أقصر، أو تصفّح '));
-      empty.appendChild(el('a', { href: href('events') }, ['الفعاليات']));
+      empty.appendChild(el('a', { href: href('events') }, ['برامجنا والأخبار']));
       empty.appendChild(document.createTextNode(' و'));
-      empty.appendChild(el('a', { href: href('knowledge') }, ['المعرفة']));
+      empty.appendChild(el('a', { href: href('knowledge') }, ['الأبحاث']));
       empty.appendChild(document.createTextNode('.'));
     }
     var n = shown.length, word = n === 1 ? 'نتيجة واحدة' : n === 2 ? 'نتيجتان' : n <= 10 ? n + ' نتائج' : n + ' نتيجة';

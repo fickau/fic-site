@@ -16,7 +16,7 @@ const path = Astro.url.pathname;
 const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filter(Boolean);
 ---
 <Base progress title={a.title} description={a.summary} type="article" kicker={a.kind} shareLine={`${a.author ? a.author + '، ' : ''}${arDate(a.date)}`} ld={[articleLd(a)]}>
-  <PageHead text={a.title} stretched={a.title} parent={{ l: 'المعرفة', t: 'knowledge' }}>
+  <PageHead text={a.title} stretched={a.title} parent={{ l: 'الأبحاث', t: 'knowledge' }}>
     <p>{a.kind}{a.author ? `، ${a.author}` : ''}، {arDate(a.date)}{a.readingMinutes ? `، ${minutesRead(a.readingMinutes)}` : ''}</p>
   </PageHead>
   {/* القارئ أولًا: من يأتي من رابط في وسائل التواصل يرى الصفحة الأولى مباشرة، والملخص وما بعده تحته (وبجنبه على الشاشات العريضة) */}
