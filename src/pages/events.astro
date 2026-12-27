@@ -17,7 +17,7 @@ const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, '
 const xUrl = (await getEntry('site', 'index'))?.data.social.x;
 const t = +todayRiyadh();
 const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
-const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
+const past = all.filter((e) => +e.date < t).sort((a, b) => Number(a.low) - Number(b.low) || +b.date - +a.date);
 // أقسام الفعاليات السابقة (قرار اجتماع 24 ديسمبر): «الفعاليات» تبقى، والدورات والورش تحت «البرامج». id القسم ثابت: القوائم تروح له.
 const sections = [
   { id: 'meetings', title: 'اللقاءات', keys: ['meeting'] },

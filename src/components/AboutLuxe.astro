@@ -8,11 +8,12 @@ import { asset, page } from '../lib/url';
 import PeopleLuxe from './PeopleLuxe.astro';
 import JumpLuxe from './JumpLuxe.astro';
 import Photos from './Photos.astro';
+import AboutNums from './AboutNums.astro';
 const path = Astro.url.pathname;
 const a = (await getEntry('about', 'index'))!.data;
 // العناوين بنفس كلمات صفحة باقي الأشكال (طلب المالك 26 ديسمبر: المحتوى واحد): الرؤية، الرسالة، الأهداف، ومعها المقر والإشراف والمحطات الأولى
 const id = [
-  { k: 'نبذة', t: a.intro },
+  { k: 'نبذة', t: a.intro || a.vision },
   { k: 'الرؤية', t: a.vision },
   { k: 'الرسالة', t: a.mission },
 ];
@@ -22,19 +23,21 @@ const id = [
   <img class="bg" src={asset('images/team/club-members.jpg', path)} alt="أعضاء نادي التمويل والاستثمار" width="2400" height="633" fetchpriority="high" />
   <div class="lx-wrap">
     <h1 class="lx-title" id="lx-at" aria-label="من نحن"><span aria-hidden="true">من نحـــن</span></h1>
-    {a.story && <p class="lx-hlead">{a.intro}</p>}
+    {a.intro && <p class="lx-hlead">{a.intro}</p>}
   </div>
 </section>
 
 <JumpLuxe items={[{ id: 'intro', t: 'قصتنا' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }]} />
 
-<section class="lx-sec lx-id" id="intro" aria-label="قصة التأسيس والرؤية والرسالة" data-lx-tone="dark">
+<section class="lx-sec lx-id" id="intro" aria-label="كيف بدأنا، والرؤية والرسالة" data-lx-tone="dark">
   <div class="lx-wrap">
     {/* قصة التأسيس كاملة (طلب ربى 24 ديسمبر): العنوان على الداكن، ومع السؤال تتحول الصفحة بالتدريج للأبيض، ومن «فما بدأ بشغف» ترجع للداكن.
         العبارات الأساسية (storyMarks) تحتها سطر أخضر مستطيل */}
     {a.story ? (() => {
       const lines = a.story.split('\n').filter(Boolean);
-      const [first, ...rest] = lines;
+      const asks = /[:：]/.test((lines[0] ?? '').slice(0, 80));
+      const first = asks ? lines[0] : undefined;
+      const rest = asks ? lines.slice(1) : lines;
       const motto = rest.length > 1 ? rest[rest.length - 1] : undefined;
       const close = rest.length > 2 ? rest[rest.length - 2] : undefined;
       const body = rest.slice(0, Math.max(0, rest.length - 2));
@@ -42,21 +45,20 @@ const id = [
       const marks = a.storyMarks ?? [];
       const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
-      const q = first.split(/[:：]\s*/);
+      const q = (first ?? '').split(/[:：]\s*/);
       // شكل النقاط واحد في كل الفصول: شعار النادي، يطول خطه فصلًا بعد فصل ويكتمل سهمه في الأخير (طلب عبدالرحمن 26 ديسمبر). الرسم في src/scripts/luxe.js
       return (
         <div class="lx-saga">
           <header data-lx-rv>
-            <p class="lx-k"><i aria-hidden="true"></i>{a.storyTitle ?? 'قصة التأسيس'}</p>
+            <p class="lx-k"><i aria-hidden="true"></i>{a.storyTitle ?? 'كيف بدأنا'}</p>
             <h2>{a.storySub}</h2>
           </header>
           <div class="sc" data-lx-tone="white" data-lx-line=".34" data-lx-z=".5">
             {/* شبكة نقاط ثابتة المكان جنب القصة: النقاط تكبر وتصغر فيطلع الشكل، والتبدّل موجة من الوسط */}
             <div class="art" aria-hidden="true"><canvas data-lx-story-dots data-logo={asset('brand/arrow_mark_color.png', path)}></canvas></div>
             <div class="flow">
-              <blockquote class="open" data-lx-rv data-lx-shape="logo">
-                {q.length > 1 ? <><span class="lead" set:html={mark(q[0]) + ":"} /><span class="ask">{q.slice(1).join(': ')}</span></> : <span class="ask">{first}</span>}
-              </blockquote>
+              {a.storyBy && <p class="by" data-lx-rv data-lx-shape="logo"><b>{a.storyBy}</b>{a.storyRole && <span>{a.storyRole}</span>}</p>}
+              {first && <blockquote class="open" data-lx-rv data-lx-shape="logo"><span class="lead" set:html={mark(q[0]) + ":"} /><span class="ask">{q.slice(1).join(': ')}</span></blockquote>}
               <ol class="thread" data-lx-thread>
                 {body.map((t, i) => (
                   <li data-lx-rv data-lx-shape="logo">
@@ -129,11 +131,13 @@ const id = [
   </section>
 )}
 
+<AboutNums />
+
 {/* صور اللقاءات، كما في صفحة باقي الأشكال */}
 <section class="lx-sec lx-shots" aria-labelledby="lx-shots" data-lx-tone="dark">
   <div class="lx-wrap">
     <h2 class="lx-kc" id="lx-shots">من لقاءات النادي</h2>
-    <Photos />
+    <div class="ab-strip"><Photos /></div>
   </div>
 </section>
 

@@ -10,7 +10,6 @@ import Leader from './Leader.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import HomeMore from './HomeMore.astro';
 import FilmLuxe from './FilmLuxe.astro';
-import Now from './Now.astro';
 import Board from './Board.astro';
 import Market from './Market.astro';
 import { iso, todayRiyadh } from '../lib/format';
@@ -42,7 +41,6 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
     </h1>
   </div>
   {/* «الآن في النادي» سطر على حافة الواجهة: أول شيء يراه الزائر، ويحل محل زر الانضمام القديم في الرأس */}
-  <Now />
   </div>
 </section>
 
@@ -79,16 +77,6 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
     <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>نادي التمويل والاستثمار</p>
     <p class="lx-big" data-lx-words>{about.vision}</p>
     <a class="lx-more" href={page('about', path)}>تعرّف على النادي</a>
-    {stats.length > 0 && (
-      <div class="lx-nums" aria-labelledby="lx-nums">
-        <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>أرقامنا</p>
-        <p class="lead hm-lead">{about.mission}</p>
-        {/* الأرقام لحالها: كل رقم سطر كبير، والسطور تطلع درجة درجة، وخاناته تلفّ وتستقر أول ما يوصلها الزائر (مرة وحدة) */}
-        <ul class="lx-tally">
-          {stats.map((s, i) => <li style={`--i:${i}`}><b dir="ltr" data-lx-roll>{s.value}</b><i aria-hidden="true"></i><span>{s.label}</span></li>)}
-        </ul>
-      </div>
-    )}
   </div>
 </section>
 
@@ -99,19 +87,7 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
 {/* شريط اللقاءات بلباس هذا الشكل (نفس شريط صفحة «برامجنا والأخبار»)، بعنوان المرجع ونصه */}
 <FilmLuxe title="من لقاءات النادي" plain />
 
-{/* القيم بلباس صفحة «من نحن» في هذا الشكل: العناوين الأربعة فقط */}
-{about.values.length > 0 && (
-  <section class="lx-sec lx-vals" aria-labelledby="lx-vals" data-lx-tone="deep">
-    <div class="lx-wrap">
-      <p class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</p>
-      <ul class="lx-vl">
-        {about.values.map((v) => <li data-lx-rv>{v.title}</li>)}
-      </ul>
-    </div>
-  </section>
-)}
-
-<HomeMore show={['quotes', 'join', 'faq']} tone="dark" />
+<HomeMore show={['quotes', 'faq']} tone="dark" />
 
 <section class="lx-sec lx-adsec" aria-hidden="true" data-lx-tone="deep">
   <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>

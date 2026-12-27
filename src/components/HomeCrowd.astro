@@ -15,10 +15,8 @@ import { memberNames } from '../lib/members';
 import CrowdField from './CrowdField.astro';
 import CrowdRow from './CrowdRow.astro';
 import Leader from './Leader.astro';
-import Now from './Now.astro';
 import Board from './Board.astro';
 import Market from './Market.astro';
-import Gets from './Gets.astro';
 import HomeMore from './HomeMore.astro';
 const path = Astro.url.pathname;
 const { about, latest, nextEvent, pastEvents, tracks } = await loadHome();
@@ -75,7 +73,6 @@ const SAY = 'البراء باسودان', crowdNames = (await memberNames()).na
     <div class="cr-screen m-panel" aria-hidden="true"></div>
     <div class="cr-copy">
       <h1 class="title cr-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span aria-hidden="true" style={`--w:${i}`}>{l}</span>{i ? '' : ' '}</>)}</h1>
-      <div class="cr-lift"><Now /></div>
       <span class="cr-poles" aria-hidden="true"></span>
     </div>
     <div class="cr-ground"><CrowdField f={wide} set="hero" class="w" /><CrowdField f={narrow} set="hero" class="n" /></div>
@@ -98,47 +95,11 @@ const SAY = 'البراء باسودان', crowdNames = (await memberNames()).na
   </section>
 
   {/* الأقسام المشتركة بين المشاهد (HomeMore): فوق الحشد وبخلفية معتمة، فتمر المجسمات من ورائها */}
-  <HomeMore show={['nums']} />
-
-  <section class="cr-tracks" data-cr-box="tracks" data-cr-go="tracks" data-cr-mark>
-    <div class="cr-th"><h2 class="cr-big"><span>العضويات</span></h2><p>ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.</p></div>
-    <ul>
-      {groups.map(({ t, f }) => (
-        <li class={kindOf[t.code]} style={`--gw:${f.w}`}>
-          <a href={page('membership', path) + `#track-${t.code}`}>
-            <span class="cr-pad"><CrowdField f={f} set="tracks" /></span>
-            <p class="n"><b>{t.members}</b> <span>{members(t.members!)}</span></p>
-            <h3>{t.name}</h3>
-            <p class="d">{t.audience}</p>
-          </a>
-          {t.open && t.formUrl ? <a class="cr-a cr-ap" href={t.formUrl} rel="noopener">قدّم على {t.name}</a> : <p class="cr-st">التقديم مغلق حاليًا</p>}
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="sec hm hm-gets">
-    <div class="wrap"><Gets chips /><p class="hm-after"><a class="btn dark" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p></div>
-  </section>
+  <HomeMore show={['partners']} />
 
   <div class="cr-ldr" data-cr-mark><Leader /></div>
 
   <HomeMore show={['offers']} />
-
-  {V > 0 && (
-    <section class="cr-vals cr-D" data-cr-go="vals" data-cr-box="vals" data-cr-mark>
-      <h2>قيمنا</h2>
-      <ul>
-        {vals.map((v, i) => (
-          <li class="cr-val">
-            <h3>{v.title}</h3>
-            <span class="cr-poles" aria-hidden="true"></span>
-            <CrowdField f={signs.parts[i]} set="vals" />
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
 
   {film.length > 0 && (
     <section class="cr-albs cr-D" data-cr-mark data-cr-film>

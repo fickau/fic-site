@@ -4,7 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 import Photos from '../components/Photos.astro';
 import Values from '../components/Values.astro';
-import WhyJoin from '../components/WhyJoin.astro';
+import AboutNums from '../components/AboutNums.astro';
 import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import AboutLuxe from '../components/AboutLuxe.astro';
@@ -18,48 +18,35 @@ const luxe = lookOf(settings?.look) === 'luxe';
   <PageHead text="من نحن" stretched="من نحـــن" lead={a.tagline ?? 'جيلٌ واعٍ، اقتصادٌ مزدهر.'} />
   <section class="sec white">
     <div class="wrap">
-      <div class="about-top">
-        <div class="main">
-          <p class="lead">{a.intro}</p>
-        </div>
-        {(a.base || a.milestones.length > 0) && (
-          <aside class="mc a-side">
-            {a.base && <div><h2>المقر والإشراف</h2><p>{a.base}</p></div>}
-            {a.milestones.length > 0 && <div><h2>محطات أولى</h2><ul class="plain">{a.milestones.map((m) => <li>{m}</li>)}</ul></div>}
-          </aside>
-        )}
-      </div>
-      <WhyJoin />
-      {/* الرؤية والرسالة والأهداف في تبويبات (ملاحظة رسيل: كلام كثير في قسم واحد). بدون جافاسكربت تظهر الثلاثة تحت بعض. */}
-      <div class="vmg" data-tabs>
-        <div class="cats" role="tablist" aria-label="الرؤية والرسالة والأهداف">
-          <a role="tab" href="#vision" id="vision-t" aria-controls="vision" aria-selected="true">الرؤية</a>
-          <a role="tab" href="#mission" id="mission-t" aria-controls="mission" aria-selected="false">الرسالة</a>
-          <a role="tab" href="#goals" id="goals-t" aria-controls="goals" aria-selected="false">الأهداف</a>
-        </div>
-        <div class="vmg-p" role="tabpanel" id="vision" aria-labelledby="vision-t"><h2 class="h3">الرؤية</h2><p>{a.vision}</p></div>
-        <div class="vmg-p" role="tabpanel" id="mission" aria-labelledby="mission-t"><h2 class="h3">الرسالة</h2><p>{a.mission}</p></div>
-        <div class="vmg-p" role="tabpanel" id="goals" aria-labelledby="goals-t"><h2 class="h3">الأهداف</h2><ul class="list">{a.goals.map((g) => <li>{g}</li>)}</ul></div>
+      {a.intro && <p class="lead">{a.intro}</p>}
+      <div class="vm">
+        <div id="vision"><h2 class="h3">الرؤية</h2><p>{a.vision}</p></div>
+        <div id="mission"><h2 class="h3">الرسالة</h2><p>{a.mission}</p></div>
       </div>
     </div>
   </section>
 
   <Values />
 
+  <section class="sec white" id="goals">
+    <div class="wrap">
+      <h2 class="h3">الأهداف</h2>
+      <ul class="list">{a.goals.map((g) => <li>{g}</li>)}</ul>
+    </div>
+  </section>
+
+  <AboutNums />
+
   <section class="sec paper">
     <div class="wrap">
       <header class="st"><h2><Icon name="up-right" />من لقاءات النادي</h2></header>
-      <Photos />
+      <div class="ab-strip"><Photos /></div>
     </div>
   </section>
   </>}
 </Base>
 
 <style>
-  /* الرؤية والرسالة والأهداف: تبويبات بخط سفلي (نفس تبويبات العضويات) */
-  .vmg { margin-top: 2rem; display: grid; gap: 1.25rem; }
-  .vmg-p { display: grid; gap: .6rem; max-width: 46rem; }
-  .vmg-p p { margin: 0; font-size: 1.125rem; }
-  :global(.tabs-on) .vmg-p .h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vm { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem 2.5rem; }
+  .vm p { margin: .4rem 0 0; font-size: 1.125rem; }
 </style>
-

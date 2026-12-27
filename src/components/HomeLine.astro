@@ -9,7 +9,6 @@ import { asset, page } from '../lib/url';
 import { arDate } from '../lib/format';
 import { loadHome } from '../lib/home';
 import Leader from './Leader.astro';
-import Now from './Now.astro';
 import Board from './Board.astro';
 import Market from './Market.astro';
 import Dated from './Dated.astro';
@@ -36,7 +35,6 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
     <h1 class="title ln-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">
       {lines.map((ws, l) => <span class="ln-l" data-ln-l aria-hidden="true">{ws.map((w, i) => <><span class="ln-w" style={`--w:${l * 2 + i}`}><span>{w}</span></span>{i < ws.length - 1 ? ' ' : ''}</>)}</span>)}
     </h1>
-    <div class="ln-now" data-ln="now"><Now /></div>
     <p class="ln-sub">{about.vision}</p>
     {stops.map((s) => <i class="ln-stop" data-ln-stop aria-hidden="true">{s}</i>)}
   </section>
@@ -47,28 +45,11 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
   {/* الأقسام المشتركة (HomeMore) بين أقسام الخط: محتواها داخل هامش الصفحة، والخط يمر بجانبها */}
   <HomeMore show={['news']} />
 
-  {stats.length > 0 && (
-    <section class="ln-sec ln-num">
-      <h2>أرقامنا</h2>
-      <p class="ln-lead">{about.mission}</p>
-      <ul class="ln-nums" data-ln="nums" style={`--n:${stats.length}`}>
-        {stats.map((s) => <li data-ln-num><b dir="ltr" data-count>{s.value}</b><span>{s.label}</span></li>)}
-      </ul>
-    </section>
-  )}
-
   <HomeMore show={['partners']} />
 
   <div class="ln-ldr"><Leader /></div>
 
   <HomeMore show={['offers']} />
-
-  {about.values.length > 0 && (
-    <section class="ln-sec ln-vals">
-      <h2>قيمنا</h2>
-      <ul data-ln="vals">{about.values.map((v) => <li data-ln-val><h3>{v.title}</h3></li>)}</ul>
-    </section>
-  )}
 
   {film.length > 1 && (
     <section class="ln-sec ln-ev">
@@ -93,21 +74,7 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
 
   <HomeMore show={['compass', 'grow', 'quiz', 'quotes']} />
 
-  <section class="ln-sec ln-mem">
-    <div class="ln-row"><h2>العضويات</h2><a class="ln-a" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></div>
-    <p class="ln-lead">ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.</p>
-    <ul class="ln-tracks" data-ln="split">
-      {tracks.map((t) => (
-        <li data-ln-track><a href={page('membership', path) + `#track-${t.code}`}>
-          {t.members && <p><b data-count>{t.members}</b><span>{members(t.members)}</span></p>}
-          <h3>{t.name}</h3>
-          <span class="d">{t.audience}</span>
-        </a>{t.open && t.formUrl ? <a class="ln-a ln-ap" href={t.formUrl} rel="noopener">قدّم على {t.name}</a> : <p class="ln-st">التقديم مغلق حاليًا</p>}</li>
-      ))}
-    </ul>
-  </section>
-
-  <HomeMore show={['gets', 'faq']} />
+  <HomeMore show={['faq']} />
 
   {/* الختام بنص المرجع: الخط ينتهي سهمًا عند زر «التواصل والشراكات» */}
   <section class="ln-end" data-ln="end">

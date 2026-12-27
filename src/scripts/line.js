@@ -122,7 +122,8 @@
       var o = rtl ? Z : Z.slice().reverse(), i0 = v.length; o.forEach(function (p) { add(p[0], p[1]); });
       [0, 1, 3, 5].forEach(function (z, i) { var s = stops[i]; if (!s) return; s.style.left = Z[z][0] - hb.l + 'px'; s.style.top = Z[z][1] - hb.t + 'px'; marks.push([i0 + (rtl ? z : 5 - z), s]); });
       if (rtl) { if (Z[5][0] < right - 60) add(right, Z[5][1], R); } else if (Z[0][0] > start + 60) add(start, Z[0][1], R);
-      var nb = box(q('now').querySelector('.now-k')); peak(nb.y, q('now')); open = v.length - 1;
+      if (q('now')) { var nb = box(q('now').querySelector('.now-k')); peak(nb.y, q('now')); }
+      open = v.length - 1;
 
       // «أرقامنا»: صعود الشعار فوق الأرقام، ثم خط القاعدة تحتها
       el = q('nums');

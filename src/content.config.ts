@@ -88,6 +88,7 @@ const about = defineCollection({
     whyJoin: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
     // قصة التأسيس (شكل «فخم»): العنوان والعنوان الفرعي والنص
     storyTitle: z.string().optional(), storySub: z.string().optional(), story: z.string().optional(), storyLabels: z.array(z.string()).optional(), storyMarks: z.array(z.string()).optional(),
+    storyBy: z.string().optional(), storyRole: z.string().optional(),
     tagline: z.string().optional(),
     base: z.string().optional(),
     // سنة التأسيس كما تُعرض في صفحة القصة. فارغة = خانة معلّمة
@@ -145,6 +146,7 @@ const events = defineCollection({
     speaker: z.string().optional(),
     image: z.string().optional(),
     clip: z.string().nullish(),
+    low: z.boolean().default(false), // ينزل آخر قسمه فلا يظهر في الواجهة
     registrationOpen: z.boolean().default(false),
     registerUrl: z.string().optional(),
     shareImage: z.string().optional(),
