@@ -32,3 +32,12 @@ html.mix-all[dir="rtl"] main :is(.h2, .lx-kc, .tc h2) { background-image: linear
     @keyframes mx-draw { from { transform: scaleY(.02); } }
   }
 }
+/* رسم الأسهم: نفس تلوين brand.css، وهو ما ينحمّل إلا في شكل «الهوية» */
+.mx-brand .br-pc { position: absolute; display: block; } .mx-brand .br-pc svg { display: block; width: auto; height: 100%; overflow: visible; }
+.mx-brand .br-pc path { stroke-linejoin: round; }
+.mx-brand .br-u { fill: var(--br-u); stroke: var(--br-u); } .mx-brand .br-s { fill: var(--br-s); stroke: var(--br-s); }
+.mx-brand .g0 { stop-color: var(--white); stop-opacity: .16; } .mx-brand .g1 { stop-color: var(--white); stop-opacity: 0; }
+.mx-brand :is(.l0, .b1, .r1, .f0) { stop-color: var(--br-hi); } .mx-brand :is(.l1, .f1, .r0, .b0) { stop-color: var(--br-lo); }
+.mx-brand .br-support { height: calc(var(--h) * .4); left: var(--ax); bottom: 0; }
+.mx-brand .br-resistance { height: calc(var(--h) * .65); left: calc(var(--ax) + var(--h) * .32); bottom: 2px; }
+.mx-brand .br-launch { height: var(--h); left: calc(var(--ax) + var(--h) * .68); bottom: 4px; }
