@@ -40,7 +40,8 @@ import lineJs from '../scripts/line.js?raw';
 import brandJs from '../scripts/brand.js?raw';
 import mintJs from '../scripts/mint.js?raw';
 import odometerJs from '../scripts/odometer.js?raw';
-import { BAR, LOOKS, lookOf, ideasOn } from '../lib/looks';
+import { BAR, LOOKS, lookOf, ideasOn, mixOf } from '../lib/looks';
+import '../styles/mix.css';
 import Search from '../components/Search.astro';
 import CrowdSprite from '../components/CrowdSprite.astro';
 import CrowdRow from '../components/CrowdRow.astro';
@@ -70,7 +71,8 @@ const settings = (await getEntry('site', 'index'))?.data;
 // شكل الموقع: خمسة أشكال (src/lib/looks.ts). في نسخة المعاينة (الشريط العلوي ظاهر) يبدّل الزائر بينها ويُحفظ اختياره في متصفحه.
 // «فيديو» (modern) وحده بحركته الكاملة وزواياه المقصوصة. الأربعة الباقية عليها الصنف lk-alt: زوايا مستقيمة وبلا حركة.
 const look = lookOf(settings?.look);
-const htmlClass = (look === 'modern' ? 'look-modern' : `lk-alt look-${look}`) + (ideasOn() ? ' ideas' : '');
+const mix = mixOf();
+const htmlClass = (look === 'modern' ? 'look-modern' : `lk-alt look-${look}`) + (mix ? ` mix-${mix}` : '') + (ideasOn() ? ' ideas' : '');
 const hasSamples = [...events, ...articles].some((e) => e.data.title.startsWith('(مثال)'));
 const social = [
   { l: 'منصة X', u: settings?.social.x },
@@ -243,9 +245,10 @@ const fontCss = `
         (function () { var v = null; try { v = localStorage.getItem('fic-mode'); } catch (e) {} document.documentElement.classList.toggle('dm', v === 'dark'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#04130C'); })();
       </script>}
       <a class="skip" href="#main">{T.skip}</a>
+      {mix === 'all' && <div class="mx-line" aria-hidden="true"><i></i></div>}
       {settings?.showDraftBanner && <div class="draft"><div class="wrap"><span>نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع.{hasSamples && ' كل ما كُتب عليه «(مثال)» محتوى تجريبي لعرض الشكل فقط.'}</span>
         <button class="lk-t" type="button" aria-expanded="true" aria-controls="lk2" hidden><span class="lk-hide">إخفاء الأشكال</span><span class="lk-show">إظهار الأشكال</span></button>
-        <div class="lk2" id="lk2" role="group" aria-label="قارن الأشكال" hidden>{BAR.map((row) => <div class="lk-r"><b>{row.title}</b><span>{row.items.map((l) => <a href="#" data-dir={l.dir} aria-current={l.look === look && row.ideas === ideasOn() ? 'page' : undefined}>{l.label}</a>)}</span></div>)}</div></div></div>}
+        <div class="lk2" id="lk2" role="group" aria-label="قارن الأشكال" hidden>{BAR.map((row) => <div class="lk-r"><b>{row.title}</b><span>{row.items.map((l) => <a href="#" data-dir={l.dir} aria-current={l.look === look && l.mix === mix && row.ideas === ideasOn() ? 'page' : undefined}>{l.label}</a>)}</span></div>)}</div></div></div>}
       {settings?.showDraftBanner && <script is:inline>
         // شريط المقارنة: ثلاثة صفوف (BAR في src/lib/looks.ts)، كل رابط يفتح نفس الصفحة بشكل ثاني (نسخ كاملة من scripts/build-video.mjs).
         // زر الإخفاء يحفظ اختيار الزائر لين يقفل المتصفح. ينشال مع شريط «نسخة أولية» قبل الإطلاق.

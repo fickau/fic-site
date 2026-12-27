@@ -13,14 +13,18 @@ export type LookKey = (typeof LOOKS)[number]['key'];
 // فيها الأفكار الجديدة بهوية كل شكل، والأشكال الأصلية تبقى كما هي للمقارنة. أي فكرة جديدة تظهر فقط لما ideasOn() صحيحة،
 // وتنسيقها تحت html.ideas. لما تنعتمد الفكرة ينشال الشرط.
 export const ideasOn = (): boolean => typeof process !== 'undefined' && process.env.SITE_IDEAS === '1';
+// الشكلان المدمجان (طلب ربى، 27 ديسمبر): أساسهما «فخم» (فيقرأ lookOf «luxe») ويُبنيان بـ SITE_LOOK=duo أو all.
+export const MIXES = [{ key: 'duo', label: 'الفيديو × فخم' }, { key: 'all', label: 'الدمج الكلي' }] as const;
+export const mixOf = (): (typeof MIXES)[number]['key'] | undefined => MIXES.find((m) => typeof process !== 'undefined' && m.key === process.env.SITE_LOOK)?.key;
 // شريط المقارنة الأخضر (Base.astro): صف واحد في رابط واحد. dir: مجلد النسخة (scripts/build-video.mjs)، وشكل الفيديو على الجذر.
 const DIRS: Partial<Record<LookKey, string>> = { modern: '', brand: 'identity' };
-export const BAR: { title: string; ideas: boolean; items: { look: LookKey; label: string; dir: string }[] }[] = [
-  { title: 'الأشكال:', ideas: false, items: LOOKS.map((l) => ({ look: l.key, label: l.key === 'modern' ? 'شكل الفيديو' : l.label, dir: DIRS[l.key] ?? l.key })) },
+export const BAR: { title: string; ideas: boolean; items: { look: LookKey; mix?: string; label: string; dir: string }[] }[] = [
+  { title: 'الأشكال:', ideas: false, items: LOOKS.map((l): { look: LookKey; mix?: string; label: string; dir: string } => ({ look: l.key, label: l.key === 'modern' ? 'شكل الفيديو' : l.label, dir: DIRS[l.key] ?? l.key })).concat(MIXES.map((m) => ({ look: 'luxe' as const, mix: m.key, label: m.label, dir: m.key }))) },
 ];
 // SITE_LOOK (متغير بيئة وقت البناء) يغلب الإعداد: به تُبنى نسخة «شكل الفيديو» في /video للمقارنة.
 export const lookOf = (v?: string | null): LookKey => {
   const env = typeof process !== 'undefined' ? process.env.SITE_LOOK : undefined;
+  if (mixOf()) return 'luxe';
   const k = env || v;
   return (LOOKS.find((l) => l.key === k)?.key ?? 'modern') as LookKey;
 };

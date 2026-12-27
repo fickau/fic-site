@@ -10,10 +10,15 @@ import Leader from './Leader.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import HomeMore from './HomeMore.astro';
 import FilmLuxe from './FilmLuxe.astro';
+import MixArt from './MixArt.astro';
+import BrandArt from './BrandArt.astro';
+import TeamCrowd from './TeamCrowd.astro';
+import { mixOf } from '../lib/looks';
 import Board from './Board.astro';
 import Market from './Market.astro';
 import { iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
+const mix = mixOf(); // الشكلان المدمجان: نفس المحتوى، وإضافات من الأشكال الباقية
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
 const stats = settings?.stats ?? [];
@@ -34,11 +39,13 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
     <video data-lx-video data-src={asset('images/hero/luxe.mp4', path)} data-src-tall={asset('images/hero/luxe-tall.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video>
   </div>
   <div class="lx-veil" aria-hidden="true"></div>
+  <MixArt />
   <div class="lx-copy" data-lx-hcopy>
     <h1 class="lx-title" id="lx-title" aria-label={motto}>
       <span class="l" aria-hidden="true">جيـــلٌ واعٍ،</span>
       <span class="l" aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
     </h1>
+    {mix && <p class="mx-hook">{about.vision}</p>}
   </div>
   {/* «الآن في النادي» سطر على حافة الواجهة: أول شيء يراه الزائر، ويحل محل زر الانضمام القديم في الرأس */}
   </div>
@@ -72,6 +79,8 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
 
 <Leader />
 
+{mix === 'all' && <div class="lx-tc" data-lx-tone="dark"><TeamCrowd /></div>}
+
 <section class="lx-sec lx-statement" aria-labelledby="lx-about" data-lx-tone="light">
   <div class="lx-wrap">
     <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>نادي التمويل والاستثمار</p>
@@ -80,6 +89,7 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
   </div>
 </section>
 
+{mix === 'all' && <div class="mx-brand" data-lx-tone="light" aria-hidden="true"><BrandArt /></div>}
 <HomeMore show={['partners']} tone="light" />
 <HomeMore show={['offers', 'compass']} tone="white" />
 <HomeMore show={['grow', 'quiz']} tone="paper" />

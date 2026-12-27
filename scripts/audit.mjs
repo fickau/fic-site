@@ -61,7 +61,7 @@ if (existsSync('dist')) {
 // ٥. البناء والروابط والصور
 if (existsSync('dist')) {
   // كل شكل يتفحص لحاله: شكل الفيديو في dist، وكل شكل ثانٍ في مجلده
-  const runs = [['شكل الفيديو', 'node scripts/check-site.mjs || true', (l) => !/(luxe|crowd|rise|line|identity)\//.test(l)]];
+  const runs = [['شكل الفيديو', 'node scripts/check-site.mjs || true', (l) => !/(luxe|crowd|rise|line|identity|duo|all)\//.test(l)]];
   if (existsSync('dist/video')) runs.push(['شكل الفيديو', 'DIST_DIR=dist/video node scripts/check-site.mjs || true', () => true]);
   if (existsSync('dist/note')) runs.push(['شكل الورقة', 'DIST_DIR=dist/note node scripts/check-site.mjs || true', () => true]);
   if (existsSync('dist/luxe')) runs.push(['شكل فخم', 'DIST_DIR=dist/luxe node scripts/check-site.mjs || true', () => true]);

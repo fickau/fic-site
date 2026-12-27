@@ -1,0 +1,34 @@
+/* الشكلان المدمجان (طلب ربى، 27 ديسمبر). الأساس «فخم»، ويُضاف فوقه من الأشكال الباقية.
+   mix-duo: الفيديو × فخم. mix-all: الدمج الكلي. أصنافهما تبدأ بـ mx- */
+
+/* من «الفيديو»: الخط الصاعد الحي فوق واجهة الفيديو وفي رؤوس الصفحات */
+.mx-rise { position: absolute; inset: 18% 0 0; z-index: -1; pointer-events: none; direction: ltr; }
+.mx-rise .rise { opacity: .7; z-index: 0; } .mx-rise :is(.rise-run, .rise-dot) { z-index: 0; }
+html:is(.mix-duo, .mix-all) .lx-ahero { position: relative; isolation: isolate; overflow: hidden; }
+html:is(.mix-duo, .mix-all) .lx-ahero .mx-rise { inset: 0; opacity: .7; }
+.mx-hook { margin: 1rem 0 0; max-width: 37rem; color: rgb(255 255 255 / .92); font-size: clamp(1rem, .95rem + .4vw, 1.25rem); line-height: 1.8; }
+
+/* من «الفيديو»: الزوايا المقصوصة */
+html:is(.mix-duo, .mix-all) :is(.nw-t, .hm-card, .bk-open, .nl-now, .lx-ads li) { border-radius: 0; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }
+html.mix-duo .lx-over { border-radius: 0; box-shadow: none; clip-path: polygon(3.5rem 0, 100% 0, 100% 100%, 0 100%, 0 3.5rem); }
+
+/* من «الهوية»: أسهم الشعار الثلاثة */
+.mx-brand { position: relative; height: clamp(11rem, 30vw, 22rem); overflow: hidden; direction: ltr; }
+.mx-brand .br-art { --ax: calc(50% - var(--h) * .65); --h: clamp(9rem, 24vw, 18rem); position: absolute; inset: 0; }
+.mx-brand .br-art .br-gr { display: none; }
+.mx-brand { --br-hi: color-mix(in srgb, var(--green) 88%, var(--citrus)); --br-lo: var(--emerald); --br-u: var(--citrus); --br-s: color-mix(in srgb, var(--emerald) 78%, var(--on-citrus)); }
+html:is(.mix-duo, .mix-all) .lx-tc { background: var(--lx-ink); }
+/* من «الهوية»: الشريط المائل تحت عناوين الأقسام */
+html.mix-all main :is(.h2, .lx-kc, .tc h2) { background: linear-gradient(100deg, var(--citrus) 0 4.5rem, transparent 4.5rem) left bottom / 100% 5px no-repeat; padding-bottom: .5rem; }
+html.mix-all[dir="rtl"] main :is(.h2, .lx-kc, .tc h2) { background-image: linear-gradient(-100deg, var(--citrus) 0 4.5rem, transparent 4.5rem); background-position: right bottom; }
+
+/* من «الخط»: خط واحد ينرسم على طرف الصفحة مع التمرير، ورأسه سهم */
+.mx-line { position: fixed; inset-block: 5.5rem 6.5rem; inset-inline-end: 6px; width: 3px; z-index: 30; pointer-events: none; display: none; }
+.mx-line i { position: absolute; inset: 0; background: var(--citrus); border-radius: 3px; transform-origin: top; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.mix-all .mx-line { display: block; }
+    .mx-line i { animation: mx-draw linear both; animation-timeline: scroll(root); }
+    @keyframes mx-draw { from { transform: scaleY(.02); } }
+  }
+}
