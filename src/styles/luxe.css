@@ -75,9 +75,10 @@ html.look-luxe .lx-nav-foot a { color: inherit; }
 html.lx-locked, html.lx-locked body { overflow: hidden; }
 
 /* ---------- الواجهة: فيديو يملأ الشاشة ---------- */
-html.look-luxe .lx-hero { position: relative; height: 175svh; min-height: 60rem; isolation: isolate; }
-/* الواجهة طويلة: الفيديو ثابت والصفحة تمشي عليه، ويصغر شوي مع النزول (على طريقة srmg.com) */
-html.look-luxe .lx-pin { position: sticky; top: 0; height: 100svh; min-height: 34rem; overflow: hidden; isolation: isolate; }
+/* الواجهة ثابتة بمكانها (طلب ربى): الفيديو ما يتحرك ولا يصغر، والصفحة تطلع وتمشي فوقه */
+html.look-luxe .lx-hero { position: sticky; top: 0; z-index: 0; isolation: isolate; }
+html.look-luxe .lx-over { position: relative; z-index: 1; background: var(--lx-bg, var(--lx-ink)); border-radius: 1.75rem 1.75rem 0 0; box-shadow: 0 -24px 48px -12px rgba(4, 19, 12, .55); transition: background-color 1s cubic-bezier(.65, 0, .35, 1); }
+html.look-luxe .lx-pin { position: relative; height: 100svh; min-height: 34rem; overflow: hidden; isolation: isolate; }
 html.look-luxe .lx-media { position: absolute; inset: 0; z-index: -2; overflow: hidden; transform-origin: 50% 40%; }
 html.look-luxe .lx-media img, html.look-luxe .lx-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 html.look-luxe .lx-media video { opacity: 0; transition: opacity 1.2s ease; }
@@ -360,12 +361,6 @@ html.look-luxe .lx-fcard .bk p.motto { color: var(--citrus); font-weight: 700; }
 
 /* ---------- إصلاحات تقنية (24 ديسمبر) ---------- */
 /* الواجهة: زوايا الفيديو المدوّرة أربع قطع تكبر مع النزول، بدل قص الفيديو نفسه من جديد في كل إطار (كان يقطّع التمرير). الشكل نفسه */
-html.look-luxe .lx-media { will-change: transform; }
-html.look-luxe .lx-media > i { position: absolute; width: 28px; height: 28px; background: var(--lx-bg, var(--lx-ink)); transform: scale(var(--lx-c, 0)); transition: background-color 1s cubic-bezier(.65, 0, .35, 1); -webkit-mask: radial-gradient(circle at var(--m), transparent 27.5px, #000 28px); mask: radial-gradient(circle at var(--m), transparent 27.5px, #000 28px); }
-html.look-luxe .lx-media > .c1 { top: 0; left: 0; transform-origin: 0 0; --m: 100% 100%; }
-html.look-luxe .lx-media > .c2 { top: 0; right: 0; transform-origin: 100% 0; --m: 0 100%; }
-html.look-luxe .lx-media > .c3 { bottom: 0; left: 0; transform-origin: 0 100%; --m: 100% 0; }
-html.look-luxe .lx-media > .c4 { bottom: 0; right: 0; transform-origin: 100% 100%; --m: 0 0; }
 /* النوافذ: النزول داخلها ما يحرّك الصفحة وراها */
 html.look-luxe :is(.lx-dlg, .lx-pp .tx, .lx-fcard .bk, .lx-nav) { overscroll-behavior: contain; }
 /* فتح السيرة على مراحل (طلب ربى): الصورة تتلوّن في مكانها، ثم تنكشف النافذة، ثم تطلع السيرة */
@@ -743,7 +738,6 @@ html.look-luxe .site .now-box :is(.now-l, .addcal summary, .now-a a:not(.btn)) {
 html.look-luxe .site .now-box .now-l:hover { color: var(--citrus); }
 html.look-luxe.dm .lx-veil { background: linear-gradient(to top, var(--lx-ink) 0%, rgba(4, 19, 12, .8) 38%, rgba(4, 19, 12, .55) 66%, rgba(4, 19, 12, .7) 100%); }
 @media (max-width: 720px) {
-  html.look-luxe .lx-hero { height: 130svh; min-height: 0; }
   html.look-luxe .lx-pin { min-height: 0; row-gap: 1.25rem; padding: 4.5rem var(--lx-pad) calc(5.25rem + var(--lx-draft, 0px) + env(safe-area-inset-bottom, 0px)); }
   html.look-luxe .lx-pin .lx-title { font-size: clamp(2.4rem, min(13.5vw, 8.4vh), 3.6rem); }
   html.look-luxe .lx-pin .now-box { padding-top: .9rem; gap: .35rem; }
