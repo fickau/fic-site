@@ -5643,6 +5643,14 @@
   {
    "ar": "لا يوجد عضو بهذا الاسم",
    "en": "No member with that name"
+  },
+  {
+   "ar": "اختر إصدارًا",
+   "en": "Choose a publication"
+  },
+  {
+   "ar": "قلّب الصفحة",
+   "en": "Turn the page"
   }
  ]
 }

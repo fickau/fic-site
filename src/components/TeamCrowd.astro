@@ -126,7 +126,7 @@ const crowd = Array.from({ length: total }, (_, i) => {
     window.addEventListener('resize', function () { held = null; show(null); });
     // البحث بالاسم: المجسم صاحب الاسم يتحرك ويظهر اسمه
     var form = box.querySelector('[data-tc-form]'), q = form.querySelector('input'), none = form.querySelector('[data-tc-none]');
-    var norm = function (t) { return t.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); };
+    var norm = function (t) { return t.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064A').replace(/\s+/g, ' ').trim(); };
     form.hidden = false;
     form.addEventListener('submit', function (e) { e.preventDefault(); find(true); });
     q.addEventListener('input', function () { find(false); });
