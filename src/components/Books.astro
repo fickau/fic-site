@@ -61,7 +61,7 @@ const pagesOf = (id: string) => {
   .bk-cover .bk-name { font-size: clamp(.95rem, 2.6vw, 1.35rem); font-weight: 700; line-height: 1.4; }
   .bk-cover img { width: 80%; height: auto; }
   /* الكتاب المفتوح: ورقتان وكعب بالنص */
-  .bk-open { display: grid; gap: 0; background: var(--white); color: #14261d; border: 10px solid var(--emerald); border-radius: 14px; overflow: hidden; }
+  .bk-open { display: grid; gap: 0; background: var(--white); color: var(--on-citrus); border: 10px solid var(--emerald); border-radius: 14px; overflow: hidden; }
   .bk-open[hidden] { display: none; }
   .bk-info { padding: clamp(1.25rem, 4vw, 2.5rem); display: grid; gap: .8rem; align-content: start; }
   .site .bk-open h2 { margin: 0; font-family: var(--text); font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.35; }
@@ -69,11 +69,11 @@ const pagesOf = (id: string) => {
   .bk-open p, .bk-open dl, .bk-open dd { margin: 0; }
   .bk-k { color: var(--green); font-weight: 700; } .bk-sum { font-size: 1.15rem; }
   .bk-open dt { font-weight: 700; color: var(--emerald); } .bk-open dl { display: grid; gap: .6rem; }
-  .bk-date { color: #4d5f55; }
+  .bk-date { color: var(--emerald); }
   .bk-ac { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: .5rem !important; }
   .site .bk-ac a { color: var(--emerald); }
   .site .bk-ac a.bk-go { background: var(--citrus); color: var(--on-citrus); padding: .7rem 1.6rem; border-radius: 6px; text-decoration: none; font-weight: 700; }
-  .bk-leaf { padding: 1.25rem; background: #eef2ea; perspective: 1600px; display: grid; gap: .8rem; align-content: start; justify-items: center; }
+  .bk-leaf { padding: 1.25rem; background: var(--pastel); perspective: 1600px; display: grid; gap: .8rem; align-content: start; justify-items: center; }
   .bk-leaf img { width: min(100%, 440px); height: auto; background: var(--white); box-shadow: 0 6px 20px rgb(0 0 0 / .18); transform-origin: right center; }
   .bk-turn { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; }
   .bk-turn[hidden] { display: none; }
@@ -81,7 +81,7 @@ const pagesOf = (id: string) => {
   .site .bk-turn button:disabled { opacity: .4; cursor: default; }
   @media (min-width: 860px) {
     .bk-open { grid-template-columns: 1fr 1fr; }
-    .bk-leaf { border-inline-start: 2px solid #cbd5c6; box-shadow: inset -18px 0 24px -18px rgb(0 0 0 / .35); }
+    .bk-leaf { border-inline-start: 2px solid var(--citrus); box-shadow: inset -18px 0 24px -18px rgb(0 0 0 / .35); }
   }
   @media (prefers-reduced-motion: no-preference) {
     .site .bk-cover { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
