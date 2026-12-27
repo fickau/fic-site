@@ -130,7 +130,7 @@ const record = defineCollection({
 
 const news = defineCollection({
   loader: yaml('news'),
-  schema: z.object({ title: z.string(), date: z.coerce.date(), summary: z.string(), body: z.string().optional() }),
+  schema: z.object({ title: z.string(), date: z.coerce.date(), summary: z.string(), body: z.string().optional(), image: z.string().optional() }),
 });
 
 const events = defineCollection({

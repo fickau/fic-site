@@ -904,3 +904,6 @@ html.look-luxe .lx-shots .ph-nav { color: var(--lx-fg); }
 html.look-luxe .lx-saga .by { display: grid; margin: 0 0 1.5rem; line-height: 1.7; }
 html.look-luxe .lx-saga .by b { font-size: 1.35rem; color: var(--lx-fg); }
 html.look-luxe .lx-saga .by span { color: var(--lx-fg2); }
+
+/* حشد الأعضاء في صفحة الفريق */
+html.look-luxe .tc { --tc-bg: transparent; --tc-ink: var(--white); --tc-a: var(--emerald); --tc-b: var(--pastel); --tc-c: color-mix(in srgb, var(--citrus) 60%, var(--emerald)); --tc-on: var(--citrus); --tc-tag: var(--citrus); --tc-tag-ink: var(--on-citrus); }

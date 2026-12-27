@@ -198,6 +198,7 @@ export default config({
       schema: {
         slug: fields.text({ label: 'اسم قصير بالإنجليزي للرابط', validation: { isRequired: true } }),
         title: fields.text({ label: 'عنوان الخبر', validation: { isRequired: true } }),
+        image: fields.text({ label: 'صورة الخبر (مسار داخل public، اختياري)' }),
         date: fields.date({ label: 'التاريخ', validation: { isRequired: true } }),
         summary: fields.text({ label: 'ملخص الخبر', multiline: true, validation: { isRequired: true } }),
         body: fields.text({ label: 'نص الخبر', multiline: true }),
