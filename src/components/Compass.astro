@@ -11,7 +11,7 @@ const dest = [
   {
     id: 'understand', tab: 'أفهم السوق', a: -45, title: 'ابدأ من النشرة الأسبوعية',
     text: 'قراءة أسبوعية للأسواق يعدّها قسم الأبحاث، ومعها أبحاث وتقارير ومقالات يكتبها أعضاء النادي.',
-    links: [...(latest ? [{ l: `اقرأ العدد ${latest.issue}`, t: `newsletter/${latest.issue}` }] : [{ l: 'النشرة الأسبوعية', t: 'newsletter' }]), ...(hasKnowledge ? [{ l: 'المعرفة', t: 'knowledge' }] : []), { l: 'اختبر وعيك المالي', t: 'quiz' }],
+    links: [...(latest ? [{ l: `اقرأ العدد ${latest.issue}`, t: `newsletter/${latest.issue}` }] : [{ l: 'النشرة الأسبوعية', t: 'newsletter' }]), ...(hasKnowledge ? [{ l: 'الأبحاث', t: 'knowledge' }] : []), { l: 'اختبر وعيك المالي', t: 'quiz' }],
   },
   {
     id: 'attend', tab: 'أحضر وأتعلّم', a: 45, title: 'لقاءات وورش مع جهات ومختصين',
