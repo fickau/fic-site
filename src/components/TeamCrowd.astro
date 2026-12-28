@@ -20,21 +20,28 @@ for (let i = 0; blank.size < blanks; i++) blank.add(i);
 let px = 0.5, k = 0;
 const crowd = Array.from({ length: total }, (_, i) => {
   const c = [rand(), rand(), rand()].sort((a, b) => Math.abs(b - (1 - px)) - Math.abs(a - (1 - px)))[1]; px = c;
-  return { n: mixed[k++ % mixed.length], x: c.toFixed(2), y: rand().toFixed(2), t: (0.9 + rand() * 0.14).toFixed(2), c: Math.floor(rand() * 3) };
+  return { n: blank.has(i) ? undefined : mixed[k++], x: c.toFixed(2), y: rand().toFixed(2), t: (0.9 + rand() * 0.14).toFixed(2), c: Math.floor(rand() * 3) };
 });
 ---
 {names.length > 0 && (
   <section class="tc" id="members" aria-labelledby="tc-h" data-tc>
     <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs><g id="tc-g"><path d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q-9.7 0-9.9-2.6L-8.1-14C-7.2-21-5-25 0-25Z" /><circle cy="-33" r="7" /><path class="s" d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q3.6-12 0-25ZM0-40A7 7 0 0 1 0-26A10.6 10.6 0 0 0 0-40Z" /></g></defs></svg>
     <div class="tc-in">
-      <header><h2 id="tc-h">أعضاء النادي</h2><p class="tc-p" id="tc-p" hidden>لكل عضو مجسم. أشِر إلى أي مجسم أو المسه ليظهر اسم أحد الأعضاء.</p></header>
-      <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p" data-names={JSON.stringify(names)}>
+      <header><h2 id="tc-h">أعضاء النادي</h2><p class="tc-p" id="tc-p" hidden>لكل عضو مجسم. ابحث بالاسم، أو أشِر إلى أي مجسم.</p></header>
+      <form class="tc-s" role="search" data-tc-form hidden>
+        <label class="vh" for="tc-q">ابحث بالاسم</label>
+        <input id="tc-q" type="search" placeholder="ابحث بالاسم" autocomplete="off" />
+        <p class="tc-r" role="status"><span data-tc-none hidden>لا يوجد عضو بهذا الاسم</span></p>
+      </form>
+      <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
         {crowd.map(({ n, x, y, t, c }) => {
           const style = `--x:${x};--y:${y};--t:${t}`, fig = <svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#tc-g" /></svg>;
-          return <button type="button" class={`tc-m c${c}`} style={style} aria-label={n} lang="ar" tabindex="-1">{fig}</button>;
+          return n
+            ? <button type="button" class={`tc-m c${c}`} style={style} aria-label={n} lang="ar" tabindex="-1">{fig}</button>
+            : <span class={`tc-m c${c}`} style={style}>{fig}</span>;
         })}
       </div>
-      <details><summary>كل الأسماء</summary><ul lang="ar">{names.map((n) => <li>{n}</li>)}</ul></details>
+      <noscript><ul class="tc-all" lang="ar">{names.map((n) => <li>{n}</li>)}</ul></noscript>
     </div>
     <span class="tc-tag" aria-hidden="true" data-tc-tag></span>
   </section>
@@ -57,29 +64,40 @@ const crowd = Array.from({ length: total }, (_, i) => {
   .site .tc-m:focus-visible { outline: 3px solid var(--_ink); outline-offset: -3px; border-radius: 6px; }
   .tc-tag { position: absolute; z-index: 5; left: 0; top: 0; max-width: calc(100vw - 24px); width: max-content; padding: .35rem 1.1rem .5rem; border-radius: 99px; background: var(--tc-tag, var(--emerald)); color: var(--tc-tag-ink, var(--white)); font-weight: 700; font-size: 1.125rem; line-height: 1.35; text-align: center; pointer-events: none; visibility: hidden; }
   .tc-tag.on { visibility: visible; }
-  .tc details { margin-top: 1.5rem; } .tc summary { display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; padding: .2rem 1.4rem .35rem; border: 2px solid currentColor; border-radius: 99px; font-weight: 700; cursor: pointer; list-style: none; } .tc summary::-webkit-details-marker { display: none; }
-  .tc summary::after { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0; rotate: 45deg; margin-top: -.2rem; } .tc details[open] summary::after { rotate: 225deg; margin-top: .3rem; }
-  .site .tc summary:focus-visible { outline: 3px solid var(--_ink); outline-offset: 3px; border-radius: 99px; }
-  .tc details ul { list-style: none; margin: 1.25rem 0 0; padding: 0; columns: 2 9rem; column-gap: 1.5rem; } .tc details li { padding: .35rem 0; line-height: 1.6; break-inside: avoid; }
+  .tc-s { display: grid; justify-items: start; gap: .4rem; margin-top: 1.25rem; } .tc-s[hidden] { display: none; }
+  .site .tc-s input { width: min(100%, 24rem); min-height: 48px; padding: .5rem 1.2rem; font: inherit; color: inherit; background: transparent; border: 2px solid currentColor; border-radius: 99px; }
+  .site .tc-s input::placeholder { color: inherit; opacity: .8; }
+  .site .tc-s input:focus-visible { outline: 3px solid var(--_ink); outline-offset: 3px; }
+  .tc-r { margin: 0; min-height: 1.6rem; }
+  .tc-all { columns: 2 9rem; list-style: none; padding: 0; }
+  /* المجسم المطلوب بالبحث: يكبر ويرتفع، والباقي يخفت */
+  .tc-f.find .tc-m:not(.hit) svg { opacity: .28; }
+  .site .tc-m.hit { z-index: 2; } .tc .tc-m.hit svg { fill: var(--tc-on, var(--citrus)); transform: translateY(-12px) scale(1.55); }
   @media (min-width: 700px) { .tc-f { grid-template-columns: repeat(12, minmax(0, 1fr)); max-width: none; } .site .tc-m { height: 80px; --w: 25px; --h: 43px; } }
-  @media (min-width: 1000px) { .tc-f { grid-template-columns: repeat(18, minmax(0, 1fr)); } .tc details ul { columns: 5 11rem; } }
+  @media (min-width: 1000px) { .tc-f { grid-template-columns: repeat(18, minmax(0, 1fr)); } .tc-all { columns: 5 11rem; } }
   @media (max-width: 380px) { .site .tc-m { --w: 19px; --h: 34px; } }
-  @media (prefers-reduced-motion: no-preference) { .tc .tc-m svg { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), fill .15s; } }
-  @media print { .tc-f, .tc-tag { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .tc .tc-m svg { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), fill .15s, opacity .2s; }
+    /* يدخلون من اليمين واليسار ويجتمعون بالنص (طلب ربى، 27 ديسمبر) */
+    .tc-f.wait .tc-m { transform: translateX(var(--from)); opacity: 0; }
+    .tc-f.walk .tc-m { transition: transform 1.6s cubic-bezier(.2, .7, .2, 1) var(--d), opacity .4s linear var(--d); }
+    .tc-f.walk .tc-m svg { animation: tc-step .5s ease-in-out var(--d) 3; }
+    @keyframes tc-step { 50% { translate: 0 -5px; } }
+    .tc .tc-f .tc-m.hit svg { animation: tc-jump .5s ease-in-out 3; }
+    @keyframes tc-jump { 50% { translate: 0 -10px; } }
+  }
+  @media print { .tc-s, .tc-f, .tc-tag { display: none; } }
 </style>
 <script is:inline>
   (function () {
     var box = document.querySelector('[data-tc]'); if (!box) return;
     var tag = box.querySelector('[data-tc-tag]'), field = box.querySelector('.tc-f'), hint = box.querySelector('.tc-p'), all = [].slice.call(field.querySelectorAll('button')), on = null, held = null;
-    // الاسم عشوائي من كشف الأعضاء مع كل تأشير، ولا يتكرر نفسه مرتين ورا بعض (طلب المالك 26 ديسمبر)
-    var pool = [], last = ''; try { pool = JSON.parse(field.getAttribute('data-names')) || []; } catch (e) {}
-    function nameFor(b) { var n = b.getAttribute('aria-label'), t = 0; if (pool.length > 2) do { n = pool[Math.floor(Math.random() * pool.length)]; } while (++t < 20 && (n === last || n === b.getAttribute('aria-label'))); last = n; b.setAttribute('aria-label', n); return n; }
     hint.hidden = false; all[0].tabIndex = 0; // محطة واحدة للتبويب، والأسهم تمشي بين الأعضاء
     // لوحة الاسم فوق رأس المجسم، ولا تخرج عن طرف الشاشة، ولو ما بقي مكان فوقه تنزل تحته
     function show(b) {
       if (on === b) return; if (on) on.classList.remove('on'); on = b;
       if (!b) { tag.classList.remove('on'); return; }
-      b.classList.add('on'); tag.textContent = nameFor(b); tag.style.transform = 'none';
+      b.classList.add('on'); tag.textContent = b.getAttribute('aria-label'); tag.style.transform = 'none';
       var r = box.getBoundingClientRect(), s = b.getBoundingClientRect(), g = getComputedStyle(b.firstElementChild), h = parseFloat(g.height), mid = s.left + parseFloat(g.left) + parseFloat(g.width) / 2, top = s.top + parseFloat(g.top);
       var vw = document.documentElement.clientWidth, w = tag.offsetWidth, t = tag.offsetHeight, x = Math.max(12, Math.min(vw - 12 - w, mid - w / 2)), y = top - h * 0.3 - t - 8, bar = document.querySelector('header'), lid = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
       if (y < (lid < innerHeight / 3 ? lid : 0) + 6) y = top + h + 10;
@@ -106,5 +124,28 @@ const crowd = Array.from({ length: total }, (_, i) => {
       e.preventDefault(); if (all[n]) all[n].focus();
     });
     window.addEventListener('resize', function () { held = null; show(null); });
+    // البحث بالاسم: المجسم صاحب الاسم يتحرك ويظهر اسمه
+    var form = box.querySelector('[data-tc-form]'), q = form.querySelector('input'), none = form.querySelector('[data-tc-none]');
+    var norm = function (t) { return t.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064A').replace(/\s+/g, ' ').trim(); };
+    form.hidden = false;
+    form.addEventListener('submit', function (e) { e.preventDefault(); find(true); });
+    q.addEventListener('input', function () { find(false); });
+    function find(go) {
+      var v = norm(q.value), hits = v.length < 2 ? [] : all.filter(function (b) { return norm(b.getAttribute('aria-label')).indexOf(v) === 0; });
+      if (!hits.length && v.length >= 2) hits = all.filter(function (b) { return norm(b.getAttribute('aria-label')).indexOf(v) >= 0; });
+      all.forEach(function (b) { b.classList.toggle('hit', hits.indexOf(b) >= 0); });
+      field.classList.toggle('find', hits.length > 0); none.hidden = !(v.length >= 2 && !hits.length);
+      held = null; show(null);
+      if (hits.length === 1 || (go && hits.length)) { if (go) hits[0].scrollIntoView({ block: 'center' }); setTimeout(function () { if (hits[0].classList.contains('hit')) { held = hits[0]; show(held); } }, 300); }
+    }
+    // دخول الحشد أول ما يوصله الزائر
+    var every = [].slice.call(field.querySelectorAll('.tc-m'));
+    if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      var mid = field.getBoundingClientRect(), cx = mid.left + mid.width / 2;
+      every.forEach(function (m) { var r = m.getBoundingClientRect(), x = r.left + r.width / 2, side = x < cx ? -1 : 1; m.style.setProperty('--from', side * (innerWidth * 0.6) + 'px'); m.style.setProperty('--d', (Math.abs(x - cx) / (mid.width / 2) * 0.7 + Math.random() * 0.25).toFixed(2) + 's'); });
+      field.classList.add('wait');
+      var io = new IntersectionObserver(function (es) { if (!es[0].isIntersecting) return; io.disconnect(); field.classList.add('walk'); field.classList.remove('wait'); setTimeout(function () { field.classList.remove('walk'); }, 2800); }, { threshold: 0.15 });
+      io.observe(field);
+    }
   })();
 </script>

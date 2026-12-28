@@ -15,7 +15,7 @@ export const quizLink: NavLink = { t: 'quiz', l: 'أين أنت على الخط�
 // أول رابط في كل مجموعة هو الأب، والباقي داخله. القسم اللي ما فيه محتوى ما يظهر، ولو كان الأب ياخذ مكانه أول واحد بعده.
 const GROUPS: NavLink[][] = [
   [HOME],
-  [{ t: 'about', l: 'من نحن' }, { t: 'team', l: 'الفريق' }, { t: 'story', l: 'قصة التأسيس' }],
+  [{ t: 'about', l: 'من نحن' }, { t: 'team', l: 'الفريق' }, { t: 'story', l: 'كيف بدأنا' }],
   [{ t: 'events', l: 'برامجنا والأخبار', all: 'كل الفعاليات' }, { t: 'events', h: '#meetings', l: 'اللقاءات' }, { t: 'events', h: '#programs', l: 'البرامج' }, { t: 'news', l: 'الأخبار' }, { t: 'albums', l: 'الألبومات' }],
   [{ t: 'knowledge', l: 'الأبحاث' }, { t: 'newsletter', l: 'النشرة الأسبوعية' }],
   [{ t: 'membership', l: 'العضويات' }],

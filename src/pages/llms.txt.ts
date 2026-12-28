@@ -14,7 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
   const body = [
     '# نادي التمويل والاستثمار (Finance & Investment Club)',
     '',
-    `> ${about.intro.replace(/\s+/g, ' ').trim()}`,
+    `> ${(about.intro || about.vision).replace(/\s+/g, ' ').trim()}`,
     '',
     'نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في جدة. المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.',
     '',

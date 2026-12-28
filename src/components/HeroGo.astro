@@ -1,0 +1,18 @@
+---
+// زر أول شاشة في الرئيسية، في كل الأشكال (طلب المالك 28 ديسمبر): بدل خانة «الآن في النادي» اللي انحذفت بطلب ربى، يبقى زرها لحاله.
+// العضوية الأساسية مغلقة: «نبّهني عند فتح التقديم». مفتوحة: «انضم للنادي». يتبدّل لحاله من حالة العضوية في لوحة التحرير.
+import { getCollection } from 'astro:content';
+import { page } from '../lib/url';
+import Notify from './Notify.astro';
+const open = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
+---
+<p class="hero-go">{open ? <a class="btn" href={page('membership', Astro.url.pathname) + '#join'}>انضم للنادي</a> : <Notify />}</p>
+<style is:global>
+  .site .hero-go { margin: 1.5rem 0 0; position: relative; z-index: 3; }
+  @media (max-width: 760px) { .site .hero-go { margin-top: 1.1rem; } }
+  /* فوق الأخضر الغامق: ليموني حتى يبان */
+  html.look-crowd .site .hero-go .btn { background: var(--citrus); color: var(--on-citrus); }
+  html.look-brand .site .br-under .hero-go { margin: 0; }
+  @media (max-width: 999px) { html.look-brand .site .hero-go .btn { background: var(--citrus); color: var(--on-citrus); } }
+  @media print { .hero-go { display: none; } }
+</style>

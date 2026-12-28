@@ -10,11 +10,16 @@ import Leader from './Leader.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import HomeMore from './HomeMore.astro';
 import FilmLuxe from './FilmLuxe.astro';
-import Now from './Now.astro';
+import MixArt from './MixArt.astro';
+import BrandArt from './BrandArt.astro';
+import TeamCrowd from './TeamCrowd.astro';
+import { mixOf } from '../lib/looks';
 import Board from './Board.astro';
+import HeroGo from './HeroGo.astro';
 import Market from './Market.astro';
 import { iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
+const mix = mixOf(); // الشكلان المدمجان: نفس المحتوى، وإضافات من الأشكال الباقية
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
 const stats = settings?.stats ?? [];
@@ -28,73 +33,31 @@ const sample = (t: string) => /\(مثال\)/.test(t) || /^\s*\[/.test(t);
 const ads = (await getCollection('announcements')).map((e) => e.data).filter((x) => x.active && !sample(x.title) && (!x.from || iso(x.from) <= today) && (!x.until || iso(x.until) >= today)).sort((x, y) => x.order - y.order);
 const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, path);
 ---
-<section class="lx-hero" aria-labelledby="lx-title" data-lx-tone="dark">
+<section class="lx-hero" aria-labelledby="lx-title">
   <div class="lx-pin">
   <div class="lx-media" aria-hidden="true" data-lx-hmedia>
     <img src={asset('images/hero/luxe-poster.webp', path)} alt="" width="960" height="540" fetchpriority="high" />
     <video data-lx-video data-src={asset('images/hero/luxe.mp4', path)} data-src-tall={asset('images/hero/luxe-tall.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video>
-    <i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>
   </div>
   <div class="lx-veil" aria-hidden="true"></div>
+  <MixArt />
   <div class="lx-copy" data-lx-hcopy>
     <h1 class="lx-title" id="lx-title" aria-label={motto}>
       <span class="l" aria-hidden="true">جيـــلٌ واعٍ،</span>
       <span class="l" aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
     </h1>
+    {mix && <p class="mx-hook">{about.vision}</p>}
+    <HeroGo />
   </div>
-  {/* «الآن في النادي» سطر على حافة الواجهة: أول شيء يراه الزائر، ويحل محل زر الانضمام القديم في الرأس */}
-  <Now />
   </div>
 </section>
 
+{/* الواجهة ثابتة مكانها (طلب ربى، 27 ديسمبر): كل اللي تحت يطلع ويمشي فوق الفيديو، وأوله الإعلانات ثم كلمة ولي العهد */}
+<div class="lx-over">
 <div class="lx-fresh" data-lx-tone="dark"><div class="lx-wrap"><Board /><Market /></div></div>
 
-<HomeMore show={['news']} tone="dark" />
-
-<Leader />
-
-<section class="lx-sec lx-statement" aria-labelledby="lx-about" data-lx-tone="light">
-  <div class="lx-wrap">
-    <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>نادي التمويل والاستثمار</p>
-    <p class="lx-big" data-lx-words>{about.vision}</p>
-    <a class="lx-more" href={page('about', path)}>تعرّف على النادي</a>
-    {stats.length > 0 && (
-      <div class="lx-nums" aria-labelledby="lx-nums">
-        <p class="lx-k" id="lx-nums"><i aria-hidden="true"></i>أرقامنا</p>
-        <p class="lead hm-lead">{about.mission}</p>
-        {/* الأرقام لحالها: كل رقم سطر كبير، والسطور تطلع درجة درجة، وخاناته تلفّ وتستقر أول ما يوصلها الزائر (مرة وحدة) */}
-        <ul class="lx-tally">
-          {stats.map((s, i) => <li style={`--i:${i}`}><b dir="ltr" data-lx-roll>{s.value}</b><i aria-hidden="true"></i><span>{s.label}</span></li>)}
-        </ul>
-      </div>
-    )}
-  </div>
-</section>
-
-<HomeMore show={['partners']} tone="light" />
-<HomeMore show={['offers', 'compass']} tone="white" />
-<HomeMore show={['grow', 'quiz']} tone="paper" />
-
-{/* شريط اللقاءات بلباس هذا الشكل (نفس شريط صفحة «برامجنا والأخبار»)، بعنوان المرجع ونصه */}
-<FilmLuxe title="من لقاءات النادي" plain />
-
-{/* القيم بلباس صفحة «من نحن» في هذا الشكل: العناوين الأربعة فقط */}
-{about.values.length > 0 && (
-  <section class="lx-sec lx-vals" aria-labelledby="lx-vals" data-lx-tone="deep">
-    <div class="lx-wrap">
-      <p class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</p>
-      <ul class="lx-vl">
-        {about.values.map((v) => <li data-lx-rv>{v.title}</li>)}
-      </ul>
-    </div>
-  </section>
-)}
-
-<HomeMore show={['quotes', 'join', 'faq']} tone="dark" />
-
-<section class="lx-sec lx-adsec" aria-label="إعلانات النادي" data-lx-tone="deep">
-  <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>
-  {ads.length > 0 && (
+{ads.length > 0 && (
+  <section class="lx-sec lx-adsec lx-topads" aria-label="إعلانات النادي" data-lx-tone="dark">
     <div class="lx-wrap">
       <ul class="lx-ads">
         {ads.map((x) => (
@@ -110,7 +73,35 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
         ))}
       </ul>
     </div>
-  )}
+  </section>
+)}
+
+<HomeMore show={['news']} tone="dark" />
+
+<Leader />
+
+{mix === 'all' && <div class="lx-tc" data-lx-tone="dark"><TeamCrowd /></div>}
+
+<section class="lx-sec lx-statement" aria-labelledby="lx-about" data-lx-tone="light">
+  <div class="lx-wrap">
+    <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>نادي التمويل والاستثمار</p>
+    <p class="lx-big" data-lx-words>{about.vision}</p>
+    <a class="lx-more" href={page('about', path)}>تعرّف على النادي</a>
+  </div>
+</section>
+
+{mix === 'all' && <div class="mx-brand" data-lx-tone="light" aria-hidden="true"><BrandArt /></div>}
+<HomeMore show={['partners']} tone="light" />
+<HomeMore show={['offers', 'compass']} tone="white" />
+<HomeMore show={['grow', 'quiz']} tone="paper" />
+
+{/* شريط اللقاءات بلباس هذا الشكل (نفس شريط صفحة «برامجنا والأخبار»)، بعنوان المرجع ونصه */}
+<FilmLuxe title="من لقاءات النادي" plain />
+
+<HomeMore show={['quotes', 'faq']} tone="dark" />
+
+<section class="lx-sec lx-adsec" aria-hidden="true" data-lx-tone="deep">
+  <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>
 </section>
 
 {/* الختام بنص المرجع: «للتعاون مع النادي» وجملته وزر «التواصل والشراكات». بريد النادي الكبير يبقى من تصميم ربى، وروابط الحسابات في القائمة */}
@@ -122,3 +113,4 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
     <p class="hm-after"><a class="lx-more" href={page('contact', path)}>التواصل والشراكات</a></p>
   </div>
 </section>
+</div>

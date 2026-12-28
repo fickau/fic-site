@@ -17,7 +17,7 @@ const path = Astro.url.pathname;
 const all = await loadEvents();
 const t = +todayRiyadh();
 const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
-const past = all.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
+const past = all.filter((e) => +e.date < t).sort((a, b) => Number(a.low) - Number(b.low) || +b.date - +a.date);
 const next = upcoming[0];
 // إعلان المثال (عنوانه بين أقواس أو عليه «(مثال)») لا يظهر: ما فيه محتوى حقيقي
 const sample = (s: string) => /\(مثال\)/.test(s) || /^\s*\[/.test(s);

@@ -16,17 +16,39 @@ const issues = (await getCollection('newsletter')).map((e) => e.data).sort((a, b
     <div class="wrap stack">
       {signup && <div class="signup"><div><h2>اشترك في النشرة</h2><p>يصلك كل عدد جديد على بريدك فور نشره.</p></div><a class="btn" href={signup} rel="noopener">اشترك بالبريد</a></div>}
       {lookOf((await getEntry('site', 'index'))?.data.look) === 'mint' && <div class="mt-nlp"><MintIssue /></div>}
-      <h2 class="h2"><span>الأعداد</span></h2>
-      <ul class="archive">
-        {issues.map((i) => (
-          <li>
-            <span class="i">العدد {i.issue}</span>
-            <a href={page(`newsletter/${i.issue}`, path)}>{i.title}</a>
-            <span class="d">{arDate(i.date)}</span>
-          </li>
-        ))}
-      </ul>
+      {issues[0] && (
+        <a class="nl-now" href={page(`newsletter/${issues[0].issue}`, path)}>
+          <span class="nl-k">أحدث عدد، العدد {issues[0].issue}</span>
+          <strong>{issues[0].title}</strong>
+          <span>{issues[0].summary}</span>
+          <span class="nl-stats">{issues[0].stats.slice(0, 4).map((x) => <span><b>{x.value}</b>{x.label}</span>)}</span>
+          <span class="nl-go">اقرأ العدد</span>
+        </a>
+      )}
+      {issues.length > 1 && (
+        <>
+          <h2 class="h2"><span>الأسابيع السابقة</span></h2>
+          <ul class="nl-past">
+            {issues.slice(1).map((i) => (
+              <li><a href={page(`newsletter/${i.issue}`, path)}><span>العدد {i.issue}، {arDate(i.date)}</span><strong>{i.title}</strong></a></li>
+            ))}
+          </ul>
+        </>
+      )}
       <p class="note">النشرة محتوى تعليمي وتوعوي، وليست توصية أو مشورة استثمارية.</p>
     </div>
   </section>
 </Base>
+
+<style is:global>
+  .site a.nl-now { display: grid; gap: .8rem; padding: clamp(1.25rem, 5vw, 2.75rem); border-radius: 22px; background: var(--emerald); color: var(--white); text-decoration: none; }
+  .nl-now strong { font-size: clamp(1.6rem, 5vw, 2.8rem); line-height: 1.35; }
+  .nl-k { justify-self: start; border-bottom: 4px solid var(--citrus); font-weight: 700; }
+  .nl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; margin-top: .5rem; }
+  .nl-stats > span { display: grid; padding: .8rem; border-radius: 12px; background: rgb(255 255 255 / .1); }
+  .nl-stats b { font-size: 1.6rem; color: var(--citrus); direction: ltr; text-align: end; }
+  .nl-go { justify-self: start; margin-top: .5rem; padding: .7rem 1.6rem; border-radius: 6px; background: var(--citrus); color: var(--on-citrus); font-weight: 700; }
+  .site .nl-past { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .site .nl-past li { margin: 0; padding: 0; border: 0; }
+  .site .nl-past a { display: grid; gap: .4rem; height: 100%; padding: 1.1rem; border: 2px solid var(--citrus); border-radius: 14px; text-decoration: none; color: inherit; }
+</style>

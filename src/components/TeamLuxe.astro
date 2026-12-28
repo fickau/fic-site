@@ -3,7 +3,7 @@
 import { asset } from '../lib/url';
 import PeopleLuxe from './PeopleLuxe.astro';
 import JumpLuxe from './JumpLuxe.astro';
-import MembersLuxe from './MembersLuxe.astro';
+import TeamCrowd from './TeamCrowd.astro';
 const path = Astro.url.pathname;
 ---
 <section class="lx-ahero" aria-labelledby="lx-tt" data-lx-tone="dark">
@@ -16,5 +16,5 @@ const path = Astro.url.pathname;
 
 <JumpLuxe items={[{ id: 'members', t: 'الأعضاء' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }]} />
 
-<MembersLuxe />
+<div class="lx-tc" data-lx-tone="dark"><TeamCrowd /></div>
 <PeopleLuxe />

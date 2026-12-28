@@ -17,15 +17,17 @@
   var dh = draft ? draft.offsetHeight : 0;
   // القائمة الأفقية: في الرئيسية تظهر أول ما يصغر الفيديو (طلب ربى)، وفي غيرها بعد الواجهة الداكنة
   var pinned = !!document.querySelector('.lx-hero');
-  var mark = document.querySelector('.lx-hero, .lx-ahero, .pagehead');
+  // في الرئيسية الواجهة ثابتة، فالمقياس هو الطبقة اللي تمشي فوقها
+  var over = document.querySelector('.lx-over');
+  var mark = over || document.querySelector('.lx-hero, .lx-ahero, .pagehead');
   var hero = mark;
   var tone = function () { return document.querySelector('.site').getAttribute('data-tone') || ''; };
   var past = function () {
     if (!head) return;
     head.classList.toggle('past', window.scrollY > dh);
-    if (!root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? /light|paper/.test(tone()) || hero.getBoundingClientRect().bottom < window.innerHeight * 0.15 || (!pinned && window.scrollY > dh + 24) : true); // وفوق الفاتح يغمق على طول
-    // في الرئيسية: أول ما يخلّص الفيديو تصغيره (نهاية الجزء الثابت من الواجهة). وفي غيرها: بعد الواجهة الداكنة
-    var white = !mark || (pinned ? mark.getBoundingClientRect().bottom <= window.innerHeight + 1 : mark.getBoundingClientRect().bottom <= head.offsetHeight);
+    if (!root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? /light|paper/.test(tone()) || (over ? over.getBoundingClientRect().top < window.innerHeight * 0.15 : hero.getBoundingClientRect().bottom < window.innerHeight * 0.15) || (!pinned && window.scrollY > dh + 24) : true); // وفوق الفاتح يغمق على طول
+    // في الرئيسية: أول ما توصل الطبقة لأعلى الشاشة. وفي غيرها: بعد الواجهة الداكنة
+    var white = !mark || (over ? mark.getBoundingClientRect().top <= head.offsetHeight : mark.getBoundingClientRect().bottom <= head.offsetHeight);
     head.classList.toggle('white', white && (!nav || nav.hidden));
     root.style.setProperty('--lx-headh', head.offsetHeight + 'px');
   };
@@ -416,23 +418,11 @@
       if (fine) { vid.preload = 'auto'; vid.addEventListener('canplaythrough', go, { once: true }); setTimeout(go, 8000); }
       vid.src = vid.getAttribute(tall ? 'data-src-tall' : 'data-src'); // نسخة طولية للجوال
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[es.length - 1].isIntersecting; if (onScreen) run(); else vid.pause(); }).observe(vid.closest('.lx-hero') || vid);
+      // الواجهة ثابتة فتبقى «على الشاشة» وهي مغطاة: نوقف الفيديو لما تغطيها الصفحة
+      var cover = document.querySelector('.lx-over');
+      if (cover) window.addEventListener('scroll', function () { var h = cover.getBoundingClientRect().top <= 0; if (h === held) return; held = h; if (h) vid.pause(); else run(); }, { passive: true });
       run();
     }
-  }
-
-  // ---------- الواجهة: الفيديو يصغر شوي والعنوان يطلع مع النزول ----------
-  var hsec = document.querySelector('.lx-hero'), hm = document.querySelector('[data-lx-hmedia]'), hc = document.querySelector('[data-lx-hcopy]');
-  if (hsec && hm) {
-    var hTick = false;
-    var hMove = function () {
-      hTick = false;
-      var r = hsec.getBoundingClientRect(), span = Math.max(1, r.height - window.innerHeight);
-      var p = Math.min(1, Math.max(0, -r.top / span));
-      hm.style.transform = 'scale(' + (1 - 0.2 * p) + ')';
-      hm.style.setProperty('--lx-c', p);
-    };
-    window.addEventListener('scroll', function () { if (!hTick) { hTick = true; requestAnimationFrame(hMove); } }, { passive: true });
-    hMove();
   }
 
   // ---------- الكلمات والشريط ----------

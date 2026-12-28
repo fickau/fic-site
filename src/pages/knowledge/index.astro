@@ -3,60 +3,18 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import { getCollection, getEntry } from 'astro:content';
 import { page } from '../../lib/url';
-import { arDate, minutesRead } from '../../lib/format';
-import { asset } from '../../lib/url';
+import Books from '../../components/Books.astro';
 import { lookOf } from '../../lib/looks';
 import ResearchLuxe from '../../components/ResearchLuxe.astro';
 const path = Astro.url.pathname;
 const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
-const kinds = [['بحث', 'الأبحاث', 'research'], ['تقرير', 'التقارير', 'reports'], ['مقال', 'المقالات', 'articles']] as const;
-const used = kinds.filter(([k]) => all.some((a) => a.data.kind === k));
-// حقول البطاقة مطابقة لبطاقات شكل «فخم» (ResearchLuxe.astro): من أعدّ ومن أشرف، وزر القراءة، وتنزيل الملف
-const READ = { 'بحث': 'اقرأ البحث', 'تقرير': 'اقرأ التقرير', 'مقال': 'اقرأ المقال' } as const;
 const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
 {luxe ? <ResearchLuxe /> :
 <Base title="الأبحاث" description="أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.">
   <PageHead text="الأبحاث" stretched="الأبحـــاث" lead="أبحاث وتقارير ومقالات يكتبها أعضاء النادي." />
   {all.length === 0 && <section class="band"><div class="wrap"><p class="note">لا يوجد محتوى منشور حاليًا.</p></div></section>}
-  {used.length > 1 && (
-    <div class="wrap catbar" data-tabs>
-      <div class="cats" role="tablist" aria-label="فئات المعرفة">
-        <a role="tab" href="#all" aria-selected="true" aria-controls={used.map(([, , id]) => `kind-${id}`).join(' ')}>الكل <span class="num">{all.length}</span></a>
-        {used.map(([k, label, id]) => <a role="tab" href={`#kind-${id}`} aria-selected="false" aria-controls={`kind-${id}`}>{label} <span class="num">{all.filter((a) => a.data.kind === k).length}</span></a>)}
-      </div>
-    </div>
-  )}
-  {kinds.map(([k, label, id]) => {
-    const items = all.filter((a) => a.data.kind === k);
-    return items.length > 0 && (
-      <section class="band" id={`kind-${id}`}>
-        <div class="wrap stack">
-          <h2 class="h2"><span>{label}</span></h2>
-          <div class="kgrid">
-            {items.map(({ id, data: a }) => (
-              <article class="kc">
-                <span class="kind">{a.kind}</span>
-                <h3><a href={page(`knowledge/${id}`, path)}>{a.title}</a></h3>
-                <p class="meta">
-                  {a.author && <span>{a.author}</span>}
-                  <span>{arDate(a.date)}</span>
-                  {a.readingMinutes && <span>{minutesRead(a.readingMinutes)}</span>}
-                </p>
-                {(a.authors.length > 0 || a.supervisors.length > 0) && (
-                  <dl class="kc-by">
-                    {a.authors.length > 0 && <div><dt>إعداد وكتابة</dt><dd>{a.authors.map((p) => p.name).join('، ')}</dd></div>}
-                    {a.supervisors.length > 0 && <div><dt>تحت إشراف</dt><dd>{a.supervisors.map((p) => p.name).join('، ')}</dd></div>}
-                  </dl>
-                )}
-                <p class="kc-ac"><a href={page(`knowledge/${id}`, path)} aria-label={`${READ[a.kind]}: ${a.title}`}>{READ[a.kind]}</a>{a.pdf && <a href={asset(a.pdf, path)} download aria-label={`تنزيل الملف (PDF): ${a.title}`}>تنزيل الملف (PDF)</a>}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  })}
+  {all.length > 0 && <section class="band"><div class="wrap"><Books /></div></section>}
   <section class="band"><div class="wrap stack">
     <p class="also"><strong>استكشف أيضًا:</strong> <a href={page('newsletter', path)}>النشرة الأسبوعية</a>، <a href={page('events', path)}>برامجنا والأخبار</a></p>
     <p class="note">المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.</p>

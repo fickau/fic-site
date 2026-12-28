@@ -2,18 +2,15 @@
 // الصفحة الرئيسية بالشكل العصري المعتمد لكل الموقع. خطوط الهوية وألوانها فقط، بلا قوالب العروض:
 // لوحة خضراء بزوايا واسعة، أوزان خط أخف، مساحات أوسع، ومثال ادخار يتحرك مع الزائر.
 import Base from '../layouts/Base.astro';
-import Tracks from '../components/Tracks.astro';
 import Dated from '../components/Dated.astro';
 import Icon from '../components/Icon.astro';
-import PartnerList from '../components/PartnerList.astro';
 import Faq from '../components/Faq.astro';
 import Grow from '../components/Grow.astro';
 import Film from '../components/FilmModern.astro';
-import Now from '../components/Now.astro';
 import Quotes from '../components/Quotes.astro';
-import Gets from '../components/Gets.astro';
 import RiseLine from '../components/RiseLine.astro';
 import Board from '../components/Board.astro';
+import HeroGo from '../components/HeroGo.astro';
 import Market from '../components/Market.astro';
 import Compass from '../components/Compass.astro';
 import Mark from '../components/Mark.astro';
@@ -36,7 +33,6 @@ import HomeMint from '../components/HomeMint.astro';
 import HomePeak from '../components/HomePeak.astro';
 import HomePeakCalm from '../components/HomePeakCalm.astro';
 import Leader from '../components/Leader.astro';
-import Values from '../components/Values.astro';
 import { ideasOn } from '../lib/looks';
 import Honors from '../components/Honors.astro';
 import Notice from '../components/Notice.astro';
@@ -84,9 +80,9 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
           <span aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
         </h1>
         <p class="m-hook">{about.vision}</p>
+        <HeroGo />
       </div>
     </div>
-    <Now />
   </section>
   <div class="m-board"><Board skip={nextEvent?.slug} /></div>
   <Market />
@@ -123,36 +119,17 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
             </div>
           </article>
         )}
-        {articles.length > 0 && (
-          <article class="m-card">
-            <h3>المعرفة</h3>
-            <p>أبحاث وتقارير ومقالات يكتبها أعضاء النادي.</p>
-            <ul class="m-rows">{articles.map((x, i) => <li style={`--k:${i}`}><Mark name="search" /><a href={page(`knowledge/${x.id}`, path)}>{x.data.title}</a></li>)}</ul>
-            <a class="m-go" href={page('knowledge', path)}>كل الأبحاث والتقارير</a>
-          </article>
-        )}
       </div>
     </div>
   </section>
-
-  <Film />
 
   <section class="m-sec">
     <div class="wrap"><Compass /></div>
   </section>
 
-  {stats.length > 0 && (
-    <section class="m-sec tint">
-      <div class="wrap m-split">
-        <div class="m-intro">
-          <h2 class="m-h2">أرقامنا</h2>
-          <p class="m-lead">{about.mission}</p>
-        </div>
-        <ul class="m-nums">{stats.map((s) => <li data-rv><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>
-      </div>
-      {partners.length > 0 && <div class="wrap m-with"><h3>جهات تعاون معها النادي</h3><PartnerList /></div>}
-    </section>
-  )}
+  <Film />
+
+  <HomeMore show={['partners']} />
 
   <section class="m-sec" id="calc">
     <div class="wrap"><Grow /></div>
@@ -160,21 +137,7 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
     <HomeMore show={['quiz']} />
   </section>
 
-  <Values />
-
   <Quotes />
-
-  <section class="m-sec">
-    <div class="wrap m-tracks">
-      <div class="m-row">
-        <h2 class="m-h2">العضويات</h2>
-        <p>ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.</p>
-      </div>
-      <Gets chips />
-      <Tracks compact />
-      <p class="m-after"><a class="btn dark" href={page('membership', path)}>تفاصيل العضويات والتقديم</a></p>
-    </div>
-  </section>
 
   {about.faq.length > 0 && (
     <section class="m-sec top0" id="faq">

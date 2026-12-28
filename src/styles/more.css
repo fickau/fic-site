@@ -122,3 +122,6 @@ html.look-rise .site main .rs-flow > .hm + .hm { border-top: 0; padding-top: 0; 
 /* «الخط»: القسم المشترك بعرض أقسام الرئيسية وإيقاعها، ومحتواه داخل الهامش (‎.wrap) فيمر الخط بجانبه */
 html.look-line .site main .ln-home > .hm { padding-inline: 0; padding-block: clamp(4rem, 8vw, 7rem) 0; }
 html.look-line .site.t-modern main .ln-home .hm .h2 { font-size: clamp(2.125rem, 1.4rem + 3vw, 4rem); line-height: 1.25; }
+
+/* بطاقة وحدة تاخذ العرض كله */
+.hm-two > :only-child, html .m-bento > :only-child { grid-column: 1 / -1; }

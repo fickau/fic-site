@@ -12,11 +12,10 @@ import { dims } from '../lib/img';
 import { loadHome } from '../lib/home';
 import { piece, launchPath, bigHex } from '../lib/brand';
 import Leader from './Leader.astro';
-import Now from './Now.astro';
 import Board from './Board.astro';
+import HeroGo from './HeroGo.astro';
 import Market from './Market.astro';
 import Dated from './Dated.astro';
-import Gets from './Gets.astro';
 import HomeMore from './HomeMore.astro';
 const path = Astro.url.pathname;
 const { about, tracks, settings, pastEvents } = await loadHome();
@@ -53,7 +52,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
     </div>
     <div class="br-under">
       <p class="br-lead">{about.vision}</p>
-      <Now />
+      <HeroGo />
     </div>
   </section>
 
@@ -91,41 +90,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
 
   <HomeMore show={['offers', 'compass']} />
 
-  <section class="vals br-vals" id="values" aria-labelledby="br-vh">
-    <svg class="br-bg far" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><path id="br-hx" d={bigHex} /></defs><use href="#br-hx" transform="translate(120 60) rotate(12) scale(2.6)" /><use href="#br-hx" transform="translate(980 -90) rotate(-8) scale(3.4)" /><use href="#br-hx" transform="translate(620 640) rotate(20) scale(2.2)" /></svg>
-    <div class="wrap">
-      <h2 id="br-vh">قيمنا</h2>
-      <ul>{about.values.map((v) => <li><span>{v.title}</span></li>)}</ul>
-    </div>
-  </section>
-
-  {stats.length > 0 && <section class="br-num" aria-labelledby="br-nh">
-    <div class="br-in">
-      <h2 id="br-nh"><i class="br-st" aria-hidden="true"></i><span>أرقامنا</span></h2>
-      <p class="br-sub">{about.mission}</p>
-      <ul class="br-figs">{stats.map((s) => <li><b>{s.value}</b><span>{s.label}</span></li>)}</ul>
-    </div>
-  </section>}
-
   <HomeMore show={['partners', 'grow', 'quiz', 'quotes']} />
-
-  <section class="br-join" aria-labelledby="br-jh">
-    <div class="br-in">
-      <h2 id="br-jh"><i class="br-st" aria-hidden="true"></i><span>العضويات</span></h2>
-      <p class="br-sub">ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.</p>
-      <Gets chips />
-      <ul class="br-tix">
-        {tracks.map((t) => <li class:list={{ ap: t.open && t.formUrl }}><a href={page('membership', path) + `#track-${t.code}`}>
-          {t.members && <span class="br-tab"><b>{t.members}</b> {members(t.members)}</span>}
-          <strong>{t.name}</strong>
-          <span class="s">{t.audience}</span>
-          {!(t.open && t.formUrl) && <span class="c">التقديم مغلق حاليًا</span>}
-          {PIECE[t.code as keyof typeof PIECE] && <span class="br-stub" aria-hidden="true">{pieces.filter((p) => p.k === PIECE[t.code as keyof typeof PIECE]).map((p) => <svg viewBox={p.box} width={p.w} height={p.h} focusable="false"><use href={`#br-g-${p.k}`} /></svg>)}</span>}
-        </a>{t.open && t.formUrl && <a class="br-a br-ap" href={t.formUrl} rel="noopener">قدّم على {t.name}</a>}</li>)}
-      </ul>
-      <p class="br-act"><a class="br-btn" href={page('membership', path)}><i class="br-tri" aria-hidden="true"></i>تفاصيل العضويات والتقديم</a></p>
-    </div>
-  </section>
 
   <HomeMore show={['faq', 'end']} />
   <Dated />

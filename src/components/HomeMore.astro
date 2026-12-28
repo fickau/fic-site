@@ -46,7 +46,7 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
   </section>
 )}
 
-{on('offers') && (evOffer || articles.length > 0) && (
+{on('offers') && evOffer && (
   <section class="sec hm hm-offers" data-lx-tone={tone}>
     <div class="wrap">
       <div class="hm-row">
@@ -59,14 +59,6 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
             <h3>{evOffer.title}</h3>
             <p>لقاءات وورش مع جهات ومختصين في المال والاستثمار.</p>
             <a class="hm-go" href={page(evOffer.href, path)}>{evOffer.cta}</a>
-          </article>
-        )}
-        {articles.length > 0 && (
-          <article class="panel hm-card">
-            <h3>المعرفة</h3>
-            <p>أبحاث وتقارير ومقالات يكتبها أعضاء النادي.</p>
-            <ul class="hm-rows">{articles.map((x) => <li><a href={page(`knowledge/${x.id}`, path)}>{x.data.title}</a></li>)}</ul>
-            <a class="hm-go" href={page('knowledge', path)}>كل الأبحاث والتقارير</a>
           </article>
         )}
       </div>
@@ -93,7 +85,7 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
   </section>
 )}
 
-{on('partners') && stats.length > 0 && partners.length > 0 && (
+{on('partners') && partners.length > 0 && (
   <section class="sec hm hm-part" data-lx-tone={tone}>
     <div class="wrap"><div class="hm-with"><h3>جهات تعاون معها النادي</h3><PartnerList /></div></div>
   </section>

@@ -10,6 +10,8 @@ const VARIANTS = [
   { look: 'rise', dir: 'rise', name: 'السهم' },
   { look: 'line', dir: 'line', name: 'الخط' },
   { look: 'brand', dir: 'identity', name: 'الهوية' },
+  { look: 'duo', dir: 'duo', name: 'الفيديو × فخم' },
+  { look: 'all', dir: 'all', name: 'الدمج الكلي' },
 ];
 for (const v of VARIANTS) {
   const OUT = `dist-${v.dir}`;
