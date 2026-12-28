@@ -18,7 +18,7 @@ const issues = (await getCollection('newsletter')).map((e) => e.data).sort((a, b
       {lookOf((await getEntry('site', 'index'))?.data.look) === 'mint' && <div class="mt-nlp"><MintIssue /></div>}
       {issues[0] && (
         <a class="nl-now" href={page(`newsletter/${issues[0].issue}`, path)}>
-          <span class="nl-k">عدد هذا الأسبوع، العدد {issues[0].issue}</span>
+          <span class="nl-k">أحدث عدد، العدد {issues[0].issue}</span>
           <strong>{issues[0].title}</strong>
           <span>{issues[0].summary}</span>
           <span class="nl-stats">{issues[0].stats.slice(0, 4).map((x) => <span><b>{x.value}</b>{x.label}</span>)}</span>
