@@ -15,6 +15,7 @@ import BrandArt from './BrandArt.astro';
 import TeamCrowd from './TeamCrowd.astro';
 import { mixOf } from '../lib/looks';
 import Board from './Board.astro';
+import HeroGo from './HeroGo.astro';
 import Market from './Market.astro';
 import { iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
@@ -46,8 +47,8 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
       <span class="l" aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
     </h1>
     {mix && <p class="mx-hook">{about.vision}</p>}
+    <HeroGo />
   </div>
-  {/* «الآن في النادي» سطر على حافة الواجهة: أول شيء يراه الزائر، ويحل محل زر الانضمام القديم في الرأس */}
   </div>
 </section>
 

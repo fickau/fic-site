@@ -12,6 +12,7 @@ import { loadEvents } from '../lib/events';
 import { rise, cart, walker, seat, heights, CAP, type Pt } from '../lib/rise';
 import Leader from './Leader.astro';
 import Board from './Board.astro';
+import HeroGo from './HeroGo.astro';
 import Market from './Market.astro';
 import HomeMore from './HomeMore.astro';
 const path = Astro.url.pathname;
@@ -65,6 +66,7 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
       <div class="rs-say" data-rs-say>
         <h1 class="title rs-h1" aria-label="جيلٌ واعٍ، اقتصادٌ مزدهر">{lines.map((l, i) => <><span class="rs-l" style={`--w:${i}`} aria-hidden="true">{l.split(' ').map((w, k) => <>{k ? ' ' : ''}<span>{w}</span></>)}</span>{i ? '' : ' '}</>)}</h1>
         <p class="rs-lead">{about.vision}</p>
+        <HeroGo />
       </div>
     </section>
     <div class="rs-tick"><Board skip={nextEvent?.slug} /></div>
