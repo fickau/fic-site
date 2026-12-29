@@ -153,14 +153,14 @@ html.look-crowd .cr-news .board.live::after { background: var(--cr-deep); }
 .site .cr-key button:hover { background: var(--cr-soft); } .site .cr-key button[aria-pressed="true"] { background: var(--cr-deep); color: var(--g); }
 .cr-tracks { padding: clamp(4rem, 8vw, 7.5rem) var(--cr-x) clamp(4rem, 7vw, 6.5rem); }
 .site .cr-big { display: flex; align-items: center; gap: .1em .35em; margin: 0; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.75rem); line-height: 1.25; font-weight: 700; color: var(--cr-deep); text-wrap: balance; }
-.cr-big b { font: 800 clamp(6.5rem, 3rem + 13vw, 15rem)/.86 var(--latin); letter-spacing: -.06em; direction: ltr; } .cr-big span { max-width: 9em; }
+.cr-big b { font: 700 clamp(6.5rem, 3rem + 13vw, 15rem)/.86 var(--text); letter-spacing: -.06em; direction: ltr; } .cr-big span { max-width: 9em; }
 .cr-tracks ul { list-style: none; margin: clamp(2.5rem, 5vw, 4.5rem) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 3.5vw, 4rem); --u: calc(min(44.5vw, 860px) / 651); }
 @media (min-width: 1000px) { .cr-tracks { display: grid; } .cr-tracks > * { grid-area: 1 / 1; } .site .cr-tracks ul { margin-top: 0; } .site .cr-tracks h2 { align-self: start; justify-self: end; width: calc((100% - 7vw) * .4651 + 3.5vw); font-size: clamp(2rem, 3.6vw, 4rem); } }
 .site .cr-tracks li a { display: flex; flex-direction: column; height: 100%; color: var(--cr-deep); text-decoration: none; }
 .cr-pad { display: flex; align-items: flex-end; justify-content: flex-start; flex: 1 0 auto; padding-bottom: 1.1rem; border-bottom: 6px solid var(--cr-deep); margin-bottom: 1.25rem; }
 .cr-pad svg { width: calc(var(--gw) * var(--u)); height: auto; }
 .cr-tracks :is(h2, h3, p) { position: relative; z-index: 1; } .cr-tracks p { margin: 0; } .cr-tracks .n { display: flex; align-items: baseline; gap: .6rem; font-weight: 500; font-size: 1.125rem; }
-.cr-tracks .n b { font: 800 clamp(3.5rem, 2rem + 4vw, 6rem)/1 var(--latin); letter-spacing: -.05em; direction: ltr; }
+.cr-tracks .n b { font: 700 clamp(3.5rem, 2rem + 4vw, 6rem)/1 var(--text); letter-spacing: -.05em; direction: ltr; }
 .site .cr-tracks h3 { margin: .6rem 0 .3rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); font-weight: 700; line-height: 1.35; color: var(--cr-deep); }
 .site .cr-tracks a:is(:hover, :focus-visible) h3 { text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--citrus); text-underline-offset: .3em; }
 .cr-tracks .d { line-height: 1.75; max-width: 26em; min-height: 5.25em; }
@@ -354,7 +354,7 @@ html.look-crowd .site main .archive li .i { font-weight: 700; color: var(--cr-de
 html.look-crowd .site main .archive li strong { display: inline-block; margin-bottom: .3rem; font-size: clamp(1.25rem, 1.1rem + .7vw, 1.75rem); line-height: 1.45; color: var(--cr-deep); }
 html.look-crowd .site main .archive li:first-child { background: var(--citrus); border: 0; padding: clamp(1.25rem, 3vw, 2.25rem); margin-bottom: 4.75rem; color: var(--cr-oc); rotate: -.5deg; } html.look-crowd .site main .archive li:first-child :is(.i, strong, a, span) { color: var(--cr-oc); } html.look-crowd .site main .archive li:first-child .i::before { background: var(--cr-oc) !important; } html.look-crowd .site main .archive li:first-child::after { content: ""; position: absolute; top: calc(100% - 1px); inset-inline: 16%; height: 3.6rem; border-inline: 10px solid var(--citrus); }
 @media (max-width: 760px) { html.look-crowd .site main .archive li .i { display: flex; align-items: center; gap: .6rem; } html.look-crowd .site main .archive li .i::before { width: 1.1rem; height: 1.8rem; margin: 0; } }
-html.look-crowd .site main .tiles b :is(span, .odo span) { font: inherit; color: inherit; letter-spacing: inherit; } html.look-crowd .site main .tiles b { font-family: var(--latin); }
+html.look-crowd .site main .tiles b :is(span, .odo span) { font: inherit; color: inherit; letter-spacing: inherit; } html.look-crowd .site main .tiles b { font-family: var(--text); }
 /* التواصل: كل قناة سطر كبير، وقيمة الشريك أعمدة يقف فوقها عضو */
 html.look-crowd .site main .kv { border: 0; border-top: 3px solid var(--cr-deep); } html.look-crowd .site main .kv:last-child { border-bottom: 3px solid var(--cr-deep); } html.look-crowd .site main .kv a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.1875rem; font-weight: 700; color: var(--cr-deep); }
 html.look-crowd .site main .corner { padding: 3.25rem 0 0; border-bottom: 0; } html.look-crowd .site main .corner::after { content: none; } html.look-crowd .site main .corner::before { content: ""; border: 0; inset: 0 0 auto; width: auto; height: 2.7rem; border-bottom: 6px solid var(--cr-deep); background: linear-gradient(var(--green), var(--green)); -webkit-mask: var(--fig) 100% 0 / 1.35rem 2.3rem no-repeat, linear-gradient(black, black) 0 100% / 100% 6px no-repeat; mask: var(--fig) 100% 0 / 1.35rem 2.3rem no-repeat, linear-gradient(black, black) 0 100% / 100% 6px no-repeat; }

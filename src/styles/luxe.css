@@ -132,7 +132,7 @@ html.look-luxe .lx-goals { background: transparent; }
 html.look-luxe .lx-gl { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1px; background: rgba(211, 230, 190, .14); border: 1px solid rgba(211, 230, 190, .14); border-radius: 1.25rem; overflow: hidden; }
 html.look-luxe .lx-gl li { background: var(--lx-ink); padding: clamp(1.75rem, 4vw, 2.75rem); display: grid; gap: 1.25rem; align-content: start; transition: background-color .5s var(--lx-ease); }
 html.look-luxe .lx-gl li:hover { background: color-mix(in srgb, var(--emerald) 45%, var(--lx-ink)); }
-html.look-luxe .lx-gl .n { font-family: var(--latin); font-weight: 700; font-size: clamp(2.6rem, 1.8rem + 2.5vw, 4rem); line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--citrus); }
+html.look-luxe .lx-gl .n { font-family: var(--text); font-weight: 700; font-size: clamp(2.6rem, 1.8rem + 2.5vw, 4rem); line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--citrus); }
 html.look-luxe .lx-gl p { margin: 0; font-size: clamp(1.1rem, 1rem + .4vw, 1.35rem); line-height: 1.8; color: #fff; }
 /* «لماذا تنضم إلينا؟»: العنوان سطر والوصف تحته */
 html.look-luxe .lx-why .lx-gl p b { display: block; margin-bottom: .35rem; font-size: clamp(1.3rem, 1.1rem + .7vw, 1.7rem); line-height: 1.4; color: var(--citrus); }
@@ -175,7 +175,7 @@ html.look-luxe .lx-bl a:hover, html.look-luxe .lx-bl a:focus-visible { transform
 html.look-luxe .lx-bl .c { font-family: var(--latin); font-size: .8rem; letter-spacing: .22em; color: rgba(255, 255, 255, .75); }
 html.look-luxe .lx-bl b { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); }
 html.look-luxe .lx-bl small { color: rgba(255, 255, 255, .8); line-height: 1.8; font-size: .98rem; }
-html.look-luxe .lx-bl .n { color: rgba(255, 255, 255, .8); } html.look-luxe .lx-bl .n em { font-style: normal; font-family: var(--latin); font-weight: 700; font-size: 1.5rem; color: #fff; }
+html.look-luxe .lx-bl .n { color: rgba(255, 255, 255, .8); } html.look-luxe .lx-bl .n em { font-style: normal; font-family: var(--text); font-weight: 700; font-size: 1.5rem; color: #fff; }
 html.look-luxe .lx-bl .go { margin-top: .5rem; font-weight: 700; } html.look-luxe .lx-bl .go::after { content: " ←"; color: var(--citrus); }
 
 /* صفحتا مجلس الخبراء وشبكة الخريجين */
@@ -505,7 +505,7 @@ html.look-luxe .tk dl { margin: .5rem 0 .25rem; display: grid; gap: .35rem; }
 html.look-luxe .tk dl div { display: flex; gap: .75rem; } html.look-luxe .tk dt { color: color-mix(in srgb, var(--pastel) 25%, var(--white)); } html.look-luxe .tk dd { margin: 0; font-weight: 500; }
 html.look-luxe .tk .s { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 6.25rem; border-radius: 0 0 1.1rem 1.1rem; background: var(--pastel); color: var(--on-citrus); transform-origin: 100% 0; -webkit-mask: radial-gradient(circle var(--r) at 0 0, transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 0, transparent 98%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--r) at 0 0, transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 0, transparent 98%, #000) 100% 0 / 51% 100% no-repeat; }
 html.look-luxe .tk .s::before { content: ""; position: absolute; top: 0; inset-inline: 1.2rem; border-top: 2px dashed color-mix(in srgb, var(--emerald) 55%, transparent); }
-html.look-luxe .tk .d { margin: 0; display: grid; line-height: 1.3; font-weight: 700; } html.look-luxe .tk .d b { font-family: var(--latin); font-size: 2.1rem; line-height: 1.1; }
+html.look-luxe .tk .d { margin: 0; display: grid; line-height: 1.3; font-weight: 700; } html.look-luxe .tk .d b { font-family: var(--text); font-size: 2.1rem; line-height: 1.1; }
 html.look-luxe .site .tk .go { padding: .6rem 1.1rem; border-radius: 99px; background: var(--emerald); color: #fff; font-weight: 700; font-size: .95rem; text-decoration: none; }
 html.look-luxe .site .tk a.go:is(:hover, :focus-visible) { background: var(--lx-ink); }
 html.look-luxe .site .tk.eg .go { background: transparent; color: var(--on-citrus); border: 1px dashed currentColor; }

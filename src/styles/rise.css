@@ -190,7 +190,7 @@ html.look-rise .site .rs-film :focus-visible { outline: 3px solid var(--white); 
 
 /* الأدراج */
 .rs-gates { list-style: none; margin: 0; padding: 0; } .site .rs-gates a { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem 0; color: var(--ink); text-decoration: none; border-top: 1px solid var(--rs-line); }
-.rs-gates b { font: 700 2.5rem/1 var(--latin); color: var(--head); font-variant-numeric: tabular-nums; } .dm .rs-gates b { color: var(--citrus); } .rs-gates span { display: grid; line-height: 1.6; } .rs-gates strong { font-size: 1.1875rem; color: var(--head); } .rs-gates em { font-style: normal; color: var(--muted); } .rs-gates small { font-size: 1rem; }
+.rs-gates b { font: 700 2.5rem/1 var(--text); color: var(--head); font-variant-numeric: tabular-nums; } .dm .rs-gates b { color: var(--citrus); } .rs-gates span { display: grid; line-height: 1.6; } .rs-gates strong { font-size: 1.1875rem; color: var(--head); } .rs-gates em { font-style: normal; color: var(--muted); } .rs-gates small { font-size: 1rem; }
 .site .rs-gates a:hover strong { text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 2px; text-underline-offset: .3em; }
 /* حالة التقديم أو رابطه تحت كل مسار (نفس حقول بطاقات العضوية في كل الأشكال) */
 .rs-gates li { border-top: 1px solid var(--rs-line); padding-bottom: .5rem; } .site .rs-gates li > a:first-child { border-top: 0; padding-bottom: .25rem; }
