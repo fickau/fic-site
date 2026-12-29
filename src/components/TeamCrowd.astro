@@ -1,19 +1,20 @@
 ---
-// «أعضاء النادي»: صورة جماعية مرتبة. القيادة في الصف الأول بأسمائها، وخلفها قادة الأقسام واللجان، ثم الأعضاء أبجديًا في صفوف متساوية (ملاحظات حازم، 29 ديسمبر: كانوا مفرقين ومبعثرين، والقيادة تنضاف للقائمة).
+// «أعضاء النادي»: صفوف متساوية، وكل المجسمات بمقاس ولون واحد، والقيادة منهم بلا تكبير (طلب عبدالرحمن، 29 ديسمبر). ترتيبهم: القيادة، ثم قادة الأقسام واللجان، ثم الأعضاء أبجديًا (ملاحظات حازم: كانوا مبعثرين، والقيادة تنضاف للقائمة).
 // البحث يقرأ من أول كل كلمة في الاسم (بلا «ال» وبلا فرق بين الهمزات)، والنتائج تطلع أسماء تحت الخانة، واختيار اسم ينزل لمجسمه.
 // الأسماء من src/content/members (الأسماء فقط) والهيكلة والمجالس (src/lib/members.ts). بلا جافاسكربت تظهر الأسماء قائمة.
-// كل شكل يلبسه لباسه بمتغيرات --tc-* على .tc: --tc-bg الأرضية، --tc-ink النص، --tc-a الأعضاء، --tc-b قادة الأقسام، --tc-c القيادة، --tc-on المجسم المختار، --tc-tag و--tc-tag-ink لوحة الاسم.
+// كل شكل يلبسه لباسه بمتغيرات --tc-* على .tc: --tc-bg الأرضية، --tc-ink النص، --tc-a المجسمات، --tc-on المجسم المختار، --tc-tag و--tc-tag-ink لوحة الاسم.
 import { roster } from '../lib/members';
 const { lead, heads, rest } = await roster();
+const everyone = [...lead, ...heads, ...rest];
 // الصف الأخير في الوسط على كل مقاس: أول واحد فيه يبدأ من العمود المناسب (الصف الكامل c، والذي بعده c-1)
 const tail = ([[8, '(max-width: 699px)'], [14, '(min-width: 700px) and (max-width: 1099px)'], [20, '(min-width: 1100px)']] as const).map(([c, mq]) => {
-  let left = rest.length, full = true;
+  let left = everyone.length, full = true;
   while (left > (full ? c : c - 1)) { left -= full ? c : c - 1; full = !full; }
-  return `@media ${mq}{.site .tc-3 > .tc-m:nth-child(${rest.length - left + 1}){grid-column:${c - left + 1} / span 2}}`;
+  return `@media ${mq}{.site .tc-3 > .tc-m:nth-child(${everyone.length - left + 1}){grid-column:${c - left + 1} / span 2}}`;
 }).join('');
 const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m.role}` : m.name);
 ---
-{rest.length > 0 && (
+{everyone.length > 0 && (
   <section class="tc" id="members" aria-labelledby="tc-h" data-tc>
     <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs><g id="tc-g"><path d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q-9.7 0-9.9-2.6L-8.1-14C-7.2-21-5-25 0-25Z" /><circle cy="-33" r="7" /><path class="s" d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q3.6-12 0-25ZM0-40A7 7 0 0 1 0-26A10.6 10.6 0 0 0 0-40Z" /></g></defs></svg>
     <div class="tc-in">
@@ -25,18 +26,12 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
         <ul class="tc-o" data-tc-out hidden></ul>
       </form>
       <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
-        <div class="tc-1">
-          {lead.map((m) => <button type="button" class="tc-m l" data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#tc-g" /></svg><span aria-hidden="true"><b>{m.name}</b>{m.role && <small>{m.role}</small>}</span></button>)}
-        </div>
-        <div class="tc-2">
-          {heads.map((m) => <button type="button" class="tc-m h" data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#tc-g" /></svg></button>)}
-        </div>
         <div class="tc-3">
-          {rest.map((m) => <button type="button" class="tc-m" data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#tc-g" /></svg></button>)}
+          {everyone.map((m) => <button type="button" class="tc-m" data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#tc-g" /></svg></button>)}
         </div>
       </div>
       <style is:inline set:html={tail}></style>
-      <noscript><ul class="tc-all" lang="ar">{[...lead, ...heads, ...rest].map((m) => <li>{label(m)}</li>)}</ul></noscript>
+      <noscript><ul class="tc-all" lang="ar">{everyone.map((m) => <li>{label(m)}</li>)}</ul></noscript>
     </div>
     <span class="tc-tag" aria-hidden="true" data-tc-tag></span>
   </section>
@@ -49,15 +44,10 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   .tc h2 { margin: 0; color: inherit; font-weight: 700; font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem); line-height: 1.3; }
   .tc header p { margin: .35rem 0 0; font-size: 1.125rem; line-height: 1.7; color: inherit; } .tc header p[hidden] { display: none; }
   /* الصورة الجماعية: كل صف في الوسط، والصف الثاني يقف بين اثنين من الأول */
-  .tc-f { display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); margin-top: clamp(1.75rem, 4vw, 2.75rem); --c: 8; --h: 40px; }
-  .tc-1 { display: flex; justify-content: center; align-items: start; gap: .5rem clamp(.75rem, 5vw, 4rem); }
-  .tc-2 { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem clamp(.35rem, 1.6vw, 1.25rem); }
+  .tc-f { margin-top: clamp(1.75rem, 4vw, 2.75rem); --c: 8; --h: 40px; }
   .tc-3 { display: grid; grid-template-columns: repeat(calc(var(--c) * 2), minmax(0, 1fr)); row-gap: .3rem; }
   .site .tc-m { all: unset; box-sizing: border-box; position: relative; display: grid; grid-column: span 2; justify-items: center; align-content: end; padding: .3rem .1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .tc .tc-m svg { display: block; height: var(--h); width: auto; aspect-ratio: 24 / 42; overflow: visible; transform-origin: 50% 100%; fill: var(--tc-a, var(--green)); pointer-events: none; }
-  .tc .tc-m.h { --h: 54px; min-width: 2.6rem; } .tc .tc-m.h svg { fill: var(--tc-b, var(--emerald)); }
-  .tc .tc-m.l { --h: clamp(84px, 9vw, 116px); flex: 0 1 15rem; align-content: start; gap: .6rem; text-align: center; } .tc .tc-m.l svg { fill: var(--tc-c, var(--emerald)); }
-  .tc-m.l span { display: grid; gap: .1rem; } .tc-m.l b { font-size: clamp(.9rem, .8rem + .5vw, 1.2rem); font-weight: 700; line-height: 1.45; } .tc-m.l small { order: -1; font-size: clamp(.78rem, .74rem + .2vw, .95rem); line-height: 1.5; }
   .tc-d .s { opacity: .22; fill: var(--tc-shade, var(--on-citrus)); }
   .site .tc-m.on { z-index: 1; } .tc .tc-m.on svg { fill: var(--tc-on, var(--citrus)); transform: scale(1.18); }
   .site .tc-m:focus-visible { outline: 3px solid var(--_ink); outline-offset: -1px; border-radius: 6px; }
@@ -82,8 +72,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   /* الصفوف متبادلة: صف كامل ثم صف أقل بواحد يقف بين الاثنين، بحسب عدد الأعمدة */
   @media (max-width: 699px) { .site .tc-3 > .tc-m:nth-child(15n + 9) { grid-column: 2 / span 2; } }
   @media (min-width: 700px) and (max-width: 1099px) { .tc-f { --c: 14; --h: 48px; } .site .tc-3 > .tc-m:nth-child(27n + 15) { grid-column: 2 / span 2; } }
-  @media (min-width: 1100px) { .tc-f { --c: 20; --h: 56px; } .tc .tc-m.h { --h: 72px; min-width: 3.4rem; } .site .tc-3 > .tc-m:nth-child(39n + 21) { grid-column: 2 / span 2; } .tc-all { columns: 5 11rem; } }
-  @media (max-width: 480px) { .tc .tc-m.h { --h: 46px; min-width: 2.75rem; } }
+  @media (min-width: 1100px) { .tc-f { --c: 20; --h: 56px; } .site .tc-3 > .tc-m:nth-child(39n + 21) { grid-column: 2 / span 2; } .tc-all { columns: 5 11rem; } }
   @media (prefers-reduced-motion: no-preference) {
     .tc .tc-m svg { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), fill .15s; } .tc .tc-m { transition: opacity .2s; }
     /* يدخلون من اليمين واليسار ويجتمعون في صفوفهم (طلب ربى، 27 ديسمبر) */
@@ -101,10 +90,10 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
     var box = document.querySelector('[data-tc]'); if (!box) return;
     var tag = box.querySelector('[data-tc-tag]'), field = box.querySelector('.tc-f'), hint = box.querySelector('.tc-p'), all = [].slice.call(field.querySelectorAll('button')), on = null, held = null;
     hint.hidden = false; all[0].tabIndex = 0; // محطة واحدة للتبويب، والأسهم تمشي بين الأعضاء
-    // لوحة الاسم فوق رأس المجسم، ولا تخرج عن طرف الشاشة، ولو ما بقي مكان فوقه تنزل تحته. القيادة أسماؤها مكتوبة تحتها أصلًا
+    // لوحة الاسم فوق رأس المجسم، ولا تخرج عن طرف الشاشة، ولو ما بقي مكان فوقه تنزل تحته.
     function show(b) {
       if (on === b) return; if (on) on.classList.remove('on'); on = b;
-      if (!b || b.classList.contains('l')) { tag.classList.remove('on'); if (b) b.classList.add('on'); return; }
+      if (!b) { tag.classList.remove('on'); return; }
       b.classList.add('on'); tag.textContent = b.getAttribute('data-n'); var role = b.getAttribute('data-r');
       if (role) { var sm = document.createElement('small'); sm.textContent = role; tag.appendChild(sm); }
       tag.style.transform = 'none';
@@ -138,7 +127,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
     var form = box.querySelector('[data-tc-form]'), q = form.querySelector('input'), say = form.querySelector('[data-tc-say]'), out = form.querySelector('[data-tc-out]'), MAX = 8;
     var norm = function (t) { return t.replace(/[\u064B-\u0652\u0640.]/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064A').replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A').replace(/\s+/g, ' ').trim(); };
     var bare = function (w) { return w.length > 3 ? w.replace(/^\u0627\u0644/, '') : w; };
-    var skip = { '\u0628\u0646': 1, '\u0628\u0646\u062A': 1, '\u0627\u0628\u0646': 1, '\u0627\u0644': 1 }; // بن، بنت، ابن، ال
+    var skip = { '\u0628\u0646': 1, '\u0628\u0646\u062A': 1, '\u0627\u0628\u0646': 1, '\u0627\u0644': 1, '\u0627': 1, '\u062F': 1, '\u0627\u062F': 1 }; // بن، بنت، ابن، ال، والألقاب: أ. ود. وأ.د.
     var wordsOf = function (t) { return norm(t).split(' ').filter(function (w) { return w && !skip[w]; }); };
     var list = all.map(function (b, i) { var w = wordsOf(b.getAttribute('data-n')); return { b: b, i: i, w: w, all: w.join('') }; });
     var score = function (x, qs) { // 0 لا يطابق. الاسم الأول كامل، ثم بداية الاسم الأول، ثم اسم كامل في الوسط، ثم بداية كلمة

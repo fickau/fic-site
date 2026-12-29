@@ -821,7 +821,7 @@ html.look-luxe .lx-saga .by b { font-size: 1.35rem; color: var(--lx-fg); }
 html.look-luxe .lx-saga .by span { color: var(--lx-fg2); }
 
 /* حشد الأعضاء في صفحة الفريق */
-html.look-luxe .tc { --tc-bg: transparent; --tc-ink: var(--white); --tc-a: color-mix(in srgb, var(--green) 80%, var(--white)); --tc-b: var(--pastel); --tc-c: var(--citrus); --tc-on: var(--citrus); --tc-tag: var(--citrus); --tc-tag-ink: var(--on-citrus); }
+html.look-luxe .tc { --tc-bg: transparent; --tc-ink: var(--white); --tc-a: color-mix(in srgb, var(--green) 80%, var(--white)); --tc-on: var(--citrus); --tc-tag: var(--citrus); --tc-tag-ink: var(--on-citrus); }
 
 /* «للتعاون مع النادي»: الكلام يمين وبطاقة البريد يسار */
 html.look-luxe .lx-ct { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); }

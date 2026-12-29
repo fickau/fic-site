@@ -70,7 +70,7 @@ html.look-luxe:not(.dm) :is(.lx-dlg .ar, .lx-dlg-x) { color: var(--emerald); bor
 html.look-luxe:not(.dm) :is(.lx-dlg .ar, .lx-dlg-x):is(:hover, :focus-visible) { background: var(--emerald); border-color: var(--emerald); color: var(--white); }
 
 /* الأعضاء */
-html.look-luxe:not(.dm) .tc { --tc-ink: var(--lx-ink); --tc-a: color-mix(in srgb, var(--green) 62%, var(--pastel)); --tc-b: var(--green); --tc-c: var(--emerald); --tc-on: var(--citrus); --tc-tag: var(--emerald); --tc-tag-ink: var(--white); }
+html.look-luxe:not(.dm) .tc { --tc-ink: var(--lx-ink); --tc-a: var(--green); --tc-on: var(--citrus); --tc-tag: var(--emerald); --tc-tag-ink: var(--white); }
 /* شريط الفيلم: قطعة داكنة مقصودة في الوضعين، والإطار الكبير على لون القسم */
 html.look-luxe:not(.dm) .lx-film .fr { background: var(--mint); }
 html.look-luxe:not(.dm) .lx-fresh .mkt { --mkt-up: var(--up-text, var(--green-lo)); --mkt-down: var(--down); }
