@@ -1,5 +1,5 @@
 // حركة الشكل الرابع «فخم» (luxe): تمرير ناعم بثقل خفيف (Lenis، للكمبيوتر بالماوس فقط)،
-// وكلمات «عن النادي» تضيء مع القراءة، والشريط يمشي مع التمرير (بيد الزائر، بلا تكرار تلقائي). القائمة تغطي الشاشة.
+// والشريط يمشي مع التمرير (بيد الزائر، بلا تكرار تلقائي). القائمة تغطي الشاشة.
 // من طلب «تقليل الحركة» ما يشتغل له إلا القائمة: الصفحة تظهر كاملة وثابتة (luxe.css).
 (function () {
   var root = document.documentElement;
@@ -258,7 +258,7 @@
     }
     function size() {
       var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      S = W < 500 && H < 220 ? 5.5 : W < 420 ? 7.5 : 9; P = [];
+      S = W < 500 && H < 220 ? 4.2 : W < 420 ? 6 : 9; P = [];
       var rowH = S * 0.866, wide = W > H * 1.3;
       for (var j = 0, y = S / 2; y < H; j++, y += rowH) for (var x = (j % 2 ? S : S / 2); x < W; x += S) {
         var dx = (x - W / 2) / (W / 2), dy = (y - H / 2) / (H / 2), e = wide ? Math.abs(dx) : Math.sqrt(dx * dx + dy * dy);
@@ -298,13 +298,12 @@
     var saga = cv.closest('.lx-saga'), steps = [].slice.call(saga.querySelectorAll('[data-lx-shape]'));
     root.classList.add('lx-saga-on');
     var logo = new Image();
-    // الشكل واحد في كل الفصول: شعار النادي (طلب عبدالرحمن 26 ديسمبر، بدل علامة الاستفهام والحلقتين والجسر).
-    // خط الشعار يطول فصلًا بعد فصل من أوله، ويكتمل السهم في آخر فصل. رأس الخط بالأخضر الفاتح، وفي الآخر رأس السهم.
-    var box = function (w, h) { var m = Math.min(w, h) * 0.78, r = logo.width / logo.height, lw = r > 1 ? m : m * r, lh = r > 1 ? m / r : m; return { x: (w - lw) / 2, y: (h - lh) / 2, w: lw, h: lh }; };
-    var part = function (c, w, h, from, to, top) { var q = box(w, h); c.beginPath(); c.rect(q.x + q.w * from, q.y, q.w * (to - from), top ? q.h * 0.42 : q.h); c.clip(); c.drawImage(logo, q.x, q.y, q.w, q.h); };
-    var grow = function (f, last) { return { draw: function (c, w, h) { part(c, w, h, 0, f); }, acc: function (c, w, h) { if (last) part(c, w, h, 0.72, 1, true); else part(c, w, h, Math.max(0, f - 0.16), f); } }; };
+    // الشعار كامل من أول لحظة ومعه سهمه (ملاحظة حازم، 29 ديسمبر: كان يبدأ ناقصًا)، ومع كل فصل يضيء جزء منه، من القاعدة إلى رأس السهم.
+    var box = function (w, h) { var r = logo.width / logo.height, lw = Math.min(w * 0.92, h * 0.92 * r, h > w ? w : 720), lh = lw / r; return { x: (w - lw) / 2, y: (h - lh) / 2, w: lw, h: lh }; };
+    var part = function (c, w, h, from, to) { var q = box(w, h); c.save(); c.beginPath(); c.rect(q.x + q.w * from, q.y, q.w * (to - from), q.h); c.clip(); c.drawImage(logo, q.x, q.y, q.w, q.h); c.restore(); };
+    var chapter = function (i, n) { return { draw: function (c, w, h) { part(c, w, h, 0, 1); }, acc: function (c, w, h) { part(c, w, h, n > 1 ? i / n : 0, n > 1 ? (i + 1) / n : 1); } }; };
     logo.onload = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-      var n = steps.length, D = halftone(cv, steps.map(function (st, i) { return grow(n > 1 ? 0.34 + 0.66 * i / (n - 1) : 1, i === n - 1); }), function (k) { steps.forEach(function (st, i) { st.classList.toggle('now', i === k); }); });
+      var n = steps.length, D = halftone(cv, steps.map(function (st, i) { return chapter(i, n); }), function (k) { steps.forEach(function (st, i) { st.classList.toggle('now', i === k); }); });
       new IntersectionObserver(function (es) { var on = es[es.length - 1].isIntersecting; D.live(on); if (on && D.cur() < 0) D.to(0); }, { threshold: 0.2 }).observe(cv);
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) D.to(steps.indexOf(e.target)); }); }, { rootMargin: '-48% 0px -48% 0px' });
       steps.forEach(function (st) { io.observe(st); });
@@ -376,24 +375,6 @@
     });
   }
 
-  // ---------- أرقامنا: كل خانة تلفّ وتستقر على رقمها، مرة وحدة أول ما ينشاف السطر ----------
-  var rolls = [].slice.call(document.querySelectorAll('[data-lx-roll]'));
-  if (rolls.length && 'IntersectionObserver' in window) {
-    rolls.forEach(function (b) {
-      var v = b.textContent.trim(), sr = document.createElement('span'), reel = document.createElement('span'), n = 0;
-      sr.className = 'sr'; sr.textContent = v; reel.className = 'reel'; reel.setAttribute('aria-hidden', 'true');
-      v.split('').forEach(function (ch) {
-        var s = document.createElement('span');
-        if (/\d/.test(ch)) { s.className = 'dg'; var col = document.createElement('span'); col.className = 'col'; col.style.setProperty('--to', String(10 + +ch)); col.style.setProperty('--k', String(n++)); for (var j = 0; j <= 10 + +ch; j++) { var e = document.createElement('i'); e.textContent = String(j % 10); col.appendChild(e); } s.appendChild(col); }
-        else s.textContent = ch;
-        reel.appendChild(s);
-      });
-      b.textContent = ''; b.appendChild(sr); b.appendChild(reel);
-    });
-    var rio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.closest('li').classList.add('go'); rio.unobserve(e.target); } }); }, { rootMargin: '0px 0px -18% 0px' });
-    rolls.forEach(function (b) { rio.observe(b); });
-  }
-
   // ---------- التمرير الناعم ----------
   if (fine && window.Lenis) {
     try {
@@ -425,39 +406,18 @@
     }
   }
 
-  // ---------- الكلمات والشريط ----------
-  var words = document.querySelector('[data-lx-words]');
-  // الكلمات تتقسّم هنا وقت التشغيل (مو في الصفحة) عشان الترجمة الإنجليزية تلقى النص كامل
-  if (words && root.lang === 'ar' && !words.querySelector('span')) {
-    var txt = words.textContent.trim();
-    words.setAttribute('aria-label', txt);
-    words.innerHTML = '';
-    txt.split(/\s+/).forEach(function (w, i, a) { var s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); s.textContent = w; words.appendChild(s); if (i < a.length - 1) words.appendChild(document.createTextNode(' ')); });
-  }
-  var wspans = words ? [].slice.call(words.querySelectorAll('span')) : [];
+  // ---------- الشريط ----------
   var band = document.querySelector('[data-lx-band]');
-  var lit = -1, ticking = false;
-  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
-
-  function frame() {
-    ticking = false;
-    var vh = window.innerHeight || 1, y = window.scrollY;
-    if (words && wspans.length) {
-      var wr = words.getBoundingClientRect();
-      var q = clamp((vh * 0.85 - wr.top) / (wr.height + vh * 0.35));
-      var k = Math.round(q * wspans.length);
-      if (k !== lit) { wspans.forEach(function (s, i) { s.classList.toggle('on', i < k); }); lit = k; }
-    }
-    if (band) {
-      var br = band.getBoundingClientRect();
-      var bp = clamp((vh - br.top) / (vh + br.height));
+  if (band) {
+    var ticking = false, clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var frame = function () {
+      ticking = false;
+      var vh = window.innerHeight || 1, br = band.getBoundingClientRect(), bp = clamp((vh - br.top) / (vh + br.height));
       band.style.setProperty('--lx-x', (bp * band.scrollWidth * 0.33).toFixed(1) + 'px');
-    }
+    };
+    var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); frame();
   }
-  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  frame();
 
   // ---------- ظهور العناصر ----------
   var rv = [].slice.call(document.querySelectorAll('[data-lx-rv]'));

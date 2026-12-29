@@ -4,17 +4,16 @@
 import { getCollection } from 'astro:content';
 import { page } from '../lib/url';
 const path = Astro.url.pathname;
-const latest = (await getCollection('newsletter')).sort((a, b) => b.data.issue - a.data.issue)[0]?.data;
 const hasKnowledge = (await getCollection('articles')).length > 0;
 const partners = (await getCollection('partners')).map((e) => e.data).sort((a, b) => a.order - b.order);
 const dest = [
   {
-    id: 'understand', tab: 'أفهم السوق', a: -45, title: 'ابدأ من النشرة الأسبوعية',
+    id: 'understand', tab: 'أفهم السوق', a: 45, title: 'ابدأ من النشرة الأسبوعية',
     text: 'قراءة أسبوعية للأسواق يعدّها قسم الأبحاث، ومعها أبحاث وتقارير ومقالات يكتبها أعضاء النادي.',
-    links: [...(latest ? [{ l: `اقرأ العدد ${latest.issue}`, t: `newsletter/${latest.issue}` }] : [{ l: 'النشرة الأسبوعية', t: 'newsletter' }]), ...(hasKnowledge ? [{ l: 'الأبحاث', t: 'knowledge' }] : []), { l: 'اختبر وعيك المالي', t: 'quiz' }],
+    links: [{ l: 'اقرأ النشرة', t: 'newsletter' }, ...(hasKnowledge ? [{ l: 'الأبحاث', t: 'knowledge' }] : []), { l: 'اختبر وعيك المالي', t: 'quiz' }],
   },
   {
-    id: 'attend', tab: 'أحضر وأتعلّم', a: 45, title: 'لقاءات وورش مع جهات ومختصين',
+    id: 'attend', tab: 'أحضر وأتعلّم', a: -45, title: 'لقاءات وورش مع جهات ومختصين',
     text: 'لقاءات مع مختصين، ودورات وورش، وزيارات ميدانية طوال الفصل الدراسي.',
     links: [{ l: 'كل الفعاليات', t: 'events' }, { l: 'البرامج', t: 'events', h: '#programs' }],
   },
@@ -30,32 +29,39 @@ const dest = [
   },
 ];
 ---
-<div class="cmp" data-tabs style="--a:-45deg">
+{/* الوجهات الأربع في أماكنها حول البوصلة، والإبرة تشير للمختارة، ومحتواها في لوح ملاصق لها. فكل وجهة ومحتواها قدام بعض
+   (ملاحظة حازم، 29 ديسمبر: محتوى الجهات والشراكات كان يطلع بعيد عن خانته). التنسيق في global.css */}
+<div class="cmp" data-tabs style="--a:45deg">
   <div class="cmp-intro">
     <h2 class="m-h2">بوصلتك في النادي</h2>
     <p>ماذا تريد من النادي؟ اختر وجهتك.</p>
-    <svg class="cmp-dial" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5" />
-      <g stroke="currentColor" stroke-opacity=".45" stroke-width="1.5" stroke-linecap="round">
-        {Array.from({ length: 12 }, (_, i) => <line x1="60" y1="10" x2="60" y2={i % 3 === 0 ? 20 : 15} transform={`rotate(${i * 30} 60 60)`} />)}
-      </g>
-      <g class="cmp-needle">
-        <path d="M60 18 L68 60 L60 66 L52 60 Z" fill="var(--citrus)" />
-        <path d="M60 102 L68 60 L60 54 L52 60 Z" fill="currentColor" fill-opacity=".3" />
-      </g>
-      <circle cx="60" cy="60" r="4.5" fill="var(--card)" stroke="currentColor" stroke-width="1.5" />
-    </svg>
   </div>
-  <div class="cmp-body">
-    <div class="cmp-tabs" role="tablist" aria-label="وجهات النادي">
-      {dest.map((d, i) => <a role="tab" href={`#cmp-${d.id}`} id={`cmp-t-${d.id}`} aria-controls={`cmp-${d.id}`} aria-selected={i === 0 ? 'true' : 'false'} data-a={d.a}>{d.tab}</a>)}
-    </div>
-    {dest.map((d) => (
-      <div class="cmp-panel" role="tabpanel" id={`cmp-${d.id}`} aria-labelledby={`cmp-t-${d.id}`}>
-        <h3>{d.title}</h3>
-        <p>{d.text}</p>
-        <p class="cmp-go">{d.links.map((l, k) => <a class:list={[k === 0 ? 'btn dark' : 'cmp-link']} href={page(l.t, path) + (l.h ?? '')}>{l.l}</a>)}</p>
+  <div class="cmp-box">
+    <div class="cmp-rose">
+      <div class="cmp-q" role="tablist" aria-label="وجهات النادي">
+        {dest.map((d, i) => <a role="tab" href={`#cmp-${d.id}`} id={`cmp-t-${d.id}`} aria-controls={`cmp-${d.id}`} aria-selected={i === 0 ? 'true' : 'false'} data-a={d.a}>{d.tab}</a>)}
       </div>
-    ))}
+      <svg class="cmp-dial" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="cmp-face" cx="60" cy="60" r="56" />
+        <g stroke="currentColor" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round">
+          {Array.from({ length: 24 }, (_, i) => <line x1="60" y1="9" x2="60" y2={i % 6 === 3 ? 19 : 13} transform={`rotate(${i * 15} 60 60)`} />)}
+        </g>
+        <g class="cmp-needle">
+          <path d="M60 15 L69 60 L60 67 L51 60 Z" fill="var(--citrus)" />
+          <path d="M60 105 L69 60 L60 53 L51 60 Z" fill="currentColor" fill-opacity=".4" />
+        </g>
+        <circle class="cmp-hub" cx="60" cy="60" r="5" />
+      </svg>
+    </div>
+    <div class="cmp-body">
+      {dest.map((d) => (
+        <div class="cmp-panel" role="tabpanel" id={`cmp-${d.id}`} aria-labelledby={`cmp-t-${d.id}`}>
+          <p class="cmp-w" aria-hidden="true">{d.tab}</p>
+          <h3>{d.title}</h3>
+          <p>{d.text}</p>
+          <p class="cmp-go">{d.links.map((l, k) => <a class:list={[k === 0 ? 'btn dark' : 'cmp-link']} href={page(l.t, path) + (l.h ?? '')}>{l.l}</a>)}</p>
+        </div>
+      ))}
+    </div>
   </div>
 </div>

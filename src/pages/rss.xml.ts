@@ -5,7 +5,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export const GET: APIRoute = async ({ site }) => {
   const abs = (p: string) => new URL(p, site).href;
   const items = [
-    ...(await getCollection('newsletter')).map((e) => ({ title: `النشرة الأسبوعية، العدد ${e.data.issue}: ${e.data.title}`, link: abs(`newsletter/${e.data.issue}`), date: e.data.date, text: e.data.summary })),
+    ...(await getCollection('newsletter')).map((e) => ({ title: `النشرة الأسبوعية: ${e.data.title}`, link: abs(`newsletter/${e.data.issue}`), date: e.data.date, text: e.data.summary })),
     ...(await getCollection('articles')).map((e) => ({ title: `${e.data.kind}: ${e.data.title}`, link: abs(`knowledge/${e.id}`), date: e.data.date, text: e.data.summary })),
     ...(await getCollection('news')).map((e) => ({ title: e.data.title, link: abs('news'), date: e.data.date, text: e.data.summary, list: true })),
   ].sort((a, b) => +b.date - +a.date).slice(0, 40);

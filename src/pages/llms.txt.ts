@@ -28,7 +28,7 @@ export const GET: APIRoute = async ({ site }) => {
     line('التواصل والشراكات', abs('contact'), 'للجهات الراغبة في التعاون مع النادي.'),
     line('اختبار: أين أنت على الخط؟', abs('quiz'), 'خمسة أسئلة تحدد محطة الزائر بين الوعي والازدهار.'),
     line('English', abs('en'), 'English version of the website.'),
-    ...(issues.length ? ['', '## أعداد النشرة', ...issues.map((e) => line(`العدد ${e.data.issue}: ${e.data.title}`, abs(`newsletter/${e.data.issue}`), e.data.summary))] : []),
+    ...(issues.length ? ['', '## النشرة الأسبوعية', ...issues.map((e) => line(e.data.title, abs(`newsletter/${e.data.issue}`), e.data.summary))] : []),
     ...(articles.length ? ['', '## الأبحاث والمقالات', ...articles.map((e) => line(e.data.title, abs(`knowledge/${e.id}`), e.data.summary))] : []),
     ...KINDS.map((k) => ({ k, l: events.filter((e) => e.kind === k.key) })).flatMap(({ k, l }) => l.length ? ['', `## ${k.title}`, ...l.map((e) => line(`${e.title} (${arDate(e.date)})`, abs(`events/${e.slug}`), e.summary))] : []),
     '',

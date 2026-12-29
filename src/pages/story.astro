@@ -67,11 +67,11 @@ const founders = [
       <figure class="logo-idea">
         <div class="parts" dir="ltr">
           {parts.map((p, i) => (
-            <><div class="part" data-rv style={`--i:${i}`}><img src={asset(p.img, path)} alt="" width={p.w} height={p.h} loading="lazy" /><span>{p.t}</span></div>{i < parts.length - 1 && <span class="op" aria-hidden="true">+</span>}</>
+            <><div class="part" data-rv style={`--i:${i}`}><img src={asset(p.img, path)} alt="" width={p.w} height={p.h} loading="lazy" data-nosk /><span>{p.t}</span></div>{i < parts.length - 1 && <span class="op" aria-hidden="true">+</span>}</>
           ))}
         </div>
         <div class="eq" aria-hidden="true"><i></i><span>=</span><i></i></div>
-        <img class="whole" data-rv="scale" src={asset('brand/arrow_mark_color.png', path)} alt="" width="160" height="160" loading="lazy" />
+        <img class="whole" data-rv="scale" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" data-nosk />
         <figcaption class="vh">فكرة شعار النادي: الدعم، ثم المقاومة، ثم الانطلاق، تكوّن معًا السهم الصاعد</figcaption>
       </figure>
 

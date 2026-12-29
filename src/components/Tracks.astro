@@ -1,17 +1,19 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
-const tracks = (await getCollection('membership')).sort((a, b) => a.data.order - b.data.order);
 const year = (await getEntry('record', 'index'))?.data.year;
 // anchor: بطاقة العضوية الأساسية تاخذ العنوان #join، وتوصلها أزرار «سجّل في النادي» من باقي الموقع
-interface Props { compact?: boolean; anchor?: boolean; }
-const { compact = false, anchor = false } = Astro.props;
+// only: مسارات معيّنة. في صفحة العضويات الأساسية لحالها فوق، والخريجون والخبراء في مكان مفصول تحتها (ملاحظة حازم، 29 ديسمبر)
+interface Props { compact?: boolean; anchor?: boolean; only?: string[]; }
+const { compact = false, anchor = false, only } = Astro.props;
+const tracks = (await getCollection('membership')).filter((t) => !only || only.includes(t.data.code)).sort((a, b) => a.data.order - b.data.order);
 ---
-<div class:list={['tracks', { compact }]}>
+<div class:list={['tracks', { compact }, only && `n${tracks.length}`]}>
   {tracks.map(({ data: t }) => (
-    <article class={`track ${t.code}`} id={anchor && t.code === 'STD' ? 'join' : undefined} style={anchor ? 'scroll-margin-top: 6rem' : undefined}>
+    <article class={`track ${t.code}`} id={only ? `track-${t.code}` : undefined} style={only ? 'scroll-margin-top: 6rem' : undefined}>
+      {anchor && t.code === 'STD' && <i id="join" aria-hidden="true" style="position: absolute; scroll-margin-top: 6rem"></i>}
       <div class="code">{t.code}</div>
       <h3>{t.name}</h3>
-      <p>{t.audience}</p>
+      <p class="au">{t.audience}</p>
       {t.members && <p class="cnt"><b data-count>{t.members}</b> {t.members >= 3 && t.members <= 10 ? 'أعضاء' : 'عضوًا'}{year ? ` في ${year}` : ''}</p>}
       {!compact && <ul class="list">{t.points.map((p) => <li>{p}</li>)}</ul>}
       {/* التقديم من نموذج Google خارجي: الزر يظهر لما تكون العضوية مفتوحة ومعها رابط النموذج (formUrl) */}

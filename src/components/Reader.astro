@@ -7,8 +7,9 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { asset } from '../lib/url';
 
-interface Props { pdf: string; folder: string; name: string; }
-const { pdf, folder, name } = Astro.props; // pdf و folder مساران داخل public، و name مثل «بحث أسهم المنح»
+interface Props { pdf: string; folder: string; name: string; vt?: string; }
+// vt: اسم انتقال الغلاف من صفحة القائمة إلى أول صفحة هنا (Books.astro)
+const { pdf, folder, name, vt } = Astro.props; // pdf و folder مساران داخل public، و name مثل «بحث أسهم المنح»
 const path = Astro.url.pathname;
 const root = join(process.cwd(), 'public');
 const file = pdf.replace(/^\/+/, '');
@@ -28,7 +29,7 @@ const href = asset(file, path);
       {pages.map((p, i) => {
         const src = `${asset(`${folder}/${p.file}`, path)}?v=${v}`;
         return (
-          <li class="rd-p">
+          <li class="rd-p" style={!i && vt ? `view-transition-name:${vt}` : undefined}>
             <a class="rd-z" href={src}>
               <img src={src} width={p.width} height={p.height} alt={`الصفحة ${i + 1} من ${total} من ${name}`} loading={i ? 'lazy' : undefined} fetchpriority={i ? undefined : 'high'} decoding="async" />
               <span class="vh">تكبير الصفحة</span>
@@ -137,6 +138,8 @@ const href = asset(file, path);
 <style is:global>
   /* رأس مضغوط في صفحات القراءة، حتى تظهر الصفحة الأولى في أول شاشة على الجوال (كل الأشكال) */
   html[lang] main:has(.rd) .pagehead .wrap { padding-block: .9rem 1rem; gap: .4rem; min-height: 0; }
+  /* شريط «فخم» ثابت فوق الصفحة: العنوان يبدأ تحته */
+  html[lang].look-luxe main:has(.rd) .pagehead .wrap { padding-block: 6.25rem 1rem; }
   html[lang] main:has(.rd) .pagehead .title { font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.4rem); line-height: 1.35; }
   html[lang] main:has(.rd) .pagehead p { font-size: .95rem; margin: 0; }
   html[lang] main:has(.rd) .pagehead .crumbs { font-size: .85rem; margin: 0; }
@@ -149,8 +152,10 @@ const href = asset(file, path);
   .rd-aside { display: grid; gap: 1.5rem; min-width: 0; max-width: 46rem; width: 100%; margin-inline: auto; }
   @media (min-width: 1100px) { .rd-layout.rd-two { grid-template-columns: minmax(0, 46rem) minmax(18rem, 1fr); } .rd-two .rd { margin: 0; } }
 
-  .site .rd-pages { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
-  .site .rd-z { display: block; border-radius: 6px; overflow: hidden; background: var(--white); border: 1px solid var(--line); box-shadow: 0 10px 30px -18px rgba(3, 40, 23, .45); cursor: zoom-in; }
+  /* الصفحات ورقة واحدة متصلة: الغلاف أولها وما بعده تحته بلا فراغ (ملاحظة حازم: «الغلاف نفسه يكون مدموج مع المحتوى») */
+  .site .rd-pages { list-style: none; margin: 0; padding: 0; display: grid; border-radius: 8px; overflow: hidden; background: var(--white); border: 1px solid var(--line); box-shadow: 0 10px 30px -18px rgba(3, 40, 23, .45); }
+  .site .rd-p { margin: 0; padding: 0; border: 0; } .site .rd-p + .rd-p { border-top: 1px solid var(--strip); }
+  .site .rd-z { display: block; background: var(--white); cursor: zoom-in; outline-offset: -3px; }
   .site .rd-z img { display: block; width: 100%; height: auto; }
   .rd-obj { display: block; width: 100%; height: 75svh; min-height: 24rem; border: 1px solid var(--line); border-radius: 6px; background: var(--white); color: var(--ink); }
   .rd-obj p { margin: 0; padding: 1.25rem; }
@@ -180,5 +185,5 @@ const href = asset(file, path);
   .site .rd-stage img { margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; background: var(--white); cursor: zoom-in; }
   .site .rd-stage.on img { max-width: none; max-height: none; width: max(220%, 56rem); margin: 0 auto; flex: none; align-self: flex-start; cursor: zoom-out; }
 
-  @media print { .rd-bar, .rd-view { display: none !important; } .site .rd-z { box-shadow: none; border: 0; } .rd-p { break-inside: avoid; } }
+  @media print { .rd-bar, .rd-view { display: none !important; }   .site .rd-pages { box-shadow: none; border: 0; } .rd-p { break-inside: avoid; } }
 </style>

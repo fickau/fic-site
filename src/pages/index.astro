@@ -38,8 +38,6 @@ import Honors from '../components/Honors.astro';
 import Notice from '../components/Notice.astro';
 const path = Astro.url.pathname;
 const { about, latest, settings, nextEvent, partners, offers, articles } = await loadHome();
-// «أرقامنا»: القيم الأربع من «إعدادات الموقع» فقط (قرار اجتماع 24 ديسمبر: لا إحصائيات غيرها)
-const stats = settings?.stats ?? [];
 // صورة بطاقة الفعاليات: أول صورة في «صور النادي»
 const cover = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order)[0];
 // محطات الطريق على الخط الصاعد، من «وعي» إلى «ازدهار» (شعار النادي: جيل واعٍ، اقتصاد مزدهر).
@@ -91,11 +89,11 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
     <section class="m-nl" aria-labelledby="m-nl-h">
       <span class="m-sheet" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <div class="m-nlt">
-        <p class="m-nlk">أحدث عدد من النشرة الأسبوعية</p>
-        <h2 id="m-nl-h"><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
+        <p class="m-nlk">النشرة الأسبوعية</p>
+        <h2 id="m-nl-h"><a href={page('newsletter', path)}>{latest.title}</a></h2>
         <p class="m-nld"><Icon name="calendar" />{arDate(latest.date)}</p>
       </div>
-      <p class="m-nla"><a class="btn dark" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد {latest.issue}</a><a class="m-go" href={page('newsletter', path)}>كل الأعداد</a></p>
+      <p class="m-nla"><a class="btn dark" href={page('newsletter', path)}>اقرأ النشرة</a></p>
     </section>
   )}
 

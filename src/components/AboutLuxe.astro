@@ -8,7 +8,6 @@ import { asset, page } from '../lib/url';
 import PeopleLuxe from './PeopleLuxe.astro';
 import JumpLuxe from './JumpLuxe.astro';
 import Photos from './Photos.astro';
-import AboutNums from './AboutNums.astro';
 const path = Astro.url.pathname;
 const a = (await getEntry('about', 'index'))!.data;
 // العناوين بنفس كلمات صفحة باقي الأشكال (طلب المالك 26 ديسمبر: المحتوى واحد): الرؤية، الرسالة، الأهداف، ومعها المقر والإشراف والمحطات الأولى
@@ -27,7 +26,7 @@ const id = [
   </div>
 </section>
 
-<JumpLuxe items={[{ id: 'intro', t: 'قصتنا' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }]} />
+<JumpLuxe items={[{ id: 'intro', t: 'قصتنا' }, { id: 'vision', t: 'الرؤية والرسالة' }, { id: 'goals', t: 'الأهداف والقيم' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }, { id: 'shots', t: 'لقاءات سابقة' }]} />
 
 <section class="lx-sec lx-id" id="intro" aria-label="كيف بدأنا، والرؤية والرسالة" data-lx-tone="dark">
   <div class="lx-wrap">
@@ -46,7 +45,7 @@ const id = [
       const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
       const q = (first ?? '').split(/[:：]\s*/);
-      // شكل النقاط واحد في كل الفصول: شعار النادي، يطول خطه فصلًا بعد فصل ويكتمل سهمه في الأخير (طلب عبدالرحمن 26 ديسمبر). الرسم في src/scripts/luxe.js
+      // شكل النقاط شعار النادي كاملًا في كل الفصول، ومع كل فصل يضيء جزء منه (ملاحظة حازم، 29 ديسمبر). الرسم في src/scripts/luxe.js
       return (
         <div class="lx-saga">
           <header data-lx-rv>
@@ -83,7 +82,7 @@ const id = [
         <p class="t">{id[0].t}</p>
       </div>
     )}
-    <ul class="lx-vm" data-lx-tone="dark">
+    <ul class="lx-vm" id="vision" data-lx-tone="dark">
       {id.slice(1).map((x, i) => (
         <li data-lx-rv>
           <span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span>
@@ -97,23 +96,24 @@ const id = [
   </div>
 </section>
 
-{a.values.length > 0 && (
-  <section class="lx-sec lx-vals" aria-labelledby="lx-vals" data-lx-tone="deep">
+{a.goals.length > 0 && (
+  <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals" data-lx-tone="dark">
     <div class="lx-wrap">
-      <p class="lx-k" id="lx-vals"><i aria-hidden="true"></i>قيمنا</p>
-      <ul class="lx-vl">
-        {a.values.map((v) => <li data-lx-rv>{v.title}</li>)}
-      </ul>
+      <h2 class="lx-k" id="lx-goals"><i aria-hidden="true"></i>الأهداف</h2>
+      <ol class="lx-gl">
+        {a.goals.map((g, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p>{g}</p></li>)}
+      </ol>
     </div>
   </section>
 )}
 
-{a.goals.length > 0 && (
-  <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals" data-lx-tone="dark">
+{/* القيم بنفس بطاقات الأهداف وأرقامها (ملاحظة حازم: كانتا بطريقتين مختلفتين) */}
+{a.values.length > 0 && (
+  <section class="lx-sec lx-goals lx-vals" id="values" aria-labelledby="lx-vals" data-lx-tone="dark">
     <div class="lx-wrap">
-      <p class="lx-k" id="lx-goals"><i aria-hidden="true"></i>الأهداف</p>
+      <h2 class="lx-k" id="lx-vals"><i aria-hidden="true"></i>القيم</h2>
       <ol class="lx-gl">
-        {a.goals.map((g, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p>{g}</p></li>)}
+        {a.values.map((v, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p class="v">{v.title}</p></li>)}
       </ol>
     </div>
   </section>
@@ -131,14 +131,13 @@ const id = [
   </section>
 )}
 
-<AboutNums />
+{/* على طول بعد القيم (ملاحظة حازم)، وصور اللقاءات نزلت آخر الصفحة */}
+<PeopleLuxe />
 
 {/* صور اللقاءات، كما في صفحة باقي الأشكال */}
-<section class="lx-sec lx-shots" aria-labelledby="lx-shots" data-lx-tone="dark">
+<section class="lx-sec lx-shots" id="shots" aria-labelledby="lx-shots" data-lx-tone="dark">
   <div class="lx-wrap">
-    <h2 class="lx-kc" id="lx-shots">من لقاءات النادي</h2>
+    <h2 class="lx-kc" id="lx-shots">نبذة من لقاءات النادي السابقة</h2>
     <div class="ab-strip"><Photos /></div>
   </div>
 </section>
-
-<PeopleLuxe />

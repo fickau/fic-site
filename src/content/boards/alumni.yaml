@@ -30,7 +30,7 @@ members:
       - { title: "اختبار التأهيل للوساطة (CME-3)", issuer: "هيئة السوق المالية" }
       - { title: "محلل النمذجة المالية والتقييم (FMVA)", issuer: "معهد تمويل الشركات (CFI)" }
       - { title: "CME-1", issuer: "هيئة السوق المالية" }
-  - name: حسن العطاس
+  - name: حسان العطاس
     role: عضو الخريجين
     photo: images/team/hassan-alattas.jpg
     link: https://www.linkedin.com/in/hassan-attas/

@@ -9,7 +9,8 @@ import { loadEvents, type EventItem } from '../lib/events';
 const path = Astro.url.pathname;
 const t = +todayRiyadh();
 const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
-const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
+// صورة حقيقية من اللقاء أولًا، وإعلانه لو ما له صور
+const cover = (e: EventItem) => photos.find((p) => p.event === e.slug)?.image ?? e.image;
 const count = (e: EventItem) => photos.filter((p) => p.event === e.slug).length;
 const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
 ---
@@ -20,7 +21,7 @@ const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.d
       <div class="albs pk-albs">
         {past.map((e) => (
           <a class="alb" href={page(`events/${e.slug}`, path) + (count(e) ? '#album' : '')}>
-            {cover(e) ? <img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /> : <span class="ph" aria-hidden="true"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" /></span>}
+            {cover(e) ? <img class={cover(e) === e.image && e.full !== e.image ? 'ad' : undefined} src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /> : <span class="ph" aria-hidden="true"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" /></span>}
             <span class="tx"><b>{e.title}</b><small>{[arDate(e.date), e.place].filter(Boolean).join('، ')}</small><em>{count(e) ? 'افتح الألبوم' : 'صفحة الفعالية'}</em></span>
           </a>
         ))}

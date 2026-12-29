@@ -50,6 +50,8 @@ html.look-crowd .site :focus-visible { outline: 3px solid var(--cr-deep); outlin
 .look-crowd.cr-past .cr-top::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--cr-deep); }
 .cr-logo { flex: none; width: 150px; aspect-ratio: 520 / 144; min-height: 44px; background: currentColor; -webkit-mask: var(--l) center / contain no-repeat; mask: var(--l) center / contain no-repeat; }
 .site .cr-top a.cr-logo { color: inherit; }
+/* الشريط الأبيض: الشعار بألوانه الرسمية */
+.look-crowd:not(.dm):is(.cr-past, .cr-open) .cr-logo { background: var(--lc) center / contain no-repeat; -webkit-mask: none; mask: none; }
 .cr-top nav { margin-inline-end: auto; }
 .cr-top nav ul { display: flex; list-style: none; margin: 0; padding: 0; gap: 0 clamp(.1rem, .5vw, .5rem); }
 .site .cr-top nav a { display: flex; align-items: center; min-height: 44px; padding: 0 .8rem .1rem; color: inherit; font-weight: 500; font-size: 1.0625rem; text-decoration: none; border-radius: 99px; white-space: nowrap; }
@@ -153,14 +155,14 @@ html.look-crowd .cr-news .board.live::after { background: var(--cr-deep); }
 .site .cr-key button:hover { background: var(--cr-soft); } .site .cr-key button[aria-pressed="true"] { background: var(--cr-deep); color: var(--g); }
 .cr-tracks { padding: clamp(4rem, 8vw, 7.5rem) var(--cr-x) clamp(4rem, 7vw, 6.5rem); }
 .site .cr-big { display: flex; align-items: center; gap: .1em .35em; margin: 0; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.75rem); line-height: 1.25; font-weight: 700; color: var(--cr-deep); text-wrap: balance; }
-.cr-big b { font: 800 clamp(6.5rem, 3rem + 13vw, 15rem)/.86 var(--latin); letter-spacing: -.06em; direction: ltr; } .cr-big span { max-width: 9em; }
+.cr-big b { font: 700 clamp(6.5rem, 3rem + 13vw, 15rem)/.86 var(--text); letter-spacing: -.06em; direction: ltr; } .cr-big span { max-width: 9em; }
 .cr-tracks ul { list-style: none; margin: clamp(2.5rem, 5vw, 4.5rem) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 3.5vw, 4rem); --u: calc(min(44.5vw, 860px) / 651); }
 @media (min-width: 1000px) { .cr-tracks { display: grid; } .cr-tracks > * { grid-area: 1 / 1; } .site .cr-tracks ul { margin-top: 0; } .site .cr-tracks h2 { align-self: start; justify-self: end; width: calc((100% - 7vw) * .4651 + 3.5vw); font-size: clamp(2rem, 3.6vw, 4rem); } }
 .site .cr-tracks li a { display: flex; flex-direction: column; height: 100%; color: var(--cr-deep); text-decoration: none; }
 .cr-pad { display: flex; align-items: flex-end; justify-content: flex-start; flex: 1 0 auto; padding-bottom: 1.1rem; border-bottom: 6px solid var(--cr-deep); margin-bottom: 1.25rem; }
 .cr-pad svg { width: calc(var(--gw) * var(--u)); height: auto; }
 .cr-tracks :is(h2, h3, p) { position: relative; z-index: 1; } .cr-tracks p { margin: 0; } .cr-tracks .n { display: flex; align-items: baseline; gap: .6rem; font-weight: 500; font-size: 1.125rem; }
-.cr-tracks .n b { font: 800 clamp(3.5rem, 2rem + 4vw, 6rem)/1 var(--latin); letter-spacing: -.05em; direction: ltr; }
+.cr-tracks .n b { font: 700 clamp(3.5rem, 2rem + 4vw, 6rem)/1 var(--text); letter-spacing: -.05em; direction: ltr; }
 .site .cr-tracks h3 { margin: .6rem 0 .3rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); font-weight: 700; line-height: 1.35; color: var(--cr-deep); }
 .site .cr-tracks a:is(:hover, :focus-visible) h3 { text-decoration: underline; text-decoration-thickness: 4px; text-decoration-color: var(--citrus); text-underline-offset: .3em; }
 .cr-tracks .d { line-height: 1.75; max-width: 26em; min-height: 5.25em; }
@@ -173,13 +175,10 @@ html.look-crowd .cr-news .board.live::after { background: var(--cr-deep); }
 .site.en .cr-gap button span { font-size: .8em; }
 .cr-n .cr-go { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; margin-top: 2rem; } .cr-n .cr-go .cr-btn { margin-top: 0; }
 
-/* ٣. كلمة ولي العهد: قسم هادئ لحالها، بلا مجسمات */
-.cr-ldr { background: var(--paper); padding-block: clamp(3rem, 7vw, 6.5rem); } .cr-ldr .ldr { z-index: 1; }
-html.look-crowd .cr-ldr .ldr { background: none; max-width: 1440px; margin-inline: auto; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
-html.look-crowd .cr-ldr .ldr-p { display: none; }
+/* ٣. كلمة ولي العهد: قسم هادئ لحالها، بلا مجسمات. اللوح والنقش من Leader.astro */
+.cr-ldr { position: relative; z-index: 1; }
+html.look-crowd .cr-ldr .ldr { --ldr-bg: var(--paper); --ldr-ink: var(--cr-deep); }
 html.look-crowd .cr-ldr blockquote p { font-weight: 700; font-size: clamp(1.625rem, 1rem + 2.2vw, 3rem); line-height: 1.55; color: var(--cr-deep); }
-html.look-crowd .cr-ldr mark { background: linear-gradient(transparent 62%, var(--citrus) 62%, var(--citrus) 90%, transparent 90%); }
-.look-crowd.dm .cr-ldr .ldr mark { background: none; color: var(--citrus); }
 
 /* ٤. القيم: أربع لوحات يرفعها الأعضاء. كل لوحة ومن يحملها كتلة وحدة في مجرى الصفحة، فلا شيء يلصق فوقها ولا يغطيها */
 .cr-vals { --g: var(--emerald); background: var(--g); color: var(--white); padding: clamp(3.5rem, 6vw, 5.5rem) var(--cr-x) clamp(2.5rem, 4vw, 4rem); }
@@ -195,8 +194,8 @@ html.look-crowd .cr-ldr mark { background: linear-gradient(transparent 62%, var(
 .cr-show { position: relative; z-index: 1; margin: clamp(1.5rem, 3vw, 2.5rem) auto 0; padding-inline: var(--cr-x); max-width: calc(1240px + 2 * var(--cr-x)); }
 .cr-show figure { margin: 0; display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: end; gap: 1rem clamp(1.5rem, 3vw, 3rem); } .cr-show figure[hidden] { display: none; }
 .cr-im { display: block; aspect-ratio: 16 / 9; background: var(--emerald); overflow: hidden; } .site .cr-im img { width: 100%; height: 100%; object-fit: contain; }
-.cr-show figcaption { padding-bottom: 3.75rem; } .site .cr-show h3 { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.35; font-weight: 700; color: var(--citrus); text-wrap: balance; } .cr-show figcaption p { margin: .5rem 0 .5rem; font-weight: 500; font-size: 1.125rem; }
-.cr-aud { position: relative; display: flex; justify-content: space-between; width: calc((100% - clamp(1.5rem, 3vw, 3rem)) * .655); margin-top: -2.6rem; pointer-events: none; } .cr-aud svg { width: clamp(20px, 3.4vw, 46px); height: auto; aspect-ratio: 24 / 42; --a: var(--cr-oc); --b: var(--cr-oc); --o: var(--citrus); }
+.cr-show figcaption { padding-bottom: .5rem; } .site .cr-show h3 { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.35; font-weight: 700; color: var(--citrus); text-wrap: balance; } .cr-show figcaption p { margin: .5rem 0 .5rem; font-weight: 500; font-size: 1.125rem; }
+.cr-aud { position: relative; display: flex; justify-content: space-between; width: calc((100% - clamp(1.5rem, 3vw, 3rem)) * .655); margin-top: .9rem; pointer-events: none; } .cr-aud svg { width: clamp(20px, 3.4vw, 46px); height: auto; aspect-ratio: 24 / 42; --a: var(--cr-oc); --b: var(--cr-oc); --o: var(--citrus); }
 .cr-reel { position: relative; z-index: 1; list-style: none; margin: 1rem 0 0; padding: 1.6rem var(--cr-x); display: flex; gap: .75rem; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--citrus) transparent; background: radial-gradient(circle at 50% 50%, var(--cr-oc) 4px, transparent 4.5px) 0 .25rem / 22px 1.1rem repeat-x, radial-gradient(circle at 50% 50%, var(--cr-oc) 4px, transparent 4.5px) 0 calc(100% - .25rem) / 22px 1.1rem repeat-x, var(--emerald); }
 .cr-reel li { flex: 1 0 8.5rem; max-width: 13rem; } .site .cr-reel a { position: relative; display: block; overflow: hidden; cursor: pointer; border: 4px solid transparent; } .site .cr-reel img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; filter: grayscale(1); opacity: .75; }
 .site .cr-reel a:is(:hover, .on, :focus-visible) img { filter: none; opacity: 1; } .site .cr-reel a.on { border-color: var(--citrus); } .cr-reel b { position: absolute; inset-inline-start: 0; bottom: 0; padding: .3rem .6rem; background: var(--cr-oc); color: var(--white); font: 800 1rem/1 var(--latin); } .cr-reel a.on b { background: var(--citrus); color: var(--cr-oc); }
@@ -233,7 +232,7 @@ html.look-crowd .cr-ldr mark { background: linear-gradient(transparent 62%, var(
   .cr-count .cr-fig { min-width: 0; width: 100%; } .cr-key { width: 100%; } .site .cr-key button { min-height: 48px; padding-inline: 1.1rem; }
   .cr-ask { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 3.5rem; } .cr-ask .cr-fig { width: min(78%, 19rem); }
   .cr-tracks ul { grid-template-columns: minmax(0, 1fr); gap: 3rem; --u: calc((100vw - 2 * var(--cr-x)) / 651); } .cr-tracks li:not(.std) { --u: .6px; } .cr-tracks .d { min-height: 0; }
-  html.look-crowd .cr-ldr .ldr { grid-template-columns: minmax(0, 1fr); } html.look-crowd .cr-ldr .ldr figure { padding: 1.75rem var(--cr-x) 0; } html.look-crowd .cr-ldr .ldr img { margin: 0; width: min(88%, 25rem); }
+  html.look-crowd .cr-ldr .ldr figure { padding: 1.75rem var(--cr-x) 2.75rem; }
   .cr-vals ul { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } .site .cr-val h3 { font-size: clamp(2.25rem, 11.5vw, 3rem); } .cr-val .cr-poles { height: 3.75rem; border-inline-width: 8px; } .cr-val .cr-field { margin-top: -3rem; }
   .cr-show { padding-inline: 0; } .cr-show figure { grid-template-columns: minmax(0, 1fr); gap: 0; } .cr-show figcaption { order: 2; padding: 2.1rem var(--cr-x) 0; min-height: 13rem; } .cr-im { aspect-ratio: 4 / 3; }
   .cr-aud { position: absolute; top: calc(75vw - 1.6rem); margin: 0; width: auto; inset-inline: var(--cr-x); } .cr-aud svg { width: 20px; } .cr-aud svg:nth-child(n + 13) { display: none; }
@@ -300,7 +299,7 @@ html.look-crowd .dots-grid i, html.look-crowd .dots-key i { clip-path: none; bor
 html.look-crowd .site main .qz-line { background: var(--emerald); } html.look-crowd .site main .qz-opts button { background: var(--mint); font-weight: 500; font-size: 1.125rem; } html.look-crowd .site main .qz-opts button:hover { background: var(--cr-soft); color: var(--cr-deep); } html.look-crowd .site main .qz-opts button[aria-pressed="true"] { background: var(--cr-btn); color: var(--cr-bt); }
 html.look-crowd .site main .jn-f :is(input, select) { border: 2px solid var(--cr-deep); background: var(--paper); color: var(--ink); min-height: 54px; } html.look-crowd .site main .jn-f [aria-invalid="true"] { border-color: var(--down); }
 html.look-crowd .site main .mt li b, html.look-crowd .site main .mt .sum b { font-weight: 800; color: var(--cr-deep); } html.look-crowd .site main .mt .t { height: 1.1rem; }
-html.look-crowd .site main :is(.cats, .cmp-tabs) a[aria-selected="true"] { border-bottom: 5px solid var(--cr-deep); font-weight: 700; color: var(--cr-deep); }
+html.look-crowd .site main .cats a[aria-selected="true"] { border-bottom: 5px solid var(--cr-deep); font-weight: 700; color: var(--cr-deep); }
 html.look-crowd .site main .alb :is(.im, .ph) { background: var(--cr-soft); } html.look-crowd .site main .alb .tx { padding-inline: 0; } html.look-crowd .site main .alb b { font-weight: 700; }
 html.look-crowd .site main .cols2 > .stack { align-content: start; }
 @media (max-width: 560px) { html.look-crowd .site main .tiles b { font-size: 2.375rem; } html.look-crowd .site main .tiles li { padding: 1.25rem 1rem; } }
@@ -357,7 +356,7 @@ html.look-crowd .site main .archive li .i { font-weight: 700; color: var(--cr-de
 html.look-crowd .site main .archive li strong { display: inline-block; margin-bottom: .3rem; font-size: clamp(1.25rem, 1.1rem + .7vw, 1.75rem); line-height: 1.45; color: var(--cr-deep); }
 html.look-crowd .site main .archive li:first-child { background: var(--citrus); border: 0; padding: clamp(1.25rem, 3vw, 2.25rem); margin-bottom: 4.75rem; color: var(--cr-oc); rotate: -.5deg; } html.look-crowd .site main .archive li:first-child :is(.i, strong, a, span) { color: var(--cr-oc); } html.look-crowd .site main .archive li:first-child .i::before { background: var(--cr-oc) !important; } html.look-crowd .site main .archive li:first-child::after { content: ""; position: absolute; top: calc(100% - 1px); inset-inline: 16%; height: 3.6rem; border-inline: 10px solid var(--citrus); }
 @media (max-width: 760px) { html.look-crowd .site main .archive li .i { display: flex; align-items: center; gap: .6rem; } html.look-crowd .site main .archive li .i::before { width: 1.1rem; height: 1.8rem; margin: 0; } }
-html.look-crowd .site main .tiles b :is(span, .odo span) { font: inherit; color: inherit; letter-spacing: inherit; } html.look-crowd .site main .tiles b { font-family: var(--latin); }
+html.look-crowd .site main .tiles b :is(span, .odo span) { font: inherit; color: inherit; letter-spacing: inherit; } html.look-crowd .site main .tiles b { font-family: var(--text); }
 /* التواصل: كل قناة سطر كبير، وقيمة الشريك أعمدة يقف فوقها عضو */
 html.look-crowd .site main .kv { border: 0; border-top: 3px solid var(--cr-deep); } html.look-crowd .site main .kv:last-child { border-bottom: 3px solid var(--cr-deep); } html.look-crowd .site main .kv a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.1875rem; font-weight: 700; color: var(--cr-deep); }
 html.look-crowd .site main .corner { padding: 3.25rem 0 0; border-bottom: 0; } html.look-crowd .site main .corner::after { content: none; } html.look-crowd .site main .corner::before { content: ""; border: 0; inset: 0 0 auto; width: auto; height: 2.7rem; border-bottom: 6px solid var(--cr-deep); background: linear-gradient(var(--green), var(--green)); -webkit-mask: var(--fig) 100% 0 / 1.35rem 2.3rem no-repeat, linear-gradient(black, black) 0 100% / 100% 6px no-repeat; mask: var(--fig) 100% 0 / 1.35rem 2.3rem no-repeat, linear-gradient(black, black) 0 100% / 100% 6px no-repeat; }
@@ -369,7 +368,7 @@ html.look-crowd .site main .prose :is(h2, h3) { color: var(--cr-deep); }
 html.look-crowd .site main .empty { padding-block: 2.5rem; } html.look-crowd .site main .empty-i { background: none; border: 0; } html.look-crowd .site main .empty-i svg { display: none; } html.look-crowd .site main .empty-i::before { content: ""; display: block; width: 6.75rem; height: 3.6rem; background: var(--green); -webkit-mask: var(--fig) 0 100% / 2.25rem 3.6rem repeat-x; mask: var(--fig) 0 100% / 2.25rem 3.6rem repeat-x; }
 
 /* الفريق: الحشد يأخذ ألوان الأعضاء، وشريط الأقسام كبسولات */
-html.look-crowd .tc { --tc-bg: var(--emerald); --tc-ink: var(--white); --tc-a: var(--citrus); --tc-b: var(--pastel); --tc-c: color-mix(in srgb, var(--citrus) 78%, var(--emerald)); --tc-on: var(--white); --tc-tag: var(--white); --tc-tag-ink: var(--cr-oc); padding-inline: var(--cr-x); } html.look-crowd .tc-in { max-width: 1440px; } html.look-crowd .site .tc :focus-visible { box-shadow: none; }
+html.look-crowd .tc { --tc-bg: var(--emerald); --tc-ink: var(--white); --tc-a: var(--citrus); --tc-on: var(--white); --tc-tag: var(--white); --tc-tag-ink: var(--cr-oc); padding-inline: var(--cr-x); } html.look-crowd .tc-in { max-width: 1440px; } html.look-crowd .site .tc :focus-visible { box-shadow: none; }
 html.look-crowd .pp-page .pp-unit header { border-bottom: 6px solid var(--cr-deep); padding-bottom: .75rem; margin-bottom: 1rem; } html.look-crowd .site .pp-card { border-bottom: 6px solid var(--citrus); }
 
 /* التذييل */
@@ -415,3 +414,7 @@ html.look-crowd .foot img.lg-c { display: none; } html.look-crowd .site .foot im
   @keyframes cr-stand { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: none; } }
   @keyframes cr-fade { from { opacity: 0; } to { opacity: 1; } }
 }
+/* الشريط الإنجليزي أطول من العربي: كان يخرج عن الشاشة تحت 1530 */
+@media (min-width: 1181px) and (max-width: 1600px) { .site.en .cr-prog { display: none; } .site.en .cr-top nav a { padding-inline: .5rem; font-size: .95rem; } }
+@media (min-width: 1181px) and (max-width: 1330px) { .look-crowd .site.en .cr-top { gap: 0 .75rem; } .site.en .cr-top nav a { padding-inline: .32rem; font-size: .875rem; } }
+@media (min-width: 1181px) and (max-width: 1270px) { .look-crowd .site.en .cr-tools .cr-join-s { display: none; } }

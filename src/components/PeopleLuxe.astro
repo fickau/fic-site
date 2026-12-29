@@ -35,7 +35,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
       {leaders.map((m, i) => (
         <li data-lx-rv>
           <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">
-            <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
+            <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}</span>
             <span class="tx"><small>{m.role}</small><b>{m.name}</b></span>
           </button>
         </li>
@@ -58,7 +58,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
                 {/* ظهر أول بطاقة: تنقلب مرة واحدة من نفسها لما تظهر، فيعرف الزائر أن البطاقات تُفتح (بدل علامة «+» التي طلب عبدالرحمن حذفها) */}
                 {ui === 0 && mi === 0 && <div class="lx-pk t-unit" aria-hidden="true"><b>{m.name}</b><span>{m.role} · {u.unit}</span></div>}
                 <button class="lx-fl" type="button" data-lx-flip aria-haspopup="dialog">
-                  <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
+                  <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />
                   <small>{m.role}</small><b>{m.name}</b>
                 </button>
                 <div class="lx-fl-back" hidden>
@@ -89,7 +89,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
           {b.members.map((m, j) => (
             <li data-lx-rv>
               <button class="lx-pc" type="button" data-lx-open={b.start + j} aria-haspopup="dialog">
-                <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
+                <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}</span>
                 <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b></span>
               </button>
             </li>

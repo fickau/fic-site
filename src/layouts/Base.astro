@@ -42,6 +42,7 @@ import mintJs from '../scripts/mint.js?raw';
 import odometerJs from '../scripts/odometer.js?raw';
 import { BAR, LOOKS, lookOf, ideasOn, mixOf } from '../lib/looks';
 import '../styles/mix.css';
+import '../styles/luxe-light.css';
 import Search from '../components/Search.astro';
 import CrowdSprite from '../components/CrowdSprite.astro';
 import CrowdRow from '../components/CrowdRow.astro';
@@ -280,7 +281,7 @@ const fontCss = `
       {luxe && <>
         <header class="lx-head" data-lx-head>
           <a class="lx-logo" href={page('', path)}><img class="w" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /><img class="c" src={asset('brand/club_horizontal_color.png', path)} alt="" width="520" height="144" /></a>
-          {/* القائمة الأفقية: تظهر لما يصير الرأس أبيض (بعد الفيديو وكلمة ولي العهد في الرئيسية) */}
+          {/* القائمة الأفقية ظاهرة من أول لحظة، حتى فوق الفيديو (ملاحظة حازم، 29 ديسمبر) */}
           <nav class="lx-bar" aria-label={T.navLabel}>
             <ul>
               {luxeNav.map((n) => (
@@ -329,7 +330,7 @@ const fontCss = `
       {crowd && <>
         <CrowdSprite />
         <header class="cr-top" data-cr-top>
-          <a class="cr-logo" href={page('', path)} style={`--l:url(${asset('brand/club_horizontal_white.png', path)})`}><span class="vh">{T.home}</span></a>
+          <a class="cr-logo" href={page('', path)} style={`--l:url(${asset('brand/club_horizontal_white.png', path)});--lc:url(${asset('brand/club_horizontal_color.png', path)})`}><span class="vh">{T.home}</span></a>
           <nav id="cr-nav" aria-label={T.navLabel}>
             <NavList />
           </nav>
@@ -551,9 +552,9 @@ const fontCss = `
         <div class="wrap">
           <div class="cols">
             <div>
-              {!peak && theme === 'modern' && <img class="lg-c" src={asset('brand/club_horizontal_color.png', path)} alt="" width="520" height="144" sizes="200px" loading="lazy" />}
-              {!peak && <img class:list={{ alt: theme === 'modern' }} src={asset('brand/club_horizontal_white.png', path)} alt="" width="520" height="144" sizes="200px" loading="lazy" />}
-              <p class="pill" aria-hidden="true"><b>Finance &amp; Investment Club</b><i></i></p>
+              {/* النسخة العمودية: الاسم تحت الشعار. والرأس فيه الأفقية، فما يتكرر نفس الشعار (ملاحظة حازم، 29 ديسمبر) */}
+              {!peak && theme === 'modern' && <img class="lg-c" src={asset('brand/club_stacked_color.png', path)} alt="" width="560" height="363" sizes="190px" loading="lazy" />}
+              {!peak && <img class:list={{ alt: theme === 'modern' }} src={asset('brand/club_stacked_white.png', path)} alt="" width="560" height="365" sizes="190px" loading="lazy" />}
               {!luxe && social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
             </div>
             <nav id="foot-links" aria-label="روابط التذييل">

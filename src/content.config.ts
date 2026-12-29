@@ -145,7 +145,11 @@ const events = defineCollection({
     summary: z.string(),
     speaker: z.string().optional(),
     image: z.string().optional(),
+    wide: z.string().nullish(), // نسخة عرضية من إعلان طولي: تظهر في البطاقات والألبوم، والإعلان الكامل في صفحة الفعالية
     clip: z.string().nullish(),
+    feature: z.number().int().positive().nullish(), // برنامج بارز أول صفحة «برامجنا والأخبار»، بترتيب الرقم
+    series: z.string().nullish(), // اسم البرنامج أو السلسلة، مثل «مكسب»
+    seriesAbout: z.string().nullish(), // وش هي السلسلة
     low: z.boolean().default(false), // ينزل آخر قسمه فلا يظهر في الواجهة
     registrationOpen: z.boolean().default(false),
     registerUrl: z.string().optional(),

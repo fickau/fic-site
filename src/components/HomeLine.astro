@@ -17,7 +17,6 @@ import HomeMore from './HomeMore.astro';
 const path = Astro.url.pathname;
 const { about, settings, pastEvents, tracks } = await loadHome();
 const year = (await getEntry('record', 'index'))?.data.year;
-const stats = settings?.stats ?? [];
 // ألبوم اللقاءات: إطار لكل فعالية سابقة لها صورة. صورة من ألبومها أولًا، وإلا إعلانها (poster: يظهر كاملًا بلا قص)
 const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
 const film = pastEvents.map((e) => {
@@ -55,7 +54,7 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
 
   {film.length > 1 && (
     <section class="ln-sec ln-ev">
-      <div class="ln-row"><h2>من لقاءات النادي</h2><a class="ln-a" href={page('albums', path)}>كل الألبومات</a></div>
+      <div class="ln-row"><h2>لقاءات سابقة</h2><a class="ln-a" href={page('albums', path)}>كل الألبومات</a></div>
       <div class="ln-film" data-ln="film" data-tabs>
         <div class="ln-strip" role="tablist" aria-label="ألبوم اللقاءات" data-ln-strip>
           {film.map((x, i) => (

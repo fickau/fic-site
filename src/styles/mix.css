@@ -9,18 +9,12 @@ html:is(.mix-duo, .mix-all) .lx-ahero .mx-rise { inset: 0; opacity: .7; }
 .mx-hook { margin: 1rem 0 0; max-width: 37rem; color: rgb(255 255 255 / .92); font-size: clamp(1rem, .95rem + .4vw, 1.25rem); line-height: 1.8; }
 
 /* من «الفيديو»: الزوايا المقصوصة */
-html:is(.mix-duo, .mix-all) :is(.nw-t, .hm-card, .bk-open, .nl-now, .lx-ads li) { border-radius: 0; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }
+html:is(.mix-duo, .mix-all) :is(.nw-t, .hm-card, .lx-ads li) { border-radius: 0; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }
 html.mix-duo .lx-over { border-radius: 0; box-shadow: none; clip-path: polygon(3.5rem 0, 100% 0, 100% 100%, 0 100%, 0 3.5rem); }
 
-/* من «الهوية»: أسهم الشعار الثلاثة */
-.mx-brand { position: relative; height: clamp(11rem, 30vw, 22rem); overflow: hidden; direction: ltr; }
-.mx-brand .br-art { --ax: calc(50% - var(--h) * .65); --h: clamp(9rem, 24vw, 18rem); position: absolute; inset: 0; }
-.mx-brand .br-art .br-gr { display: none; }
-.mx-brand { --br-hi: color-mix(in srgb, var(--green) 88%, var(--citrus)); --br-lo: var(--emerald); --br-u: var(--citrus); --br-s: color-mix(in srgb, var(--emerald) 78%, var(--on-citrus)); }
-html:is(.mix-duo, .mix-all) .lx-tc { background: var(--lx-ink); }
 /* من «الهوية»: الشريط المائل تحت عناوين الأقسام */
-html.mix-all main :is(.h2, .lx-kc, .tc h2) { background: linear-gradient(100deg, var(--citrus) 0 4.5rem, transparent 4.5rem) left bottom / 100% 5px no-repeat; padding-bottom: .5rem; }
-html.mix-all[dir="rtl"] main :is(.h2, .lx-kc, .tc h2) { background-image: linear-gradient(-100deg, var(--citrus) 0 4.5rem, transparent 4.5rem); background-position: right bottom; }
+html.mix-all:not(.lx-auto) main .h2, html.mix-all main .tc h2 { background: linear-gradient(100deg, var(--citrus) 0 4.5rem, transparent 4.5rem) left bottom / 100% 5px no-repeat; padding-bottom: .5rem; }
+html.mix-all:not(.lx-auto)[dir="rtl"] main .h2, html.mix-all[dir="rtl"] main .tc h2 { background-image: linear-gradient(-100deg, var(--citrus) 0 4.5rem, transparent 4.5rem); background-position: right bottom; }
 
 /* من «الخط»: خط واحد ينرسم على طرف الصفحة مع التمرير، ورأسه سهم */
 .mx-line { position: fixed; inset-block: 5.5rem 6.5rem; inset-inline-end: 6px; width: 3px; z-index: 30; pointer-events: none; display: none; }
@@ -32,12 +26,3 @@ html.mix-all[dir="rtl"] main :is(.h2, .lx-kc, .tc h2) { background-image: linear
     @keyframes mx-draw { from { transform: scaleY(.02); } }
   }
 }
-/* رسم الأسهم: نفس تلوين brand.css، وهو ما ينحمّل إلا في شكل «الهوية» */
-.mx-brand .br-pc { position: absolute; display: block; } .mx-brand .br-pc svg { display: block; width: auto; height: 100%; overflow: visible; }
-.mx-brand .br-pc path { stroke-linejoin: round; }
-.mx-brand .br-u { fill: var(--br-u); stroke: var(--br-u); } .mx-brand .br-s { fill: var(--br-s); stroke: var(--br-s); }
-.mx-brand .g0 { stop-color: var(--white); stop-opacity: .16; } .mx-brand .g1 { stop-color: var(--white); stop-opacity: 0; }
-.mx-brand :is(.l0, .b1, .r1, .f0) { stop-color: var(--br-hi); } .mx-brand :is(.l1, .f1, .r0, .b0) { stop-color: var(--br-lo); }
-.mx-brand .br-support { height: calc(var(--h) * .4); left: var(--ax); bottom: 0; }
-.mx-brand .br-resistance { height: calc(var(--h) * .65); left: calc(var(--ax) + var(--h) * .32); bottom: 2px; }
-.mx-brand .br-launch { height: var(--h); left: calc(var(--ax) + var(--h) * .68); bottom: 4px; }

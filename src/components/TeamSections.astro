@@ -5,14 +5,15 @@ import PersonCard from './PersonCard.astro';
 import { isPair, type Person } from '../lib/people';
 interface Unit { unit: string; mandate?: string; members: Person[] }
 interface Board { id: string; title: string; lead?: string; count?: number; kind: 'exp' | 'alm'; members: Person[] }
-interface Props { leaders: Person[]; groups: { title: string; name?: string; units: Unit[] }[]; boards: Board[]; no: (m: Person) => number }
-const { leaders, groups, boards, no } = Astro.props;
+interface Props { leaders: Person[]; groups: { title: string; name?: string; units: Unit[] }[]; boards: Board[]; no: (m: Person) => number; nav?: boolean }
+// nav: شريط أقسام الصفحة. «من نحن» تعرض الأقسام نفسها بلا شريط ثانٍ
+const { leaders, groups, boards, no, nav = true } = Astro.props;
 const jump = [{ id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, ...boards.map((b) => ({ id: b.id, t: b.id === 'experts' ? 'الخبراء' : 'الخريجون' }))];
 ---
 <div class="pp-page">
-  <nav class="pp-jump" aria-label="أقسام الصفحة">
+  {nav && <nav class="pp-jump" aria-label="أقسام الصفحة">
     <ul class="wrap">{jump.map((x) => <li><a href={`#${x.id}`}>{x.t}</a></li>)}</ul>
-  </nav>
+  </nav>}
 
   <section class="pp-sec" id="leadership" aria-labelledby="pp-h-lead">
     <div class="wrap">

@@ -23,3 +23,21 @@ export async function memberNames() {
   for (const h of data?.hide ?? []) if (all.some((x) => x.n === h) && !out.has(h)) { out.add(h); people++; }
   return { names: all.map((x) => x.n).filter((n) => !out.has(n)), inTeam: people };
 }
+
+export interface InList { name: string; role?: string }
+/** قائمة أعضاء النادي كاملة بترتيبها (ملاحظة حازم، 29 ديسمبر: القيادة تنضاف للقائمة): القيادة، ثم قادة الأقسام واللجان، ثم الأعضاء أبجديًا، ومعهم الخريجون والخبراء. */
+export async function roster(): Promise<{ lead: InList[]; heads: InList[]; rest: InList[] }> {
+  const { names } = await memberNames();
+  const units = (await getCollection('team')).map((e) => e.data).sort((a, b) => a.order - b.order);
+  const boards = (await getCollection('boards')).map((e) => e.data).sort((a, b) => a.order - b.order);
+  const of = (g: string) => units.filter((u) => u.group === g).flatMap((u) => u.members);
+  const top = of('leadership');
+  const card = (m: { name: string; role?: string }): InList => ({ name: m.name, role: m.role });
+  // الصف الأول نفس بطاقات القيادة: المشرف العام، الرئيس، نائبة الرئيس. والنائب الثاني اسمه مع الأعضاء (بطاقته مشالة بطلب ربى)
+  const lead = [...of('supervisor').slice(0, 1), top[0], top[2]].filter(Boolean).map(card);
+  const heads = units.filter((u) => !['supervisor', 'leadership'].includes(u.group)).flatMap((u) => u.members.map((m) => ({ name: m.name, role: m.role ? `${m.role}، ${u.unit}` : u.unit })));
+  const all = [...names.map((name): InList => ({ name })), ...top.filter((m) => !lead.some((l) => l.name === m.name)).map((m) => ({ name: m.name })), ...boards.flatMap((b) => b.members.map((m) => ({ name: m.name, role: b.title })))];
+  const seen = new Set<string>(), sortBy = (n: string) => key(n).join(' ');
+  const rest = all.filter((m) => { const k = sortBy(m.name); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => sortBy(a.name).localeCompare(sortBy(b.name), 'ar'));
+  return { lead, heads, rest };
+}

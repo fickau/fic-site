@@ -48,13 +48,13 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
       </div>
     ) : latest ? (
       <div class="bar">
-        <p class="d"><b>{latest.issue}</b><small>العدد</small></p>
+        <p class="d"><small>النشرة</small></p>
         <div>
           <p class="k">أحدث عدد من النشرة</p>
           <h2><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
           <p class="w">{arDate(latest.date)}</p>
         </div>
-        <a class="go" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a>
+        <a class="go" href={page(`newsletter/${latest.issue}`, path)}>اقرأ النشرة</a>
       </div>
     ) : <div class="bar"><p class="todo">[الفعالية القادمة]</p></div>}
   </div>
@@ -74,7 +74,7 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
     <div class="albs" role="tabpanel" id="ev-up" aria-labelledby="ev-up-t">
       {upcoming.length ? upcoming.slice(0, 4).map((e) => (
         <a class="alb" href={page(`events/${e.slug}`, path)} data-rv="scale">
-          {cover(e) ? <span class="im"><img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /></span> : <span class="ph" aria-hidden="true"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" /></span>}
+          {cover(e) ? <span class="im"><img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /></span> : <span class="ph" aria-hidden="true"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" /></span>}
           <span class="tx"><b>{e.title}</b><small>{[arDate(e.date), e.place].filter(Boolean).join('، ')}</small><em>تفاصيل الفعالية</em></span>
         </a>
       )) : <p class="pk-none">ما فيه فعاليات قادمة معلنة الحين</p>}
@@ -90,7 +90,7 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
     <p class="all" data-rv="fade"><a href={page('albums', path)}>كل الألبومات</a></p>
     <div class="two">
       <a href={page('membership', path)} data-rv><img src={asset('images/photos/riyadiyoon-booth/image.jpg', path)} alt="" width="220" height="220" loading="lazy" /><span><b>انضم للنادي</b><span>ثلاثة مسارات: للطلبة، للخريجين، وللخبراء.</span></span></a>
-      <a href={page('story', path)} data-rv><img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="220" height="220" loading="lazy" /><span><b>قصة التأسيس</b><span>معنى شعار النادي، ومن أسّسه.</span></span></a>
+      <a href={page('story', path)} data-rv><img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" /><span><b>قصة التأسيس</b><span>معنى شعار النادي، ومن أسّسه.</span></span></a>
     </div>
   </div>
 </section>

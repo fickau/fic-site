@@ -126,18 +126,16 @@ html.look-line .ln-tape .board.live::after { bottom: -1px; }
 /* «أرقامنا»: الخط يصعد فوقها صعود الشعار ثم يرجع خط قاعدة تحتها. الصعود رسم، وليس بيانات */
 .ln-nums { list-style: none; margin: 2.5rem 0 0; padding: clamp(6rem, 13vw, 11rem) 0 2.25rem; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.5rem clamp(1rem, 3vw, 3rem); }
 .ln-nums li { display: grid; align-content: start; }
-.ln-nums b, .ln-tracks b { font: 600 clamp(2.75rem, 1.4rem + 3.8vw, 5.25rem)/1 var(--latin); font-variant-numeric: tabular-nums; letter-spacing: -.04em; color: var(--ln-num); justify-self: start; } .ln-tracks b { direction: ltr; }
+.ln-nums b, .ln-tracks b { font: 700 clamp(2.75rem, 1.4rem + 3.8vw, 5.25rem)/1 var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.04em; color: var(--ln-num); justify-self: start; } .ln-tracks b { direction: ltr; }
 .ln-nums span:not([class]) { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; margin-top: .5rem; }
 
 /* كلمة ولي العهد: الصورة تلزق بالخط (كتفها مقصوص من هالجهة)، والكلمة اقتباس هادئ */
 .ln-home > .ln-ldr { padding-inline: calc(var(--ln-s) + 1.5px) var(--ln-pe); margin-top: clamp(5rem, 11vw, 9rem); }
-html.look-line .ln-ldr .ldr { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); background: none; overflow: visible; border-bottom: 1px solid var(--ln-hair); }
+html.look-line .ln-ldr .ldr { --ldr-bg: none; border-bottom: 1px solid var(--ln-hair); }
 html[lang="en"].look-line .ln-ldr .ldr { direction: ltr; }
-html.look-line .ln-ldr .ldr-p { display: none; }
-html.look-line .ln-ldr .ldr img { max-width: none; }
 html.look-line .ln-ldr figure { padding: clamp(1rem, 3vw, 3rem) clamp(2rem, 6vw, 6rem); padding-inline-end: 0; }
 html.look-line .ln-ldr blockquote p { font-size: clamp(1.625rem, 1rem + 2vw, 2.875rem); line-height: 1.6; }
-html.look-line .ln-ldr mark { background: none; color: var(--link); font-weight: 700; } html.look-line.dm .ln-ldr mark { color: var(--citrus); }
+
 
 /* القيم: كل قيمة كلمة كبيرة واقفة على الخط نفسه، والخط يمشي تحتها رايح راجع. لا شيء يلصق ولا يغطي: القيمة مقروءة في أي مكان من الشاشة */
 .ln-vals ul { list-style: none; margin: 0; padding: 0; }
@@ -207,7 +205,7 @@ html:not(.ln-js) .ln-strip { display: none; }
   .ln-svg .ln-twig { stroke-width: 2; }
   .ln-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; padding-top: 6.5rem; }
   .ln-home > .ln-ldr { margin-top: 4.5rem; }
-  html.look-line .ln-ldr .ldr { grid-template-columns: minmax(0, 1fr); border: 0; } html.look-line .ln-ldr .ldr img { width: min(86%, 25rem); margin: 0; }
+  html.look-line .ln-ldr .ldr { border: 0; }
   html.look-line .ln-ldr figure { padding: 1.75rem calc(var(--ln-ps) - var(--ln-s)) 0; padding-inline-end: 0; border-top: 1px solid var(--ln-hair); }
   .ln-vals li:nth-child(even) { justify-content: flex-start; }
   .ln-frame { grid-template-columns: minmax(0, 1fr); }
@@ -303,7 +301,7 @@ html.look-line.dm .site main :is(.dots-grid, .dots-key) i { background: var(--ln
 html.look-line .site main .btn { background: var(--green); border-color: var(--green); color: var(--white); font-weight: 700; } html.look-line .site main .btn:hover { background: var(--emerald); border-color: var(--emerald); color: var(--white); } html.look-line.dm .site main .btn:hover { background: var(--green-hi); border-color: var(--green-hi); }
 html.look-line .site main .btn.ghost { background: none; border-color: var(--ln-c); color: var(--link); } html.look-line .site main .btn.ghost:hover { background: var(--green); color: var(--white); }
 html.look-line .site main .kc .kind { background: none; color: var(--muted); padding: 0; } html.look-line .site main .badge { padding: 2px 10px; }
-html.look-line .site main :is(.cats, .cmp-tabs) a[aria-selected="true"] { border-bottom-color: var(--ln-c); font-weight: 700; }
+html.look-line .site main .cats a[aria-selected="true"] { border-bottom-color: var(--ln-c); font-weight: 700; }
 /* العناوين: الخط يشير إلى كل قسم، فلا حاجة لأيقونة قبله */
 html.look-line .site main .st h2 svg { display: none; } html.look-line .site main :is(.st, .sec-h) { margin-bottom: 1.5rem; }
 html.look-line .site.t-modern main .h2 { margin-bottom: 1.25rem; line-height: 1.35; } html.look-line .site main .stack { gap: 1.25rem; }

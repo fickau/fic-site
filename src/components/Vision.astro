@@ -1,0 +1,53 @@
+---
+// «رؤيتنا» في رئيسية «فخم» والدمجين (ملاحظتا حازم على قسم الرؤية وعلى الشعار المتحرك، 29 ديسمبر).
+// العنوان يقول إنها الرؤية، والنص كامل وواضح من أول لحظة. وجنبه شعار النادي قطعة واحدة ينكشف من القاعدة للسهم،
+// ومحطاته الثلاث من كلمات الرؤية نفسها: من القطاع والجامعة، إلى جيل واعٍ، إلى اقتصاد مزدهر. الأصناف كلها vz-.
+import { getEntry } from 'astro:content';
+import { asset, page } from '../lib/url';
+const path = Astro.url.pathname;
+const a = (await getEntry('about', 'index'))!.data;
+// العبارات المهمة في نص الرؤية تتعلّم بلون النادي. لو تغيّر النص من لوحة التحرير ولم توجد العبارة، يبقى النص بلا تعليم
+const KEY = ['جيلًا واعيًا', 'اقتصادًا مزدهرًا'];
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const text = KEY.reduce((h, k) => h.split(k).join(`<mark>${k}</mark>`), esc(a.vision));
+const stops = ['القطاع المالي والمجتمع الجامعي', 'جيل واعٍ', 'اقتصاد مزدهر'];
+---
+<section class="lx-sec vz" aria-labelledby="vz-h" data-lx-tone="light" data-vz>
+  <div class="lx-wrap vz-g">
+    <div class="vz-t">
+      <h2 id="vz-h">رؤيتنا</h2>
+      <p class="vz-p" set:html={text} />
+      <a class="lx-more" href={page('about', path)}>تعرّف على النادي</a>
+    </div>
+    <div class="vz-a" aria-hidden="true">
+      <div class="vz-l"><img class="c" src={asset('brand/arrow_mark_large.png', path)} alt="" width="840" height="481" loading="lazy" data-nosk /><img class="w" src={asset('brand/arrow_mark_white.png', path)} alt="" width="840" height="478" loading="lazy" data-nosk /></div>
+      <ol>{stops.map((s, i) => <li style={`--i:${i}`}><i></i><span>{s}</span></li>)}</ol>
+    </div>
+  </div>
+</section>
+<style>
+  .vz-g { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 5vw, 6rem); }
+  .vz h2 { margin: 0 0 .5em; font-size: clamp(2.5rem, 1.6rem + 3.6vw, 5rem); font-weight: 700; line-height: 1.2; color: var(--lx-ac); }
+  .vz-p { margin: 0; font-size: clamp(1.35rem, 1.1rem + 1.2vw, 2.1rem); font-weight: 500; line-height: 1.85; color: var(--lx-fg); text-wrap: pretty; }
+  .vz-p :global(mark) { color: inherit; font-weight: 700; background: linear-gradient(var(--citrus), var(--citrus)) 100% 92% / 100% .2em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  /* الشعار قطعة واحدة (نفس ملف الشعار المعتمد)، والمحطات تحت طيّاته */
+  .vz-a { direction: ltr; min-width: 0; }
+  .vz-l { position: relative; clip-path: inset(-4% calc(100% - var(--p, 100%)) -4% 0); }
+  .vz-l img { display: block; width: 100%; height: auto; } .vz-l img.w { display: none; }
+  :global(html.dm) .vz-l img.c { display: none; } :global(html.dm) .vz-l img.w { display: block; }
+  .vz-a ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: .75rem; }
+  .vz-a li { margin: 0; display: grid; justify-items: center; gap: .55rem; text-align: center; direction: rtl; font-size: clamp(.95rem, .85rem + .4vw, 1.2rem); font-weight: 700; line-height: 1.5; color: var(--lx-fg); }
+  .vz-a li i { width: 2px; height: 1.6rem; background: var(--lx-ac); }
+  @media (max-width: 860px) { .vz-g { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .vz.wait .vz-l { --p: 0%; } .vz-l { transition: clip-path 1.7s cubic-bezier(.45, .05, .2, 1); }
+    .vz.wait li { opacity: 0; transform: translateY(.6rem); } .vz-a li { transition: opacity .5s ease, transform .5s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.35s + var(--i) * .5s); }
+  }
+</style>
+<script is:inline>
+  (function () {
+    var s = document.querySelector('[data-vz]'); if (!s || !('IntersectionObserver' in window)) return;
+    s.classList.add('wait');
+    new IntersectionObserver(function (e, io) { if (e[0].isIntersecting) { s.classList.remove('wait'); io.disconnect(); } }, { threshold: .35 }).observe(s.querySelector('.vz-a'));
+  })();
+</script>

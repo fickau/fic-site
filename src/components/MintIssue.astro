@@ -9,5 +9,5 @@ const latest = (await getCollection('newsletter')).map((e) => e.data).sort((a, b
 {latest && <a class="mt-nl" href={page(`newsletter/${latest.issue}`, path)}>
   <span class="mt-fold"><span class="mt-l1"><b>النشرة الأسبوعية</b><span>{arDate(latest.date)}</span></span>
     <svg class="mt-no" viewBox="0 0 400 330" aria-hidden="true" focusable="false"><text x="200" y="318" text-anchor="middle">{latest.issue}</text><text x="200" y="318" text-anchor="middle">{latest.issue}</text></svg></span>
-  <span class="mt-fold b"><strong>{latest.title}</strong><i>{`اقرأ العدد ${latest.issue}`}</i></span>
+  <span class="mt-fold b"><strong>{latest.title}</strong><i>اقرأ النشرة</i></span>
 </a>}

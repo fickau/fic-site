@@ -75,7 +75,7 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
     {N > 0 && <section class="rs-trip" data-stop="trip" id="rs-trip" aria-labelledby="rs-th">
       <div class="rs-hold">
         <div class="rs-pane" data-rs-pane>
-          <div class="rs-intro"><h2 id="rs-th">من لقاءات النادي</h2><p>كل طيّة في السهم لقاء، من الأقدم إلى الأحدث.</p></div>
+          <div class="rs-intro"><h2 id="rs-th">لقاءات سابقة</h2><p>كل طيّة في السهم لقاء، من الأقدم إلى الأحدث.</p></div>
           <ol class="rs-cards" data-rs-cards>
             {meets.map((m) => <li id={`rs-f-${m.slug}`} class:list={{ on: m.i === last }}>
                 <img class:list={{ poster: m.poster }} src={asset(m.img, path)} alt={m.title} width="800" height="450" sizes="(min-width: 900px) 38vw, 92vw" loading="lazy" />
@@ -105,10 +105,10 @@ const arrowR = 'M5 12h14M13 6l6 6-6 6', arrowL = 'M19 12H5M11 6l-6 6 6 6';
 
     {latest && <section class="rs-sec" data-stop="kiosk">
       <div class="rs-pane">
-        <p class="rs-k">أحدث عدد من النشرة الأسبوعية</p>
+        <p class="rs-k">النشرة الأسبوعية</p>
         <h2>{latest.title}</h2>
         <p>{arDate(latest.date)}</p>
-        <p class="rs-more"><a class="rs-btn" href={page(`newsletter/${latest.issue}`, path)}>{`اقرأ العدد ${latest.issue}`}</a><a class="rs-a" href={page('newsletter', path)}>كل الأعداد</a></p>
+        <p class="rs-more"><a class="rs-btn" href={page('newsletter', path)}>اقرأ النشرة</a></p>
       </div>
     </section>}
 

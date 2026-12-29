@@ -31,7 +31,7 @@ const kind = code === 'EXP' ? 'exp' : 'alm';
           {b.members.map((m, i) => (
             <li>
               <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">
-                <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}</span>
+                <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}</span>
                 <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b></span>
               </button>
             </li>

@@ -39,7 +39,6 @@ const path = Astro.url.pathname;
     <section class="sec white">
       <div class="wrap">
         <header class="st"><h2><Icon name="up-right" />الشراكات وقطاعاتها</h2><p>الجهات التي يتعاون معها النادي، وطريقة التعاون</p></header>
-        {settings && settings.stats.length >= 2 && <ul class="tiles" style="margin-bottom:.75rem">{settings.stats.map((s) => <li><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>}
         {/* القطاعات وأنواع العلاقة وخطوات التعاون في تبويبات (ملاحظة رسيل: كلام كثير في قسم واحد). بدون جافاسكربت تظهر الثلاثة تحت بعض. */}
         <div data-tabs>
           <div class="cats" role="tablist" aria-label="الشراكات">
