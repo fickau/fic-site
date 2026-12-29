@@ -752,7 +752,10 @@ html.look-luxe.lx-auto main :is(.alb, .ev, .kc, .evside, .empty, .jn-ok, .mc:not
 html.look-luxe.lx-auto .site main .h2 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3vw, 2.5rem); font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.5rem); font-weight: 700; line-height: 1.4; text-align: center; color: var(--lx-fg); }
 html.look-luxe.lx-auto .site main .h2::before, html.look-luxe.lx-auto .site main .h2::after { content: ""; height: 1px; background: var(--lx-ac); }
 html.look-luxe.lx-auto .site main .h2 span { background: none; }
-html.look-luxe.lx-auto .site main :is(.alb, .ev, .kc, .evside, .mc, .nextstep, .tablebox, .founders > li, .tiles > li, .types > li, .leaders li, ul.stats > li, .logo-idea, .note, .todo) { border-radius: 1.1rem; }
+html.look-luxe.lx-auto .site main :is(.alb, .ev, .kc, .evside, .mc, .nextstep, .tablebox, .founders > li, .tiles > li, .types > li, .leaders li, .logo-idea, .note, .todo) { border-radius: 1.1rem; }
+/* أرقام النشرة شبكة واحدة: الزوايا المدوّرة على الإطار، لا على كل خانة (كانت تظهر مثلثات رمادية بينها) */
+html.look-luxe.lx-auto .site main ul.stats { border-radius: 1.1rem; overflow: hidden; background: var(--lx-ln); border: 1px solid var(--lx-ln); }
+html.look-luxe.lx-auto .site main ul.stats > li { border: 0; border-radius: 0; }
 html.look-luxe .site.t-modern main .btn { border-radius: 999px; }
 html.look-luxe .site .pagehead .rise { opacity: .26; }
 @media (max-width: 720px) { html.look-luxe .site .pagehead .wrap { min-height: 44svh; } }
@@ -835,9 +838,10 @@ html.look-luxe .lx-m1g .d h2 { font-size: clamp(1.9rem, 1.4rem + 2vw, 3.25rem); 
 html.look-luxe .lx-m1g .au { font-size: 1.2rem; line-height: 1.8; } html.look-luxe .lx-m1g .st { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
 html.look-luxe .lx-m1g .lx-st:not(.on) { border-color: var(--lx-ln); }
 html.look-luxe .lx-m1g ul { padding: 0; list-style: none; display: grid; gap: .45rem; } html.look-luxe .lx-m1g ul li { position: relative; padding-inline-start: 1.2rem; line-height: 1.8; color: var(--lx-fg2); } html.look-luxe .lx-m1g ul li::before { content: ""; position: absolute; inset-inline-start: 0; top: .72em; width: .6rem; height: .24rem; background: var(--citrus); }
-html.look-luxe .lx-mcs.two { grid-template-columns: repeat(2, minmax(0, 27rem)); justify-content: center; margin-top: 2.5rem; }
+html.look-luxe .lx-mcs.pair { grid-template-columns: repeat(2, minmax(0, 27rem)); justify-content: center; margin-top: 2.5rem; }
+html.look-luxe .lx-mc.still { cursor: default; } html.look-luxe .lx-mc.still:hover { transform: none; border-color: rgba(255, 255, 255, .14); }
 html.look-luxe .lx-m2 { border-top: 1px solid var(--lx-ln); } html.look-luxe .lx-m2 .lx-blead { text-align: center; margin-inline: auto; }
-@media (max-width: 860px) { html.look-luxe .lx-m1g { grid-template-columns: minmax(0, 1fr); } html.look-luxe .lx-mcs.two { grid-template-columns: minmax(0, 26rem); } }
+@media (max-width: 860px) { html.look-luxe .lx-m1g { grid-template-columns: minmax(0, 1fr); } html.look-luxe .lx-mcs.pair { grid-template-columns: minmax(0, 26rem); } }
 
 /* القيم بنفس بطاقات الأهداف */
 html.look-luxe .lx-goals h2.lx-k { font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.4; }

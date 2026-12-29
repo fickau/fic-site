@@ -79,7 +79,7 @@ const when = nextEvent ? [day(nextEvent.date), arDate(nextEvent.date), nextEvent
           <a href={page(`events/${e.slug}`, path) + (soon ? '' : '#album')}>
             {cover(e)
               ? <span class="im"><img src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /></span>
-              : <span class="im mk"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" /></span>}
+              : <span class="im mk"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" /></span>}
             {soon && <em>القادمة</em>}
             <b>{e.title}</b>
             <small>{arDate(e.date)}</small>

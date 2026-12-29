@@ -78,7 +78,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
           <li style={`--i:${i - (early.length - 1) / 2}`} data-date={iso(e.date)} data-next>
             <article class="tk" data-lx-tilt>
               <div class="b">
-                <img src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />
+                <img src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />
                 <h3>{e.title}</h3>
                 <p>{e.summary}</p>
                 <dl>{e.place && <div><dt>المكان</dt><dd>{e.place}</dd></div>}{e.time && <div><dt>الوقت</dt><dd>{e.time}</dd></div>}</dl>
@@ -102,7 +102,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
           {g.l.map((e) => (
             <li data-lx-rv data-clip-host data-date={+e.date >= t ? iso(e.date) : undefined}>
               <div class:list={['im', { no: !e.image }]}>
-                {e.image ? <img src={asset(e.image, path)} alt="" width="800" height="450" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="120" height="120" loading="lazy" />}
+                {e.image ? <img src={asset(e.image, path)} alt="" width="800" height="450" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}
                 {e.image && e.clip && <video class="clip" data-clip={asset(e.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
               </div>
               <div class="tx">

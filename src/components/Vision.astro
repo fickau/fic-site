@@ -20,7 +20,7 @@ const stops = ['القطاع المالي والمجتمع الجامعي', 'ج�
       <a class="lx-more" href={page('about', path)}>تعرّف على النادي</a>
     </div>
     <div class="vz-a" aria-hidden="true">
-      <div class="vz-l"><img class="c" src={asset('brand/arrow_mark_large.png', path)} alt="" width="840" height="481" loading="lazy" /><img class="w" src={asset('brand/arrow_mark_white.png', path)} alt="" width="840" height="478" loading="lazy" /></div>
+      <div class="vz-l"><img class="c" src={asset('brand/arrow_mark_large.png', path)} alt="" width="840" height="481" loading="lazy" data-nosk /><img class="w" src={asset('brand/arrow_mark_white.png', path)} alt="" width="840" height="478" loading="lazy" data-nosk /></div>
       <ol>{stops.map((s, i) => <li style={`--i:${i}`}><i></i><span>{s}</span></li>)}</ol>
     </div>
   </div>
