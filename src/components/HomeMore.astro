@@ -3,7 +3,7 @@
 // المرجع رئيسية شكل الفيديو (src/pages/index.astro). كل شكل يرسم بعض الأقسام بطريقته، والباقي يأخذه من هنا بنفس النص والبيانات:
 //   <HomeMore show={['news', 'offers']} />
 // المفاتيح بترتيب المرجع: news (أحدث نشرة) · offers (ماذا يقدّم النادي) · film (لقاءات سابقة) · compass (بوصلتك في النادي)
-// · nums (أرقامنا مع الرسالة والجهات) · partners (الجهات وحدها، لشكل يرسم أرقامه) · grow (كم ينمو ريالك؟) · quiz (أين أنت على الخط؟)
+// · partners (الجهات) · grow (كم ينمو ريالك؟) · quiz (أين أنت على الخط؟)
 // · vals (قيمنا) · quotes (قالوا عن النادي) · join (العضويات كاملة) · gets (يحصل العضو على، لشكل يرسم مساراته) · faq (أسئلة شائعة) · end (للتعاون مع النادي).
 // اللباس محايد من أصناف الصفحات الداخلية (sec، wrap، h2، panel، tiles، nextstep، btn) فيلبسه كل شكل كما يلبس صفحاته، والباقي في src/styles/more.css (أصنافه hm-).
 // tone: لشكل «فخم» فقط، لون المشهد الذي تتبدّل معه خلفية الصفحة (data-lx-tone).
@@ -21,13 +21,12 @@ import Gets from './Gets.astro';
 import Tracks from './Tracks.astro';
 import Faq from './Faq.astro';
 import PartnerList from './PartnerList.astro';
-type Key = 'news' | 'offers' | 'film' | 'compass' | 'nums' | 'partners' | 'grow' | 'quiz' | 'vals' | 'quotes' | 'join' | 'gets' | 'faq' | 'end';
+type Key = 'news' | 'offers' | 'film' | 'compass' | 'partners' | 'grow' | 'quiz' | 'vals' | 'quotes' | 'join' | 'gets' | 'faq' | 'end';
 interface Props { show: Key[]; tone?: 'dark' | 'deep' | 'light' | 'white' | 'paper' }
 const { show, tone } = Astro.props;
 const on = (k: Key) => show.includes(k);
 const path = Astro.url.pathname;
-const { about, latest, settings, partners, offers, articles } = await loadHome();
-const stats = settings?.stats ?? [];
+const { about, latest, partners, offers } = await loadHome();
 const evOffer = offers.find((o) => o.href === 'events');
 const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
 ---
@@ -71,17 +70,6 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
 {on('compass') && (
   <section class="sec hm hm-cmp" data-lx-tone={tone}>
     <div class="wrap"><Compass /></div>
-  </section>
-)}
-
-{on('nums') && stats.length > 0 && (
-  <section class="sec hm hm-nums" data-lx-tone={tone}>
-    <div class="wrap">
-      <h2 class="h2">أرقامنا</h2>
-      <p class="hm-lead">{about.mission}</p>
-      <ul class="tiles hm-figs">{stats.map((s) => <li><b data-count>{s.value}</b><span>{s.label}</span></li>)}</ul>
-      {partners.length > 0 && <div class="hm-with"><h3>جهات تعاون معها النادي</h3><PartnerList /></div>}
-    </div>
   </section>
 )}
 

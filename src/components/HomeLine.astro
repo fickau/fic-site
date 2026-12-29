@@ -17,7 +17,6 @@ import HomeMore from './HomeMore.astro';
 const path = Astro.url.pathname;
 const { about, settings, pastEvents, tracks } = await loadHome();
 const year = (await getEntry('record', 'index'))?.data.year;
-const stats = settings?.stats ?? [];
 // ألبوم اللقاءات: إطار لكل فعالية سابقة لها صورة. صورة من ألبومها أولًا، وإلا إعلانها (poster: يظهر كاملًا بلا قص)
 const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
 const film = pastEvents.map((e) => {

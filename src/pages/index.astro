@@ -38,8 +38,6 @@ import Honors from '../components/Honors.astro';
 import Notice from '../components/Notice.astro';
 const path = Astro.url.pathname;
 const { about, latest, settings, nextEvent, partners, offers, articles } = await loadHome();
-// «أرقامنا»: القيم الأربع من «إعدادات الموقع» فقط (قرار اجتماع 24 ديسمبر: لا إحصائيات غيرها)
-const stats = settings?.stats ?? [];
 // صورة بطاقة الفعاليات: أول صورة في «صور النادي»
 const cover = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order)[0];
 // محطات الطريق على الخط الصاعد، من «وعي» إلى «ازدهار» (شعار النادي: جيل واعٍ، اقتصاد مزدهر).

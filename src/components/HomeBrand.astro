@@ -27,7 +27,6 @@ const film = (await Promise.all(pastEvents.map(async (e) => {
   return { e, src, tall: (d.width ?? 16) / (d.height ?? 9) < 1.25, ...d };
 }))).filter((x): x is NonNullable<typeof x> => Boolean(x));
 const pieces = (['support', 'resistance', 'launch'] as const).map((k) => ({ k, ...piece(k, 'h') }));
-const stats = settings?.stats ?? [];
 const year = (await getEntry('record', 'index'))?.data.year;
 // نص العدّاد مثل بطاقات العضوية في كل الأشكال: «عضوًا في 2026» أو «أعضاء في 2026»
 const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا'}${year ? ` في ${year}` : ''}`;
