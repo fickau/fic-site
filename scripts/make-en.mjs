@@ -73,7 +73,7 @@ function reurl(u, src, out) {
 
 const TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
 const TEXT_ATTRS = ['alt', 'aria-label', 'title', 'placeholder', 'data-cap', 'data-dark', 'data-light', 'data-on', 'data-off', 'data-kicker', 'data-line', 'data-line2', 'data-say'];
-const URL_ATTRS = ['href', 'src', 'poster', 'data-clip', 'data-more'];
+const URL_ATTRS = ['href', 'src', 'poster', 'data-clip', 'data-more', 'data-logo'];
 const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

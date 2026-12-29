@@ -85,6 +85,7 @@
 .site .alb:hover { border-color: var(--green); color: var(--ink); }
 .alb .im { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; }
 .alb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; height: auto; }
+.site .alb img.ad.ad.ad { object-fit: contain; background: var(--green-lo); }
 .alb .ph { aspect-ratio: 4 / 3; background: var(--mint); display: grid; place-items: center; }
 .alb .ph img { width: 72px; aspect-ratio: 1; object-fit: contain; }
 .alb .tx { padding: 10px 14px 14px; display: grid; }

@@ -261,7 +261,7 @@ html.look-modern .site .pp-unit header { border-inline-start: 5px solid var(--ci
 html.look-modern .site .pp-unit h4 { font-weight: 500; }
 html.look-modern .site .pp-board + .pp-board { padding-top: 0; }
 html.look-modern .site #leadership .pp-list { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 56rem; }
-html.look-modern .site .pp-card:not(.pp-sm) .pp-r { color: var(--citrus); }
+html.look-modern .site .pp-card:not(.pp-sm) .pp-r { color: var(--pastel); }
 @media (max-width: 760px) {
   html.look-modern .site #leadership .pp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
   html.look-modern .site #leadership .pp-list > li:first-child { grid-column: 1 / -1; }

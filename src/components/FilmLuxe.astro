@@ -29,7 +29,7 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
           {list.map((x, i) => (
             <figure id={`film-${x.id}`} role="tabpanel" aria-labelledby={`film-t-${x.id}`}>
               <div class="fr"><img src={asset(x.src!, path)} alt={x.alt} width={x.d.width} height={x.d.height} loading="lazy" /></div>
-              <figcaption><span class="no" dir="ltr" aria-hidden="true">{no(i)}</span><b>{x.cap}</b><span>{album ? `${x.e.title}، ` : ''}{arDate(x.e.date)}</span><a class="lx-more" href={page(`events/${x.e.slug}`, path)}>صفحة الفعالية</a></figcaption>
+              <figcaption><span class="no" dir="ltr" aria-hidden="true">{no(i)}</span><b>{x.cap}</b>{!album && <span>{arDate(x.e.date)}</span>}<a class="lx-more" href={page(`events/${x.e.slug}`, path)}>صفحة الفعالية</a></figcaption>
             </figure>
           ))}
         </div>

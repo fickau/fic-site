@@ -411,3 +411,8 @@ html[dir="ltr"].look-brand .pagehead .wrap > .br-art { --ax: 100% - max(0px, 50%
   html.look-brand::view-transition-old(br-wipe) { display: none; } html.look-brand.js-motion.vt-in:active-view-transition::view-transition-group(br-wipe) { animation: none; } html.look-brand.js-motion.vt-in:active-view-transition::view-transition-new(br-wipe) { animation: br-wipe .46s cubic-bezier(.5, .1, .5, .9) both; } @keyframes br-wipe { from { transform: scaleX(2.6) translateX(72%); } to { transform: scaleX(2.6) translateX(-72%); } }
 }
 @media print { .br-top, .br-wipe, .br-scene, .br-art, .br-end { display: none !important; } }
+/* بين الجهاز اللوحي واللابتوب: الشريط يتسع بلا خروج عن الشاشة */
+@media (min-width: 1000px) and (max-width: 1140px) { .site .br-top nav a { padding-inline: .5rem; font-size: .95rem; } }
+@media (min-width: 1000px) and (max-width: 1300px) { .site.en .br-top nav a { padding-inline: .45rem; font-size: .875rem; } }
+@media (min-width: 1000px) and (max-width: 1030px) { html.look-brand .site .br-top nav :is(a, button) { padding-inline: .3rem; font-size: .9rem; } }
+@media (min-width: 1000px) and (max-width: 1200px) { html.look-brand .site.en .br-top nav > ul > li:last-child, html.look-brand .site.en .br-top nav .nav-tag { display: none; } html.look-brand .site.en .br-top nav a, html.look-brand .site.en .br-top nav button { padding-inline: .3rem; font-size: .8125rem; } }

@@ -138,6 +138,8 @@ const href = asset(file, path);
 <style is:global>
   /* رأس مضغوط في صفحات القراءة، حتى تظهر الصفحة الأولى في أول شاشة على الجوال (كل الأشكال) */
   html[lang] main:has(.rd) .pagehead .wrap { padding-block: .9rem 1rem; gap: .4rem; min-height: 0; }
+  /* شريط «فخم» ثابت فوق الصفحة: العنوان يبدأ تحته */
+  html[lang].look-luxe main:has(.rd) .pagehead .wrap { padding-block: 6.25rem 1rem; }
   html[lang] main:has(.rd) .pagehead .title { font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.4rem); line-height: 1.35; }
   html[lang] main:has(.rd) .pagehead p { font-size: .95rem; margin: 0; }
   html[lang] main:has(.rd) .pagehead .crumbs { font-size: .85rem; margin: 0; }

@@ -330,7 +330,7 @@ const fontCss = `
       {crowd && <>
         <CrowdSprite />
         <header class="cr-top" data-cr-top>
-          <a class="cr-logo" href={page('', path)} style={`--l:url(${asset('brand/club_horizontal_white.png', path)})`}><span class="vh">{T.home}</span></a>
+          <a class="cr-logo" href={page('', path)} style={`--l:url(${asset('brand/club_horizontal_white.png', path)});--lc:url(${asset('brand/club_horizontal_color.png', path)})`}><span class="vh">{T.home}</span></a>
           <nav id="cr-nav" aria-label={T.navLabel}>
             <NavList />
           </nav>

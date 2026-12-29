@@ -25,6 +25,8 @@ const [a, b] = l?.mark && l.quote.includes(l.mark) ? [l.quote.slice(0, l.quote.i
   .ldr-s { position: relative; align-self: stretch; display: flex; align-items: flex-end; justify-content: flex-start; padding-top: clamp(1.5rem, 4vw, 3.5rem); min-width: 0; }
   /* اللوح: ميله ميل سهم الشعار، يملأ من طرف الصفحة لين كتف الصورة */
   .ldr-s::before { content: ""; position: absolute; z-index: -2; inset: 0; background: linear-gradient(to top, var(--ldr-a, var(--pastel)), var(--ldr-b, var(--mint))); clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%); }
+  /* أرض القسم: لون اللوح يمتد تحت الكلام، فتنتهي الصورة مع نهاية القسم كله وما تبان مقصوصة */
+  .ldr::before { content: ""; position: absolute; z-index: -3; inset: auto 0 0; height: 46%; background: linear-gradient(to top, var(--ldr-a, var(--pastel)), transparent); }
   .ldr-p { position: absolute; z-index: -1; inset: 0; color: var(--ldr-l, var(--green)); opacity: .38; clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%); -webkit-mask-image: linear-gradient(to left, #000 20%, transparent 88%); mask-image: linear-gradient(to left, #000 20%, transparent 88%); }
   .ldr img { display: block; width: min(100%, 42rem); height: auto; margin: 0; }
   figure { margin: 0; align-self: center; padding-block: clamp(2.5rem, 5vw, 5rem); padding-inline: clamp(1.25rem, 3.5vw, 4rem) clamp(1.25rem, 5vw, 6rem); }

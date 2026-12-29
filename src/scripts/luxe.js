@@ -258,7 +258,7 @@
     }
     function size() {
       var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      S = W < 500 && H < 220 ? 5.5 : W < 420 ? 7.5 : 9; P = [];
+      S = W < 500 && H < 220 ? 4.2 : W < 420 ? 6 : 9; P = [];
       var rowH = S * 0.866, wide = W > H * 1.3;
       for (var j = 0, y = S / 2; y < H; j++, y += rowH) for (var x = (j % 2 ? S : S / 2); x < W; x += S) {
         var dx = (x - W / 2) / (W / 2), dy = (y - H / 2) / (H / 2), e = wide ? Math.abs(dx) : Math.sqrt(dx * dx + dy * dy);
@@ -299,7 +299,7 @@
     root.classList.add('lx-saga-on');
     var logo = new Image();
     // الشعار كامل من أول لحظة ومعه سهمه (ملاحظة حازم، 29 ديسمبر: كان يبدأ ناقصًا)، ومع كل فصل يضيء جزء منه، من القاعدة إلى رأس السهم.
-    var box = function (w, h) { var m = Math.min(w, h) * 0.92, r = logo.width / logo.height, lw = r > 1 ? m : m * r, lh = r > 1 ? m / r : m; return { x: (w - lw) / 2, y: (h - lh) / 2, w: lw, h: lh }; };
+    var box = function (w, h) { var r = logo.width / logo.height, lw = Math.min(w * 0.92, h * 0.92 * r, h > w ? w : 720), lh = lw / r; return { x: (w - lw) / 2, y: (h - lh) / 2, w: lw, h: lh }; };
     var part = function (c, w, h, from, to) { var q = box(w, h); c.save(); c.beginPath(); c.rect(q.x + q.w * from, q.y, q.w * (to - from), q.h); c.clip(); c.drawImage(logo, q.x, q.y, q.w, q.h); c.restore(); };
     var chapter = function (i, n) { return { draw: function (c, w, h) { part(c, w, h, 0, 1); }, acc: function (c, w, h) { part(c, w, h, n > 1 ? i / n : 0, n > 1 ? (i + 1) / n : 1); } }; };
     logo.onload = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {

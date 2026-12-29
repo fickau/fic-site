@@ -64,7 +64,7 @@ const items = await Promise.all(list.map(async (e) => {
   /* محاور الجلسة: أربع درجات على خط صاعد */
   .sp-l { list-style: none; margin: .5rem 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; gap: .6rem; }
   .sp-l li { margin: 0; display: grid; gap: .15rem; padding: .7rem .8rem calc(.7rem + var(--i) * .8rem); border-top: 3px solid var(--citrus); background: rgb(255 255 255 / .09); }
-  .sp-l b { font-size: 1.5rem; line-height: 1.1; color: var(--citrus); } .sp-l span { font-size: 1rem; line-height: 1.5; font-weight: 500; }
+  .sp-l b { font-size: 1.5rem; line-height: 1.1; color: var(--citrus); } .sp-l span { font-size: 1rem; line-height: 1.5; min-height: 3em; font-weight: 500; }
   .sp-m { display: grid; gap: .6rem; justify-items: start; margin-top: .75rem; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / .25); width: 100%; }
   .sp-m h3 { color: inherit; font-size: 1.3125rem; line-height: 1.5; }
   .sp-m p, .sp-d { display: flex; flex-wrap: wrap; gap: .1rem 1.5rem; color: inherit; line-height: 1.7; }

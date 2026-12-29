@@ -466,8 +466,8 @@ html.look-luxe .lx-board li { position: relative; isolation: isolate; align-cont
 /* توهّج البطاقات يطلع عن حافة البطاقة: القسم يقصّه عرضيًا عشان ما تنسحب الصفحة يمين ويسار على الجوال */
 html.look-luxe .lx-bsec, html.look-luxe .sec:has(> .wrap > .lx-board) { overflow-x: clip; }
 /* اللمبة (ملاحظة حازم، 29 ديسمبر): كانت بقعة ضوء كبيرة تسيل تحت البطاقة. صارت خط نور تقف عليه البطاقة، وضوؤه ينفرش على الأرض ويتلاشى */
-html.look-luxe .lx-board li::before { content: ""; position: absolute; z-index: -1; inset: 100% -7% auto; height: 3.25rem; background: linear-gradient(to bottom, color-mix(in srgb, var(--lx-glow) 62%, transparent), transparent 92%); clip-path: polygon(6.2% 0, 93.8% 0, 100% 100%, 0 100%); opacity: .75; transition: opacity .5s; }
-html.look-luxe .lx-board .lx-pc::after { content: ""; position: absolute; inset: auto 0 -3px; height: 3px; border-radius: 3px; background: var(--lx-glow); box-shadow: 0 0 14px color-mix(in srgb, var(--lx-glow) 60%, transparent); }
+html.look-luxe .lx-board li::before { content: ""; position: absolute; z-index: -1; inset: calc(100% - 1rem) 2% auto; height: 4rem; background: radial-gradient(50% 100% at 50% 0, color-mix(in srgb, var(--lx-glow) 58%, transparent), color-mix(in srgb, var(--lx-glow) 18%, transparent) 52%, transparent 78%); opacity: .8; transition: opacity .5s; }
+html.look-luxe .lx-board .lx-pc::after { content: ""; position: absolute; inset: auto 12% 0; height: 2px; background: linear-gradient(to right, transparent, var(--lx-glow) 28% 72%, transparent); }
 html.look-luxe .lx-board li:has(.lx-pc:is(:hover, :focus-visible))::before { opacity: 1; }
 html.look-luxe .lx-people.lx-board .ph { border-radius: .9rem .9rem 0 0; }
 html.look-luxe .lx-board .tx { padding: 1rem 1.1rem 1.35rem; align-content: start; }
