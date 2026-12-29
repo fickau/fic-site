@@ -6,10 +6,10 @@ import Dated from '../components/Dated.astro';
 import { lookOf } from '../lib/looks';
 import { getEntry, getCollection } from 'astro:content';
 import { loadEvents } from '../lib/events';
-import { asset, page } from '../lib/url';
-import Icon from '../components/Icon.astro';
+import { asset } from '../lib/url';
 import { todayRiyadh } from '../lib/format';
 import EventsLuxe from '../components/EventsLuxe.astro';
+import Spotlight from '../components/Spotlight.astro';
 const all = await loadEvents();
 const path = Astro.url.pathname;
 const live = Boolean(process.env.SITE_URL);
@@ -18,36 +18,28 @@ const xUrl = (await getEntry('site', 'index'))?.data.social.x;
 const t = +todayRiyadh();
 const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
 const past = all.filter((e) => +e.date < t).sort((a, b) => Number(a.low) - Number(b.low) || +b.date - +a.date);
+// البارزة أول الصفحة (ملاحظة حازم: «مكسب» ثم «رياديون»)، وما تتكرر في أقسامها
+const top = past.filter((e) => e.feature).sort((a, b) => a.feature! - b.feature!);
 // أقسام الفعاليات السابقة (قرار اجتماع 24 ديسمبر): «الفعاليات» تبقى، والدورات والورش تحت «البرامج». id القسم ثابت: القوائم تروح له.
 const sections = [
   { id: 'meetings', title: 'اللقاءات', keys: ['meeting'] },
   { id: 'programs', title: 'البرامج', keys: ['course', 'workshop'] },
   { id: 'visits', title: 'الزيارات', keys: ['visit'] },
-].map((x) => ({ ...x, list: past.filter((e) => x.keys.includes(e.kind)) })).filter((x) => x.list.length);
+].map((x) => ({ ...x, list: past.filter((e) => !e.feature && x.keys.includes(e.kind)) })).filter((x) => x.list.length);
 const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
 {luxe ? <EventsLuxe /> :
 <Base title="برامجنا والأخبار" description="فعاليات وبرامج نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: المواعيد، الأماكن، وروابط التسجيل.">
   <PageHead text="برامجنا والأخبار" stretched="برامجنا والأخبـــار" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." />
-  <section class="band">
-    <div class="wrap stack">
-      <h2 class="h2"><span>الفعاليات القادمة</span></h2>
-      {/* حالة فاضية (Empty في shadcn/ui): بدل سطر «لا توجد»، تقول وش يسوي الزائر الحين */}
-      {upcoming.length === 0 && (
-        <div class="empty">
-          <span class="empty-i" aria-hidden="true"><Icon name="calendar" /></span>
-          <h3>لا توجد فعاليات قادمة معلنة حاليًا</h3>
-          <p>تُنشر كل فعالية جديدة هنا وفي حسابات النادي فور إعلانها. وإلى ذلك الوقت يمكنك تصفّح الفعاليات السابقة أدناه، أو متابعتنا على X.</p>
-          <p class="actions"><a class="btn dark" href={xUrl ?? page('contact', path)} rel="noopener">{xUrl ? 'تابع النادي على X' : 'حسابات النادي'}</a></p>
-        </div>
-      )}
-      <div class="evgrid">{upcoming.map((e) => <EventCard e={e} />)}</div>
-      <div class="nextstep feedbox">
-        <p>اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.</p>
-        <a class="btn dark" href={feed}>اشترك في تقويم النادي</a>
+  {upcoming.length > 0 && (
+    <section class="band">
+      <div class="wrap stack">
+        <h2 class="h2"><span>الفعاليات القادمة</span></h2>
+        <div class="evgrid">{upcoming.map((e) => <EventCard e={e} />)}</div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
+  <Spotlight list={top} />
   {sections.map((x) => (
     <section class="band" id={x.id}>
       <div class="wrap stack">
@@ -57,11 +49,14 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; //
       </div>
     </section>
   ))}
+  {/* بلا فعالية قادمة: سطر واحد بدل صندوق كبير في أول الصفحة */}
+  <section class="band">
+    <div class="wrap">
+      <div class="nextstep feedbox">
+        <p>{upcoming.length === 0 && <strong>لا توجد فعاليات قادمة معلنة حاليًا. </strong>}اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.</p>
+        <div class="acts"><a class="btn dark" href={feed}>اشترك في تقويم النادي</a>{xUrl && <a class="btn dark" href={xUrl} rel="noopener">تابع النادي على X</a>}</div>
+      </div>
+    </div>
+  </section>
   <Dated />
 </Base>}
-<style>
-  .prog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
-  .prog li { background: var(--mint); border-top: 3px solid var(--vivid); padding: 1.1rem 1.25rem 1.25rem; display: grid; gap: .35rem; align-content: start; }
-  .prog h3 { margin: 0; font-size: 1.1875rem; line-height: 1.4; font-weight: 700; color: var(--head); }
-  .prog p { margin: 0; line-height: 1.75; }
-</style>

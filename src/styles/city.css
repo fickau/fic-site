@@ -274,7 +274,7 @@ html.look-city .site main .btn { background: var(--green); border-color: var(--g
 html.look-city .site main .btn.ghost { background: var(--ct-surf); border-color: var(--ct-edge); color: var(--head); } html.look-city .site main .btn.ghost:hover { background: var(--green); color: var(--white); }
 html.look-city .site main .btn:active { transform: translate(4px, 2px); box-shadow: none; }
 html.look-city .site main .kc .kind { background: var(--ct-ground); color: var(--head); } html.look-city.dm .site main .kc .kind { background: var(--ct-night); }
-html.look-city .site main :is(.cats, .cmp-tabs) a[aria-selected="true"] { border-bottom-color: var(--citrus); font-weight: 700; }
+html.look-city .site main .cats a[aria-selected="true"] { border-bottom-color: var(--citrus); font-weight: 700; }
 /* العضويات والنموذج على قطعة أرض */
 html.look-city .site main .track { color: var(--ink); } html.look-city .site main .track h3 { color: var(--head); font-weight: 700; } html.look-city .site main .track .code { display: none; } html.look-city .site main .track .cnt b { color: var(--head); } html.look-city .site main .track .state { background: var(--ct-ground); color: var(--ink); } html.look-city .site main .track .list li::before { background: var(--citrus); opacity: 1; }
 html.look-city .site main .jn-f { background: linear-gradient(var(--ct-hair) 1px, transparent 1px) 0 0 / 100% 36px, linear-gradient(90deg, var(--ct-hair) 1px, transparent 1px) 0 0 / 36px 100%, var(--ct-ground); padding: clamp(1rem, 2.4vw, 2rem); box-shadow: var(--ct-3d); --ct-edge: color-mix(in srgb, var(--emerald) 55%, var(--white)); }

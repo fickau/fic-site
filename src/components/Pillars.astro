@@ -1,28 +1,40 @@
 ---
-// ركائز استراتيجية النادي. مرقّمة لأن الوثيقة نفسها ترقّمها وتربط كل ركيزة بهدف.
+// «الأهداف» ثم «القيم» في «من نحن» لكل الأشكال ما عدا «فخم»: نفس البطاقة ونفس الشبكة ونفس الأرقام (ملاحظة حازم، 29 ديسمبر: كانتا بطريقتين مختلفتين).
+// أربع بطاقات تصعد درجة درجة مثل سهم الشعار، والعمود الواحد يجمع هدفًا وقيمة. الأصناف كلها pl-. «فخم» له نفس الفكرة في AboutLuxe.astro.
 import { getEntry } from 'astro:content';
-import { two } from '../lib/home';
-interface Props { full?: boolean; white?: boolean; }
-const { full = false, white = false } = Astro.props;
-const st = (await getEntry('about', 'index'))!.data.strategy;
+const a = (await getEntry('about', 'index'))!.data;
+const rows = [
+  { id: 'goals', h: 'الأهداف', l: a.goals.map((t) => ({ t, big: false })) },
+  { id: 'values', h: 'القيم', l: a.values.map((v) => ({ t: v.title, big: true })) },
+].filter((r) => r.l.length > 0);
 ---
-{st && st.pillars.length > 0 && (
-  <div class="cols3 pl">
-    {st.pillars.map((x, i) => (
-      <div class:list={['mc', { solid: i === 0, w: white && i !== 0 }]}>
-        <span class="pl-n" aria-hidden="true">{two(i + 1)}</span>
-        <h3>{x.title}</h3>
-        <p>{x.body}</p>
-        {full && x.goal && <p class="pl-g"><strong>الهدف:</strong> {x.goal}</p>}
-        {full && x.programs.length > 0 && <p class="pl-p">{x.programs.join('، ')}</p>}
-      </div>
-    ))}
+{rows.length > 0 && (
+  <div class="pl">
+    <div class="wrap">
+      {rows.map((r) => (
+        <section id={r.id} aria-labelledby={`pl-${r.id}`}>
+          <h2 class="pl-h" id={`pl-${r.id}`}>{r.h}</h2>
+          <ol class="pl-g" style={`--n:${r.l.length}`}>
+            {r.l.map((x, i) => <li style={`--i:${i}`}><span class="pl-n" aria-hidden="true">{i + 1}</span><p class:list={[{ big: x.big }]}>{x.t}</p></li>)}
+          </ol>
+        </section>
+      ))}
+    </div>
   </div>
 )}
 <style>
-  .pl { gap: .75rem; }
-  .pl-n { font-family: var(--latin); font-weight: 500; font-size: 1.75rem; line-height: 1; color: var(--vivid); direction: ltr; text-align: end; }
-  .solid .pl-n { color: var(--citrus); }
-  .pl-g { margin-top: .35rem !important; padding-top: .7rem; border-top: 1px solid rgba(5, 89, 52, .2); }
-  .solid .pl-g { border-top-color: rgba(211, 230, 190, .35); }
+  .pl { background: var(--emerald); color: var(--white); padding-block: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .pl .wrap { display: grid; gap: clamp(2.75rem, 2rem + 3vw, 4.5rem); }
+  .pl section { scroll-margin-top: 6rem; }
+  .pl-h { margin: 0 0 1.25rem; color: inherit; font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); font-weight: 700; line-height: 1.3; }
+  .pl-g { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; }
+  .pl-g li { margin: 0; display: grid; gap: .6rem; align-content: start; padding: 1.25rem 1.25rem 1.5rem; border-top: 4px solid var(--citrus); background: rgb(255 255 255 / .08); padding-bottom: calc(1.5rem + var(--i) * .9rem); height: 100%; }
+  .pl-n { font-weight: 700; font-size: 2.25rem; line-height: 1; color: var(--citrus); }
+  .pl-g p { margin: 0; font-size: 1.125rem; line-height: 1.75; color: inherit; }
+  .pl-g p.big { font-size: clamp(1.375rem, 1.1rem + .8vw, 1.75rem); font-weight: 700; line-height: 1.4; }
+  /* الدرج: كل بطاقة أعلى من التي قبلها */
+  @media (min-width: 1000px) { .pl-g li { height: auto; min-height: calc(100% - (var(--n) - 1 - var(--i)) * 1.1rem); } .pl-g { align-items: end; } }
+  @media (max-width: 999px) { .pl-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pl-g li { padding-bottom: 1.5rem; } }
+  @media (max-width: 560px) { .pl-g { grid-template-columns: minmax(0, 1fr); gap: .75rem; } .pl-g li { grid-template-columns: 2.25rem minmax(0, 1fr); align-items: baseline; } }
+  @media print { .pl { background: none; color: #000; } }
 </style>

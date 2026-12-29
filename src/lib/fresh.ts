@@ -17,7 +17,7 @@ export async function loadFresh(skipEventSlug?: string): Promise<FreshItem[]> {
   return [
     ...news.map((n) => ({ tag: 'إعلان', text: n.title, href: 'news' })),
     ...upcoming.map((e) => ({ tag: 'فعالية قادمة', text: `${e.title}، ${arDate(e.date)}`, href: `events/${e.slug}` })),
-    ...issues.map((n) => ({ tag: 'النشرة', text: `العدد ${n.issue}: ${n.title}`, href: `newsletter/${n.issue}` })),
+    ...issues.map((n) => ({ tag: 'النشرة', text: n.title, href: `newsletter/${n.issue}` })),
     ...past.map((e) => ({ tag: 'أقيمت', text: `${e.title}، ${arDate(e.date)}`, href: `events/${e.slug}` })),
     ...articles.map((a) => ({ tag: a.data.kind, text: a.data.title, href: `knowledge/${a.id}` })),
   ];

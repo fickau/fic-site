@@ -59,8 +59,8 @@ const when = nextEvent ? [day(nextEvent.date), arDate(nextEvent.date), nextEvent
   <section class="pkc-next" aria-labelledby="pkc-next">
     <p class="k">أحدث عدد من النشرة</p>
     <h2 id="pkc-next"><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
-    <p class="w"><span>العدد {latest.issue}</span> <span>{arDate(latest.date)}</span></p>
-    <a class="go" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a>
+    <p class="w"><span>{arDate(latest.date)}</span></p>
+    <a class="go" href={page(`newsletter/${latest.issue}`, path)}>اقرأ النشرة</a>
   </section>
 )}
 

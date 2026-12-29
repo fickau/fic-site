@@ -173,13 +173,10 @@ html.look-crowd .cr-news .board.live::after { background: var(--cr-deep); }
 .site.en .cr-gap button span { font-size: .8em; }
 .cr-n .cr-go { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; margin-top: 2rem; } .cr-n .cr-go .cr-btn { margin-top: 0; }
 
-/* ٣. كلمة ولي العهد: قسم هادئ لحالها، بلا مجسمات */
-.cr-ldr { background: var(--paper); padding-block: clamp(3rem, 7vw, 6.5rem); } .cr-ldr .ldr { z-index: 1; }
-html.look-crowd .cr-ldr .ldr { background: none; max-width: 1440px; margin-inline: auto; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
-html.look-crowd .cr-ldr .ldr-p { display: none; }
+/* ٣. كلمة ولي العهد: قسم هادئ لحالها، بلا مجسمات. اللوح والنقش من Leader.astro */
+.cr-ldr { position: relative; z-index: 1; }
+html.look-crowd .cr-ldr .ldr { --ldr-bg: var(--paper); --ldr-ink: var(--cr-deep); }
 html.look-crowd .cr-ldr blockquote p { font-weight: 700; font-size: clamp(1.625rem, 1rem + 2.2vw, 3rem); line-height: 1.55; color: var(--cr-deep); }
-html.look-crowd .cr-ldr mark { background: linear-gradient(transparent 62%, var(--citrus) 62%, var(--citrus) 90%, transparent 90%); }
-.look-crowd.dm .cr-ldr .ldr mark { background: none; color: var(--citrus); }
 
 /* ٤. القيم: أربع لوحات يرفعها الأعضاء. كل لوحة ومن يحملها كتلة وحدة في مجرى الصفحة، فلا شيء يلصق فوقها ولا يغطيها */
 .cr-vals { --g: var(--emerald); background: var(--g); color: var(--white); padding: clamp(3.5rem, 6vw, 5.5rem) var(--cr-x) clamp(2.5rem, 4vw, 4rem); }
@@ -233,7 +230,7 @@ html.look-crowd .cr-ldr mark { background: linear-gradient(transparent 62%, var(
   .cr-count .cr-fig { min-width: 0; width: 100%; } .cr-key { width: 100%; } .site .cr-key button { min-height: 48px; padding-inline: 1.1rem; }
   .cr-ask { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 3.5rem; } .cr-ask .cr-fig { width: min(78%, 19rem); }
   .cr-tracks ul { grid-template-columns: minmax(0, 1fr); gap: 3rem; --u: calc((100vw - 2 * var(--cr-x)) / 651); } .cr-tracks li:not(.std) { --u: .6px; } .cr-tracks .d { min-height: 0; }
-  html.look-crowd .cr-ldr .ldr { grid-template-columns: minmax(0, 1fr); } html.look-crowd .cr-ldr .ldr figure { padding: 1.75rem var(--cr-x) 0; } html.look-crowd .cr-ldr .ldr img { margin: 0; width: min(88%, 25rem); }
+  html.look-crowd .cr-ldr .ldr figure { padding: 1.75rem var(--cr-x) 2.75rem; }
   .cr-vals ul { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } .site .cr-val h3 { font-size: clamp(2.25rem, 11.5vw, 3rem); } .cr-val .cr-poles { height: 3.75rem; border-inline-width: 8px; } .cr-val .cr-field { margin-top: -3rem; }
   .cr-show { padding-inline: 0; } .cr-show figure { grid-template-columns: minmax(0, 1fr); gap: 0; } .cr-show figcaption { order: 2; padding: 2.1rem var(--cr-x) 0; min-height: 13rem; } .cr-im { aspect-ratio: 4 / 3; }
   .cr-aud { position: absolute; top: calc(75vw - 1.6rem); margin: 0; width: auto; inset-inline: var(--cr-x); } .cr-aud svg { width: 20px; } .cr-aud svg:nth-child(n + 13) { display: none; }
@@ -300,7 +297,7 @@ html.look-crowd .dots-grid i, html.look-crowd .dots-key i { clip-path: none; bor
 html.look-crowd .site main .qz-line { background: var(--emerald); } html.look-crowd .site main .qz-opts button { background: var(--mint); font-weight: 500; font-size: 1.125rem; } html.look-crowd .site main .qz-opts button:hover { background: var(--cr-soft); color: var(--cr-deep); } html.look-crowd .site main .qz-opts button[aria-pressed="true"] { background: var(--cr-btn); color: var(--cr-bt); }
 html.look-crowd .site main .jn-f :is(input, select) { border: 2px solid var(--cr-deep); background: var(--paper); color: var(--ink); min-height: 54px; } html.look-crowd .site main .jn-f [aria-invalid="true"] { border-color: var(--down); }
 html.look-crowd .site main .mt li b, html.look-crowd .site main .mt .sum b { font-weight: 800; color: var(--cr-deep); } html.look-crowd .site main .mt .t { height: 1.1rem; }
-html.look-crowd .site main :is(.cats, .cmp-tabs) a[aria-selected="true"] { border-bottom: 5px solid var(--cr-deep); font-weight: 700; color: var(--cr-deep); }
+html.look-crowd .site main .cats a[aria-selected="true"] { border-bottom: 5px solid var(--cr-deep); font-weight: 700; color: var(--cr-deep); }
 html.look-crowd .site main .alb :is(.im, .ph) { background: var(--cr-soft); } html.look-crowd .site main .alb .tx { padding-inline: 0; } html.look-crowd .site main .alb b { font-weight: 700; }
 html.look-crowd .site main .cols2 > .stack { align-content: start; }
 @media (max-width: 560px) { html.look-crowd .site main .tiles b { font-size: 2.375rem; } html.look-crowd .site main .tiles li { padding: 1.25rem 1rem; } }

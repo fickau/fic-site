@@ -1,8 +1,9 @@
 // الفعاليات مع اسم الرابط (اسم الملف) لكل فعالية، حتى يكون لكل واحدة صفحة وملف تقويم.
 import { getCollection } from 'astro:content';
 
+// image: الصورة العرضية لكل القوائم والبطاقات. full: الإعلان كاملًا كما نزل (يختلف عنها فقط لو كان طوليًا وله نسخة عرضية wide)
 export async function loadEvents() {
-  return (await getCollection('events')).map((e) => ({ ...e.data, slug: e.id }));
+  return (await getCollection('events')).map((e) => ({ ...e.data, image: e.data.wide ?? e.data.image, full: e.data.image, slug: e.id }));
 }
 export type EventItem = Awaited<ReturnType<typeof loadEvents>>[number];
 

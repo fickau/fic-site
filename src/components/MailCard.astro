@@ -1,0 +1,30 @@
+---
+// بريد النادي في بطاقة: الأيقونة، والعنوان مقروء بحجم الكلام، وزرّان (راسلنا، انسخ البريد). الأصناف كلها ml-.
+import { CLUB_EMAIL } from '../lib/club';
+---
+<div class="ml" data-ml>
+  <svg viewBox="0 0 48 36" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="33" rx="4" /><path d="M3 5l21 16L45 5" /></svg>
+  <div>
+    <p>بريد النادي</p>
+    <a class="ml-e" href={`mailto:${CLUB_EMAIL}`} dir="ltr">{CLUB_EMAIL}</a>
+  </div>
+  <div class="ml-b"><a href={`mailto:${CLUB_EMAIL}`}>راسلنا</a><button type="button" data-mail={CLUB_EMAIL} data-done="تم النسخ" hidden>انسخ البريد</button></div>
+</div>
+<style>
+  .ml { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.25rem 1.25rem; padding: clamp(1.4rem, 1rem + 1.5vw, 2.25rem); background: var(--emerald); color: var(--white); border-radius: 12px; }
+  .ml svg { width: 3rem; height: auto; fill: none; stroke: var(--citrus); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .ml p { margin: 0; font-size: .95rem; color: inherit; }
+  :global(.site) .ml a.ml-e { display: inline-block; max-width: 100%; color: inherit; font-family: var(--latin); font-weight: 600; font-size: clamp(1.02rem, .85rem + .75vw, 1.45rem); line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+  :global(.site) .ml a.ml-e:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-color: var(--citrus); text-underline-offset: .3em; }
+  .ml-b { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .6rem; }
+  :global(.site) .ml-b :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: 0 1.4rem; font: inherit; font-weight: 700; border-radius: 99px; border: 1.5px solid var(--citrus); background: transparent; color: var(--white); text-decoration: none; cursor: pointer; }
+  :global(.site) .ml-b a { background: var(--citrus); color: var(--on-citrus); } :global(.site) .ml-b :is(a, button):is(:hover, :focus-visible) { background: var(--pastel); border-color: var(--pastel); color: var(--on-citrus); }
+  :global(.site) .ml-b button[hidden] { display: none; }
+</style>
+<script is:inline>
+  (function () {
+    var b = document.querySelector('[data-ml] button'); if (!b || !navigator.clipboard || !navigator.clipboard.writeText) return;
+    var t = b.textContent, k = 0; b.hidden = false;
+    b.addEventListener('click', function () { navigator.clipboard.writeText(b.getAttribute('data-mail')).then(function () { b.textContent = b.getAttribute('data-done'); clearTimeout(k); k = setTimeout(function () { b.textContent = t; }, 2400); }, function () { location.href = 'mailto:' + b.getAttribute('data-mail'); }); });
+  })();
+</script>

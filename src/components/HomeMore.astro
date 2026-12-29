@@ -2,7 +2,7 @@
 // أقسام الرئيسية المشتركة (طلب المالك 26 ديسمبر: المحتوى واحد في الأشكال الستة، والتصميم وحده يختلف).
 // المرجع رئيسية شكل الفيديو (src/pages/index.astro). كل شكل يرسم بعض الأقسام بطريقته، والباقي يأخذه من هنا بنفس النص والبيانات:
 //   <HomeMore show={['news', 'offers']} />
-// المفاتيح بترتيب المرجع: news (أحدث عدد من النشرة) · offers (ماذا يقدّم النادي) · film (من لقاءات النادي) · compass (بوصلتك في النادي)
+// المفاتيح بترتيب المرجع: news (أحدث نشرة) · offers (ماذا يقدّم النادي) · film (لقاءات سابقة) · compass (بوصلتك في النادي)
 // · nums (أرقامنا مع الرسالة والجهات) · partners (الجهات وحدها، لشكل يرسم أرقامه) · grow (كم ينمو ريالك؟) · quiz (أين أنت على الخط؟)
 // · vals (قيمنا) · quotes (قالوا عن النادي) · join (العضويات كاملة) · gets (يحصل العضو على، لشكل يرسم مساراته) · faq (أسئلة شائعة) · end (للتعاون مع النادي).
 // اللباس محايد من أصناف الصفحات الداخلية (sec، wrap، h2، panel، tiles، nextstep، btn) فيلبسه كل شكل كما يلبس صفحاته، والباقي في src/styles/more.css (أصنافه hm-).
@@ -36,11 +36,11 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
     <div class="wrap">
       <div class="nextstep hm-nx">
         <div class="hm-nxt">
-          <p class="hm-k">أحدث عدد من النشرة الأسبوعية</p>
-          <h2 id="hm-nl-h"><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
+          <p class="hm-k">النشرة الأسبوعية</p>
+          <h2 id="hm-nl-h"><a href={page('newsletter', path)}>{latest.title}</a></h2>
           <p class="hm-d">{arDate(latest.date)}</p>
         </div>
-        <div class="acts"><a class="btn dark" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد {latest.issue}</a><a class="hm-go" href={page('newsletter', path)}>كل الأعداد</a></div>
+        <div class="acts"><a class="btn dark" href={page('newsletter', path)}>اقرأ النشرة</a></div>
       </div>
     </div>
   </section>

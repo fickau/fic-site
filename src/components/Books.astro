@@ -1,6 +1,7 @@
 ---
-// الأبحاث رف كتب وكتاب مفتوح: تختار الغلاف فينفتح، ويمينه بيانات الإصدار ويساره صفحاته الحقيقية تتقلّب (طلب ربى 27 ديسمبر).
-// صفحات PDF صور يولّدها scripts/make-pdf-pages.py. بلا جافاسكربت تظهر كل الإصدارات تحت بعض.
+// الأبحاث: غلاف كل إصدار هو صفحته الأولى الحقيقية واسمه تحته. ضغطة واحدة على الغلاف أو الاسم تفتح الإصدار كاملًا بالنزول، بلا تقليب صفحة صفحة
+// (ملاحظة حازم، 29 ديسمبر). الغلاف نفسه يكبر ويصير أول المحتوى في صفحة الإصدار (الانتقال بين الصفحتين يربطهما باسم rd-<الرابط>).
+// صور الصفحات يولّدها scripts/make-pdf-pages.py، والصفحة الكاملة src/pages/knowledge/[slug].astro.
 import { getCollection } from 'astro:content';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,119 +9,55 @@ import { asset, page } from '../lib/url';
 import { arDate, minutesRead } from '../lib/format';
 const path = Astro.url.pathname;
 const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
-const READ = { 'بحث': 'اقرأ البحث', 'تقرير': 'اقرأ التقرير', 'مقال': 'اقرأ المقال' } as const;
-const pagesOf = (id: string) => {
+const coverOf = (id: string) => {
   const f = join(process.cwd(), 'public/files/articles', id, 'pages/manifest.json');
-  if (!existsSync(f)) return [];
-  return (JSON.parse(readFileSync(f, 'utf8')).pages as { file: string }[]).map((p) => asset(`files/articles/${id}/pages/${p.file}`, path));
+  if (!existsSync(f)) return undefined;
+  const p = (JSON.parse(readFileSync(f, 'utf8')).pages as { file: string; width: number; height: number }[])[0];
+  return p && { src: asset(`files/articles/${id}/pages/${p.file}`, path), w: p.width, h: p.height };
 };
 ---
-<div class="bk" data-bk>
-  <div class="bk-shelf" role="group" aria-label="اختر إصدارًا" hidden>
-    {all.map(({ id, data: a }, i) => (
-      <button type="button" class={`bk-cover c${i % 3}`} aria-pressed={i === 0 ? 'true' : 'false'} data-bk-pick={id}>
-        <span class="bk-kind">{a.kind}</span><span class="bk-name">{a.title}</span>
-        <img src={asset('brand/club_horizontal_white.png', path)} alt="" width="520" height="144" loading="lazy" />
-      </button>
-    ))}
-  </div>
-  {all.map(({ id, data: a }) => {
-    const pages = pagesOf(id);
+<ul class="bk">
+  {all.map(({ id, data: a }, i) => {
+    const c = coverOf(id);
     return (
-      <article class="bk-open" data-bk-book={id}>
-        <div class="bk-info">
-          <p class="bk-k">{a.kind}{a.author ? `، ${a.author}` : ''}</p>
-          <h2><a href={page(`knowledge/${id}`, path)}>{a.title}</a></h2>
-          <p class="bk-sum">{a.summary}</p>
-          <dl>
-            {a.authors.length > 0 && <div><dt>إعداد وكتابة</dt><dd>{a.authors.map((p) => p.name).join('، ')}</dd></div>}
-            {a.supervisors.length > 0 && <div><dt>تحت إشراف</dt><dd>{a.supervisors.map((p) => p.name).join('، ')}</dd></div>}
-          </dl>
-          <p class="bk-date">{arDate(a.date)}{a.readingMinutes ? `، ${minutesRead(a.readingMinutes)}` : ''}</p>
-          <p class="bk-ac"><a class="bk-go" href={page(`knowledge/${id}`, path)} aria-label={`${READ[a.kind]}: ${a.title}`}>{READ[a.kind]}</a>{a.pdf && <a href={asset(a.pdf, path)} download aria-label={`تنزيل الملف (PDF): ${a.title}`}>تنزيل الملف (PDF)</a>}</p>
-        </div>
-        {pages.length > 0 && (
-          <div class="bk-leaf" data-pages={JSON.stringify(pages)}>
-            <img src={pages[0]} alt={`صفحات من: ${a.title}`} width="1401" height="1981" loading="lazy" />
-            <p class="bk-turn" hidden><button type="button" data-turn="1">قلّب الصفحة</button><button type="button" data-turn="-1">الصفحة السابقة</button><span class="bk-n" aria-live="polite">1 / {pages.length}</span></p>
-          </div>
-        )}
-      </article>
+      <li class="bk-i">
+        <a class="bk-a" href={page(`knowledge/${id}`, path)}>
+          <span class="bk-cv" style={`view-transition-name:rd-${id}`}>
+            {c ? <img src={c.src} alt="" width={c.w} height={c.h} loading={i > 2 ? 'lazy' : undefined} /> : <span class="bk-no" aria-hidden="true">{a.title}</span>}
+          </span>
+          <span class="bk-k">{a.kind}{a.author ? `، ${a.author}` : ''}</span>
+          <h2>{a.title}</h2>
+        </a>
+        <p class="bk-s">{a.summary}</p>
+        {a.authors.length > 0 && <p class="bk-by"><b>إعداد وكتابة</b> {a.authors.map((p) => p.name).join('، ')}</p>}
+        <p class="bk-d">{arDate(a.date)}{a.readingMinutes ? `، ${minutesRead(a.readingMinutes)}` : ''}{a.pdf && <a href={asset(a.pdf, path)} download aria-label={`تنزيل الملف (PDF): ${a.title}`}>تنزيل الملف (PDF)</a>}</p>
+      </li>
     );
   })}
-</div>
+</ul>
 
 <style is:global>
-  .bk { display: grid; gap: 2rem; }
-  .bk-shelf { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1.25rem; padding: 1rem 0 0; border-bottom: 10px solid var(--emerald); }
-  .bk-shelf[hidden] { display: none; }
-  .site .bk-cover { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; width: clamp(96px, 27vw, 180px); aspect-ratio: 5 / 7; padding: .9rem .8rem; border: 0; border-radius: 10px 3px 3px 10px; color: var(--white); background: var(--emerald); font: inherit; text-align: start; cursor: pointer; box-shadow: inset -10px 0 0 rgb(0 0 0 / .22), 6px 6px 14px rgb(0 0 0 / .28); transform-origin: bottom center; }
-  .site .bk-cover.c1 { background: var(--green); } .site .bk-cover.c2 { background: var(--on-citrus); }
-  .site .bk-cover[aria-pressed="true"] { transform: translateY(-14px) scale(1.04); outline: 3px solid var(--citrus); outline-offset: 2px; }
-  .bk-cover .bk-kind { font-size: .8rem; border-bottom: 3px solid var(--citrus); }
-  .bk-cover .bk-name { font-size: clamp(.95rem, 2.6vw, 1.35rem); font-weight: 700; line-height: 1.4; }
-  .bk-cover img { width: 80%; height: auto; }
-  /* الكتاب المفتوح: ورقتان وكعب بالنص */
-  .bk-open { display: grid; gap: 0; background: var(--white); color: var(--on-citrus); border: 10px solid var(--emerald); border-radius: 14px; overflow: hidden; }
-  .bk-open[hidden] { display: none; }
-  .bk-info { padding: clamp(1.25rem, 4vw, 2.5rem); display: grid; gap: .8rem; align-content: start; }
-  .site .bk-open h2 { margin: 0; font-family: var(--text); font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.35; }
-  .site .bk-open h2 a { color: var(--emerald); text-decoration: none; }
-  .bk-open p, .bk-open dl, .bk-open dd { margin: 0; }
-  .bk-k { color: var(--green); font-weight: 700; } .bk-sum { font-size: 1.15rem; }
-  .bk-open dt { font-weight: 700; color: var(--emerald); } .bk-open dl { display: grid; gap: .6rem; }
-  .bk-date { color: var(--emerald); }
-  .bk-ac { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: .5rem !important; }
-  .site .bk-ac a { color: var(--emerald); }
-  .site .bk-ac a.bk-go { background: var(--citrus); color: var(--on-citrus); padding: .7rem 1.6rem; border-radius: 6px; text-decoration: none; font-weight: 700; }
-  .bk-leaf { padding: 1.25rem; background: var(--pastel); perspective: 1600px; display: grid; gap: .8rem; align-content: start; justify-items: center; }
-  .bk-leaf img { width: min(100%, 440px); height: auto; background: var(--white); box-shadow: 0 6px 20px rgb(0 0 0 / .18); transform-origin: right center; }
-  .bk-turn { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; }
-  .bk-turn[hidden] { display: none; }
-  .site .bk-turn button { min-height: 44px; padding: .4rem 1.1rem; font: inherit; border: 2px solid var(--emerald); border-radius: 99px; background: transparent; color: var(--emerald); cursor: pointer; }
-  .site .bk-turn button:disabled { opacity: .4; cursor: default; }
-  @media (min-width: 860px) {
-    .bk-open { grid-template-columns: 1fr 1fr; }
-    .bk-leaf { border-inline-start: 2px solid var(--citrus); box-shadow: inset -18px 0 24px -18px rgb(0 0 0 / .35); }
-  }
+  /* عام لأن الأصناف كلها bk-، والألوان ترث لون القسم في كل شكل (‎--lx-fg في «فخم» فقط) */
+  .site .bk { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: clamp(2.5rem, 6vw, 4rem) clamp(1.5rem, 3.5vw, 3rem); color: var(--lx-fg, var(--ink)); }
+  .site .bk-i { margin: 0; padding: 0; border: 0; background: none; display: grid; gap: .5rem; align-content: start; min-width: 0; }
+  .site .bk-i::before { display: none; }
+  .site a.bk-a { display: grid; gap: .5rem; color: inherit; text-decoration: none; }
+  .bk-cv { display: block; margin-bottom: .75rem; border-radius: 4px 10px 10px 4px; overflow: hidden; background: var(--emerald); box-shadow: 0 1px 0 rgb(255 255 255 / .25) inset, 0 28px 44px -26px rgb(4 19 12 / .7), 0 6px 14px -6px rgb(4 19 12 / .35); }
+  .bk-cv img { display: block; width: 100%; height: auto; }
+  .bk-no { display: grid; place-items: center; aspect-ratio: 1 / 1.414; padding: 1.5rem; color: var(--white); font-size: 1.75rem; font-weight: 700; text-align: center; }
+  .bk-k { font-size: .95rem; font-weight: 700; color: var(--lx-ac, var(--link)); }
+  .site .bk-a h2 { margin: 0; color: inherit; font-family: var(--text); font-weight: 700; font-size: clamp(1.4rem, 1.15rem + 1vw, 1.9rem); line-height: 1.4; text-wrap: balance; }
+  .site .bk-a h2 { text-decoration: underline transparent; text-decoration-thickness: 3px; text-underline-offset: .3em; }
+  .site .bk-a:is(:hover, :focus-visible) h2 { text-decoration-color: var(--citrus); }
+  .site .bk-i p { margin: 0; line-height: 1.8; color: inherit; }
+  .bk-by { font-size: .95rem; } .bk-by b { font-weight: 700; }
+  .bk-d { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem 1.25rem; font-size: .95rem; }
+  .site .bk-d a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--lx-ac, var(--link)); font-weight: 700; }
+  /* الجوال: الغلاف بعرض مريح في الوسط، والاسم تحته */
+  @media (max-width: 640px) { .bk-cv { width: min(100%, 19rem); } }
   @media (prefers-reduced-motion: no-preference) {
-    .site .bk-cover { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
-    .site .bk-cover:hover { transform: translateY(-10px) rotate(-2deg); }
-    .bk-open.opening { animation: bk-open .7s cubic-bezier(.2, .7, .2, 1); }
-    @keyframes bk-open { from { opacity: 0; transform: scaleX(.6); } }
-    .bk-leaf img.turning { animation: bk-turn .55s cubic-bezier(.3, .6, .3, 1); }
-    @keyframes bk-turn { from { transform: rotateY(75deg); opacity: .3; } }
+    .bk-cv { transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s; }
+    .bk-a:is(:hover, :focus-visible) .bk-cv { transform: translateY(-8px); }
+    .site .bk-a h2 { transition: text-decoration-color .25s; }
   }
-  @media print { .bk-shelf, .bk-turn { display: none !important; } .bk-open[hidden] { display: grid; } }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('[data-bk]').forEach((box) => {
-    const shelf = box.querySelector<HTMLElement>('.bk-shelf')!;
-    const books = [...box.querySelectorAll<HTMLElement>('[data-bk-book]')];
-    const picks = [...box.querySelectorAll<HTMLButtonElement>('[data-bk-pick]')];
-    if (!books.length) return;
-    shelf.hidden = false;
-    const pick = (id: string, move: boolean) => {
-      picks.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.bkPick === id)));
-      books.forEach((b) => { b.hidden = b.dataset.bkBook !== id; b.classList.toggle('opening', move && !b.hidden); });
-    };
-    pick(books[0].dataset.bkBook!, false);
-    picks.forEach((p) => p.addEventListener('click', () => pick(p.dataset.bkPick!, true)));
-    box.querySelectorAll<HTMLElement>('.bk-leaf').forEach((leaf) => {
-      const pages: string[] = JSON.parse(leaf.dataset.pages!);
-      const img = leaf.querySelector('img')!, n = leaf.querySelector('.bk-n')!, bar = leaf.querySelector<HTMLElement>('.bk-turn')!;
-      const [next, prev] = [...bar.querySelectorAll('button')];
-      let at = 0;
-      const go = (d: number) => {
-        at = Math.min(pages.length - 1, Math.max(0, at + d));
-        img.src = pages[at]; n.textContent = `${at + 1} / ${pages.length}`;
-        next.disabled = at === pages.length - 1; prev.disabled = at === 0;
-        if (d) { img.classList.remove('turning'); void img.offsetWidth; img.classList.add('turning'); }
-      };
-      bar.hidden = false; go(0);
-      next.addEventListener('click', () => go(1)); prev.addEventListener('click', () => go(-1));
-      img.addEventListener('click', () => go(at === pages.length - 1 ? -at : 1));
-    });
-  });
-</script>

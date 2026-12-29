@@ -55,7 +55,7 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
 
   {film.length > 1 && (
     <section class="ln-sec ln-ev">
-      <div class="ln-row"><h2>من لقاءات النادي</h2><a class="ln-a" href={page('albums', path)}>كل الألبومات</a></div>
+      <div class="ln-row"><h2>لقاءات سابقة</h2><a class="ln-a" href={page('albums', path)}>كل الألبومات</a></div>
       <div class="ln-film" data-ln="film" data-tabs>
         <div class="ln-strip" role="tablist" aria-label="ألبوم اللقاءات" data-ln-strip>
           {film.map((x, i) => (

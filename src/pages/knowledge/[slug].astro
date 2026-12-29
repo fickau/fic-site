@@ -22,7 +22,7 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
   {/* القارئ أولًا: من يأتي من رابط في وسائل التواصل يرى الصفحة الأولى مباشرة، والملخص وما بعده تحته (وبجنبه على الشاشات العريضة) */}
   <section class="band rd-band">
     <div class={`rd-layout${a.pdf ? ' rd-two' : ''}`}>
-      {a.pdf && <Reader pdf={a.pdf} folder={`files/articles/${slug}/pages`} name={`${a.kind} ${a.title}`} />}
+      {a.pdf && <Reader pdf={a.pdf} folder={`files/articles/${slug}/pages`} name={`${a.kind} ${a.title}`} vt={`rd-${slug}`} />}
       <div class="rd-aside">
       <p class="lead">{a.summary}</p>
       <div class="article">

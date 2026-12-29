@@ -43,7 +43,7 @@ html.look-modern .nav-tag { border-radius: 0; clip-path: polygon(var(--s, 11px) 
   html.look-modern .foot .wrap { padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px)); }
 }
 html.look-modern.side-open .site .dock a[aria-current="page"] { background: none; color: var(--white); }
-html.look-modern .site :is(.cmp-link, .ev h3 a, .kc h3 a, .archive a, .maplink) { display: inline-flex; align-items: center; min-height: 44px; }
+html.look-modern .site :is(.ev h3 a, .kc h3 a, .archive a, .maplink) { display: inline-flex; align-items: center; min-height: 44px; }
 html.look-modern .skel i { border-radius: 0; }
 html.look-modern .skel .s-c { border-radius: 0; border: 0; background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); }
 html.look-modern .skel .s-h { height: clamp(9rem, 20vw, 14rem); width: 100%; clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 26px; }
@@ -176,19 +176,15 @@ html.look-modern .m-film-r a:focus-visible { outline: 3px solid var(--white); ou
 
 /* ===== بوصلتك في النادي، والتبويبات في كل الصفحات ===== أشرطة مائلة، والمختار أخضر */
 html.look-modern .cmp { background: var(--mint); clip-path: polygon(0 0, calc(100% - var(--c, 18px)) 0, 100% var(--c, 18px), 100% 100%, var(--c, 18px) 100%, 0 calc(100% - var(--c, 18px))); --c: 44px; padding: clamp(1.75rem, 1.2rem + 3vw, 3.5rem) clamp(1.25rem, .8rem + 3vw, 3.5rem); }
-html.look-modern :is(.cmp-tabs, .cats) { gap: .5rem; border: 0; }
-html.look-modern .site :is(.cmp-tabs, .cats) a { display: inline-flex; align-items: center; gap: .4rem; min-height: 46px; margin: 0; padding: 0 1.4rem; border: 0; background: var(--mint); color: var(--head); clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); }
-html.look-modern .site .cmp-tabs a { background: var(--card); }
-html.look-modern .site :is(.cmp-tabs, .cats) a:hover { background: var(--pastel); color: var(--on-citrus); }
-html.look-modern .site :is(.cmp-tabs, .cats) a[aria-selected="true"] { background: var(--emerald); color: var(--white); }
-html.look-modern .site :is(.cmp-tabs, .cats) a[aria-selected="true"] .num { color: var(--pastel); }
-html.look-modern .site :is(.cmp-tabs, .cats) a:focus-visible { clip-path: none; }
+html.look-modern .cats { gap: .5rem; border: 0; }
+html.look-modern .site .cats a { display: inline-flex; align-items: center; gap: .4rem; min-height: 46px; margin: 0; padding: 0 1.4rem; border: 0; background: var(--mint); color: var(--head); clip-path: polygon(var(--s, 11px) 0, 100% 0, calc(100% - var(--s, 11px)) 100%, 0 100%); }
+html.look-modern .site .cats a:hover { background: var(--pastel); color: var(--on-citrus); }
+html.look-modern .site .cats a[aria-selected="true"] { background: var(--emerald); color: var(--white); }
+html.look-modern .site .cats a[aria-selected="true"] .num { color: var(--pastel); }
+html.look-modern .site .cats a:focus-visible { clip-path: none; }
 @media (max-width: 720px) {
   html.look-modern .cmp { --c: 26px; margin-inline: -8px; }
-  html.look-modern .cmp-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  html.look-modern .site .cmp-tabs a { justify-content: center; padding-inline: .5rem; font-size: 1rem; }
   html.look-modern .site .cats a { padding-inline: 1.1rem; font-size: 1rem; }
-  html.look-modern .cmp-go { display: grid; justify-items: start; }
 }
 
 /* ===== أرقامنا ===== القيم الأربع فقط */
@@ -421,7 +417,6 @@ html.look-modern .foot .pill { display: none; }
 
 /* النسخة الإنجليزية: الأرقام من اليسار، وأسماء الشريط السفلي أطول */
 html.look-modern .site.en .m-nums b { text-align: start; }
-html.look-modern .site.en .cmp-tabs a { text-align: center; line-height: 1.35; }
 html.look-modern .site.en .m-endp .title { font-family: var(--latin); }
 @media (max-width: 720px) { html.look-modern .site.en .dock :is(a, button) { padding-inline: 0; font-size: .625rem; } html.look-modern .site.en .dock { padding-inline: .5rem; } }
 

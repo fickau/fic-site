@@ -9,7 +9,8 @@ import { loadEvents, type EventItem } from '../lib/events';
 const path = Astro.url.pathname;
 const t = +todayRiyadh();
 const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
-const cover = (e: EventItem) => e.image || photos.find((p) => p.event === e.slug)?.image;
+// صورة حقيقية من اللقاء أولًا، وإعلانه لو ما له صور
+const cover = (e: EventItem) => photos.find((p) => p.event === e.slug)?.image ?? e.image;
 const count = (e: EventItem) => photos.filter((p) => p.event === e.slug).length;
 const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
 ---

@@ -66,7 +66,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
     <svg class="br-bg far" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><path id="br-up" d={launchPath} /></defs><use href="#br-up" transform="translate(-60 40) scale(.62)" /><use href="#br-up" transform="translate(640 -120) scale(.7)" /><use href="#br-up" transform="translate(1180 330) scale(.55)" /></svg>
     <svg class="br-bg near" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#br-up" transform="translate(180 300) scale(1.15)" /><use href="#br-up" transform="translate(930 90) scale(1.05)" /></svg>
     <div class="br-in" data-br-film>
-      <div class="br-mhd"><h2 id="br-mh"><span>من لقاءات النادي</span></h2><a class="br-a" href={page('albums', path)}>كل الألبومات</a></div>
+      <div class="br-mhd"><h2 id="br-mh"><span>لقاءات سابقة</span></h2><a class="br-a" href={page('albums', path)}>كل الألبومات</a></div>
       <div class="br-reel">
         <div class="br-frames" role="tablist" aria-label="لقاءات النادي وفعالياته">
           {film.map((f, i) => <a role="tab" href={`#br-c${i + 1}`} id={`br-t${i + 1}`} aria-controls={`br-c${i + 1}`} aria-selected={i === 0 ? 'true' : 'false'} aria-label={f.e.title}>

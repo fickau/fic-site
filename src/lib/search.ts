@@ -31,7 +31,7 @@ export async function searchIndex(): Promise<Hit[]> {
   (await getCollection('membership')).sort((x, y) => x.data.order - y.data.order).forEach((e) => out.push({ k: 'عضوية', t: e.data.name, d: cut(e.data.audience), u: `membership#track-${e.data.code}` }));
   (await getCollection('events')).sort((x, y) => +y.data.date - +x.data.date).forEach((e) => out.push({ k: 'فعالية', t: e.data.title, d: cut(`${arDate(e.data.date)}${e.data.speaker ? '، ' + e.data.speaker : ''}. ${e.data.summary}`), u: `events/${e.id}` }));
   (await getCollection('articles')).forEach((e) => out.push({ k: e.data.kind, t: e.data.title, d: cut(e.data.summary), u: `knowledge/${e.id}` }));
-  (await getCollection('newsletter')).forEach((e) => out.push({ k: 'النشرة', t: `العدد ${e.data.issue}: ${e.data.title}`, d: cut(e.data.summary), u: `newsletter/${e.id}` }));
+  (await getCollection('newsletter')).forEach((e) => out.push({ k: 'النشرة', t: e.data.title, d: cut(e.data.summary), u: `newsletter/${e.id}` }));
   (await getCollection('team')).forEach((e) => e.data.members.forEach((m) => out.push({ k: 'الفريق', t: m.name, d: `${m.role}، ${e.data.unit}`, u: 'team' })));
   return out;
 }

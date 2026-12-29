@@ -104,7 +104,7 @@ const SAY = 'البراء باسودان', crowdNames = (await memberNames()).na
 
   {film.length > 0 && (
     <section class="cr-albs cr-D" data-cr-mark data-cr-film>
-      <div class="cr-hd"><h2>من لقاءات النادي</h2><a class="cr-a" href={page('albums', path)}>كل الألبومات</a></div>
+      <div class="cr-hd"><h2>لقاءات سابقة</h2><a class="cr-a" href={page('albums', path)}>كل الألبومات</a></div>
       {/* كل اللقاءات مكتوبة في الصفحة، وcrowd.js يُبقي المختار ويخفي الباقي (بلا جافاسكربت تظهر كلها تحت بعض، مثل شريط المرجع) */}
       <div class="cr-show">
         {film.map(({ e, no, src, d }) => (
@@ -115,7 +115,7 @@ const SAY = 'البراء باسودان', crowdNames = (await memberNames()).na
         ))}
         <CrowdRow n={16} class="cr-aud" />
       </div>
-      <ul class="cr-reel" aria-label="من لقاءات النادي">
+      <ul class="cr-reel" aria-label="لقاءات سابقة">
         {film.map(({ e, no, src, d }, i) => (
           <li><a id={`cr-fr-${no}`} class:list={{ on: i === 0 }} href={page(`events/${e.slug}`, path)} data-shot={`cr-shot-${no}`} title={e.title}>
             <img src={asset(src, path)} alt="" width={d.width ?? 800} height={d.height ?? 450} loading="lazy" /><b aria-hidden="true">{no}</b><span class="vh">{e.title}</span>
@@ -136,7 +136,7 @@ const SAY = 'البراء باسودان', crowdNames = (await memberNames()).na
 
   {latest && (
     <section class="cr-n">
-      <div><p class="k">أحدث عدد من النشرة الأسبوعية</p><h2>{latest.title}</h2><p>{arDate(latest.date)}</p><p class="cr-go"><a class="cr-btn" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد {latest.issue}</a><a class="cr-a" href={page('newsletter', path)}>كل الأعداد</a></p></div>
+      <div><p class="k">النشرة الأسبوعية</p><h2>{latest.title}</h2><p>{arDate(latest.date)}</p><p class="cr-go"><a class="cr-btn" href={page('newsletter', path)}>اقرأ النشرة</a></p></div>
       <svg class="cr-one" viewBox="-13 -41 26 41" width="260" height="410" aria-hidden="true"><use href="#cr-g" /></svg>
     </section>
   )}

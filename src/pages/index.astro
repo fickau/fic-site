@@ -91,11 +91,11 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
     <section class="m-nl" aria-labelledby="m-nl-h">
       <span class="m-sheet" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       <div class="m-nlt">
-        <p class="m-nlk">أحدث عدد من النشرة الأسبوعية</p>
-        <h2 id="m-nl-h"><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
+        <p class="m-nlk">النشرة الأسبوعية</p>
+        <h2 id="m-nl-h"><a href={page('newsletter', path)}>{latest.title}</a></h2>
         <p class="m-nld"><Icon name="calendar" />{arDate(latest.date)}</p>
       </div>
-      <p class="m-nla"><a class="btn dark" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد {latest.issue}</a><a class="m-go" href={page('newsletter', path)}>كل الأعداد</a></p>
+      <p class="m-nla"><a class="btn dark" href={page('newsletter', path)}>اقرأ النشرة</a></p>
     </section>
   )}
 

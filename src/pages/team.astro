@@ -1,36 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { getCollection, getEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
 import TeamLuxe from '../components/TeamLuxe.astro';
 import TeamSections from '../components/TeamSections.astro';
 import TeamCrowd from '../components/TeamCrowd.astro';
 import PeopleDialog from '../components/PeopleDialog.astro';
-import { isPair, numbered } from '../lib/people';
+import { loadTeam } from '../lib/people';
 // الشكل الرابع «فخم» له صفحة فريق خاصة بنفس أقسام «من نحن» (src/components/TeamLuxe.astro)
-const look = lookOf((await getEntry('site', 'index'))?.data.look);
-const luxe = look === 'luxe';
-// الهيكلة المعتمدة (قرار اجتماع 24 ديسمبر، كما في صفحة ربى): قيادة النادي، ثم قادة الأقسام واللجان بترتيب ثابت، ثم الخبراء والخريجون.
-// البطاقات والأقسام من src/components/TeamSections.astro، ونافذة السيرة من PeopleDialog.
-const all = (await getCollection('team')).map((e) => e.data).sort((a, b) => a.order - b.order);
-const lead = all.find((u) => u.group === 'leadership')!;
-const [president, , vpFemale] = lead.members;
-const supervisor = all.find((u) => u.group === 'supervisor')?.members[0];
-// بطاقات القيادة: المشرف العام، الرئيس، نائبة الرئيس (نفس بطاقات «فخم»)
-const leaders = [supervisor, president, vpFemale].filter((m): m is NonNullable<typeof m> => Boolean(m));
-const ORDER = ['لجنة الأبحاث', 'لجنة الإدارة المالية', 'قسم العلاقات العامة', 'قسم الأنشطة والفعاليات', 'قسم الموارد البشرية', 'قسم الإعلام'];
-const rank = (u: string) => { const i = ORDER.indexOf(u); return i < 0 ? 99 : i; };
-const units = all.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).sort((x, y) => rank(x.unit) - rank(y.unit));
-const tiers = (await getCollection('membership')).map((m) => m.data);
-const boards = (await getCollection('boards')).map((b) => b.data).sort((a, b) => a.order - b.order)
-  .map((b) => ({ ...b, count: tiers.find((t) => t.code === b.code)?.members, id: b.code === 'EXP' ? 'experts' : 'alumni', kind: b.code === 'EXP' ? 'exp' as const : 'alm' as const }));
-const people = [
-  { title: 'قيادة النادي', members: leaders },
-  ...units.map((u) => ({ title: u.unit, members: u.members.filter(isPair) })),
-  ...boards.map((b) => ({ title: b.title, kind: b.kind, members: b.members })),
-].filter((g) => g.members.length);
-const no = numbered(people);
+const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe';
+// البطاقات والأقسام من src/components/TeamSections.astro، ونافذة السيرة من PeopleDialog، والترتيب من src/lib/people.ts
+const { leaders, units, boards, people, no } = await loadTeam();
 ---
 <Base title="الفريق" description="الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، قادة الأقسام واللجان، مجلس الخبراء، وشبكة الخريجين.">
   {luxe ? <TeamLuxe /> : <>

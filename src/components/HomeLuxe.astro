@@ -7,11 +7,11 @@
 import { getEntry, getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
 import Leader from './Leader.astro';
-import { CLUB_EMAIL } from '../lib/club';
 import HomeMore from './HomeMore.astro';
 import FilmLuxe from './FilmLuxe.astro';
 import MixArt from './MixArt.astro';
-import BrandArt from './BrandArt.astro';
+import Vision from './Vision.astro';
+import MailCard from './MailCard.astro';
 import TeamCrowd from './TeamCrowd.astro';
 import { mixOf } from '../lib/looks';
 import Board from './Board.astro';
@@ -22,7 +22,6 @@ const path = Astro.url.pathname;
 const mix = mixOf(); // الشكلان المدمجان: نفس المحتوى، وإضافات من الأشكال الباقية
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
-const stats = settings?.stats ?? [];
 const motto = 'جيلٌ واعٍ، اقتصادٌ مزدهر';
 // عبارة الشريط (طلب ربى): بدل تكرار الشعار اللي في الواجهة
 const band = 'نفهم المال. نقرأ الفرص. نصنع أثرًا';
@@ -82,21 +81,14 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
 
 {mix === 'all' && <div class="lx-tc" data-lx-tone="dark"><TeamCrowd /></div>}
 
-<section class="lx-sec lx-statement" aria-labelledby="lx-about" data-lx-tone="light">
-  <div class="lx-wrap">
-    <p class="lx-k" id="lx-about"><i aria-hidden="true"></i>نادي التمويل والاستثمار</p>
-    <p class="lx-big" data-lx-words>{about.vision}</p>
-    <a class="lx-more" href={page('about', path)}>تعرّف على النادي</a>
-  </div>
-</section>
+<Vision />
 
-{mix === 'all' && <div class="mx-brand" data-lx-tone="light" aria-hidden="true"><BrandArt /></div>}
 <HomeMore show={['partners']} tone="light" />
 <HomeMore show={['offers', 'compass']} tone="white" />
 <HomeMore show={['grow', 'quiz']} tone="paper" />
 
 {/* شريط اللقاءات بلباس هذا الشكل (نفس شريط صفحة «برامجنا والأخبار»)، بعنوان المرجع ونصه */}
-<FilmLuxe title="من لقاءات النادي" plain />
+<FilmLuxe title="لقاءات سابقة" plain />
 
 <HomeMore show={['quotes', 'faq']} tone="dark" />
 
@@ -104,13 +96,15 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
   <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>
 </section>
 
-{/* الختام بنص المرجع: «للتعاون مع النادي» وجملته وزر «التواصل والشراكات». بريد النادي الكبير يبقى من تصميم ربى، وروابط الحسابات في القائمة */}
+{/* الختام بنص المرجع: «للتعاون مع النادي» وجملته وزر «التواصل والشراكات». والبريد في بطاقة بحجم مقروء ومعه نسخ ومراسلة (ملاحظة حازم على عرض الإيميل، 29 ديسمبر) */}
 <section class="lx-sec lx-contact" aria-labelledby="lx-contact" data-lx-tone="dark">
-  <div class="lx-wrap">
-    <h2 class="lx-k" id="lx-contact" aria-label="للتعاون مع النادي"><i aria-hidden="true"></i><span aria-hidden="true">للتعاون مع النادي</span></h2>
-    <p class="lead hm-lead">نرحّب بالجهات الراغبة في تقديم لقاء أو ورشة للطلبة، أو رعاية برامج النادي.</p>
-    <a class="lx-mail" href={`mailto:${CLUB_EMAIL}`} dir="ltr">{CLUB_EMAIL}</a>
-    <p class="hm-after"><a class="lx-more" href={page('contact', path)}>التواصل والشراكات</a></p>
+  <div class="lx-wrap lx-ct">
+    <div>
+      <h2 id="lx-contact">للتعاون مع النادي</h2>
+      <p class="lead hm-lead">نرحّب بالجهات الراغبة في تقديم لقاء أو ورشة للطلبة، أو رعاية برامج النادي.</p>
+      <p class="hm-after"><a class="lx-more" href={page('contact', path)}>التواصل والشراكات</a></p>
+    </div>
+    <MailCard />
   </div>
 </section>
 </div>

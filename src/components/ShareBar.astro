@@ -1,11 +1,12 @@
 ---
-// شريط المشاركة والطباعة لصفحات القراءة الطويلة (عدد النشرة ومقال المعرفة). يظهر بالجافاسكربت فقط، فبدونه لا يظهر شيء.
-// noun: ما يُشارَك («العدد» أو «الصفحة»). title: العنوان الذي يُرسل مع الرابط.
+// شريط المشاركة والطباعة لصفحات القراءة الطويلة (النشرة والأبحاث). يظهر بالجافاسكربت فقط، فبدونه لا يظهر شيء.
+// noun: ما يُشارَك («النشرة» أو «الصفحة»). title: العنوان الذي يُرسل مع الرابط. to: رابط ثابت غير رابط الصفحة الحالية (صفحة النشرة تتغيّر كل أسبوع).
 import Icon from './Icon.astro';
-interface Props { noun: string; title: string; }
-const { noun, title } = Astro.props;
+import { page } from '../lib/url';
+interface Props { noun: string; title: string; to?: string; }
+const { noun, title, to } = Astro.props;
 ---
-<div class="sharebar" data-title={title} hidden>
+<div class="sharebar" data-title={title} data-url={to ? page(to, Astro.url.pathname) : undefined} hidden>
   <p class="sb-t">شارك {noun}</p>
   <div class="sb-r">
     <a class="evlink" data-sb="wa" href="#" target="_blank" rel="noopener"><Icon name="up-right" />واتساب</a>
@@ -21,7 +22,7 @@ const { noun, title } = Astro.props;
     var bar = document.querySelector('.sharebar');
     if (!bar) return;
     var cn = document.querySelector('link[rel="canonical"]');
-    var url = (cn && cn.href) || location.href.split('#')[0];
+    var own = bar.getAttribute('data-url'), url = own ? new URL(own, location.href).href : (cn && cn.href) || location.href.split('#')[0];
     var title = bar.getAttribute('data-title') || document.title, q = encodeURIComponent;
     var one = function (k) { return bar.querySelector('[data-sb="' + k + '"]'); };
     one('wa').href = 'https://wa.me/?text=' + q(title + ' ' + url);

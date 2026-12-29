@@ -48,13 +48,13 @@ const when = nextEvent ? [day(nextEvent.date), nextEvent.time, nextEvent.place].
       </div>
     ) : latest ? (
       <div class="bar">
-        <p class="d"><b>{latest.issue}</b><small>العدد</small></p>
+        <p class="d"><small>النشرة</small></p>
         <div>
           <p class="k">أحدث عدد من النشرة</p>
           <h2><a href={page(`newsletter/${latest.issue}`, path)}>{latest.title}</a></h2>
           <p class="w">{arDate(latest.date)}</p>
         </div>
-        <a class="go" href={page(`newsletter/${latest.issue}`, path)}>اقرأ العدد</a>
+        <a class="go" href={page(`newsletter/${latest.issue}`, path)}>اقرأ النشرة</a>
       </div>
     ) : <div class="bar"><p class="todo">[الفعالية القادمة]</p></div>}
   </div>
