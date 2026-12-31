@@ -147,8 +147,8 @@ html.look-luxe .lx-people .ph img { width: 100%; height: 100%; object-fit: cover
 html.look-luxe .lx-people li:hover .ph img:not(.mk) { transform: scale(1.03); }
 html.look-luxe .lx-people .ph img.mk { width: 32%; height: auto; filter: grayscale(1); opacity: .35; }
 html.look-luxe .lx-people .tx { display: grid; gap: .3rem; }
-/* قيادة النادي: الاسم في وسط صورته، والصور كلها بلون واحد حتى مع المؤشر (عبدالرحمن، 31 ديسمبر) */
-html.look-luxe .lx-people:not(.lx-board) .tx { justify-items: center; text-align: center; text-wrap: balance; }
+/* الاسم في وسط صورته عند القيادة والخبراء والخريجين، وصور القيادة بلون واحد حتى مع المؤشر (عبدالرحمن، 31 ديسمبر) */
+html.look-luxe .lx-people .tx { justify-items: center; text-align: center; text-wrap: balance; }
 html.look-luxe .lx-people .tx b { order: -1; color: var(--ink); font-size: clamp(1rem, .9rem + .35vw, 1.2rem); line-height: 1.55; }
 html.look-luxe .lx-people .tx small { color: var(--muted); font-size: .9rem; line-height: 1.6; }
 @media (max-width: 600px) { html.look-luxe .lx-people .tx b { font-size: .98rem; } html.look-luxe .lx-people .tx small { font-size: .8rem; } }
@@ -797,7 +797,7 @@ html.look-luxe .lx-saga .by span { color: var(--lx-fg2); }
 /* حشد الأعضاء في صفحة الفريق */
 /* قادة الأقسام واللجان بالمجسمات (UnitCrowd.astro) */
 html.look-luxe .uc { --uc-a: var(--citrus); --uc-h: var(--lx-fg); --uc-ink: var(--lx-fg); --uc-mute: var(--lx-fg2); --uc-link: var(--lx-ac); --uc-ln: var(--lx-ln); }
-html.look-luxe .tc { --tc-bg: transparent; --tc-ink: var(--white); --tc-a: var(--citrus); --tc-on: var(--white); --tc-tag: var(--citrus); --tc-tag-ink: var(--on-citrus); }
+html.look-luxe .tc { --tc-bg: transparent; --tc-ink: var(--white); --tc-a: var(--citrus); --tc-fill: color-mix(in srgb, var(--emerald) 55%, var(--lx-ink)); --tc-on: var(--white); --tc-tag: var(--citrus); --tc-tag-ink: var(--on-citrus); }
 
 /* «للتعاون مع النادي»: الكلام يمين وبطاقة البريد يسار */
 html.look-luxe .lx-ct { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); }

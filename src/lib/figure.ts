@@ -12,3 +12,10 @@ export const FIGS: Record<Fig, string> = {
 };
 export const FIG_BOX = '-11 -22 22 23';
 export const FIG_KEYS = Object.keys(FIGS) as Fig[];
+
+/** نفس المجسمين في الحشد (TeamCrowd.astro): الجسم نازل تحت القدم، فيغطيه الصف اللي قدامه وتبان الصفوف واقفة ورا بعض. */
+export const CROWD_FIGS: Record<Fig, string> = {
+  n: '<path d="M-8.4 14V-1A8.4 8.4 0 0 1 8.4-1V14"/><circle cy="-15.3" r="4.2"/>',
+  f: '<path d="M-6.6 14V-1L-2.2-12H2.2L6.6-1V14"/><circle cy="-15.9" r="3.6"/>',
+};
+export const CROWD_BOX = '-11 -22 22 36';
