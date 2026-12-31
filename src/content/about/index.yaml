@@ -5,6 +5,9 @@ storySub: حين يصنع الشغف مكانًا للجميع
 storyBy: حازم بن خالد نياز
 storyRole: مؤسس ورئيس نادي التمويل والاستثمار بجامعة الملك عبدالعزيز
 storyLabels: []
+storyPhotos:
+  - { find: حازم نياز, photo: images/team/hazem-niaz.jpg }
+  - { find: محمد بن عبدالله آل عبدالرحيم, photo: images/team/supervisor.jpg }
 storyMarks:
   - يا حازم، ما كان خسارة عليك هذا الوقت
   - الأستاذ محمد بن عبدالله آل عبدالرحيم

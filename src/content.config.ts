@@ -88,6 +88,8 @@ const about = defineCollection({
     whyJoin: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
     // قصة التأسيس (شكل «فخم»): العنوان والعنوان الفرعي والنص
     storyTitle: z.string().optional(), storySub: z.string().optional(), story: z.string().optional(), storyLabels: z.array(z.string()).optional(), storyMarks: z.array(z.string()).optional(),
+    // صورة تظهر في مشهد القصة عند أول فقرة فيها هذا الاسم
+    storyPhotos: z.array(z.object({ find: z.string(), photo: z.string() })).optional(),
     storyBy: z.string().optional(), storyRole: z.string().optional(),
     tagline: z.string().optional(),
     base: z.string().optional(),

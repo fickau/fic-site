@@ -821,8 +821,9 @@ html.look-luxe .lx-m2 { border-top: 1px solid var(--lx-ln); } html.look-luxe .lx
 
 /* القيم بنفس بطاقات الأهداف */
 html.look-luxe .lx-goals h2.lx-k { font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.4; }
-/* القيم: لوح واحد بأربع رسمات وكلمات كبيرة، بلا أرقام ولا بطاقات (الأهداف هي المرقّمة) */
+/* القيم: أربع رسمات وكلمات كبيرة، بلا أرقام ولا بطاقات (الأهداف هي المرقّمة) */
 html.look-luxe .lx-vals h2.lx-k { font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.4; }
-html.look-luxe .lx-vl { list-style: none; margin: clamp(1.5rem, 3vw, 2.5rem) 0 0; padding: clamp(2rem, 4vw, 4rem) clamp(1rem, 2vw, 2rem); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 40%), 1fr)); gap: clamp(2.25rem, 4vw, 3rem) 1rem; border-radius: 1.75rem; background: linear-gradient(120deg, var(--emerald), var(--green-lo)); color: var(--white); }
+/* مدموجة مع الصفحة بلا لوح ولا خلفية (ملاحظة حازم، 31 ديسمبر) */
+html.look-luxe .lx-vl { list-style: none; margin: clamp(1.75rem, 3.5vw, 3rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 40%), 1fr)); gap: clamp(2.25rem, 4vw, 3rem) 1rem; color: var(--lx-fg); --va-a: var(--lx-ac); }
 html.look-luxe .lx-vl li { margin: 0; display: grid; justify-items: center; align-content: start; gap: 1.1rem; text-align: center; }
 html.look-luxe .lx-vl b { font-size: clamp(1.25rem, 1rem + 1.3vw, 2.125rem); font-weight: 700; line-height: 1.4; }

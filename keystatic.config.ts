@@ -317,6 +317,7 @@ export default config({
         storyRole: fields.text({ label: 'قصة التأسيس: صفته' }),
         story: fields.text({ label: 'قصة التأسيس: النص (كل فقرة في سطر، وآخر سطر هو الشعار)', multiline: true }),
         storyMarks: fields.array(fields.text({ label: 'عبارة' }), { label: 'قصة التأسيس: عبارات تتظلّل بالأخضر (تنكتب حرفيًا مثل النص)', itemLabel: (p) => p.value }),
+        storyPhotos: fields.array(fields.object({ find: fields.text({ label: 'الاسم كما هو في النص' }), photo: fields.text({ label: 'مسار الصورة، مثل images/team/hazem-niaz.jpg' }) }), { label: 'قصة التأسيس: صورة عند فقرة الاسم', itemLabel: (p) => p.fields.find.value }),
         storyLabels: fields.array(fields.text({ label: 'عنوان الفصل' }), { label: 'قصة التأسيس: عناوين الفصول (بنفس ترتيب الفقرات)', itemLabel: (p) => p.value }),
         tagline: fields.text({ label: 'وصف النادي في سطر' }),
         base: fields.text({ label: 'المقر والإشراف', multiline: true }),
