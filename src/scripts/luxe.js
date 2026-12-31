@@ -185,6 +185,10 @@
       var soft = mix(c, fg, fg === INK ? 0.88 : 0.76);
       return { bg: c, fg: fg, ac: pick(fg === WHITE ? onDark : onLight), fg2: ratio(c, soft) >= AA ? soft : fg };
     };
+    // صف الحشد فيه أكثر من 100 مجسم، ومتغيرات اللون لو انحطت على الصفحة كلها ينحسب كل مجسم مع كل تبدّل. فالألوان تنحط على جيران الحشد، وهو لوحه ثابت اللون.
+    var crowd = site.querySelector('.tc'), painted = [];
+    if (crowd) (function walk(el) { [].forEach.call(el.children, function (c) { if (c === crowd || /^(SCRIPT|STYLE|TEMPLATE)$/.test(c.tagName)) return; if (c.contains(crowd)) walk(c); else painted.push(c); }); })(site); else painted = [site];
+    var paintOn = function (el, o, col) { el.style.setProperty('--lx-bg', col); el.style.setProperty('--lx-fg', css(o.fg)); el.style.setProperty('--lx-fg2', css(o.fg2)); el.style.setProperty('--lx-ac', css(o.ac)); };
     var tTick = false, tops = [], lastTone = '', lastCol = '', lastY = window.scrollY, settle = 0;
     var numOf = function (el, k, d) { var v = parseFloat(el.getAttribute(k)); return v > 0 ? v : d; };
     var measureT = function () { tops = tones.map(function (t) { return t.getBoundingClientRect().top + window.scrollY; }); };
@@ -207,7 +211,8 @@
       if (window.__probeOff === 'tone') return; var o = inkFor(c), col = css(o.bg);
       if (col !== lastCol) {
         lastCol = col;
-        site.style.setProperty('--lx-bg', col); site.style.setProperty('--lx-fg', css(o.fg)); site.style.setProperty('--lx-fg2', css(o.fg2)); site.style.setProperty('--lx-ac', css(o.ac));
+        if (crowd) { if (!site.style.getPropertyValue('--lx-bg')) paintOn(site, o, col); site.style.backgroundColor = col; }
+        painted.forEach(function (el) { paintOn(el, o, col); });
         // اسم اللون يتبع الكلام: «فاتح» لما يكون الكلام غامق
         tone = o.fg === WHITE ? (/dark|deep/.test(tone) ? tone : 'dark') : (/light|paper/.test(tone) ? tone : 'light');
         if (tone !== lastTone) { lastTone = tone; site.setAttribute('data-tone', tone); past(); }

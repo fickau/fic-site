@@ -39,7 +39,7 @@ html.look-luxe:not(.dm) {
   --lx-ink: color-mix(in srgb, var(--emerald) 40%, #04130C);
   --lx-p-dark: var(--white); --lx-p-deep: var(--mint); --lx-p-light: var(--mint); --lx-p-white: var(--white); --lx-p-paper: var(--mint);
   --lx-hero: radial-gradient(90% 130% at 50% -10%, var(--green), var(--emerald) 62%, color-mix(in srgb, var(--emerald) 82%, #04130C));
-  --lx-glass: rgba(255, 255, 255, .97);
+  --lx-glass: var(--white);
   background: var(--white);
   --dock-bg: var(--white); --dock-line: var(--line); --dock-ink: var(--emerald); --dock-on-bg: var(--emerald); --dock-on: var(--white); --skel-bg: var(--white); --sk-a: rgba(5, 89, 52, .08); --sk-b: rgba(5, 89, 52, .16);
 }
