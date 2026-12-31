@@ -1,17 +1,15 @@
-/* الشكلان المدمجان (طلب ربى، 27 ديسمبر). الأساس «فخم»، ويُضاف فوقه من الأشكال الباقية.
-   mix-duo: الفيديو × فخم. mix-all: الدمج الكلي. أصنافهما تبدأ بـ mx- */
+/* «الدمج الكلي» (طلب ربى، 27 ديسمبر، واعتمده عبدالرحمن شكلًا وحيدًا للموقع في 31 ديسمبر): ما أُضيف فوق تصميم luxe.css. الأصناف تبدأ بـ mx- */
 
 /* من «الفيديو»: الخط الصاعد الحي فوق واجهة الفيديو وفي رؤوس الصفحات */
 .mx-rise { position: absolute; inset: 18% 0 0; z-index: -1; pointer-events: none; direction: ltr; }
 .mx-rise .rise { --rise-o: .8; z-index: 0; } .mx-rise :is(.rise-run) { z-index: 0; }
-html:is(.mix-duo, .mix-all) .lx-ahero { position: relative; isolation: isolate; overflow: hidden; }
-html:is(.mix-duo, .mix-all) .lx-ahero .mx-rise { inset: 0; opacity: .7; }
-/* الآيباد والجوال: الخط والشموع يمرون خلف الكلام، فيخفّون عشان يبقى الكلام واضحًا */
-@media (max-width: 1100px) { html:is(.mix-duo, .mix-all) .mx-rise:has(.rise-cd) { opacity: .5; } }
+html.mix-all .lx-ahero { position: relative; isolation: isolate; overflow: hidden; }
+html.mix-all .lx-ahero .mx-rise { inset: 0; opacity: .7; }
+/* الآيباد والجوال: الخط يمر خلف الكلام، فيخفّ عشان يبقى الكلام واضحًا */
+@media (max-width: 1100px) { html.mix-all .lx-hero .mx-rise { opacity: .5; } }
 
 /* من «الفيديو»: الزوايا المقصوصة */
-html:is(.mix-duo, .mix-all) :is(.nw-t, .hm-card, .lx-ads li) { border-radius: 0; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }
-html.mix-duo .lx-over { border-radius: 0; box-shadow: none; clip-path: polygon(3.5rem 0, 100% 0, 100% 100%, 0 100%, 0 3.5rem); }
+html.mix-all :is(.nw-t, .hm-card, .lx-ads li) { border-radius: 0; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }
 
 /* من «الهوية»: الشريط المائل تحت عناوين الأقسام */
 html.mix-all:not(.lx-auto) main .h2, html.mix-all main .tc h2 { background: linear-gradient(100deg, var(--citrus) 0 4.5rem, transparent 4.5rem) left bottom / 100% 5px no-repeat; padding-bottom: .5rem; }

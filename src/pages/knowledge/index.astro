@@ -1,22 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
-import { getCollection, getEntry } from 'astro:content';
-import { page } from '../../lib/url';
-import Books from '../../components/Books.astro';
-import { lookOf } from '../../lib/looks';
-import ResearchLuxe from '../../components/ResearchLuxe.astro';
-const path = Astro.url.pathname;
-const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
-const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
+// صفحة الأبحاث: محتواها في src/components/ResearchLuxe.astro.
+import Page from '../../components/ResearchLuxe.astro';
 ---
-{luxe ? <ResearchLuxe /> :
-<Base title="الأبحاث" description="أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.">
-  <PageHead text="الأبحاث" stretched="الأبحـــاث" lead="أبحاث وتقارير ومقالات يكتبها أعضاء النادي." />
-  {all.length === 0 && <section class="band"><div class="wrap"><p class="note">لا يوجد محتوى منشور حاليًا.</p></div></section>}
-  {all.length > 0 && <section class="band"><div class="wrap"><Books /></div></section>}
-  <section class="band"><div class="wrap stack">
-    <p class="also"><strong>استكشف أيضًا:</strong> <a href={page('newsletter', path)}>النشرة الأسبوعية</a>، <a href={page('events', path)}>البرامج والأخبار</a></p>
-    <p class="note">المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.</p>
-  </div></section>
-</Base>}
+<Page />

@@ -198,7 +198,6 @@ const site = defineCollection({
   loader: siteLoader,
   schema: z.object({
     showDraftBanner: z.boolean().default(false),
-    look: z.enum(['peak', 'modern', 'photo', 'bold', 'formal', 'calm', 'pro', 'city', 'crowd', 'rise', 'game', 'line', 'brand', 'mint', 'luxe']).default('modern'), // pro: الاسم القديم لـ«خارج الإطار»
     social: z.object({ x: z.string().optional(), instagram: z.string().optional(), tiktok: z.string().optional(), linkedin: z.string().optional() }).default({}),
     newsletterSignupUrl: z.string().optional(),
     contactFormUrl: z.string().optional(),
@@ -236,8 +235,6 @@ const members = defineCollection({
   schema: z.object({
     names: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
     // مجسم العضو بشماغ أو بعباءة: من كشف الشطرين فقط، ولا يُقدَّر من الاسم. ومن ليس في القائمتين مجسمه محايد
-    men: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
-    women: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
     // أسماء من الكشف لها بطاقة في الهيكلة وما انطابقت تلقائيًا (تشابه أسماء): تُستثنى من الحشد. انظر src/lib/members.ts
     hide: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
   }),

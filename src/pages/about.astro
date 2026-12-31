@@ -1,56 +1,8 @@
 ---
-// الترتيب من حازم (29 ديسمبر): مين النادي، الرؤية، الرسالة، الأهداف، القيم، ثم قيادة النادي على طول، ثم قادة الأقسام واللجان، ثم أعضاء النادي. وصور اللقاءات في آخر الصفحة.
+// صفحة «من نحن»: محتواها في src/components/AboutLuxe.astro.
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import Icon from '../components/Icon.astro';
-import Photos from '../components/Photos.astro';
-import Pillars from '../components/Pillars.astro';
-import TeamSections from '../components/TeamSections.astro';
-import TeamCrowd from '../components/TeamCrowd.astro';
-import PeopleDialog from '../components/PeopleDialog.astro';
-import { getEntry } from 'astro:content';
-import { lookOf } from '../lib/looks';
-import { loadTeam } from '../lib/people';
-import { page } from '../lib/url';
 import AboutLuxe from '../components/AboutLuxe.astro';
-const a = (await getEntry('about', 'index'))!.data;
-const settings = (await getEntry('site', 'index'))?.data;
-// الشكل الرابع «فخم» له صفحة «من نحن» خاصة (src/components/AboutLuxe.astro)
-const luxe = lookOf(settings?.look) === 'luxe';
-const { leaders, units, boards, people, no } = await loadTeam();
 ---
 <Base title="من نحن" description="نبذة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: الرؤية، الرسالة، الأهداف، القيم، وقيادة النادي.">
-  {luxe ? <AboutLuxe /> : <>
-  <PageHead text="من نحن" stretched="من نحـــن" lead={a.tagline ?? 'جيلٌ واعٍ، اقتصادٌ مزدهر.'} />
-  <section class="sec white">
-    <div class="wrap">
-      {a.intro && <p class="lead">{a.intro}</p>}
-      {a.storySub && <div class="who"><div><h2 class="h3">{a.storyTitle ?? 'كيف بدأنا'}</h2><p>{a.storySub}</p></div><a class="btn dark" href={page('story', Astro.url.pathname)}>اقرأ القصة</a></div>}
-      <div class="vm">
-        <div id="vision"><h2 class="h3">الرؤية</h2><p>{a.vision}</p></div>
-        <div id="mission"><h2 class="h3">الرسالة</h2><p>{a.mission}</p></div>
-      </div>
-    </div>
-  </section>
-
-  <Pillars />
-
-  <PeopleDialog groups={people} label="فريق النادي" />
-  <TeamSections leaders={leaders} boards={boards} no={no} units={units} nav={false} />
-  {/* الأعضاء هنا فقط، ولا يظهرون في الرئيسية (ملاحظة حازم، 31 ديسمبر) */}
-  <TeamCrowd />
-
-  <section class="sec paper">
-    <div class="wrap">
-      <header class="st"><h2><Icon name="up-right" />نبذة من لقاءات النادي السابقة</h2></header>
-      <div class="ab-strip"><Photos /></div>
-    </div>
-  </section>
-  </>}
+  <AboutLuxe />
 </Base>
-
-<style>
-  .vm { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem 2.5rem; }
-  .vm p, .who p { margin: .4rem 0 0; font-size: 1.125rem; }
-  .who { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.75rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--line); }
-</style>

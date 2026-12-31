@@ -1,11 +1,10 @@
 ---
-// قادة الأقسام واللجان بمجسمات «الحشد» في كل الأشكال (ملاحظة حازم، 31 ديسمبر): بلا صور ولا نبذة، ومع كل اسم منصبه، ورابط لينكدإن إن وُجد (خانة link في src/content/team).
-// المجسم من src/lib/figure.ts. الأصناف كلها uc-، والألوان من متغيرات --uc-* ولها قيم افتراضية.
-import { FIGS, FIG_KEYS, figOf } from '../lib/figure';
+// قادة الأقسام واللجان بمجسمات، نفس مجسم «أعضاء النادي» (ملاحظة حازم، 31 ديسمبر): بلا صور ولا نبذة، ومع كل اسم منصبه، ورابط لينكدإن إن وُجد (خانة link في src/content/team).
+// الأصناف كلها uc-، والألوان من متغيرات --uc-* ولها قيم افتراضية.
 interface Props { units: { unit: string; mandate?: string; members: { name: string; role?: string; link?: string }[] }[]; h?: 'h3' | 'h4' }
 const { units, h: H = 'h3' } = Astro.props;
 ---
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{FIG_KEYS.map((k) => <g id={`uc-${k}`} set:html={FIGS[k]} />)}</defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="uc-g"><path d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q-9.7 0-9.9-2.6L-8.1-14C-7.2-21-5-25 0-25Z" /><circle cy="-33" r="7" /><path class="s" d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q3.6-12 0-25ZM0-40A7 7 0 0 1 0-26A10.6 10.6 0 0 0 0-40Z" /></g></defs></svg>
 <ul class="uc">
   {units.map((u) => (
     <li class="uc-u">
@@ -14,7 +13,7 @@ const { units, h: H = 'h3' } = Astro.props;
       <ul class="uc-r">
         {u.members.map((m, i) => (
           <li style={`--i:${i}`}>
-            <svg class="uc-f" viewBox="-12 -42 24 43" aria-hidden="true" focusable="false"><use href={`#uc-${figOf(m.role)}`} /></svg>
+            <svg class="uc-f" viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#uc-g" /></svg>
             <b>{m.name}</b>
             {m.role && <span>{m.role}</span>}
             {m.link && <a href={m.link} target="_blank" rel="noopener" aria-label={`حساب ${m.name} في لينكدإن`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.6V20H4zM5.8 4a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2ZM10 9.5h3.4v1.5c.6-1 1.8-1.8 3.4-1.8 3 0 3.7 2 3.7 4.8V20H17v-5.3c0-1.4-.3-2.5-1.7-2.5s-1.7 1.1-1.7 2.4V20H10z" /></svg>لينكدإن</a>}
@@ -37,9 +36,9 @@ const { units, h: H = 'h3' } = Astro.props;
   .site .uc-r { list-style: none; margin: 1.9rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 1rem .5rem; position: relative; align-self: start; }
   .site .uc > .uc-u > .uc-r { margin-top: 1.9rem; }
   .site .uc-r > li { flex: 1 1 7.5rem; max-width: 12rem; display: grid; justify-items: center; align-content: start; text-align: center; line-height: 1.5; min-width: 0; }
-  .uc-f { height: 7.5rem; width: auto; aspect-ratio: 24 / 43; overflow: visible; fill: var(--_a); margin-bottom: .75rem; transform-origin: 50% 100%; filter: drop-shadow(0 .5rem .35rem rgb(4 19 12 / .16)); }
+  .uc-f { height: 7.5rem; width: auto; aspect-ratio: 24 / 42; overflow: visible; fill: var(--_a); margin-bottom: .75rem; transform-origin: 50% 100%; filter: drop-shadow(0 .5rem .35rem rgb(4 19 12 / .16)); }
   .uc-r > li:nth-child(even) .uc-f { fill: color-mix(in srgb, var(--_a) 78%, var(--uc-mix, var(--pastel))); }
-  #uc-n .s, #uc-m .s, #uc-f .s { opacity: .2; fill: var(--on-citrus); } #uc-m .c { fill: var(--on-citrus); opacity: .85; } #uc-f .c { fill: var(--pastel); opacity: .85; }
+  #uc-g .s { opacity: .2; fill: var(--on-citrus); }
   .site .uc-r b { color: inherit; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; }
   .site .uc-r span { color: var(--uc-mute, var(--muted)); font-size: .9375rem; }
   .site .uc-r a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; color: var(--uc-link, var(--link)); font-weight: 700; font-size: .9375rem; }

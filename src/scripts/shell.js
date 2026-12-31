@@ -1,15 +1,11 @@
-// أشياء صغيرة مشتركة بين كل الأشكال: زر القائمة في الشريط السفلي، هيكل التحميل، وذاكرة التبويبات.
+// أشياء صغيرة مشتركة بين الصفحات: زر القائمة في الشريط السفلي، هيكل التحميل، وذاكرة التبويبات.
 
-// 1) الشريط السفلي في الجوال (.dock في Base.astro): زر «القائمة» يفتح قائمة الشكل نفسها بالضغط على زرها الأصلي.
-// شكل «الهوية» زره مربوط من brand.js مباشرة (عليه الصنف br-menu). بلا جافاسكربت يبقى الرابط لروابط التذييل.
+// 1) الشريط السفلي في الجوال (.dock في Base.astro): زر «القائمة» يضغط زر القائمة في الرأس. بلا جافاسكربت يبقى الرابط لروابط التذييل.
 (function () {
   var dock = document.querySelector('[data-dock]'); if (!dock) return;
   var m = dock.querySelector('.dock-m'), nojs = dock.querySelector('.dock-nojs'); if (!m) return;
-  var own = m.classList.contains('br-menu');
-  var src = own ? null : document.querySelector('.lx-menu, .cr-menu, .rs-menu, .ln-menu, .side-o, .head .menu');
-  if (!own && !src) return;
+  var src = document.querySelector('.lx-menu'); if (!src) return;
   m.hidden = false; if (nojs) nojs.hidden = true;
-  if (own) return;
   var sync = function () { m.setAttribute('aria-expanded', src.getAttribute('aria-expanded') === 'true' ? 'true' : 'false'); };
   m.addEventListener('click', function () { src.click(); sync(); });
   if ('MutationObserver' in window) new MutationObserver(sync).observe(src, { attributes: true, attributeFilter: ['aria-expanded'] });

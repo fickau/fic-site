@@ -47,7 +47,7 @@
 html.lk-alt .quotes-sec { padding-block: clamp(2.75rem, 2rem + 3.5vw, 5rem); }
 html.lk-alt .site .quotes-sec .m-h2 { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem); font-weight: 500; line-height: 1.35; color: var(--head); }
 
-/* شريط اللقاءات (FilmModern.astro) خارج شكل الفيديو: لباسه هناك في modern.css تحت html.look-modern، وهنا أساس محايد لأي شكل آخر */
+/* شريط اللقاءات (FilmModern.astro): أساس محايد */
 html.lk-alt .m-film { padding-block: clamp(2.75rem, 2rem + 3.5vw, 5rem); }
 html.lk-alt .m-film-hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 2rem; margin-bottom: 1.25rem; }
 html.lk-alt .site .m-film .m-h2 { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem); font-weight: 500; line-height: 1.35; color: var(--head); }
@@ -76,7 +76,6 @@ html.lk-alt .m-film-r a[aria-selected="true"] i { background: var(--citrus); col
 
 /* ===== ما يخص كل شكل ===== */
 /* شكل الفيديو: دعوة الاختبار تجلس تحت الحاسبة داخل قسمها */
-html.look-modern .m-sec > .hm-quiz { padding-block: 1rem 0; }
 
 /* «فخم»: الأقسام المشتركة على خلفية الصفحة المتبدّلة. الكلام الذي على الخلفية مباشرة يأخذ ألوان المشهد المحسوبة (‎--lx-fg، ‎--lx-fg2، ‎--lx-ac)،
    والبطاقات ترجع لحبرها، كما تفعل الصفحات الداخلية المشتركة في هذا الشكل (luxe.css: lx-auto) */
@@ -98,17 +97,10 @@ html.look-luxe .site.t-modern .hm :is(.hm-after .btn.dark, .more-btn) { backgrou
 html.look-luxe .site.t-modern .hm :is(.hm-after .btn.dark, .more-btn):is(:hover, :focus-visible) { background: var(--pastel); border-color: var(--pastel); color: var(--on-citrus); }
 
 /* «الحشد»: القسم المشترك فوق المجسمات وبخلفية معتمة، فتمر من ورائه وهي ماشية ولا تغطي الكلام. وعرضه مثل باقي أقسام الرئيسية */
-html.look-crowd .site main .cr-home > .hm { position: relative; z-index: 1; --g: var(--paper); background: var(--paper); padding-block: clamp(3rem, 5.5vw, 5.5rem); }
-html.look-crowd .site main .cr-home > .hm + .hm { padding-top: 0; }
-html.look-crowd .cr-home > .hm > .wrap { max-width: calc(1440px + 2 * var(--cr-x)); padding-inline: var(--cr-x); }
 
 /* «السهم»: القسم المشترك لوح معتم بعرض الصفحة فوق المشهد الثابت، مثل لوح كلمة ولي العهد */
-html.look-rise .site main .rs-flow > .hm { pointer-events: auto; background: var(--card); border-top: 1px solid var(--rs-line); }
-html.look-rise .site main .rs-flow > .hm + .hm { border-top: 0; padding-top: 0; }
 
 /* «الخط»: القسم المشترك بعرض أقسام الرئيسية وإيقاعها، ومحتواه داخل الهامش (‎.wrap) فيمر الخط بجانبه */
-html.look-line .site main .ln-home > .hm { padding-inline: 0; padding-block: clamp(4rem, 8vw, 7rem) 0; }
-html.look-line .site.t-modern main .ln-home .hm .h2 { font-size: clamp(2.125rem, 1.4rem + 3vw, 4rem); line-height: 1.25; }
 
 /* بطاقة وحدة تاخذ العرض كله */
-.hm-two > :only-child, html .m-bento > :only-child { grid-column: 1 / -1; }
+.hm-two > :only-child { grid-column: 1 / -1; }

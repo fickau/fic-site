@@ -47,11 +47,6 @@ const steps = [0, 6, 3, 9, 7, 14, 11, 12, 19, 16, 22, 20, 27, 24, 26, 33, 30, 37
 const riseY = (v: number, h: number) => Math.round(h - 70 - (v * (h - 130)) / 66);
 const riseX = (i: number, w: number) => Math.round(20 + (i * (w - 70)) / (steps.length - 1));
 export const risePoints = (w = 1200, h = 400) => steps.map((s, i) => `${riseX(i, w)},${riseY(s, h)}`).join(' ');
-// شموع من نفس الخطوات: كل شمعة من نقطة إلى التي بعدها، وتجلس تحت الخط. خضراء للصعود وحمراء للنزول. زخرفة، ليست بيانات سوق.
-export const riseCandles = (w = 1200, h = 400) => steps.slice(1).map((c, i) => {
-  const o = steps[i], a = riseY(Math.max(o, c), h) + 44, b = riseY(Math.min(o, c), h) + 44, k = 7 + ((i * 5) % 11);
-  return { x: riseX(i + 1, w) - 19, top: a, h: Math.max(5, b - a), hi: a - k, lo: b + 5 + ((i * 7) % 13), up: c > o };
-});
 // موضع كل نقطة على الخط كنسبة من اللوحة (يسار٪، أعلى٪).
 export const riseSpots = steps.map((s, i) => [riseX(i, 1200) / 12, riseY(s, 400) / 4]);
 // النقطة الجارية تمشي على الخط بسرعة أفقية ثابتة بين 4٪ و82٪ من زمن الدورة، ثم تقف في آخر الخط، والخط ينكشف معها بنفس الزمن (rise-show في global.css).

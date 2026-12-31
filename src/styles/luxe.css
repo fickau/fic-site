@@ -384,7 +384,6 @@ html.look-luxe .lx-saga .end { display: grid; justify-items: center; text-align:
 html.look-luxe .lx-saga .cl { margin: 0; font-size: clamp(1.25rem, 1rem + 1.2vw, 2rem); line-height: 1.6; color: var(--emerald); font-weight: 700; max-width: 42rem; text-wrap: balance; }
 html.look-luxe .lx-saga .mt { margin: 0; padding: .45rem 1.2rem; background: var(--citrus); color: var(--on-citrus); font-weight: 700; font-size: clamp(1.1rem, 1rem + .6vw, 1.5rem); }
 
-
 /* القصة مع لوحة النقاط: اللوحة ثابتة جنب الفقرات وهي تمشي */
 html.look-luxe .lx-saga .art { display: none; }
 html.look-luxe.lx-saga-on .lx-saga .sc { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
@@ -767,7 +766,6 @@ html.look-luxe.dm .foot { border-top-color: rgba(211, 230, 190, .2); }
 html.look-luxe .lx-jump ul { padding-block: 0; }
 html.look-luxe .lx-jump a { min-height: 2.9rem; }
 html.look-luxe :is(#meetings, #programs, #visits, #soon, #album) { scroll-margin-top: 7.5rem; }
-
 
 /* مساحة اللمس على الجوال */
 html.look-luxe .lx-fresh .board-list li { position: relative; } html.look-luxe .lx-fresh .board-list a::after { content: ""; position: absolute; inset: 0; }

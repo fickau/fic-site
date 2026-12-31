@@ -1,17 +1,10 @@
 ---
 // الخط الصاعد الحي: رمز السهم في شعار النادي. الخط نفسه ينرسم مع النقطة وهي تطلع، وما فيه خط جاهز ينتظرها (ملاحظة حازم، 31 ديسمبر).
 // الشكل ثابت من steps في src/lib/home.ts (زخرفة، ليس بيانات سوق). يعيد نفسه 3 مرات بالكثير ويثبت مرسومًا. من طلب «تقليل الحركة» يراه كاملًا.
-// area: تعبئة خفيفة تحت الخط (للرئيسية). candles: شموع خضراء وحمراء تظهر تحت الخط وهو يمر عليها (واجهة الرئيسية في الدمجين، اقتراح حازم).
-import { risePoints, riseCandles, runKeyframes } from '../lib/home';
-// uid: يميّز تعبئة هذه النسخة لو ظهر الخط أكثر من مرة في الصفحة.
-interface Props { area?: boolean; candles?: boolean; uid?: string }
-const { area = false, candles = false, uid = 'a' } = Astro.props;
+import { risePoints, runKeyframes } from '../lib/home';
 const pts = risePoints(1200, 400);
 ---
 <svg class="rise" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
-  {area && <defs><linearGradient id={`rise-fill-${uid}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86C242" stop-opacity=".2" /><stop offset="1" stop-color="#86C242" stop-opacity="0" /></linearGradient></defs>}
-  {area && <polygon class="rise-area" points={`20,400 ${pts} 1150,400`} fill={`url(#rise-fill-${uid})`} />}
-  {candles && <g class="rise-cd">{riseCandles().map((c) => <g class={c.up ? 'up' : 'dn'}><path d={`M${c.x} ${c.hi}V${c.lo}`} vector-effect="non-scaling-stroke" /><rect x={c.x - 7} y={c.top} width="14" height={c.h} /></g>)}</g>}
   <polyline class="rise-stroke" points={pts} fill="none" stroke="#86C242" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
 </svg>
 <i class="rise-run" aria-hidden="true"><b></b></i>

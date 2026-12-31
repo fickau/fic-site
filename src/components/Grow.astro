@@ -282,10 +282,7 @@ ${model}
   .g-note { margin: 0; color: rgba(255, 255, 255, .72); font-size: .8125rem; line-height: 1.65; }
 
   /* الشكلان */
-  :global(html.look-modern) .grow { border-radius: 0; clip-path: polygon(0 0, calc(100% - 44px) 0, 100% 44px, 100% 100%, 44px 100%, 0 calc(100% - 44px)); }
-  :global(html.look-modern) .g-out { border-radius: 0; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); }
-  :global(html.look-modern) .g-try button, :global(html.look-modern) .g-r span { border-radius: 0; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
-  :global(html.look-modern) .g-bar i { transform: skewX(-24deg); }
+
   :global(.lk-alt) .grow, :global(.lk-alt) .g-out { border-radius: 12px; }
 
   /* الحركة: الخط يرسم نفسه أول ما تظهر اللوحة، ثم نقطة النهاية تنبض */
@@ -306,7 +303,6 @@ ${model}
   @media (max-width: 860px) {
     .grow { grid-template-columns: minmax(0, 1fr); border-radius: 22px; }
     .g-out { border-radius: 18px; }
-    :global(html.look-modern) .grow { clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); }
-    :global(html.look-modern) .g-out { clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); }
+
   }
 </style>
