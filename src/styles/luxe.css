@@ -756,7 +756,6 @@ html.look-luxe .site .st-motto { justify-self: center; padding: .45rem 1.2rem; b
 html.look-luxe.dm .tk .s { background: color-mix(in srgb, var(--pastel) 74%, var(--emerald)); }
 html.look-luxe.dm .lx-people:not(.lx-board) .ph img:not(.mk) { filter: grayscale(1) contrast(1.05) brightness(.85); }
 html.look-luxe.dm .lx-people:not(.lx-board) :is(.lx-pc:hover, .lx-pc:focus-visible, .lx-pc.lit) .ph img:not(.mk) { filter: none; }
-html.look-luxe.dm .foot { border-top-color: rgba(211, 230, 190, .2); }
 
 /* قصتنا على الجوال: لوحة النقاط الثابتة أقصر، فيبقى للنص أغلب الشاشة */
 @media (max-width: 800px) {
