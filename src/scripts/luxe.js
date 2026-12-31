@@ -205,7 +205,7 @@
         var Z = vh * numOf(nx, 'data-lx-z', 0.9), t = (at(i + 1) - (tops[i + 1] - Z)) / Z;
         if (t > 0) { t = Math.min(1, t); if (stepsT) t = Math.round(t * stepsT) / stepsT; t = t * t * (3 - 2 * t); var b = toneOf(nx), d = PAL[b] || PAL.dark; c = Math.abs(lum(c) - lum(d)) > 0.4 ? mix(mix(c, VIA, t), mix(VIA, d, t), t) : mix(c, d, t); if (t > 0.5) tone = b; }
       }
-      var o = inkFor(c), col = css(o.bg);
+      if (window.__probeOff === 'tone') return; var o = inkFor(c), col = css(o.bg);
       if (col !== lastCol) {
         lastCol = col;
         site.style.setProperty('--lx-bg', col); site.style.setProperty('--lx-fg', css(o.fg)); site.style.setProperty('--lx-fg2', css(o.fg2)); site.style.setProperty('--lx-ac', css(o.ac));
