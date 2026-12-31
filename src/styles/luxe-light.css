@@ -10,7 +10,7 @@ html.look-luxe .lx-logo img { height: clamp(2.2rem, 3.4vw, 2.9rem); }
 @media (max-width: 1280px) { html.look-luxe .lx-head:has(.lx-cta) .lx-bar, html.look-luxe .lx-head.white:has(.lx-cta) .lx-bar { display: none; } }
 html.look-luxe .lx-logo { flex: none; }
 /* الإنجليزية أطول: زر العضويات موجود جنبها، فرابطها يكفي في القائمة. وتحت 1240 يكفي زر «القائمة» */
-html.look-luxe .site.en .lx-bar > ul > li:has(> a[href*="membership"]) { display: none; }
+html.look-luxe .site.en .lx-head:has(.lx-cta) .lx-bar > ul > li:has(> a[href*="membership"]) { display: none; }
 @media (min-width: 1241px) { html.look-luxe .site.en .lx-bar a { font-size: .9rem; } html.look-luxe .site.en .lx-bar > ul { gap: clamp(.8rem, 1.4vw, 1.5rem); } }
 @media (max-width: 1240px) { html.look-luxe .site.en .lx-bar, html.look-luxe .site.en .lx-head.white .lx-bar { display: none; } }
 html.look-luxe .lx-bar > ul { padding-inline: .3rem; }
