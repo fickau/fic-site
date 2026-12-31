@@ -461,6 +461,14 @@ html.look-luxe .lx-board .tx { padding: 1rem 1.1rem 1.35rem; align-content: star
 html.look-luxe .site .lx-board .tx b { color: var(--white); }
 html.look-luxe .site .lx-board .tx small { color: rgba(255, 255, 255, .78); }
 @media (max-width: 600px) { html.look-luxe .lx-board .tx { padding: .8rem .8rem 1.1rem; } html.look-luxe .lx-board li::before { height: 2.5rem; } }
+/* قيادة النادي: نفس تنوير البطاقات بأخضر النادي. خط نور على طرف الصورة من تحت، وضوؤه ينزل خلف الاسم ويتلاشى (عبدالرحمن، 31 ديسمبر) */
+html.look-luxe .lx-leaders { --lx-glow: var(--citrus); }
+html.look-luxe .lx-leaders .lx-pc { isolation: isolate; }
+html.look-luxe .lx-leaders .tx { position: relative; }
+html.look-luxe .lx-leaders .tx::before { content: ""; position: absolute; z-index: -1; inset: -1rem -4% auto; height: 6.5rem; background: radial-gradient(50% 100% at 50% 0, color-mix(in srgb, var(--lx-glow) 46%, transparent), color-mix(in srgb, var(--lx-glow) 15%, transparent) 50%, transparent 78%); opacity: .85; transition: opacity .5s; }
+html.look-luxe .lx-leaders .tx::after { content: ""; position: absolute; inset: calc(-1rem - 1px) 8% auto; height: 2px; background: linear-gradient(to right, transparent, var(--lx-glow) 28% 72%, transparent); }
+html.look-luxe .lx-leaders .lx-pc:is(:hover, :focus-visible) .tx::before { opacity: 1; }
+@media (max-width: 600px) { html.look-luxe .lx-leaders .tx::before { height: 5rem; } }
 
 /* ---------- واجهة الصفحات الداخلية (HeadLuxe) ---------- */
 html.look-luxe .lx-ahero .pic { position: relative; isolation: isolate; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%); }
