@@ -1,7 +1,7 @@
 // فهرس البحث داخل الموقع (من مكوّن Command في shadcn/ui، اقتراح رسيل). يُبنى وقت البناء من محتوى النادي نفسه،
 // فأي فعالية أو عدد أو مقال جديد يدخل البحث تلقائيًا. الرابط (u) مسار من جذر الموقع بلا امتداد، والصفحة تكمّله.
 import { getCollection, getEntry } from 'astro:content';
-import { arDate } from './format';
+import { evDate } from './format';
 
 export type Hit = { k: string; t: string; d: string; u: string };
 const cut = (s = '', n = 110) => (s.length > n ? s.slice(0, n - 1).trim() + '…' : s);
@@ -11,7 +11,7 @@ export async function searchIndex(): Promise<Hit[]> {
     { k: 'صفحة', t: 'الرئيسية', d: 'نادي التمويل والاستثمار بجامعة الملك عبدالعزيز', u: '' },
     { k: 'صفحة', t: 'من نحن', d: 'الرؤية والرسالة والقيم والأهداف', u: 'about' },
     { k: 'صفحة', t: 'العضويات', d: 'مسارات العضوية، وطريقة التقديم في كل مسار', u: 'membership' },
-    { k: 'صفحة', t: 'برامجنا والأخبار', d: 'الفعاليات القادمة والسابقة، وإضافتها إلى تقويمك', u: 'events' },
+    { k: 'صفحة', t: 'البرامج والأخبار', d: 'الفعاليات القادمة والسابقة، وإضافتها إلى تقويمك', u: 'events' },
     { k: 'صفحة', t: 'فريق النادي', d: 'الهيكلة الإدارية وأسماء الفريق', u: 'team' },
     { k: 'صفحة', t: 'الأبحاث', d: 'أبحاث وتقارير ومقالات النادي', u: 'knowledge' },
     { k: 'صفحة', t: 'النشرة', d: 'قراءة أسبوعية للأسواق', u: 'newsletter' },
@@ -29,7 +29,7 @@ export async function searchIndex(): Promise<Hit[]> {
     a.faq.forEach((x) => out.push({ k: 'سؤال شائع', t: x.q, d: cut(x.a), u: '#faq' }));
   }
   (await getCollection('membership')).sort((x, y) => x.data.order - y.data.order).forEach((e) => out.push({ k: 'عضوية', t: e.data.name, d: cut(e.data.audience), u: `membership#track-${e.data.code}` }));
-  (await getCollection('events')).sort((x, y) => +y.data.date - +x.data.date).forEach((e) => out.push({ k: 'فعالية', t: e.data.title, d: cut(`${arDate(e.data.date)}${e.data.speaker ? '، ' + e.data.speaker : ''}. ${e.data.summary}`), u: `events/${e.id}` }));
+  (await getCollection('events')).sort((x, y) => +y.data.date - +x.data.date).forEach((e) => out.push({ k: 'فعالية', t: e.data.title, d: cut(`${evDate(e.data)}${e.data.speaker ? '، ' + e.data.speaker : ''}. ${e.data.summary}`), u: `events/${e.id}` }));
   (await getCollection('articles')).forEach((e) => out.push({ k: e.data.kind, t: e.data.title, d: cut(e.data.summary), u: `knowledge/${e.id}` }));
   (await getCollection('newsletter')).forEach((e) => out.push({ k: 'النشرة', t: e.data.title, d: cut(e.data.summary), u: `newsletter/${e.id}` }));
   (await getCollection('team')).forEach((e) => e.data.members.forEach((m) => out.push({ k: 'الفريق', t: m.name, d: `${m.role}، ${e.data.unit}`, u: 'team' })));

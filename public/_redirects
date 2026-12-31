@@ -1,3 +1,18 @@
+# كل عناوين الأشكال القديمة تروح لنفس الصفحة في الموقع (بقي شكل واحد: قرار عبدالرحمن، 31 ديسمبر 2026)
+/all / 302
+/all/* /:splat 302
+/duo / 302
+/duo/* /:splat 302
+/luxe / 302
+/luxe/* /:splat 302
+/crowd / 302
+/crowd/* /:splat 302
+/rise / 302
+/rise/* /:splat 302
+/line / 302
+/line/* /:splat 302
+/identity / 302
+/identity/* /:splat 302
 /video / 302
 /video/* /:splat 302
 /note / 302
@@ -8,11 +23,13 @@
 /plus-video/* /:splat 302
 /plus-note / 302
 /plus-note/* /:splat 302
-/plus-luxe /luxe/ 302
-/plus-luxe/* /luxe/:splat 302
+/plus-luxe / 302
+/plus-luxe/* /:splat 302
 /city / 302
 /city/* /:splat 302
 /game / 302
 /game/* /:splat 302
 /mint / 302
 /mint/* /:splat 302
+/events/riyadiyoon /events/club-booth 301
+/events/riyadiyoon.html /events/club-booth 301

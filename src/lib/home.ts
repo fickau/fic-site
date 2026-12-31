@@ -28,7 +28,7 @@ export async function loadHome() {
   const plural = (n: number, few: string, many: string) => (n >= 3 && n <= 10 ? few : many);
   const offers = [
     { title: 'فعاليات ولقاءات', line: meetCount ? `${meetCount} ${plural(meetCount, 'لقاءات', 'لقاءً')} في ${rec!.year}، بمتوسط ${attendAvg} حاضرًا للقاء.` : 'لقاءات وورش مع جهات ومختصين في المال والاستثمار.', href: 'events', hash: '', cta: 'كل الفعاليات', big: meetCount ? String(attendAvg) : '', bigLabel: 'متوسط الحضور للقاء', icons: meetCount ? [] : ['calendar'] },
-    ...(latest ? [{ title: 'النشرة الأسبوعية', line: 'قراءة أسبوعية للأسواق يعدّها قسم الأبحاث.', href: `newsletter/${latest.issue}`, hash: '', cta: 'اقرأ النشرة', big: String(issues.length), bigLabel: `${issues.length === 1 ? 'عدد صدر' : plural(issues.length, 'أعداد صدرت', 'عددًا صدر')} من النشرة`, icons: [] as string[] }] : []),
+    ...(latest ? [{ title: 'النشرة الأسبوعية', line: 'قراءة أسبوعية للأسواق تعدّها لجنة الأبحاث.', href: `newsletter/${latest.issue}`, hash: '', cta: 'اقرأ النشرة', big: String(issues.length), bigLabel: `${issues.length === 1 ? 'عدد صدر' : plural(issues.length, 'أعداد صدرت', 'عددًا صدر')} من النشرة`, icons: [] as string[] }] : []),
   ];
   return { about, latest, settings, nextEvent, pastEvents, partners, articles, tracks, weekly, weeklyMax, offers };
 }
@@ -47,12 +47,9 @@ const steps = [0, 6, 3, 9, 7, 14, 11, 12, 19, 16, 22, 20, 27, 24, 26, 33, 30, 37
 const riseY = (v: number, h: number) => Math.round(h - 70 - (v * (h - 130)) / 66);
 const riseX = (i: number, w: number) => Math.round(20 + (i * (w - 70)) / (steps.length - 1));
 export const risePoints = (w = 1200, h = 400) => steps.map((s, i) => `${riseX(i, w)},${riseY(s, h)}`).join(' ');
-// خطّان خافتان خلف الخط الأساسي: زخرفة من نفس الشكل، ليست بيانات سوق.
-export const ghostPoints = (k = 0, w = 1200, h = 400) =>
-  steps.map((s, i) => `${riseX(i, w)},${riseY(k === 0 ? s * 0.74 + 4 * Math.sin(i * 0.8) + 2 : s * 0.5 + 5 * Math.cos(i * 0.6) + 6, h)}`).join(' ');
 // موضع كل نقطة على الخط كنسبة من اللوحة (يسار٪، أعلى٪).
 export const riseSpots = steps.map((s, i) => [riseX(i, 1200) / 12, riseY(s, 400) / 4]);
-// النقطة الجارية تمشي على الخط بسرعة أفقية ثابتة بين 4٪ و82٪ من زمن الدورة، ثم تختفي وتعيد.
+// النقطة الجارية تمشي على الخط بسرعة أفقية ثابتة بين 4٪ و82٪ من زمن الدورة، ثم تقف في آخر الخط، والخط ينكشف معها بنفس الزمن (rise-show في global.css).
 export const riseAt = (i: number) => 4 + (i / (steps.length - 1)) * 78;
 export const runKeyframes = () => {
   const at = ([x, y]: number[]) => `transform:translate3d(${x.toFixed(2)}%,${y.toFixed(2)}%,0)`;

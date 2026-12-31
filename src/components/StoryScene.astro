@@ -1,0 +1,38 @@
+---
+// مشهد «كيف بدأنا» (ملاحظة حازم وعبدالرحمن، 31 ديسمبر): سرد قصصي عن مجال المال يبدأ من فوق وينتهي تحت.
+// خط واحد ينزل ويمر على سبع محطات، محطة لكل فقرة، والمشهد ينزل معه بنعومة مع التمرير: عملة أولى، ثم ساعات النقاش، ثم سنة الكتب،
+// ثم نقطة التحول، ثم خطّان يلتقيان (المؤسسان)، ثم مبنى النادي، ثم النمو. الرسم زخرفة وليس بيانات سوق. الحركة في src/scripts/luxe.js (data-lx-scene).
+interface Props { n: number }
+const { n } = Astro.props;
+const H = 420, cx = 210;
+const p = (d: string, a = '') => `<path pathLength="1" class="${a}" d="${d}"/>`;
+const ART = [
+  p('M-62 42a62 17 0 1 0 124 0a62 17 0 1 0-124 0Z') + p('M-62 42V62A62 17 0 0 0 62 62V42') + p('M-62 62V82A62 17 0 0 0 62 82V62') + p('M-44-34A44 44 0 1 0 44-34A44 44 0 1 0-44-34Z', 'a') + p('M0-12V-56M-16-41 0-57 16-41', 'a'),
+  p('M-62 14A62 62 0 1 0 62 14A62 62 0 1 0-62 14Z') + p('M0 14V-26M0 14 26 30') + p('M0-64A78 78 0 0 1 0 92', 'a') + p('M-112-98H-46V-58H-82L-96-44V-58H-112Z') + p('M-102-72-88-82-76-76-58-90', 'a') + p('M112-98H58V-66H84L96-52V-66H112Z') + p('M68-82H102'),
+  p('M0 96C-22 80-62 76-100 82V20C-62 14-22 18 0 34Z') + p('M0 96C22 80 62 76 100 82V20C62 14 22 18 0 34Z') + p('M-72-6-40-34-12-20 22-58 44-46 76-94', 'a') + p('M52-96H78V-70', 'a'),
+  p('M-100 90H104M-100 90V-96') + p('M-86-52-58-14-34-28 0 46') + p('M0 46 24 6 44 20 88-70', 'a') + p('M62-70H90V-42', 'a') + p('M-9 46A9 9 0 1 0 9 46A9 9 0 1 0-9 46Z', 'a') + p('M-46 70H-30M30 70H46M-8 74H8'),
+  p('M-104-86A16 16 0 1 0-72-86A16 16 0 1 0-104-86Z') + p('M72-86A16 16 0 1 0 104-86A16 16 0 1 0 72-86Z', 'a') + p('M-88-70C-88-6-34-12-4 24') + p('M88-70C88-6 34-12 4 24', 'a') + p('M-4 24V96') + p('M4 24V96', 'a') + p('M-22 24A22 22 0 1 0 22 24A22 22 0 1 0-22 24Z'),
+  p('M-96-30 0-88 96-30Z') + p('M-88-14H88') + p('M-66-14V58M-22-14V58M22-14V58M66-14V58') + p('M-94 62H94M-106 80H106') + p('M-30-42-10-58 4-50 28-70', 'a') + p('M12-70H29V-53', 'a'),
+  p('M-104 92H104') + p('M-88 92V56H-62V92M-46 92V34H-20V92M-4 92V44H22V92M38 92V8H64V92') + p('M-100 34-46-18-14 8 82-88', 'a') + p('M50-90H86V-54', 'a'),
+];
+const at = Array.from({ length: n }, (_, i) => ({ y: H * i + H / 2, art: ART[n > 1 ? Math.round((i * (ART.length - 1)) / (n - 1)) : ART.length - 1] }));
+// الخط بين المحطات: يتمايل يمينًا ويسارًا مثل مسار سعر هادئ
+const link = at.slice(1).map((s, i) => { const a = at[i].y + 112, b = s.y - 112, m = (a + b) / 2, k = i % 2 ? 46 : -46; return `M${cx} ${a}C${cx + k} ${m - 20} ${cx - k} ${m + 20} ${cx} ${b}`; });
+---
+<svg class="scn" viewBox={`0 0 ${cx * 2} ${H}`} data-lx-scene data-h={H} preserveAspectRatio="xMidYMid meet">
+  <g class="scn-in">
+    {link.map((d) => <><path class="scn-t" d={d} /><path class="scn-l" pathLength="1" d={d} /></>)}
+    {at.map((s) => <g class="scn-g" transform={`translate(${cx} ${s.y})`}><g class="scn-s" set:html={s.art} /></g>)}
+  </g>
+</svg>
+<style is:global>
+  .scn { display: block; width: 100%; height: auto; overflow: hidden; color: var(--lx-fg, var(--ink)); -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); }
+  .scn path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .scn .scn-s path { stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--q, 1)); }
+  .scn .a { stroke: var(--lx-ac, var(--green)); fill: color-mix(in srgb, var(--citrus) calc(var(--q, 1) * 16%), transparent); stroke-width: 5; }
+  .scn .scn-t { stroke: var(--lx-ln, var(--line)); stroke-width: 2; stroke-dasharray: 3 9; }
+  .scn .scn-l { stroke: var(--citrus); stroke-width: 5; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--q, 0)); }
+  .scn-in { will-change: transform; }
+  .scn-s { opacity: calc(.25 + var(--q, 1) * .75); }
+  @media (max-width: 899px) { .scn path { stroke-width: 6; } .scn .a, .scn .scn-l { stroke-width: 7; } }
+</style>

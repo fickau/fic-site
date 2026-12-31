@@ -1,22 +1,20 @@
 ---
-// «ألبوم اللقاءات» في شكل «فخم»: شريط فيلم بلقطات مرقّمة، لقطة لكل لقاء سابق له صورة. اختيار اللقطة يعرض صورتها كبيرة مع العنوان والتاريخ.
+// «ألبوم اللقاءات» في شكل «فخم»: شريط فيلم بلقطات مرقّمة، لقطة لكل لقاء سابق له صورة. اختيار اللقطة يشغّل مقطعها على طول (أو يعرض صورتها) مع العنوان والتاريخ.
 // التبويبات من src/scripts/tabs.js (لوحة المفاتيح بالأسهم). بدون جافاسكربت: الشريط روابط، وكل الصور ظاهرة تحته.
 import { getCollection } from 'astro:content';
 import { loadEvents } from '../lib/events';
 import { asset, page } from '../lib/url';
 import { dims } from '../lib/img';
-import { arDate, todayRiyadh } from '../lib/format';
+import ClipNow from './ClipNow.astro';
+import { evDate, todayRiyadh } from '../lib/format';
 // title: عنوان القسم (في الرئيسية «لقاءات سابقة» مثل باقي الأشكال). plain: النص البديل للصورة عنوان اللقاء فقط، مثل شريط المرجع
-// photos: ألبوم صفحة «برامجنا والأخبار»: كل الصور الحقيقية بشرحها، بلا إعلانات مصممة (ملاحظة حازم على الألبوم، 29 ديسمبر)
-interface Props { title?: string; plain?: boolean; photos?: boolean }
-const { title = 'ألبوم اللقاءات', plain = false, photos: album = false } = Astro.props;
+interface Props { title?: string; plain?: boolean }
+const { title = 'ألبوم اللقاءات', plain = false } = Astro.props;
 const path = Astro.url.pathname;
 const t = +todayRiyadh();
 const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) => a.order - b.order);
 const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
-const shots = album
-  ? past.flatMap((e) => photos.filter((p) => p.event === e.slug).map((p, i) => ({ e, id: `${e.slug}-${i}`, src: p.image, alt: p.caption, cap: p.caption })))
-  : past.map((e) => { const p = photos.find((x) => x.event === e.slug); return { e, id: e.slug, src: p?.image ?? e.image, alt: plain ? e.title : p?.caption ?? e.title, cap: e.title }; });
+const shots = past.map((e) => { const p = photos.find((x) => x.event === e.slug); return { e, id: e.slug, src: p?.image ?? e.image, clip: p ? p.clip : e.clip, alt: plain ? e.title : p?.caption ?? e.title, cap: e.title }; });
 const list = (await Promise.all(shots.filter((x) => x.src).map(async (x) => ({ ...x, d: await dims(x.src) })))).filter((x) => (x.d.width ?? 1) > (x.d.height ?? 0));
 const no = (i: number) => String(i + 1).padStart(2, '0');
 ---
@@ -28,8 +26,8 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
         <div class="stage">
           {list.map((x, i) => (
             <figure id={`film-${x.id}`} role="tabpanel" aria-labelledby={`film-t-${x.id}`}>
-              <div class="fr"><img src={asset(x.src!, path)} alt={x.alt} width={x.d.width} height={x.d.height} loading="lazy" /></div>
-              <figcaption><span class="no" dir="ltr" aria-hidden="true">{no(i)}</span><b>{x.cap}</b>{!album && <span>{arDate(x.e.date)}</span>}<a class="lx-more" href={page(`events/${x.e.slug}`, path)}>صفحة الفعالية</a></figcaption>
+              <div class="fr" data-clip-host><img src={asset(x.src!, path)} alt={x.alt} width={x.d.width} height={x.d.height} loading="lazy" />{x.clip && <ClipNow src={x.clip} />}</div>
+              <figcaption><span class="no" dir="ltr" aria-hidden="true">{no(i)}</span><b>{x.cap}</b><span>{evDate(x.e)}</span><a class="lx-more" href={page(`events/${x.e.slug}`, path)}>صفحة الفعالية</a></figcaption>
             </figure>
           ))}
         </div>

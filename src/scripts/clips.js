@@ -56,6 +56,17 @@
     var host = v.closest('[data-clip-host]') || v.parentNode;
     v.muted = true;
     v.addEventListener('playing', function () { if (v._want) v.classList.add('on'); else v.pause(); });
+    // data-clip-now: الزائر ضغط على اللقاء، فالمقطع يشتغل على طول ويبقى ما دام ظاهرًا (طلب عبدالرحمن، 31 ديسمبر).
+    // الضغط على المقطع يوقفه ويشغّله. ومن طلب «تقليل الحركة» يبدأ واقفًا وزره ظاهر.
+    if (v.hasAttribute('data-clip-now')) {
+      var btn = host.querySelector('[data-clip-btn]'), held = calm;
+      var ui = function () { if (btn) { btn.setAttribute('aria-pressed', String(!held)); btn.setAttribute('aria-label', btn.getAttribute(held ? 'data-play' : 'data-stop')); } };
+      if (btn) { btn.hidden = false; btn.addEventListener('click', function () { held = !held; ui(); if (held) { v._want = false; v.pause(); } else play(v); }); }
+      ui();
+      if (!('IntersectionObserver' in window)) { if (!held) play(v); return; }
+      new IntersectionObserver(function (es) { if (held) return; if (es[es.length - 1].isIntersecting) play(v); else { v._want = false; v.pause(); } }, { threshold: 0.2 }).observe(v);
+      return;
+    }
     if (!canHover || calm) return;
     host.addEventListener('pointerenter', function () { play(v); });
     host.addEventListener('pointerleave', function () { stop(v); });
@@ -66,6 +77,6 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) play(e.target); else stop(e.target); });
     }, { threshold: 0.6 });
-    Array.prototype.forEach.call(vids, function (v) { io.observe(v); });
+    Array.prototype.forEach.call(vids, function (v) { if (!v.hasAttribute('data-clip-now')) io.observe(v); });
   }
 })();

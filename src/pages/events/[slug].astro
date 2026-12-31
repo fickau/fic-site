@@ -7,11 +7,12 @@ import AddCal from '../../components/AddCal.astro';
 import Dated from '../../components/Dated.astro';
 import { loadEvents } from '../../lib/events';
 import { page, asset } from '../../lib/url';
-import { arDate, todayRiyadh, iso } from '../../lib/format';
+import { evDate, todayRiyadh, iso } from '../../lib/format';
 import { inDays } from '../../lib/cal';
 import { eventLd } from '../../lib/seo';
 import { dims } from '../../lib/img';
 import Photos from '../../components/Photos.astro';
+import ClipNow from '../../components/ClipNow.astro';
 import { getCollection } from 'astro:content';
 export async function getStaticPaths() {
   return (await loadEvents()).map((e) => ({ params: { slug: e.slug }, props: { e } }));
@@ -24,15 +25,25 @@ const open = !past && e.registrationOpen && e.registerUrl;
 const poster = await dims(e.full);
 // ألبوم الفعالية: صورها من «صور النادي» المربوطة بها (قرار اجتماع 8 ديسمبر: ألبوم صور لكل فعالية).
 const albumCount = (await getCollection('photos')).filter((p) => p.data.event === e.slug).length;
+// الضغط على لقاء أو برنامج أو مبادرة يفتح هنا: مقطعها يشتغل على طول فوق الصفحة، وتحته ألبومها (طلب عبدالرحمن، 31 ديسمبر). وبلا مقطع يبدأ بالألبوم.
+const still = await dims(e.image);
 const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
 ---
-<Base title={e.title} description={e.summary} image={e.shareImage} kicker="فعالية" shareLine={arDate(e.date)} shareLine2={e.place} ld={[eventLd(e)]}>
-  <PageHead text={e.title} stretched={e.title} parent={{ l: 'برامجنا والأخبار', t: 'events' }}>
+<Base title={e.title} description={e.summary} image={e.shareImage} kicker="فعالية" shareLine={evDate(e)} shareLine2={e.place} ld={[eventLd(e)]}>
+  <PageHead text={e.title} stretched={e.title} parent={{ l: 'البرامج والأخبار', t: 'events' }}>
   </PageHead>
+  {(e.clip || albumCount > 0) && (
+    <section class="band mint evshow" id="album" aria-label="مقطع الفعالية وصورها">
+      <div class="wrap">
+        {e.clip && <div class="evreel" data-clip-host><img src={asset(e.image!, path)} alt="" width={still.width} height={still.height} fetchpriority="high" /><ClipNow src={e.clip} /></div>}
+        {albumCount > 0 && <><h2 class="h2">ألبوم الفعالية</h2><Photos event={e.slug} /></>}
+      </div>
+    </section>
+  )}
   <section class="band">
     <div class="wrap evpage" data-date={iso(e.date)}>
       <div class="evmain">
-        {e.full && <a class="evzoom" data-clip-host href={asset(e.full, path)} data-lb="poster" data-cap={e.title} aria-label={`كبّر صورة الفعالية: ${e.title}`}><img class="evposter" src={asset(e.full, path)} alt="" width={poster.width} height={poster.height} fetchpriority="high" />{e.clip && <video class="clip" data-clip={asset(e.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}</a>}
+        {e.full && <a class="evzoom" href={asset(e.full, path)} data-lb="poster" data-cap={e.title} aria-label={`كبّر صورة الفعالية: ${e.title}`}><img class="evposter" src={asset(e.full, path)} alt="" width={poster.width} height={poster.height} /></a>}
         <p class="lead">{e.summary}</p>
         {paras(e.details).map((p) => <p class="prose">{p}</p>)}
         {e.audience && <div class="evblock"><h2 class="h3">لمن هذه الفعالية</h2><p>{e.audience}</p></div>}
@@ -44,7 +55,7 @@ const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).fi
           {!past && <span class="evin" data-in data-upcoming>{inDays(e.date, today)}</span>}
         </p>
         <ul class="evfacts">
-          <li><Icon name="calendar" /><span>{arDate(e.date)}</span></li>
+          <li><Icon name="calendar" /><span>{evDate(e)}</span></li>
           {e.time && <li><Icon name="clock" /><span>{e.time}</span></li>}
           {e.place && <li><Icon name="pin" /><span>{e.place}</span></li>}
           {e.speaker && <li><Icon name="mic" /><span>{e.speaker}</span></li>}
@@ -59,7 +70,6 @@ const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).fi
       </aside>
     </div>
   </section>
-  {albumCount > 0 && <section class="band mint" id="album"><div class="wrap"><h2 class="h2">ألبوم الفعالية</h2><Photos event={e.slug} /></div></section>}
   <Dated />
   <script is:inline>
     (function () {

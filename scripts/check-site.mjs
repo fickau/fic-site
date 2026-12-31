@@ -63,7 +63,7 @@ for (const f of pages) {
     if (!/\salt[=\s>]/.test(im[0])) problems.push(`${page}: صورة بلا نص بديل (alt): ${im[0].slice(0, 70)}`);
     if (!/\swidth=/.test(im[0]) || !/\sheight=/.test(im[0])) notes.push(`${page}: صورة بلا مقاس (width/height): ${(im[0].match(/src="([^"]+)"/) || [])[1] || ''}`);
   }
-  if (!page.startsWith('en') && /\(مثال\)/.test(body.replace(/<div class="draft">[\s\S]*?<\/div><\/div>/, ''))) samples++;
+  if (!page.startsWith('en') && /\(مثال\)/.test(body)) samples++;
 }
 // محتوى ملفي تطبيق الويب: أيقوناتهما ورابط البداية موجودة
 for (const mfile of ['manifest.json', 'manifest-en.json']) {

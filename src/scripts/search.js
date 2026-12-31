@@ -23,7 +23,7 @@
     return root + p + ext + hash;
   };
   // اختصارات تظهر قبل ما يكتب الزائر شي
-  var START = ['العضويات', 'برامجنا والأخبار', 'كم ينمو ريالك؟', 'اختبار المستثمر', 'فريق النادي', 'النشرة'];
+  var START = ['العضويات', 'البرامج والأخبار', 'كم ينمو ريالك؟', 'اختبار المستثمر', 'فريق النادي', 'النشرة'];
 
   var shown = [], active = -1;
   var find = function (q) {
@@ -71,7 +71,7 @@
     if (!shown.length) {
       empty.textContent = '';
       empty.appendChild(document.createTextNode('لا توجد نتائج لكلمة «' + q + '». جرّب كلمة أقصر، أو تصفّح '));
-      empty.appendChild(el('a', { href: href('events') }, ['برامجنا والأخبار']));
+      empty.appendChild(el('a', { href: href('events') }, ['البرامج والأخبار']));
       empty.appendChild(document.createTextNode(' و'));
       empty.appendChild(el('a', { href: href('knowledge') }, ['الأبحاث']));
       empty.appendChild(document.createTextNode('.'));

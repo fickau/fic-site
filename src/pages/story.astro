@@ -8,7 +8,6 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { asset } from '../lib/url';
 import { getEntry } from 'astro:content';
-import { lookOf } from '../lib/looks';
 const path = Astro.url.pathname;
 const a = (await getEntry('about', 'index'))!.data;
 // نفس تقسيم «فخم»: السطر الأول سؤال، ثم فقرات لكل واحدة عنوان، ثم الخاتمة، ثم الشعار اللفظي. العبارات الأساسية (storyMarks) تتظلل.
@@ -24,9 +23,6 @@ const labels = (a.storyLabels ?? []).slice(1);
 const marks = a.storyMarks ?? [];
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
-// شكل الفيديو بلا عناوين فصول: صاحب القصة وأول فقرة على لوحة، وكل فقرة بعدها جنبها أعمدة ترتفع عمودًا، والاقتباس سطر كبير لحاله
-const ed = lookOf((await getEntry('site', 'index'))?.data.look) === 'modern' && !first && labels.length === 0 && body.length > 1;
-const pull = (t: string) => mark(t).replace(/«<mark>([^<]*)<\/mark>»\.?/g, '<span class="st-pull">«$1»</span>');
 const q = first ? first.split(/[:：]\s*/) : [];
 const parts = [
   { img: 'brand/logo-idea/support.png', w: 497, h: 263, t: 'الدعم' },
@@ -43,20 +39,12 @@ const founders = [
   <section class="band">
     <div class="wrap story">
       {lines.length > 0 && (
-        <article class:list={['st-saga', { 'st-ed': ed }]} aria-labelledby="st-saga-h">
+        <article class="st-saga" aria-labelledby="st-saga-h">
           <h2 class="h2" id="st-saga-h">{a.storyTitle ?? 'كيف بدأنا'}</h2>
-          {ed && (
-            <div class="st-top">
-              <img src={asset('images/team/hazem-niaz.jpg', path)} alt={a.storyBy ?? ''} width="600" height="750" />
-              <div>{a.storyBy && <p class="st-by"><b>{a.storyBy}</b>{a.storyRole && <span>{a.storyRole}</span>}</p>}<p class="st-first" set:html={mark(body[0])} /></div>
-            </div>
-          )}
-          {!ed && a.storyBy && <p class="st-by"><b>{a.storyBy}</b>{a.storyRole && <span>{a.storyRole}</span>}</p>}
+          {a.storyBy && <p class="st-by"><b>{a.storyBy}</b>{a.storyRole && <span>{a.storyRole}</span>}</p>}
           {first && <blockquote class="st-ask" data-rv><span class="st-lead" set:html={mark(q[0]) + ':'} /><span class="st-q">{q.slice(1).join(': ')}</span></blockquote>}
           <ol class="st-thread">
-            {ed
-              ? body.slice(1).map((t, i, l) => <li data-rv><svg class="st-bars" viewBox="0 0 132 84" width="132" height="84" aria-hidden="true">{l.map((_, j) => <rect class={j <= i ? 'on' : ''} x={j * 22.5} y={72 - j * 14.4} width="16" height={12 + j * 14.4} />)}</svg><p set:html={pull(t)} /></li>)
-              : body.map((t, i) => <li data-rv>{labels[i] && <span class="st-ch">{labels[i]}</span>}<p set:html={mark(t)} /></li>)}
+            {body.map((t, i) => <li data-rv>{labels[i] && <span class="st-ch">{labels[i]}</span>}<p set:html={mark(t)} /></li>)}
           </ol>
           {close && <p class="st-close" data-rv set:html={mark(close)} />}
           {motto && <p class="st-motto" data-rv>{motto}</p>}

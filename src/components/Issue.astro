@@ -20,7 +20,7 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
 
 <section class="band">
   <div class="wrap stack light">
-    <ul class="stats">
+    <ul class="stats" data-ar="note">
       {n.stats.map((s) => (
         <li>
           <span class="k">{s.label}</span>
@@ -31,7 +31,7 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
     </ul>
 
     {n.highlight && (
-      <div class="callout">
+      <div class="callout" data-ar="note">
         <div class="big">▼ {n.highlight.value}</div>
         <div><p><strong>{n.highlight.title}</strong></p><p class="why">لماذا يهمك: {n.highlight.why}</p></div>
       </div>
@@ -42,7 +42,7 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
 {n.sections.map((s, i) => (
   <>
     <section class="band">
-      <div class="wrap stack">
+      <div class="wrap stack" data-ar="note">
         <h2 class="h2"><span>{s.heading}</span></h2>
         <ul class="items prose">
           {s.items.map((it) => <li>{it.title && <strong>{it.title}</strong>}{it.body}</li>)}
@@ -51,7 +51,7 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
     </section>
     {n.tables[i] && (
       <section class="band">
-        <div class="wrap stack">
+        <div class="wrap stack" data-ar="note">
           <h2 class="h2"><span>{n.tables[i].heading}</span></h2>
           <div class="tablebox">
             <table>
@@ -74,7 +74,7 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
 <section class="band">
   <div class="wrap stack">
     {n.question && (
-      <div class="question"><p class="k">سؤال الأسبوع</p><p class="q">{n.question}</p></div>
+      <div class="question" data-ar="note"><p class="k">سؤال الأسبوع</p><p class="q">{n.question}</p></div>
     )}
     <ShareBar noun="النشرة" title={n.title} to={`newsletter/${n.issue}`} />
     <p class="note">النشرة محتوى تعليمي وتوعوي من نادٍ طلابي، وليست توصية أو مشورة استثمارية. الأرقام كما وردت فيها بتاريخ {arDate(n.date)}.</p>

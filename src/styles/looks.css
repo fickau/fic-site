@@ -1,4 +1,4 @@
-/* قطع مشتركة بين الشكلين: البحث، التنبيه، الأرقام المتحركة، ومبدّل المقارنة. */
+/* قطع مشتركة: البحث، التنبيه، الأرقام المتحركة. */
 
 /* زر «عرض الكل» تحت القوائم الطويلة (src/scripts/tabs.js) */
 .more-row { margin: 1.5rem 0 0; }
@@ -6,7 +6,7 @@
 /* العنوان المشدود بالكشيدة (tw) والعادي (tp): الشكلان «رسمي» و«عادي» يكتبان العنوان بلا كشيدة وبخط النص */
 .tp { display: none; }
 
-/* الأشكال الأربعة: بلا الوهج الأخضر خلف اللوحات، وبلا الخط الصاعد في رؤوس الصفحات (ما عدا «خارج الإطار») */
+/* بلا الوهج الأخضر خلف اللوحات */
 html.lk-alt .m-panel::before, html.lk-alt .m-endp::before, html.lk-alt .t-modern .pagehead .wrap::before { content: none; }
 
 /* ===== v3.1: من مكوّنات shadcn/ui (اقتراح رسيل) ===== */
@@ -16,7 +16,7 @@ html.lk-alt .m-panel::before, html.lk-alt .m-endp::before, html.lk-alt .t-modern
 .site .srch-btn svg { width: 1.05rem; height: 1.05rem; }
 .srch kbd { font-family: var(--latin), var(--text); font-size: .75rem; line-height: 1; padding: .25rem .4rem; border-radius: 5px; border: 1px solid var(--line); background: var(--mint); color: var(--muted); direction: ltr; }
 @media (max-width: 1100px) { .site .srch-btn { width: 2.35rem; padding: 0; justify-content: center; } .site .srch-btn .srch-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-html.look-modern .site .srch-btn { border-radius: 99px; }
+
 .srch { width: min(40rem, calc(100% - 2rem)); max-height: min(34rem, calc(100% - 6rem)); margin: clamp(3rem, 12vh, 7rem) auto auto; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); box-shadow: 0 24px 60px -12px rgba(3, 20, 12, .35); overflow: hidden; }
 .srch::backdrop { background: rgba(3, 20, 12, .45); }
 html.dm .srch::backdrop { background: rgba(0, 0, 0, .6); }
@@ -46,11 +46,9 @@ html.srch-on { overflow: hidden; }
 /* التنبيه الصغير (Toast): لون معكوس، أسفل الشاشة، وفوق شريط التنقل السريع في الجوال */
 .toaster { position: fixed; z-index: 70; left: 50%; bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 8px); width: max-content; max-width: calc(100% - 2rem); padding: .7rem 1.15rem; border-radius: 10px; background: var(--head); color: var(--card); font-size: .9375rem; line-height: 1.6; text-align: center; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .35); opacity: 0; visibility: hidden; pointer-events: none; }
 .toaster.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-html.look-modern .toaster { transition: opacity .2s, transform .2s, visibility .2s; }
+
 @media (max-width: 860px) { .toaster { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); } }
 @media print { .toaster, .srch, .srch-btn { display: none !important; } }
-
-/* التبويبات في «عادي»: مقطع بخلفية رمادية والتبويب المختار أبيض (Tabs في shadcn/ui) */
 
 /* الحالة الفاضية (Empty): أيقونة وعنوان وسطر يقول وش يسوي الزائر، وزر */
 .empty { display: grid; justify-items: center; gap: .6rem; text-align: center; padding: clamp(2rem, 1.5rem + 3vw, 3.5rem) 1.25rem; border: 1px dashed var(--line); border-radius: 12px; background: var(--card); }
@@ -60,102 +58,13 @@ html.look-modern .toaster { transition: opacity .2s, transform .2s, visibility .
 .empty p { margin: 0; max-width: 34rem; color: var(--muted); }
 .empty .actions { margin-top: .5rem; }
 
-/* ===== v3.2: أفكار من React Bits بحركة قليلة (رسيل: «قلّل، لا تمنع») ===== */
-/* زاوية الضوء في حدّ «الفعالية القادمة» (src/pages/index.astro). المتصفح اللي ما يعرف @property يعرض الحد ثابتًا. */
-@property --note-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-
 /* ظهور الأرقام في «فيديو» و«خارج الإطار» (src/scripts/odometer.js): كل خانة تطلع من تحت بقيمتها النهائية */
 .odo { display: inline-flex; direction: ltr; unicode-bidi: isolate; line-height: 1.1; }
 .odo-c { display: block; height: 1.1em; overflow: hidden; }
 .odo-r { display: block; height: 1.1em; transform: translateY(105%); transition: transform .9s cubic-bezier(.16, 1, .3, 1); }
 .odo-on .odo-r { transform: none; }
 
-/* لمعة تمرّ على شارة «التسجيل مفتوح» في «فيديو» (Shiny Text): ثلاث مرات ثم تهدأ */
-html.look-modern.js-motion .badge.open { background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .6) 50%, transparent 65%); background-size: 260% 100%; background-repeat: no-repeat; background-position: 160% 0; animation: badge-shine 3.2s cubic-bezier(.65, 0, .35, 1) 1s 3; }
-@keyframes badge-shine { 0% { background-position: 160% 0; } 55%, 100% { background-position: -60% 0; } }
-
-/* ومضة ضوء تعبر الصورة لما يأشّر عليها الزائر في «بدون فيديو» (Glare Hover) */
 @media (prefers-reduced-motion: reduce) {
-  html.look-modern.js-motion .badge.open { animation: none; background-image: none; }
+
   .odo-r { transition: none; }
 }
-
-/* شريط المقارنة في «نسخة أولية» (Base.astro): ثلاثة صفوف، وزر يخفيها. على الجوال كل صف سطر واحد. */
-.draft .wrap > span { flex: 1 1 0; min-width: 0; }
-.draft .lk2 { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px .6rem; }
-.draft .lk2[hidden], .draft .lk-t[hidden] { display: none; }
-.draft .lk-r { display: contents; }
-.draft .lk-r b { font-weight: 700; }
-.draft .lk-r span { display: flex; flex-wrap: wrap; gap: 4px; }
-.draft .lk2 a { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; min-height: 32px; padding: 0 .7rem; color: inherit; text-decoration: none; border: 1px solid currentColor; border-radius: 999px; line-height: 1.3; }
-html .site .draft .lk2 a[aria-current="page"] { background: var(--on-citrus); color: var(--citrus); border-color: var(--on-citrus); }
-html.look-crowd .site .draft .lk2 a[aria-current="page"] { background: var(--citrus); color: var(--on-citrus); border-color: var(--citrus); } /* شريط «الحشد» داكن */
-.draft .lk-t { min-height: 32px; padding: 0 .25rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
-.draft :is(.lk2 a, .lk-t):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.draft .lk-show, .draft.lk-off .lk-hide { display: none; }
-.draft.lk-off .lk-show { display: inline; }
-@media (max-width: 900px) {
-  .draft .wrap { gap: 2px .75rem; }
-  .draft { font-size: .8125rem; }
-  .draft .wrap > span { font-size: .75rem; line-height: 1.45; }
-  .draft.lk-off .wrap > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .draft .lk2 { flex: 0 0 100%; grid-template-columns: 4.1rem minmax(0, 1fr); column-gap: 6px; }
-  .draft .lk-r b { font-size: .75rem; line-height: 1.3; }
-  .draft .lk2 a { flex: 1 1 auto; padding: 0 .4rem; }
-}
-@media (max-width: 600px) { .site.en .draft .lk2 { grid-template-columns: minmax(0, 1fr); } } /* الأسماء الإنجليزية أطول: عنوان الصف فوقه */
-
-/* ideas-only: من هنا لـ ideas-end ينزل في نسخ «مع الأفكار الإبداعية» بس (astro.config.mjs) */
-/* ===== «لوحة الشهر» و«إعلان الواجهة» (فكرتا ربى، نسخ «مع الأفكار الإبداعية» فقط) =====
-   هنا الهيكل المشترك وتصميم شكل الفيديو. قمة داكنة في peak.css، والورقة في note.css، وفخم في luxe.css. */
-html.ideas :is(.spot-hn, .spot-an) [hidden] { display: none; }
-html.ideas :is(.spot-hn, .spot-an) :is(p, h2, h3) { margin: 0; overflow-wrap: anywhere; }
-html.ideas .spot-hn [data-car] { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
-html.ideas .spot-hn [data-car]::-webkit-scrollbar { display: none; }
-html.ideas .spot-hn [data-car] > li { flex: none; min-width: 0; scroll-snap-align: start; }
-html.ideas .spot-hn header { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; }
-html.ideas .spot-hn header > p { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-html.ideas .spot-hn header em { margin-inline-start: .6rem; }
-@media (max-width: 600px) { html.ideas .spot-hn header { display: grid; grid-template-columns: minmax(0, 1fr) auto; } html.ideas .spot-hn [data-car-nav] { grid-column: 2; grid-row: 1 / span 2; } }
-html.ideas .spot-hn [data-car-nav]:not([hidden]) { display: flex; gap: .5rem; margin-inline-start: auto; }
-html.ideas .spot-hn [data-car-nav] button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; font: inherit; cursor: pointer; }
-html.ideas .spot-hn [data-car-nav] svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; }
-html.ideas .site.en .spot-hn [data-car-nav] svg { transform: scaleX(-1); }
-
-/* شكل الفيديو: الإعلان لوح بزوايا مقصوصة فوق الواجهة، والبطاقات تدور: اللي في النص أكبر والباقي يميل وراها */
-html.ideas.look-modern .m-an { margin: 12px 12px 0; padding: .9rem 1.4rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: .5rem 1.5rem; align-items: center; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); background: var(--mint); color: var(--ink); }
-html.ideas.look-modern .m-an .k { display: inline-flex; align-items: center; gap: .5rem; font-weight: 500; font-size: .9375rem; color: var(--on-citrus); background: var(--citrus); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); padding: .1rem 1.1rem; }
-html.ideas.look-modern .m-an .t { font-size: 1.1875rem; font-weight: 500; line-height: 1.5; color: var(--head); }
-html.ideas.look-modern .m-an :is(.x, .d) { color: var(--muted); font-size: .9375rem; }
-html.ideas.look-modern .site .m-an .go { padding: .6rem 1.9rem; clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%); background: var(--green); color: var(--white); font-weight: 500; text-align: center; text-decoration: none; }
-html.ideas.look-modern .site .m-an .go:hover { background: var(--emerald); }
-html.ideas.look-modern .site .m-an .go:focus-visible { clip-path: none; outline-color: var(--emerald); }
-html.ideas.look-modern .m-eg { font-style: normal; font-size: .8125rem; font-weight: 500; border: 1px dashed currentColor; padding: 0 .7rem; }
-html.ideas.look-modern .m-hn { padding-block: clamp(3.5rem, 2.5rem + 5vw, 6.5rem) 0; overflow: hidden; }
-html.ideas.look-modern .m-hn-hd { width: 100%; max-width: var(--w); margin-inline: auto; padding-inline: 16px; }
-html.ideas.look-modern .m-hn-hd h2 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.625rem); font-weight: 500; line-height: 1.3; color: var(--head); }
-html.ideas.look-modern .m-hn-mo { font-size: 1.125rem; color: var(--muted); }
-html.ideas.look-modern .m-hn-nav button { border: 0; border-radius: 50%; background: var(--mint); color: var(--head); }
-html.ideas.look-modern .m-hn-nav button:hover { background: var(--citrus); color: var(--on-citrus); }
-html.ideas.look-modern .m-hn .m-hn-list { --cw: min(18.5rem, 74vw); gap: 1rem; padding: 1.75rem calc(50% - var(--cw) / 2) 2rem; perspective: 1100px; }
-html.ideas.look-modern .m-hn .m-hn-card { position: relative; width: var(--cw); aspect-ratio: 4 / 5; scroll-snap-align: center; overflow: hidden; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); color: var(--white); background: radial-gradient(120% 90% at 50% 0%, var(--green-hi) 0%, var(--emerald) 62%, var(--on-citrus) 100%); }
-html.ideas.look-modern .m-hn-card .ph { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 34%; }
-html.ideas.look-modern .m-hn-card .ph:has(img:not(.mk)) { padding: 0; }
-html.ideas.look-modern .m-hn-card .ph img:not(.mk) { width: 100%; height: 100%; object-fit: cover; }
-html.ideas.look-modern .m-hn-card .ph .mk { width: 42%; filter: brightness(0) invert(1); opacity: .9; }
-html.ideas.look-modern .m-hn-card .tx { position: absolute; inset-inline: 0; bottom: 0; display: grid; gap: .15rem; justify-items: start; padding: 4.5rem 1.4rem 1.4rem; background: linear-gradient(transparent, rgba(3, 40, 23, .88) 48%); }
-html.ideas.look-modern .m-hn-card .k { margin-bottom: .35rem; padding: 0 1rem; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); background: var(--pastel); color: var(--on-citrus); font-size: .875rem; font-weight: 500; }
-html.ideas.look-modern .m-hn-card.lead .k { background: var(--citrus); }
-html.ideas.look-modern .m-hn-card h3 { font-size: 1.4375rem; font-weight: 500; line-height: 1.4; color: var(--white); }
-html.ideas.look-modern .m-hn-card :is(.u, .w) { font-size: .9375rem; line-height: 1.6; color: rgba(255, 255, 255, .88); }
-@media (max-width: 760px) {
-  html.ideas.look-modern .m-an { margin: 8px 8px 0; grid-template-columns: minmax(0, 1fr) auto; padding: 1rem; }
-  html.ideas.look-modern .m-an .k { justify-self: start; } html.ideas.look-modern .m-an .d { grid-row: 1; grid-column: 2; }
-  html.ideas.look-modern .m-an :is(.b, .go) { grid-column: 1 / -1; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html.ideas.look-modern .m-hn .m-hn-card { transform: scale(.88) rotateY(calc(var(--turn, 1) * 16deg)); transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
-  html.ideas.look-modern .m-hn .m-hn-card.on ~ .m-hn-card { --turn: -1; }
-  html.ideas.look-modern .m-hn .m-hn-card.on { transform: none; }
-}
-/* ideas-end */

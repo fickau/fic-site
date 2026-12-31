@@ -5,6 +5,7 @@ export const KINDS = [
   { key: 'meeting', list: 'meetings', title: 'اللقاءات', one: 'لقاء', two: 'لقاءين', few: 'لقاءات', many: 'لقاءً', per: 'للقاء' },
   { key: 'course', list: 'courses', title: 'البرامج', one: 'دورة', two: 'دورتين', few: 'دورات', many: 'دورة', per: 'للدورة' },
   { key: 'workshop', list: 'workshops', title: 'الورش', one: 'ورشة', two: 'ورشتين', few: 'ورش', many: 'ورشة', per: 'للورشة' },
+  { key: 'initiative', list: 'initiatives', title: 'المبادرات', one: 'مبادرة', two: 'مبادرتين', few: 'مبادرات', many: 'مبادرة', per: 'للمبادرة' },
   { key: 'visit', list: 'visits', title: 'الزيارات', one: 'زيارة', two: 'زيارتين', few: 'زيارات', many: 'زيارة', per: 'للزيارة' },
 ] as const;
 export type Kind = (typeof KINDS)[number];

@@ -1,6 +1,5 @@
 ---
-// الخط الصاعد الحي من شكل «الفيديو»، يظهر في الشكلين المدمجين فقط.
+// الخط الصاعد الحي في واجهة الرئيسية ورؤوس الصفحات. بلا شموع (طلب عبدالرحمن، 31 ديسمبر).
 import RiseLine from './RiseLine.astro';
-import { mixOf } from '../lib/looks';
 ---
-{mixOf() && <div class="mx-rise" aria-hidden="true"><RiseLine uid="mx" /></div>}
+<div class="mx-rise" aria-hidden="true"><RiseLine /></div>

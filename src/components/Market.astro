@@ -10,7 +10,7 @@ import { page } from '../lib/url';
 import { arDate, iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const latest = (await getCollection('newsletter')).sort((a, b) => b.data.issue - a.data.issue)[0]?.data;
-const preview = Boolean((await getEntry('site', 'index'))?.data.showDraftBanner);
+const preview = Boolean((await getEntry('site', 'index'))?.data.preview);
 const stats = latest?.stats ?? [];
 const FRESH = 14;
 const age = latest ? Math.round((+todayRiyadh() - +latest.date) / 864e5) : Infinity;

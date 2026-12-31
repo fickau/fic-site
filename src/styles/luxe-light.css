@@ -2,29 +2,37 @@
    كانت الرئيسية تبدّل بين الداكن والفاتح حتى والزائر مختار الفاتح. الآن التبدّل باقٍ بين درجات فاتحة، والداكن له وضعه لحاله.
    ألوان المشاهد (‎--lx-p-*) يقرأها luxe.js، وكل ما تحتها مقيّد بـ :not(.dm). */
 
-/* ---------- الرأس: كل الروابط ظاهرة من أول لحظة في الوضعين ---------- */
-@media (min-width: 721px) { html.look-luxe .lx-bar, html.look-luxe .lx-head.white .lx-bar { display: block; } }
+/* ---------- الرأس: كل الروابط ظاهرة من أول لحظة في الوضعين، وتحت 1100 زر «القائمة» وحده ---------- */
+@media (min-width: 1101px) { html.look-luxe .lx-bar, html.look-luxe .lx-head.white .lx-bar { display: block; } }
 html.look-luxe .lx-logo img { height: clamp(2.2rem, 3.4vw, 2.9rem); }
-@media (min-width: 1101px) { html.look-luxe .lx-bar > ul { gap: clamp(.9rem, 1.7vw, 1.9rem); } }
+/* سبعة أقسام: المسافة تضيق مع الشاشة. ومع زر التسجيل في الرأس يكفي زر «القائمة» تحت 1281 */
+@media (min-width: 1101px) { html.look-luxe .lx-bar > ul { gap: clamp(.9rem, 5vw - 2.6rem, 1.9rem); } html.look-luxe .lx-head:has(.lx-cta) .lx-bar > ul { gap: clamp(.9rem, 5vw - 3.6rem, 1.9rem); } }
+@media (max-width: 1280px) { html.look-luxe .lx-head:has(.lx-cta) .lx-bar, html.look-luxe .lx-head.white:has(.lx-cta) .lx-bar { display: none; } }
 html.look-luxe .lx-logo { flex: none; }
-/* الإنجليزية أطول: زر العضويات موجود جنبها، فرابطها يكفي في القائمة. وتحت 1240 تنزل الروابط لسطر ثانٍ */
-html.look-luxe .site.en .lx-bar > ul > li:has(> a[href*="membership"]) { display: none; }
+/* الإنجليزية أطول: زر العضويات موجود جنبها، فرابطها يكفي في القائمة. وتحت 1240 يكفي زر «القائمة» */
+html.look-luxe .site.en .lx-head:has(.lx-cta) .lx-bar > ul > li:has(> a[href*="membership"]) { display: none; }
 @media (min-width: 1241px) { html.look-luxe .site.en .lx-bar a { font-size: .9rem; } html.look-luxe .site.en .lx-bar > ul { gap: clamp(.8rem, 1.4vw, 1.5rem); } }
-@media (max-width: 1240px) and (min-width: 721px) { html.look-luxe .site.en .lx-head { flex-wrap: wrap; } html.look-luxe .site.en .lx-bar { order: 3; flex: 1 0 100%; margin: 0; overflow-x: auto; scrollbar-width: none; } }
+@media (max-width: 1240px) { html.look-luxe .site.en .lx-bar, html.look-luxe .site.en .lx-head.white .lx-bar { display: none; } }
 html.look-luxe .lx-bar > ul { padding-inline: .3rem; }
-@media (max-width: 1100px) and (min-width: 721px) { html.look-luxe .lx-bar { order: 3; flex: 1 0 100%; margin: 0; overflow-x: auto; scrollbar-width: none; } }
 html.look-luxe.dm .lx-head { background: linear-gradient(rgba(4, 19, 12, .82), rgba(4, 19, 12, .5)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-block: .75rem; }
 
 html.look-luxe:not(.dm) {
-  --lx-p-dark: var(--white); --lx-p-deep: color-mix(in srgb, var(--mint) 78%, var(--pastel) 22%); --lx-p-light: var(--mint); --lx-p-white: var(--white); --lx-p-paper: color-mix(in srgb, var(--mint) 60%, var(--white));
-  --lx-glass: rgba(255, 255, 255, .94);
+  /* إعادة الألوان (عبدالرحمن، 31 ديسمبر، بعد ملاحظتين على البهتان): الأبيض والنعناعي البارد بدل الأخضر المصفرّ، والبطاقات بيضاء بحد واضح،
+     وأول كل صفحة وكلمة ولي العهد والقائمة بأخضر النادي الصريح. لونان فقط يتبدلان خلف الأقسام، وكلها من متغيرات الهوية */
+  --mint: color-mix(in srgb, var(--vivid) 14%, var(--white)); --paper: color-mix(in srgb, var(--vivid) 6%, var(--white)); --bandc: color-mix(in srgb, var(--vivid) 25%, var(--white)); --info: color-mix(in srgb, var(--vivid) 30%, var(--white));
+  --lx-line: color-mix(in srgb, var(--emerald) 36%, var(--white)); --line: var(--lx-line); --strip: color-mix(in srgb, var(--emerald) 32%, var(--white));
+  --ink: color-mix(in srgb, var(--emerald) 28%, #04130C); --muted: color-mix(in srgb, var(--ink) 82%, var(--white));
+  --lx-ink: color-mix(in srgb, var(--emerald) 40%, #04130C);
+  --lx-p-dark: var(--white); --lx-p-deep: var(--mint); --lx-p-light: var(--mint); --lx-p-white: var(--white); --lx-p-paper: var(--mint);
+  --lx-hero: radial-gradient(90% 130% at 50% -10%, var(--green), var(--emerald) 62%, color-mix(in srgb, var(--emerald) 82%, #04130C));
+  --lx-glass: rgba(255, 255, 255, .97);
   background: var(--white);
   --dock-bg: var(--white); --dock-line: var(--line); --dock-ink: var(--emerald); --dock-on-bg: var(--emerald); --dock-on: var(--white); --skel-bg: var(--white); --sk-a: rgba(5, 89, 52, .08); --sk-b: rgba(5, 89, 52, .16);
 }
 html.look-luxe:not(.dm) body { background: var(--white); }
-html.look-luxe:not(.dm) .site { background: var(--lx-bg, var(--white)); color: var(--ink); --lx-fg: var(--lx-ink); --lx-fg2: color-mix(in srgb, var(--lx-ink) 76%, var(--white)); --lx-ac: var(--green-lo); }
+html.look-luxe:not(.dm) .site { background: var(--lx-bg, var(--white)); color: var(--ink); --lx-fg: var(--lx-ink); --lx-fg2: color-mix(in srgb, var(--lx-ink) 88%, var(--white)); --lx-ac: var(--green-lo); --lx-ln: var(--lx-line); }
 
-html.look-luxe:not(.dm) :is(.lx-head, .lx-head.solid, .lx-head.white) { background: var(--lx-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(5, 89, 52, .14); padding-block: .75rem; }
+html.look-luxe:not(.dm) :is(.lx-head, .lx-head.solid, .lx-head.white) { background: var(--lx-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(5, 89, 52, .3); padding-block: .75rem; }
 html.look-luxe:not(.dm) .lx-logo img.w { display: none; } html.look-luxe:not(.dm) .lx-logo img.c { display: block; }
 html.look-luxe:not(.dm) .lx-bar a { color: var(--lx-ink); font-weight: 500; }
 html.look-luxe:not(.dm) .lx-bar a:is(:hover, :focus-visible, [aria-current="page"]) { color: var(--green-lo); transform: none; text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 3px; text-underline-offset: .5em; }
@@ -34,33 +42,47 @@ html.look-luxe:not(.dm) .lx-head .lx-mode { color: var(--emerald); border-color:
 html.look-luxe:not(.dm) .lx-head .lx-mode:hover { color: var(--green-lo); border-color: var(--green-lo); }
 html.look-luxe:not(.dm) .lx-cta:hover { background: var(--emerald); color: var(--white); }
 
-/* القائمة الكاملة */
-html.look-luxe:not(.dm) .lx-nav { background: color-mix(in srgb, var(--mint) 78%, var(--pastel) 22%); }
-html.look-luxe:not(.dm) .lx-nav ol > li > a { color: var(--lx-ink); } html.look-luxe:not(.dm) .lx-nav .lx-n { color: var(--green-lo); }
-html.look-luxe:not(.dm) .lx-nav .lx-sub a { color: var(--emerald); } html.look-luxe:not(.dm) .lx-nav .lx-sub a:is(:hover, [aria-current="page"]) { color: var(--green-lo); }
-html.look-luxe:not(.dm) .lx-nav-foot { color: var(--emerald); border-top-color: rgba(5, 89, 52, .2); }
-html.look-luxe:not(.dm) .lx-nav-foot .lx-mode { color: var(--emerald); border-color: rgba(5, 89, 52, .35); } html.look-luxe:not(.dm) .lx-nav-foot .lx-mode:hover { color: var(--green-lo); border-color: var(--green-lo); }
+/* القائمة الكاملة: لوح بأخضر النادي وكلام أبيض (الأساس في luxe.css) */
+html.look-luxe:not(.dm) .lx-nav { background: linear-gradient(160deg, var(--green-lo), var(--emerald) 55%); }
+html.look-luxe:not(.dm) .lx-nav .lx-sub a { color: rgba(255, 255, 255, .88); } html.look-luxe:not(.dm) .lx-nav-foot { color: rgba(255, 255, 255, .85); }
 
 /* الواجهة: الفيديو على حاله، وستارته أخف وأخضر بدل الأسود */
 html.look-luxe:not(.dm) .lx-over { background: var(--lx-bg, var(--white)); box-shadow: 0 -24px 48px -18px rgba(4, 19, 12, .35); }
 html.look-luxe:not(.dm) .lx-veil { background: linear-gradient(to top, rgba(4, 19, 12, .86) 0%, rgba(4, 26, 16, .6) 36%, rgba(5, 40, 24, .22) 70%, rgba(5, 40, 24, .28) 100%); }
 
 /* شريط أقسام الصفحة */
-html.look-luxe:not(.dm) .lx-jump { background: var(--lx-glass); border-color: rgba(5, 89, 52, .14); }
+html.look-luxe:not(.dm) .lx-jump { background: var(--lx-glass); border-color: rgba(5, 89, 52, .2); }
 html.look-luxe:not(.dm) .lx-jump a { color: var(--emerald); opacity: 1; font-weight: 500; } html.look-luxe:not(.dm) .lx-jump a.on { font-weight: 700; } html.look-luxe:not(.dm) .lx-jump a::before { background: var(--green); }
 
-/* صور رؤوس الصفحات تذوب في الأبيض */
-html.look-luxe:not(.dm) .lx-ahero.tint .bg { filter: grayscale(1) contrast(1.02) brightness(1.25); }
-html.look-luxe:not(.dm) .lx-ahero.tint .pic::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--pastel) 85%, var(--emerald)), color-mix(in srgb, var(--pastel) 60%, var(--green))); }
+/* رأس كل صفحة لوح بأخضر النادي: الصورة تذوب في الأخضر بدل الأبيض (كان يطلع بينهما رمادي)، والعنوان أبيض. الطباعة تبقى على ورق أبيض */
+@media screen {
+  html.look-luxe:not(.dm) .site :is(.lx-ahero, .pagehead) { --lx-fg: var(--white); --lx-fg2: color-mix(in srgb, var(--pastel) 35%, var(--white)); --lx-ac: var(--citrus); --lx-ln: rgba(255, 255, 255, .28); background: var(--lx-hero); color: var(--white); border-radius: 0 0 1.75rem 1.75rem; }
+  html.look-luxe:not(.dm) .site .lx-ahero:has(+ .lx-jump) { border-radius: 0; }
+  html.look-luxe:not(.dm) .site .pagehead .rise { opacity: .6; }
+}
+html.look-luxe:not(.dm) .lx-ahero:not(.bare) { padding-top: 4.4rem; }
+html.look-luxe:not(.dm) .lx-ahero .pic { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
+html.look-luxe:not(.dm) .lx-ahero:not(.tint) .bg { -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); }
+
+/* كلمة ولي العهد: لوح أخضر بنفس حواف الصفحة، والصورة تذوب في الأخضر */
+@media screen {
+  html.look-luxe:not(.dm) .site .ldr { --ldr-bg: var(--lx-hero); --ldr-ink: var(--white); --ldr-ink2: color-mix(in srgb, var(--pastel) 45%, var(--white)); --ldr-m: var(--white); --ldr-a: color-mix(in srgb, var(--green-hi) 80%, transparent); margin-inline: var(--lx-pad); border-radius: 1.75rem; }
+  html.look-luxe:not(.dm) .site .ldr mark { background-image: linear-gradient(color-mix(in srgb, var(--citrus) 62%, var(--emerald)), color-mix(in srgb, var(--citrus) 62%, var(--emerald))); }
+}
+
+/* الألواح: أبيض بحد أخضر واضح وظل خفيف، فتبان على الأبيض وعلى النعناعي */
+html.look-luxe:not(.dm) .site main :is(.grow, .hm .panel:not(.hm-card), .mc:not(.solid), .mt, .whyj li, .tiles li, .kc, .ev, .evside, .alb, .nextstep:not(.hm-nx), .jn-ok, .logo-idea, .types li, .leaders li, .tablebox, .qz, .empty) { --mint: var(--card); --line: var(--lx-line); background-color: var(--card); border: 1px solid var(--lx-line); box-shadow: 0 1.1rem 2.2rem -1.6rem rgba(5, 89, 52, .5); }
+html.look-luxe:not(.dm) .site main .hm-card { background: var(--bandc); }
+html.look-luxe:not(.dm) .site main .qz-opts button { background: var(--mint); border: 1px solid var(--lx-line); }
+html.look-luxe:not(.dm) .site .lx-band span { -webkit-text-stroke-color: var(--green); }
 
 /* ---------- البطاقات اللي كانت داكنة دائمًا ---------- */
 html.look-luxe:not(.dm) .lx-gl { background: none; border: 0; border-radius: 0; gap: 1rem; overflow: visible; }
-html.look-luxe:not(.dm) .lx-gl li { background: var(--white); border: 1px solid rgba(5, 89, 52, .16); border-top: 4px solid var(--citrus); }
+html.look-luxe:not(.dm) .lx-gl li { background: var(--white); border: 1px solid var(--line); border-top: 5px solid var(--green); box-shadow: 0 1.25rem 2.5rem -1.75rem rgba(4, 38, 23, .5); }
 html.look-luxe:not(.dm) .lx-gl li:hover { background: var(--mint); }
 html.look-luxe:not(.dm) .lx-gl p { color: var(--lx-ink); } html.look-luxe:not(.dm) .lx-gl .n { -webkit-text-stroke-color: var(--green); }
 html.look-luxe:not(.dm) .lx-why .lx-gl p b { color: var(--emerald); }
-html.look-luxe:not(.dm) .lx-vm li { background: var(--white); border-color: rgba(5, 89, 52, .16); }
-html.look-luxe:not(.dm) .lx-vm h2 { color: var(--emerald); } html.look-luxe:not(.dm) .lx-vm p { color: var(--lx-ink); }
+html.look-luxe:not(.dm) .lx-vm li { background: linear-gradient(150deg, var(--green-lo), var(--emerald)); }
 html.look-luxe:not(.dm) .lx-saga mark { color: inherit; }
 
 /* الإعلانات والتذاكر: لوح أخضر الهوية، والكلام أبيض عليه */
@@ -76,13 +98,16 @@ html.look-luxe:not(.dm) :is(.lx-dlg .ar, .lx-dlg-x) { color: var(--emerald); bor
 html.look-luxe:not(.dm) :is(.lx-dlg .ar, .lx-dlg-x):is(:hover, :focus-visible) { background: var(--emerald); border-color: var(--emerald); color: var(--white); }
 
 /* الأعضاء */
+html.look-luxe:not(.dm) .uc { --uc-a: var(--green); --uc-mix: var(--citrus); }
 html.look-luxe:not(.dm) .tc { --tc-ink: var(--lx-ink); --tc-a: var(--green); --tc-on: var(--citrus); --tc-tag: var(--emerald); --tc-tag-ink: var(--white); }
 /* شريط الفيلم: قطعة داكنة مقصودة في الوضعين، والإطار الكبير على لون القسم */
 html.look-luxe:not(.dm) .lx-film .fr { background: var(--mint); }
 html.look-luxe:not(.dm) .lx-fresh .mkt { --mkt-up: var(--up-text, var(--green-lo)); --mkt-down: var(--down); }
 
-/* التذييل */
-html.look-luxe:not(.dm) .foot { background: var(--mint); border-top-color: rgba(5, 89, 52, .16); }
-html.look-luxe:not(.dm) .site .foot p { color: var(--emerald); } html.look-luxe:not(.dm) .site .foot a { color: var(--lx-ink); } html.look-luxe:not(.dm) .site .foot a:hover { color: var(--green-lo); }
-html.look-luxe:not(.dm) .site .foot img.lg-c { display: block; } html.look-luxe:not(.dm) .site .foot img.alt { display: none; }
+/* التذييل: لوح أخضر صريح يثبّت آخر الصفحة، وكلامه الأبيض من luxe.css */
+html.look-luxe:not(.dm) .foot { background: var(--emerald); border-top: 0; color: var(--white); }
+/* بطاقة النشرة في الرئيسية: لوح أخضر، أول ما يطلع بعد الواجهة */
+html.look-luxe:not(.dm) .site .hm-nx { background: linear-gradient(150deg, var(--green-lo), var(--emerald)); }
+html.look-luxe:not(.dm) .site .hm-nx :is(h2, h2 a, .hm-d) { color: var(--white); } html.look-luxe:not(.dm) .site .hm-nx .hm-k { color: var(--pastel); }
+html.look-luxe:not(.dm) .site .hm-nx .btn { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); } html.look-luxe:not(.dm) .site .hm-nx .btn:hover { background: var(--pastel); border-color: var(--pastel); }
 html.look-luxe:not(.dm) .skip { color: var(--on-citrus); }

@@ -139,6 +139,7 @@ const events = defineCollection({
     title: z.string(),
     kind: z.enum(KIND_KEYS).default('meeting'), // نوع البرنامج، وقسمه في صفحة الفعاليات
     date: z.coerce.date(),
+    endDate: z.coerce.date().nullish(), // آخر يوم، للفعالية اللي تمتد أكثر من يوم
     time: z.string().optional(),
     place: z.string().optional(),
     section: z.enum(['الطلاب', 'الطالبات', 'الجميع']).optional(),
@@ -147,7 +148,7 @@ const events = defineCollection({
     image: z.string().optional(),
     wide: z.string().nullish(), // نسخة عرضية من إعلان طولي: تظهر في البطاقات والألبوم، والإعلان الكامل في صفحة الفعالية
     clip: z.string().nullish(),
-    feature: z.number().int().positive().nullish(), // برنامج بارز أول صفحة «برامجنا والأخبار»، بترتيب الرقم
+    feature: z.number().int().positive().nullish(), // برنامج بارز في صفحة «البرامج والأخبار»: الذي له series أولها، وغيره (ركن النادي) آخرها
     series: z.string().nullish(), // اسم البرنامج أو السلسلة، مثل «مكسب»
     seriesAbout: z.string().nullish(), // وش هي السلسلة
     low: z.boolean().default(false), // ينزل آخر قسمه فلا يظهر في الواجهة
@@ -196,8 +197,7 @@ const partners = defineCollection({
 const site = defineCollection({
   loader: siteLoader,
   schema: z.object({
-    showDraftBanner: z.boolean().default(false),
-    look: z.enum(['peak', 'modern', 'photo', 'bold', 'formal', 'calm', 'pro', 'city', 'crowd', 'rise', 'game', 'line', 'brand', 'mint', 'luxe']).default('modern'), // pro: الاسم القديم لـ«خارج الإطار»
+    preview: z.boolean().default(false), // نسخة المعاينة: شريط المؤشرات يظهر حتى لو العدد قديم (Market.astro)
     social: z.object({ x: z.string().optional(), instagram: z.string().optional(), tiktok: z.string().optional(), linkedin: z.string().optional() }).default({}),
     newsletterSignupUrl: z.string().optional(),
     contactFormUrl: z.string().optional(),
@@ -234,6 +234,8 @@ const members = defineCollection({
   loader: yaml('members'),
   schema: z.object({
     names: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
+    // عضوات شطر الطالبات: مجسمهن بحجاب وعباءة. من كشف الشطرين فقط، ولا يُقدَّر من الاسم
+    women: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
     // أسماء من الكشف لها بطاقة في الهيكلة وما انطابقت تلقائيًا (تشابه أسماء): تُستثنى من الحشد. انظر src/lib/members.ts
     hide: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
   }),

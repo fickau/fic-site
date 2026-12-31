@@ -30,7 +30,7 @@
   },
   {
    "ar": "اللقاء",
-   "en": "Meeting"
+   "en": "Session"
   },
   {
    "ar": "كل نافذة مضيئة حضور واحد",
@@ -54,7 +54,7 @@
   },
   {
    "ar": "كل برج لقاء، وكل نافذة مضيئة حضور واحد",
-   "en": "Each tower is a meeting, each lit window one attendance"
+   "en": "Each tower is a session, each lit window one attendance"
   },
   {
    "ar": "من {}",
@@ -146,7 +146,7 @@
   },
   {
    "ar": "النشرة الأسبوعية",
-   "en": "Newsletter (AR)"
+   "en": "Newsletter"
   },
   {
    "ar": "العضويات",
@@ -198,11 +198,11 @@
   },
   {
    "ar": "منصة معرفية وتطبيقية تستهدف إنتاج المعرفة، وبناء الكفاءات، وتنمية العلاقات المهنية.",
-   "en": "A knowledge and practice platform focused on producing knowledge, building talent, and growing professional relationships."
+   "en": "A student platform for research, talent development and professional networking."
   },
   {
    "ar": "يسعى نادي التمويل والاستثمار لأن يكون منارة للحالمين، عبر إلهامهم لبناء وعي مالي حقيقي وتطوير مهاراتهم للمساهمة في تحقيق طموحات رؤية المملكة {}",
-   "en": "The Finance & Investment Club aims to be a beacon for dreamers, inspiring them to build real financial awareness and develop their skills to help achieve the ambitions of Saudi Vision {1}"
+   "en": "The Finance & Investment Club inspires ambitious students to build real financial awareness and the skills to contribute to Saudi Vision {1}"
   },
   {
    "ar": "عضوًا في {}",
@@ -210,7 +210,7 @@
   },
   {
    "ar": "لقاءات موثقة",
-   "en": "documented meetings"
+   "en": "documented sessions"
   },
   {
    "ar": "حالة حضور",
@@ -222,11 +222,11 @@
   },
   {
    "ar": "المقر والإشراف",
-   "en": "Home base and supervision"
+   "en": "Home and supervision"
   },
   {
    "ar": "معهد الاقتصاد الإسلامي مقر النادي وأنشطته ابتداءً من {}هـ، بإشراف أ. محمد آل عبدالرحيم.",
-   "en": "The Islamic Economics Institute has been the home of the club and its activities since {1} AH, under the supervision of Mr. Mohammed Al Abdulrahim."
+   "en": "The Islamic Economics Institute has hosted the club and its activities since {1} AH, under the supervision of Mr. Mohammed Al Abdulrahim."
   },
   {
    "ar": "محطات أولى",
@@ -246,7 +246,7 @@
   },
   {
    "ar": "كيان مؤسسي يربط بين القطاع المالي والاستثماري والمجتمع الجامعي، ليُعدّ جيلًا واعيًا يصنع الفرص الاستثمارية ويبني اقتصادًا مزدهرًا.",
-   "en": "An institutional entity that connects the financial and investment sector with the university community, preparing an aware generation that creates investment opportunities and builds a thriving economy."
+   "en": "An institution that connects the financial and investment sector with the university community, and prepares an informed generation to create investment opportunities and build a thriving economy."
   },
   {
    "ar": "رسالة النادي",
@@ -254,7 +254,7 @@
   },
   {
    "ar": "تنمية القدرات المالية والاستثمارية من خلال برامج تطبيقية وشراكات استراتيجية تجمع الكفاءات والخبرات، لتمكين جيل قادر على صناعة الفرص الاستثمارية والمساهمة في التحول الاقتصادي للمملكة.",
-   "en": "Developing financial and investment capabilities through applied programs and strategic partnerships that bring talent and expertise together, to empower a generation able to create investment opportunities and contribute to the Kingdom's economic transformation."
+   "en": "To develop financial and investment skills through hands-on programs and strategic partnerships with experienced professionals, empowering a generation to create investment opportunities and contribute to the Kingdom’s economic transformation."
   },
   {
    "ar": "أهداف النادي",
@@ -262,19 +262,19 @@
   },
   {
    "ar": "بناء مجتمع استثماري حيوي يجمع العقول المهتمة بالابتكار المالي.",
-   "en": "Building a vibrant investment community that brings together minds interested in financial innovation."
+   "en": "Build a vibrant investment community for students interested in financial innovation."
   },
   {
    "ar": "صقل مهارات اتخاذ القرار تحت الضغط وتطوير استراتيجيات مالية متقدمة.",
-   "en": "Sharpening decision-making under pressure and developing advanced financial strategies."
+   "en": "Strengthen decision-making under pressure and develop advanced financial strategies."
   },
   {
    "ar": "تأهيل الكوادر لسوق العمل عبر فرص تطبيقية مباشرة مع قادة القطاع.",
-   "en": "Preparing talent for the job market through hands-on opportunities with sector leaders."
+   "en": "Prepare students for the job market through hands-on experience with industry leaders."
   },
   {
    "ar": "من لقاءات النادي",
-   "en": "From the club's meetings"
+   "en": "From the club's sessions"
   },
   {
    "ar": "ورشة «الضرائب» مع فريق EY، {}",
@@ -302,27 +302,19 @@
   },
   {
    "ar": "لقاء «خطوتك الاستثمارية» مع أبيان المالية، {}",
-   "en": "“Your Investment Step” meeting with Abyan Capital, {1}"
+   "en": "“Your Investment Step” session with Abyan Capital, {1}"
   },
   {
    "ar": "كبّر الصورة: لقاء «خطوتك الاستثمارية» مع أبيان المالية، {}",
-   "en": "Enlarge photo: “Your Investment Step” meeting with Abyan Capital, {1}"
+   "en": "Enlarge photo: “Your Investment Step” session with Abyan Capital, {1}"
   },
   {
    "ar": "اللقاء التعريفي لنادي التمويل والاستثمار",
-   "en": "The Finance & Investment Club's introductory meeting"
+   "en": "The Finance & Investment Club's introductory session"
   },
   {
    "ar": "كبّر الصورة: اللقاء التعريفي لنادي التمويل والاستثمار",
-   "en": "Enlarge photo: The Finance & Investment Club's introductory meeting"
-  },
-  {
-   "ar": "ركن النادي في مبادرة «رياديون» بغرفة جدة، {} و{}",
-   "en": "The club's booth at the “Riyadiyoon” initiative at Jeddah Chamber, {1} and {2}"
-  },
-  {
-   "ar": "كبّر الصورة: ركن النادي في مبادرة «رياديون» بغرفة جدة، {} و{}",
-   "en": "Enlarge photo: The club's booth at the “Riyadiyoon” initiative at Jeddah Chamber, {1} and {2}"
+   "en": "Enlarge photo: The Finance & Investment Club's introductory session"
   },
   {
    "ar": "من حضور ورشة «الضرائب» في مجمع وادي جدة للابتكار",
@@ -346,11 +338,11 @@
   },
   {
    "ar": "ثلاث ركائز، لكل ركيزة هدف استراتيجي واحد",
-   "en": "Three pillars, each with one strategic objective"
+   "en": "Three pillars, one strategic objective each"
   },
   {
    "ar": "ينطلق النادي في مرحلة استراتيجية جديدة تمتد من عام {} إلى عام {}، تستهدف الانتقال من بناء المعرفة المالية والاستثمارية إلى تعظيم أثرها التطبيقي والمهني، عبر تطوير القدرات الوطنية، وصناعة الفرص، وتعزيز التكامل مع منظومة القطاع المالي والاستثماري في المملكة.",
-   "en": "The club is entering a new strategic phase running from {1} to {2}, aiming to move from building financial and investment knowledge to maximizing its applied and professional impact, by developing national capabilities, creating opportunities, and strengthening integration with the Kingdom's financial and investment sector."
+   "en": "The club’s {1}–{2} strategy moves from building financial and investment knowledge to maximizing its practical and professional impact, by developing national talent, creating opportunities, and working more closely with the Kingdom’s financial and investment sector."
   },
   {
    "ar": "ركائز",
@@ -374,7 +366,7 @@
   },
   {
    "ar": "المعرفة والتطبيق وإنتاج المخرجات وبناء الكفاءات.",
-   "en": "Knowledge, application, producing outputs, and building talent."
+   "en": "Learning, practice, published work and talent development."
   },
   {
    "ar": "الهدف:",
@@ -382,11 +374,11 @@
   },
   {
    "ar": "تنمية المعرفة والتطبيق وتمكين الكفاءات من صناعة الفرص الاستثمارية.",
-   "en": "Growing knowledge and application, and enabling talent to create investment opportunities."
+   "en": "Deepen knowledge and practice, and enable talent to create investment opportunities."
   },
   {
    "ar": "التمكين المعرفي والتطبيقي، البحث ومختبر الفرص الاستثمارية",
-   "en": "Knowledge and applied enablement; research and the investment opportunities lab"
+   "en": "Learning and practice; research and the investment opportunities lab"
   },
   {
    "ar": "الاستدامة والتميز",
@@ -394,39 +386,39 @@
   },
   {
    "ar": "تنويع الموارد والإيرادات واستمرارية العمل وجودته.",
-   "en": "Diversifying resources and revenue, and keeping the work continuous and high in quality."
+   "en": "Diversified income, continuity and quality."
   },
   {
    "ar": "تعزيز الاستدامة المالية بتنويع مصادر الدخل وتطوير الرعايات والمشاريع ذات العائد.",
-   "en": "Strengthening financial sustainability by diversifying income sources and developing sponsorships and revenue-generating projects."
+   "en": "Strengthen financial sustainability by diversifying income and developing sponsorships and revenue-generating projects."
   },
   {
    "ar": "تنمية الرعايات والإيرادات، تطوير المشاريع ذات العائد",
-   "en": "Growing sponsorships and revenue; developing revenue-generating projects"
+   "en": "Sponsorship and revenue growth; revenue-generating projects"
   },
   {
    "ar": "التكامل والشراكات",
-   "en": "Integration and partnerships"
+   "en": "Partnerships and collaboration"
   },
   {
    "ar": "التعاون المعرفي والمهني والتدريب والاستقطاب.",
-   "en": "Knowledge and professional cooperation, training, and recruitment."
+   "en": "Academic and professional collaboration, training and recruitment."
   },
   {
    "ar": "بناء شراكات استراتيجية تعزز التكامل المعرفي والمهني وتوسع فرص التدريب التعاوني والاستقطاب.",
-   "en": "Building strategic partnerships that strengthen knowledge and professional integration and widen co-op training and recruitment opportunities."
+   "en": "Build strategic partnerships that link learning with industry and open up more cooperative training and recruitment opportunities."
   },
   {
    "ar": "الشراكات المعرفية والمهنية، التدريب التعاوني والاستقطاب المهني",
-   "en": "Knowledge and professional partnerships; co-op training and professional recruitment"
+   "en": "Academic and professional partnerships; cooperative training and recruitment"
   },
   {
    "ar": "مجالات النادي",
-   "en": "Fields"
+   "en": "Focus areas"
   },
   {
    "ar": "ستة مجالات تُبنى عليها برامج النادي وأنشطته",
-   "en": "Six fields on which the club's programs and activities are built"
+   "en": "Six focus areas behind the club’s programs and activities"
   },
   {
    "ar": "الوعي المالي",
@@ -434,7 +426,7 @@
   },
   {
    "ar": "صياغة عقلية مالية ناضجة قادرة على إدارة الموارد بذكاء واتخاذ قرارات مبنية على أسس علمية.",
-   "en": "Shaping a mature financial mindset able to manage resources wisely and make decisions on sound foundations."
+   "en": "Helping students manage their money wisely and make informed and well-considered financial decisions."
   },
   {
    "ar": "البحث والتطوير",
@@ -442,7 +434,7 @@
   },
   {
    "ar": "التحليل في القضايا المالية والاقتصادية لاستخلاص نتائج تدعم القرار.",
-   "en": "Analysis of financial and economic issues to reach findings that support decisions."
+   "en": "Analyzing financial and economic issues to support better decisions."
   },
   {
    "ar": "الادخار",
@@ -450,7 +442,7 @@
   },
   {
    "ar": "ترسيخ ثقافة الاستدامة المالية كركيزة أساسية لمواجهة التحديات وتحقيق الأهداف.",
-   "en": "Establishing a culture of financial sustainability as a foundation for facing challenges and reaching goals."
+   "en": "Strengthening savings culture and long-term financial planning, so goals can be met and challenges absorbed."
   },
   {
    "ar": "الاستثمار",
@@ -458,7 +450,7 @@
   },
   {
    "ar": "الانتقال من النظريات إلى التطبيق في الأصول المالية لبناء ثروات مستدامة وتحقيق استقرار اقتصادي.",
-   "en": "Moving from theory to practice in financial assets to build lasting wealth and economic stability."
+   "en": "Putting theory into practice across asset classes to build long-term wealth and financial stability."
   },
   {
    "ar": "مالية الشركات",
@@ -466,7 +458,7 @@
   },
   {
    "ar": "تعميق فهم إدارة الموارد المؤسسية واستراتيجيات تعظيم القيمة الرأسمالية.",
-   "en": "Deepening the understanding of managing corporate resources and strategies for maximizing capital value."
+   "en": "Understanding how companies manage capital and maximize shareholder value."
   },
   {
    "ar": "التقنية المالية (FinTech)",
@@ -474,7 +466,7 @@
   },
   {
    "ar": "استشراف مستقبل الخدمات المالية الرقمية ودمج الحلول الابتكارية في القطاع.",
-   "en": "Looking ahead to the future of digital financial services and bringing innovative solutions into the sector."
+   "en": "Exploring the future of digital financial services and the innovations shaping the sector."
   },
   {
    "ar": "برامج النادي",
@@ -486,7 +478,7 @@
   },
   {
    "ar": "أسبوع كامل من الجلسات المالية، جلسة كل يوم، برعاية جهة متخصصة.",
-   "en": "A full week of finance sessions, one each day, sponsored by a specialized organization."
+   "en": "A full week of finance sessions, one a day, sponsored by a specialist organization."
   },
   {
    "ar": "الربوعية",
@@ -494,7 +486,7 @@
   },
   {
    "ar": "لقاء مع ضيف بارز وصاحب أثر في قطاع المال والأعمال.",
-   "en": "A meeting with a prominent guest who has made a mark in finance and business."
+   "en": "A conversation with a leading figure in finance and business."
   },
   {
    "ar": "الاستضافات",
@@ -502,7 +494,7 @@
   },
   {
    "ar": "ورش عمل ولقاءات وجلسات طوال الفصل الدراسي.",
-   "en": "Workshops, meetings and sessions throughout the semester."
+   "en": "Workshops, sessions and sessions throughout the semester."
   },
   {
    "ar": "السلاسل المعرفية:",
@@ -514,7 +506,7 @@
   },
   {
    "ar": "قنوات التنفيذ",
-   "en": "Delivery channels"
+   "en": "How we deliver"
   },
   {
    "ar": "الزيارات الميدانية",
@@ -522,7 +514,7 @@
   },
   {
    "ar": "جولات ميدانية للمؤسسات المالية لتعزيز الربط المعرفي.",
-   "en": "On-site tours of financial institutions to connect learning with practice."
+   "en": "Visits to financial institutions that connect the classroom with practice."
   },
   {
    "ar": "المختبرات المالية",
@@ -538,15 +530,15 @@
   },
   {
    "ar": "مسابقات وتحديات تداول افتراضية لاختبار القدرات التحليلية.",
-   "en": "Virtual trading competitions and challenges that test analytical skills."
+   "en": "Virtual trading competitions that put analytical skills to the test."
   },
   {
    "ar": "منصة الخبراء",
-   "en": "Experts platform"
+   "en": "Meet the experts"
   },
   {
    "ar": "لقاءات مباشرة مع صناع القرار في القطاعات المالية.",
-   "en": "Direct meetings with decision-makers in the financial sectors."
+   "en": "Guest speaker sessions with decision-makers from across the financial sector."
   },
   {
    "ar": "افتح الملف التعريفي للنادي",
@@ -598,7 +590,7 @@
   },
   {
    "ar": "الجهات التي يتعاون معها النادي، وطريقة التعاون",
-   "en": "Who the club works with, and how"
+   "en": "Who we work with, and how"
   },
   {
    "ar": "القطاع الخاص",
@@ -614,7 +606,7 @@
   },
   {
    "ar": "الجهات التنظيمية والتنموية ذات الصلة بالقطاع المالي وريادة الأعمال.",
-   "en": "Regulatory and development bodies related to the financial sector and entrepreneurship."
+   "en": "Regulators and development bodies in the financial sector and entrepreneurship."
   },
   {
    "ar": "القطاع غير الربحي",
@@ -638,7 +630,7 @@
   },
   {
    "ar": "الشراكات المعرفية والمهنية",
-   "en": "Knowledge and professional partnerships"
+   "en": "Academic and professional partnerships"
   },
   {
    "ar": "الرعاية المالية والتشغيلية",
@@ -646,7 +638,7 @@
   },
   {
    "ar": "التدريب التعاوني والاستقطاب",
-   "en": "Co-op training and recruitment"
+   "en": "Cooperative training and recruitment"
   },
   {
    "ar": "التعاون في المشاريع والهاكثونات",
@@ -690,7 +682,7 @@
   },
   {
    "ar": "لقاء «خطوتك الاستثمارية»",
-   "en": "“Your Investment Step” meeting"
+   "en": "“Your Investment Step” session"
   },
   {
    "ar": "شعار سهم كابيتال",
@@ -713,36 +705,32 @@
    "en": "Jeddah Chamber of Commerce logo"
   },
   {
-   "ar": "مبادرة «رياديون»، {} و{} نوفمبر",
-   "en": "“Riyadiyoon” initiative, {1} and {2} November"
-  },
-  {
    "ar": "القيمة المضافة للشريك الاستراتيجي",
-   "en": "Value for a strategic partner"
+   "en": "What strategic partners gain"
   },
   {
    "ar": "قناة استقطاب المواهب",
-   "en": "A talent pipeline"
+   "en": "Talent pipeline"
   },
   {
    "ar": "الوصول المباشر لنخبة طلاب المالية قبل تخرجهم لبناء قاعدة بيانات توظيفية.",
-   "en": "Direct access to top finance students before they graduate, to build a recruitment database."
+   "en": "Meet top finance students before they graduate and build your recruitment pipeline."
   },
   {
    "ar": "تموضع العلامة التجارية",
-   "en": "Brand positioning"
+   "en": "Brand visibility"
   },
   {
    "ar": "تعزيز حضور علامتكم التجارية كداعم رئيسي للتعليم المالي وتطوير الكوادر السعودية الشابة في فعاليات النادي ومنصاته.",
-   "en": "Strengthening your brand's presence as a main supporter of financial education and of developing young Saudi talent, across the club's events and platforms."
+   "en": "Be seen across the club’s events and channels as a leading supporter of financial education and young Saudi talent."
   },
   {
    "ar": "الريادة في المسؤولية المجتمعية",
-   "en": "Leadership in social responsibility"
+   "en": "Corporate social responsibility"
   },
   {
    "ar": "تفعيل حقيقي لمعايير الاستدامة (ESG) والمساهمة في تحقيق رؤية {} من خلال تأهيل الشباب.",
-   "en": "A real application of sustainability (ESG) standards and a contribution to Vision {1} by preparing young people."
+   "en": "Put your ESG commitments into practice and contribute to Vision {1} by preparing young people for work."
   },
   {
    "ar": "جلسة «ما وراء الأرقام» | نادي التمويل والاستثمار",
@@ -814,7 +802,7 @@
   },
   {
    "ar": "لقاء مع أبيان المالية ضمن الأسبوع العالمي للمستثمر. المحاور: الادخار نقطة البداية، من الادخار إلى الاستثمار، أدوات الاستثمار المتاحة، والاستثمار الواعي والحذر من الاحتيال.",
-   "en": "A meeting with Abyan Capital during World Investor Week. Topics: saving as the starting point, from saving to investing, available investment tools, and investing wisely while watching out for fraud."
+   "en": "A session with Abyan Capital during World Investor Week. Topics: saving as the starting point, from saving to investing, available investment tools, and investing wisely while watching out for fraud."
   },
   {
    "ar": "خطوتك الاستثمارية",
@@ -849,22 +837,6 @@
    "en": "Rama Alzahrani, deputy leader of the club's Human Resources department"
   },
   {
-   "ar": "ركن النادي في مبادرة «رياديون» | نادي التمويل والاستثمار",
-   "en": "The club's booth at the “Riyadiyoon” initiative | Finance & Investment Club"
-  },
-  {
-   "ar": "مشاركة النادي في مبادرة «رياديون» ضمن أسبوع ريادة الأعمال في غرفة جدة يومي {} و{} نوفمبر، عن رأس المال الجريء ودوره في نمو الشركات الناشئة وتوسعها.",
-   "en": "The club took part in the “Riyadiyoon” initiative during Entrepreneurship Week at Jeddah Chamber on {1} and {2} November, on venture capital and its role in the growth and expansion of startups."
-  },
-  {
-   "ar": "ركن النادي في مبادرة «رياديون»",
-   "en": "The club's booth at the “Riyadiyoon” initiative"
-  },
-  {
-   "ar": "كبّر صورة الفعالية: ركن النادي في مبادرة «رياديون»",
-   "en": "Enlarge event photo: The club's booth at the “Riyadiyoon” initiative"
-  },
-  {
    "ar": "غرفة جدة",
    "en": "Jeddah Chamber"
   },
@@ -890,7 +862,7 @@
   },
   {
    "ar": "(مثال) لقاء مع خبير في أسواق المال | نادي التمويل والاستثمار",
-   "en": "(Sample) Meeting with a capital markets expert | Finance & Investment Club"
+   "en": "(Sample) Session with a capital markets expert | Finance & Investment Club"
   },
   {
    "ar": "هذا مثال يوضّح شكل بطاقة الفعالية. النص الحقيقي يكتبه فريق النادي.",
@@ -898,7 +870,7 @@
   },
   {
    "ar": "(مثال) لقاء مع خبير في أسواق المال",
-   "en": "(Sample) Meeting with a capital markets expert"
+   "en": "(Sample) Session with a capital markets expert"
   },
   {
    "ar": "لمن هذه الفعالية",
@@ -998,7 +970,7 @@
   },
   {
    "ar": "برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها.",
-   "en": "The club's programs and meetings, with each event's date and venue."
+   "en": "The club's programs and sessions, with each event's date and venue."
   },
   {
    "ar": "الفعاليات القادمة",
@@ -1054,15 +1026,15 @@
   },
   {
    "ar": "لقاءات {} بالأرقام",
-   "en": "{1} meetings in numbers"
+   "en": "{1} sessions in numbers"
   },
   {
    "ar": "حالات الحضور في لقاءات {}",
-   "en": "Attendances at {1} meetings"
+   "en": "Attendances at {1} sessions"
   },
   {
    "ar": "اللقاء التعريفي",
-   "en": "Introductory meeting"
+   "en": "Introductory session"
   },
   {
    "ar": "«خطوتك الاستثمارية» مع أبيان المالية",
@@ -1082,7 +1054,7 @@
   },
   {
    "ar": "لقاء عبدالعزيز العريفي للاستشارات المالية",
-   "en": "Abdulaziz Alarifi Financial Consulting meeting"
+   "en": "Abdulaziz Alarifi Financial Consulting session"
   },
   {
    "ar": "غرفة جدة التجارية (يومان)",
@@ -1090,15 +1062,15 @@
   },
   {
    "ar": "لقاء المحفزات المالية",
-   "en": "Financial incentives meeting"
+   "en": "Financial incentives session"
   },
   {
    "ar": "حالة حضور في {} لقاءات",
-   "en": "attendances across {1} meetings"
+   "en": "attendances across {1} sessions"
   },
   {
    "ar": "متوسط الحضور للقاء",
-   "en": "average attendance per meeting"
+   "en": "average attendance per session"
   },
   {
    "ar": "نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: نشرة أسبوعية، برامج، وعضويات للطلاب والخريجين والخبراء.",
@@ -1122,11 +1094,11 @@
   },
   {
    "ar": "جيل واعٍ، اقتصاد مزدهر",
-   "en": "An aware generation, a thriving economy"
+   "en": "An informed generation, a thriving economy"
   },
   {
    "ar": "جيـــلٌ واعٍ،",
-   "en": "An aware generation,"
+   "en": "An informed generation,"
   },
   {
    "ar": "اقتصـــادٌ مزدهـــر",
@@ -1169,10 +1141,6 @@
    "en": "“Taxes” workshop with EY, {1}"
   },
   {
-   "ar": "ركن النادي في مبادرة «رياديون»، {}",
-   "en": "The club's booth at the “Riyadiyoon” initiative, {1}"
-  },
-  {
    "ar": "جلسة «ما وراء الأرقام»، {}",
    "en": "“Beyond the Numbers” session, {1}"
   },
@@ -1210,7 +1178,7 @@
   },
   {
    "ar": "من الوعي إلى التحليل، ومن المعرفة إلى الأثر.",
-   "en": "From awareness to analysis, and from knowledge to impact."
+   "en": "From awareness to analysis, from knowledge to impact."
   },
   {
    "ar": "تعرّف على النادي",
@@ -1230,7 +1198,7 @@
   },
   {
    "ar": "وش تبغى من النادي؟ اختر وجهتك.",
-   "en": "What are you looking for? Choose your direction."
+   "en": "What are you looking for? Start here."
   },
   {
    "ar": "وجهات النادي",
@@ -1257,8 +1225,8 @@
    "en": "Start with the weekly newsletter"
   },
   {
-   "ar": "قراءة أسبوعية للأسواق يعدّها قسم الأبحاث، ومعها أبحاث وتقارير ومقالات يكتبها أعضاء النادي.",
-   "en": "A weekly reading of the markets prepared by the Research department, along with research, reports and articles written by club members."
+   "ar": "قراءة أسبوعية للأسواق تعدّها لجنة الأبحاث، ومعها أبحاث وتقارير ومقالات يكتبها أعضاء النادي.",
+   "en": "A weekly market review by the Research Committee, with research papers, reports and articles written by club members."
   },
   {
    "ar": "اقرأ العدد {}",
@@ -1266,11 +1234,11 @@
   },
   {
    "ar": "لقاءات وورش مع جهات ومختصين",
-   "en": "Meetings and workshops with organizations and specialists"
+   "en": "Sessions and workshops with organizations and specialists"
   },
   {
    "ar": "{} لقاءات في {}، بمتوسط {} حاضرًا للقاء. ومعها برامج النادي طوال الفصل.",
-   "en": "{1} meetings in {2}, with {3} attendees on average. Plus the club's programs throughout the semester."
+   "en": "{1} sessions in {2}, with {3} attendees on average. Plus the club's programs throughout the semester."
   },
   {
    "ar": "كل الفعاليات",
@@ -1298,7 +1266,7 @@
   },
   {
    "ar": "تعاون النادي مع أبيان المالية، سهم كابيتال، EY، غرفة جدة التجارية. لو جهتك تبغى تقدّم لقاءً أو ورشة للطلبة، راسلنا.",
-   "en": "The club has worked with Abyan Capital, Sahm Capital, EY and Jeddah Chamber of Commerce. If your organization would like to run a meeting or workshop for students, write to us."
+   "en": "The club has worked with Abyan Capital, Sahm Capital, EY and Jeddah Chamber of Commerce. If your organization would like to run a session or workshop for students, write to us."
   },
   {
    "ar": "النادي بالأرقام",
@@ -1370,7 +1338,7 @@
   },
   {
    "ar": "اللقاء التعريفي: {}",
-   "en": "Introductory meeting: {1}"
+   "en": "Introductory session: {1}"
   },
   {
    "ar": "«خطوتك الاستثمارية» مع أبيان المالية: {}",
@@ -1390,7 +1358,7 @@
   },
   {
    "ar": "لقاء عبدالعزيز العريفي للاستشارات المالية: {}",
-   "en": "Abdulaziz Alarifi Financial Consulting meeting: {1}"
+   "en": "Abdulaziz Alarifi Financial Consulting session: {1}"
   },
   {
    "ar": "غرفة جدة التجارية (يومان): {}",
@@ -1398,15 +1366,15 @@
   },
   {
    "ar": "لقاء المحفزات المالية: {}",
-   "en": "Financial incentives meeting: {1}"
+   "en": "Financial incentives session: {1}"
   },
   {
    "ar": "عددًا صدر من النشرة",
    "en": "newsletter issues published"
   },
   {
-   "ar": "قراءة أسبوعية للأسواق يعدّها قسم الأبحاث.",
-   "en": "A weekly reading of the markets prepared by the Research department."
+   "ar": "قراءة أسبوعية للأسواق تعدّها لجنة الأبحاث.",
+   "en": "A weekly market review by the Research Committee."
   },
   {
    "ar": "تفاصيل البرامج",
@@ -1466,7 +1434,7 @@
   },
   {
    "ar": "راسل النادي",
-   "en": "Write to the club"
+   "en": "Contact the club"
   },
   {
    "ar": "من يمكنه الانضمام للنادي؟",
@@ -1725,14 +1693,6 @@
    "en": "Manar Baroom"
   },
   {
-   "ar": "قائد لجنة العلاقات الخارجية",
-   "en": "Leader of the External Relations committee"
-  },
-  {
-   "ar": "عبدالله أكرم",
-   "en": "Abdullah Akram"
-  },
-  {
    "ar": "قسم الإعلام",
    "en": "Media department"
   },
@@ -1786,19 +1746,19 @@
   },
   {
    "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}",
-   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}"
+   "en": "Attendance at {1} sessions: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}"
   },
   {
    "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}، {}",
-   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}"
+   "en": "Attendance at {1} sessions: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}"
   },
   {
    "ar": "حضور لقاءات {}: {}، {}، {}، {}، {}، {}، {}، {}، {}، {}",
-   "en": "Attendance at {1} meetings: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}"
+   "en": "Attendance at {1} sessions: {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}"
   },
   {
    "ar": "حالة حضور في اللقاءات",
-   "en": "attendances at meetings"
+   "en": "attendances at sessions"
   },
   {
    "ar": "الدورات",
@@ -1830,11 +1790,11 @@
   },
   {
    "ar": "لقاءات في {}",
-   "en": "meetings in {1}"
+   "en": "sessions in {1}"
   },
   {
    "ar": "لقاءً في {}",
-   "en": "meetings in {1}"
+   "en": "sessions in {1}"
   },
   {
    "ar": "{} حالة حضور",
@@ -1842,7 +1802,7 @@
   },
   {
    "ar": "كل اللقاءات",
-   "en": "All meetings"
+   "en": "All sessions"
   },
   {
    "ar": "دورة",
@@ -1862,7 +1822,7 @@
   },
   {
    "ar": "حالات الحضور في اللقاءات",
-   "en": "Attendances at meetings"
+   "en": "Attendances at sessions"
   },
   {
    "ar": "حالات الحضور في الدورات",
@@ -1882,19 +1842,19 @@
   },
   {
    "ar": "{} لقاءات",
-   "en": "{1} meetings"
+   "en": "{1} sessions"
   },
   {
    "ar": "{} لقاءات في {}",
-   "en": "{1} meetings in {2}"
+   "en": "{1} sessions in {2}"
   },
   {
    "ar": "{} لقاءً",
-   "en": "{1} meetings"
+   "en": "{1} sessions"
   },
   {
    "ar": "اللقاءات الأقدم: {}، وحضورها: {}",
-   "en": "Earlier meetings: {1}, attendance: {2}"
+   "en": "Earlier sessions: {1}, attendance: {2}"
   },
   {
    "ar": "مقارنة المسارات",
@@ -2101,10 +2061,6 @@
    "en": "Skip to content"
   },
   {
-   "ar": "نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع. كل ما كُتب عليه «(مثال)» محتوى تجريبي لعرض الشكل فقط.",
-   "en": "Preview draft. The content comes from the club's files, and anything missing is marked with a dashed frame. Everything labelled “(Sample)” is placeholder content that only shows the layout."
-  },
-  {
    "ar": "الشكل:",
    "en": "Look:"
   },
@@ -2158,11 +2114,11 @@
   },
   {
    "ar": "فعاليات ولقاءات",
-   "en": "Events and meetings"
+   "en": "Events and sessions"
   },
   {
    "ar": "{} لقاءات في {}، بمتوسط {} حاضرًا للقاء.",
-   "en": "{1} meetings in {2}, with {3} attendees on average."
+   "en": "{1} sessions in {2}, with {3} attendees on average."
   },
   {
    "ar": "للشراكات والرعايات",
@@ -2498,11 +2454,11 @@
   },
   {
    "ar": "اقرأ النشرة الأسبوعية",
-   "en": "Read the weekly newsletter (AR)"
+   "en": "Read the weekly newsletter"
   },
   {
    "ar": "احضر لقاءً من لقاءات النادي",
-   "en": "Attend one of the club's meetings"
+   "en": "Attend one of the club's sessions"
   },
   {
    "ar": "جرّب حاسبة «كم ينمو ريالك؟»",
@@ -2514,7 +2470,7 @@
   },
   {
    "ar": "اقرأ أبحاث الأعضاء وتقاريرهم",
-   "en": "Read members' research and reports (AR)"
+   "en": "Read members' research and reports"
   },
   {
    "ar": "تعرّف على برامج النادي",
@@ -2566,7 +2522,7 @@
   },
   {
    "ar": "جديد نادي التمويل والاستثمار",
-   "en": "Finance & Investment Club updates (AR)"
+   "en": "Finance & Investment Club updates"
   },
   {
    "ar": "جامعة الملك عبدالعزيز",
@@ -2578,7 +2534,7 @@
   },
   {
    "ar": "جيلٌ واعٍ، اقتصادٌ مزدهر",
-   "en": "An aware generation, a thriving economy"
+   "en": "An informed generation, a thriving economy"
   },
   {
    "ar": "فيديو",
@@ -2634,7 +2590,7 @@
   },
   {
    "ar": "الاستراتيجية، والمجالات، والبرامج، وقنوات التنفيذ",
-   "en": "Strategy, fields, programs and delivery channels"
+   "en": "Strategy, focus areas, programs and how we deliver"
   },
   {
    "ar": "المجالات",
@@ -2646,11 +2602,11 @@
   },
   {
    "ar": ": ثلاث ركائز، لكل ركيزة هدف استراتيجي واحد",
-   "en": ": three pillars, each with one strategic objective"
+   "en": ": three pillars, one strategic objective each"
   },
   {
    "ar": ": ستة مجالات تُبنى عليها برامج النادي وأنشطته",
-   "en": ": six fields on which the club's programs and activities are built"
+   "en": ": six focus areas behind the club’s programs and activities"
   },
   {
    "ar": "الشراكات",
@@ -2710,7 +2666,7 @@
   },
   {
    "ar": "لقاءات مباشرة مع صناع القرار في القطاع المالي",
-   "en": "Direct meetings with decision-makers in the financial sector"
+   "en": "Guest speaker sessions with decision-makers from the financial sector"
   },
   {
    "ar": "كل الأسئلة (6)",
@@ -2735,10 +2691,6 @@
   {
    "ar": "شكل الفيديو",
    "en": "Video look"
-  },
-  {
-   "ar": "نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع.",
-   "en": "Preview version. The content comes from the club's files, and anything missing is marked with a dashed frame."
   },
   {
    "ar": "قصة التأسيس",
@@ -2854,7 +2806,7 @@
   },
   {
    "ar": "واعٍ،",
-   "en": "aware generation,"
+   "en": "informed generation,"
   },
   {
    "ar": "اقتصادٌ",
@@ -2930,7 +2882,7 @@
   },
   {
    "ar": "لدينا عقليات سعودية مبهرة ورائعة جدًا، خاصة في",
-   "en": "We have dazzling, truly wonderful Saudi minds, especially among the"
+   "en": "We have wonderful Saudi capabilities, especially the"
   },
   {
    "ar": "جيل الشباب",
@@ -2938,7 +2890,7 @@
   },
   {
    "ar": "، طاقة قوية شجاعة، ثقافة عالية، احترافية جيدة وقوية جدًا، ويبقى فقط العمل.",
-   "en": ": strong, courageous energy, high culture, and very strong professionalism. All that remains is to work."
+   "en": " who have strong energy, courage, high culture, and strong professionalism. We only need to work."
   },
   {
    "ar": "صاحب السمو الملكي الأمير محمد بن سلمان بن عبدالعزيز آل سعود",
@@ -3026,7 +2978,7 @@
   },
   {
    "ar": "الأبحاث",
-   "en": "Research (AR)"
+   "en": "Research"
   },
   {
    "ar": "اترك هذه الخانة فارغة",
@@ -3178,7 +3130,7 @@
   },
   {
    "ar": "لقاءات النادي في {}.",
-   "en": "Club meetings in {1}."
+   "en": "Club sessions in {1}."
   },
   {
    "ar": "المجموع",
@@ -3206,7 +3158,7 @@
   },
   {
    "ar": "لقاءات النادي في {}",
-   "en": "Club meetings in {1}"
+   "en": "Club sessions in {1}"
   },
   {
    "ar": "الأسبوع",
@@ -3222,15 +3174,15 @@
   },
   {
    "ar": "نلتزم بالأمانة والشفافية والعدالة في المعرفة التي نقدمها وفي إدارة موارد النادي.",
-   "en": "We hold to honesty, transparency and fairness in the knowledge we share and in how we run the club's resources."
+   "en": "We act with honesty, transparency and fairness in the knowledge we share and in how we manage the club’s resources."
   },
   {
    "ar": "صناعة الأثر",
-   "en": "Making an impact"
+   "en": "Impact"
   },
   {
    "ar": "نركز على مخرجات تصنع فرقًا حقيقيًا للطلاب ومجتمع القطاع المالي.",
-   "en": "We focus on work that makes a real difference for students and the finance community."
+   "en": "We focus on work that makes a real difference to students and the financial community."
   },
   {
    "ar": "التميز",
@@ -3238,15 +3190,15 @@
   },
   {
    "ar": "نسعى إلى أعلى المعايير بشغف وإتقان في كل جانب من جوانب العمل.",
-   "en": "We aim for the highest standards, with passion and care in every part of our work."
+   "en": "We hold ourselves to the highest standards in everything we do."
   },
   {
    "ar": "العمل المشترك",
-   "en": "Working together"
+   "en": "Collaboration"
   },
   {
    "ar": "نعمل عبر التخصصات والفرق والشراكات بثقة واحترام لتنوع وجهات النظر.",
-   "en": "We work across majors, teams and partnerships, with trust and respect for different views."
+   "en": "We work across majors, teams and partners, with trust and respect for different points of view."
   },
   {
    "ar": "قيمنا",
@@ -3338,7 +3290,7 @@
   },
   {
    "ar": "نفهم المال. نقرأ الفرص. نصنع أثرًا",
-   "en": "We understand money. We read opportunities. We make an impact"
+   "en": "Understand money. Spot opportunities. Make an impact"
   },
   {
    "ar": "تواصل معنا",
@@ -3354,15 +3306,15 @@
   },
   {
    "ar": "تنمية القدرات المالية والاستثمارية وتمكين الكفاءات، عبر برامج تطبيقية وشراكات استراتيجية تجمع المعرفة بالممارسة، لصناعة الفرص وتحقيق أثر اقتصادي مستدام.",
-   "en": "Developing financial and investment capabilities and empowering talent, through applied programs and strategic partnerships that bring knowledge and practice together, to create opportunities and achieve a sustainable economic impact."
+   "en": "To develop financial and investment skills and empower talent through hands-on programs and strategic partnerships that bring theory and practice together, creating opportunities and lasting economic impact."
   },
   {
    "ar": "بناء شراكات استراتيجية تعزز التكامل المعرفي والمهني وتوسع فرص التدريب والاستقطاب.",
-   "en": "Building strategic partnerships that strengthen knowledge and professional integration and expand training and recruitment opportunities."
+   "en": "Build strategic partnerships that link learning with industry and open up more training and recruitment opportunities."
   },
   {
    "ar": "تمكين منظومة الحوكمة الإدارية والمالية وتمكين فريق العمل.",
-   "en": "Enabling the administrative and financial governance system and empowering the team."
+   "en": "Strengthen administrative and financial governance and empower the team."
   },
   {
    "ar": "النبذة والرؤية والرسالة",
@@ -3702,7 +3654,7 @@
   },
   {
    "ar": "إنتاج المعرفة، وبناء الكفاءات، وتنمية العلاقات المهنية",
-   "en": "producing knowledge, building competencies and developing professional relationships"
+   "en": "research, talent development and professional networking"
   },
   {
    "ar": "واليوم، يواصل النادي مسيرته نحو بناء كيان مؤسسي يربط المجتمع الجامعي بالقطاع المالي والاستثماري، وينتقل بالمعرفة من اكتسابها إلى إنتاجها، وبالكفاءات من تأهيلها إلى تمكينها من صناعة الفرص وتحقيق",
@@ -3722,27 +3674,27 @@
   },
   {
    "ar": "برامجنا والأخبار",
-   "en": "Our Programmes & News"
+   "en": "Programs & News"
   },
   {
    "ar": "برامجنـــا والأخبـــار",
-   "en": "Our Programmes & News"
+   "en": "Programs & News"
   },
   {
    "ar": "برامجنا والأخبار | نادي التمويل والاستثمار",
-   "en": "Our Programmes & News | Finance & Investment Club"
+   "en": "Programs & News | Finance & Investment Club"
   },
   {
    "ar": "برامج وورش نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: أقرب برنامج، والتسجيل المبكر، والبرامج السابقة.",
-   "en": "Programmes and workshops of the Finance & Investment Club at King Abdulaziz University: the next programme, early registration, and past programmes."
+   "en": "Programs and workshops of the Finance & Investment Club at King Abdulaziz University: the next program, early registration and past programs."
   },
   {
    "ar": "ضيف يتحدث للحضور في لقاء «خطوتك الاستثمارية»",
-   "en": "A guest speaking to the audience at the “Your Investment Step” meeting"
+   "en": "A guest speaking to the audience at the “Your Investment Step” session"
   },
   {
    "ar": "أقرب برنامج",
-   "en": "Next programme"
+   "en": "Next program"
   },
   {
    "ar": "التسجيل المبكر",
@@ -3750,7 +3702,7 @@
   },
   {
    "ar": "هنا تنزل البرامج أول ما يُفتح التسجيل فيها.",
-   "en": "Programmes appear here as soon as registration opens."
+   "en": "Programs appear here as soon as registration opens."
   },
   {
    "ar": "(مثال)",
@@ -3758,11 +3710,11 @@
   },
   {
    "ar": "[اسم البرنامج] (مثال)",
-   "en": "[Programme name] (Example)"
+   "en": "[Program name] (Example)"
   },
   {
    "ar": "[سطر عن البرنامج: لمن هو، وماذا يقدّم]",
-   "en": "[One line about the programme: who it is for and what it offers]"
+   "en": "[One line about the program: who it is for and what it offers]"
   },
   {
    "ar": "[المكان]",
@@ -3786,11 +3738,11 @@
   },
   {
    "ar": "برامج قادمة",
-   "en": "Upcoming programmes"
+   "en": "Upcoming programs"
   },
   {
    "ar": "برامج وورش سابقة",
-   "en": "Past programmes and workshops"
+   "en": "Past programs and workshops"
   },
   {
    "ar": "تقويم النادي والأخبار",
@@ -4026,7 +3978,7 @@
   },
   {
    "ar": "منصةً لإنتاج المعرفة، وبناء الكفاءات، وتنمية العلاقات المهنية",
-   "en": "platform for producing knowledge, building talent, and developing professional relationships"
+   "en": "platform for research, talent development and professional networking"
   },
   {
    "ar": "واليوم، يواصل النادي مسيرته نحو بناء كيان مؤسسي يربط المجتمع الجامعي بالقطاع المالي والاستثماري، وينتقل بالمعرفة",
@@ -4126,11 +4078,11 @@
   },
   {
    "ar": "[اسم البرنامج أو الإعلان] (مثال)",
-   "en": "[Programme or announcement name] (example)"
+   "en": "[Program or announcement name] (example)"
   },
   {
    "ar": "[سطر أو سطرين عن البرنامج: لمن هو، وموعده، وكيفية التسجيل]",
-   "en": "[A line or two about the programme: who it is for, when, and how to register]"
+   "en": "[A line or two about the program: who it is for, when, and how to register]"
   },
   {
    "ar": "سجّل الآن",
@@ -4158,7 +4110,7 @@
   },
   {
    "ar": "جيلٌ واعٍ، اقتصادٌ مزدهر.",
-   "en": "An aware generation, a thriving economy."
+   "en": "An informed generation, a thriving economy."
   },
   {
    "ar": "قصتنا",
@@ -4190,7 +4142,7 @@
   },
   {
    "ar": "جيلٌ واعٍ،",
-   "en": "An aware generation,"
+   "en": "An informed generation,"
   },
   {
    "ar": "اقتصادٌ مزدهر",
@@ -4206,11 +4158,11 @@
   },
   {
    "ar": "صعود السهم ونزوله هو حضور لقاءاتنا",
-   "en": "The arrow rises and falls with attendance at our meetings"
+   "en": "The arrow rises and falls with attendance at our sessions"
   },
   {
    "ar": "ارتفاع السهم عند كل محطة هو حضور لقائها، وكل نافذة مضيئة تحته حضور واحد.",
-   "en": "At each stop the arrow is as high as that meeting’s attendance. Every lit window below it is one attendance."
+   "en": "At each stop the arrow is as high as that session’s attendance. Every lit window below it is one attendance."
   },
   {
    "ar": "المحطة السابقة",
@@ -4226,51 +4178,51 @@
   },
   {
    "ar": "اللقاء السابق",
-   "en": "Previous meeting"
+   "en": "Previous session"
   },
   {
    "ar": "اللقاء التالي",
-   "en": "Next meeting"
+   "en": "Next session"
   },
   {
    "ar": "صعود السهم ونزوله هو حضور آخر {} لقاءات",
-   "en": "The arrow rises and falls with attendance at the latest {1} meetings"
+   "en": "The arrow rises and falls with attendance at the latest {1} sessions"
   },
   {
    "ar": "الرسم لآخر {} لقاءات. اللقاءات الأقدم: {}، وحضورها: {}",
-   "en": "The drawing shows the latest {1} meetings. Earlier meetings: {2}, attendance: {3}"
+   "en": "The drawing shows the latest {1} sessions. Earlier sessions: {2}, attendance: {3}"
   },
   {
    "ar": "آخر {} لقاءات: كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد",
-   "en": "The latest {1} meetings: each point on the arrow is a meeting, each lit window one attendance"
+   "en": "The latest {1} sessions: each point on the arrow is a session, each lit window one attendance"
   },
   {
    "ar": "الراية لأعلى حضور في آخر {} لقاءات",
-   "en": "The flag marks the highest attendance of the latest {1} meetings"
+   "en": "The flag marks the highest attendance of the latest {1} sessions"
   },
   {
    "ar": "الأبراج لآخر {} لقاءات، وكل نافذة مضيئة حضور واحد",
-   "en": "The towers are the latest {1} meetings, and every lit window is one attendance"
+   "en": "The towers are the latest {1} sessions, and every lit window is one attendance"
   },
   {
    "ar": "الأبراج لآخر {} لقاءات. اللقاءات الأقدم: {}، وحضورها: {}",
-   "en": "The towers are the latest {1} meetings. Earlier meetings: {2}, attendance: {3}"
+   "en": "The towers are the latest {1} sessions. Earlier sessions: {2}, attendance: {3}"
   },
   {
    "ar": "آخر {} لقاءات: كل برج لقاء، وكل نافذة مضيئة حضور واحد",
-   "en": "The latest {1} meetings: each tower is a meeting, each lit window one attendance"
+   "en": "The latest {1} sessions: each tower is a session, each lit window one attendance"
   },
   {
    "ar": "اللقاءات الأقدم",
-   "en": "Earlier meetings"
+   "en": "Earlier sessions"
   },
   {
    "ar": "كل عملة حضور واحد، والعملات لآخر {} لقاءات",
-   "en": "Every coin is one attendance, from the latest {1} meetings"
+   "en": "Every coin is one attendance, from the latest {1} sessions"
   },
   {
    "ar": "العملات لآخر {} لقاءات. اللقاءات الأقدم: {}، وحضورها: {}",
-   "en": "The coins are from the latest {1} meetings. Earlier meetings: {2}, attendance: {3}"
+   "en": "The coins are from the latest {1} sessions. Earlier sessions: {2}, attendance: {3}"
   },
   {
    "ar": "ثلاثة أدراج تصعد إلى السهم، درج لكل مسار.",
@@ -4282,11 +4234,11 @@
   },
   {
    "ar": "رأس السهم للقاءات القادمة، وفيه مكان فارغ ينتظرك.",
-   "en": "The arrowhead is for the meetings to come, with an empty place waiting for you."
+   "en": "The arrowhead is for the sessions to come, with an empty place waiting for you."
   },
   {
    "ar": "كل نقطة على السهم لقاء، وكل نافذة مضيئة حضور واحد",
-   "en": "Each point on the arrow is a meeting, each lit window one attendance"
+   "en": "Each point on the arrow is a session, each lit window one attendance"
   },
   {
    "ar": "قطعة ناقصة من السهم.",
@@ -4314,19 +4266,19 @@
   },
   {
    "ar": "آخر لقاء",
-   "en": "Latest meeting"
+   "en": "Latest session"
   },
   {
    "ar": "اللقاء {}",
-   "en": "Meeting {1}"
+   "en": "Session {1}"
   },
   {
    "ar": "ارتفاع كل سهم هو حضور لقائه. اضغط أي سهم ويطلع لك لقاؤه.",
-   "en": "Each arrow is as high as its meeting’s attendance. Press any arrow to see its meeting."
+   "en": "Each arrow is as high as its session’s attendance. Press any arrow to see its session."
   },
   {
    "ar": "كل خلية حضور واحد، وكل شريط لقاء",
-   "en": "Every cell is one attendance, every band one meeting"
+   "en": "Every cell is one attendance, every band one session"
   },
   {
    "ar": "كل خلية في السهم حضور واحد",
@@ -4342,19 +4294,19 @@
   },
   {
    "ar": "كل سهم لقاء واحد",
-   "en": "Every arrow is one meeting"
+   "en": "Every arrow is one session"
   },
   {
    "ar": "لقاءات",
-   "en": "meetings"
+   "en": "sessions"
   },
   {
    "ar": "لقاءً",
-   "en": "meetings"
+   "en": "sessions"
   },
   {
    "ar": "اللقاءات",
-   "en": "Meetings"
+   "en": "Sessions"
   },
   {
    "ar": "التقديم مفتوح",
@@ -4390,15 +4342,15 @@
   },
   {
    "ar": "{} حالة حضور في {} لقاءات",
-   "en": "{1} attendances across {2} meetings"
+   "en": "{1} attendances across {2} sessions"
   },
   {
    "ar": "{} حالة حضور في {} لقاءً",
-   "en": "{1} attendances across {2} meetings"
+   "en": "{1} attendances across {2} sessions"
   },
   {
    "ar": "حالة حضور في {} لقاءً",
-   "en": "attendances across {1} meetings"
+   "en": "attendances across {1} sessions"
   },
   {
    "ar": "صفحة الفعالية: «خطوتك الاستثمارية» مع أبيان المالية",
@@ -4423,10 +4375,6 @@
   {
    "ar": "البرامج:",
    "en": "Programs:"
-  },
-  {
-   "ar": "العضويات (مغلق)",
-   "en": "Memberships (closed)"
   },
   {
    "ar": "مغلق",
@@ -4457,36 +4405,28 @@
    "en": "Next event:"
   },
   {
-   "ar": "ركن نادي التمويل والاستثمار في مبادرة «رياديون» بغرفة جدة",
-   "en": "The Finance & Investment Club’s booth at the “Riyadiyoon” initiative at Jeddah Chamber"
-  },
-  {
    "ar": "التعريف بالنادي واستقبال الزوار في ركن غرفة جدة",
    "en": "Introducing the club and welcoming visitors at the Jeddah Chamber booth"
   },
   {
    "ar": "جانب من تفاعل الزوار مع ركن النادي في أسبوع ريادة الأعمال",
-   "en": "Visitors engaging with the club’s booth during Entrepreneurship Week"
+   "en": "Visitors at the club booth during Entrepreneurship Week"
   },
   {
    "ar": "صورة جماعية لأعضاء النادي أمام ركن المشاركة بغرفة جدة",
-   "en": "A group photo of club members in front of the booth at Jeddah Chamber"
+   "en": "Club members in front of the booth at Jeddah Chamber"
   },
   {
    "ar": "فريق نادي التمويل والاستثمار في الأسبوع العالمي لريادة الأعمال بغرفة جدة",
-   "en": "The Finance & Investment Club team at Global Entrepreneurship Week at Jeddah Chamber"
+   "en": "The Finance & Investment Club team at Global Entrepreneurship Week, Jeddah Chamber"
   },
   {
    "ar": "جانب من تقديم لقاء «خطوتك الاستثمارية» مع أبيان المالية وحضور الطلاب والطالبات",
-   "en": "From the “Your Investment Step” meeting with Abyan Capital, with students attending"
+   "en": "From the “Your Investment Step” session with Abyan Capital, with students attending"
   },
   {
    "ar": "من عرض أدوات الاستثمار خلال لقاء «خطوتك الاستثمارية» مع أبيان المالية",
-   "en": "From the presentation of investment tools during the “Your Investment Step” meeting with Abyan Capital"
-  },
-  {
-   "ar": "كبّر الصورة: ركن نادي التمويل والاستثمار في مبادرة «رياديون» بغرفة جدة",
-   "en": "Enlarge photo: The Finance & Investment Club’s booth at the “Riyadiyoon” initiative at Jeddah Chamber"
+   "en": "From the presentation of investment tools during the “Your Investment Step” session with Abyan Capital"
   },
   {
    "ar": "كبّر الصورة: التعريف بالنادي واستقبال الزوار في ركن غرفة جدة",
@@ -4494,31 +4434,31 @@
   },
   {
    "ar": "كبّر الصورة: جانب من تفاعل الزوار مع ركن النادي في أسبوع ريادة الأعمال",
-   "en": "Enlarge photo: Visitors engaging with the club’s booth during Entrepreneurship Week"
+   "en": "Enlarge photo: Visitors at the club booth during Entrepreneurship Week"
   },
   {
    "ar": "كبّر الصورة: صورة جماعية لأعضاء النادي أمام ركن المشاركة بغرفة جدة",
-   "en": "Enlarge photo: A group photo of club members in front of the booth at Jeddah Chamber"
+   "en": "Enlarge photo: Club members in front of the booth at Jeddah Chamber"
   },
   {
    "ar": "كبّر الصورة: فريق نادي التمويل والاستثمار في الأسبوع العالمي لريادة الأعمال بغرفة جدة",
-   "en": "Enlarge photo: The Finance & Investment Club team at Global Entrepreneurship Week at Jeddah Chamber"
+   "en": "Enlarge photo: The Finance & Investment Club team at Global Entrepreneurship Week, Jeddah Chamber"
   },
   {
    "ar": "كبّر الصورة: جانب من تقديم لقاء «خطوتك الاستثمارية» مع أبيان المالية وحضور الطلاب والطالبات",
-   "en": "Enlarge photo: From the “Your Investment Step” meeting with Abyan Capital, with students attending"
+   "en": "Enlarge photo: From the “Your Investment Step” session with Abyan Capital, with students attending"
   },
   {
    "ar": "كبّر الصورة: من عرض أدوات الاستثمار خلال لقاء «خطوتك الاستثمارية» مع أبيان المالية",
-   "en": "Enlarge photo: From the presentation of investment tools during the “Your Investment Step” meeting with Abyan Capital"
+   "en": "Enlarge photo: From the presentation of investment tools during the “Your Investment Step” session with Abyan Capital"
   },
   {
    "ar": "كبّر صورة الفعالية: اللقاء التعريفي لنادي التمويل والاستثمار",
-   "en": "Enlarge event photo: The Finance & Investment Club’s introductory meeting"
+   "en": "Enlarge event photo: The Finance & Investment Club’s introductory session"
   },
   {
    "ar": "اللقاء التعريفي لنادي التمويل والاستثمار | نادي التمويل والاستثمار",
-   "en": "The Finance & Investment Club’s introductory meeting | Finance & Investment Club"
+   "en": "The Finance & Investment Club’s introductory session | Finance & Investment Club"
   },
   {
    "ar": "كبّر صورة الفعالية: ورشة «بوصلة الاستثمار» مع سهم كابيتال",
@@ -4582,7 +4522,7 @@
   },
   {
    "ar": "اللقاء التعريفي لنادي التمويل والاستثمار بجامعة الملك عبدالعزيز.",
-   "en": "The introductory meeting of the Finance & Investment Club at King Abdulaziz University."
+   "en": "The introductory session of the Finance & Investment Club at King Abdulaziz University."
   },
   {
    "ar": "ورشة «بوصلة الاستثمار» بالتعاون مع سهم كابيتال في اليوم العالمي للادخار.",
@@ -5153,10 +5093,6 @@
    "en": "Page {1} of {2} of {3}"
   },
   {
-   "ar": "تكبير الصفحة",
-   "en": "Enlarge page"
-  },
-  {
    "ar": "تعذّر عرض الملف هنا.",
    "en": "The file could not be displayed here."
   },
@@ -5198,11 +5134,11 @@
   },
   {
    "ar": "كل طيّة في السهم لقاء، من الأقدم إلى الأحدث.",
-   "en": "Each fold in the arrow is a meeting, from the oldest to the latest."
+   "en": "Each fold in the arrow is a session, from the oldest to the latest."
   },
   {
    "ar": "رأس السهم للقاءات القادمة، وفيه مكان ينتظرك.",
-   "en": "The arrowhead is for the meetings to come, with a place waiting for you."
+   "en": "The arrowhead is for the sessions to come, with a place waiting for you."
   },
   {
    "ar": "أكمل من الرئيسية",
@@ -5210,7 +5146,7 @@
   },
   {
    "ar": "صور اللقاءات",
-   "en": "Meeting photos"
+   "en": "Session photos"
   },
   {
    "ar": "الأساسية",
@@ -5234,7 +5170,7 @@
   },
   {
    "ar": "اللقاء التعريفي لنادي التمويل والاستثمار، {}",
-   "en": "The Finance & Investment Club’s introductory meeting, {1}"
+   "en": "The Finance & Investment Club’s introductory session, {1}"
   },
   {
    "ar": "دورة «فن الإقناع في بيئة الأعمال»، {}",
@@ -5294,11 +5230,11 @@
   },
   {
    "ar": "ألبوم اللقاءات",
-   "en": "Meetings album"
+   "en": "Sessions album"
   },
   {
    "ar": "لقاءات النادي وفعالياته",
-   "en": "The club's meetings and events"
+   "en": "The club's sessions and events"
   },
   {
    "ar": "صور الفعالية",
@@ -5326,7 +5262,7 @@
   },
   {
    "ar": "لقاءات وورش مع جهات ومختصين في المال والاستثمار.",
-   "en": "Meetings and workshops with organizations and specialists in finance and investment."
+   "en": "Sessions and workshops with organizations and specialists in finance and investment."
   },
   {
    "ar": "كل الأبحاث والتقارير",
@@ -5334,7 +5270,7 @@
   },
   {
    "ar": "لقطات اللقاءات",
-   "en": "Meeting frames"
+   "en": "Session frames"
   },
   {
    "ar": "ثلاثة مسارات: للطلبة، وللخريجين، وللخبراء.",
@@ -5342,7 +5278,7 @@
   },
   {
    "ar": "ألم تجد إجابتك؟",
-   "en": "Didn't find your answer?"
+   "en": "Didn’t find your answer?"
   },
   {
    "ar": "للتعاون مع النادي",
@@ -5454,7 +5390,7 @@
   },
   {
    "ar": "اختر لقاءً من الألبوم",
-   "en": "Choose a meeting from the album"
+   "en": "Choose a session from the album"
   },
   {
    "ar": "تظهر البرامج هنا فور فتح التسجيل فيها.",
@@ -5578,11 +5514,11 @@
   },
   {
    "ar": "برامجنا والأخبـــار",
-   "en": "Our Programmes & News"
+   "en": "Programs & News"
   },
   {
    "ar": "برامجنا",
-   "en": "Programmes"
+   "en": "Programs"
   },
   {
    "ar": "كيف بدأنا، والرؤية والرسالة",
@@ -5618,7 +5554,7 @@
   },
   {
    "ar": "كانت تلك التجارب نقطة تحول، أدرك معها أن شغف الطالب لا ينبغي أن يبقى حبيس محاولاته الفردية، وأن الجامعة تحتاج إلى مساحة تجمع المهتمين بالمال والاستثمار، وتمنح أفكارهم فرصة للنقاش والتطور.",
-   "en": "Those experiences were a turning point. He realised that a student's passion should not stay confined to individual attempts, and that the university needed a space bringing together people interested in finance and investment and giving their ideas a chance to be discussed and developed."
+   "en": "Those experiences were a turning point. He realized that a student's passion should not stay confined to individual attempts, and that the university needed a space bringing together people interested in finance and investment and giving their ideas a chance to be discussed and developed."
   },
   {
    "ar": "وفي خضمّ هذه الرحلة، التقى ب",
@@ -5678,11 +5614,11 @@
   },
   {
    "ar": "نبذة من لقاءات النادي السابقة",
-   "en": "A glimpse of the club's past meetings"
+   "en": "A glimpse of the club's past sessions"
   },
   {
    "ar": "برنامج",
-   "en": "Programme"
+   "en": "Program"
   },
   {
    "ar": "مكسب",
@@ -5742,7 +5678,7 @@
   },
   {
    "ar": "لقاءات سابقة",
-   "en": "Past meetings"
+   "en": "Past sessions"
   },
   {
    "ar": "جميع طلبة الجامعات من أي تخصص، من جامعة الملك عبدالعزيز وغيرها، عبر العضوية الأساسية. وهناك مسار للخريجين، ومسار للخبراء والممارسين.",
@@ -5777,16 +5713,12 @@
    "en": "Goals and values"
   },
   {
-   "ar": "رياديون",
-   "en": "Riyadiyoon"
-  },
-  {
    "ar": "كيان مؤسسي يربط بين القطاع المالي والاستثماري والمجتمع الجامعي، ليُعدّ",
-   "en": "An institutional entity that connects the financial and investment sector with the university community, preparing"
+   "en": "An institution that connects the financial and investment sector with the university community, and prepares"
   },
   {
    "ar": "جيلًا واعيًا",
-   "en": "an aware generation"
+   "en": "an informed generation"
   },
   {
    "ar": "يصنع الفرص الاستثمارية ويبني",
@@ -5802,7 +5734,7 @@
   },
   {
    "ar": "جيل واعٍ",
-   "en": "An aware generation"
+   "en": "An informed generation"
   },
   {
    "ar": "اقتصاد مزدهر",
@@ -5851,10 +5783,6 @@
   {
    "ar": "منار باروم، النائبة، قسم العلاقات العامة",
    "en": "Manar Baroom, Deputy, Public Relations department"
-  },
-  {
-   "ar": "عبدالله أكرم، قائد لجنة العلاقات الخارجية، قسم العلاقات العامة",
-   "en": "Abdullah Akram, Leader of the External Relations committee, Public Relations department"
   },
   {
    "ar": "تاله الشريف، القائدة، قسم الموارد البشرية",
@@ -5915,6 +5843,402 @@
   {
    "ar": "النشرة محتوى تعليمي وتوعوي من نادٍ طلابي، وليست توصية أو مشورة استثمارية. الأرقام كما وردت فيها بتاريخ {}.",
    "en": "The newsletter is educational content from a student club, not a recommendation or investment advice. Figures are as stated in it on {1}."
+  },
+  {
+   "ar": "مساران منفصلان عن العضوية الأساسية.",
+   "en": "Two tracks separate from the standard membership."
+  },
+  {
+   "ar": "أكمل الجملة: «أريد أن…» واختر وجهتك.",
+   "en": "Finish the sentence: “I want to…” and pick your direction."
+  },
+  {
+   "ar": "{} و{}",
+   "en": "{2} and {1}"
+  },
+  {
+   "ar": "{} و{} نوفمبر",
+   "en": "{1} and {2} November"
+  },
+  {
+   "ar": "{} و{}، غرفة جدة",
+   "en": "{2} and {1}, Jeddah Chamber"
+  },
+  {
+   "ar": "،",
+   "en": ","
+  },
+  {
+   "ar": "أ.د. محمد فداء بهجت ينضم إلى خبراء النادي",
+   "en": "Prof. Mohammed Fida Bahjat joins the club's experts"
+  },
+  {
+   "ar": "منح النادي البروفيسور محمد فداء بهجت عضوية الخبراء في ختام جلسة «ما وراء الأرقام».",
+   "en": "The club awarded Prof. Mohammed Fida Bahjat the experts membership at the close of the “Beyond the Numbers” session."
+  },
+  {
+   "ar": "يشرح البحث أسهم المنح من الناحيتين القانونية والمحاسبية، وأسباب إصدارها، وتفاعل السوق معها، مع دراسة حالة على شركة solutions.",
+   "en": "The paper explains bonus shares from the legal and accounting angles, why they are issued and how the market reacts, with a case study on solutions."
+  },
+  {
+   "ar": "النادي يعلن هيكلته للفصل الدراسي الأول {}هـ",
+   "en": "The club announces its structure for the first semester of {1} AH"
+  },
+  {
+   "ar": "أعلن النادي أسماء قادة أقسامه ولجانه للفصل الدراسي الأول.",
+   "en": "The club announced the leaders of its departments and committees for the first semester."
+  },
+  {
+   "ar": "أول تقرير من لجنة الأبحاث",
+   "en": "The Research Committee's first report"
+  },
+  {
+   "ar": "صدر التقرير الأول للجنة بعنوان «التطورات التنظيمية في السوق المالية السعودية»، عن قرارات أكتوبر ونوفمبر {} وأثرها على المستثمر الفرد.",
+   "en": "The committee released its first report, “Regulatory Developments in the Saudi Capital Market”, on the decisions of October and November {1} and their effect on the individual investor."
+  },
+  {
+   "ar": "محمد آل عبدالرحيم مشرفًا عامًا على النادي",
+   "en": "Mohammed Al Abdulrahim named the club's General Supervisor"
+  },
+  {
+   "ar": "رحّب النادي بالمستشار أ. محمد بن عبدالله آل عبدالرحيم مشرفًا عامًا.",
+   "en": "The club welcomed the consultant Mohammed bin Abdullah Al Abdulrahim as its General Supervisor."
+  },
+  {
+   "ar": "النادي يشارك في أسبوع ريادة الأعمال بمكتبة الملك فهد العامة",
+   "en": "The club takes part in Entrepreneurship Week at King Fahd Public Library"
+  },
+  {
+   "ar": "شارك النادي بجناح تعريفي، وتحدث رئيسه حازم نياز في جلسة حوارية عن الاستثمار الجريء. ومنح النادي الدكتور سعود واصلي عضوية الخبراء.",
+   "en": "The club took part with an information booth, and its president Hazem Niaz spoke in a panel on venture investment. The club also awarded Dr. Saud Wasly the experts membership."
+  },
+  {
+   "ar": "زيارة ميدانية إلى «منشآت»",
+   "en": "A field visit to Monsha'at"
+  },
+  {
+   "ar": "زار أعضاء النادي الهيئة العامة للمنشآت الصغيرة والمتوسطة ضمن برنامج «صيفية استثماري»، وتعرفوا على خدماتها، وحضروا جلسات استشارية مع مستشاريها.",
+   "en": "Club members visited the Small and Medium Enterprises General Authority as part of the “Sayfiyat Istithmari” program, learned about its services, and attended advisory sessions with its consultants."
+  },
+  {
+   "ar": "احتفى النادي بقائد لجنة الهوية البصرية صابر ريحان، مصمم الشعار والهوية البصرية، تقديرًا لجهوده.",
+   "en": "The club celebrated Sabbir Rayhan, leader of the Visual Identity Committee and designer of the logo and visual identity, in recognition of his work."
+  },
+  {
+   "ar": "يحلل البحث الأداء المالي للشركة بين {} و{}، ومصادر ربحها، وحصتها السوقية، ويقارنها بالشركات المنافسة.",
+   "en": "The paper analyzes the company's financial performance between {1} and {2}, its sources of profit and its market share, and compares it with its competitors."
+  },
+  {
+   "ar": "النادي يكشف عن هويته البصرية",
+   "en": "The club unveils its visual identity"
+  },
+  {
+   "ar": "أطلق النادي هويته البصرية وشعاره المبني على السهم الصاعد.",
+   "en": "The club launched its visual identity and its logo, built on the rising arrow."
+  },
+  {
+   "ar": "عدد أسهمك يزيد، وسعر السهم يقل، وقيمة ما تملكه تبقى كما هي.",
+   "en": "You hold more shares, each at a lower price, and the value of what you own stays the same."
+  },
+  {
+   "ar": "التطورات التنظيمية في السوق المالية السعودية",
+   "en": "Regulatory Developments in the Saudi Capital Market"
+  },
+  {
+   "ar": "أبرز التوجهات والقرارات التنظيمية في السوق المالية السعودية بين أكتوبر ونوفمبر {}، وأثرها على المستثمر الفرد.",
+   "en": "The main regulatory directions and decisions in the Saudi capital market between October and November {1}, and their effect on the individual investor."
+  },
+  {
+   "ar": "الأداء التاريخي، والمركز التنافسي، ومضاعفات التقييم.",
+   "en": "Historical performance, competitive position and valuation multiples."
+  },
+  {
+   "ar": "تحليل تاسي، السندات الأمريكية، الاقتصاد الكلي، ومفاهيم للمبتدئ في النشرة الأسبوعية.",
+   "en": "TASI analysis, US bonds, the macro economy, and concepts for beginners in the weekly newsletter."
+  },
+  {
+   "ar": "بحث، لجنة الأبحاث",
+   "en": "Research, Research Committee"
+  },
+  {
+   "ar": "تقرير، لجنة الأبحاث",
+   "en": "Report, Research Committee"
+  },
+  {
+   "ar": "بحث، لجنة الأبحاث، {}",
+   "en": "Research, Research Committee, {1}"
+  },
+  {
+   "ar": "تقرير، لجنة الأبحاث، {}",
+   "en": "Report, Research Committee, {1}"
+  },
+  {
+   "ar": "لجنة الأبحاث، {}",
+   "en": "Research Committee, {1}"
+  },
+  {
+   "ar": "تنزيل الملف (PDF): أسهم المنح",
+   "en": "Download file (PDF): Bonus Shares"
+  },
+  {
+   "ar": "تنزيل الملف (PDF): تكافل الراجحي",
+   "en": "Download file (PDF): Al Rajhi Takaful"
+  },
+  {
+   "ar": "تنزيل الملف (PDF): التطورات التنظيمية في السوق المالية السعودية",
+   "en": "Download file (PDF): Regulatory Developments in the Saudi Capital Market"
+  },
+  {
+   "ar": "قادة النادي",
+   "en": "Club leaders"
+  },
+  {
+   "ar": "اقرأ الكلمة",
+   "en": "Read the message"
+  },
+  {
+   "ar": "هذا المحتوى تعليمي وتوعوي من نادٍ طلابي، وليس توصية أو مشورة استثمارية.",
+   "en": "This is educational content from a student club, not a recommendation or investment advice."
+  },
+  {
+   "ar": "شارك الصفحة",
+   "en": "Share this page"
+  },
+  {
+   "ar": "شارك النشرة",
+   "en": "Share the newsletter"
+  },
+  {
+   "ar": "واتساب",
+   "en": "WhatsApp"
+  },
+  {
+   "ar": "تم نسخ الرابط",
+   "en": "Link copied"
+  },
+  {
+   "ar": "تم النسخ",
+   "en": "Copied"
+  },
+  {
+   "ar": "انسخ الرابط",
+   "en": "Copy link"
+  },
+  {
+   "ar": "اطبع الصفحة",
+   "en": "Print this page"
+  },
+  {
+   "ar": "اطبع النشرة",
+   "en": "Print the newsletter"
+  },
+  {
+   "ar": "قراءة بحث أسهم المنح",
+   "en": "Read the paper: Bonus Shares"
+  },
+  {
+   "ar": "قراءة بحث تكافل الراجحي",
+   "en": "Read the paper: Al Rajhi Takaful"
+  },
+  {
+   "ar": "قراءة تقرير التطورات التنظيمية في السوق المالية السعودية",
+   "en": "Read the report: Regulatory Developments in the Saudi Capital Market"
+  },
+  {
+   "ar": "قراءة النشرة الأسبوعية: السوق يتراجع والفيدرالي يُعقّد المشهد",
+   "en": "Read the weekly newsletter: The market retreats and the Fed complicates the picture"
+  },
+  {
+   "ar": "بحث أسهم المنح بملء الشاشة",
+   "en": "Full screen: Bonus Shares"
+  },
+  {
+   "ar": "بحث تكافل الراجحي بملء الشاشة",
+   "en": "Full screen: Al Rajhi Takaful"
+  },
+  {
+   "ar": "تقرير التطورات التنظيمية في السوق المالية السعودية بملء الشاشة",
+   "en": "Full screen: Regulatory Developments in the Saudi Capital Market"
+  },
+  {
+   "ar": "النشرة الأسبوعية: السوق يتراجع والفيدرالي يُعقّد المشهد بملء الشاشة",
+   "en": "Full screen: The market retreats and the Fed complicates the picture"
+  },
+  {
+   "ar": "النشرة الأسبوعية لنادي التمويل والاستثمار: قراءة تعليمية لأسواق المال كل أسبوع.",
+   "en": "The weekly newsletter of the Finance & Investment Club: an educational read on the financial markets every week."
+  },
+  {
+   "ar": "السوق يتراجع والفيدرالي يُعقّد المشهد، {}",
+   "en": "The market retreats and the Fed complicates the picture, {1}"
+  },
+  {
+   "ar": "النشرات السابقة",
+   "en": "Previous newsletters"
+  },
+  {
+   "ar": "أخبار نادي التمويل والاستثمار بجامعة الملك عبدالعزيز وإعلاناته.",
+   "en": "News and announcements from the Finance & Investment Club at King Abdulaziz University."
+  },
+  {
+   "ar": "إعلانات النادي وما يستجد من أنشطته.",
+   "en": "Club announcements and the latest on its activities."
+  },
+  {
+   "ar": "صور فعاليات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ألبوم لكل فعالية.",
+   "en": "Photos of Finance & Investment Club events at King Abdulaziz University, one album per event."
+  },
+  {
+   "ar": "صور فعاليات النادي، ألبوم لكل فعالية.",
+   "en": "Photos of the club's events, one album per event."
+  },
+  {
+   "ar": "قصة تأسيس نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ومعنى شعاره، ومن أسّسه.",
+   "en": "How the Finance & Investment Club at King Abdulaziz University was founded, what its logo means, and who founded it."
+  },
+  {
+   "ar": "معنى الشعار",
+   "en": "What the logo means"
+  },
+  {
+   "ar": "يمتزج شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.",
+   "en": "The club's logo combines simplicity and precision. It is built on a rising arrow that moves through support and resistance, then launches towards growth."
+  },
+  {
+   "ar": "الدعم",
+   "en": "Support"
+  },
+  {
+   "ar": "المقاومة",
+   "en": "Resistance"
+  },
+  {
+   "ar": "فكرة شعار النادي: الدعم، ثم المقاومة، ثم الانطلاق، تكوّن معًا السهم الصاعد",
+   "en": "The idea of the club's logo: support, then resistance, then launch, together forming the rising arrow"
+  },
+  {
+   "ar": "المؤسسون",
+   "en": "Founders"
+  },
+  {
+   "ar": "ربى بنت عبدالرحمن آل دريم",
+   "en": "Ruba Abdulrahman Alduraym"
+  },
+  {
+   "ar": "المؤسس والمشرف العام على نادي التمويل والاستثمار",
+   "en": "Founder and General Supervisor of the Finance & Investment Club"
+  },
+  {
+   "ar": "المؤسس ورئيس نادي التمويل والاستثمار",
+   "en": "Founder and President of the Finance & Investment Club"
+  },
+  {
+   "ar": "نائبة رئيس نادي التمويل والاستثمار",
+   "en": "Vice President of the Finance & Investment Club"
+  },
+  {
+   "ar": "البرامج والأخبار",
+   "en": "Programs & News"
+  },
+  {
+   "ar": "البرامـــج والأخبـــار",
+   "en": "Programs & News"
+  },
+  {
+   "ar": "البرامج والأخبـــار",
+   "en": "Programs & News"
+  },
+  {
+   "ar": "المبادرات",
+   "en": "Initiatives"
+  },
+  {
+   "ar": "مبادرة",
+   "en": "Initiative"
+  },
+  {
+   "ar": "كل المبادرات",
+   "en": "All initiatives"
+  },
+  {
+   "ar": "أوقف المقطع",
+   "en": "Pause video"
+  },
+  {
+   "ar": "شغّل المقطع",
+   "en": "Play video"
+  },
+  {
+   "ar": "مقطع الفعالية وصورها",
+   "en": "Event video and photos"
+  },
+  {
+   "ar": "كبّر الصفحة {}",
+   "en": "Enlarge page {1}"
+  },
+  {
+   "ar": "ركن النادي",
+   "en": "Club booth"
+  },
+  {
+   "ar": "ركن النادي | نادي التمويل والاستثمار",
+   "en": "Club booth | Finance & Investment Club"
+  },
+  {
+   "ar": "ركن النادي، {}",
+   "en": "Club booth, {1}"
+  },
+  {
+   "ar": "كبّر صورة الفعالية: ركن النادي",
+   "en": "Enlarge event photo: Club booth"
+  },
+  {
+   "ar": "مشاركة النادي ضمن أسبوع ريادة الأعمال في غرفة جدة يومي {} و{} نوفمبر، عن رأس المال الجريء ودوره في نمو الشركات الناشئة وتوسعها.",
+   "en": "The club took part in Entrepreneurship Week at Jeddah Chamber on {1} and {2} November, on venture capital and how it helps startups grow and scale."
+  },
+  {
+   "ar": "اللقاءات والورش والدورات، القادمة والسابقة.",
+   "en": "Sessions, workshops and courses, upcoming and past."
+  },
+  {
+   "ar": "ركن نادي التمويل والاستثمار بغرفة جدة",
+   "en": "The Finance & Investment Club booth at Jeddah Chamber"
+  },
+  {
+   "ar": "كبّر الصورة: ركن نادي التمويل والاستثمار بغرفة جدة",
+   "en": "Enlarge photo: The Finance & Investment Club booth at Jeddah Chamber"
+  },
+  {
+   "ar": "ركن النادي بغرفة جدة، {} و{}",
+   "en": "The club booth at Jeddah Chamber, {2} and {1}"
+  },
+  {
+   "ar": "كبّر الصورة: ركن النادي بغرفة جدة، {} و{}",
+   "en": "Enlarge photo: The club booth at Jeddah Chamber, {2} and {1}"
+  },
+  {
+   "ar": "ركن النادي بغرفة جدة، {} و{} نوفمبر {}",
+   "en": "The club booth at Jeddah Chamber, {1} and {2} November {3}"
+  },
+  {
+   "ar": "كبّر الصورة: ركن النادي بغرفة جدة، {} و{} نوفمبر {}",
+   "en": "Enlarge photo: The club booth at Jeddah Chamber, {1} and {2} November {3}"
+  },
+  {
+   "ar": "ركن النادي، {} و{}",
+   "en": "Club booth, {2} and {1}"
+  },
+  {
+   "ar": "أخبـــار النـــادي",
+   "en": "Club news"
+  },
+  {
+   "ar": "النشـــرة الأسبوعيـــة",
+   "en": "Newsletter"
+  },
+  {
+   "ar": "كيف بدأنـــا",
+   "en": "How we started"
   }
  ]
 }

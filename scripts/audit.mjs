@@ -3,7 +3,7 @@
 //   npm run build && node scripts/audit.mjs origin/main
 // يقارن الفرع بالنسخة الأصلية، ويفحص الأسطر المضافة بس:
 //   ✗ أخطاء توقف الطلب: لون من برّا الهوية، خط من برّا الهوية، شي يشبه كلمة مرور أو مفتاح، نص عربي جديد بلا ترجمة، مشاكل البناء والروابط.
-//   ! تنبيهات ما توقف: صنف جديد في peak.css ما يبدأ بـ pk-، محتوى «(مثال)» جديد.
+//   ! تنبيهات ما توقف: محتوى «(مثال)» جديد.
 // يكتب التقرير في audit-report.md ويطلع برمز 1 لو فيه أخطاء.
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -48,8 +48,8 @@ for (const a of added) if (secret.test(a.text)) errors.push(`شي يشبه كل�
 
 // ٤. الترجمة: نص عربي جديد بلا ترجمة في src/content/i18n/en.json
 if (existsSync('dist')) {
-  // صفحات عربية فقط (نفس قائمة SKIP في make-en.mjs)، ما تحتاج ترجمة
-  const ARONLY = /^src\/(pages\/(newsletter|knowledge|news|albums|behind|story|requests)|content\/(newsletter|articles|news))/;
+  // صفحات عربية فقط (نفس قائمة SKIP في make-en.mjs)، ومحتوى يُنشر بالعربي فلا يوقف الطلب لو ما له ترجمة
+  const ARONLY = /^src\/(pages\/(behind|requests)|content\/(newsletter|articles|news))/;
   let missing = [];
   try { missing = JSON.parse(sh('node scripts/make-en.mjs --missing')); } catch { missing = []; }
   const newText = added.filter((a) => /^src\//.test(a.file) && !a.file.endsWith('en.json') && !ARONLY.test(a.file)).map((a) => a.text).join('\n');
@@ -60,37 +60,12 @@ if (existsSync('dist')) {
 
 // ٥. البناء والروابط والصور
 if (existsSync('dist')) {
-  // كل شكل يتفحص لحاله: شكل الفيديو في dist، وكل شكل ثانٍ في مجلده
-  const runs = [['شكل الفيديو', 'node scripts/check-site.mjs || true', (l) => !/(luxe|crowd|rise|line|identity|duo|all)\//.test(l)]];
-  if (existsSync('dist/video')) runs.push(['شكل الفيديو', 'DIST_DIR=dist/video node scripts/check-site.mjs || true', () => true]);
-  if (existsSync('dist/note')) runs.push(['شكل الورقة', 'DIST_DIR=dist/note node scripts/check-site.mjs || true', () => true]);
-  if (existsSync('dist/luxe')) runs.push(['شكل فخم', 'DIST_DIR=dist/luxe node scripts/check-site.mjs || true', () => true]);
-  if (existsSync('dist/city')) runs.push(['شكل الحي', 'DIST_DIR=dist/city node scripts/check-site.mjs || true', () => true]);
-  if (existsSync('dist/crowd')) runs.push(['شكل الحشد', 'DIST_DIR=dist/crowd node scripts/check-site.mjs || true', () => true]);
-  if (existsSync('dist/rise')) runs.push(['شكل السهم', 'DIST_DIR=dist/rise node scripts/check-site.mjs || true', () => true]);
-  if (existsSync('dist/game')) runs.push(['شكل اللعبة', 'DIST_DIR=dist/game node scripts/check-site.mjs || true', () => true]);
-  for (const d of ['plus', 'plus-video', 'plus-note', 'plus-luxe']) if (existsSync(`dist/${d}`)) runs.push([`الأفكار الإبداعية (${d})`, `DIST_DIR=dist/${d} node scripts/check-site.mjs || true`, () => true]);
-  if (existsSync('dist/line')) runs.push(['شكل الخط', 'DIST_DIR=dist/line node scripts/check-site.mjs || true', () => true]);
-  if (existsSync('dist/mint')) runs.push(['شكل النقش', 'DIST_DIR=dist/mint node scripts/check-site.mjs || true', () => true]);
-  if (existsSync('dist/identity')) runs.push(['شكل الهوية', 'DIST_DIR=dist/identity node scripts/check-site.mjs || true', () => true]);
-  for (const [name, cmd, keep] of runs) {
-    const probs = sh(cmd).split('\n').filter((l) => l.includes('✗') && keep(l));
-    for (const p of probs.slice(0, 20)) errors.push(`فحص ${name}: ${p.replace('✗', '').trim()}`);
-  }
+  const probs = sh('node scripts/check-site.mjs || true').split('\n').filter((l) => l.includes('✗'));
+  for (const p of probs.slice(0, 20)) errors.push(`فحص الموقع: ${p.replace('✗', '').trim()}`);
 }
 
 // تنبيهات
-const basePeak = (() => { try { return sh(`git show ${BASE}:src/styles/peak.css`); } catch { return ''; } })();
-// الصنف المستخدم أصلًا في أي مكان بالموقع مو جديد
-const seen = new Set();
-const known = (c) => { if (seen.has(c) || basePeak.includes('.' + c)) return true; seen.add(c); try { sh(`git grep -qwF -- '${c}' ${BASE} -- src`); return true; } catch { return false; } };
 for (const a of added) {
-  if (a.file === 'src/styles/peak.css') {
-    for (const m of a.text.matchAll(/(^|[\s,>+~(])\.([a-zA-Z][\w-]*)/g)) {
-      const cls = m[2];
-      if (!cls.startsWith('pk-') && !known(cls)) warns.push(`صنف جديد \`.${cls}\` في peak.css ما يبدأ بـ pk- (${at(a)}). ممكن يتعارض مع أصناف قديمة.`);
-    }
-  }
   if (/^src\/content\//.test(a.file || '') && a.text.includes('(مثال)')) warns.push(`محتوى تجريبي «(مثال)» جديد في ${at(a)}. يتبدّل بالحقيقي قبل الإطلاق.`);
 }
 

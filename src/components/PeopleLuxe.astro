@@ -1,9 +1,9 @@
 ---
 // أقسام الأشخاص في شكل «فخم»: قيادة النادي، قادة الأقسام واللجان، مجلس الخبراء، شبكة الخريجين.
-// تُستخدم في «من نحن» وفي «الفريق» (طلب ربى 23 ديسمبر). كل البطاقات تفتح نافذة السيرة (PersonDialog).
+// تُستخدم في «من نحن» وفي «الفريق» (طلب ربى 23 ديسمبر). بطاقات القيادة والخبراء والخريجين تفتح نافذة السيرة (PersonDialog)، وقادة الأقسام مجسمات (UnitCrowd).
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
-import FlipLuxe from './FlipLuxe.astro';
+import UnitCrowd from './UnitCrowd.astro';
 import PersonDialog, { type Person } from './PersonDialog.astro';
 const path = Astro.url.pathname;
 const team = (await getCollection('team')).map((e) => e.data).sort((x, y) => x.order - y.order);
@@ -13,13 +13,10 @@ const lead = team.find((u) => u.group === 'leadership')?.members ?? [];
 const leaders = [...sup, lead[0], lead[2]].filter(Boolean);
 const ORDER = ['لجنة الأبحاث', 'لجنة الإدارة المالية', 'قسم العلاقات العامة', 'قسم الأنشطة والفعاليات', 'قسم الموارد البشرية', 'قسم الإعلام'];
 const rank = (u: string) => { const i = ORDER.indexOf(u); return i < 0 ? 99 : i; };
-// قائد ونائب فقط لكل قسم أو لجنة
-const pair = /^(القائدة?|النائبة?)$/;
-// ومن له دور آخر في القسم يُكتب سطرًا تحت البطاقات (نفس ما تعرضه صفحة الفريق في باقي الأشكال)
-const units = team.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).map((u) => ({ ...u, members: u.members.filter((m) => pair.test(m.role ?? '')), others: u.members.filter((m) => !pair.test(m.role ?? '')) })).sort((x, y) => rank(x.unit) - rank(y.unit));
-const tiers = (await getCollection('membership')).map((m) => m.data);
+// بلا بطاقات ولا نبذة: مجسمات (ملاحظة حازم، 31 ديسمبر)
+const units = team.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).sort((x, y) => rank(x.unit) - rank(y.unit));
 const boards = (await getCollection('boards')).map((b) => b.data).sort((x, y) => x.order - y.order)
-  .map((b) => ({ ...b, count: tiers.find((t) => t.code === b.code)?.members, id: b.code === 'EXP' ? 'experts' : 'alumni' }));
+  .map((b) => ({ ...b, id: b.code === 'EXP' ? 'experts' : 'alumni' }));
 // كل الأشخاص في نافذة وحدة، وكل مجموعة تتنقل داخلها بالأسهم
 const people: Person[] = [
   ...leaders.map((m) => ({ ...m, group: 'قيادة النادي' })),
@@ -44,38 +41,10 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
   </div>
 </section>
 
-<section class="lx-sec lx-units" id="units" aria-labelledby="lx-units" data-lx-tone="dark">
+<section class="lx-sec lx-units" id="units" aria-labelledby="lx-units" data-lx-tone="light">
   <div class="lx-wrap">
     <h2 class="lx-kc" id="lx-units">قادة الأقسام واللجان</h2>
-    <div class="lx-ubs">
-      {units.map((u, ui) => (
-        <article class="lx-ub" data-lx-rv>
-          <header><h3>{u.unit}</h3>{u.mandate && <p>{u.mandate}</p>}</header>
-          <ul class="lx-flips">
-            {u.members.map((m, mi) => (
-              <li data-lx-peek={ui === 0 && mi === 0 ? '' : undefined}>
-                <div class="lx-w">
-                {/* ظهر أول بطاقة: تنقلب مرة واحدة من نفسها لما تظهر، فيعرف الزائر أن البطاقات تُفتح (بدل علامة «+» التي طلب عبدالرحمن حذفها) */}
-                {ui === 0 && mi === 0 && <div class="lx-pk t-unit" aria-hidden="true"><b>{m.name}</b><span>{m.role} · {u.unit}</span></div>}
-                <button class="lx-fl" type="button" data-lx-flip aria-haspopup="dialog">
-                  <img class="lg" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />
-                  <small>{m.role}</small><b>{m.name}</b>
-                </button>
-                <div class="lx-fl-back" hidden>
-                  <small><span>{m.role}</span> · <span>{u.unit}</span></small>
-                  <h2>{m.name}</h2>
-                  <p>{m.bio ?? 'تُضاف النبذة بعد اعتمادها.'}</p>
-                  {(m.cv || m.link) && <p class="lks">{m.cv && <a href={asset(m.cv, path)} target="_blank" rel="noopener">السيرة الذاتية</a>}{m.link && <a href={m.link} target="_blank" rel="noopener">لينكدإن</a>}</p>}
-                </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-          {u.others.length > 0 && <dl class="lx-also">{u.others.map((m) => <div><dt>{m.role}</dt><dd>{m.name}</dd></div>)}</dl>}
-        </article>
-      ))}
-    </div>
-    <p class="lx-tap">اضغط على البطاقة لقراءة النبذة.</p>
+    <UnitCrowd units={units} />
   </div>
 </section>
 
@@ -96,11 +65,8 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
           ))}
         </ul>
       ) : <p class="lx-blead">تُضاف أسماء الأعضاء هنا بعد اعتمادها.</p>}
-      {b.count && b.members.length > 0 && b.members.length < b.count && <p class="lx-blead">يُضاف باقي الأعضاء بعد اعتماد أسمائهم.</p>}
     </div>
   </section>
 ))}
 
 <PersonDialog people={people} label="فريق النادي" />
-
-<FlipLuxe label="نبذة القائد" />

@@ -4,14 +4,16 @@ import PageHead from '../components/PageHead.astro';
 import { getEntry, getCollection } from 'astro:content';
 import { asset } from '../lib/url';
 import Icon from '../components/Icon.astro';
+import MailCard from '../components/MailCard.astro';
 import PartnerList from '../components/PartnerList.astro';
 import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
 const a = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
 const formUrl = settings?.contactFormUrl;
 // حسابات النادي تُقرأ من إعدادات الموقع، حتى لا يبقى حساب قديم مكتوبًا باليد.
-const accounts = [{ l: 'منصة X', u: settings?.social.x }, { l: 'إنستقرام', u: settings?.social.instagram }, { l: 'تيك توك', u: settings?.social.tiktok }].filter((s) => s.u);
 const handle = (u: string) => '@' + u.replace(/\/+$/, '').split('/').pop()!.replace(/^@/, '').toLowerCase(); // كل الحسابات بأحرف صغيرة، والرابط نفسه ما يتغيّر
+const accounts = [{ l: 'منصة X', u: settings?.social.x }, { l: 'إنستقرام', u: settings?.social.instagram }, { l: 'تيك توك', u: settings?.social.tiktok }, { l: 'لينكدإن', u: settings?.social.linkedin, h: 'Finance & Investment Club' }]
+  .filter((s) => s.u).map((s) => ({ ...s, h: s.h ?? handle(s.u!) }));
 const partners = (await getCollection('partners')).map((e) => e.data).sort((x, y) => x.order - y.order);
 const path = Astro.url.pathname;
 ---
@@ -22,16 +24,17 @@ const path = Astro.url.pathname;
       <div class="stack">
         <h2 class="h2"><span>قنوات التواصل</span></h2>
         <div>
-          {accounts.map((s) => <div class="kv"><h3 class="h3">{s.l}</h3><p><a href={s.u} rel="noopener"><span class="handle">{handle(s.u!)}</span></a></p></div>)}
-          {settings?.social.linkedin && <div class="kv"><h3 class="h3">لينكدإن</h3><p><a href={settings.social.linkedin} rel="noopener"><span class="handle">Finance &amp; Investment Club</span></a></p></div>}
-          <div class="kv"><h3 class="h3">البريد</h3><p><a href={`mailto:${CLUB_EMAIL}`}><span class="handle">{CLUB_EMAIL}</span></a></p></div>
+          {/* الصف كامل يفتح حساب المنصة في تبويب جديد (ملاحظة حازم، 31 ديسمبر) */}
+          {accounts.map((s) => <a class="kv soc" href={s.u} target="_blank" rel="noopener"><b class="h3">{s.l}</b><span class="handle">{s.h}</span><Icon name="up-right" /></a>)}
+          {/* بلا نموذج تواصل: البريد في بطاقته جنب القنوات، فلا يتكرر هنا (ملاحظة تالا، 31 ديسمبر) */}
+          {formUrl && <div class="kv"><h3 class="h3">البريد</h3><p><a href={`mailto:${CLUB_EMAIL}`}><span class="handle">{CLUB_EMAIL}</span></a></p></div>}
         </div>
       </div>
       <div class="stack">
         <h2 class="h2"><span>{formUrl ? 'نموذج التواصل' : 'راسلنا'}</span></h2>
         {formUrl
           ? <div class="stack"><p class="prose">اكتب رسالتك في النموذج، وستصل مباشرة إلى بريد النادي.</p><div><a class="btn dark" href={formUrl} rel="noopener">افتح نموذج التواصل</a></div></div>
-          : <div class="stack"><p class="prose">اكتب لنا على بريد النادي، واذكر اسمك وجهتك وموضوع رسالتك.</p><div><a class="btn dark" href={`mailto:${CLUB_EMAIL}`}>راسلنا على البريد</a></div></div>}
+          : <div class="stack"><p class="prose">اكتب لنا على بريد النادي، واذكر اسمك وجهتك وموضوع رسالتك.</p><MailCard /></div>}
       </div>
     </div>
   </section>
@@ -76,6 +79,11 @@ const path = Astro.url.pathname;
 </Base>
 
 <style>
+  .soc { grid-template-columns: 9rem minmax(0, 1fr) auto; align-items: center; min-height: 4.5rem; padding-inline: .75rem; color: inherit; text-decoration: none; transition: background-color .2s; }
+  .soc .h3 { margin: 0; } .soc .handle { color: var(--link); user-select: auto; justify-self: start; overflow-wrap: anywhere; }
+  .soc :global(.ico) { width: 1.35rem; height: 1.35rem; color: var(--link); transition: transform .2s; }
+  .soc:hover, .soc:focus-visible { background: var(--mint); } .soc:hover :global(.ico) { transform: translate(2px, -2px); }
+  @media (max-width: 620px) { .soc { grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; } .soc .handle { grid-row: 2; padding-block: 0; } .soc :global(.ico) { grid-area: 1 / 2 / span 2; align-self: center; } }
   .pacts { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
   .ptab { display: grid; gap: 1rem; padding-top: 1.5rem; }
   .ptab .h3 { margin: 0; }

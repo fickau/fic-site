@@ -8,6 +8,9 @@ import { asset, page } from '../lib/url';
 import PeopleLuxe from './PeopleLuxe.astro';
 import JumpLuxe from './JumpLuxe.astro';
 import Photos from './Photos.astro';
+import TeamCrowd from './TeamCrowd.astro';
+import StoryScene from './StoryScene.astro';
+import ValueArt from './ValueArt.astro';
 const path = Astro.url.pathname;
 const a = (await getEntry('about', 'index'))!.data;
 // العناوين بنفس كلمات صفحة باقي الأشكال (طلب المالك 26 ديسمبر: المحتوى واحد): الرؤية، الرسالة، الأهداف، ومعها المقر والإشراف والمحطات الأولى
@@ -26,7 +29,7 @@ const id = [
   </div>
 </section>
 
-<JumpLuxe items={[{ id: 'intro', t: 'قصتنا' }, { id: 'vision', t: 'الرؤية والرسالة' }, { id: 'goals', t: 'الأهداف والقيم' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'الخبراء' }, { id: 'alumni', t: 'الخريجون' }, { id: 'shots', t: 'لقاءات سابقة' }]} />
+<JumpLuxe items={[{ id: 'intro', t: 'قصتنا' }, { id: 'vision', t: 'الرؤية والرسالة' }, { id: 'goals', t: 'الأهداف والقيم' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'مجلس الخبراء' }, { id: 'alumni', t: 'شبكة الخريجين' }, { id: 'members', t: 'أعضاء النادي' }, { id: 'shots', t: 'لقاءات سابقة' }]} />
 
 <section class="lx-sec lx-id" id="intro" aria-label="كيف بدأنا، والرؤية والرسالة" data-lx-tone="dark">
   <div class="lx-wrap">
@@ -45,7 +48,7 @@ const id = [
       const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
       const q = (first ?? '').split(/[:：]\s*/);
-      // شكل النقاط شعار النادي كاملًا في كل الفصول، ومع كل فصل يضيء جزء منه (ملاحظة حازم، 29 ديسمبر). الرسم في src/scripts/luxe.js
+      // جنب القصة مشهد مرسوم يحكي نفس القصة بلغة المال، ويمشي مع النزول من أول فقرة لآخرها (ملاحظة حازم وعبدالرحمن، 31 ديسمبر). StoryScene.astro وsrc/scripts/luxe.js
       return (
         <div class="lx-saga">
           <header data-lx-rv>
@@ -53,14 +56,13 @@ const id = [
             <h2>{a.storySub}</h2>
           </header>
           <div class="sc" data-lx-tone="white" data-lx-line=".34" data-lx-z=".5">
-            {/* شبكة نقاط ثابتة المكان جنب القصة: النقاط تكبر وتصغر فيطلع الشكل، والتبدّل موجة من الوسط */}
-            <div class="art" aria-hidden="true"><canvas data-lx-story-dots data-logo={asset('brand/arrow_mark_color.png', path)}></canvas></div>
+            <div class="art" aria-hidden="true"><StoryScene n={body.length} /></div>
             <div class="flow">
-              {a.storyBy && <p class="by" data-lx-rv data-lx-shape="logo"><b>{a.storyBy}</b>{a.storyRole && <span>{a.storyRole}</span>}</p>}
-              {first && <blockquote class="open" data-lx-rv data-lx-shape="logo"><span class="lead" set:html={mark(q[0]) + ":"} /><span class="ask">{q.slice(1).join(': ')}</span></blockquote>}
+              {a.storyBy && <p class="by" data-lx-rv><b>{a.storyBy}</b>{a.storyRole && <span>{a.storyRole}</span>}</p>}
+              {first && <blockquote class="open" data-lx-rv><span class="lead" set:html={mark(q[0]) + ":"} /><span class="ask">{q.slice(1).join(': ')}</span></blockquote>}
               <ol class="thread" data-lx-thread>
                 {body.map((t, i) => (
-                  <li data-lx-rv data-lx-shape="logo">
+                  <li data-lx-rv data-lx-step>
                     {labels[i] && <span class="ch">{labels[i]}</span>}
                     <p set:html={mark(t)} />
                   </li>
@@ -97,7 +99,7 @@ const id = [
 </section>
 
 {a.goals.length > 0 && (
-  <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals" data-lx-tone="dark">
+  <section class="lx-sec lx-goals" id="goals" aria-labelledby="lx-goals" data-lx-tone="light">
     <div class="lx-wrap">
       <h2 class="lx-k" id="lx-goals"><i aria-hidden="true"></i>الأهداف</h2>
       <ol class="lx-gl">
@@ -107,14 +109,14 @@ const id = [
   </section>
 )}
 
-{/* القيم بنفس بطاقات الأهداف وأرقامها (ملاحظة حازم: كانتا بطريقتين مختلفتين) */}
+{/* الأهداف بطاقات مرقّمة، والقيم بشكل ثانٍ: لوح واحد، لكل قيمة رسمة وكلمة كبيرة (ملاحظة حازم، 31 ديسمبر) */}
 {a.values.length > 0 && (
-  <section class="lx-sec lx-goals lx-vals" id="values" aria-labelledby="lx-vals" data-lx-tone="dark">
+  <section class="lx-sec lx-vals" id="values" aria-labelledby="lx-vals" data-lx-tone="dark">
     <div class="lx-wrap">
       <h2 class="lx-k" id="lx-vals"><i aria-hidden="true"></i>القيم</h2>
-      <ol class="lx-gl">
-        {a.values.map((v, i) => <li data-lx-rv><span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span><p class="v">{v.title}</p></li>)}
-      </ol>
+      <ul class="lx-vl">
+        {a.values.map((v) => <li data-lx-rv><ValueArt title={v.title} /><b>{v.title}</b></li>)}
+      </ul>
     </div>
   </section>
 )}
@@ -133,6 +135,9 @@ const id = [
 
 {/* على طول بعد القيم (ملاحظة حازم)، وصور اللقاءات نزلت آخر الصفحة */}
 <PeopleLuxe />
+
+{/* أعضاء النادي هنا فقط، ولا يظهرون في الرئيسية (ملاحظة حازم، 31 ديسمبر) */}
+<div class="lx-tc" data-lx-tone="light"><TeamCrowd /></div>
 
 {/* صور اللقاءات، كما في صفحة باقي الأشكال */}
 <section class="lx-sec lx-shots" id="shots" aria-labelledby="lx-shots" data-lx-tone="dark">

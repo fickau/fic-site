@@ -5,28 +5,19 @@ import Base from '../layouts/Base.astro';
 import PageHead from './PageHead.astro';
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
-import { getEntry } from 'astro:content';
-import { lookOf } from '../lib/looks';
 import PersonDialog from './PersonDialog.astro';
-import PersonCard from './PersonCard.astro';
-import PeopleDialog from './PeopleDialog.astro';
 interface Props { code: 'EXP' | 'ALM'; stretched: string }
 const { code, stretched } = Astro.props;
 const path = Astro.url.pathname;
 const b = (await getCollection('boards')).map((e) => e.data).find((x) => x.code === code)!;
 const tier = (await getCollection('membership')).map((m) => m.data).find((t) => t.code === code);
-// البطاقات تنضغط وتفتح النبذة والشهادات: PersonCard.astro و PeopleDialog.astro.
-// في شكل «فخم» لها ملفاته (والتنسيق آخر هذا الملف له، يبقى كما هو). البطاقات تنضغط وتفتح النبذة والشهادات (src/components/PersonDialog.astro)
-const look = lookOf((await getEntry('site', 'index'))?.data.look);
-const luxe = look === 'luxe';
-const kind = code === 'EXP' ? 'exp' : 'alm';
+// البطاقات تنضغط وتفتح النبذة والشهادات (src/components/PersonDialog.astro)
 ---
 <Base title={b.title} description={`${b.title} في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.`}>
   <PageHead text={b.title} stretched={stretched} lead={b.lead} parent={{ l: 'من نحن', t: 'about' }} />
-  {!luxe && b.members.length > 0 && <PeopleDialog groups={[{ title: b.title, kind, members: b.members }]} label={b.title} />}
   <section class="sec">
     <div class="wrap">
-      {luxe && b.members.length > 0 ? (
+      {b.members.length > 0 ? (
         <ul class={`lx-people lx-board b-${code.toLowerCase()}`}>
           {b.members.map((m, i) => (
             <li>
@@ -37,14 +28,11 @@ const kind = code === 'EXP' ? 'exp' : 'alm';
             </li>
           ))}
         </ul>
-      ) : b.members.length > 0 ? (
-        <ul class="pp-list">{b.members.map((m, i) => <li><PersonCard m={m} i={i} kind={kind} /></li>)}</ul>
       ) : <p class="bd-none">تُضاف أسماء الأعضاء هنا بعد اعتمادها.</p>}
-      {tier?.members && b.members.length < tier.members && b.members.length > 0 && <p class="bd-none">يُضاف باقي الأعضاء بعد اعتماد أسمائهم.</p>}
       <p class="bd-more"><a href={page('membership', path)}>عن {tier?.name ?? 'العضويات'}</a></p>
     </div>
   </section>
-  {luxe && b.members.length > 0 && <PersonDialog people={b.members.map((m) => ({ ...m, group: b.title }))} label={b.title} />}
+  {b.members.length > 0 && <PersonDialog people={b.members.map((m) => ({ ...m, group: b.title }))} label={b.title} />}
 </Base>
 <style>
   .bd { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 1.25rem; }

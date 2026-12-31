@@ -11,8 +11,6 @@ const open = (await getCollection('membership')).some((t) => t.data.code === 'ST
   .site .hero-go { margin: 1.5rem 0 0; position: relative; z-index: 3; }
   @media (max-width: 760px) { .site .hero-go { margin-top: 1.1rem; } }
   /* فوق الأخضر الغامق: ليموني حتى يبان */
-  html.look-crowd .site .hero-go .btn { background: var(--citrus); color: var(--on-citrus); }
-  html.look-brand .site .br-under .hero-go { margin: 0; }
-  @media (max-width: 999px) { html.look-brand .site .hero-go .btn { background: var(--citrus); color: var(--on-citrus); } }
+
   @media print { .hero-go { display: none; } }
 </style>

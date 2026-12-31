@@ -2,7 +2,7 @@
 // وقت الفعالية يُقرأ من الخانة النصية «الوقت» (مثل: 7:00 مساءً، أو 1:15 – 2:15 مساءً).
 // إذا ما انفهم النص تُضاف الفعالية للتقويم «طوال اليوم» بدل وقت خاطئ.
 
-export interface CalEvent { slug: string; title: string; date: Date; time?: string; place?: string; summary?: string; mapUrl?: string; registrationOpen?: boolean; registerUrl?: string; }
+export interface CalEvent { slug: string; title: string; date: Date; endDate?: Date | null; time?: string; place?: string; summary?: string; mapUrl?: string; registrationOpen?: boolean; registerUrl?: string; }
 
 type HM = [number, number];
 const DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -68,7 +68,7 @@ const nextDay = (date: Date) => new Date(date.getTime() + 86400000);
 /** تاريخ البداية والنهاية بصيغة التقويم. */
 export function span(e: CalEvent): { allDay: boolean; start: string; end: string } {
   const t = parseTime(e.time);
-  if (!t) return { allDay: true, start: ymd(e.date), end: ymd(nextDay(e.date)) };
+  if (!t) return { allDay: true, start: ymd(e.date), end: ymd(nextDay(e.endDate ?? e.date)) };
   return { allDay: false, start: utcStamp(e.date, t.start), end: utcStamp(e.date, t.end) };
 }
 

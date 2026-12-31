@@ -1,9 +1,10 @@
 ---
-// «أعضاء النادي»: صفوف متساوية، وكل المجسمات بمقاس ولون واحد، والقيادة منهم بلا تكبير (طلب عبدالرحمن، 29 ديسمبر). ترتيبهم: القيادة، ثم قادة الأقسام واللجان، ثم الأعضاء أبجديًا (ملاحظات حازم: كانوا مبعثرين، والقيادة تنضاف للقائمة).
+// «أعضاء النادي»: صفوف متساوية، وكل المجسمات بمقاس ولون واحد، ومجسم الطالبات بحجاب وعباءة (src/lib/figure.ts)، والقيادة منهم بلا تكبير (طلب عبدالرحمن، 29 ديسمبر). ترتيبهم: القيادة، ثم قادة الأقسام واللجان، ثم الأعضاء أبجديًا (ملاحظات حازم: كانوا مبعثرين، والقيادة تنضاف للقائمة).
 // البحث يقرأ من أول كل كلمة في الاسم (بلا «ال» وبلا فرق بين الهمزات)، والنتائج تطلع أسماء تحت الخانة، واختيار اسم ينزل لمجسمه.
 // الأسماء من src/content/members (الأسماء فقط) والهيكلة والمجالس (src/lib/members.ts). بلا جافاسكربت تظهر الأسماء قائمة.
 // كل شكل يلبسه لباسه بمتغيرات --tc-* على .tc: --tc-bg الأرضية، --tc-ink النص، --tc-a المجسمات، --tc-on المجسم المختار، --tc-tag و--tc-tag-ink لوحة الاسم.
 import { roster } from '../lib/members';
+import { FIGS, FIG_KEYS } from '../lib/figure';
 const { lead, heads, rest } = await roster();
 const everyone = [...lead, ...heads, ...rest];
 // الصف الأخير في الوسط على كل مقاس: أول واحد فيه يبدأ من العمود المناسب (الصف الكامل c، والذي بعده c-1)
@@ -16,7 +17,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
 ---
 {everyone.length > 0 && (
   <section class="tc" id="members" aria-labelledby="tc-h" data-tc>
-    <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs><g id="tc-g"><path d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q-9.7 0-9.9-2.6L-8.1-14C-7.2-21-5-25 0-25Z" /><circle cy="-33" r="7" /><path class="s" d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q3.6-12 0-25ZM0-40A7 7 0 0 1 0-26A10.6 10.6 0 0 0 0-40Z" /></g></defs></svg>
+    <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs>{FIG_KEYS.map((k) => <g id={`tcg-${k}`} class="tc-g" set:html={FIGS[k]} />)}</defs></svg>
     <div class="tc-in">
       <header><h2 id="tc-h">أعضاء النادي</h2><p class="tc-p" id="tc-p" hidden>كل مجسم عضو. ابحث بالاسم، أو أشِر إلى أي مجسم.</p></header>
       <form class="tc-s" role="search" data-tc-form hidden>
@@ -27,7 +28,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
       </form>
       <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
         <div class="tc-3">
-          {everyone.map((m) => <button type="button" class="tc-m" data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#tc-g" /></svg></button>)}
+          {everyone.map((m) => <button type="button" class="tc-m" data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href={`#tcg-${m.fig}`} /></svg></button>)}
         </div>
       </div>
       <style is:inline set:html={tail}></style>
@@ -48,7 +49,9 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   .tc-3 { display: grid; grid-template-columns: repeat(calc(var(--c) * 2), minmax(0, 1fr)); row-gap: .3rem; }
   .site .tc-m { all: unset; box-sizing: border-box; position: relative; display: grid; grid-column: span 2; justify-items: center; align-content: end; padding: .3rem .1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .tc .tc-m svg { display: block; height: var(--h); width: auto; aspect-ratio: 24 / 42; overflow: visible; transform-origin: 50% 100%; fill: var(--tc-a, var(--green)); pointer-events: none; }
-  .tc-d .s { opacity: .22; fill: var(--tc-shade, var(--on-citrus)); }
+  /* tc-g على المجسم نفسه: قاعدة تبدأ من خارجه لا تصل إلى نسخه */
+  .tc-g .s { opacity: .22; fill: var(--tc-shade, var(--on-citrus)); }
+  .tc-g .c { fill: var(--tc-face, var(--pastel)); } .tc-g .k { fill: none; stroke: var(--tc-shade, var(--on-citrus)); stroke-opacity: .35; stroke-width: .8; stroke-linecap: round; }
   .site .tc-m.on { z-index: 1; } .tc .tc-m.on svg { fill: var(--tc-on, var(--citrus)); transform: scale(1.18); }
   .site .tc-m:focus-visible { outline: 3px solid var(--_ink); outline-offset: -1px; border-radius: 6px; }
   .tc-tag { position: absolute; z-index: 5; left: 0; top: 0; max-width: calc(100vw - 24px); width: max-content; padding: .35rem 1.1rem .5rem; border-radius: 14px; background: var(--tc-tag, var(--emerald)); color: var(--tc-tag-ink, var(--white)); font-weight: 700; font-size: 1.125rem; line-height: 1.35; text-align: center; pointer-events: none; visibility: hidden; }

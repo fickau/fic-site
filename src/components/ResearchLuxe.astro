@@ -14,7 +14,7 @@ const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.d
     <div class="lx-wrap">
       {all.length === 0 && <p class="lx-blead">لا يوجد محتوى منشور حاليًا.</p>}
       <Books />
-      <p class="lx-blead fin also"><strong>استكشف أيضًا:</strong> <a href={page('newsletter', path)}>النشرة الأسبوعية</a>، <a href={page('events', path)}>برامجنا والأخبار</a></p>
+      <p class="lx-blead fin also"><strong>استكشف أيضًا:</strong> <a href={page('newsletter', path)}>النشرة الأسبوعية</a>، <a href={page('events', path)}>البرامج والأخبار</a></p>
       <p class="lx-blead fin">المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.</p>
     </div>
   </section>
