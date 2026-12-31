@@ -1,4 +1,4 @@
-// حركة الشكل الرابع «فخم» (luxe): تمرير ناعم بثقل خفيف (Lenis، للكمبيوتر بالماوس فقط)،
+// حركة الشكل الرابع «فخم» (luxe): التمرير هو تمرير المتصفح نفسه بلا مكتبة (المكتبة كانت تعلّق الصفحة على الأجهزة المشغولة)،
 // والشريط يمشي مع التمرير (بيد الزائر، بلا تكرار تلقائي). القائمة تغطي الشاشة.
 // من طلب «تقليل الحركة» ما يشتغل له إلا القائمة: الصفحة تظهر كاملة وثابتة (luxe.css).
 (function () {
@@ -25,16 +25,16 @@
     // في الرئيسية: أول ما توصل الطبقة لأعلى الشاشة. وفي غيرها: بعد الواجهة الداكنة
     var white = !mark || (over ? mark.getBoundingClientRect().top <= head.offsetHeight : mark.getBoundingClientRect().bottom <= head.offsetHeight);
     head.classList.toggle('white', white && (!nav || nav.hidden));
-    root.style.setProperty('--lx-headh', head.offsetHeight + 'px');
   };
-  window.addEventListener('scroll', past, { passive: true }); window.addEventListener('resize', past);
+  var pTick = false; // مرة وحدة في الإطار مهما تكرر حدث التمرير
+  window.addEventListener('scroll', function () { if (!pTick) { pTick = true; requestAnimationFrame(function () { pTick = false; past(); }); } }, { passive: true }); window.addEventListener('resize', past);
 
   // ---------- القائمة ----------
-  var btn = head && head.querySelector('.lx-menu'), nav = document.getElementById('lx-nav'), lenis = null, back = null;
+  var btn = head && head.querySelector('.lx-menu'), nav = document.getElementById('lx-nav'), back = null;
   // على الجوال الزر الظاهر هو زر الشريط السفلي (.dock-m)، وزر الرأس مخفي
   var dockM = document.querySelector('.dock .dock-m'), behind = [].slice.call(document.querySelectorAll('#main, .site .foot'));
   var seen = function (el) { return el && el.getClientRects().length > 0; };
-  past();
+  past(); if (head) root.style.setProperty('--lx-headh', head.offsetHeight + 'px');
   if (head && window.ResizeObserver) new ResizeObserver(function () { root.style.setProperty('--lx-headh', head.offsetHeight + 'px'); }).observe(head);
   function setMenu(open) {
     if (!btn || !nav) return;
@@ -43,7 +43,6 @@
     root.classList.toggle('lx-locked', open);
     head.classList.toggle('solid', open || head.classList.contains('keep') || window.scrollY > 40);
     past();
-    if (lenis) open ? lenis.stop() : lenis.start();
     behind.forEach(function (el) { el.inert = open; });
     if (open) { back = seen(btn) ? btn : dockM; nav.scrollTop = 0; nav.tabIndex = -1; nav.focus({ preventScroll: true }); } else if (seen(back)) back.focus();
   }
@@ -90,7 +89,7 @@
     [].forEach.call(document.querySelectorAll('[data-lx-open]'), function (b) {
       var open = function () {
         b.classList.remove('lit'); opener = b; show(+b.getAttribute('data-lx-open'));
-        dlg.showModal(); root.classList.add('lx-locked'); if (lenis) lenis.stop();
+        dlg.showModal(); root.classList.add('lx-locked');
         var x = dlg.querySelector('[data-lx-close]'); if (x) x.focus();
       };
       b.addEventListener('click', function () {
@@ -111,7 +110,7 @@
     });
     // المؤشر فوق الصورة: النزول يحرّك السيرة جنبها
     dlg.addEventListener('wheel', function (e) { var s = scroller(); if (s !== dlg && !s.contains(e.target)) s.scrollTop += e.deltaY * (e.deltaMode === 1 ? 16 : 1); }, { passive: true });
-    dlg.addEventListener('close', function () { root.classList.remove('lx-locked'); if (lenis) lenis.start(); if (opener) opener.focus(); });
+    dlg.addEventListener('close', function () { root.classList.remove('lx-locked'); if (opener) opener.focus(); });
   }
 
   // ---------- بطاقات قادة الأقسام: تنقلب وتكبر من مكانها ----------
@@ -135,13 +134,13 @@
       b.addEventListener('click', function () {
         from = b; fc.setAttribute('data-k', b.getAttribute('data-k') || ''); ff.innerHTML = b.innerHTML; fb.innerHTML = b.nextElementSibling.innerHTML;
         fc.style.transition = 'none'; fc.classList.remove('on'); fc.style.transform = '';
-        fd.showModal(); root.classList.add('lx-locked'); if (lenis) lenis.stop();
+        fd.showModal(); root.classList.add('lx-locked');
         if (reduce) { fc.classList.add('on'); return; }
         fc.style.transform = toSource() + ' rotateY(0deg)'; void fc.offsetWidth;
         fc.style.transition = DUR; fc.style.transform = 'rotateY(180deg)'; fc.classList.add('on');
       });
     });
-    fd.addEventListener('close', function () { root.classList.remove('lx-locked'); if (lenis) lenis.start(); if (from) from.focus(); });
+    fd.addEventListener('close', function () { root.classList.remove('lx-locked'); if (from) from.focus(); });
     fd.addEventListener('cancel', function (e) { e.preventDefault(); shut(); });
     // رابط داخل البطاقة لقسم في نفس الصفحة (نموذج التسجيل): تنقفل النافذة وينزل الزائر له
     fb.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); var to = document.querySelector(a.getAttribute('href')); from = null; fd.close(); if (to) { to.scrollIntoView(); var f = to.querySelector('input'); if (f) f.focus({ preventScroll: true }); } });
@@ -193,9 +192,9 @@
       tTick = false;
       var vh = window.innerHeight, y = window.scrollY, i = 0, dy = Math.abs(y - lastY); lastY = y;
       // التمرير السريع (زر عجلة الماوس أو سحب الشريط): كل تغيّر في اللون يعيد تلوين الصفحة كلها، وكان يحصل في كل إطار فيعلّق الموقع.
-      // الحل: والصفحة تتحرك ينزل التدرّج على درجات (20 درجة في التمرير الهادي، وأقل كلما زادت السرعة)، وluxe.css ينعّم ما بين الدرجتين
+      // الحل: والصفحة تتحرك ينزل التدرّج على درجات (3 درجات في التمرير الهادي، ومرة وحدة بين القسمين في السريع)، وluxe.css ينعّم ما بين الدرجتين
       // بانتقال قصير على لون الخلفية، فيبقى التدرّج متصلًا للعين. ولما يقف التمرير يرجع اللون إلى قيمته المضبوطة.
-      var stepsT = dy > 45 ? 1 : dy > 18 ? 3 : dy > 8 ? 10 : dy > 0.5 ? 20 : 0;
+      var stepsT = dy > 12 ? 1 : dy > 0.5 ? 3 : 0;
       if (stepsT) { clearTimeout(settle); settle = setTimeout(onT, 160); }
       var at = function (k) { return y + vh * numOf(tones[k], 'data-lx-line', 0.62); };
       for (var k = 0; k < tops.length; k++) if (tops[k] <= at(k)) i = k;
@@ -335,16 +334,6 @@
       c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; c.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg'); c.style.setProperty('--sx', (x * 60).toFixed(1) + '%'); });
       c.addEventListener('pointerleave', function () { ['--ry', '--rx', '--sx'].forEach(function (k) { c.style.removeProperty(k); }); });
     });
-  }
-
-  // ---------- التمرير الناعم ----------
-  if (fine && window.Lenis) {
-    try {
-      // ثقل التمرير: lerp أكبر = أخف وأسرع استجابة (كان 0.085). wheelMultiplier = المسافة لكل حركة
-      lenis = new window.Lenis({ lerp: 0.16, wheelMultiplier: 1, smoothWheel: true, anchors: { offset: -120 } });
-      var raf = function (t) { lenis.raf(t); requestAnimationFrame(raf); };
-      requestAnimationFrame(raf);
-    } catch (e) { lenis = null; }
   }
 
   // ---------- الفيديو ----------

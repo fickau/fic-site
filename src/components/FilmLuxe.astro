@@ -31,7 +31,7 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
             </figure>
           ))}
         </div>
-        <div class="reel" role="tablist" aria-label="اختر لقاءً من الألبوم" data-lenis-prevent-touch>
+        <div class="reel" role="tablist" aria-label="اختر لقاءً من الألبوم">
           {list.map((x, i) => (
             <a role="tab" href={`#film-${x.id}`} id={`film-t-${x.id}`} aria-controls={`film-${x.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-label={x.cap}>
               <img src={asset(x.src!, path)} alt="" width={x.d.width} height={x.d.height} loading="lazy" /><span dir="ltr" aria-hidden="true">{no(i)}</span>

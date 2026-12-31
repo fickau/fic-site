@@ -14,7 +14,7 @@ html.look-luxe .site.en .lx-head:has(.lx-cta) .lx-bar > ul > li:has(> a[href*="m
 @media (min-width: 1241px) { html.look-luxe .site.en .lx-bar a { font-size: .9rem; } html.look-luxe .site.en .lx-bar > ul { gap: clamp(.8rem, 1.4vw, 1.5rem); } }
 @media (max-width: 1240px) { html.look-luxe .site.en .lx-bar, html.look-luxe .site.en .lx-head.white .lx-bar { display: none; } }
 html.look-luxe .lx-bar > ul { padding-inline: .3rem; }
-html.look-luxe.dm .lx-head { background: linear-gradient(rgba(4, 19, 12, .82), rgba(4, 19, 12, .5)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-block: .75rem; }
+html.look-luxe.dm .lx-head { background: linear-gradient(rgba(4, 19, 12, .94), rgba(4, 19, 12, .8)); padding-block: .75rem; }
 
 /* ---------- شكل واحد للوضعين (عبدالرحمن، 31 ديسمبر: «ليش الأبيض شكل والأسود شكل») ----------
    المقاسات والأماكن والحدود والأوزان هنا بلا ذكر للوضع، وتحتها في ‎:not(.dm)‎ ألوان فقط. أي قاعدة شكل جديدة مكانها هنا */
@@ -46,7 +46,7 @@ html.look-luxe:not(.dm) {
 html.look-luxe:not(.dm) body { background: var(--white); }
 html.look-luxe:not(.dm) .site { background: var(--lx-bg, var(--white)); color: var(--ink); --lx-fg: var(--lx-ink); --lx-fg2: color-mix(in srgb, var(--lx-ink) 88%, var(--white)); --lx-ac: var(--green-lo); --lx-ln: var(--lx-line); }
 
-html.look-luxe:not(.dm) :is(.lx-head, .lx-head.solid, .lx-head.white) { background: var(--lx-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(5, 89, 52, .3); padding-block: .75rem; }
+html.look-luxe:not(.dm) :is(.lx-head, .lx-head.solid, .lx-head.white) { background: var(--lx-glass); box-shadow: 0 1px 0 rgba(5, 89, 52, .3); padding-block: .75rem; }
 html.look-luxe:not(.dm) .lx-logo img.w { display: none; } html.look-luxe:not(.dm) .lx-logo img.c { display: block; }
 html.look-luxe:not(.dm) .lx-bar a { color: var(--lx-ink); }
 html.look-luxe:not(.dm) .lx-bar a:is(:hover, :focus-visible, [aria-current="page"]) { color: var(--green-lo); }
