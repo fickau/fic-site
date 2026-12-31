@@ -419,14 +419,12 @@ html.look-modern .site.en .m-endp .title { font-family: var(--latin); }
 /* ===== الحركة =====
    القاعدة: ما يتكرر ثلاث مرات بالكثير. حركة الواجهة كلها (الفيديو، الخط، الأعمدة، المحطات) يوقفها زر واحد (الصنف m-still من clips.js).
    رأس الصفحة الداخلية ما فيه زر، فحركته مرة واحدة أقصر من خمس ثوانٍ. */
-html.look-modern .m-panel.m-still :is(.rise, .rise-run, .rise-run b, .m-vol i, .m-stop b, .m-pin), html.look-modern .m-panel.m-still::before { animation-play-state: paused; }
+html.look-modern .m-panel.m-still :is(.rise, .rise-run, .rise-run b, .m-stop b, .m-pin), html.look-modern .m-panel.m-still::before { animation-play-state: paused; }
 @media (prefers-reduced-motion: no-preference) {
   html.look-modern .m-panel::before { animation: aurora 9s ease-in-out 3 alternate both; }
   html.look-modern .m-endp::before { animation: none; }
-  html.look-modern .m-vol i { animation: m-vol var(--d) var(--w) ease-in-out 3 alternate both; }
-  @keyframes m-vol { from { transform: scaleY(.4); } to { transform: scaleY(1); } }
   html.look-modern .m-stop b, html.look-modern .m-pin { animation-duration: 10s; animation-delay: .4s; animation-timing-function: linear; animation-iteration-count: 3; animation-fill-mode: backwards; }
-  html.look-modern .m-panel.is-off :is(.m-vol i, .m-stop b, .m-pin) { animation-play-state: paused; }
+  html.look-modern .m-panel.is-off :is(.m-stop b, .m-pin) { animation-play-state: paused; }
   html.look-modern .m-top > *, html.look-modern .now-box { animation: m-rise .8s var(--m-ease) both; }
   html.look-modern .m-top > :nth-child(2) { animation-delay: .12s; }
   html.look-modern .now-box { animation-delay: .24s; animation-fill-mode: backwards; }

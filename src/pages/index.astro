@@ -43,8 +43,6 @@ const cover = (await getCollection('photos')).map((p) => p.data).sort((a, b) => 
 // كل محطة تضيء لما تمرّ بها النقطة الجارية، ثم تعيد الدورة بلا توقف.
 const stops = ([[3, 'وعي'], [7, 'ادخار'], [24, 'استثمار'], [29, 'ازدهار']] as const).map(([i, word], k) => ({ word, k, x: riseSpots[i][0].toFixed(2), y: riseSpots[i][1].toFixed(2), t: riseAt(i), last: i === 29 }));
 const stopKf = stops.map((x) => ({ ...x, n: `m-stop${x.k}` })).map((x) => `@keyframes ${x.n}{0%,${(x.t - 0.5).toFixed(2)}%{opacity:0;transform:translate3d(0,8px,0)}${(x.t + 3).toFixed(2)}%,93%{opacity:1;transform:none}100%{opacity:0;transform:none}}`).join('');
-// أعمدة خافتة أسفل اللوحة تتحرك بلا توقف، مثل أعمدة حجم التداول تحت الرسم البياني (زخرفة، ليست بيانات سوق).
-const vol = Array.from({ length: 48 }, (_, i) => ({ h: Math.max(10, Math.min(100, Math.round(18 + 60 * (i / 47) + 14 * Math.sin(i * 1.7)))), d: (2.2 + ((i * 37) % 23) / 10).toFixed(1), w: (-((i * 53) % 40) / 10).toFixed(1) }));
 const evOffer = offers.find((o) => o.href === 'events');
 const look = lookOf(settings?.look);
 const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: في نسخ «مع الأفكار الإبداعية» فقط
@@ -67,8 +65,7 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   <section class="m-hero mod">
     <div class="m-panel">
       <div class="m-bg" aria-hidden="true"><img src={asset('images/hero/modern-poster.webp', path)} alt="" width="640" height="360" fetchpriority="high" data-nosk /><video data-from="3" data-bg={asset('images/hero/loop.mp4', path)} data-bg-sm={asset('images/hero/loop-sm.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
-      <RiseLine area uid="m" />
-      <div class="m-vol" aria-hidden="true">{vol.map((b) => <i style={`--h:${b.h}%;--d:${b.d}s;--w:${b.w}s`}></i>)}</div>
+      <RiseLine area candles uid="m" />
       {stops.filter((x) => !x.last).map((x) => <i class="m-pin" aria-hidden="true" style={`left:${x.x}%;top:${x.y}%;animation-name:m-stop${x.k}`}></i>)}
       {stops.map((x) => <i class:list={['m-stop', { 'm-last': x.last }]} aria-hidden="true" style={`left:${x.x}%;top:${x.y}%`}><b style={`animation-name:m-stop${x.k}`}>{x.word}</b></i>)}
       <div class="m-top">
@@ -153,16 +150,16 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   /* هيكل الرئيسية في شكل الفيديو. الألوان والحركة ولمسات الشكل كلها في src/styles/modern.css */
   .m-hero { padding: 12px 12px 0; }
   .m-panel { color: var(--white); background: radial-gradient(85% 110% at 50% -10%, #0B7F52 0%, var(--emerald) 52%, #03381F 100%); padding: clamp(2.75rem, 2rem + 5vw, 5.75rem) clamp(1rem, .5rem + 3vw, 3rem) clamp(5.5rem, 4.5rem + 4vw, 8.5rem); display: grid; }
-  /* أعمدة خافتة أسفل اللوحة، ومحطات الطريق على الخط */
-  .m-vol { position: absolute; z-index: -1; inset-inline: 0; bottom: 0; height: 24%; display: flex; align-items: flex-end; gap: 6px; padding-inline: 20px; direction: ltr; pointer-events: none; }
-  .m-vol i { flex: 1; height: var(--h); background: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .015)); transform-origin: bottom; }
+  /* محطات الطريق على الخط */
   .m-pin { position: absolute; z-index: -1; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--citrus); box-shadow: 0 0 0 4px rgba(134, 194, 66, .22); display: none; }
   .m-stop { position: absolute; z-index: -1; pointer-events: none; transform: translate(-50%, -100%); padding-bottom: 16px; display: none; }
   .m-stop.m-last { transform: translate(-100%, 40%); padding: 0 20px 0 0; }
   .m-stop b { display: block; font-style: normal; font-weight: 500; font-size: 1.0625rem; color: rgba(255, 255, 255, .95); white-space: nowrap; text-shadow: 0 1px 12px rgba(3, 40, 23, .7); }
   @media (min-width: 1200px) { .m-pin, .m-stop { display: block; } }
   .m-top { position: relative; display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
-  .m-h1 { font-size: clamp(2.6rem, 1.1rem + 7.4vw, 6.25rem); display: grid; gap: .08em; justify-items: center; line-height: 1.3; }
+  .m-h1 { font-size: clamp(2.6rem, 1.1rem + 7.4vw, 6.25rem); display: grid; gap: .16em; justify-items: center; line-height: 1.32; }
+  /* الشموع خلف الكلام: أخف من الخط */
+  .m-panel .rise-cd { opacity: .55; }
   .m-hook { margin: 0; max-width: 37rem; text-wrap: balance; font-size: clamp(1.0625rem, 1rem + .55vw, 1.3125rem); color: rgba(255, 255, 255, .92); line-height: 1.8; }
 
   /* الأقسام */
@@ -198,8 +195,6 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   @media (max-width: 960px) { .m-split { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 720px) {
     .m-hero { padding: 8px 8px 0; } .m-end { padding: 0 8px 1.5rem; }
-    .m-vol { gap: 4px; padding-inline: 10px; }
-    .m-vol i:nth-child(2n) { display: none; }
     .m-endp { padding-block: 2.75rem; }
     .m-after { margin-top: 1.25rem; }
     /* العضويات صف يُسحب بالعرض ويظهر طرف البطاقة التالية (الرئيسية كانت طويلة) */

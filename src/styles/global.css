@@ -76,6 +76,9 @@ html.look-crowd .site #cr-nav:focus { box-shadow: none; border-radius: 0; }
 
 /* العناوين */
 .title { font-family: var(--display); font-weight: 700; line-height: 1.25; margin: 0; text-wrap: balance; }
+/* تنوين «جيلٌ» أطول من سطره: كل سطر متحرك في العنوان الرئيسي ياخذ مكانًا فوقه، وإلا قصّه سفاري في الجوال والآيباد (ملاحظة عبدالرحمن، 31 ديسمبر).
+   والأسطر متباعدة حتى ما يلصق تنوين «واعٍ» بتنوين «اقتصادٌ». */
+:is(.m-h1, .cr-h1) > span, .lx-title > .l, .rs-l, .ln-w > span { padding-block: .4em .2em; margin-block: -.4em -.2em; }
 .h2 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem); font-weight: 500; color: var(--head); line-height: 1.35; margin: 0 0 1.25rem; text-wrap: balance; }
 .h2 span { background: linear-gradient(transparent 58%, var(--pastel) 58%, var(--pastel) 92%, transparent 92%); padding-inline: 6px; margin-inline: -6px; }
 .h3 { font-size: 1.1875rem; font-weight: 500; color: var(--head); margin: 0 0 .35rem; line-height: 1.4; }
@@ -213,9 +216,8 @@ html[lang] .site .shut:is(.state, .lx-st), html[lang] .site main .track .state.s
 /* التذييل */
 .foot { margin-top: auto; background: var(--emerald); color: var(--white); }
 .foot .wrap { padding-block: 2.5rem 1.75rem; display: grid; gap: 2rem; }
-.foot .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem clamp(2rem, 6vw, 5rem); }
-@media (max-width: 860px) { .foot .cols { grid-template-columns: minmax(0, 1fr); } }
-.foot img { width: 190px; height: auto; margin-bottom: 1rem; }
+.foot .foot-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2.5rem; }
+.foot img { width: 130px; height: auto; margin: 0; }
 .foot p { margin: 0; color: var(--pastel); max-width: 34rem; }
 .foot ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.5rem; }
 .site .foot a { color: var(--white); text-decoration: none; }
@@ -291,7 +293,7 @@ html[lang] .site .shut:is(.state, .lx-st), html[lang] .site main .track .state.s
 .signup { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 2rem; align-items: center; background: var(--green); color: var(--white); padding: 1.5rem clamp(1.25rem, 1rem + 1.5vw, 2rem); }
 .signup h2 { margin: 0 0 .25rem; font-size: 1.375rem; font-weight: 500; } .signup p { margin: 0; color: rgba(255, 255, 255, .92); }
 @media (max-width: 620px) { .signup { grid-template-columns: minmax(0, 1fr); } }
-.foot .soc { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-top: 1rem; list-style: none; padding: 0; grid-template-columns: none; }
+.foot .soc { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-top: 0; list-style: none; padding: 0; grid-template-columns: none; }
 
 /* شريط اختيار شكل الرئيسية (للمعاينة فقط) */
 
@@ -604,7 +606,7 @@ html.js-motion [data-rv].now { transition-duration: .38s, .45s; transition-delay
 .t-modern .pagehead .rise { --rise-o: .4; }
 .rise-run { position: absolute; z-index: -1; inset: 0; pointer-events: none; display: none; }
 .rise-run b { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #E6FBBE; box-shadow: 0 0 0 4px rgba(134, 194, 66, .28), 0 0 20px 7px rgba(134, 194, 66, .6); }
-.rise-cd { opacity: .5; } .rise-cd path { stroke: var(--citrus); stroke-width: 1.5; } .rise-cd rect { fill: var(--citrus); } .rise-cd .dn path { stroke: var(--down-on-dark); } .rise-cd .dn rect { fill: var(--down-on-dark); }
+.rise-cd { opacity: .8; } .rise-cd path { stroke: var(--citrus); stroke-width: 1.5; } .rise-cd rect { fill: var(--citrus); } .rise-cd .dn path { stroke: var(--down-on-dark); } .rise-cd .dn rect { fill: var(--down-on-dark); }
 @media (prefers-reduced-motion: no-preference) {
   /* الخط ينكشف من اليسار بنفس سرعة النقطة بالضبط: من 1.67% إلى 95.83% بين 4% و82% من الدورة (riseAt في src/lib/home.ts) */
   .rise { animation: rise-show 10s .4s linear both, rise-again 10s 10.4s linear 2 forwards; }

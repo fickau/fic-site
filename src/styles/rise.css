@@ -148,7 +148,7 @@ html.look-rise .srch, html.look-rise .srch :is(a, kbd), html.look-rise .toaster 
 .rs-flow { position: relative; z-index: 1; pointer-events: none; } .rs-pane, .rs-solid, .rs-tick, .rs-film, .rs-all a, .rs-say > * { pointer-events: auto; }
 .rs-hero { --rs-tk: 64px; position: relative; display: flex; align-items: center; min-height: calc(100vh - var(--rs-top) - var(--rs-tk)); min-height: calc(100svh - var(--rs-top) - var(--rs-draft, 0px) - var(--rs-tk)); padding: 1rem var(--rs-x); }
 .rs-say { width: min(36vw, 38rem); }
-.site .rs-h1 { font-size: min(6.5vw, 15svh, 8.5rem); line-height: 1.24; color: var(--head); } .rs-l { display: block; white-space: nowrap; }
+.site .rs-h1 { font-size: min(6.5vw, 14svh, 8.5rem); line-height: 1.4; color: var(--head); } .rs-l { display: block; white-space: nowrap; }
 .rs-say p { margin: 0; } .rs-say .rs-lead { margin-top: .9rem; font-size: 1.1875rem; line-height: 1.7; max-width: 30rem; text-wrap: pretty; }
 .rs-more { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.75rem; }
 /* «الآن في النادي»: لوح بحافة الرسم، وزاويته مطوية */
@@ -234,8 +234,8 @@ html.look-rise .site .vals :is(li b, dt) { position: relative; margin: 0; font-w
 
 @media (max-width: 899px) {
   .rs-home { --rs-dk: 0px; }
-  .rs-hero { --rs-tk: 0px; display: block; padding-top: 1.75rem; min-height: max(calc(100svh - var(--rs-top) - var(--rs-draft, 0px)), 44rem); padding-bottom: 17rem; } .rs-say { width: auto; }
-  .site .rs-h1 { font-size: min(14.5vw, 7rem); line-height: 1.2; } .rs-say .rs-lead { margin-top: .4rem; font-size: 1.0625rem; line-height: 1.6; }
+  .rs-hero { --rs-tk: 0px; display: block; padding-top: calc(1.25rem + min(4vw, 2rem)); min-height: max(calc(100svh - var(--rs-top) - var(--rs-draft, 0px)), 44rem); padding-bottom: 17rem; } .rs-say { width: auto; }
+  .site .rs-h1 { font-size: min(14vw, 6.5rem); line-height: 1.4; } .rs-say .rs-lead { margin-top: .4rem; font-size: 1.0625rem; line-height: 1.6; }
   html.look-rise .now-box { margin-top: .9rem; padding: .75rem 1rem .9rem; gap: .35rem; } html.look-rise .now-box .now-a { gap: .25rem .9rem; } html.look-rise .site .now-box .btn { padding: .4rem .8rem; font-size: 1rem; } html.look-rise .now-box .now-l { font-size: .9375rem; }
   .rs-tick { padding-inline: 1rem; } html.look-rise .rs-tick .board { padding: .75rem 0; }
   .rs-orb { top: 2.2%; width: 40px; }

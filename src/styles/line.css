@@ -92,7 +92,7 @@ html:not(.ln-on) .ln-stop { display: none; }
 .ln-area:not(.on) { visibility: hidden; }
 .ln-area::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--ln-c) 26%, transparent) 0 1px, transparent 1px 3rem), color-mix(in srgb, var(--ln-c) 13%, transparent); -webkit-mask-image: linear-gradient(to right, #000, rgba(0, 0, 0, .8) calc(var(--ln-tx, 30%) * .8), rgba(0, 0, 0, .12) calc(var(--ln-tx, 30%) + 6rem)); mask-image: linear-gradient(to right, #000, rgba(0, 0, 0, .8) calc(var(--ln-tx, 30%) * .8), rgba(0, 0, 0, .12) calc(var(--ln-tx, 30%) + 6rem)); }
 @media (min-width: 1000px) { html[lang="en"] .ln-area::before { -webkit-mask-image: none; mask-image: none; } }
-.site .ln-h1 { font-size: min(11.6vw, 18svh, 11.5rem); line-height: 1.16; color: var(--head); display: grid; justify-items: start; }
+.site .ln-h1 { font-size: min(11.6vw, 16.5svh, 11.5rem); line-height: 1.36; color: var(--head); display: grid; justify-items: start; }
 .ln-l { display: block; width: max-content; white-space: nowrap; }
 .ln-w, .ln-w > span { display: inline-block; }
 /* «الآن في النادي»: محطة على الخط، بلا صندوق. الخط نفسه يشير إليها */
@@ -192,7 +192,7 @@ html:not(.ln-js) .ln-strip { display: none; }
   /* التظليل شريط تحت الخط، ويخفت كله عند خط القاعدة قبل العنوان */
   .ln-hero .ln-area { -webkit-mask-image: none; mask-image: none; }
   .ln-hero .ln-area::before { -webkit-mask-image: linear-gradient(#000 calc(var(--ln-base, 14rem) - 7rem), transparent var(--ln-base, 14rem)); mask-image: linear-gradient(#000 calc(var(--ln-base, 14rem) - 7rem), transparent var(--ln-base, 14rem)); bottom: auto; height: var(--ln-base, 14rem); }
-  .site .ln-h1 { font-size: 16vw; line-height: 1.12; }
+  .site .ln-h1 { font-size: 15.4vw; line-height: 1.36; }
   .ln-end { display: block; min-height: 0; padding-block: 5.5rem 1.5rem; padding-inline: var(--ln-pe) var(--ln-ps); }
   html[lang="en"] .ln-end { padding-inline: var(--ln-ps) var(--ln-pe); }
   .ln-end .ln-stage { position: static; height: 9rem; margin-top: 1rem; margin-inline: calc(var(--ln-e) - var(--ln-pe)) calc(var(--ln-s) - var(--ln-ps)); }

@@ -98,8 +98,8 @@ html.look-brand .skel i { border-radius: 4px; } html.look-brand .skel .s-h { rot
 .br-hero { position: relative; min-height: max(42rem, calc(100svh - var(--br-draft, 0px))); display: grid; grid-template-rows: auto auto; align-content: center; padding: calc(var(--br-top) + 1rem) max(var(--br-x), calc((100% - 1440px) / 2 + var(--br-x))) 3.25rem; background: var(--paper); overflow: hidden; overflow: clip; }
 .br-words, .br-under { position: relative; width: min(43vw, 41rem); }
 .br-words .br-name { font-size: 1.1875rem; white-space: nowrap; }
-.site .br-h1 { display: grid; justify-items: start; gap: .22em; margin: 1.1rem 0 0; font-size: clamp(3rem, 6.1vw, 6.25rem); line-height: 1.22; color: var(--head); white-space: nowrap; }
-.br-l { position: relative; display: block; transform: rotate(-3deg); transform-origin: 100% 50%; } .br-l .br-m { position: relative; display: block; overflow: hidden; padding: .3em .12em .42em; margin: -.3em -.12em -.42em; } .br-m > span { display: block; }
+.site .br-h1 { display: grid; justify-items: start; gap: .34em; margin: .42em 0 0; font-size: clamp(3rem, 6.1vw, 6.25rem); line-height: 1.22; color: var(--head); white-space: nowrap; }
+.br-l { position: relative; display: block; transform: rotate(-3deg); transform-origin: 100% 50%; } .br-l .br-m { position: relative; display: block; overflow: hidden; padding: .5em .12em .5em; margin: -.5em -.12em -.5em; } .br-m > span { display: block; }
 .br-l .br-st { top: 46%; height: 44%; } .br-l1 .br-st { inset-inline: -.22em -.5em; } .br-l2 .br-st { inset-inline: -.16em -.2em; background: var(--citrus); } .br-l2 { margin-inline-start: .1em; }
 .dm .br-l2 .br-st { background: color-mix(in srgb, var(--citrus) 62%, var(--green-lo)); }
 .br-under { display: grid; gap: 1.5rem; } .br-lead { margin: 1.35rem 0 0; max-width: 31rem; font-size: 1.1875rem; line-height: 1.7; text-wrap: pretty; }
@@ -195,7 +195,7 @@ html.look-brand .site .vals :is(li > span, dt) { color: var(--on-citrus); font-s
 @media (max-width: 999px) {
   /* العنوان، ثم الأسهم بلا نص فوقها، ثم «الآن في النادي» على الأرض، ثم السطر التعريفي */
   .br-hero { display: block; min-height: 0; padding: calc(var(--br-top) + .25rem) 0 0; }
-  .br-words, .br-under { width: auto; } .br-words { padding-inline: var(--br-x); } .br-words .br-name { font-size: 1.0625rem; } .site .br-h1 { font-size: min(13vw, 6.25rem); margin-top: .65rem; gap: .12em; } .br-l1 .br-st { inset-inline: -.14em -.4em; } .br-l2 .br-st { inset-inline: -.1em -.14em; }
+  .br-words, .br-under { width: auto; } .br-words { padding-inline: var(--br-x); } .br-words .br-name { font-size: 1.0625rem; } .site .br-h1 { font-size: min(13vw, 6.25rem); margin-top: .5em; gap: .3em; } .br-l1 .br-st { inset-inline: -.14em -.4em; } .br-l2 .br-st { inset-inline: -.1em -.14em; }
   .br-scene { --h: clamp(9rem, 42vw, 20rem); position: relative; inset: auto; height: var(--h); margin-top: .5rem; }
   .br-faint { height: calc(var(--h) * 1.25); left: auto; right: calc(var(--h) * .06); bottom: calc(var(--h) * -.32); }
   .br-scene .br-gr { height: 40px; } .br-scene .br-support { left: calc(var(--h) * -.12); bottom: 12px; } .br-scene .br-resistance { left: calc(var(--h) * .14); bottom: 14px; } .br-scene .br-launch { left: calc(var(--h) * .42); bottom: 17px; }

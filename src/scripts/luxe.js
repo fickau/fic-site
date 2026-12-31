@@ -31,7 +31,7 @@
     head.classList.toggle('white', white && (!nav || nav.hidden));
     root.style.setProperty('--lx-headh', head.offsetHeight + 'px');
   };
-  window.addEventListener('scroll', past, { passive: true }); window.addEventListener('resize', past);
+  window.addEventListener('scroll', past, { passive: true }); window.addEventListener('resize', function () { dh = draft ? draft.offsetHeight : 0; past(); });
 
   // ---------- القائمة ----------
   var btn = head && head.querySelector('.lx-menu'), nav = document.getElementById('lx-nav'), lenis = null, back = null;

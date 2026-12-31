@@ -94,6 +94,7 @@ html.look-crowd .site .draft .lk2 a[aria-current="page"] { background: var(--cit
 .draft :is(.lk2 a, .lk-t):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .draft .lk-show, .draft.lk-off .lk-hide { display: none; }
 .draft.lk-off .lk-show { display: inline; }
+@media (max-width: 1240px) { .draft .lk2 { flex: 0 0 100%; } }
 @media (max-width: 900px) {
   .draft .wrap { gap: 2px .75rem; }
   .draft { font-size: .8125rem; }

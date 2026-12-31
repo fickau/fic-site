@@ -28,14 +28,10 @@ html.look-luxe .lx-logo img.c { display: none; }
 html.look-luxe .lx-head.white { background: rgba(4, 19, 12, .86); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 1px 0 rgba(211, 230, 190, .1); padding-block: .75rem; }
 html.look-luxe .lx-bar { display: none; margin-inline: auto; }
 html.look-luxe .lx-head.white .lx-bar { display: block; }
-/* الشاشات الأضيق: القائمة تنزل سطر ثاني تحت الشعار وتنسحب بالعرض */
+/* الآيباد والشاشات الأضيق: قائمة وحدة من زر «القائمة»، والرأس سطر واحد (ملاحظة عبدالرحمن، 31 ديسمبر) */
 @media (max-width: 1100px) {
   html.look-luxe .lx-head { flex-wrap: wrap; row-gap: .25rem; }
-  html.look-luxe .lx-head.white .lx-bar { order: 3; flex: 1 0 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
-  html.look-luxe .lx-bar::-webkit-scrollbar { display: none; }
-  html.look-luxe .lx-bar > ul { gap: 1.25rem; }
-  html.look-luxe .lx-bar a { font-size: .88rem; }
-  html.look-luxe .lx-bar .dd { display: none; }
+  html.look-luxe .lx-head.white .lx-bar { display: none; }
 }
 html.look-luxe .lx-bar > ul { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(1rem, 2vw, 2rem); }
 html.look-luxe .lx-bar li { position: relative; }
@@ -89,7 +85,7 @@ html.look-luxe .lx-veil { position: absolute; inset: 0; z-index: -1; background:
 html.look-luxe .lx-copy { position: absolute; inset-inline: var(--lx-pad); bottom: clamp(5rem, 16vh, 10rem); max-width: 60rem; }
 html.look-luxe .lx-k { display: flex; align-items: center; gap: .9rem; margin: 0 0 1.25rem; font-size: .85rem; letter-spacing: .02em; }
 html.look-luxe .lx-k i { display: block; width: clamp(2rem, 4vw, 3.5rem); height: 1px; background: var(--citrus); }
-html.look-luxe .lx-title { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(2.9rem, 1.4rem + 6.4vw, 7.6rem); line-height: 1.22; color: #fff; letter-spacing: 0; }
+html.look-luxe .lx-title { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(2.9rem, 1.4rem + 6.4vw, 7.6rem); line-height: 1.38; color: #fff; letter-spacing: 0; }
 html.look-luxe .lx-title .l { display: block; }
 html.look-luxe .lx-title .hl { background: linear-gradient(transparent 46%, var(--citrus) 46%, var(--citrus) 84%, transparent 84%); padding-inline: .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
@@ -624,6 +620,8 @@ html.look-luxe .site .skip, html.look-luxe .site .skip:hover { z-index: 80; colo
 /* الجوال: القائمة من الشريط السفلي، والرأس سطر واحد نحيف */
 @media (max-width: 720px) {
   html.look-luxe .lx-menu, html.look-luxe .lx-head.white .lx-bar { display: none; }
+  /* حافة زجاجية: لمعة خفيفة من فوق وظل من تحت */
+  html.look-luxe .dock { box-shadow: 0 8px 28px rgba(3, 40, 23, .22), inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -10px 18px -14px rgba(255, 255, 255, .3); }
   html.look-luxe .lx-head, html.look-luxe .lx-head:is(.white, .solid) { padding-block: .5rem; }
   html.look-luxe .lx-logo { display: flex; align-items: center; min-height: 2.75rem; }
   html.look-luxe .lx-nav { padding: 5rem var(--lx-pad) calc(6.5rem + env(safe-area-inset-bottom, 0px)); }

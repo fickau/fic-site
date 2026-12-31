@@ -264,12 +264,13 @@ const fontCss = `
           var show = function (on) { box.hidden = !on; btn.setAttribute('aria-expanded', String(on)); bar.classList.toggle('lk-off', !on); };
           var on = true; try { on = sessionStorage.getItem('fic-bar') !== 'off'; } catch (e) {}
           show(on); btn.hidden = false;
+          // بعض الأشكال تحسب أول شاشة من ارتفاع الشريط: نحدّث الرقم لما ينطوي الشريط أو يلف الآيباد
+          var measure = function () { var h = bar.offsetHeight; ['ct', 'rs', 'gm', 'lx', 'br', 'mt'].forEach(function (k) { var n = '--' + k + '-draft'; if (root.style.getPropertyValue(n)) root.style.setProperty(n, h + 'px'); }); };
+          window.addEventListener('resize', measure);
           btn.addEventListener('click', function () {
             on = !on; show(on);
             try { sessionStorage.setItem('fic-bar', on ? 'on' : 'off'); } catch (e) {}
-            // بعض الأشكال تحسب أول شاشة من ارتفاع الشريط: نحدّث الرقم ونخليها تقيس من جديد
-            var h = bar.offsetHeight;
-            ['ct', 'rs', 'gm', 'lx', 'br', 'mt'].forEach(function (k) { var n = '--' + k + '-draft'; if (root.style.getPropertyValue(n)) root.style.setProperty(n, h + 'px'); });
+            measure();
             window.dispatchEvent(new Event('fic:bar')); window.dispatchEvent(new Event('resize'));
           });
           // رأس «فخم» يلصق فوق بعد ما يعدّي الزائر الشريط، و luxe.js يقيس ارتفاعه مرة وحدة عند الفتح
@@ -552,18 +553,14 @@ const fontCss = `
         {brand && <BrandFoot />}
         {mint && <MintBand />}
         <div class="wrap">
-          <div class="cols">
-            <div>
-              {/* النسخة العمودية: الاسم تحت الشعار. والرأس فيه الأفقية، فما يتكرر نفس الشعار (ملاحظة حازم، 29 ديسمبر) */}
-              {!peak && theme === 'modern' && <img class="lg-c" src={asset('brand/club_stacked_color.png', path)} alt="" width="560" height="363" sizes="190px" loading="lazy" />}
-              {!peak && <img class:list={{ alt: theme === 'modern' }} src={asset('brand/club_stacked_white.png', path)} alt="" width="560" height="365" sizes="190px" loading="lazy" />}
-              {!luxe && social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
-            </div>
-            {/* مكان قوائم الروابط: الأسئلة الشائعة (حازم، 31 ديسمبر). والروابط تبقى لمن متصفحه بلا جافاسكربت فقط، لأن زر القائمة عنده يروح لها */}
-            <div>
-              {!en && <Faq />}
-              <noscript><nav id="foot-links" aria-label="روابط التذييل"><ul>{ownNav ? ownNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}</ul></nav></noscript>
-            </div>
+          {/* الأسئلة الشائعة أول التذييل وبعرضه، مكان قوائم الروابط (حازم وعبدالرحمن، 31 ديسمبر). والروابط تبقى لمن متصفحه بلا جافاسكربت فقط، لأن زر القائمة عنده يروح لها */}
+          {!en && <Faq />}
+          <noscript><nav id="foot-links" aria-label="روابط التذييل"><ul>{ownNav ? ownNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}</ul></nav></noscript>
+          {/* الشعار نزل لآخر سطر، صغير، حتى ما يزاحم الأسئلة. وفيه النسخة العمودية: الاسم تحت الشعار، فما يتكرر شعار الرأس (ملاحظة حازم، 29 ديسمبر) */}
+          <div class="foot-end">
+            {!peak && theme === 'modern' && <img class="lg-c" src={asset('brand/club_stacked_color.png', path)} alt="" width="560" height="363" sizes="130px" loading="lazy" />}
+            {!peak && <img class:list={{ alt: theme === 'modern' }} src={asset('brand/club_stacked_white.png', path)} alt="" width="560" height="365" sizes="130px" loading="lazy" />}
+            {!luxe && social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
           </div>
           {!luxe && <div class="legal">
             <p>{T.legal1}</p>

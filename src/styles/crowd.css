@@ -121,7 +121,7 @@ html.cr-move .cr-home .cr-field .m { display: none; }
 /* بلا filter على الفيديو: يثقل اللابتوبات الضعيفة. التعتيم من لون الأرضية والتدرج فوقه */
 /* المسافة فوق العنوان بنصف حجم خطه تقريبًا: تشكيل «جيلٌ» يطلع فوق سطره، وكان يدخل تحت الشريط العلوي (ملاحظة المالك 26 ديسمبر). وحجم الخط 12.6svh بدل 14 حتى تبقى الواجهة بنفس ارتفاعها والحشد ظاهر في أول شاشة */
 .cr-copy { flex: 1; display: grid; align-content: center; justify-items: center; padding: max(clamp(1.25rem, 3.5svh, 2.5rem), calc(min(9.6vw, 12.6svh, 10rem) * .55)) var(--cr-x) 0; }
-.site .cr-h1 { position: relative; z-index: 1; font-size: min(9.6vw, 12.6svh, 10rem); line-height: 1.17; color: var(--white); text-wrap: initial; }
+.site .cr-h1 { position: relative; z-index: 1; font-size: min(9.6vw, 12svh, 10rem); line-height: 1.38; color: var(--white); text-wrap: initial; }
 .cr-h1 span { display: block; } .cr-h1 span + span { color: var(--citrus); }
 .cr-lift { position: relative; z-index: 1; width: min(100%, 56rem); margin-top: clamp(.75rem, 2.4svh, 1.5rem); }
 html.look-crowd .now-box { width: 100%; margin: 0; border: 0; padding: 1.1rem clamp(1.1rem, 2.4vw, 2rem) 1.35rem; background: var(--citrus); color: var(--cr-oc); text-align: start; gap: .35rem; }
@@ -225,7 +225,7 @@ html.look-crowd .cr-ldr blockquote p { font-weight: 700; font-size: clamp(1.625r
 
 @media (max-width: 760px) {
   .cr-hero { min-height: calc(100svh - var(--cr-top) - 6.5rem); } .cr-copy { padding-top: max(1.5rem, calc(min(14.5vw, 11svh) * .55)); }
-  .site .cr-h1 { font-size: min(14.5vw, 11svh); line-height: 1.2; }
+  .site .cr-h1 { font-size: min(14.5vw, 10.5svh); line-height: 1.4; }
   .cr-ground { margin-top: -1.75rem; } .cr-ground .w { display: none; } .cr-ground .n { display: block; } .cr-hero .cr-poles { height: 2.5rem; border-inline-width: 8px; margin-inline: 0; width: 76%; justify-self: center; }
   .cr-news { padding-block: .75rem; }
   .cr-name { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; padding-block: 3.5rem; } .cr-name .cr-fig { margin-inline: calc(var(--cr-x) * -.5); }
