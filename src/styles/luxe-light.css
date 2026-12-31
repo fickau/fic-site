@@ -18,17 +18,19 @@ html.look-luxe.dm .lx-head { background: linear-gradient(rgba(4, 19, 12, .82), r
 
 html.look-luxe:not(.dm) {
   /* إعادة الألوان (عبدالرحمن، 31 ديسمبر، بعد ملاحظتين على البهتان): الأبيض والنعناعي البارد بدل الأخضر المصفرّ، والبطاقات بيضاء بحد واضح،
-     وأول كل صفحة وكلمة ولي العهد والقائمة بأخضر النادي الصريح. لونان فقط يتبدلان خلف الأقسام، وكلاهما من أخضر النادي #017F55 */
-  --mint: #E1F0E8; --paper: #F3F9F6; --line: #A3C9B5; --strip: #A9CFBB; --bandc: #C9E3D6; --info: #BDDFCD; --ink: #0B2117; --muted: #2F4A3D;
+     وأول كل صفحة وكلمة ولي العهد والقائمة بأخضر النادي الصريح. لونان فقط يتبدلان خلف الأقسام، وكلها من متغيرات الهوية */
+  --mint: color-mix(in srgb, var(--vivid) 14%, var(--white)); --paper: color-mix(in srgb, var(--vivid) 6%, var(--white)); --bandc: color-mix(in srgb, var(--vivid) 25%, var(--white)); --info: color-mix(in srgb, var(--vivid) 30%, var(--white));
+  --lx-line: color-mix(in srgb, var(--emerald) 36%, var(--white)); --line: var(--lx-line); --strip: color-mix(in srgb, var(--emerald) 32%, var(--white));
+  --ink: color-mix(in srgb, var(--emerald) 28%, #04130C); --muted: color-mix(in srgb, var(--ink) 82%, var(--white));
   --lx-ink: color-mix(in srgb, var(--emerald) 40%, #04130C);
   --lx-p-dark: var(--white); --lx-p-deep: var(--mint); --lx-p-light: var(--mint); --lx-p-white: var(--white); --lx-p-paper: var(--mint);
   --lx-hero: radial-gradient(90% 130% at 50% -10%, var(--green), var(--emerald) 62%, color-mix(in srgb, var(--emerald) 82%, #04130C));
-  --lx-glass: rgba(255, 255, 255, .94);
+  --lx-glass: rgba(255, 255, 255, .97);
   background: var(--white);
   --dock-bg: var(--white); --dock-line: var(--line); --dock-ink: var(--emerald); --dock-on-bg: var(--emerald); --dock-on: var(--white); --skel-bg: var(--white); --sk-a: rgba(5, 89, 52, .08); --sk-b: rgba(5, 89, 52, .16);
 }
 html.look-luxe:not(.dm) body { background: var(--white); }
-html.look-luxe:not(.dm) .site { background: var(--lx-bg, var(--white)); color: var(--ink); --lx-fg: var(--lx-ink); --lx-fg2: color-mix(in srgb, var(--lx-ink) 88%, var(--white)); --lx-ac: var(--green-lo); --lx-ln: #A3C9B5; }
+html.look-luxe:not(.dm) .site { background: var(--lx-bg, var(--white)); color: var(--ink); --lx-fg: var(--lx-ink); --lx-fg2: color-mix(in srgb, var(--lx-ink) 88%, var(--white)); --lx-ac: var(--green-lo); --lx-ln: var(--lx-line); }
 
 html.look-luxe:not(.dm) :is(.lx-head, .lx-head.solid, .lx-head.white) { background: var(--lx-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(5, 89, 52, .3); padding-block: .75rem; }
 html.look-luxe:not(.dm) .lx-logo img.w { display: none; } html.look-luxe:not(.dm) .lx-logo img.c { display: block; }
@@ -69,9 +71,9 @@ html.look-luxe:not(.dm) .lx-ahero:not(.tint) .bg { -webkit-mask-image: linear-gr
 }
 
 /* الألواح: أبيض بحد أخضر واضح وظل خفيف، فتبان على الأبيض وعلى النعناعي */
-html.look-luxe:not(.dm) .site main :is(.grow, .hm .panel:not(.hm-card), .mc:not(.solid), .mt, .whyj li, .tiles li, .kc, .ev, .evside, .alb, .nextstep:not(.hm-nx), .jn-ok, .logo-idea, .types li, .leaders li, .tablebox, .qz, .empty) { --mint: var(--card); --line: #A3C9B5; background-color: var(--card); border: 1px solid #A3C9B5; box-shadow: 0 1.1rem 2.2rem -1.6rem rgba(5, 89, 52, .5); }
+html.look-luxe:not(.dm) .site main :is(.grow, .hm .panel:not(.hm-card), .mc:not(.solid), .mt, .whyj li, .tiles li, .kc, .ev, .evside, .alb, .nextstep:not(.hm-nx), .jn-ok, .logo-idea, .types li, .leaders li, .tablebox, .qz, .empty) { --mint: var(--card); --line: var(--lx-line); background-color: var(--card); border: 1px solid var(--lx-line); box-shadow: 0 1.1rem 2.2rem -1.6rem rgba(5, 89, 52, .5); }
 html.look-luxe:not(.dm) .site main .hm-card { background: var(--bandc); }
-html.look-luxe:not(.dm) .site main .qz-opts button { background: var(--mint); border: 1px solid #A3C9B5; }
+html.look-luxe:not(.dm) .site main .qz-opts button { background: var(--mint); border: 1px solid var(--lx-line); }
 html.look-luxe:not(.dm) .site .lx-band span { -webkit-text-stroke-color: var(--green); }
 
 /* ---------- البطاقات اللي كانت داكنة دائمًا ---------- */
