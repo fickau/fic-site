@@ -789,7 +789,7 @@ html.look-luxe .lx-shelf .fin.also { color: var(--lx-fg2); } html.look-luxe .lx-
 /* من نحن: صور اللقاءات */
 html.look-luxe .lx-shots .ph-nav { color: var(--lx-fg); }
 
-/* اسم صاحب القصة فوق «كيف بدأنا» */
+/* اسم صاحب القصة فوق «قصة التأسيس» */
 html.look-luxe .lx-saga .by { display: grid; margin: 0 0 1.5rem; line-height: 1.7; }
 html.look-luxe .lx-saga .by b { font-size: 1.35rem; color: var(--lx-fg); }
 html.look-luxe .lx-saga .by span { color: var(--lx-fg2); }
