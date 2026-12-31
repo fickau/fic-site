@@ -64,7 +64,8 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   .tc h2 { margin: 0 auto; width: fit-content; color: inherit; font-weight: 700; font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem); line-height: 1.3; }
   .tc header p { margin: .75rem 0 0; font-size: 1.125rem; line-height: 1.7; color: inherit; } .tc header p[hidden] { display: none; }
   /* الحشد بعرض الشاشة: مكان كل عضو نسبة من عرض اللوحة، فيكبر ويصغر معها. القدم عند 92% من رسمته */
-  .tc-f { margin-top: clamp(1.5rem, 4vw, 3rem); margin-inline: calc(50% - 50vw); container-type: inline-size; }
+  /* الحشد أكثر من 100 مجسم: المتصفح يتجاهلها وهي خارج الشاشة، فيبقى التمرير خفيفًا */
+  .tc-f { margin-top: clamp(1.5rem, 4vw, 3rem); margin-inline: calc(50% - 50vw); container-type: inline-size; content-visibility: auto; contain-intrinsic-size: auto 330px; overflow-clip-margin: 8rem; }
   .tc-3 { position: relative; isolation: isolate; aspect-ratio: 1440 / 330; }
   .site .tc-m { all: unset; box-sizing: border-box; position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); z-index: var(--z); width: calc(var(--s) * 30cqw); translate: -50% -92%; pointer-events: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .tc .tc-m svg { display: block; width: 100%; height: auto; aspect-ratio: 30 / 50; overflow: visible; transform: scaleY(var(--t)); transform-origin: 50% 92%; }
