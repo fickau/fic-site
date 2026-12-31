@@ -44,7 +44,10 @@ const team = defineCollection({
     // photo: صورة معتمدة اختيارية (تظهر في بطاقة الشخص بكل الأشكال)، ولا تنرفع إلا بموافقة صاحبها
     // bio: نبذة قصيرة تظهر في نافذة الشخص لما يضغط الزائر على صورته
     // link: رابط حساب لينكدإن، cv: ملف السيرة الذاتية (PDF) — اختياريان
-    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional(), link: z.string().url().optional(), cv: z.string().optional() })),
+    // headline: سطر تعريفي، sections: أقسام السيرة (المناصب، الخبرات، التعليم…). الحقول المنتهية بـ En (وen للعنوان) نصها الإنجليزي كما كتبه صاحبها، ويغلب ملف الترجمة
+    members: z.array(z.object({ role: z.string(), name: z.string(), photo: z.string().optional(), bio: z.string().optional(), link: z.string().url().optional(), cv: z.string().optional(),
+      headline: z.string().optional(), headlineEn: z.string().optional(), bioEn: z.string().optional(),
+      sections: z.array(z.object({ title: z.string(), en: z.string().optional(), items: z.array(z.object({ title: z.string(), org: z.string().optional(), note: z.string().optional(), titleEn: z.string().optional(), orgEn: z.string().optional(), noteEn: z.string().optional() })).default([]) })).default([]) })),
   }),
 });
 
