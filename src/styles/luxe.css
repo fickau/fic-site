@@ -16,12 +16,10 @@ html.look-luxe .site[data-tone="deep"] { --lx-bg: var(--lx-p-deep); }
 html.look-luxe .site[data-tone="light"] { --lx-bg: var(--lx-p-light); }
 html.look-luxe .site[data-tone="paper"] { --lx-bg: var(--lx-p-paper); }
 html.look-luxe .lx-wrap { width: var(--lx-wrap); margin-inline: auto; }
-html.look-luxe .draft { position: relative; z-index: 40; }
 
 /* ---------- الرأس والقائمة ---------- */
 html.look-luxe .lx-head { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(.9rem, 2vw, 1.5rem) var(--lx-pad); transition: background-color .5s var(--lx-ease), padding .5s var(--lx-ease), backdrop-filter .5s; }
 html.look-luxe .lx-head.solid { background: rgba(4, 19, 12, .86); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); padding-block: .75rem; }
-html.look-luxe .draft ~ .lx-head:not(.past) { top: var(--lx-draft, 0px); }
 html.look-luxe .lx-logo img { height: clamp(2rem, 3.2vw, 2.6rem); width: auto; display: block; }
 html.look-luxe .lx-logo img.c { display: none; }
 /* الشريط الشفاف الداكن مع القائمة الأفقية */
@@ -634,7 +632,7 @@ html.look-luxe .site .skip, html.look-luxe .site .skip:hover { z-index: 80; colo
 }
 
 /* ---------- الواجهة: «الآن في النادي» على حافة الفيديو ---------- */
-html.look-luxe .lx-pin { display: grid; grid-template-rows: 1fr auto; row-gap: clamp(1.75rem, 5vh, 3.5rem); padding: 7rem var(--lx-pad) calc(clamp(1.25rem, 3.5vh, 2.25rem) + var(--lx-draft, 0px)); }
+html.look-luxe .lx-pin { display: grid; grid-template-rows: 1fr auto; row-gap: clamp(1.75rem, 5vh, 3.5rem); padding: 7rem var(--lx-pad) calc(clamp(1.25rem, 3.5vh, 2.25rem)); }
 html.look-luxe .lx-pin .lx-copy { position: static; align-self: end; min-width: 0; }
 html.look-luxe .lx-pin .lx-title { font-size: clamp(2.9rem, min(1.4rem + 6.4vw, 15vh), 7.6rem); }
 html.look-luxe .lx-pin .now-box { width: 100%; max-width: none; margin: 0; gap: .5rem; padding: 1.25rem 0 0; background: none; border: 0; border-top: 1px solid rgba(211, 230, 190, .35); color: #fff; }
@@ -647,7 +645,7 @@ html.look-luxe .site .now-box :is(.now-l, .addcal summary, .now-a a:not(.btn)) {
 html.look-luxe .site .now-box .now-l:hover { color: var(--citrus); }
 html.look-luxe.dm .lx-veil { background: linear-gradient(to top, var(--lx-ink) 0%, rgba(4, 19, 12, .8) 38%, rgba(4, 19, 12, .55) 66%, rgba(4, 19, 12, .7) 100%); }
 @media (max-width: 720px) {
-  html.look-luxe .lx-pin { min-height: 0; row-gap: 1.25rem; padding: 4.5rem var(--lx-pad) calc(5.25rem + var(--lx-draft, 0px) + env(safe-area-inset-bottom, 0px)); }
+  html.look-luxe .lx-pin { min-height: 0; row-gap: 1.25rem; padding: 4.5rem var(--lx-pad) calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
   html.look-luxe .lx-pin .lx-title { font-size: clamp(2.4rem, min(13.5vw, 8.4vh), 3.6rem); }
   html.look-luxe .lx-pin .now-box { padding-top: .9rem; gap: .35rem; }
   html.look-luxe .lx-pin .now-t p { font-size: .95rem; }

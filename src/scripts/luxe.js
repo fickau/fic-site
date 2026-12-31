@@ -8,13 +8,9 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(pointer: fine)').matches;
   var head = document.querySelector('[data-lx-head]');
-  var draft = document.querySelector('.site > .draft');
-  if (draft) root.style.setProperty('--lx-draft', draft.offsetHeight + 'px');
   // الصفحات بلا واجهة داكنة: الرأس داكن من أول
   var darkTop = !!document.querySelector('.lx-hero, .lx-ahero, .pagehead');
   if (head && !darkTop) head.classList.add('solid', 'keep');
-  // الرأس ينزل تحت شريط «نسخة أولية» لين يعدّيه الزائر
-  var dh = draft ? draft.offsetHeight : 0;
   // القائمة الأفقية: في الرئيسية تظهر أول ما يصغر الفيديو (طلب ربى)، وفي غيرها بعد الواجهة الداكنة
   var pinned = !!document.querySelector('.lx-hero');
   // في الرئيسية الواجهة ثابتة، فالمقياس هو الطبقة اللي تمشي فوقها
@@ -24,19 +20,19 @@
   var tone = function () { return document.querySelector('.site').getAttribute('data-tone') || ''; };
   var past = function () {
     if (!head) return;
-    head.classList.toggle('past', window.scrollY > dh);
-    if (!root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? /light|paper/.test(tone()) || (over ? over.getBoundingClientRect().top < window.innerHeight * 0.15 : hero.getBoundingClientRect().bottom < window.innerHeight * 0.15) || (!pinned && window.scrollY > dh + 24) : true); // وفوق الفاتح يغمق على طول
+    head.classList.toggle('past', window.scrollY > 0);
+    if (!root.classList.contains('lx-locked')) head.classList.toggle('solid', hero ? /light|paper/.test(tone()) || (over ? over.getBoundingClientRect().top < window.innerHeight * 0.15 : hero.getBoundingClientRect().bottom < window.innerHeight * 0.15) || (!pinned && window.scrollY > 24) : true); // وفوق الفاتح يغمق على طول
     // في الرئيسية: أول ما توصل الطبقة لأعلى الشاشة. وفي غيرها: بعد الواجهة الداكنة
     var white = !mark || (over ? mark.getBoundingClientRect().top <= head.offsetHeight : mark.getBoundingClientRect().bottom <= head.offsetHeight);
     head.classList.toggle('white', white && (!nav || nav.hidden));
     root.style.setProperty('--lx-headh', head.offsetHeight + 'px');
   };
-  window.addEventListener('scroll', past, { passive: true }); window.addEventListener('resize', function () { dh = draft ? draft.offsetHeight : 0; past(); });
+  window.addEventListener('scroll', past, { passive: true }); window.addEventListener('resize', past);
 
   // ---------- القائمة ----------
   var btn = head && head.querySelector('.lx-menu'), nav = document.getElementById('lx-nav'), lenis = null, back = null;
   // على الجوال الزر الظاهر هو زر الشريط السفلي (.dock-m)، وزر الرأس مخفي
-  var dockM = document.querySelector('.dock .dock-m'), behind = [].slice.call(document.querySelectorAll('.site > .draft, #main, .site .foot'));
+  var dockM = document.querySelector('.dock .dock-m'), behind = [].slice.call(document.querySelectorAll('#main, .site .foot'));
   var seen = function (el) { return el && el.getClientRects().length > 0; };
   past();
   if (head && window.ResizeObserver) new ResizeObserver(function () { root.style.setProperty('--lx-headh', head.offsetHeight + 'px'); }).observe(head);

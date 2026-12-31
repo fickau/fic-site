@@ -62,8 +62,6 @@ html .site :is(#lx-nav, #cr-nav, #rs-nav, #ln-nav, #br-nav, #side):focus { outli
 .skip:focus { top: 8px; }
 
 /* شريط النسخة الأولية */
-.draft { background: var(--citrus); color: var(--on-citrus); font-size: .875rem; font-weight: 500; }
-.draft .wrap { padding-block: 6px; }
 
 /* الرأس */
 
@@ -758,7 +756,6 @@ html.lb-open { overflow: hidden; }
 .site.en .board.live::after { transform-origin: left; }
 
 /* اختيار الشكل في شريط المعاينة */
-.draft .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.5rem; }
 
 /* v2.3: من مراجعة إرشادات الواجهات */
 .dm { color-scheme: dark; }
@@ -918,7 +915,7 @@ html.no-motion::view-transition-group(*), html.no-motion::view-transition-old(*)
   *, *::before, *::after { background: transparent !important; color: #1B1B1B !important; box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
   *:not(.vh) { clip-path: none !important; }
   html, body { background: #fff !important; }
-  .skip, .draft, .foot, .dock, .skel, .rb, .sharebar, .btn, form, video, dialog.lb, .crumbs, .pagehead .rise { display: none !important; }
+  .skip, .foot, .dock, .skel, .rb, .sharebar, .btn, form, video, dialog.lb, .crumbs, .pagehead .rise { display: none !important; }
   /* من الرأس يبقى شعار النادي فقط (يُطبع كصورة عادية، فلا يتأثر بخيار «طباعة الخلفيات»)، والباقي من قائمة وأزرار يختفي */
 
   .site { padding-bottom: 0 !important; }

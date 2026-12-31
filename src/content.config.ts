@@ -197,7 +197,7 @@ const partners = defineCollection({
 const site = defineCollection({
   loader: siteLoader,
   schema: z.object({
-    showDraftBanner: z.boolean().default(false),
+    preview: z.boolean().default(false), // نسخة المعاينة: شريط المؤشرات يظهر حتى لو العدد قديم (Market.astro)
     social: z.object({ x: z.string().optional(), instagram: z.string().optional(), tiktok: z.string().optional(), linkedin: z.string().optional() }).default({}),
     newsletterSignupUrl: z.string().optional(),
     contactFormUrl: z.string().optional(),
@@ -234,7 +234,8 @@ const members = defineCollection({
   loader: yaml('members'),
   schema: z.object({
     names: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
-    // مجسم العضو بشماغ أو بعباءة: من كشف الشطرين فقط، ولا يُقدَّر من الاسم. ومن ليس في القائمتين مجسمه محايد
+    // عضوات شطر الطالبات: مجسمهن بحجاب وعباءة. من كشف الشطرين فقط، ولا يُقدَّر من الاسم
+    women: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
     // أسماء من الكشف لها بطاقة في الهيكلة وما انطابقت تلقائيًا (تشابه أسماء): تُستثنى من الحشد. انظر src/lib/members.ts
     hide: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
   }),

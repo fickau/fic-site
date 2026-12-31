@@ -286,7 +286,7 @@ export default config({
       path: 'src/content/site/index',
       format: { data: 'yaml' },
       schema: {
-        showDraftBanner: fields.checkbox({ label: 'إظهار شريط «نسخة أولية»', defaultValue: false }),
+        preview: fields.checkbox({ label: 'نسخة معاينة', description: 'مفعّلة: يظهر شريط مؤشرات السوق حتى لو العدد قديم. مطفأة: يظهر 14 يومًا فقط بعد كل عدد.', defaultValue: false }),
         social: fields.object({ x: fields.url({ label: 'حساب X' }), instagram: fields.url({ label: 'حساب إنستقرام' }), tiktok: fields.url({ label: 'حساب تيك توك' }), linkedin: fields.url({ label: 'حساب لينكدإن' }) }, { label: 'حسابات النادي' }),
         newsletterSignupUrl: fields.url({ label: 'رابط الاشتراك بالبريد في النشرة' }),
         contactFormUrl: fields.url({ label: 'رابط نموذج التواصل' }),
@@ -300,6 +300,7 @@ export default config({
       format: { data: 'yaml' },
       schema: {
         names: fields.text({ label: 'الأسماء، كل اسم في سطر', description: 'بموافقة أصحابها فقط. من له بطاقة في الهيكلة يُستثنى من الحشد تلقائيًا. لو فاضية يظهر مثال.', multiline: true }),
+        women: fields.text({ label: 'عضوات شطر الطالبات، كل اسم في سطر', description: 'لمجسمات «أعضاء النادي». انسخ الاسم كما هو في القائمة فوق. من كشف العضوية فقط، بلا تقدير من الاسم.', multiline: true }),
         hide: fields.text({ label: 'أسماء تُستثنى يدويًا، كل اسم في سطر', description: 'للأسماء المتشابهة فقط: اكتب الاسم كما هو في القائمة فوق لمن له بطاقة في الهيكلة وما استُثني تلقائيًا.', multiline: true }),
       },
     }),

@@ -1,4 +1,4 @@
-/* قطع مشتركة: البحث، التنبيه، الأرقام المتحركة، وشريط «نسخة أولية». */
+/* قطع مشتركة: البحث، التنبيه، الأرقام المتحركة. */
 
 /* زر «عرض الكل» تحت القوائم الطويلة (src/scripts/tabs.js) */
 .more-row { margin: 1.5rem 0 0; }
@@ -67,12 +67,4 @@ html.srch-on { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
 
   .odo-r { transition: none; }
-}
-
-/* شريط «نسخة أولية» (Base.astro) */
-.draft .wrap > span { flex: 1 1 0; min-width: 0; }
-@media (max-width: 900px) {
-  .draft .wrap { gap: 2px .75rem; }
-  .draft { font-size: .8125rem; }
-  .draft .wrap > span { font-size: .75rem; line-height: 1.45; }
 }

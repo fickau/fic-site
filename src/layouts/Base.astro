@@ -42,7 +42,6 @@ const [news, events, articles] = await Promise.all([getCollection('news'), getCo
 const settings = (await getEntry('site', 'index'))?.data;
 // للموقع شكل واحد: «الدمج الكلي» (قرار عبدالرحمن، 31 ديسمبر). الأصناف الثلاثة تقرأها ملفات التنسيق.
 const htmlClass = 'lk-alt look-luxe mix-all';
-const hasSamples = [...events, ...articles].some((e) => e.data.title.startsWith('(مثال)'));
 const social = [
   { l: 'منصة X', u: settings?.social.x },
   { l: 'إنستقرام', u: settings?.social.instagram },
@@ -149,7 +148,6 @@ const fontCss = `
       </script>
       <a class="skip" href="#main">{T.skip}</a>
       <div class="mx-line" aria-hidden="true"><i></i></div>
-      {settings?.showDraftBanner && <div class="draft"><div class="wrap"><span>نسخة أولية للمعاينة. المحتوى من ملفات النادي، وما ينقص معلَّم بإطار متقطع.{hasSamples && ' كل ما كُتب عليه «(مثال)» محتوى تجريبي لعرض الشكل فقط.'}</span></div></div>}
         <header class="lx-head" data-lx-head>
           <a class="lx-logo" href={page('', path)}><img class="w" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /><img class="c" src={asset('brand/club_horizontal_color.png', path)} alt="" width="520" height="144" /></a>
           {/* القائمة الأفقية ظاهرة من أول لحظة، حتى فوق الفيديو (ملاحظة حازم، 29 ديسمبر) */}
