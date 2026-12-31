@@ -23,9 +23,9 @@ const [a, b] = l?.mark && l.quote.includes(l.mark) ? [l.quote.slice(0, l.quote.i
 <style>
   .ldr { direction: rtl; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); align-items: end; background: var(--ldr-bg, var(--card)); overflow: clip; }
   .ldr-s { position: relative; align-self: stretch; display: flex; align-items: flex-end; justify-content: flex-start; padding-top: clamp(1.5rem, 4vw, 3.5rem); min-width: 0; }
-  /* الضوء: دائرة خضراء واسعة خلف الكتفين، تخف لين تختفي قبل أي حد */
-  .ldr-s::before { content: ""; position: absolute; z-index: -1; inset: -12% -18% -30%; background: radial-gradient(closest-side at 52% 58%, var(--ldr-a, var(--pastel)), color-mix(in srgb, var(--ldr-a, var(--pastel)) 45%, transparent) 48%, transparent); }
-  .ldr-s img { -webkit-mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / .35) 9%, #000 26%); mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / .35) 9%, #000 26%); }
+  /* الضوء: دائرة خضراء واسعة خلف الكتفين. قناعها يخففها لين تختفي قبل طرف القسم، فما يبان خط من تحت (ملاحظة عبدالرحمن، 31 ديسمبر) */
+  .ldr-s::before { content: ""; position: absolute; z-index: -1; inset: -12% -18% 0; background: radial-gradient(closest-side at 52% 50%, var(--ldr-a, var(--pastel)), color-mix(in srgb, var(--ldr-a, var(--pastel)) 45%, transparent) 48%, transparent); -webkit-mask-image: linear-gradient(to top, transparent 4%, rgb(0 0 0 / .3) 20%, #000 48%); mask-image: linear-gradient(to top, transparent 4%, rgb(0 0 0 / .3) 20%, #000 48%); }
+  .ldr-s img { -webkit-mask-image: linear-gradient(to top, transparent 1%, rgb(0 0 0 / .1) 9%, rgb(0 0 0 / .4) 20%, rgb(0 0 0 / .8) 32%, #000 42%); mask-image: linear-gradient(to top, transparent 1%, rgb(0 0 0 / .1) 9%, rgb(0 0 0 / .4) 20%, rgb(0 0 0 / .8) 32%, #000 42%); }
   .ldr img { display: block; width: min(100%, 42rem); height: auto; margin: 0; }
   figure { margin: 0; align-self: center; padding-block: clamp(2.5rem, 5vw, 5rem); padding-inline: clamp(1.25rem, 3.5vw, 4rem) clamp(1.25rem, 5vw, 6rem); }
   :global(html[lang="en"]) figure { direction: ltr; } :global(html[lang="en"]) figure blockquote p { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
