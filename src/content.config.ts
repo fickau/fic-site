@@ -148,7 +148,7 @@ const events = defineCollection({
     image: z.string().optional(),
     wide: z.string().nullish(), // نسخة عرضية من إعلان طولي: تظهر في البطاقات والألبوم، والإعلان الكامل في صفحة الفعالية
     clip: z.string().nullish(),
-    feature: z.number().int().positive().nullish(), // برنامج بارز أول صفحة «برامجنا والأخبار»، بترتيب الرقم
+    feature: z.number().int().positive().nullish(), // برنامج بارز في صفحة «البرامج والأخبار»: الذي له series أولها، وغيره (ركن النادي) آخرها
     series: z.string().nullish(), // اسم البرنامج أو السلسلة، مثل «مكسب»
     seriesAbout: z.string().nullish(), // وش هي السلسلة
     low: z.boolean().default(false), // ينزل آخر قسمه فلا يظهر في الواجهة
@@ -235,6 +235,9 @@ const members = defineCollection({
   loader: yaml('members'),
   schema: z.object({
     names: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
+    // مجسم العضو بشماغ أو بعباءة: من كشف الشطرين فقط، ولا يُقدَّر من الاسم. ومن ليس في القائمتين مجسمه محايد
+    men: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
+    women: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
     // أسماء من الكشف لها بطاقة في الهيكلة وما انطابقت تلقائيًا (تشابه أسماء): تُستثنى من الحشد. انظر src/lib/members.ts
     hide: z.union([z.string(), z.array(z.string())]).nullish().transform((v) => (Array.isArray(v) ? v : (v ?? '').split('\n')).map((n) => n.trim()).filter(Boolean)),
   }),

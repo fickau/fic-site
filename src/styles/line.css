@@ -245,7 +245,7 @@ html.look-line .site.t-modern .pagehead .wrap { background: none; overflow: visi
 html.look-line:not(.ln-js) .site.t-modern .pagehead .wrap { padding-bottom: 4.75rem; }
 /* الرأس مع جافاسكربت: الخط الحي (line.js) يصعد بجنب العنوان وينزل مع الهامش. الرسم الثابت تحته لمن بلا جافاسكربت */
 html.look-line.ln-js .ln-fl, html.look-line.ln-js .site .pagehead:not(.nf) .wrap::after { display: none; }
-html.look-line .pagehead .wrap::before, html.look-line .pagehead :is(.rise, .rise-run, .rise-dot) { display: none; }
+html.look-line .pagehead .wrap::before, html.look-line .pagehead :is(.rise, .rise-run) { display: none; }
 html.look-line .pagehead .title { font-family: var(--text); font-size: clamp(2.5rem, 1.6rem + 4.2vw, 5.5rem); line-height: 1.25; max-width: 18em; color: var(--head); }
 html.look-line .pagehead .title .tw { display: none; } html.look-line .pagehead .title .tp { display: inline; }
 html.look-line .site .pagehead :is(p, .crumbs, .crumbs a, .crumbs .here) { color: var(--muted); } html.look-line .site .pagehead .crumbs a:hover { color: var(--head); }
@@ -321,8 +321,6 @@ html.look-line .site main .logo-idea { padding: 2rem 0 0; } html.look-line .eq i
 html.look-line .site main .founders { gap: 0 clamp(1.5rem, 3vw, 3rem); }
 /* الفريق: كل قسم سطر على الخط، لا صندوق */
 html.look-line .site .pp-jump { background: none; border: 0; box-shadow: none; } html.look-line .site .pp-jump ul { background: var(--paper) content-box; }
-html.look-line .site .pp-unit { background: none; border: 0; border-top: 1px solid var(--ln-hair); border-radius: 0; box-shadow: none; padding: 1.25rem 0 1.75rem; }
-html.look-line .site .pp-unit h4 { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); color: var(--head); }
 html.look-line .site .pp-sec { background: none; }
 /* الفعاليات والأخبار والنشرة والمعرفة: قوائم على شعرات، والعنوان هو الكبير */
 html.look-line .site main .ev h3, html.look-line .site main .kc h3 { font-size: clamp(1.1875rem, 1.1rem + .5vw, 1.5rem); line-height: 1.5; }

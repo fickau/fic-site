@@ -5,18 +5,19 @@ import { getCollection } from 'astro:content';
 import { page, isCurrent } from './url';
 
 /** h: مكان داخل الصفحة (مثل #meetings). all: اسم صفحة القسم نفسه داخل قائمته المنسدلة، لو يختلف عن اسم القسم */
-export type NavLink = { t: string; l: string; h?: string; all?: string; tag?: string };
+export type NavLink = { t: string; l: string; h?: string; all?: string };
 export type NavItem = NavLink & { sub: NavLink[] };
 
 const HOME: NavLink = { t: '', l: 'الرئيسية' };
 /** «وين أنت على الخط؟»: آخر قائمة الجوال والتذييل، وما هي قسم رئيسي */
 export const quizLink: NavLink = { t: 'quiz', l: 'أين أنت على الخط؟' };
-// اسم صفحتي الفعاليات والمعرفة في كل الأشكال «برامجنا والأخبار» و«الأبحاث» مثل «فخم» (قرار المالك 27 ديسمبر)
+// اسم صفحتي الفعاليات والمعرفة في كل الأشكال «البرامج والأخبار» و«الأبحاث» مثل «فخم» (قرار المالك 27 ديسمبر)
+// أقسام صفحة البرامج بترتيب حازم (31 ديسمبر): مكسب، اللقاءات، البرامج، المبادرات، ركن النادي.
 // أول رابط في كل مجموعة هو الأب، والباقي داخله. القسم اللي ما فيه محتوى ما يظهر، ولو كان الأب ياخذ مكانه أول واحد بعده.
 const GROUPS: NavLink[][] = [
   [HOME],
   [{ t: 'about', l: 'من نحن' }, { t: 'team', l: 'الفريق' }, { t: 'story', l: 'كيف بدأنا' }],
-  [{ t: 'events', l: 'برامجنا والأخبار', all: 'كل الفعاليات' }, { t: 'events', h: '#meetings', l: 'اللقاءات' }, { t: 'events', h: '#programs', l: 'البرامج' }, { t: 'news', l: 'الأخبار' }, { t: 'albums', l: 'الألبومات' }],
+  [{ t: 'events', l: 'البرامج والأخبار', all: 'كل الفعاليات' }, { t: 'events', h: '#maksab-al-saleh', l: 'مكسب' }, { t: 'events', h: '#meetings', l: 'اللقاءات' }, { t: 'events', h: '#programs', l: 'البرامج' }, { t: 'events', h: '#initiatives', l: 'المبادرات' }, { t: 'events', h: '#club-booth', l: 'ركن النادي' }, { t: 'news', l: 'الأخبار' }, { t: 'albums', l: 'الألبومات' }],
   [{ t: 'knowledge', l: 'الأبحاث' }, { t: 'newsletter', l: 'النشرة الأسبوعية' }],
   [{ t: 'membership', l: 'العضويات' }],
   [{ t: 'contact', l: 'التواصل والشراكات' }],
@@ -24,23 +25,22 @@ const GROUPS: NavLink[][] = [
 // أسماء القائمة الجانبية في «قمة داكنة» و«الورقة» حرفيًا من مواصفة الشكل
 export const SIDE_NAMES: Record<string, string> = { knowledge: 'مكتبة المعرفة', team: 'الهيكل التنظيمي' };
 
-/** وسم بند «العضويات»: «مغلق» ما دامت العضوية الأساسية مغلقة. البند نفسه يبقى في مكانه دائمًا */
-async function tagOf(): Promise<(n: NavLink) => NavLink> {
-  const open = (await getCollection('membership')).some((m) => m.data.code === 'STD' && m.data.open);
-  return (n) => (n.t === 'membership' && !n.h && !open ? { ...n, tag: 'مغلق' } : n);
-}
-
 async function filled() {
   const [events, news, articles] = await Promise.all([getCollection('events'), getCollection('news'), getCollection('articles')]);
-  const has: Record<string, boolean> = { events: events.length > 0, news: news.length > 0, knowledge: articles.length > 0 };
-  return (n: NavLink) => has[n.t] ?? true;
+  const kind = (...k: string[]) => events.some((e) => !e.data.feature && k.includes(e.data.kind));
+  const has: Record<string, boolean> = {
+    events: events.length > 0, news: news.length > 0, knowledge: articles.length > 0,
+    'events#meetings': kind('meeting'), 'events#programs': kind('course', 'workshop'), 'events#initiatives': kind('initiative'),
+  };
+  // قسم داخل صفحة يظهر لو فيه محتوى: قسم بنوعه، أو برنامج بارز بملفه
+  return (n: NavLink) => (n.h ? has[n.t + n.h] ?? events.some((e) => `#${e.id}` === n.h) : has[n.t] ?? true);
 }
 
 /** القائمة المجموعة: الأقسام الرئيسية، وداخل كل واحد صفحاته. names: أسماء خاصة بشكل معيّن */
 export async function siteNav(names: Record<string, string> = {}): Promise<NavItem[]> {
-  const shown = await filled(), tag = await tagOf();
+  const shown = await filled();
   return GROUPS.flatMap((g) => {
-    const [top, ...sub] = g.filter(shown).map((n) => tag({ ...n, l: names[n.t] ?? n.l }));
+    const [top, ...sub] = g.filter(shown).map((n) => ({ ...n, l: names[n.t] ?? n.l }));
     return top ? [{ ...top, sub }] : [];
   });
 }

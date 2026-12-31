@@ -19,7 +19,7 @@ const tracks = (await getCollection('membership')).filter((t) => !only || only.i
       {/* التقديم من نموذج Google خارجي: الزر يظهر لما تكون العضوية مفتوحة ومعها رابط النموذج (formUrl) */}
       {t.open && t.formUrl
         ? <a class="btn" href={t.formUrl} rel="noopener">قدّم على {t.name}</a>
-        : <span class="state">التقديم مغلق حاليًا</span>}
+        : <span class="state shut">التقديم مغلق حاليًا</span>}
     </article>
   ))}
 </div>

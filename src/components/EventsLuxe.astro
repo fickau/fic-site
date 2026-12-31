@@ -1,12 +1,11 @@
 ---
-// «برامجنا والأخبار» في شكل «فخم» (طلب ربى 24 ديسمبر): إعلان أقرب برنامج، ثم التسجيل المبكر، ثم «اللقاءات» و«البرامج» و«الزيارات» (قرار اجتماع 24 ديسمبر)، ثم ألبوم اللقاءات.
+// «البرامج والأخبار» في شكل «فخم» (طلب ربى 24 ديسمبر): إعلان أقرب برنامج، ثم التسجيل المبكر، ثم «اللقاءات» و«البرامج» و«المبادرات» و«الزيارات»، ثم ركن النادي.
 // يقرأ من «الفعاليات» و«إعلانات الواجهة» فقط. برنامج قادم وتسجيله مفتوح (registrationOpen وregisterUrl) ينزل تذكرة في «التسجيل المبكر» من نفسه.
 // المحتوى مطابق لصفحة باقي الأشكال (طلب المالك 26 ديسمبر): بلا بطاقات «(مثال)»، وبلا فعاليات قادمة تظهر نفس الحالة الفاضية، ولكل فعالية نفس الحقول (الحالة، التاريخ مع الوقت، المكان، الضيف).
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import HeadLuxe from './HeadLuxe.astro';
 import JumpLuxe from './JumpLuxe.astro';
-import FilmLuxe from './FilmLuxe.astro';
 import Spotlight from './Spotlight.astro';
 import Dated from './Dated.astro';
 import { loadEvents, type EventItem } from '../lib/events';
@@ -26,13 +25,15 @@ const href = (l: string) => (/^https?:/.test(l) ? l : page(l, path));
 const early = upcoming.filter((e) => e.registrationOpen && e.registerUrl);
 const other = upcoming.filter((e) => e !== next && !early.includes(e));
 const line = (e: EventItem) => [evDate(e), e.time, e.place].filter(Boolean) as string[];
-// البارزة أول الصفحة (ملاحظة حازم: «مكسب» ثم «رياديون»)، وما تتكرر في أقسامها
+// ترتيب الصفحة من حازم (31 ديسمبر): مكسب، اللقاءات، البرامج، المبادرات، ركن النادي. البارزة (feature): البرنامج (له series) أول الصفحة، وركن النادي آخرها، وما تتكرر في أقسامها
 const top = past.filter((e) => e.feature).sort((a, b) => a.feature! - b.feature!);
+const first = top.filter((e) => e.series), last = top.filter((e) => !e.series);
 // أقسام الفعاليات السابقة: نفس أقسام باقي الأشكال (src/pages/events.astro)
 const groups = [
   { id: 'soon', h: 'برامج قادمة', l: other },
   { id: 'meetings', h: 'اللقاءات', l: past.filter((e) => !e.feature && e.kind === 'meeting') },
   { id: 'programs', h: 'البرامج', l: past.filter((e) => !e.feature && ['course', 'workshop'].includes(e.kind)) },
+  { id: 'initiatives', h: 'المبادرات', l: past.filter((e) => !e.feature && e.kind === 'initiative') },
   { id: 'visits', h: 'الزيارات', l: past.filter((e) => !e.feature && e.kind === 'visit') },
 ].filter((g) => g.l.length > 0);
 const live = Boolean(process.env.SITE_URL);
@@ -40,10 +41,10 @@ const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, '
 const day = (d: Date) => String(d.getUTCDate());
 const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
 ---
-<Base title="برامجنا والأخبار" description="برامج وورش نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: أقرب برنامج، والتسجيل المبكر، والبرامج السابقة.">
-  <HeadLuxe id="lx-et" text="برامجنا والأخبار" stretched="برامجنـــا والأخبـــار" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." img="images/photos/investment-step/image.jpg" alt="ضيف يتحدث للحضور في لقاء «خطوتك الاستثمارية»" />
+<Base title="البرامج والأخبار" description="برامج وورش نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: أقرب برنامج، والتسجيل المبكر، والبرامج السابقة.">
+  <HeadLuxe id="lx-et" text="البرامج والأخبار" stretched="البرامـــج والأخبـــار" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." img="images/photos/investment-step/image.jpg" alt="ضيف يتحدث للحضور في لقاء «خطوتك الاستثمارية»" />
 
-  <JumpLuxe items={[...(early.length > 0 ? [{ id: 'early', t: 'التسجيل المبكر' }] : []), ...top.map((e) => ({ id: e.slug, t: e.series ?? e.title.match(/«(.+?)»/)?.[1] ?? e.title })), ...groups.map((g) => ({ id: g.id, t: g.h })), { id: 'album', t: 'الألبوم' }]} />
+  <JumpLuxe items={[...(early.length > 0 ? [{ id: 'early', t: 'التسجيل المبكر' }] : []), ...first.map((e) => ({ id: e.slug, t: e.series! })), ...groups.map((g) => ({ id: g.id, t: g.h })), ...last.map((e) => ({ id: e.slug, t: e.title }))]} />
 
   {(next || ad) && (
     <section class="lx-near" aria-label="أقرب برنامج" data-lx-tone="deep">
@@ -92,7 +93,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
   </section>
   )}
 
-  <Spotlight list={top} />
+  <Spotlight list={first} />
 
   {groups.map((g) => (
     <section class="lx-sec lx-past" id={g.id} aria-labelledby={`lx-${g.id}`} data-lx-tone="dark">
@@ -124,12 +125,13 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
     </section>
   ))}
 
-  <FilmLuxe photos />
+  {/* مكان الألبوم (حازم، 31 ديسمبر): ركن النادي، وصفحة «كل الألبومات» رابطها تحته */}
+  <Spotlight list={last} />
 
   <section class="lx-feed" aria-label="تقويم النادي والأخبار" data-lx-tone="dark">
     <div class="lx-wrap">
       <p>{upcoming.length === 0 && <strong>لا توجد فعاليات قادمة معلنة حاليًا. </strong>}اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.</p>
-      <p class="a"><a class="lx-more" href={feed}>اشترك في تقويم النادي</a>{xUrl && <a class="lx-more" href={xUrl} rel="noopener">تابع النادي على X</a>}<a class="lx-more" href={page('news', path)}>أخبار النادي</a></p>
+      <p class="a"><a class="lx-more" href={feed}>اشترك في تقويم النادي</a>{xUrl && <a class="lx-more" href={xUrl} rel="noopener">تابع النادي على X</a>}<a class="lx-more" href={page('news', path)}>أخبار النادي</a><a class="lx-more" href={page('albums', path)}>كل الألبومات</a></p>
     </div>
   </section>
   <Dated />

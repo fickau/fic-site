@@ -4,7 +4,6 @@
 import Base from '../layouts/Base.astro';
 import Dated from '../components/Dated.astro';
 import Icon from '../components/Icon.astro';
-import Faq from '../components/Faq.astro';
 import Grow from '../components/Grow.astro';
 import Film from '../components/FilmModern.astro';
 import Quotes from '../components/Quotes.astro';
@@ -137,19 +136,6 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
 
   <Quotes />
 
-  {about.faq.length > 0 && (
-    <section class="m-sec top0" id="faq">
-      <div class="wrap m-faq">
-        <div class="m-intro">
-          <h2 class="m-h2">أسئلة شائعة</h2>
-          <p class="m-lead">ألم تجد إجابتك؟</p>
-          <a class="m-go" href={page('contact', path)}>راسل النادي</a>
-        </div>
-        <Faq more={3} />
-      </div>
-    </section>
-  )}
-
   <section class="m-end">
     <div class="m-endp" data-rv="scale">
       <h2 class="title" aria-label="للتعاون مع النادي"><span aria-hidden="true" class="tw">للتعـــاون مع النـــادي</span><span aria-hidden="true" class="tp">للتعاون مع النادي</span></h2>
@@ -202,13 +188,6 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   .m-tracks :global(.track .cnt b) { font-size: 1.375rem; }
   .m-after { margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: .7rem; }
 
-  /* أسئلة شائعة: خطوط فاصلة بدل الصناديق */
-  .m-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2rem 4rem; align-items: start; }
-  .m-faq :global(.faq) { gap: 0; max-width: none; border-top: 1px solid var(--line); }
-  .m-faq :global(.faq details) { background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); }
-  .m-faq :global(.faq summary) { padding: 1.2rem 0; font-size: 1.125rem; }
-  .m-faq :global(.faq details p) { padding: 0 0 1.3rem; color: var(--muted); }
-
   /* الختام */
   .m-end { padding: 0 12px clamp(1.5rem, 1rem + 2vw, 3rem); }
   .m-endp { color: var(--white); background: radial-gradient(90% 140% at 50% 120%, #0B7F52 0%, var(--emerald) 55%, #03381F 100%); padding: clamp(3rem, 2rem + 5vw, 5.5rem) 1.25rem; display: grid; gap: 1.1rem; justify-items: center; text-align: center; }
@@ -216,10 +195,9 @@ const ideas = ideasOn(); // لوحة الشهر وإعلان الواجهة: ف�
   .m-endp p { margin: 0; max-width: 34rem; color: rgba(255, 255, 255, .9); font-size: 1.125rem; }
   .m-endp .actions { justify-content: center; margin-top: .4rem; }
 
-  @media (max-width: 960px) { .m-split, .m-faq { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 960px) { .m-split { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 720px) {
     .m-hero { padding: 8px 8px 0; } .m-end { padding: 0 8px 1.5rem; }
-    .m-panel :global(.rise-dot) { display: none; }
     .m-vol { gap: 4px; padding-inline: 10px; }
     .m-vol i:nth-child(2n) { display: none; }
     .m-endp { padding-block: 2.75rem; }

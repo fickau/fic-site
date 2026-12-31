@@ -185,7 +185,7 @@
       var line = rtl ? wr.r - gp - pad : gp + pad, near = function (e) { var r = e.getBoundingClientRect(), x = (rtl ? r.right : r.left) - H.left; return e.offsetParent && r.width > 1 && Math.abs(x - line) < (small ? 30 : 60) && !e.closest('dialog, .ln-nx, .pagehead'); };
       var mid1 = function (e) { var lh = parseFloat(getComputedStyle(e).lineHeight) || e.offsetHeight; return still(e) + Math.min(lh, e.offsetHeight) / 2 + (parseFloat(getComputedStyle(e).paddingTop) || 0); };
       var at = all('h2:not(.vh), .pp-h, .qz-n', host).filter(near).map(function (e) { return { y: mid1(e), e: e, big: 1 }; });
-      all('.st-ch, .st-close, .pp-unit h4, .archive li, .ev h3, .kc h3, .prog h3, .track h3, .items li, .founders .fn, .qz-four h3, .alb b, .kv h3, .corner h3, .leaders .ln, .mc h4, .st-ask', host).filter(near).forEach(function (e) { at.push({ y: mid1(e), e: e }); });
+      all('.st-ch, .st-close, .uc-u h3, .archive li, .ev h3, .kc h3, .prog h3, .track h3, .items li, .founders .fn, .qz-four h3, .alb b, .kv h3, .corner h3, .leaders .ln, .mc h4, .st-ask', host).filter(near).forEach(function (e) { at.push({ y: mid1(e), e: e }); });
       at.sort(function (m, n) { return m.y - n.y || (n.big || 0) - (m.big || 0); });
       var y0 = v[v.length - 1].y + 12, gap = small ? 34 : 56, lastBig = null;
       at = at.filter(function (m, i) { // لا نرسم علامتين متلاصقتين، والعنوان يغلب ما قربه

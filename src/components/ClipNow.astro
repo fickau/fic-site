@@ -1,0 +1,14 @@
+---
+// مقطع اللقاء يشتغل من نفسه أول ما ينفتح (صفحة الفعالية، واللقطة المختارة في شريط اللقاءات). صامت ويعيد، وله زر إيقاف (WCAG 2.2.2). الحركة في src/scripts/clips.js.
+// المكان اللي ينحط فيه عليه data-clip-host وposition: relative.
+import { asset } from '../lib/url';
+interface Props { src: string }
+const path = Astro.url.pathname;
+---
+<video class="clip" data-clip={asset(Astro.props.src, path)} data-clip-now muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+<button class="clip-b" type="button" data-clip-btn data-stop="أوقف المقطع" data-play="شغّل المقطع" aria-label="أوقف المقطع" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M8 5v14l11-7Z" /><path class="s" d="M7 5h3.6v14H7ZM13.4 5H17v14h-3.6Z" /></svg></button>
+<style is:global>
+  .site .clip-b { position: absolute; z-index: 3; bottom: .9rem; left: .9rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: var(--emerald); color: var(--white); cursor: pointer; } .site .clip-b[hidden] { display: none; }
+  .site .clip-b:hover { background: var(--citrus); color: var(--on-citrus); }
+  .clip-b svg { width: 1.35rem; height: 1.35rem; fill: currentColor; } .clip-b[aria-pressed="true"] .p, .clip-b[aria-pressed="false"] .s { display: none; }
+</style>

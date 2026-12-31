@@ -1,11 +1,12 @@
 ---
-// الترتيب من حازم (29 ديسمبر): مين النادي، الرؤية، الرسالة، الأهداف، القيم، ثم قيادة النادي على طول، ثم قادة الأقسام واللجان. وصور اللقاءات في آخر الصفحة.
+// الترتيب من حازم (29 ديسمبر): مين النادي، الرؤية، الرسالة، الأهداف، القيم، ثم قيادة النادي على طول، ثم قادة الأقسام واللجان، ثم أعضاء النادي. وصور اللقاءات في آخر الصفحة.
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
 import Photos from '../components/Photos.astro';
 import Pillars from '../components/Pillars.astro';
 import TeamSections from '../components/TeamSections.astro';
+import TeamCrowd from '../components/TeamCrowd.astro';
 import PeopleDialog from '../components/PeopleDialog.astro';
 import { getEntry } from 'astro:content';
 import { lookOf } from '../lib/looks';
@@ -35,7 +36,9 @@ const { leaders, units, boards, people, no } = await loadTeam();
   <Pillars />
 
   <PeopleDialog groups={people} label="فريق النادي" />
-  <TeamSections leaders={leaders} boards={boards} no={no} groups={[{ title: '', units }]} nav={false} />
+  <TeamSections leaders={leaders} boards={boards} no={no} units={units} nav={false} />
+  {/* الأعضاء هنا فقط، ولا يظهرون في الرئيسية (ملاحظة حازم، 31 ديسمبر) */}
+  <TeamCrowd />
 
   <section class="sec paper">
     <div class="wrap">

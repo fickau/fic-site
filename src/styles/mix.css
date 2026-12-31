@@ -3,10 +3,9 @@
 
 /* من «الفيديو»: الخط الصاعد الحي فوق واجهة الفيديو وفي رؤوس الصفحات */
 .mx-rise { position: absolute; inset: 18% 0 0; z-index: -1; pointer-events: none; direction: ltr; }
-.mx-rise .rise { opacity: .7; z-index: 0; } .mx-rise :is(.rise-run, .rise-dot) { z-index: 0; }
+.mx-rise .rise { --rise-o: .8; z-index: 0; } .mx-rise :is(.rise-run) { z-index: 0; }
 html:is(.mix-duo, .mix-all) .lx-ahero { position: relative; isolation: isolate; overflow: hidden; }
 html:is(.mix-duo, .mix-all) .lx-ahero .mx-rise { inset: 0; opacity: .7; }
-.mx-hook { margin: 1rem 0 0; max-width: 37rem; color: rgb(255 255 255 / .92); font-size: clamp(1rem, .95rem + .4vw, 1.25rem); line-height: 1.8; }
 
 /* من «الفيديو»: الزوايا المقصوصة */
 html:is(.mix-duo, .mix-all) :is(.nw-t, .hm-card, .lx-ads li) { border-radius: 0; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }

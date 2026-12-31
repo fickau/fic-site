@@ -18,19 +18,21 @@ const xUrl = (await getEntry('site', 'index'))?.data.social.x;
 const t = +todayRiyadh();
 const upcoming = all.filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date);
 const past = all.filter((e) => +e.date < t).sort((a, b) => Number(a.low) - Number(b.low) || +b.date - +a.date);
-// البارزة أول الصفحة (ملاحظة حازم: «مكسب» ثم «رياديون»)، وما تتكرر في أقسامها
+// ترتيب الصفحة من حازم (31 ديسمبر): مكسب، اللقاءات، البرامج، المبادرات، ركن النادي. البارزة (feature): البرنامج (له series) أول الصفحة، وركن النادي آخرها، وما تتكرر في أقسامها
 const top = past.filter((e) => e.feature).sort((a, b) => a.feature! - b.feature!);
+const first = top.filter((e) => e.series), last = top.filter((e) => !e.series);
 // أقسام الفعاليات السابقة (قرار اجتماع 24 ديسمبر): «الفعاليات» تبقى، والدورات والورش تحت «البرامج». id القسم ثابت: القوائم تروح له.
 const sections = [
   { id: 'meetings', title: 'اللقاءات', keys: ['meeting'] },
   { id: 'programs', title: 'البرامج', keys: ['course', 'workshop'] },
+  { id: 'initiatives', title: 'المبادرات', keys: ['initiative'] },
   { id: 'visits', title: 'الزيارات', keys: ['visit'] },
 ].map((x) => ({ ...x, list: past.filter((e) => !e.feature && x.keys.includes(e.kind)) })).filter((x) => x.list.length);
 const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; // شكل «فخم» له صفحة خاصة
 ---
 {luxe ? <EventsLuxe /> :
-<Base title="برامجنا والأخبار" description="فعاليات وبرامج نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: المواعيد، الأماكن، وروابط التسجيل.">
-  <PageHead text="برامجنا والأخبار" stretched="برامجنا والأخبـــار" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." />
+<Base title="البرامج والأخبار" description="فعاليات وبرامج نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: المواعيد، الأماكن، وروابط التسجيل.">
+  <PageHead text="البرامج والأخبار" stretched="البرامج والأخبـــار" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." />
   {upcoming.length > 0 && (
     <section class="band">
       <div class="wrap stack">
@@ -39,7 +41,7 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; //
       </div>
     </section>
   )}
-  <Spotlight list={top} />
+  <Spotlight list={first} />
   {sections.map((x) => (
     <section class="band" id={x.id}>
       <div class="wrap stack">
@@ -49,6 +51,7 @@ const luxe = lookOf((await getEntry('site', 'index'))?.data.look) === 'luxe'; //
       </div>
     </section>
   ))}
+  <Spotlight list={last} />
   {/* بلا فعالية قادمة: سطر واحد بدل صندوق كبير في أول الصفحة */}
   <section class="band">
     <div class="wrap">

@@ -82,7 +82,7 @@ export default config({
         image: fields.image({ label: 'صورة الفعالية', description: 'ارفعها بأي حجم: الموقع يصغّرها تلقائيًا لكل شاشة.', directory: 'public/images/events', publicPath: 'images/events/' }),
         clip: fields.file({ label: 'مقطع قصير (اختياري)', description: 'مقطع صامت من 4 إلى 6 ثوانٍ بصيغة MP4 يشتغل لما يأشّر الزائر على الصورة. يفضّل أقل من 1 ميجا.', directory: 'public/images/events', publicPath: 'images/events/' }),
         wide: fields.image({ label: 'نسخة عرضية من الإعلان (16:9)', description: 'اختياري. لو كانت صورة الفعالية إعلانًا طوليًا، ارفع نسخة عرضية منه: تظهر في البطاقات والألبوم، والإعلان الكامل يبقى في صفحة الفعالية.', directory: 'public/images/events', publicPath: 'images/events/' }),
-        feature: fields.integer({ label: 'برنامج بارز: ترتيبه أول الصفحة', description: 'اختياري. 1 يظهر أول «برامجنا والأخبار»، ثم 2. فاضي: يظهر في قسمه العادي.' }),
+        feature: fields.integer({ label: 'برنامج بارز: ترتيبه', description: 'اختياري. البرنامج الذي له اسم سلسلة يظهر أول «البرامج والأخبار»، وغيره آخرها. فاضي: يظهر في قسمه العادي.' }),
         series: fields.text({ label: 'اسم البرنامج أو السلسلة', description: 'اختياري. مثال: مكسب' }),
         seriesAbout: fields.text({ label: 'تعريف البرنامج أو السلسلة', multiline: true }),
         low: fields.checkbox({ label: 'ينزل آخر القسم', defaultValue: false }),
@@ -301,6 +301,8 @@ export default config({
       format: { data: 'yaml' },
       schema: {
         names: fields.text({ label: 'الأسماء، كل اسم في سطر', description: 'بموافقة أصحابها فقط. من له بطاقة في الهيكلة يُستثنى من الحشد تلقائيًا. لو فاضية يظهر مثال.', multiline: true }),
+        men: fields.text({ label: 'أعضاء شطر الطلاب، كل اسم في سطر', description: 'للمجسمات في «أعضاء النادي». انسخ الاسم كما هو في القائمة فوق. من كشف العضوية فقط، بلا تقدير من الاسم.', multiline: true }),
+        women: fields.text({ label: 'أعضاء شطر الطالبات، كل اسم في سطر', description: 'مثل الخانة السابقة. من ليس في القائمتين يبقى مجسمه محايدًا.', multiline: true }),
         hide: fields.text({ label: 'أسماء تُستثنى يدويًا، كل اسم في سطر', description: 'للأسماء المتشابهة فقط: اكتب الاسم كما هو في القائمة فوق لمن له بطاقة في الهيكلة وما استُثني تلقائيًا.', multiline: true }),
       },
     }),

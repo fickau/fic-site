@@ -110,7 +110,7 @@
 .pk .pagehead .title { color: var(--pk-ink); font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem); }
 .pk .pagehead p { color: var(--muted); }
 .pk .pagehead .crumbs, .site .pk .pagehead .crumbs a { color: var(--muted); }
-.pk .pagehead :is(.rise, .rise-dot, .rise-run) { display: none; }
+.pk .pagehead :is(.rise, .rise-run) { display: none; }
 .pk .pagehead .wrap::before { content: none; }
 
 /* الجوال (والقائمة مقفلة على اللابتوب) */
@@ -155,7 +155,7 @@ html.side-off .pk-hero .in { padding-top: 76px; padding-inline-start: 56px; }
    القاعدة: الحركة نقللها وما نمنعها. اللي يتكرر محدود بـ3 مرات أو بيد الزائر، وكلها تنطفي مع «تقليل الحركة». ===== */
 .pk-rise { position: absolute; inset-inline-start: var(--side); inset-inline-end: 0; bottom: 0; height: 58%; z-index: 1; pointer-events: none; }
 .pk-rise .rise { z-index: 0; opacity: .5; }
-.pk-rise .rise-run, .pk-rise .rise-dot { z-index: 0; }
+.pk-rise .rise-run{ z-index: 0; }
 .pk-hero .in { z-index: 2; }
 .pk-sec .hd { position: relative; }
 .pk-sec .hd::after { content: ''; position: absolute; inset-inline-start: 0; bottom: -2px; width: 120px; height: 4px; background: var(--lime); transform-origin: right; }
@@ -193,8 +193,7 @@ html.side-off .pk-hero .in { padding-top: 76px; padding-inline-start: 56px; }
   html.js-motion .pk-hero .bar::before { animation: pk-draw .9s 1.45s cubic-bezier(.65, 0, .35, 1) both; }
   html.js-motion .pk-hero .bar .go { background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .35) 50%, transparent 65%); background-size: 260% 100%; background-repeat: no-repeat; background-position: 160% 0; animation: pk-shine 2.8s 2.4s cubic-bezier(.65, 0, .35, 1) 3; }
   /* خط الشعار يرسم نفسه، ونقطة الضوء تمشي عليه 3 مرات وتوقف */
-  .pk-rise .rise-run, .pk-rise .rise-run b, .pk-rise .rise-dot::after { animation-iteration-count: 3; }
-  .pk-rise .rise-ghost { animation-iteration-count: 1, 3; }
+  .pk-rise .rise-run, .pk-rise .rise-run b{ animation-iteration-count: 3; }
   /* القائمة الجانبية: بنودها تدخل وحدة وحدة */
   html.js-motion .side nav a { animation: pk-side .6s calc(.15s + var(--n, 0) * .06s) cubic-bezier(.16, 1, .3, 1) both; }
   html.js-motion .side .lt > a, html.js-motion .side .side-h, html.js-motion .side-tools { animation: pk-fade .6s .65s both; }

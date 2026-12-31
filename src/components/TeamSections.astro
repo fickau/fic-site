@@ -1,13 +1,14 @@
 ---
 // ترتيب صفحة «الفريق» في كل الأشكال ما عدا «فخم»: شريط أقسام، ثم القيادة، ثم قادة الأقسام، ثم الخبراء والخريجون.
-// البطاقات نفسها المستخدمة في باقي الأشكال (PersonCard.astro). التنسيق في src/styles/people.css.
+// القيادة والخبراء والخريجون بطاقات (PersonCard.astro)، وقادة الأقسام مجسمات (UnitCrowd.astro، ملاحظة حازم 31 ديسمبر). التنسيق في src/styles/people.css.
 import PersonCard from './PersonCard.astro';
-import { isPair, type Person } from '../lib/people';
-interface Unit { unit: string; mandate?: string; members: Person[] }
+import UnitCrowd from './UnitCrowd.astro';
+import { type Person } from '../lib/people';
+interface Unit { unit: string; mandate?: string; members: { name: string; role?: string; link?: string }[] }
 interface Board { id: string; title: string; lead?: string; kind: 'exp' | 'alm'; members: Person[] }
-interface Props { leaders: Person[]; groups: { title: string; name?: string; units: Unit[] }[]; boards: Board[]; no: (m: Person) => number; nav?: boolean }
+interface Props { leaders: Person[]; units: Unit[]; boards: Board[]; no: (m: Person) => number; nav?: boolean }
 // nav: شريط أقسام الصفحة. «من نحن» تعرض الأقسام نفسها بلا شريط ثانٍ
-const { leaders, groups, boards, no, nav = true } = Astro.props;
+const { leaders, units, boards, no, nav = true } = Astro.props;
 const jump = [{ id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, ...boards.map((b) => ({ id: b.id, t: b.title }))];
 ---
 <div class="pp-page">
@@ -25,20 +26,7 @@ const jump = [{ id: 'leadership', t: 'قيادة النادي' }, { id: 'units',
   <section class="pp-sec" id="units" aria-labelledby="pp-h-units">
     <div class="wrap">
       <h2 class="pp-h" id="pp-h-units">قادة الأقسام واللجان</h2>
-      {groups.map((g) => (
-        <div class="pp-group">
-          {g.title && <div class="pp-gh"><h3>{g.title}</h3>{g.name && <p>{g.name}</p>}</div>}
-          <div class="pp-units">
-            {g.units.map((u) => (
-              <article class="pp-unit" data-rv>
-                <header><h4>{u.unit}</h4>{u.mandate && <p>{u.mandate}</p>}</header>
-                <ul class="pp-list pp-two">{u.members.filter(isPair).map((m) => <li><PersonCard m={m} i={no(m)} size="sm" /></li>)}</ul>
-                {u.members.some((m) => !isPair(m)) && <dl class="pp-more">{u.members.filter((m) => !isPair(m)).map((m) => <div><dt>{m.role}</dt><dd>{m.name}</dd></div>)}</dl>}
-              </article>
-            ))}
-          </div>
-        </div>
-      ))}
+      <UnitCrowd units={units} h="h3" />
     </div>
   </section>
 

@@ -1,6 +1,6 @@
 ---
 // الرئيسية بالشكل الرابع «فخم» (luxe، ربى). مستوحى من srmg.com، ومختصرة بطلب ربى (23 ديسمبر): بلا زخرفة كثيرة.
-// الترتيب: واجهة فيديو تملأ الشاشة بالشعار، وعلى حافتها «الآن في النادي» ← شريط «جديد النادي» ← أحدث عدد ← كلمة ولي العهد ← رؤية النادي والأرقام ← باقي أقسام المرجع ← القيم ← العضويات والأسئلة ← الشريط ← التعاون مع النادي.
+// الترتيب: واجهة فيديو تملأ الشاشة بالشعار، وتحته جملة الرؤية ← شريط «جديد النادي» ← أحدث عدد ← كلمة ولي العهد ← باقي أقسام المرجع ← الشريط ← التعاون مع النادي. قسم «رؤيتنا» وأعضاء النادي في «من نحن» بس، والأسئلة الشائعة في التذييل (حازم، 31 ديسمبر).
 // المحتوى مطابق لرئيسية شكل الفيديو (طلب المالك 26 ديسمبر: المحتوى واحد في كل الأشكال): الأقسام التي لا ترسمها ربى بطريقتها تأتي من HomeMore.astro بلباس محايد يتبع ألوان المشهد.
 // كل المحتوى من ملفات النادي (من نحن، الإعدادات). الحركة في src/scripts/luxe.js و luxe.css، ومن طلب «تقليل الحركة» يشوفها ثابتة.
 // خط «الحرف اليدوية» للعنوان الرئيسي فقط، بكشيدة متوسطة، وباقي العناوين DIN.
@@ -10,16 +10,12 @@ import Leader from './Leader.astro';
 import HomeMore from './HomeMore.astro';
 import FilmLuxe from './FilmLuxe.astro';
 import MixArt from './MixArt.astro';
-import Vision from './Vision.astro';
 import MailCard from './MailCard.astro';
-import TeamCrowd from './TeamCrowd.astro';
-import { mixOf } from '../lib/looks';
 import Board from './Board.astro';
 import HeroGo from './HeroGo.astro';
 import Market from './Market.astro';
 import { iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
-const mix = mixOf(); // الشكلان المدمجان: نفس المحتوى، وإضافات من الأشكال الباقية
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
 const motto = 'جيلٌ واعٍ، اقتصادٌ مزدهر';
@@ -39,13 +35,13 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
     <video data-lx-video data-src={asset('images/hero/luxe.mp4', path)} data-src-tall={asset('images/hero/luxe-tall.mp4', path)} muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video>
   </div>
   <div class="lx-veil" aria-hidden="true"></div>
-  <MixArt />
+  <MixArt candles />
   <div class="lx-copy" data-lx-hcopy>
     <h1 class="lx-title" id="lx-title" aria-label={motto}>
       <span class="l" aria-hidden="true">جيـــلٌ واعٍ،</span>
       <span class="l" aria-hidden="true"><span class="hl">اقتصـــادٌ مزدهـــر</span></span>
     </h1>
-    {mix && <p class="mx-hook">{about.vision}</p>}
+    <p class="lx-hook">{about.vision}</p>
     <HeroGo />
   </div>
   </div>
@@ -79,18 +75,14 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
 
 <Leader />
 
-{mix === 'all' && <div class="lx-tc" data-lx-tone="dark"><TeamCrowd /></div>}
-
-<Vision />
-
 <HomeMore show={['partners']} tone="light" />
 <HomeMore show={['offers', 'compass']} tone="white" />
 <HomeMore show={['grow', 'quiz']} tone="paper" />
 
-{/* شريط اللقاءات بلباس هذا الشكل (نفس شريط صفحة «برامجنا والأخبار»)، بعنوان المرجع ونصه */}
+{/* شريط اللقاءات بلباس هذا الشكل (نفس شريط صفحة «البرامج والأخبار»)، بعنوان المرجع ونصه */}
 <FilmLuxe title="لقاءات سابقة" plain />
 
-<HomeMore show={['quotes', 'faq']} tone="dark" />
+<HomeMore show={['quotes']} tone="dark" />
 
 <section class="lx-sec lx-adsec" aria-hidden="true" data-lx-tone="deep">
   <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>

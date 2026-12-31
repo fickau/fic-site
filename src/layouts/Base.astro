@@ -20,6 +20,7 @@ import { page, asset, isCurrent } from '../lib/url';
 import { siteNav, flatNav, inGroup, isHere, href, quizLink, SIDE_NAMES } from '../lib/nav';
 import NavList from '../components/NavList.astro';
 import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import motionJs from '../scripts/motion.js?raw';
 import lightboxJs from '../scripts/lightbox.js?raw';
@@ -58,7 +59,7 @@ interface Props { title?: string; description: string; image?: string; kicker?: 
 const { title, description, image, kicker, shareTitle, shareLine, shareLine2, ld = [], type = 'website', noindex = false, theme = 'modern', homeVariant, lang = 'ar', progress = false } = Astro.props;
 const en = lang === 'en';
 const cta = en ? null : await mainCta();
-// العضوية الأساسية مغلقة: بند العضويات في القوائم يحمل وسم «مغلق» (الزائر الدائم لا يتفاجأ باختفائه)، وزر «انضم للنادي» في الرأس يختفي ويرجع مع فتح التقديم،
+// العضوية الأساسية مغلقة: بند العضويات باقٍ باسمه بلا «(مغلق)»، وحالة التقديم تظهر بالأحمر في صفحة العضويات (حازم، 31 ديسمبر). وزر «انضم للنادي» في الرأس يختفي ويرجع مع فتح التقديم،
 // لأن وجود «العضويات» مرتين في نفس الشريط تكرار (ملاحظة تالا، 31 ديسمبر)
 const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
 // أشكال الرئيسية المقترحة. بعد اختيار واحد منها تُحذف الصفحات الأخرى وهذا الشريط.
@@ -98,7 +99,7 @@ const navAr: { t: string; l: string; h?: string }[] = [
   { t: '', l: 'الرئيسية' },
   { t: 'about', l: 'من نحن' },
   { t: 'team', l: 'الفريق' },
-  ...(events.length ? [{ t: 'events', l: 'برامجنا والأخبار' }] : []),
+  ...(events.length ? [{ t: 'events', l: 'البرامج والأخبار' }] : []),
   ...(news.length ? [{ t: 'news', l: 'الأخبار' }] : []),
   ...(articles.length ? [{ t: 'knowledge', l: 'الأبحاث' }] : []),
   { t: 'newsletter', l: 'النشرة الأسبوعية' },
@@ -131,10 +132,10 @@ const luxe = look === 'luxe' && !en;
 const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   { t: '', l: 'الرئيسية' },
   { t: 'about', l: 'من نحن', sub: [{ t: 'team', l: 'الفريق' }] },
-  ...(events.length || news.length ? [{ t: events.length ? 'events' : 'news', l: 'برامجنا والأخبار', sub: events.length && news.length ? [{ t: 'news', l: 'الأخبار' }] : [] }] : []),
+  ...(events.length || news.length ? [{ t: events.length ? 'events' : 'news', l: 'البرامج والأخبار', sub: events.length && news.length ? [{ t: 'news', l: 'الأخبار' }] : [] }] : []),
   ...(articles.length ? [{ t: 'knowledge', l: 'الأبحاث' }] : []),
   { t: 'newsletter', l: 'النشرة الأسبوعية' },
-  { t: 'membership', l: joinOpen ? 'العضويات' : 'العضويات (مغلق)' },
+  { t: 'membership', l: 'العضويات' },
 ];
 // الشكل السادس «الحي» (city): شريط علوي نحيف.
 const city = look === 'city' && !en;
@@ -169,7 +170,7 @@ const shareFile = image || `images/share/${(clean || 'index').replace(/\//g, '-'
 const shareUrl = live ? abs(shareFile) : asset(shareFile, path);
 // بيانات منظّمة لقوقل (بعد ربط الدومين فقط): النادي، الموقع، هذه الصفحة ومسارها، وما تضيفه الصفحة نفسها (فعالية أو مقال).
 const root = abs(''), orgId = `${root}#org`, siteId = `${root}#website`;
-const sections: Record<string, string> = { events: 'برامجنا والأخبار', knowledge: 'الأبحاث', newsletter: 'النشرة الأسبوعية' };
+const sections: Record<string, string> = { events: 'البرامج والأخبار', knowledge: 'الأبحاث', newsletter: 'النشرة الأسبوعية' };
 const seg = clean.split('/');
 const trail = clean ? [{ name: 'الرئيسية', item: root }, ...(seg.length > 1 && sections[seg[0]] ? [{ name: sections[seg[0]], item: abs(seg[0]) }] : []), { name: title ?? siteName, item: canonical }] : [];
 const graph = canonical ? [
@@ -482,7 +483,7 @@ const fontCss = `
               </div>
               <nav aria-label={T.navLabel}>
                 {sideNav.map((n, i) => <>
-                  <a href={page(n.t, path)} style={`--n:${i}`} class={n.sub.length > 0 ? 'gt-p' : undefined} aria-current={inGroup(n, path) ? 'page' : undefined}>{n.l}{n.tag && <small class="nav-tag">{n.tag}</small>}</a>
+                  <a href={page(n.t, path)} style={`--n:${i}`} class={n.sub.length > 0 ? 'gt-p' : undefined} aria-current={inGroup(n, path) ? 'page' : undefined}>{n.l}</a>
                   {n.sub.length > 0 && <div class="gt-sub" role="group" aria-label={n.l}><a class="gt-a gt-self" href={page(n.t, path)} aria-current={isHere(n, path) ? 'page' : undefined} hidden>{n.all ?? n.l}</a>{n.sub.map((x) => <a class="gt-a" href={href(x, path)} style={`--n:${i}`} aria-current={isHere(x, path) ? 'page' : undefined}>{x.l}</a>)}</div>}
                 </>)}
               </nav>
@@ -558,11 +559,11 @@ const fontCss = `
               {!peak && <img class:list={{ alt: theme === 'modern' }} src={asset('brand/club_stacked_white.png', path)} alt="" width="560" height="365" sizes="190px" loading="lazy" />}
               {!luxe && social.length > 0 && <ul class="soc">{social.map((s) => <li><a href={s.u} rel="noopener">{s.l}</a></li>)}</ul>}
             </div>
-            <nav id="foot-links" aria-label="روابط التذييل">
-              <ul>
-                {ownNav ? ownNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}
-              </ul>
-            </nav>
+            {/* مكان قوائم الروابط: الأسئلة الشائعة (حازم، 31 ديسمبر). والروابط تبقى لمن متصفحه بلا جافاسكربت فقط، لأن زر القائمة عنده يروح لها */}
+            <div>
+              {!en && <Faq />}
+              <noscript><nav id="foot-links" aria-label="روابط التذييل"><ul>{ownNav ? ownNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>) : nav.map((n) => <li><a href={page(n.t, path) + (n.h ?? '')}>{n.l}</a></li>)}</ul></nav></noscript>
+            </div>
           </div>
           {!luxe && <div class="legal">
             <p>{T.legal1}</p>
@@ -608,7 +609,7 @@ const fontCss = `
           <a class="dock-nojs" href="#foot-links"><Icon name="menu" /><span>{T.menu}</span></a>
           <button class:list={['dock-m', brand && 'br-menu']} type="button" aria-expanded="false" aria-controls={brand ? 'br-nav' : undefined} hidden><Icon name="menu" /><span>{T.menu}</span></button>
           <a href={page('', path)} aria-current={isCurrent('', path) ? 'page' : undefined}><Icon name="home" /><span>الرئيسية</span></a>
-          {events.length > 0 && <a href={page('events', path)} aria-current={isCurrent('events', path) ? 'page' : undefined}><Icon name="calendar" /><span>برامجنا</span></a>}
+          {events.length > 0 && <a href={page('events', path)} aria-current={isCurrent('events', path) ? 'page' : undefined}><Icon name="calendar" /><span>البرامج</span></a>}
           <a href={page('newsletter', path)} aria-current={isCurrent('newsletter', path) ? 'page' : undefined}><Icon name="doc" /><span>النشرة</span></a>
           <a href={page('membership', path)} aria-current={isCurrent('membership', path) ? 'page' : undefined}><Icon name="users" /><span>العضويات</span></a>
         </nav>

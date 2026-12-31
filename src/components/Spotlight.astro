@@ -1,5 +1,5 @@
 ---
-// البرامج البارزة أول «برامجنا والأخبار» في كل الأشكال (ملاحظات حازم، 29 ديسمبر): «مكسب» بتعريفه وإعلانه كاملًا ومحاور جلسته، وبعده ركن النادي في «رياديون» بصور الزوار والفريق.
+// البرامج البارزة في «البرامج والأخبار» في كل الأشكال (ملاحظات حازم، 29 ديسمبر): «مكسب» بتعريفه وإعلانه كاملًا ومحاور جلسته، وآخر الصفحة ركن النادي بصور الزوار والفريق.
 // من الفعاليات نفسها: feature ترتيبها هنا، وseries وseriesAbout اسم البرنامج وتعريفه. المحاور تُقرأ من التفاصيل المرقّمة «1) ... 2) ...». الأصناف كلها sp-.
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
@@ -71,7 +71,7 @@ const items = await Promise.all(list.map(async (e) => {
   :global(.site) a.sp-b { display: inline-flex; align-items: center; min-height: 2.9rem; margin-top: .35rem; padding: 0 1.4rem; border-radius: 8px; background: var(--citrus); color: var(--on-citrus); font-weight: 700; text-decoration: none; }
   :global(.site) a.sp-b:is(:hover, :focus-visible) { background: var(--pastel); color: var(--on-citrus); }
   .sp-i { display: block; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 50px -28px rgb(4 19 12 / .8); } .sp-i img { display: block; width: 100%; height: auto; }
-  /* «رياديون»: صورة كبيرة للزوار، وجنبها الفريق */
+  /* ركن النادي: صورة كبيرة للزوار، وجنبها الفريق */
   .sp-e .wrap { display: grid; gap: clamp(1.25rem, 3vw, 2rem); color: var(--lx-fg, var(--ink)); }
   .sp-e h2 { color: inherit; font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem); font-weight: 700; line-height: 1.4; }
   .sp-g { display: grid; gap: .75rem; } .sp-g.n3 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); aspect-ratio: 2.35; }

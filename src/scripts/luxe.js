@@ -173,9 +173,9 @@
     var probe = document.createElement('i'); probe.style.display = 'none'; site.appendChild(probe);
     var rgb = function (v) { probe.style.color = v; var c = getComputedStyle(probe).color, n = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return /color\(srgb/.test(c) ? n.slice(0, 3).map(function (x) { return x * 255; }) : n.slice(0, 3); };
     // ألوان المشاهد من luxe.css (‎--lx-p-*): للفاتح مجموعة وللداكن مجموعة، والتبدّل بينها مع النزول واحد
-    var PAL = {}, pal = function () { ['dark', 'deep', 'light', 'white', 'paper'].forEach(function (k) { PAL[k] = rgb('var(--lx-p-' + k + ')'); }); };
-    pal();
-    var INK = rgb('var(--lx-ink)'), WHITE = [255, 255, 255], onDark = [rgb('var(--citrus)'), rgb('var(--pastel)')], onLight = [rgb('var(--green-lo)'), rgb('var(--emerald)')];
+    var PAL = {}, pal = function () { ['dark', 'deep', 'light', 'white', 'paper'].forEach(function (k) { PAL[k] = rgb('var(--lx-p-' + k + ')'); }); INK = rgb('var(--lx-ink)'); };
+    var INK; pal(); // لون الكلام الغامق يتبع الوضع: في الفاتح أخضر غامق
+    var WHITE = [255, 255, 255], onDark = [rgb('var(--citrus)'), rgb('var(--pastel)')], onLight = [rgb('var(--green-lo)'), rgb('var(--emerald)')];
     var lum = function (c) { var f = c.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
     var ratio = function (x, y) { var a = lum(x), b = lum(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
     var mix = function (x, y, t) { return [0, 1, 2].map(function (j) { return x[j] + (y[j] - x[j]) * t; }); };
@@ -187,7 +187,7 @@
       if (ratio(c, WHITE) < AA && ratio(c, INK) < AA) { var up = lum(c) > 0.19; while (n++ < 60 && ratio(c, up ? INK : WHITE) < AA) c = mix(c, up ? WHITE : INK, 0.02); }
       fg = ratio(c, WHITE) >= AA ? WHITE : INK;
       var pick = function (list) { for (var i = 0; i < list.length; i++) if (ratio(c, list[i]) >= AA) return list[i]; return fg; };
-      var soft = mix(c, fg, 0.76);
+      var soft = mix(c, fg, fg === INK ? 0.88 : 0.76);
       return { bg: c, fg: fg, ac: pick(fg === WHITE ? onDark : onLight), fg2: ratio(c, soft) >= AA ? soft : fg };
     };
     var tTick = false, tops = [], lastTone = '', lastCol = '', lastY = window.scrollY, settle = 0;
@@ -242,73 +242,39 @@
     tFill();
   }
 
-  // ---------- قصة التأسيس: شبكة نقاط مرتبة، والشكل يطلع لما تكبر نقاطه ----------
-  // النقاط ثابتة في مكانها، والتبدّل بين شكلين موجة تطلع من الوسط (مو نقاط تطير). توقف لما تخلص أو تطلع من الشاشة.
-  // كل شكل: draw يرسم الشكل، وacc يرسم الجزء اللي ياخذ الأخضر الفاتح.
-  function halftone(cv, makers, onTo) {
-    var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, S = 9, P = [], shapes = [], cur = -1, prev = -1, t0 = 0, raf = 0, live = false, mx = -1e4, my = -1e4;
-    var css = getComputedStyle(root), get = function (k) { return css.getPropertyValue(k).trim(); }, CD = get('--emerald'), CL = get('--pastel'), CA = get('--citrus'), CAD = get('--green');
-    var DUR = 620, WAVE = 480;
-    var dark = function () { return !/light|paper/.test(site.getAttribute('data-tone') || ''); };
-    function mask(fn) {
-      var o = document.createElement('canvas'); o.width = Math.max(1, Math.round(W)); o.height = Math.max(1, Math.round(H));
-      var c = o.getContext('2d', { willReadFrequently: true }); c.fillStyle = c.strokeStyle = '#000'; if (fn) fn(c, o.width, o.height);
-      var d = c.getImageData(0, 0, o.width, o.height).data, w = o.width, h = o.height, r = Math.max(1, Math.round(S * 0.42));
-      return P.map(function (p) { var n = 0, sum = 0; for (var y = -r; y <= r; y += 2) for (var x = -r; x <= r; x += 2) { var X = Math.round(p.x + x), Y = Math.round(p.y + y); n++; if (X >= 0 && Y >= 0 && X < w && Y < h) sum += d[(Y * w + X) * 4 + 3]; } return sum / n / 255; });
-    }
-    function size() {
-      var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      S = W < 500 && H < 220 ? 4.2 : W < 420 ? 6 : 9; P = [];
-      var rowH = S * 0.866, wide = W > H * 1.3;
-      for (var j = 0, y = S / 2; y < H; j++, y += rowH) for (var x = (j % 2 ? S : S / 2); x < W; x += S) {
-        var dx = (x - W / 2) / (W / 2), dy = (y - H / 2) / (H / 2), e = wide ? Math.abs(dx) : Math.sqrt(dx * dx + dy * dy);
-        if (e < 1) P.push({ x: x, y: y, d: Math.sqrt((x - W / 2) * (x - W / 2) + (y - H / 2) * (y - H / 2)), f: 1 - e * e });
-      }
-      var far = Math.max(W, H) / 2; P.forEach(function (p) { p.d = Math.min(1, p.d / far); });
-      shapes = makers.map(function (m) { return { a: mask(m.draw), c: mask(m.acc) }; });
-    }
-    function to(k) { if (k === cur || !shapes.length) return; prev = cur; cur = k; t0 = performance.now(); if (onTo) onTo(k); wake(); }
-    function frame(now) {
-      raf = 0; if (cur < 0) return;
-      var A = shapes[cur], B = prev < 0 ? null : shapes[prev], el = now - t0, busy = el < DUR + WAVE, isD = dark(), groups = { m: [], a: [], g: [] };
-      for (var i = 0; i < P.length; i++) {
-        var p = P[i], t = Math.min(1, Math.max(0, (el - p.d * WAVE) / DUR)), k = t * t * (3 - 2 * t);
-        var b = B ? B.a[i] : 0, v = b + (A.a[i] - b) * k, wave = Math.sin(Math.PI * k) * 0.22;
-        var hx = p.x - mx, hy = p.y - my, near = Math.max(0, 1 - Math.sqrt(hx * hx + hy * hy) / 64);
-        var r = S * (0.07 * p.f + 0.38 * v + 0.38 * wave * p.f + 0.16 * near);
-        if (r < 0.25) continue;
-        var acc = (k > 0.5 ? A.c[i] : B ? B.c[i] : 0) > 0.5 && v > 0.25;
-        (acc ? groups.a : v > 0.25 ? groups.m : groups.g).push(p, r);
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      var paint = function (g, col, al) { ctx.fillStyle = col; ctx.globalAlpha = al; ctx.beginPath(); for (var i = 0; i < g.length; i += 2) { ctx.moveTo(g[i].x + g[i + 1], g[i].y); ctx.arc(g[i].x, g[i].y, g[i + 1], 0, 6.2832); } ctx.fill(); };
-      paint(groups.g, isD ? CL : CD, 0.34); paint(groups.m, isD ? CL : CD, 1); paint(groups.a, isD ? CA : CA || CAD, 1); ctx.globalAlpha = 1;
-      if (busy && live) raf = requestAnimationFrame(frame);
-    }
-    function wake() { if (!raf && live) raf = requestAnimationFrame(frame); }
-    cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; var r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; wake(); });
-    cv.addEventListener('pointerleave', function () { mx = my = -1e4; wake(); });
-    var rt = 0, lastW = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (cv.clientWidth === lastW) return; lastW = cv.clientWidth; size(); wake(); }, 150); });
-    onTone.push(wake); lastW = cv.clientWidth; size();
-    return { to: to, cur: function () { return cur; }, live: function (v) { live = v; if (v) wake(); } };
-  }
+  // ---------- قصة التأسيس: مشهد مرسوم ينزل مع القراءة ----------
+  // كل فقرة لها محطة. الموضع يتبع التمرير نفسه بنعومة (يلحقه شوي شوي)، والخط بين المحطات ينرسم قبل ما توصل المحطة التالية.
+  // من طلب «تقليل الحركة»: ينتقل بين المحطات كاملة بلا حركة.
   (function () {
-    var cv = document.querySelector('[data-lx-story-dots]');
-    if (!cv || reduce || !cv.getContext) return;
-    var saga = cv.closest('.lx-saga'), steps = [].slice.call(saga.querySelectorAll('[data-lx-shape]'));
+    var sc = document.querySelector('[data-lx-scene]'); if (!sc) return;
+    var saga = sc.closest('.lx-saga'), steps = [].slice.call(saga.querySelectorAll('[data-lx-step]')), inn = sc.querySelector('.scn-in'), G = [].slice.call(sc.querySelectorAll('.scn-s')), L = [].slice.call(sc.querySelectorAll('.scn-l')), H = +sc.getAttribute('data-h');
+    if (!steps.length) return;
     root.classList.add('lx-saga-on');
-    var logo = new Image();
-    // الشعار كامل من أول لحظة ومعه سهمه (ملاحظة حازم، 29 ديسمبر: كان يبدأ ناقصًا)، ومع كل فصل يضيء جزء منه، من القاعدة إلى رأس السهم.
-    var box = function (w, h) { var r = logo.width / logo.height, lw = Math.min(w * 0.92, h * 0.92 * r, h > w ? w : 720), lh = lw / r; return { x: (w - lw) / 2, y: (h - lh) / 2, w: lw, h: lh }; };
-    var part = function (c, w, h, from, to) { var q = box(w, h); c.save(); c.beginPath(); c.rect(q.x + q.w * from, q.y, q.w * (to - from), q.h); c.clip(); c.drawImage(logo, q.x, q.y, q.w, q.h); c.restore(); };
-    var chapter = function (i, n) { return { draw: function (c, w, h) { part(c, w, h, 0, 1); }, acc: function (c, w, h) { part(c, w, h, n > 1 ? i / n : 0, n > 1 ? (i + 1) / n : 1); } }; };
-    logo.onload = function () { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-      var n = steps.length, D = halftone(cv, steps.map(function (st, i) { return chapter(i, n); }), function (k) { steps.forEach(function (st, i) { st.classList.toggle('now', i === k); }); });
-      new IntersectionObserver(function (es) { var on = es[es.length - 1].isIntersecting; D.live(on); if (on && D.cur() < 0) D.to(0); }, { threshold: 0.2 }).observe(cv);
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) D.to(steps.indexOf(e.target)); }); }, { rootMargin: '-48% 0px -48% 0px' });
-      steps.forEach(function (st) { io.observe(st); });
-    }); };
-    logo.src = cv.getAttribute('data-logo');
+    var mids = [], cur = 0, want = 0, raf = 0, last = -1, lim = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var measure = function () { mids = steps.map(function (li) { var r = li.getBoundingClientRect(); return r.top + window.scrollY + r.height / 2; }); };
+    var target = function () {
+      var y = window.scrollY + innerHeight * (innerWidth < 900 ? 0.6 : 0.5), i = 0;
+      while (i < mids.length - 1 && y > mids[i + 1]) i++;
+      return i >= mids.length - 1 ? mids.length - 1 : i + lim((y - mids[i]) / (mids[i + 1] - mids[i]));
+    };
+    var paint = function () {
+      // المحطة تثبت شوي في الوسط قبل ما ينزل المشهد للي بعدها
+      var k = Math.floor(cur), f = lim((cur - k - 0.18) / 0.64), pos = k + f * f * (3 - 2 * f);
+      inn.setAttribute('transform', 'translate(0 ' + (-pos * H).toFixed(1) + ')');
+      G.forEach(function (g, i) { g.style.setProperty('--q', (i ? lim((cur - i + 0.62) / 0.6) : 1).toFixed(3)); });
+      L.forEach(function (l, i) { l.style.setProperty('--q', lim((cur - i - 0.12) / 0.5).toFixed(3)); });
+      var near = Math.round(cur); if (near !== last) { last = near; steps.forEach(function (li, i) { li.classList.toggle('now', i === near); }); }
+    };
+    var tick = function () {
+      raf = 0; var d = want - cur;
+      if (Math.abs(d) < 0.002) cur = want; else { cur += d * 0.14; raf = requestAnimationFrame(tick); }
+      paint();
+    };
+    var go = function () { want = target(); if (reduce) want = Math.round(want); if (reduce) { cur = want; paint(); } else if (!raf) raf = requestAnimationFrame(tick); };
+    var again = function () { measure(); go(); };
+    measure(); cur = want = reduce ? Math.round(target()) : target(); paint();
+    window.addEventListener('scroll', go, { passive: true }); window.addEventListener('resize', again); window.addEventListener('load', again);
+    if (window.ResizeObserver) new ResizeObserver(again).observe(saga);
   })();
 
   // ---------- شريط أقسام الصفحة: يضيء القسم الظاهر ----------

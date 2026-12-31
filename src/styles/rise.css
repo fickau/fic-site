@@ -293,7 +293,7 @@ html.look-rise .foot .legal { border-top-color: color-mix(in srgb, var(--pastel)
 html.look-rise .site.t-modern .pagehead { background: linear-gradient(var(--rs-sky), var(--rs-ground)); color: var(--head); border-bottom: 1px solid var(--rs-line); overflow: hidden; }
 html.look-rise .site.t-modern .pagehead .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%); align-content: center; column-gap: 2rem; row-gap: .6rem; min-height: 21rem; max-width: 1440px; padding: 2.5rem var(--rs-x); background: none; overflow: visible; isolation: auto; border-radius: 0; }
 html.look-rise .pagehead .wrap > * { grid-column: 1; }
-html.look-rise .pagehead .wrap::before, html.look-rise .pagehead .wrap::after, html.look-rise .pagehead :is(.rise, .rise-run, .rise-dot) { display: none; }
+html.look-rise .pagehead .wrap::before, html.look-rise .pagehead .wrap::after, html.look-rise .pagehead :is(.rise, .rise-run) { display: none; }
 html.look-rise .pagehead .title { font-family: var(--text); font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem); line-height: 1.3; color: var(--head); }
 html.look-rise .site.en .pagehead .title { font-family: var(--latin); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); }
 html.look-rise .pagehead .title .tw { display: none; } html.look-rise .pagehead .title .tp { display: inline; }
@@ -375,11 +375,11 @@ html.look-rise .site main > :is(.sec, .band):nth-of-type(even)::before { content
 html.look-rise .site main :is(.h2, .st h2, .pp-h):not(.vh)::before, html.look-rise .site .vals h2::before { content: ""; display: inline-block; flex: none; width: 1.5em; height: .92em; margin-inline-end: .45em; vertical-align: -.08em; background: var(--rs-foldbg); clip-path: var(--rs-foldcp); }
 html.look-rise .site main .pp-h { font-weight: 700; font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.5rem); }
 /* الزاوية المطوية في البطاقات: ظهر الشريط يبان، وتنطوي أكثر مع التأشير */
-html.look-rise .site.t-modern main :is(.mc, .ev, .kc, .alb, .panel, .nextstep, .founders li, .track, .prog li, .pp-unit, .callout, .question, .empty, .st-ask) { position: relative; }
-html.look-rise .site.t-modern main :is(.mc, .ev, .kc, .alb, .panel, .nextstep, .evside, .founders li, .track, .prog li, .pp-unit, .callout, .question, .empty, .st-ask)::after { content: ""; position: absolute; z-index: 1; top: -1px; inset-inline: auto -1px; width: 30px; height: 30px; background: linear-gradient(315deg, var(--emerald), var(--vivid) 50%, var(--rs-behind, var(--paper)) 50%); pointer-events: none; }
-html.look-rise .site.en main :is(.mc, .ev, .kc, .alb, .panel, .nextstep, .evside, .founders li, .track, .prog li, .pp-unit, .callout, .question, .empty, .st-ask)::after { background: linear-gradient(45deg, var(--emerald), var(--vivid) 50%, var(--rs-behind, var(--paper)) 50%); }
-@media (hover: hover) { html.look-rise .site.t-modern main :is(.ev, .kc, .alb, .track, .prog li, .pp-unit):hover::after { width: 48px; height: 48px; } }
-html.look-rise.dm .site.t-modern main :is(.mc, .ev, .kc, .alb, .panel, .nextstep, .evside, .founders li, .track, .prog li, .pp-unit, .callout, .question, .empty, .st-ask) { --emerald: var(--green); }
+html.look-rise .site.t-modern main :is(.mc, .ev, .kc, .alb, .panel, .nextstep, .founders li, .track, .prog li, .callout, .question, .empty, .st-ask) { position: relative; }
+html.look-rise .site.t-modern main :is(.mc, .ev, .kc, .alb, .panel, .nextstep, .evside, .founders li, .track, .prog li, .callout, .question, .empty, .st-ask)::after { content: ""; position: absolute; z-index: 1; top: -1px; inset-inline: auto -1px; width: 30px; height: 30px; background: linear-gradient(315deg, var(--emerald), var(--vivid) 50%, var(--rs-behind, var(--paper)) 50%); pointer-events: none; }
+html.look-rise .site.en main :is(.mc, .ev, .kc, .alb, .panel, .nextstep, .evside, .founders li, .track, .prog li, .callout, .question, .empty, .st-ask)::after { background: linear-gradient(45deg, var(--emerald), var(--vivid) 50%, var(--rs-behind, var(--paper)) 50%); }
+@media (hover: hover) { html.look-rise .site.t-modern main :is(.ev, .kc, .alb, .track, .prog li):hover::after { width: 48px; height: 48px; } }
+html.look-rise.dm .site.t-modern main :is(.mc, .ev, .kc, .alb, .panel, .nextstep, .evside, .founders li, .track, .prog li, .callout, .question, .empty, .st-ask) { --emerald: var(--green); }
 
 /* العمود المطوي: القصة والأخبار شريط واحد ينزل طيّة بعد طيّة */
 html.look-rise .site main .st-saga { max-width: 52rem; }
@@ -395,7 +395,6 @@ html.look-rise .site main .logo-idea { background: var(--rs-iso), var(--rs-surf)
 html.look-rise .site main .founders li { border-top: 1px solid var(--rs-line); padding: 1.35rem 1.5rem; }
 html.look-rise .site main .archive > li { grid-template-columns: minmax(0, 1fr); gap: .1rem; } html.look-rise .site main .archive > li > span:empty { display: none; } html.look-rise .site main .archive { max-width: 56rem; } html.look-rise .site main .archive .i { color: var(--link); } html.look-rise .site main .archive strong { font-size: 1.1875rem; color: var(--head); }
 /* الفريق والبرامج */
-html.look-rise .site main .pp-unit { background: var(--rs-surf); border: 1px solid var(--rs-line); box-shadow: var(--rs-3s); border-radius: 0; --rs-edge: color-mix(in srgb, var(--emerald) 55%, var(--white)); }
 html.look-rise .site main .pp-sec:nth-of-type(even) { background: var(--rs-iso), var(--rs-ground); }
 html.look-rise .site.t-modern main ul.prog { background: none; border: 0; box-shadow: none; gap: 1.25rem; } html.look-rise .site main .prog li { background: var(--rs-surf); border: 1px solid var(--rs-line); border-top: 0; box-shadow: var(--rs-3s); --rs-edge: color-mix(in srgb, var(--emerald) 55%, var(--white)); padding: 1.75rem 1.35rem 1.35rem; } html.look-rise .site main .prog li::before { content: ""; position: absolute; inset: 0 0 auto; height: 10px; background: linear-gradient(90deg, var(--green), var(--vivid)); }
 html.look-rise .site main .prog li:nth-child(even)::before { background: linear-gradient(90deg, var(--on-citrus), var(--emerald)); }
@@ -409,7 +408,7 @@ html.look-rise .skel :is(i, .s-c) { border-radius: 0; } html.look-rise .skel .s-
   html.look-rise .site main :is(.st-thread, .archive) > li { padding-inline-start: 2.75rem; padding-bottom: 1.6rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.look-rise .site.t-modern main :is(.ev, .kc, .alb, .track, .prog li, .pp-unit)::after { transition: width .25s cubic-bezier(.2, .8, .2, 1), height .25s cubic-bezier(.2, .8, .2, 1); }
+  html.look-rise .site.t-modern main :is(.ev, .kc, .alb, .track, .prog li)::after { transition: width .25s cubic-bezier(.2, .8, .2, 1), height .25s cubic-bezier(.2, .8, .2, 1); }
   .rs-fr img { transition: opacity .2s; }
 }
 @media print { .rs-way, .rs-tick, .rs-film { display: none !important; } html.look-rise .pagehead::after, html.look-rise .site .foot::after { display: none; } }

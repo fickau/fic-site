@@ -4,7 +4,7 @@
 //   <HomeMore show={['news', 'offers']} />
 // المفاتيح بترتيب المرجع: news (أحدث نشرة) · offers (ماذا يقدّم النادي) · film (لقاءات سابقة) · compass (بوصلتك في النادي)
 // · partners (الجهات) · grow (كم ينمو ريالك؟) · quiz (أين أنت على الخط؟)
-// · vals (قيمنا) · quotes (قالوا عن النادي) · join (العضويات كاملة) · gets (يحصل العضو على، لشكل يرسم مساراته) · faq (أسئلة شائعة) · end (للتعاون مع النادي).
+// · vals (قيمنا) · quotes (قالوا عن النادي) · join (العضويات كاملة) · gets (يحصل العضو على، لشكل يرسم مساراته) · end (للتعاون مع النادي).
 // اللباس محايد من أصناف الصفحات الداخلية (sec، wrap، h2، panel، tiles، nextstep، btn) فيلبسه كل شكل كما يلبس صفحاته، والباقي في src/styles/more.css (أصنافه hm-).
 // tone: لشكل «فخم» فقط، لون المشهد الذي تتبدّل معه خلفية الصفحة (data-lx-tone).
 import '../styles/more.css';
@@ -19,9 +19,8 @@ import Values from './Values.astro';
 import Quotes from './Quotes.astro';
 import Gets from './Gets.astro';
 import Tracks from './Tracks.astro';
-import Faq from './Faq.astro';
 import PartnerList from './PartnerList.astro';
-type Key = 'news' | 'offers' | 'film' | 'compass' | 'partners' | 'grow' | 'quiz' | 'vals' | 'quotes' | 'join' | 'gets' | 'faq' | 'end';
+type Key = 'news' | 'offers' | 'film' | 'compass' | 'partners' | 'grow' | 'quiz' | 'vals' | 'quotes' | 'join' | 'gets' | 'end';
 interface Props { show: Key[]; tone?: 'dark' | 'deep' | 'light' | 'white' | 'paper' }
 const { show, tone } = Astro.props;
 const on = (k: Key) => show.includes(k);
@@ -120,19 +119,6 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
 {on('gets') && about.memberGets.length > 0 && (
   <section class="sec hm hm-gets" data-lx-tone={tone}>
     <div class="wrap"><Gets chips /></div>
-  </section>
-)}
-
-{on('faq') && about.faq.length > 0 && (
-  <section class="sec hm hm-faq" id="faq" data-lx-tone={tone}>
-    <div class="wrap hm-split">
-      <div class="hm-intro">
-        <h2 class="h2">أسئلة شائعة</h2>
-        <p class="hm-lead">ألم تجد إجابتك؟</p>
-        <a class="hm-go" href={page('contact', path)}>راسل النادي</a>
-      </div>
-      <Faq more={3} />
-    </div>
   </section>
 )}
 

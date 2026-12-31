@@ -2,6 +2,7 @@
 // من له بطاقة في الهيكلة (src/content/team) ما يتكرر هنا: اسمه يُستثنى تلقائيًا بمطابقة الاسم الأول والأخير.
 // لو تشابه اسمان مختلفان (مثل «باسل حسن الغامدي» و«باسل محمد الغامدي») ما يُستثنى أحد تلقائيًا، ويُكتب المقصود في خانة hide.
 import { getCollection, getEntry } from 'astro:content';
+import { figOf, type Fig } from './figure';
 
 const key = (s: string) => {
   const t = s.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().replace(/^(ا\.د\.|د\.|ا\.|م\.)\s*/, '');
@@ -24,7 +25,7 @@ export async function memberNames() {
   return { names: all.map((x) => x.n).filter((n) => !out.has(n)), inTeam: people };
 }
 
-export interface InList { name: string; role?: string }
+export interface InList { name: string; role?: string; fig: Fig }
 /** قائمة أعضاء النادي كاملة بترتيبها (ملاحظة حازم، 29 ديسمبر: القيادة تنضاف للقائمة): القيادة، ثم قادة الأقسام واللجان، ثم الأعضاء أبجديًا، ومعهم الخريجون والخبراء. */
 export async function roster(): Promise<{ lead: InList[]; heads: InList[]; rest: InList[] }> {
   const { names } = await memberNames();
@@ -32,11 +33,14 @@ export async function roster(): Promise<{ lead: InList[]; heads: InList[]; rest:
   const boards = (await getCollection('boards')).map((e) => e.data).sort((a, b) => a.order - b.order);
   const of = (g: string) => units.filter((u) => u.group === g).flatMap((u) => u.members);
   const top = of('leadership');
-  const card = (m: { name: string; role?: string }): InList => ({ name: m.name, role: m.role });
+  const card = (m: { name: string; role?: string }): InList => ({ name: m.name, role: m.role, fig: figOf(m.role) });
+  // المجسم من المنصب المكتوب أو من قائمتي الشطرين، ولا يُختار من الاسم (src/lib/figure.ts)
+  const d = (await getEntry('members', 'index'))?.data, women = new Set(d?.women), men = new Set(d?.men);
+  const figBy = (name: string): Fig => (women.has(name) ? 'f' : men.has(name) ? 'm' : 'n');
   // الصف الأول نفس بطاقات القيادة: المشرف العام، الرئيس، نائبة الرئيس. والنائب الثاني اسمه مع الأعضاء (بطاقته مشالة بطلب ربى)
   const lead = [...of('supervisor').slice(0, 1), top[0], top[2]].filter(Boolean).map(card);
-  const heads = units.filter((u) => !['supervisor', 'leadership'].includes(u.group)).flatMap((u) => u.members.map((m) => ({ name: m.name, role: m.role ? `${m.role}، ${u.unit}` : u.unit })));
-  const all = [...names.map((name): InList => ({ name })), ...top.filter((m) => !lead.some((l) => l.name === m.name)).map((m) => ({ name: m.name })), ...boards.flatMap((b) => b.members.map((m) => ({ name: m.name, role: b.title })))];
+  const heads = units.filter((u) => !['supervisor', 'leadership'].includes(u.group)).flatMap((u) => u.members.map((m) => ({ name: m.name, role: m.role ? `${m.role}، ${u.unit}` : u.unit, fig: figOf(m.role) })));
+  const all = [...names.map((name): InList => ({ name, fig: figBy(name) })), ...top.filter((m) => !lead.some((l) => l.name === m.name)).map((m) => ({ name: m.name, fig: figOf(m.role) })), ...boards.flatMap((b) => b.members.map((m) => ({ name: m.name, role: b.title, fig: figBy(m.name) })))];
   const seen = new Set<string>(), sortBy = (n: string) => key(n).join(' ');
   const rest = all.filter((m) => { const k = sortBy(m.name); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => sortBy(a.name).localeCompare(sortBy(b.name), 'ar'));
   return { lead, heads, rest };

@@ -16,3 +16,5 @@
 /game/* /:splat 302
 /mint / 302
 /mint/* /:splat 302
+/events/riyadiyoon /events/club-booth 301
+/events/riyadiyoon.html /events/club-booth 301

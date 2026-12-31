@@ -37,17 +37,6 @@
 .hm-after { margin: 1.5rem 0 0; }
 .hm-gets .gets.chips { margin-bottom: 0; }
 
-/* أسئلة شائعة */
-.hm-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1.5rem 4rem; align-items: start; }
-.hm-intro { display: grid; gap: .5rem; align-content: start; justify-items: start; }
-.site .hm-intro .h2, .hm-intro .hm-lead { margin: 0; }
-/* خطوط فاصلة بدل الصناديق، مثل المرجع: تقرأ على أي خلفية */
-.hm-faq .faq { max-width: none; gap: 0; border-top: 1px solid var(--line); }
-.hm-faq .faq details { background: none; border-radius: 0; border-bottom: 1px solid var(--line); }
-.hm-faq .faq summary { padding: 1.1rem 0; font-size: 1.125rem; }
-.hm-faq .faq details p { padding: 0 0 1.2rem; color: var(--muted); }
-
-@media (max-width: 960px) { .hm-split { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) {
   .hm-two { grid-template-columns: minmax(0, 1fr); }
   .hm-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -92,7 +81,6 @@ html.look-modern .m-sec > .hm-quiz { padding-block: 1rem 0; }
 /* «فخم»: الأقسام المشتركة على خلفية الصفحة المتبدّلة. الكلام الذي على الخلفية مباشرة يأخذ ألوان المشهد المحسوبة (‎--lx-fg، ‎--lx-fg2، ‎--lx-ac)،
    والبطاقات ترجع لحبرها، كما تفعل الصفحات الداخلية المشتركة في هذا الشكل (luxe.css: lx-auto) */
 html.look-luxe .hm { --ink: var(--lx-fg); --muted: var(--lx-fg2); --head: var(--lx-fg); --link: var(--lx-ac); color: var(--ink); padding-block: clamp(3rem, 9vh, 6rem); }
-html.look-luxe .hm-faq .faq, html.look-luxe .hm-faq .faq details { border-color: var(--lx-ln); }
 html.look-luxe .hm + .hm { padding-top: 0; }
 html.look-luxe .hm :is(.nextstep, .panel, .tiles li, .grow, .gets li, .quotes figure) { --ink: var(--lx-i); --muted: var(--lx-m); --head: var(--lx-h); --link: var(--lx-l); color: var(--ink); }
 html.look-luxe .hm > .wrap, html.look-luxe .hm-film .wrap { width: var(--lx-wrap); max-width: none; padding-inline: 0; }

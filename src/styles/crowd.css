@@ -250,7 +250,7 @@ html.look-crowd .cr-ldr blockquote p { font-weight: 700; font-size: clamp(1.625r
 /* رأس الصفحة: شريط لون مسطح، عنوان ثقيل، ومجسمات واقفة على طرفه السفلي */
 html.look-crowd .site.t-modern .pagehead { --g: var(--band); background: var(--band); padding: 0; color: var(--band-t); }
 html.look-crowd .site.t-modern .pagehead .wrap { background: none; max-width: none; border-radius: 0; isolation: isolate; overflow: visible; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-content: end; gap: .75rem clamp(1.5rem, 4vw, 4rem); min-height: clamp(19rem, 25vw, 25rem); padding: clamp(1.5rem, 3vw, 2.75rem) var(--cr-x) 0; }
-html.look-crowd .pagehead .wrap::before, html.look-crowd .pagehead :is(.rise, .rise-run, .rise-dot) { display: none; }
+html.look-crowd .pagehead .wrap::before, html.look-crowd .pagehead :is(.rise, .rise-run) { display: none; }
 .look-crowd .pagehead .wrap > * { grid-column: 1; } .look-crowd .pagehead .wrap > .crumbs { align-self: start; }
 .look-crowd .pagehead .wrap > :nth-last-child(2) { margin-bottom: clamp(1.75rem, 3.4vw, 3.25rem) !important; }
 html.look-crowd .site .pagehead :is(p, .crumbs, .crumbs a, .crumbs .here, .crumbs span) { color: var(--band-s); opacity: 1; } html.look-crowd .site .pagehead p { font-size: clamp(1.125rem, 1rem + .5vw, 1.4375rem); font-weight: 500; line-height: 1.65; max-width: 32em; }
@@ -368,8 +368,9 @@ html.look-crowd .site main .prose :is(h2, h3) { color: var(--cr-deep); }
 html.look-crowd .site main .empty { padding-block: 2.5rem; } html.look-crowd .site main .empty-i { background: none; border: 0; } html.look-crowd .site main .empty-i svg { display: none; } html.look-crowd .site main .empty-i::before { content: ""; display: block; width: 6.75rem; height: 3.6rem; background: var(--green); -webkit-mask: var(--fig) 0 100% / 2.25rem 3.6rem repeat-x; mask: var(--fig) 0 100% / 2.25rem 3.6rem repeat-x; }
 
 /* الفريق: الحشد يأخذ ألوان الأعضاء، وشريط الأقسام كبسولات */
+html.look-crowd .uc { --uc-a: var(--emerald); --uc-mix: var(--green); } html.look-crowd.dm .uc { --uc-a: var(--citrus); }
 html.look-crowd .tc { --tc-bg: var(--emerald); --tc-ink: var(--white); --tc-a: var(--citrus); --tc-on: var(--white); --tc-tag: var(--white); --tc-tag-ink: var(--cr-oc); padding-inline: var(--cr-x); } html.look-crowd .tc-in { max-width: 1440px; } html.look-crowd .site .tc :focus-visible { box-shadow: none; }
-html.look-crowd .pp-page .pp-unit header { border-bottom: 6px solid var(--cr-deep); padding-bottom: .75rem; margin-bottom: 1rem; } html.look-crowd .site .pp-card { border-bottom: 6px solid var(--citrus); }
+html.look-crowd .site .pp-card { border-bottom: 6px solid var(--citrus); }
 
 /* التذييل */
 html.look-crowd .site.t-modern .foot { background: var(--cr-oc); color: var(--white); position: relative; } html.look-crowd .site.t-modern .foot .wrap { padding-block: clamp(3rem, 5vw, 5rem) 2rem; }

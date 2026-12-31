@@ -13,7 +13,7 @@ const events = await loadEvents();
 const rows = KINDS.filter((k) => k.key !== 'meeting' && rec?.[k.list].length).map((k) => {
   const items = rec![k.list], only = items.length === 1 ? items[0] : undefined;
   const e = only && events.find((x) => x.kind === k.key && x.title === only.title);
-  return { k, text: only ? only.title : `كل ${k.title}`, href: e ? page(`events/${e.slug}`, path) : page('events', path) + (k.key === 'visit' ? '#visits' : '#programs') };
+  return { k, text: only ? only.title : `كل ${k.title}`, href: e ? page(`events/${e.slug}`, path) : page('events', path) + (k.key === 'visit' ? '#visits' : k.key === 'initiative' ? '#initiatives' : '#programs') };
 });
 ---
 {rows.map((r) => <p class:list={['also', cls]} data-also={r.k.list}><span>{r.k.title}:</span> <a class={link} href={r.href}>{r.text}</a></p>)}

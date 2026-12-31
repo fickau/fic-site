@@ -1,11 +1,22 @@
 ---
 // «أعضاء النادي»: صفوف متساوية، وكل المجسمات بمقاس ولون واحد، والقيادة منهم بلا تكبير (طلب عبدالرحمن، 29 ديسمبر). ترتيبهم: القيادة، ثم قادة الأقسام واللجان، ثم الأعضاء أبجديًا (ملاحظات حازم: كانوا مبعثرين، والقيادة تنضاف للقائمة).
 // البحث يقرأ من أول كل كلمة في الاسم (بلا «ال» وبلا فرق بين الهمزات)، والنتائج تطلع أسماء تحت الخانة، واختيار اسم ينزل لمجسمه.
+// المجسم محايد، أو بشماغ أو بعباءة حسب المنصب أو كشف الشطرين (src/lib/figure.ts).
+// في «الدمج الكلي» يقفون مثل حشد شكل «الحشد»: صفوف متراصّة، القريب أكبر والقيادة في المقدمة (ملاحظة حازم، 31 ديسمبر).
 // الأسماء من src/content/members (الأسماء فقط) والهيكلة والمجالس (src/lib/members.ts). بلا جافاسكربت تظهر الأسماء قائمة.
 // كل شكل يلبسه لباسه بمتغيرات --tc-* على .tc: --tc-bg الأرضية، --tc-ink النص، --tc-a المجسمات، --tc-on المجسم المختار، --tc-tag و--tc-tag-ink لوحة الاسم.
 import { roster } from '../lib/members';
+import { FIGS, FIG_KEYS } from '../lib/figure';
+import { standing } from '../lib/crowd';
+import { mixOf } from '../lib/looks';
 const { lead, heads, rest } = await roster();
 const everyone = [...lead, ...heads, ...rest];
+// الحشد الواقف: القيادة في وسط الصف الأمامي، ثم من بعدهم للخلف
+const stand = mixOf() === 'all';
+const front = (o: Parameters<typeof standing>[1]) => { const f = standing(everyone.length, o); return { ...f, spots: [...f.spots].sort((a, b) => Math.round((b.s - a.s) * 50) || Math.abs(a.x - o.w / 2) - Math.abs(b.x - o.w / 2)) }; };
+const wide = front({ w: 1200, h: 330, rows: 5, back: 1.7, front: 2.7, dy: 44, lift: 40 }), slim = front({ w: 390, h: 330, rows: 9, back: 1.02, front: 1.62, dy: 29, lift: 14 });
+const pc = (n: number, of: number) => Math.round((n / of) * 1e4) / 100;
+const at = (i: number) => { const a = wide.spots[i], b = slim.spots[i]; return `--x:${pc(a.x, wide.w)}%;--y:${pc(a.y, wide.h)}%;--s:${pc(a.s * 24, wide.w)}%;--z:${Math.round(a.y)};--mx:${pc(b.x, slim.w)}%;--my:${pc(b.y, slim.h)}%;--ms:${pc(b.s * 24, slim.w)}%;--mz:${Math.round(b.y)}`; };
 // الصف الأخير في الوسط على كل مقاس: أول واحد فيه يبدأ من العمود المناسب (الصف الكامل c، والذي بعده c-1)
 const tail = ([[8, '(max-width: 699px)'], [14, '(min-width: 700px) and (max-width: 1099px)'], [20, '(min-width: 1100px)']] as const).map(([c, mq]) => {
   let left = everyone.length, full = true;
@@ -15,8 +26,8 @@ const tail = ([[8, '(max-width: 699px)'], [14, '(min-width: 700px) and (max-widt
 const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m.role}` : m.name);
 ---
 {everyone.length > 0 && (
-  <section class="tc" id="members" aria-labelledby="tc-h" data-tc>
-    <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs><g id="tc-g"><path d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q-9.7 0-9.9-2.6L-8.1-14C-7.2-21-5-25 0-25Z" /><circle cy="-33" r="7" /><path class="s" d="M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q3.6-12 0-25ZM0-40A7 7 0 0 1 0-26A10.6 10.6 0 0 0 0-40Z" /></g></defs></svg>
+  <section class:list={['tc', { 'tc-st': stand }]} id="members" aria-labelledby="tc-h" data-tc>
+    <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs>{FIG_KEYS.map((k) => <g id={`tc-${k}`} set:html={FIGS[k]} />)}</defs></svg>
     <div class="tc-in">
       <header><h2 id="tc-h">أعضاء النادي</h2><p class="tc-p" id="tc-p" hidden>كل مجسم عضو. ابحث بالاسم، أو أشِر إلى أي مجسم.</p></header>
       <form class="tc-s" role="search" data-tc-form hidden>
@@ -27,10 +38,10 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
       </form>
       <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
         <div class="tc-3">
-          {everyone.map((m) => <button type="button" class="tc-m" data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-12 -41 24 42" aria-hidden="true" focusable="false"><use href="#tc-g" /></svg></button>)}
+          {everyone.map((m, i) => <button type="button" class="tc-m" style={stand ? at(i) : undefined} data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-12 -42 24 43" aria-hidden="true" focusable="false"><use href={`#tc-${m.fig}`} /></svg></button>)}
         </div>
       </div>
-      <style is:inline set:html={tail}></style>
+      {!stand && <style is:inline set:html={tail}></style>}
       <noscript><ul class="tc-all" lang="ar">{everyone.map((m) => <li>{label(m)}</li>)}</ul></noscript>
     </div>
     <span class="tc-tag" aria-hidden="true" data-tc-tag></span>
@@ -47,8 +58,8 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   .tc-f { margin-top: clamp(1.75rem, 4vw, 2.75rem); --c: 8; --h: 40px; }
   .tc-3 { display: grid; grid-template-columns: repeat(calc(var(--c) * 2), minmax(0, 1fr)); row-gap: .3rem; }
   .site .tc-m { all: unset; box-sizing: border-box; position: relative; display: grid; grid-column: span 2; justify-items: center; align-content: end; padding: .3rem .1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .tc .tc-m svg { display: block; height: var(--h); width: auto; aspect-ratio: 24 / 42; overflow: visible; transform-origin: 50% 100%; fill: var(--tc-a, var(--green)); pointer-events: none; }
-  .tc-d .s { opacity: .22; fill: var(--tc-shade, var(--on-citrus)); }
+  .tc .tc-m svg { display: block; height: var(--h); width: auto; aspect-ratio: 24 / 43; overflow: visible; transform-origin: 50% 100%; fill: var(--tc-a, var(--green)); pointer-events: none; }
+  .tc-d .s { opacity: .22; fill: var(--tc-shade, var(--on-citrus)); } #tc-m .c { opacity: .85; fill: var(--tc-shade, var(--on-citrus)); } #tc-f .c { opacity: .85; fill: var(--pastel); }
   .site .tc-m.on { z-index: 1; } .tc .tc-m.on svg { fill: var(--tc-on, var(--citrus)); transform: scale(1.18); }
   .site .tc-m:focus-visible { outline: 3px solid var(--_ink); outline-offset: -1px; border-radius: 6px; }
   .tc-tag { position: absolute; z-index: 5; left: 0; top: 0; max-width: calc(100vw - 24px); width: max-content; padding: .35rem 1.1rem .5rem; border-radius: 14px; background: var(--tc-tag, var(--emerald)); color: var(--tc-tag-ink, var(--white)); font-weight: 700; font-size: 1.125rem; line-height: 1.35; text-align: center; pointer-events: none; visibility: hidden; }
@@ -73,6 +84,13 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   @media (max-width: 699px) { .site .tc-3 > .tc-m:nth-child(15n + 9) { grid-column: 2 / span 2; } }
   @media (min-width: 700px) and (max-width: 1099px) { .tc-f { --c: 14; --h: 48px; } .site .tc-3 > .tc-m:nth-child(27n + 15) { grid-column: 2 / span 2; } }
   @media (min-width: 1100px) { .tc-f { --c: 20; --h: 56px; } .site .tc-3 > .tc-m:nth-child(39n + 21) { grid-column: 2 / span 2; } .tc-all { columns: 5 11rem; } }
+  /* الحشد الواقف (الدمج الكلي): كل واحد في مكانه، والدرجات متبادلة فيبان كل واحد عن جاره */
+  .site .tc-st .tc-3 { display: block; position: relative; aspect-ratio: 390 / 330; }
+  .site .tc-st .tc-m { position: absolute; left: var(--mx); top: var(--my); width: var(--ms); z-index: var(--mz); padding: 0; margin-inline-start: 0; translate: -50% -100%; }
+  .tc.tc-st .tc-m svg { width: 100%; height: auto; stroke: var(--tc-edge, var(--lx-bg, var(--white))); stroke-width: .9; paint-order: stroke; stroke-linejoin: round; }
+  .tc-st .tc-m:nth-child(3n):not(.on, .hit) svg { fill: color-mix(in srgb, var(--tc-a, var(--green)) 78%, var(--emerald)); } .tc-st .tc-m:nth-child(3n + 1):not(.on, .hit) svg { fill: color-mix(in srgb, var(--tc-a, var(--green)) 74%, var(--citrus)); }
+  .site .tc-st .tc-m:is(.on, .hit) { z-index: 999; }
+  @media (min-width: 700px) { .site .tc-st .tc-3 { aspect-ratio: 1200 / 330; } .site .tc-st .tc-m { left: var(--x); top: var(--y); width: var(--s); z-index: var(--z); } }
   @media (prefers-reduced-motion: no-preference) {
     .tc .tc-m svg { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), fill .15s; } .tc .tc-m { transition: opacity .2s; }
     /* يدخلون من اليمين واليسار ويجتمعون في صفوفهم (طلب ربى، 27 ديسمبر) */

@@ -18,6 +18,6 @@ const { leaders, units, boards, people, no } = await loadTeam();
   <PageHead text="فريق النادي" stretched="فريـــق النـــادي" lead="الهيكلة الإدارية للنادي: القيادة، اللجان، والأقسام." />
   <TeamCrowd />
   <PeopleDialog groups={people} label="فريق النادي" />
-  <TeamSections leaders={leaders} boards={boards} no={no} groups={[{ title: '', units }]} />
+  <TeamSections leaders={leaders} boards={boards} no={no} units={units} />
   </>}
 </Base>

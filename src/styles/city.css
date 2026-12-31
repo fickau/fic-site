@@ -221,7 +221,7 @@ html.look-city .foot .legal { border-top-color: color-mix(in srgb, var(--pastel)
 html.look-city .site.t-modern .pagehead { background: linear-gradient(var(--ct-sky), var(--ct-ground)); color: var(--head); border-bottom: 1px solid var(--ct-line); overflow: hidden; }
 html.look-city .site.t-modern .pagehead .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%); align-content: center; column-gap: 2rem; row-gap: .6rem; min-height: 21rem; max-width: 1440px; padding: 2.5rem var(--ct-x); background: none; overflow: visible; isolation: auto; border-radius: 0; }
 html.look-city .pagehead .wrap > * { grid-column: 1; }
-html.look-city .pagehead .wrap::before, html.look-city .pagehead .wrap::after, html.look-city .pagehead :is(.rise, .rise-run, .rise-dot) { display: none; }
+html.look-city .pagehead .wrap::before, html.look-city .pagehead .wrap::after, html.look-city .pagehead :is(.rise, .rise-run) { display: none; }
 html.look-city .pagehead .title { font-family: var(--text); font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem); line-height: 1.3; color: var(--head); }
 html.look-city .site.en .pagehead .title { font-family: var(--latin); font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); }
 html.look-city .pagehead .title .tw { display: none; } html.look-city .pagehead .title .tp { display: inline; }

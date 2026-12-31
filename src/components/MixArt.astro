@@ -1,6 +1,8 @@
 ---
-// الخط الصاعد الحي من شكل «الفيديو»، يظهر في الشكلين المدمجين فقط.
+// الخط الصاعد الحي من شكل «الفيديو»، يظهر في الشكلين المدمجين فقط. candles: شموع تحته، لواجهة الرئيسية.
 import RiseLine from './RiseLine.astro';
 import { mixOf } from '../lib/looks';
+interface Props { candles?: boolean }
+const { candles = false } = Astro.props;
 ---
-{mixOf() && <div class="mx-rise" aria-hidden="true"><RiseLine uid="mx" /></div>}
+{mixOf() && <div class="mx-rise" aria-hidden="true"><RiseLine uid="mx" candles={candles} /></div>}
