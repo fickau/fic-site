@@ -1,23 +1,42 @@
 ---
-// «أعضاء النادي»: حشد واقف مثل حشد الرئيسية الأول (طلب عبدالرحمن، 31 ديسمبر): صفوف ورا بعض، القريب أكبر. الأماكن من src/lib/stand.ts، والأيقونتان من src/lib/figure.ts.
-// القيادة وسط الصف الأمامي، وحولهم قادة الأقسام واللجان، ثم الأعضاء أبجديًا من الأمام للخلف. ولهم مقاسان: عريض، وللجوال بصفوف أكثر.
+// «أعضاء النادي»: حشد واجهة الرئيسية من شكل «الحشد» القديم بنفس رسمته وأماكنه وألوانه، واقف أمام شاشة خضراء غامقة في الوضعين (طلب عبدالرحمن، 31 ديسمبر: «ابي نفس ما كانوا موجودين»).
+// القيادة وسط الصف الأمامي، وحولهم قادة الأقسام واللجان، ثم الأعضاء أبجديًا من الأمام للخلف. ولهم مقاسان: عريض، وللجوال بصفوف أكثر. الأماكن من src/lib/stand.ts.
+// العلامات مثل القديم: الأعضاء رأس دائري، والخريجون أبيض بحزام، والخبراء رأس معيّن.
 // البحث يقرأ من أول كل كلمة في الاسم (بلا «ال» وبلا فرق بين الهمزات)، والنتائج تطلع أسماء تحت الخانة، واختيار اسم ينزل لمجسمه.
 // الأسماء من src/content/members (الأسماء فقط) والهيكلة والمجالس (src/lib/members.ts). بلا جافاسكربت تظهر الأسماء قائمة.
-// كل شكل يلبسه لباسه بمتغيرات --tc-* على .tc: --tc-bg الأرضية، --tc-ink النص، --tc-a المجسمات، --tc-on المجسم المختار، --tc-tag و--tc-tag-ink لوحة الاسم.
 import { roster } from '../lib/members';
-import { CROWD_FIGS, FIG_KEYS, CROWD_BOX } from '../lib/figure';
-import { stand } from '../lib/stand';
+import { build, stand } from '../lib/stand';
 const { lead, heads, rest } = await roster();
 const everyone = [...lead, ...heads, ...rest];
 const N = everyone.length;
-const wide = stand(N, { w: 1300, rows: 5, back: 2.05, front: 3.1, dy: 46, lift: 60, lead: lead.length });
-const slim = stand(N, { w: 360, rows: 9, back: 0.98, front: 1.6, dy: 25, lift: 22, lead: lead.length });
-const at = (i: number) => { const a = wide.places[i], b = slim.places[i]; return `--x:${a.x};--y:${a.y};--s:${a.s};--x2:${b.x};--y2:${b.y};--s2:${b.s};--z:${Math.round(a.y * 10)};--z2:${Math.round(b.y * 10)}`; };
+const wide = stand(N, { w: 1440, h: 330, rows: 5, back: 1.75, front: 2.75, dy: 40, lift: 78, lead: lead.length });
+const slim = stand(N, { w: 390, h: 236, rows: 7, back: 0.98, front: 1.62, dy: 23, lift: 30, lead: lead.length });
+const at = (i: number) => { const a = wide.places[i], b = slim.places[i]; return `--x:${a.x};--y:${a.y};--s:${a.s};--x2:${b.x};--y2:${b.y};--s2:${b.s};--z:${Math.round(a.y * 10)};--z2:${Math.round(b.y * 10)};--t:${build(i).tall}`; };
+// رسمات المجسمات (24×40، والقدم عند 0،0): نصها مضيء ونصها ظل، بلا وجه. الألوان من --a المضيء و--b الظل و--o الحد و--k الحزام و--sh ظل الأرض
+const body = 'M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q-9.7 0-9.9-2.6L-8.1-14C-7.2-21-5-25 0-25Z';
+const side = 'M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q3.6-12 0-25Z';
+const round = 'M0-40A7 7 0 0 1 0-26A7 7 0 0 1 0-40Z', roundB = 'M0-40A7 7 0 0 1 0-26A10.6 10.6 0 0 0 0-40Z';
+const gem = 'M0-42.5L8.2-33.5L0-24.5L-8.2-33.5Z', gemB = 'M0-42.5L8.2-33.5L0-24.5Z';
+const kinds = [{ id: 'std', h: round, hb: roundB }, { id: 'alm', h: round, hb: roundB, belt: true }, { id: 'exp', h: gem, hb: gemB }];
 const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m.role}` : m.name);
 ---
 {everyone.length > 0 && (
   <section class="tc" id="members" aria-labelledby="tc-h" data-tc>
-    <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs>{FIG_KEYS.map((k) => <g id={`tcg-${k}`} set:html={CROWD_FIGS[k]} />)}</defs></svg>
+    <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs>
+      {kinds.map(({ id, h, hb, belt }) => (
+        <g id={`tcg-${id}`}>
+          <ellipse cx="1.5" cy="-1" rx="12" ry="2.6" fill="var(--sh)" />
+          <path fill="var(--o)" stroke="var(--o)" stroke-width="2.4" stroke-linejoin="round" d={body + h} />
+          <path fill="var(--a)" d={body} />
+          <path fill="var(--b)" d={side} />
+          {belt && <path fill="var(--k)" d="M-8.35-15.6Q0-13.6 8.35-15.6L8.95-11.2Q0-9-8.95-11.2Z" />}
+          <path fill="var(--a)" d={h} />
+          <path fill="var(--b)" d={hb} />
+          <path fill="var(--h, transparent)" d={body + h} />
+        </g>
+      ))}
+      <path id="tcg-hit" d={body + round} />
+    </defs></svg>
     <div class="tc-in">
       <header><h2 id="tc-h">أعضاء النادي</h2><p class="tc-p" id="tc-p" hidden>كل مجسم عضو. ابحث بالاسم، أو أشِر إلى أي مجسم.</p></header>
       <form class="tc-s" role="search" data-tc-form hidden>
@@ -27,8 +46,8 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
         <ul class="tc-o" data-tc-out hidden></ul>
       </form>
       <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
-        <div class="tc-3" style={`--ar:${wide.w}/${wide.h};--ar2:${slim.w}/${slim.h}`}>
-          {everyone.map((m, i) => <button type="button" class="tc-m" style={at(i)} data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox={CROWD_BOX} aria-hidden="true" focusable="false"><use href={`#tcg-${m.fig}`} /></svg></button>)}
+        <div class="tc-3">
+          {everyone.map((m, i) => <button type="button" class:list={['tc-m', m.kind ?? 'std', build(i).shade && `sh${build(i).shade}`]} style={at(i)} data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-15 -46 30 50" aria-hidden="true" focusable="false"><use class="tap" href="#tcg-hit" /><use class="fig" href={`#tcg-${m.kind ?? 'std'}`} /></svg></button>)}
         </div>
       </div>
       <noscript><ul class="tc-all" lang="ar">{everyone.map((m) => <li>{label(m)}</li>)}</ul></noscript>
@@ -38,42 +57,46 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
 )}
 <style is:global>
   /* عام لأن الأصناف كلها tc-، وبعض القواعد تبدأ من .site لتغلب تنسيق الأزرار في الأشكال */
-  .tc { --_bg: var(--tc-bg, var(--mint)); --_ink: var(--tc-ink, var(--head)); position: relative; background: var(--_bg); color: var(--_ink); padding: clamp(2.5rem, 5vw, 4.5rem) max(16px, env(safe-area-inset-left, 0px)); overflow-x: clip; }
+  /* الشاشة: لوح أخضر غامق بعرض الصفحة مثل واجهة «الحشد»، بنفس الشكل واللون في الوضعين، والحشد واقف على حدّها من تحت */
+  .tc { --_ink: var(--white); --o: var(--on-citrus); position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--on-citrus) 74%, transparent), color-mix(in srgb, var(--on-citrus) 34%, transparent) 55%, color-mix(in srgb, var(--on-citrus) 88%, transparent)), var(--emerald); color: var(--_ink); padding: clamp(3rem, 6vw, 5.5rem) max(16px, env(safe-area-inset-left, 0px)) 0; overflow-x: clip; text-align: center; }
   .tc-d { position: absolute; }
   .tc-in { max-width: 78rem; margin-inline: auto; }
-  .tc h2 { margin: 0; color: inherit; font-weight: 700; font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem); line-height: 1.3; }
-  .tc header p { margin: .35rem 0 0; font-size: 1.125rem; line-height: 1.7; color: inherit; } .tc header p[hidden] { display: none; }
-  /* الحشد: مكان كل عضو نسبة من عرض اللوحة، فيكبر ويصغر مع الشاشة. والجسم ينزل تحت الصف اللي قدامه */
-  .tc-f { margin-top: clamp(1.25rem, 3vw, 2rem); margin-inline: calc((100% - min(100vw - 2rem, 88rem)) / 2); container-type: inline-size; }
-  .tc-3 { position: relative; isolation: isolate; aspect-ratio: var(--ar); clip-path: inset(-6rem -3rem 0); }
-  .tc-3::after { content: ""; position: absolute; z-index: 1200; inset: auto 0 0; height: 3px; background: var(--tc-a, var(--green)); }
-  .site .tc-m { all: unset; box-sizing: border-box; position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); z-index: var(--z); width: calc(var(--s) * 22cqw); translate: -50% -47.83%; pointer-events: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .tc .tc-m svg { display: block; width: 100%; height: auto; aspect-ratio: 22 / 46; overflow: visible; transform-origin: 50% 48%; fill: var(--tc-fill, var(--mint)); stroke: var(--tc-a, var(--green)); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .tc .tc-m use { pointer-events: visiblePainted; cursor: pointer; }
-  .site .tc-m.on { z-index: 2000; } .tc .tc-m.on svg { fill: var(--tc-on, var(--citrus)); transform: scale(1.12); }
+  .tc h2 { margin: 0 auto; width: fit-content; color: inherit; font-weight: 700; font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem); line-height: 1.3; }
+  .tc header p { margin: .75rem 0 0; font-size: 1.125rem; line-height: 1.7; color: inherit; } .tc header p[hidden] { display: none; }
+  /* الحشد بعرض الشاشة: مكان كل عضو نسبة من عرض اللوحة، فيكبر ويصغر معها. القدم عند 92% من رسمته */
+  .tc-f { margin-top: clamp(1.5rem, 4vw, 3rem); margin-inline: calc(50% - 50vw); container-type: inline-size; }
+  .tc-3 { position: relative; isolation: isolate; aspect-ratio: 1440 / 330; }
+  .site .tc-m { all: unset; box-sizing: border-box; position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); z-index: var(--z); width: calc(var(--s) * 30cqw); translate: -50% -92%; pointer-events: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .tc .tc-m svg { display: block; width: 100%; height: auto; aspect-ratio: 30 / 50; overflow: visible; transform: scaleY(var(--t)); transform-origin: 50% 92%; }
+  .tc .tc-m .tap { fill: transparent; pointer-events: all; cursor: pointer; } .tc .tc-m .fig { pointer-events: none; transform-origin: 0 0; rotate: var(--lean, 0deg); }
+  .tc .std { --a: var(--citrus); --b: color-mix(in srgb, var(--citrus) 62%, var(--emerald)); } .tc .alm { --a: var(--white); --b: var(--pastel); --k: var(--emerald); } .tc .exp { --a: var(--teal-hi); --b: var(--teal); --o: var(--pastel); }
+  .tc .tc-m { --sh: color-mix(in srgb, var(--on-citrus) 45%, transparent); } .tc .sh1 { --h: rgba(0, 0, 0, .1); } .tc .sh2 { --h: color-mix(in srgb, var(--white) 10%, transparent); }
   .site .tc-m:focus-visible { outline: 3px solid var(--_ink); outline-offset: -1px; border-radius: 6px; }
-  .tc-tag { position: absolute; z-index: 5; left: 0; top: 0; max-width: calc(100vw - 24px); width: max-content; padding: .35rem 1.1rem .5rem; border-radius: 14px; background: var(--tc-tag, var(--emerald)); color: var(--tc-tag-ink, var(--white)); font-weight: 700; font-size: 1.125rem; line-height: 1.35; text-align: center; pointer-events: none; visibility: hidden; }
+  .tc-tag { position: absolute; z-index: 5; left: 0; top: 0; max-width: calc(100vw - 24px); width: max-content; padding: .3rem 1.1rem .5rem; border-radius: 1.5rem; background: var(--white); color: var(--on-citrus); font-weight: 700; font-size: 1.125rem; line-height: 1.35; text-align: center; pointer-events: none; visibility: hidden; }
   .tc-tag small { display: block; font-size: .85rem; font-weight: 500; }
   .tc-tag.on { visibility: visible; }
   /* البحث: النتائج أسماء تحت الخانة، فلا يحتاج الزائر يدوّر المجسم بعينه */
-  .tc-s { position: relative; display: grid; justify-items: start; gap: .5rem; margin-top: 1.25rem; } .tc-s[hidden] { display: none; }
+  .tc-s { position: relative; display: grid; justify-items: center; gap: .5rem; margin-top: 1.25rem; } .tc-s[hidden] { display: none; }
   .site .tc-s input { width: min(100%, 24rem); min-height: 48px; padding: .5rem 1.2rem; font: inherit; color: inherit; background: transparent; border: 2px solid currentColor; border-radius: 99px; }
   .site .tc-s input::placeholder { color: inherit; opacity: .8; }
   .site .tc-s input:focus-visible { outline: 3px solid var(--_ink); outline-offset: 3px; }
   .tc-r { margin: 0; min-height: 1.6rem; font-size: 1rem; }
-  .site .tc-o { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; } .tc-o[hidden] { display: none; }
+  .site .tc-o { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; } .tc-o[hidden] { display: none; }
   .site .tc-o li { margin: 0; padding: 0; border: 0; } .site .tc-o li::before { display: none; }
-  .site .tc-o button { min-height: 2.75rem; padding: .3rem 1.1rem; font: inherit; font-size: 1rem; line-height: 1.4; color: var(--tc-tag-ink, var(--white)); background: var(--tc-tag, var(--emerald)); border: 0; border-radius: 99px; cursor: pointer; }
+  .site .tc-o button { min-height: 2.75rem; padding: .3rem 1.1rem; font: inherit; font-size: 1rem; line-height: 1.4; color: var(--on-citrus); background: var(--citrus); border: 0; border-radius: 99px; cursor: pointer; }
   .site .tc-o button small { display: inline-block; font-size: .85rem; margin-inline-start: .5rem; opacity: .85; }
   .site .tc-o button:focus-visible { outline: 3px solid var(--_ink); outline-offset: 2px; }
   .tc-all { columns: 2 9rem; list-style: none; padding: 0; }
-  /* المجسم المطلوب بالبحث يكبر، والباقي يخفت */
-  .tc .tc-f.find .tc-m:not(.hit, .on) svg { stroke: color-mix(in srgb, var(--tc-a, var(--green)) 32%, var(--tc-fill, var(--mint))); }
-  .site .tc-m.hit { z-index: 1500; } .tc .tc-m.hit svg { fill: var(--tc-on, var(--citrus)); transform: scale(1.2); }
-  @media (max-width: 699px) { .tc-3 { aspect-ratio: var(--ar2); } .site .tc-m { left: calc(var(--x2) * 1%); top: calc(var(--y2) * 1%); z-index: var(--z2); width: calc(var(--s2) * 22cqw); } }
+  /* المجسم المطلوب بالبحث يبيضّ ويطلع قدام، والباقي يخفت (بلون معتم، فلا تتداخل الأجسام) */
+  .tc .tc-f.find .tc-m:not(.hit, .on) { --a: color-mix(in srgb, var(--citrus) 26%, var(--on-citrus)); --b: color-mix(in srgb, var(--citrus) 16%, var(--on-citrus)); --k: var(--b); --h: transparent; --o: var(--on-citrus); }
+  .site .tc-m.hit { z-index: 1500; --a: var(--white); --b: var(--pastel); --h: transparent; --o: var(--on-citrus); } .tc .tc-m.hit svg { transform: scale(1.2, calc(1.2 * var(--t))); }
+  @media (max-width: 699px) { .tc-3 { aspect-ratio: 390 / 236; } .site .tc-m { left: calc(var(--x2) * 1%); top: calc(var(--y2) * 1%); z-index: var(--z2); width: calc(var(--s2) * 30cqw); } }
   @media (min-width: 1100px) { .tc-all { columns: 5 11rem; } }
   @media (prefers-reduced-motion: no-preference) {
-    .tc .tc-m svg { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), fill .15s, stroke .2s; } .tc .tc-m { transition: opacity .2s; }
+    .tc .tc-m svg { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1); } .tc .tc-m .fig { transition: rotate .35s cubic-bezier(.2, .8, .3, 1); }
+    /* المؤشَّر عليه ينطّ مرة، مثل الحشد القديم */
+    .tc .tc-m.on .fig { animation: tc-hop .46s; }
+    @keyframes tc-hop { 0% { translate: 0; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 50% { translate: 0 -13px; animation-timing-function: cubic-bezier(.6, 0, .8, .3); } }
     /* يدخلون من اليمين واليسار ويجتمعون في صفوفهم (طلب ربى، 27 ديسمبر) */
     .tc-f.wait .tc-m { transform: translateX(var(--from)); opacity: 0; }
     .tc-f.walk .tc-m { transition: transform 1.1s cubic-bezier(.2, .7, .2, 1) var(--d), opacity .4s linear var(--d); }
@@ -96,7 +119,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
       b.classList.add('on'); tag.textContent = b.getAttribute('data-n'); var role = b.getAttribute('data-r');
       if (role) { var sm = document.createElement('small'); sm.textContent = role; tag.appendChild(sm); }
       tag.style.transform = 'none';
-      var r = box.getBoundingClientRect(), s = b.firstElementChild.getBoundingClientRect(), mid = s.left + s.width / 2;
+      var r = box.getBoundingClientRect(), s = b.querySelector('.tap').getBoundingClientRect(), mid = s.left + s.width / 2;
       var vw = document.documentElement.clientWidth, w = tag.offsetWidth, t = tag.offsetHeight, x = Math.max(12, Math.min(vw - 12 - w, mid - w / 2)), y = s.top - s.height * 0.08 - t - 6, bar = document.querySelector('header'), lid = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
       if (y < (lid < innerHeight / 3 ? lid : 0) + 6) y = s.bottom + 10;
       tag.style.transform = 'translate(' + Math.round(x - r.left) + 'px,' + Math.round(y - r.top) + 'px)'; tag.classList.add('on');
@@ -106,6 +129,16 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
     var px = -1, py = -1; document.addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; }, { passive: true });
     field.addEventListener('pointerover', function (e) { if (e.pointerType === 'touch' || (e.clientX === px && e.clientY === py)) return; show(pick(e) || held); });
     field.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') show(held); });
+    // القريب من المؤشر يميل له (150 بكسل حوله)، مثل الحشد القديم
+    if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+      var spots = null, busy = false, tilt = function (x, y) {
+        var o = field.getBoundingClientRect();
+        if (!spots || spots.w !== o.width) { spots = all.map(function (b) { var r = b.getBoundingClientRect(); return { b: b, x: r.left + r.width / 2 - o.left, y: r.top + r.height * .45 - o.top, v: 0 }; }); spots.w = o.width; }
+        spots.forEach(function (p) { var dx = x - o.left - p.x, d = Math.hypot(dx, y - o.top - p.y), v = d < 150 ? Math.round(dx / 150 * (1 - d / 150) * 40) : 0; if (v !== p.v) { p.v = v; p.b.style.setProperty('--lean', v + 'deg'); } });
+      };
+      field.addEventListener('pointermove', function (e) { if (busy || field.classList.contains('walk') || field.classList.contains('wait')) return; busy = true; requestAnimationFrame(function () { busy = false; tilt(e.clientX, e.clientY); }); }, { passive: true });
+      field.addEventListener('pointerleave', function () { tilt(-1e4, -1e4); });
+    }
     // اللمس والضغط: يثبت الاسم، والضغط عليه مرة ثانية أو خارج الحشد يخفيه
     field.addEventListener('click', function (e) { var b = pick(e); held = b === held ? null : b; show(held); });
     document.addEventListener('pointerdown', function (e) { if (!field.contains(e.target) && !(e.target.closest && e.target.closest('.tc-o'))) { held = null; show(null); } });

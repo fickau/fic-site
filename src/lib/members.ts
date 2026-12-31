@@ -25,7 +25,7 @@ export async function memberNames() {
   return { names: all.map((x) => x.n).filter((n) => !out.has(n)), inTeam: people };
 }
 
-export interface InList { name: string; role?: string; fig: Fig }
+export interface InList { name: string; role?: string; fig: Fig; kind?: string }
 /** قائمة أعضاء النادي كاملة بترتيبها (ملاحظة حازم، 29 ديسمبر: القيادة تنضاف للقائمة): القيادة، ثم قادة الأقسام واللجان، ثم الأعضاء أبجديًا، ومعهم الخريجون والخبراء. */
 export async function roster(): Promise<{ lead: InList[]; heads: InList[]; rest: InList[] }> {
   const { names } = await memberNames();
@@ -40,7 +40,7 @@ export async function roster(): Promise<{ lead: InList[]; heads: InList[]; rest:
   // الصف الأول نفس بطاقات القيادة: المشرف العام، الرئيس، نائبة الرئيس. والنائب الثاني اسمه مع الأعضاء (بطاقته مشالة بطلب ربى)
   const lead = [...of('supervisor').slice(0, 1), top[0], top[2]].filter(Boolean).map(card);
   const heads = units.filter((u) => !['supervisor', 'leadership'].includes(u.group)).flatMap((u) => u.members.map((m) => ({ name: m.name, role: m.role ? `${m.role}، ${u.unit}` : u.unit, fig: figOf(m.role) })));
-  const all = [...names.map((name): InList => ({ name, fig: figBy(name) })), ...top.filter((m) => !lead.some((l) => l.name === m.name)).map((m) => ({ name: m.name, fig: figOf(m.role) })), ...boards.flatMap((b) => b.members.map((m) => ({ name: m.name, role: b.title, fig: figBy(m.name) })))];
+  const all = [...names.map((name): InList => ({ name, fig: figBy(name) })), ...top.filter((m) => !lead.some((l) => l.name === m.name)).map((m) => ({ name: m.name, fig: figOf(m.role) })), ...boards.flatMap((b) => b.members.map((m) => ({ name: m.name, role: b.title, fig: figBy(m.name), kind: b.code.toLowerCase() })))];
   const seen = new Set<string>(), sortBy = (n: string) => key(n).join(' ');
   const rest = all.filter((m) => { const k = sortBy(m.name); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => sortBy(a.name).localeCompare(sortBy(b.name), 'ar'));
   return { lead, heads, rest };

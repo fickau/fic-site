@@ -12,8 +12,9 @@ html.mix-all .lx-ahero .mx-rise { inset: 0; opacity: .7; }
 html.mix-all :is(.nw-t, .hm-card, .lx-ads li) { border-radius: 0; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }
 
 /* من «الهوية»: الشريط المائل تحت عناوين الأقسام */
-html.mix-all:not(.lx-auto) main .h2, html.mix-all main .tc h2 { background: linear-gradient(100deg, var(--citrus) 0 4.5rem, transparent 4.5rem) left bottom / 100% 5px no-repeat; padding-bottom: .5rem; }
-html.mix-all:not(.lx-auto)[dir="rtl"] main .h2, html.mix-all[dir="rtl"] main .tc h2 { background-image: linear-gradient(-100deg, var(--citrus) 0 4.5rem, transparent 4.5rem); background-position: right bottom; }
+html.mix-all:not(.lx-auto) main .h2 { background: linear-gradient(100deg, var(--citrus) 0 4.5rem, transparent 4.5rem) left bottom / 100% 5px no-repeat; padding-bottom: .5rem; }
+html.mix-all main .tc h2 { background: linear-gradient(var(--citrus), var(--citrus)) center bottom / 4.5rem 5px no-repeat; padding-bottom: .5rem; }
+html.mix-all:not(.lx-auto)[dir="rtl"] main .h2 { background-image: linear-gradient(-100deg, var(--citrus) 0 4.5rem, transparent 4.5rem); background-position: right bottom; }
 
 /* من «الخط»: خط واحد ينرسم على طرف الصفحة مع التمرير، ورأسه سهم */
 .mx-line { position: fixed; inset-block: 5.5rem 6.5rem; inset-inline-end: 6px; width: 3px; z-index: 30; pointer-events: none; display: none; }
