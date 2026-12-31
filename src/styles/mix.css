@@ -6,6 +6,8 @@
 .mx-rise .rise { --rise-o: .8; z-index: 0; } .mx-rise :is(.rise-run) { z-index: 0; }
 html:is(.mix-duo, .mix-all) .lx-ahero { position: relative; isolation: isolate; overflow: hidden; }
 html:is(.mix-duo, .mix-all) .lx-ahero .mx-rise { inset: 0; opacity: .7; }
+/* الآيباد والجوال: الخط والشموع يمرون خلف الكلام، فيخفّون عشان يبقى الكلام واضحًا */
+@media (max-width: 1100px) { html:is(.mix-duo, .mix-all) .mx-rise:has(.rise-cd) { opacity: .5; } }
 
 /* من «الفيديو»: الزوايا المقصوصة */
 html:is(.mix-duo, .mix-all) :is(.nw-t, .hm-card, .lx-ads li) { border-radius: 0; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); }
