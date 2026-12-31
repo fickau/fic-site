@@ -2694,7 +2694,7 @@
   },
   {
    "ar": "قصة التأسيس",
-   "en": "Our story"
+   "en": "Founding story"
   },
   {
    "ar": "الألبومات",
@@ -5521,14 +5521,6 @@
    "en": "Programs"
   },
   {
-   "ar": "كيف بدأنا، والرؤية والرسالة",
-   "en": "How we started, vision and mission"
-  },
-  {
-   "ar": "كيف بدأنا",
-   "en": "How we started"
-  },
-  {
    "ar": "حين يصنع الشغف مكانًا للجميع",
    "en": "When passion makes room for everyone"
   },
@@ -6237,8 +6229,36 @@
    "en": "Newsletter"
   },
   {
-   "ar": "كيف بدأنـــا",
-   "en": "How we started"
+   "ar": "قصـــة التأسيـــس",
+   "en": "Founding story"
+  },
+  {
+   "ar": "الأسهم السامة",
+   "en": "Toxic Stocks"
+  },
+  {
+   "ar": "هل يمكن أن تتحول تجزئة الأسهم إلى سمّ يستنزف محفظة المستثمر؟",
+   "en": "Can a stock split turn into a poison that drains an investor's portfolio?"
+  },
+  {
+   "ar": "مقال، لجنة الأبحاث",
+   "en": "Article, Research Committee"
+  },
+  {
+   "ar": "مقال، لجنة الأبحاث، {}",
+   "en": "Article, Research Committee, {1}"
+  },
+  {
+   "ar": "تنزيل الملف (PDF): الأسهم السامة",
+   "en": "Download file (PDF): Toxic Stocks"
+  },
+  {
+   "ar": "قراءة مقال الأسهم السامة",
+   "en": "Read the article: Toxic Stocks"
+  },
+  {
+   "ar": "مقال الأسهم السامة بملء الشاشة",
+   "en": "Full screen: Toxic Stocks"
   }
  ]
 }
