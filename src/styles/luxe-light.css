@@ -98,7 +98,7 @@ html.look-luxe:not(.dm) :is(.lx-dlg .ar, .lx-dlg-x) { color: var(--emerald); bor
 html.look-luxe:not(.dm) :is(.lx-dlg .ar, .lx-dlg-x):is(:hover, :focus-visible) { background: var(--emerald); border-color: var(--emerald); color: var(--white); }
 
 /* الأعضاء */
-html.look-luxe:not(.dm) .uc { --uc-a: var(--green); --uc-mix: var(--citrus); }
+html.look-luxe:not(.dm) .uc { --uc-a: var(--green); }
 html.look-luxe:not(.dm) .tc { --tc-ink: var(--lx-ink); --tc-a: var(--green); --tc-on: var(--citrus); --tc-tag: var(--emerald); --tc-tag-ink: var(--white); }
 /* شريط الفيلم: قطعة داكنة مقصودة في الوضعين، والإطار الكبير على لون القسم */
 html.look-luxe:not(.dm) .lx-film .fr { background: var(--mint); }

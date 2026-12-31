@@ -795,8 +795,8 @@ html.look-luxe .lx-saga .by span { color: var(--lx-fg2); }
 
 /* حشد الأعضاء في صفحة الفريق */
 /* قادة الأقسام واللجان بالمجسمات (UnitCrowd.astro) */
-html.look-luxe .uc { --uc-a: color-mix(in srgb, var(--green) 80%, var(--white)); --uc-mix: var(--emerald); --uc-h: var(--lx-fg); --uc-ink: var(--lx-fg); --uc-mute: var(--lx-fg2); --uc-link: var(--lx-ac); --uc-ln: var(--lx-ln); }
-html.look-luxe .tc { --tc-bg: transparent; --tc-ink: var(--white); --tc-a: color-mix(in srgb, var(--green) 80%, var(--white)); --tc-on: var(--citrus); --tc-tag: var(--citrus); --tc-tag-ink: var(--on-citrus); }
+html.look-luxe .uc { --uc-a: var(--citrus); --uc-h: var(--lx-fg); --uc-ink: var(--lx-fg); --uc-mute: var(--lx-fg2); --uc-link: var(--lx-ac); --uc-ln: var(--lx-ln); }
+html.look-luxe .tc { --tc-bg: transparent; --tc-ink: var(--white); --tc-a: var(--citrus); --tc-on: var(--white); --tc-tag: var(--citrus); --tc-tag-ink: var(--on-citrus); }
 
 /* «للتعاون مع النادي»: الكلام يمين وبطاقة البريد يسار */
 html.look-luxe .lx-ct { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); }
