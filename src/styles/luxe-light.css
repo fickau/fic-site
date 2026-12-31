@@ -14,7 +14,7 @@ html.look-luxe .site.en .lx-head:has(.lx-cta) .lx-bar > ul > li:has(> a[href*="m
 @media (min-width: 1241px) { html.look-luxe .site.en .lx-bar a { font-size: .9rem; } html.look-luxe .site.en .lx-bar > ul { gap: clamp(.8rem, 1.4vw, 1.5rem); } }
 @media (max-width: 1240px) { html.look-luxe .site.en .lx-bar, html.look-luxe .site.en .lx-head.white .lx-bar { display: none; } }
 html.look-luxe .lx-bar > ul { padding-inline: .3rem; }
-html.look-luxe.dm .lx-head { background: linear-gradient(rgba(4, 19, 12, .94), rgba(4, 19, 12, .8)); padding-block: .75rem; }
+html.look-luxe.dm .lx-head { background: linear-gradient(rgba(4, 19, 12, .94), rgba(4, 19, 12, .8)); padding-block: .75rem; } html.look-luxe.dm .lx-head:is(.solid, .white) { background: var(--lx-ink); }
 
 /* ---------- شكل واحد للوضعين (عبدالرحمن، 31 ديسمبر: «ليش الأبيض شكل والأسود شكل») ----------
    المقاسات والأماكن والحدود والأوزان هنا بلا ذكر للوضع، وتحتها في ‎:not(.dm)‎ ألوان فقط. أي قاعدة شكل جديدة مكانها هنا */
