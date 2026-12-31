@@ -5,7 +5,9 @@
 /* ---------- الرأس: كل الروابط ظاهرة من أول لحظة في الوضعين، وتحت 1100 زر «القائمة» وحده ---------- */
 @media (min-width: 1101px) { html.look-luxe .lx-bar, html.look-luxe .lx-head.white .lx-bar { display: block; } }
 html.look-luxe .lx-logo img { height: clamp(2.2rem, 3.4vw, 2.9rem); }
-@media (min-width: 1101px) { html.look-luxe .lx-bar > ul { gap: clamp(.9rem, 1.7vw, 1.9rem); } }
+/* سبعة أقسام: المسافة تضيق مع الشاشة. ومع زر التسجيل في الرأس يكفي زر «القائمة» تحت 1281 */
+@media (min-width: 1101px) { html.look-luxe .lx-bar > ul { gap: clamp(.9rem, 5vw - 2.6rem, 1.9rem); } html.look-luxe .lx-head:has(.lx-cta) .lx-bar > ul { gap: clamp(.9rem, 5vw - 3.6rem, 1.9rem); } }
+@media (max-width: 1280px) { html.look-luxe .lx-head:has(.lx-cta) .lx-bar, html.look-luxe .lx-head.white:has(.lx-cta) .lx-bar { display: none; } }
 html.look-luxe .lx-logo { flex: none; }
 /* الإنجليزية أطول: زر العضويات موجود جنبها، فرابطها يكفي في القائمة. وتحت 1240 يكفي زر «القائمة» */
 html.look-luxe .site.en .lx-bar > ul > li:has(> a[href*="membership"]) { display: none; }

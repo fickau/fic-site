@@ -60,9 +60,9 @@ const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   ...(articles.length ? [{ t: 'knowledge', l: 'الأبحاث' }] : []),
   { t: 'newsletter', l: 'النشرة الأسبوعية' },
   { t: 'membership', l: 'العضويات' },
+  // كانت خارج القائمة بطلب ربى، ورجعت بطلب عبدالرحمن (31 ديسمبر)
+  { t: 'contact', l: 'التواصل والشراكات' },
 ];
-// «التواصل والشراكات» مشالة من قائمة «فخم» بطلب ربى، وتبقى في التذييل وفي آخر الرئيسية
-const luxeFoot = [...luxeNav, { t: 'contact', l: 'التواصل والشراكات' }];
 
 // قبل ربط الدومين: نسخة معاينة لا تُفهرس في محركات البحث.
 const live = Boolean(process.env.SITE_URL);
@@ -204,7 +204,7 @@ const fontCss = `
         <div class="wrap">
           {/* الأسئلة الشائعة أول التذييل وبعرضه، مكان قوائم الروابط (حازم وعبدالرحمن، 31 ديسمبر). والروابط تبقى لمن متصفحه بلا جافاسكربت فقط، لأن زر القائمة عنده يروح لها */}
           <Faq />
-          <noscript><nav id="foot-links" aria-label="روابط التذييل"><ul>{luxeFoot.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>)}</ul></nav></noscript>
+          <noscript><nav id="foot-links" aria-label="روابط التذييل"><ul>{luxeNav.map((n) => <li><a href={page(n.t, path)}>{n.l}</a></li>)}</ul></nav></noscript>
           {/* الشعار نزل لآخر سطر، صغير، حتى ما يزاحم الأسئلة. وفيه النسخة العمودية: الاسم تحت الشعار، فما يتكرر شعار الرأس (ملاحظة حازم، 29 ديسمبر) */}
           <div class="foot-end">
             <img class="lg-c" src={asset('brand/club_stacked_color.png', path)} alt="" width="560" height="363" sizes="130px" loading="lazy" />
