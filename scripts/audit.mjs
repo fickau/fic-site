@@ -13,7 +13,7 @@ const sh = (c) => execSync(c, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
 const errors = [], warns = [];
 
 // الأسطر المضافة في كل ملف (بدون مجلدات البناء والصور)
-const diff = sh(`git diff --unified=0 ${BASE}...HEAD -- . ':(exclude)package-lock.json' ':(exclude)public' ':(exclude)dist'`);
+const diff = sh(`git diff --unified=0 ${BASE}...HEAD -- . ':(exclude)package-lock.json' ':(exclude)public' ':(exclude)dist' ':(exclude).claude/skills'`); // السكيلز المضافة من برّا (مثل سكيل الذوق) ما تنفحص بقواعد الهوية
 const added = []; let file = null, line = 0;
 for (const l of diff.split('\n')) {
   if (l.startsWith('+++ ')) { file = l.slice(6); continue; }
