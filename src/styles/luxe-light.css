@@ -17,17 +17,20 @@ html.look-luxe .lx-bar > ul { padding-inline: .3rem; }
 html.look-luxe.dm .lx-head { background: linear-gradient(rgba(4, 19, 12, .82), rgba(4, 19, 12, .5)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-block: .75rem; }
 
 html.look-luxe:not(.dm) {
-  /* أقوى من السابق (31 ديسمبر، كان مبهتًا): الأساس أبيض نظيف يتبدّل مع نعناعي خفيف، والقوة من الكلام الأخضر الغامق والألواح والتذييل بأخضر النادي الصريح، وليس من صبغ الصفحة كلها */
-  --lx-ink: color-mix(in srgb, var(--emerald) 48%, #04130C);
-  --lx-p-dark: var(--white); --lx-p-deep: var(--mint); --lx-p-light: color-mix(in srgb, var(--mint) 82%, var(--white)); --lx-p-white: var(--white); --lx-p-paper: color-mix(in srgb, var(--mint) 70%, var(--white));
+  /* إعادة الألوان (عبدالرحمن، 31 ديسمبر، بعد ملاحظتين على البهتان): الأبيض والنعناعي البارد بدل الأخضر المصفرّ، والبطاقات بيضاء بحد واضح،
+     وأول كل صفحة وكلمة ولي العهد والقائمة بأخضر النادي الصريح. لونان فقط يتبدلان خلف الأقسام، وكلاهما من أخضر النادي #017F55 */
+  --mint: #E1F0E8; --paper: #F3F9F6; --line: #A3C9B5; --strip: #A9CFBB; --bandc: #C9E3D6; --info: #BDDFCD; --ink: #0B2117; --muted: #2F4A3D;
+  --lx-ink: color-mix(in srgb, var(--emerald) 40%, #04130C);
+  --lx-p-dark: var(--white); --lx-p-deep: var(--mint); --lx-p-light: var(--mint); --lx-p-white: var(--white); --lx-p-paper: var(--mint);
+  --lx-hero: radial-gradient(90% 130% at 50% -10%, var(--green), var(--emerald) 62%, color-mix(in srgb, var(--emerald) 82%, #04130C));
   --lx-glass: rgba(255, 255, 255, .94);
   background: var(--white);
   --dock-bg: var(--white); --dock-line: var(--line); --dock-ink: var(--emerald); --dock-on-bg: var(--emerald); --dock-on: var(--white); --skel-bg: var(--white); --sk-a: rgba(5, 89, 52, .08); --sk-b: rgba(5, 89, 52, .16);
 }
 html.look-luxe:not(.dm) body { background: var(--white); }
-html.look-luxe:not(.dm) .site { background: var(--lx-bg, var(--white)); color: var(--ink); --lx-fg: var(--lx-ink); --lx-fg2: color-mix(in srgb, var(--lx-ink) 88%, var(--white)); --lx-ac: var(--green-lo); }
+html.look-luxe:not(.dm) .site { background: var(--lx-bg, var(--white)); color: var(--ink); --lx-fg: var(--lx-ink); --lx-fg2: color-mix(in srgb, var(--lx-ink) 88%, var(--white)); --lx-ac: var(--green-lo); --lx-ln: #A3C9B5; }
 
-html.look-luxe:not(.dm) :is(.lx-head, .lx-head.solid, .lx-head.white) { background: var(--lx-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(5, 89, 52, .2); padding-block: .75rem; }
+html.look-luxe:not(.dm) :is(.lx-head, .lx-head.solid, .lx-head.white) { background: var(--lx-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(5, 89, 52, .3); padding-block: .75rem; }
 html.look-luxe:not(.dm) .lx-logo img.w { display: none; } html.look-luxe:not(.dm) .lx-logo img.c { display: block; }
 html.look-luxe:not(.dm) .lx-bar a { color: var(--lx-ink); font-weight: 500; }
 html.look-luxe:not(.dm) .lx-bar a:is(:hover, :focus-visible, [aria-current="page"]) { color: var(--green-lo); transform: none; text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 3px; text-underline-offset: .5em; }
@@ -37,12 +40,9 @@ html.look-luxe:not(.dm) .lx-head .lx-mode { color: var(--emerald); border-color:
 html.look-luxe:not(.dm) .lx-head .lx-mode:hover { color: var(--green-lo); border-color: var(--green-lo); }
 html.look-luxe:not(.dm) .lx-cta:hover { background: var(--emerald); color: var(--white); }
 
-/* القائمة الكاملة */
-html.look-luxe:not(.dm) .lx-nav { background: color-mix(in srgb, var(--pastel) 78%, var(--white)); }
-html.look-luxe:not(.dm) .lx-nav ol > li > a { color: var(--lx-ink); } html.look-luxe:not(.dm) .lx-nav .lx-n { color: var(--green-lo); }
-html.look-luxe:not(.dm) .lx-nav .lx-sub a { color: var(--emerald); } html.look-luxe:not(.dm) .lx-nav .lx-sub a:is(:hover, [aria-current="page"]) { color: var(--green-lo); }
-html.look-luxe:not(.dm) .lx-nav-foot { color: var(--emerald); border-top-color: rgba(5, 89, 52, .2); }
-html.look-luxe:not(.dm) .lx-nav-foot .lx-mode { color: var(--emerald); border-color: rgba(5, 89, 52, .35); } html.look-luxe:not(.dm) .lx-nav-foot .lx-mode:hover { color: var(--green-lo); border-color: var(--green-lo); }
+/* القائمة الكاملة: لوح بأخضر النادي وكلام أبيض (الأساس في luxe.css) */
+html.look-luxe:not(.dm) .lx-nav { background: linear-gradient(160deg, var(--green-lo), var(--emerald) 55%); }
+html.look-luxe:not(.dm) .lx-nav .lx-sub a { color: rgba(255, 255, 255, .88); } html.look-luxe:not(.dm) .lx-nav-foot { color: rgba(255, 255, 255, .85); }
 
 /* الواجهة: الفيديو على حاله، وستارته أخف وأخضر بدل الأسود */
 html.look-luxe:not(.dm) .lx-over { background: var(--lx-bg, var(--white)); box-shadow: 0 -24px 48px -18px rgba(4, 19, 12, .35); }
@@ -52,10 +52,27 @@ html.look-luxe:not(.dm) .lx-veil { background: linear-gradient(to top, rgba(4, 1
 html.look-luxe:not(.dm) .lx-jump { background: var(--lx-glass); border-color: rgba(5, 89, 52, .2); }
 html.look-luxe:not(.dm) .lx-jump a { color: var(--emerald); opacity: 1; font-weight: 500; } html.look-luxe:not(.dm) .lx-jump a.on { font-weight: 700; } html.look-luxe:not(.dm) .lx-jump a::before { background: var(--green); }
 
-/* صورة رأس الصفحة تبدأ من تحت الشريط على طول، بلا فراغ أبيض فوقها، وبقوتها */
+/* رأس كل صفحة لوح بأخضر النادي: الصورة تذوب في الأخضر بدل الأبيض (كان يطلع بينهما رمادي)، والعنوان أبيض. الطباعة تبقى على ورق أبيض */
+@media screen {
+  html.look-luxe:not(.dm) .site :is(.lx-ahero, .pagehead) { --lx-fg: var(--white); --lx-fg2: color-mix(in srgb, var(--pastel) 35%, var(--white)); --lx-ac: var(--citrus); --lx-ln: rgba(255, 255, 255, .28); background: var(--lx-hero); color: var(--white); border-radius: 0 0 1.75rem 1.75rem; }
+  html.look-luxe:not(.dm) .site .lx-ahero:has(+ .lx-jump) { border-radius: 0; }
+  html.look-luxe:not(.dm) .site .pagehead .rise { opacity: .6; }
+}
 html.look-luxe:not(.dm) .lx-ahero:not(.bare) { padding-top: 4.4rem; }
-html.look-luxe:not(.dm) .lx-ahero .pic { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); }
-html.look-luxe:not(.dm) .lx-ahero:not(.tint) .bg { -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
+html.look-luxe:not(.dm) .lx-ahero .pic { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
+html.look-luxe:not(.dm) .lx-ahero:not(.tint) .bg { -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); }
+
+/* كلمة ولي العهد: لوح أخضر بنفس حواف الصفحة، والصورة تذوب في الأخضر */
+@media screen {
+  html.look-luxe:not(.dm) .site .ldr { --ldr-bg: var(--lx-hero); --ldr-ink: var(--white); --ldr-ink2: color-mix(in srgb, var(--pastel) 45%, var(--white)); --ldr-m: var(--white); --ldr-a: color-mix(in srgb, var(--green-hi) 80%, transparent); margin-inline: var(--lx-pad); border-radius: 1.75rem; }
+  html.look-luxe:not(.dm) .site .ldr mark { background-image: linear-gradient(color-mix(in srgb, var(--citrus) 62%, var(--emerald)), color-mix(in srgb, var(--citrus) 62%, var(--emerald))); }
+}
+
+/* الألواح: أبيض بحد أخضر واضح وظل خفيف، فتبان على الأبيض وعلى النعناعي */
+html.look-luxe:not(.dm) .site main :is(.grow, .hm .panel:not(.hm-card), .mc:not(.solid), .mt, .whyj li, .tiles li, .kc, .ev, .evside, .alb, .nextstep:not(.hm-nx), .jn-ok, .logo-idea, .types li, .leaders li, .tablebox, .qz, .empty) { --mint: var(--card); --line: #A3C9B5; background-color: var(--card); border: 1px solid #A3C9B5; box-shadow: 0 1.1rem 2.2rem -1.6rem rgba(5, 89, 52, .5); }
+html.look-luxe:not(.dm) .site main .hm-card { background: var(--bandc); }
+html.look-luxe:not(.dm) .site main .qz-opts button { background: var(--mint); border: 1px solid #A3C9B5; }
+html.look-luxe:not(.dm) .site .lx-band span { -webkit-text-stroke-color: var(--green); }
 
 /* ---------- البطاقات اللي كانت داكنة دائمًا ---------- */
 html.look-luxe:not(.dm) .lx-gl { background: none; border: 0; border-radius: 0; gap: 1rem; overflow: visible; }
