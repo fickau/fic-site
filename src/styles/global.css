@@ -9,8 +9,8 @@
   --pastel: #D3E6BE;     /* تمييز العناوين */
   /* الوضع الفاتح أقوى (ملاحظة حازم وعبدالرحمن، 31 ديسمبر: كان مبهتًا): أسطح نعناعية واضحة بدل الرمادي، وحدود وكلام أغمق.
      القيم السابقة: mint #F1F7EC، paper #F2F1F0، ink #2B2B2B، muted #5B6660، line وstrip #D2E2D8، bandc #E1E7E2، info #D2E4BE */
-  --mint: #E4F1D8;       /* الألواح */
-  --paper: #F5FAF0;      /* خلفية الصفحات */
+  --mint: #E8F3DE;       /* الألواح */
+  --paper: #F7FAF3;      /* خلفية الصفحات */
   --white: #FFFFFF;
   --ink: #12261B;
   --muted: #3D5548;
@@ -607,12 +607,12 @@ html.js-motion [data-rv].now { transition-duration: .38s, .45s; transition-delay
 .rise-cd { opacity: .5; } .rise-cd path { stroke: var(--citrus); stroke-width: 1.5; } .rise-cd rect { fill: var(--citrus); } .rise-cd .dn path { stroke: var(--down-on-dark); } .rise-cd .dn rect { fill: var(--down-on-dark); }
 @media (prefers-reduced-motion: no-preference) {
   /* الخط ينكشف من اليسار بنفس سرعة النقطة بالضبط: من 1.67% إلى 95.83% بين 4% و82% من الدورة (riseAt في src/lib/home.ts) */
-  .rise { animation: rise-in 10s .4s linear both, rise-again 10s 10.4s linear 2 forwards; }
+  .rise { animation: rise-show 10s .4s linear both, rise-again 10s 10.4s linear 2 forwards; }
   .rise-run { display: block; animation: rise-run 10s .4s linear 3 both; }
   .rise-run b { animation: rise-runfade 10s .4s linear 3 both; }
-  .site .pagehead .rise, .lx-ahero .rise { animation: rise-in 4.2s .4s linear both; } .site .pagehead :is(.rise-run, .rise-run b), .lx-ahero :is(.rise-run, .rise-run b) { animation-duration: 4.2s; animation-iteration-count: 1; }
+  .site .pagehead .rise, .lx-ahero .rise { animation: rise-show 4.2s .4s linear both; } .site .pagehead :is(.rise-run, .rise-run b), .lx-ahero :is(.rise-run, .rise-run b) { animation-duration: 4.2s; animation-iteration-count: 1; }
   .is-off :is(.rise, .rise-run, .rise-run b) { animation-play-state: paused; }
-  @keyframes rise-in { 0%, 4% { clip-path: inset(0 98.33% 0 0); } 82%, 100% { clip-path: inset(0 3.9% 0 0); } }
+  @keyframes rise-show { 0%, 4% { clip-path: inset(0 98.33% 0 0); } 82%, 100% { clip-path: inset(0 3.9% 0 0); } }
   @keyframes rise-again { 0% { clip-path: inset(0 3.9% 0 0); opacity: var(--rise-o, .55); } 3% { clip-path: inset(0 3.9% 0 0); opacity: 0; } 3.1%, 4% { clip-path: inset(0 98.33% 0 0); opacity: var(--rise-o, .55); } 82%, 100% { clip-path: inset(0 3.9% 0 0); opacity: var(--rise-o, .55); } }
   @keyframes rise-runfade { 0%, 3% { opacity: 0; } 5%, 100% { opacity: 1; } }
 }

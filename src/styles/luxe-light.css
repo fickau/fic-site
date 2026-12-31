@@ -16,9 +16,9 @@ html.look-luxe .lx-bar > ul { padding-inline: .3rem; }
 html.look-luxe.dm .lx-head { background: linear-gradient(rgba(4, 19, 12, .82), rgba(4, 19, 12, .5)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-block: .75rem; }
 
 html.look-luxe:not(.dm) {
-  /* أقوى من السابق (31 ديسمبر، كان مبهتًا): الأبيض يتبدّل مع نعناعي وفستقي واضحين، والكلام أخضر غامق، والألواح المهمة والتذييل بأخضر النادي الصريح */
+  /* أقوى من السابق (31 ديسمبر، كان مبهتًا): الأساس أبيض نظيف يتبدّل مع نعناعي خفيف، والقوة من الكلام الأخضر الغامق والألواح والتذييل بأخضر النادي الصريح، وليس من صبغ الصفحة كلها */
   --lx-ink: color-mix(in srgb, var(--emerald) 48%, #04130C);
-  --lx-p-dark: var(--white); --lx-p-deep: color-mix(in srgb, var(--pastel) 78%, var(--white)); --lx-p-light: var(--mint); --lx-p-white: var(--white); --lx-p-paper: color-mix(in srgb, var(--mint) 70%, var(--white));
+  --lx-p-dark: var(--white); --lx-p-deep: var(--mint); --lx-p-light: color-mix(in srgb, var(--mint) 82%, var(--white)); --lx-p-white: var(--white); --lx-p-paper: color-mix(in srgb, var(--mint) 70%, var(--white));
   --lx-glass: rgba(255, 255, 255, .94);
   background: var(--white);
   --dock-bg: var(--white); --dock-line: var(--line); --dock-ink: var(--emerald); --dock-on-bg: var(--emerald); --dock-on: var(--white); --skel-bg: var(--white); --sk-a: rgba(5, 89, 52, .08); --sk-b: rgba(5, 89, 52, .16);
@@ -51,6 +51,11 @@ html.look-luxe:not(.dm) .lx-veil { background: linear-gradient(to top, rgba(4, 1
 html.look-luxe:not(.dm) .lx-jump { background: var(--lx-glass); border-color: rgba(5, 89, 52, .2); }
 html.look-luxe:not(.dm) .lx-jump a { color: var(--emerald); opacity: 1; font-weight: 500; } html.look-luxe:not(.dm) .lx-jump a.on { font-weight: 700; } html.look-luxe:not(.dm) .lx-jump a::before { background: var(--green); }
 
+/* صورة رأس الصفحة تبدأ من تحت الشريط على طول، بلا فراغ أبيض فوقها، وبقوتها */
+html.look-luxe:not(.dm) .lx-ahero:not(.bare) { padding-top: 4.4rem; }
+html.look-luxe:not(.dm) .lx-ahero .pic { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); }
+html.look-luxe:not(.dm) .lx-ahero:not(.tint) .bg { -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
+
 /* ---------- البطاقات اللي كانت داكنة دائمًا ---------- */
 html.look-luxe:not(.dm) .lx-gl { background: none; border: 0; border-radius: 0; gap: 1rem; overflow: visible; }
 html.look-luxe:not(.dm) .lx-gl li { background: var(--white); border: 1px solid var(--line); border-top: 5px solid var(--green); box-shadow: 0 1.25rem 2.5rem -1.75rem rgba(4, 38, 23, .5); }
@@ -80,5 +85,9 @@ html.look-luxe:not(.dm) .lx-film .fr { background: var(--mint); }
 html.look-luxe:not(.dm) .lx-fresh .mkt { --mkt-up: var(--up-text, var(--green-lo)); --mkt-down: var(--down); }
 
 /* التذييل: لوح أخضر صريح يثبّت آخر الصفحة، وكلامه الأبيض من luxe.css */
-html.look-luxe:not(.dm) .foot { background: var(--emerald); border-top: 0; }
+html.look-luxe:not(.dm) .foot { background: var(--emerald); border-top: 0; color: var(--white); }
+/* بطاقة النشرة في الرئيسية: لوح أخضر، أول ما يطلع بعد الواجهة */
+html.look-luxe:not(.dm) .site .hm-nx { background: linear-gradient(150deg, var(--green-lo), var(--emerald)); }
+html.look-luxe:not(.dm) .site .hm-nx :is(h2, h2 a, .hm-d) { color: var(--white); } html.look-luxe:not(.dm) .site .hm-nx .hm-k { color: var(--pastel); }
+html.look-luxe:not(.dm) .site .hm-nx .btn { background: var(--citrus); border-color: var(--citrus); color: var(--on-citrus); } html.look-luxe:not(.dm) .site .hm-nx .btn:hover { background: var(--pastel); border-color: var(--pastel); }
 html.look-luxe:not(.dm) .skip { color: var(--on-citrus); }

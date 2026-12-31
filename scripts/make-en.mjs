@@ -56,7 +56,7 @@ function tr(raw, where) {
 
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 if (!onlyMissing) rmSync(join(DIST, 'en'), { recursive: true, force: true });
-const pages = walk(DIST).filter((f) => f.endsWith('.html')).map((f) => f.slice(DIST.length + 1).split('\\').join('/')).filter((p) => p !== 'en.html' && !p.startsWith('en/'));
+const pages = walk(DIST).filter((f) => f.endsWith('.html')).map((f) => f.slice(DIST.length + 1).split('\\').join('/')).filter((p) => !/(^|\/)en(\/|\.html$)/.test(p));
 const hasEn = new Set(pages.filter((p) => !SKIP(p)));
 
 // رابط نسبي من صفحة إلى هدف داخل الموقع

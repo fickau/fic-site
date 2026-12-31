@@ -6230,11 +6230,11 @@
   },
   {
    "ar": "ركن النادي بغرفة جدة، {} و{}",
-   "en": "The club booth at Jeddah Chamber, {1} and {2}"
+   "en": "The club booth at Jeddah Chamber, {2} and {1}"
   },
   {
    "ar": "كبّر الصورة: ركن النادي بغرفة جدة، {} و{}",
-   "en": "Enlarge photo: The club booth at Jeddah Chamber, {1} and {2}"
+   "en": "Enlarge photo: The club booth at Jeddah Chamber, {2} and {1}"
   },
   {
    "ar": "ركن النادي بغرفة جدة، {} و{} نوفمبر {}",
@@ -6243,6 +6243,22 @@
   {
    "ar": "كبّر الصورة: ركن النادي بغرفة جدة، {} و{} نوفمبر {}",
    "en": "Enlarge photo: The club booth at Jeddah Chamber, {1} and {2} November {3}"
+  },
+  {
+   "ar": "ركن النادي، {} و{}",
+   "en": "Club booth, {2} and {1}"
+  },
+  {
+   "ar": "أخبـــار النـــادي",
+   "en": "Club news"
+  },
+  {
+   "ar": "النشـــرة الأسبوعيـــة",
+   "en": "Newsletter"
+  },
+  {
+   "ar": "كيف بدأنـــا",
+   "en": "How we started"
   }
  ]
 }

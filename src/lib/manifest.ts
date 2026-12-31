@@ -12,7 +12,7 @@ export function manifest(lang: 'ar' | 'en') {
     start_url: base ? base + (en ? 'en' : '') : en ? './en.html' : './index.html',
     scope: base ?? './',
     display: 'standalone',
-    background_color: '#F5FAF0',
+    background_color: '#F7FAF3',
     theme_color: '#055934',
     icons: [
       { src: 'brand/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

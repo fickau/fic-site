@@ -54,7 +54,7 @@ export const riseCandles = (w = 1200, h = 400) => steps.slice(1).map((c, i) => {
 });
 // موضع كل نقطة على الخط كنسبة من اللوحة (يسار٪، أعلى٪).
 export const riseSpots = steps.map((s, i) => [riseX(i, 1200) / 12, riseY(s, 400) / 4]);
-// النقطة الجارية تمشي على الخط بسرعة أفقية ثابتة بين 4٪ و82٪ من زمن الدورة، ثم تقف في آخر الخط، والخط ينكشف معها بنفس الزمن (rise-in في global.css).
+// النقطة الجارية تمشي على الخط بسرعة أفقية ثابتة بين 4٪ و82٪ من زمن الدورة، ثم تقف في آخر الخط، والخط ينكشف معها بنفس الزمن (rise-show في global.css).
 export const riseAt = (i: number) => 4 + (i / (steps.length - 1)) * 78;
 export const runKeyframes = () => {
   const at = ([x, y]: number[]) => `transform:translate3d(${x.toFixed(2)}%,${y.toFixed(2)}%,0)`;
