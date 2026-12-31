@@ -189,7 +189,7 @@ html.look-luxe .lx-pp .cr h3 { margin: 0 0 .6rem; font-size: .95rem; color: var(
 html.look-luxe .lx-pp .cr ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: .5rem 1.25rem; }
 html.look-luxe .lx-pp .cr li { display: grid; gap: .1rem; padding: .55rem 0; border-top: 1px solid rgba(211, 230, 190, .14); }
 html.look-luxe .lx-pp .cr b { font-size: .95rem; font-weight: 600; } html.look-luxe .lx-pp .cr small { color: rgba(255, 255, 255, .6); font-size: .82rem; }
-html.look-luxe .lx-pp .hl { margin: 0; font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); font-weight: 600; line-height: 1.6; }
+html.look-luxe .lx-pp .ttl { margin: 0; font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); font-weight: 600; line-height: 1.6; }
 html.look-luxe .lx-pp .cr li { align-content: start; } html.look-luxe .lx-pp .cr :is(b, small) { line-height: 1.7; }
 html.look-luxe .lx-pp .b { margin: .75rem 0 0; color: rgba(255, 255, 255, .8); font-size: clamp(1rem, .95rem + .3vw, 1.2rem); line-height: 2; white-space: pre-line; }
 html.look-luxe .lx-dlg-nav { position: absolute; inset-inline-start: calc(50% * 0.952); inset-inline-end: 0; bottom: 0; padding: 2.5rem clamp(2rem, 6vw, 6rem) clamp(1.25rem, 4vh, 2.5rem); background: linear-gradient(to bottom, transparent, var(--lx-ink) 45%); display: flex; align-items: center; gap: .9rem; }
