@@ -17,7 +17,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
 ---
 {everyone.length > 0 && (
   <section class="tc" id="members" aria-labelledby="tc-h" data-tc>
-    <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs>{FIG_KEYS.map((k) => <g id={`tcg-${k}`} set:html={FIGS[k]} />)}</defs></svg>
+    <svg width="0" height="0" class="tc-d" aria-hidden="true"><defs>{FIG_KEYS.map((k) => <g id={`tcg-${k}`} class="tc-g" set:html={FIGS[k]} />)}</defs></svg>
     <div class="tc-in">
       <header><h2 id="tc-h">أعضاء النادي</h2><p class="tc-p" id="tc-p" hidden>كل مجسم عضو. ابحث بالاسم، أو أشِر إلى أي مجسم.</p></header>
       <form class="tc-s" role="search" data-tc-form hidden>
@@ -49,8 +49,9 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   .tc-3 { display: grid; grid-template-columns: repeat(calc(var(--c) * 2), minmax(0, 1fr)); row-gap: .3rem; }
   .site .tc-m { all: unset; box-sizing: border-box; position: relative; display: grid; grid-column: span 2; justify-items: center; align-content: end; padding: .3rem .1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .tc .tc-m svg { display: block; height: var(--h); width: auto; aspect-ratio: 24 / 42; overflow: visible; transform-origin: 50% 100%; fill: var(--tc-a, var(--green)); pointer-events: none; }
-  .tc-d .s { opacity: .22; fill: var(--tc-shade, var(--on-citrus)); }
-  .tc-d .c { fill: var(--tc-face, var(--pastel)); } .tc-d .k { fill: none; stroke: var(--tc-shade, var(--on-citrus)); stroke-opacity: .35; stroke-width: .8; stroke-linecap: round; }
+  /* tc-g على المجسم نفسه: قاعدة تبدأ من خارجه لا تصل إلى نسخه */
+  .tc-g .s { opacity: .22; fill: var(--tc-shade, var(--on-citrus)); }
+  .tc-g .c { fill: var(--tc-face, var(--pastel)); } .tc-g .k { fill: none; stroke: var(--tc-shade, var(--on-citrus)); stroke-opacity: .35; stroke-width: .8; stroke-linecap: round; }
   .site .tc-m.on { z-index: 1; } .tc .tc-m.on svg { fill: var(--tc-on, var(--citrus)); transform: scale(1.18); }
   .site .tc-m:focus-visible { outline: 3px solid var(--_ink); outline-offset: -1px; border-radius: 6px; }
   .tc-tag { position: absolute; z-index: 5; left: 0; top: 0; max-width: calc(100vw - 24px); width: max-content; padding: .35rem 1.1rem .5rem; border-radius: 14px; background: var(--tc-tag, var(--emerald)); color: var(--tc-tag-ink, var(--white)); font-weight: 700; font-size: 1.125rem; line-height: 1.35; text-align: center; pointer-events: none; visibility: hidden; }
