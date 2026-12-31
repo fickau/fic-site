@@ -1,5 +1,51 @@
 unit: الإشراف
 group: supervisor
 order: 0
+# النصوص منقولة حرفيًا من ملف السيرة المهنية الذي أرسله المشرف العام (عبدالرحمن، 31 ديسمبر): العربي من صفحاته العربية، والإنجليزي (en) من صفحاته الإنجليزية.
+# لا تُعاد صياغتها ولا تُترجم لغة من الثانية. بيانات التواصل في الملف غير منشورة هنا.
 members:
-  - { role: المشرف العام, name: أ. محمد بن عبدالله آل عبدالرحيم, photo: images/team/supervisor.jpg }
+  - role: المشرف العام
+    name: أ. محمد بن عبدالله آل عبدالرحيم
+    photo: images/team/supervisor.jpg
+    headline: مستشار وخبير في المالية والاستثمار والأوقاف
+    headlineEn: Senior Advisor in Finance, Investment & Waqf
+    bio: >-
+      مستشار وخبير مالي واستثماري تجمع مسيرته بين القيادة المالية التنفيذية وعضوية مجالس الإدارة والعمل الاستشاري والتدريس الجامعي. تتركز خبرته في استراتيجيات التحول المؤسسي، وهيكلة الأذرع الاستثمارية للجهات غير الربحية، واستثمار الأوقاف وحوكمتها، والتمويل الإسلامي والتقنية المالية. عمل مستشارًا رئيسيًا في عشرة مشاريع مختارة لجهات حكومية وخاصة وغير ربحية، وهو مرشح لدرجة الدكتوراه بجامعة الملك عبدالعزيز.
+    bioEn: >-
+      Finance and investment advisor whose career combines executive financial leadership, board service, consulting and university teaching. Expertise spans enterprise transformation strategy, structuring the investment arms of non-profit organisations, waqf (endowment) investment and governance, Islamic finance and fintech. Lead Advisor on ten selected engagements for government, private and non-profit entities, and advisor to academic and international Islamic finance institutions. PhD candidate at King Abdulaziz University.
+    sections:
+      - title: المناصب القيادية وعضويات المجالس
+        en: Leadership & Board Roles
+        items:
+          - { title: الرئيس التنفيذي للمالية (CFO), org: شركة تطبيقات مارس القابضة – جدة, titleEn: Chief Financial Officer (CFO), orgEn: "Mars Applications Holding Company, Jeddah" }
+          - { title: ناظر ومستشار استثمار, org: عدد من الأوقاف, titleEn: Nazir (Waqf Trustee) & Investment Advisor, orgEn: Several endowments }
+          - { title: عضو مجلس الإدارة, org: جمعية دعم الأوقاف, note: أول جمعية متخصصة في التمكين المالي والاستثماري للأوقاف, titleEn: Board Member, orgEn: Awqaf Support Association, noteEn: First association dedicated to the financial and investment empowerment of endowments }
+          - { title: عضو مجلس الإدارة (شركة تحت التأسيس), org: شركة مشيد للتقنية المالية الوقفية, note: تمكين الأوقاف من الحوكمة والالتزام والإفصاح والإدارة المالية والاستثمارية, titleEn: Board Member (company under formation), orgEn: Masheed Waqf Fintech Company, noteEn: "Enabling waqf governance, compliance, disclosure, and financial and investment management" }
+          - { title: عضو مجلس الإدارة, org: شركة ماس ميلز (Mass Meals), note: خدمات إعاشة بالجملة للأعمال والقطاع غير الربحي, titleEn: Board Member, orgEn: Mass Meals, noteEn: Wholesale catering services for businesses and the non-profit sector }
+          - { title: عضو لجان استشارية وتنفيذية ومجالس نظارة, org: عدة جهات في القطاعين الخاص وغير الربحي, titleEn: Member of Advisory and Executive Committees and Boards of Trustees, orgEn: Multiple private-sector and non-profit organisations }
+      - title: الخبرات الاستشارية
+        en: Advisory Experience
+        items:
+          - { title: مستشار الاستثمار والأوقاف لنائب رئيس الجامعة للأعمال والإبداع المعرفي, org: جامعة الملك عبدالعزيز – جدة, titleEn: Investment & Waqf Advisor to the Vice President, orgEn: "Vice Presidency for Business and Knowledge Creativity, King Abdulaziz University, Jeddah" }
+          - { title: مستشار الأمانة العامة, org: المجلس العام للبنوك والمؤسسات المالية الإسلامية (CIBAFI) – مملكة البحرين, titleEn: Advisor to the General Secretariat, orgEn: "General Council for Islamic Banks and Financial Institutions (CIBAFI), Bahrain" }
+          - { title: مستشار مالي واستثماري, org: شركة عيادات الأداء لاستشارات الإدارة العليا, titleEn: Financial & Investment Advisor, orgEn: Performance Clinics for Senior Management Consulting }
+          - { title: مستشار ريادة الأعمال وهيكلة المشاريع, org: شركة جدير الأعمال للاستشارات, note: المشاريع الناشئة والتقنية, titleEn: Entrepreneurship & Business Structuring Advisor, orgEn: Jadeer Al-Amal Consulting, noteEn: Start-ups and technology ventures }
+      - title: الخبرات الأكاديمية
+        en: Academic Experience
+        items:
+          - { title: محاضر جامعي, org: "قسم التمويل الإسلامي، معهد الاقتصاد الإسلامي، جامعة الملك عبدالعزيز – جدة", titleEn: University Lecturer, orgEn: "Islamic Finance Department, Islamic Economics Institute, King Abdulaziz University, Jeddah" }
+          - { title: محاضر جامعي متعاون, org: "قسم الاقتصاد الإسلامي، كلية العلوم الاقتصادية والمالية الإسلامية، جامعة أم القرى", titleEn: Adjunct University Lecturer, orgEn: "Islamic Economics Department, College of Islamic Economics and Finance, Umm Al‑Qura University" }
+      - title: التعليم
+        en: Education
+        items:
+          - { title: مرشح لدرجة الدكتوراه, org: جامعة الملك عبدالعزيز, note: كلية الاقتصاد والإدارة, titleEn: PhD Candidate, orgEn: King Abdulaziz University, noteEn: Faculty of Economics and Administration }
+          - { title: درجة الماجستير, org: جامعة سانت ماريز, note: "كلية سوبيز للأعمال – هاليفاكس، كندا", titleEn: Master’s Degree, orgEn: Saint Mary’s University, noteEn: "Sobey School of Business, Halifax, Canada" }
+          - { title: بكالوريوس المالية والاستثمار, org: جامعة الملك عبدالعزيز – جدة, note: كلية الاقتصاد والإدارة, titleEn: Bachelor’s Degree, orgEn: King Abdulaziz University, noteEn: "Finance & Investment, Faculty of Economics and Administration, Jeddah" }
+      - title: التأهيل والاعتمادات المهنية
+        en: Certifications & Development
+        items:
+          - { title: إدارة وتنفيذ العمل الاستشاري, org: ماكنزي وشركاه (McKinsey & Company), titleEn: Consulting Engagement Management & Delivery, orgEn: McKinsey & Company }
+          - { title: مدرب معتمد في المالية والمصرفية الإسلامية, org: جامعة الكويت, titleEn: Certified Trainer in Islamic Banking & Finance, orgEn: Kuwait University }
+          - { title: مستشار معتمد في الإدارة الاستراتيجية, org: برنامج المستشار والممارس المعتمد, titleEn: Certified Consultant & Practitioner in Strategic Management, orgEn: Professional certification programme }
+          - { title: زمالة المستشار الشرعي, org: الجمعية العلمية القضائية السعودية, note: فقه المالية الإسلامية وتسوية المنازعات, titleEn: Sharia Advisor Fellowship, orgEn: Saudi Scientific Judicial Association (Qadha), noteEn: Islamic finance jurisprudence and dispute resolution }
+          - { title: البرنامج التنفيذي الدولي في التمويل الإسلامي – جدة, org: معهد الاقتصاد الإسلامي بالتعاون مع جامعة IE الإسبانية, note: بمشاركة البنك الإسلامي للتنمية والبنك الأهلي وسدكو المالية والخبير المالية, titleEn: "International Executive Program in Islamic Finance, Jeddah", orgEn: "Islamic Economics Institute in cooperation with IE University, Spain", noteEn: "With the Islamic Development Bank, NCB (now SNB), SEDCO Capital and Alkhabeer Capital" }

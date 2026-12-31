@@ -8,6 +8,7 @@
 //
 // النشرة الأسبوعية والأبحاث محتواها عربي: الصفحة نفسها لها نسخة إنجليزية (القوائم والعناوين والأزرار)، والعنصر الذي عليه data-ar
 // يبقى نصه عربيًا كما نُشر وباتجاهه، وقبل أول عنصر عليه data-ar="note" سطر يقول إن المحتوى بالعربية. فزر EN يفتح نفس الصفحة دائمًا (ملاحظة تالا، 31 ديسمبر).
+// العنصر الذي عليه data-en="…" نصه الإنجليزي مكتوب معه، ويغلب ملف الترجمة.
 // نص عربي بلا ترجمة يبقى عربيًا في الصفحة الإنجليزية (باتجاهه)، ويطبع السكربت قائمة بما ينقص.
 //
 // node scripts/make-en.mjs            يبني النسخة الإنجليزية
@@ -155,6 +156,14 @@ function translate(html, src, out) {
         if (mark[1] === 'note' && !noted) { noted = true; res += '<p class="note" data-en-note>This content is published in Arabic.</p>'; }
         res += tag(t.replace(mark[0], ' lang="ar" dir="rtl"'), src, out, true);
         held = { name, depth: 1 };
+        continue;
+      }
+      // data-en: العنصر نصه الإنجليزي جاهز (سيرة كتبها صاحبها باللغتين)، فيحل محل نصه العربي كما هو. العنصر نص فقط بلا وسوم داخله
+      const own = open && t.match(/\sdata-en="([^"]+)"/);
+      if (own) {
+        const end = html.indexOf(`</${name}>`, i);
+        res += tag(t.replace(own[0], ''), src, out) + escText(unesc(own[1].replace(/&#38;/g, '&amp;').replace(/&#34;/g, '&quot;')));
+        i = PART.lastIndex = end;
         continue;
       }
       if (name === 'svg') svg = open;
