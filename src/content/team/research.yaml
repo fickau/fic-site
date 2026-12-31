@@ -3,5 +3,5 @@ group: committee
 order: 2
 mandate: إعداد التقارير والتحليلات والنشرة الأسبوعية للأسواق
 members:
-  - { role: القائد, name: زياد المطيري }
+  - { role: القائد, name: زياد المطيري, link: "https://www.linkedin.com/" }
   - { role: النائب, name: باسل الغامدي }
