@@ -45,9 +45,10 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   .tc header p { margin: .35rem 0 0; font-size: 1.125rem; line-height: 1.7; color: inherit; } .tc header p[hidden] { display: none; }
   /* الحشد: مكان كل عضو نسبة من عرض اللوحة، فيكبر ويصغر مع الشاشة. والجسم ينزل تحت الصف اللي قدامه */
   .tc-f { margin-top: clamp(1.25rem, 3vw, 2rem); margin-inline: calc((100% - min(100vw - 2rem, 88rem)) / 2); container-type: inline-size; }
-  .tc-3 { position: relative; isolation: isolate; aspect-ratio: var(--ar); border-bottom: 3px solid var(--tc-a, var(--green)); clip-path: inset(-6rem -3rem 0); }
-  .site .tc-m { all: unset; box-sizing: border-box; position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); z-index: var(--z); width: calc(var(--s) * 22cqw); translate: -50% -61.11%; pointer-events: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  .tc .tc-m svg { display: block; width: 100%; height: auto; aspect-ratio: 22 / 36; overflow: visible; transform-origin: 50% 61%; fill: var(--tc-fill, var(--mint)); stroke: var(--tc-a, var(--green)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .tc-3 { position: relative; isolation: isolate; aspect-ratio: var(--ar); clip-path: inset(-6rem -3rem 0); }
+  .tc-3::after { content: ""; position: absolute; z-index: 1200; inset: auto 0 0; height: 3px; background: var(--tc-a, var(--green)); }
+  .site .tc-m { all: unset; box-sizing: border-box; position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); z-index: var(--z); width: calc(var(--s) * 22cqw); translate: -50% -47.83%; pointer-events: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .tc .tc-m svg { display: block; width: 100%; height: auto; aspect-ratio: 22 / 46; overflow: visible; transform-origin: 50% 48%; fill: var(--tc-fill, var(--mint)); stroke: var(--tc-a, var(--green)); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .tc .tc-m use { pointer-events: visiblePainted; cursor: pointer; }
   .site .tc-m.on { z-index: 2000; } .tc .tc-m.on svg { fill: var(--tc-on, var(--citrus)); transform: scale(1.12); }
   .site .tc-m:focus-visible { outline: 3px solid var(--_ink); outline-offset: -1px; border-radius: 6px; }
@@ -67,12 +68,12 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   .site .tc-o button:focus-visible { outline: 3px solid var(--_ink); outline-offset: 2px; }
   .tc-all { columns: 2 9rem; list-style: none; padding: 0; }
   /* المجسم المطلوب بالبحث يكبر، والباقي يخفت */
-  .tc-f.find .tc-m:not(.hit) { opacity: .3; }
+  .tc .tc-f.find .tc-m:not(.hit, .on) svg { stroke: color-mix(in srgb, var(--tc-a, var(--green)) 32%, var(--tc-fill, var(--mint))); }
   .site .tc-m.hit { z-index: 1500; } .tc .tc-m.hit svg { fill: var(--tc-on, var(--citrus)); transform: scale(1.2); }
   @media (max-width: 699px) { .tc-3 { aspect-ratio: var(--ar2); } .site .tc-m { left: calc(var(--x2) * 1%); top: calc(var(--y2) * 1%); z-index: var(--z2); width: calc(var(--s2) * 22cqw); } }
   @media (min-width: 1100px) { .tc-all { columns: 5 11rem; } }
   @media (prefers-reduced-motion: no-preference) {
-    .tc .tc-m svg { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), fill .15s; } .tc .tc-m { transition: opacity .2s; }
+    .tc .tc-m svg { transition: transform .22s cubic-bezier(.3, 1.6, .5, 1), fill .15s, stroke .2s; } .tc .tc-m { transition: opacity .2s; }
     /* يدخلون من اليمين واليسار ويجتمعون في صفوفهم (طلب ربى، 27 ديسمبر) */
     .tc-f.wait .tc-m { transform: translateX(var(--from)); opacity: 0; }
     .tc-f.walk .tc-m { transition: transform 1.1s cubic-bezier(.2, .7, .2, 1) var(--d), opacity .4s linear var(--d); }
@@ -96,12 +97,14 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
       if (role) { var sm = document.createElement('small'); sm.textContent = role; tag.appendChild(sm); }
       tag.style.transform = 'none';
       var r = box.getBoundingClientRect(), s = b.firstElementChild.getBoundingClientRect(), mid = s.left + s.width / 2;
-      var vw = document.documentElement.clientWidth, w = tag.offsetWidth, t = tag.offsetHeight, x = Math.max(12, Math.min(vw - 12 - w, mid - w / 2)), y = s.top - s.height * 0.2 - t - 6, bar = document.querySelector('header'), lid = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+      var vw = document.documentElement.clientWidth, w = tag.offsetWidth, t = tag.offsetHeight, x = Math.max(12, Math.min(vw - 12 - w, mid - w / 2)), y = s.top - s.height * 0.08 - t - 6, bar = document.querySelector('header'), lid = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
       if (y < (lid < innerHeight / 3 ? lid : 0) + 6) y = s.bottom + 10;
       tag.style.transform = 'translate(' + Math.round(x - r.left) + 'px,' + Math.round(y - r.top) + 'px)'; tag.classList.add('on');
     }
     var pick = function (e) { return e.target.closest && e.target.closest('button.tc-m'); };
-    field.addEventListener('pointerover', function (e) { if (e.pointerType !== 'touch') show(pick(e) || held); });
+    // المؤشر الواقف ما يغيّر الاسم لما تتحرك الصفحة تحته (بعد البحث مثلًا)
+    var px = -1, py = -1; document.addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; }, { passive: true });
+    field.addEventListener('pointerover', function (e) { if (e.pointerType === 'touch' || (e.clientX === px && e.clientY === py)) return; show(pick(e) || held); });
     field.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') show(held); });
     // اللمس والضغط: يثبت الاسم، والضغط عليه مرة ثانية أو خارج الحشد يخفيه
     field.addEventListener('click', function (e) { var b = pick(e); held = b === held ? null : b; show(held); });
