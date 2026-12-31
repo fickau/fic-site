@@ -29,10 +29,12 @@ const { units, h: H = 'h3' } = Astro.props;
   html.dm .site .uc { --_a: var(--uc-a, var(--vivid)); }
   .site .uc li { margin: 0; padding: 0; border: 0; background: none; } .site .uc li::before { display: none; }
   .site .uc-u { display: grid; grid-template-rows: auto auto 1fr; align-content: start; min-width: 0; }
+  /* العنوان والوصف والمجسمات: كل صف على خط واحد بين الأقسام المتجاورة */
+  @supports (grid-template-rows: subgrid) { .site .uc { --_g: clamp(2.5rem, 5vw, 4rem); row-gap: 0; margin-bottom: calc(var(--_g) * -1); } .site .uc-u { grid-row: span 3; grid-template-rows: subgrid; padding-bottom: var(--_g); } }
   .site .uc-u > :is(h3, h4) { margin: 0; color: var(--uc-h, var(--head)); font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); font-weight: 700; line-height: 1.5; }
   .site .uc-m { margin: .15rem 0 0; color: var(--uc-mute, var(--muted)); font-size: 1rem; line-height: 1.7; }
   /* الواقفون: القائد أكبر بخطوة للأمام، والأرض خط تحتهم */
-  .site .uc-r { list-style: none; margin: 1.9rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 1rem .5rem; position: relative; align-self: end; }
+  .site .uc-r { list-style: none; margin: 1.9rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 1rem .5rem; position: relative; align-self: start; }
   .site .uc-r > li { flex: 1 1 7.5rem; max-width: 12rem; display: grid; justify-items: center; align-content: start; text-align: center; line-height: 1.5; min-width: 0; }
   .uc-f { height: 7.5rem; width: auto; aspect-ratio: 24 / 43; overflow: visible; fill: var(--_a); margin-bottom: .75rem; transform-origin: 50% 100%; filter: drop-shadow(0 .5rem .35rem rgb(4 19 12 / .16)); }
   .uc-r > li:nth-child(even) .uc-f { fill: color-mix(in srgb, var(--_a) 78%, var(--uc-mix, var(--pastel))); }
@@ -42,7 +44,7 @@ const { units, h: H = 'h3' } = Astro.props;
   .site .uc-r a { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; color: var(--uc-link, var(--link)); font-weight: 700; font-size: .9375rem; }
   .uc-r a svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
   @media (max-width: 1000px) { .site .uc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .site .uc { grid-template-columns: minmax(0, 1fr); } .uc-f { height: 6.25rem; } .site .uc-u + .uc-u { padding-top: 2rem; border-top: 1px solid var(--_ln); } }
+  @media (max-width: 640px) { .site .uc { grid-template-columns: minmax(0, 1fr); } .uc-f { height: 6.25rem; } .site .uc { --_g: 2.5rem; } .site .uc-u + .uc-u { padding-top: 2rem; border-top: 1px solid var(--_ln); } }
   @media (prefers-reduced-motion: no-preference) {
     .uc-f { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); } .uc-r > li:hover .uc-f { transform: translateY(-6px) scale(1.05); }
     @supports (animation-timeline: view()) {
