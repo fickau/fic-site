@@ -120,6 +120,7 @@ html.look-luxe .lx-idl { list-style: none; margin: 0; padding: 0; }
 html.look-luxe .lx-idl li { display: grid; grid-template-columns: minmax(9rem, 16rem) minmax(0, 1fr); gap: 1rem clamp(1.5rem, 5vw, 5rem); padding: clamp(2.25rem, 6vh, 4rem) 0; border-top: 1px solid rgba(211, 230, 190, .16); }
 html.look-luxe .lx-idl li:last-child { border-bottom: 1px solid rgba(211, 230, 190, .16); }
 html.look-luxe .lx-idl .lx-k { margin: .55rem 0 0; align-self: start; }
+html.look-luxe .lx-saga .lx-k { font-size: clamp(1.25rem, 1.1rem + .6vw, 1.6rem); line-height: 1.5; }
 html.look-luxe .lx-k .n { font-family: var(--latin); font-weight: 600; color: rgba(255, 255, 255, .55); font-size: .8rem; }
 html.look-luxe .lx-idl .t { margin: 0; font-size: clamp(1.3rem, 1rem + 1.4vw, 2.3rem); line-height: 1.75; font-weight: 700; color: #fff; text-wrap: pretty; }
 html.look-luxe .lx-idl li:first-child .t { font-weight: 500; color: rgba(255, 255, 255, .88); }

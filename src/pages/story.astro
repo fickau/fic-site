@@ -34,13 +34,13 @@ const founders = [
   { n: 'حازم بن خالد نياز', r: 'المؤسس ورئيس نادي التمويل والاستثمار' },
 ];
 ---
-<Base title="كيف بدأنا" description="قصة تأسيس نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ومعنى شعاره، ومن أسّسه.">
-  <PageHead text="كيف بدأنا" stretched="كيف بدأنـــا" lead={a.storySub ?? 'معنى شعار النادي، ومن أسّسه.'} />
+<Base title="قصة التأسيس" description="قصة تأسيس نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ومعنى شعاره، ومن أسّسه.">
+  <PageHead text="قصة التأسيس" stretched="قصـــة التأسيـــس" lead={a.storySub ?? 'معنى شعار النادي، ومن أسّسه.'} />
   <section class="band">
     <div class="wrap story">
       {lines.length > 0 && (
         <article class="st-saga" aria-labelledby="st-saga-h">
-          <h2 class="h2" id="st-saga-h">{a.storyTitle ?? 'كيف بدأنا'}</h2>
+          <h2 class="h2" id="st-saga-h">{a.storyTitle ?? 'قصة التأسيس'}</h2>
           {a.storyBy && <p class="st-by"><b>{a.storyBy}</b>{a.storyRole && <span>{a.storyRole}</span>}</p>}
           {first && <blockquote class="st-ask" data-rv><span class="st-lead" set:html={mark(q[0]) + ':'} /><span class="st-q">{q.slice(1).join(': ')}</span></blockquote>}
           <ol class="st-thread">

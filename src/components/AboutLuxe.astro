@@ -31,7 +31,7 @@ const id = [
 
 <JumpLuxe items={[{ id: 'intro', t: 'قصتنا' }, { id: 'vision', t: 'الرؤية والرسالة' }, { id: 'goals', t: 'الأهداف والقيم' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'مجلس الخبراء' }, { id: 'alumni', t: 'شبكة الخريجين' }, { id: 'members', t: 'أعضاء النادي' }, { id: 'shots', t: 'لقاءات سابقة' }]} />
 
-<section class="lx-sec lx-id" id="intro" aria-label="كيف بدأنا، والرؤية والرسالة" data-lx-tone="dark">
+<section class="lx-sec lx-id" id="intro" aria-label="قصة التأسيس والرؤية والرسالة" data-lx-tone="dark">
   <div class="lx-wrap">
     {/* قصة التأسيس كاملة (طلب ربى 24 ديسمبر): العنوان على الداكن، ومع السؤال تتحول الصفحة بالتدريج للأبيض، ومن «فما بدأ بشغف» ترجع للداكن.
         العبارات الأساسية (storyMarks) تحتها سطر أخضر مستطيل */}
@@ -52,7 +52,7 @@ const id = [
       return (
         <div class="lx-saga">
           <header data-lx-rv>
-            <p class="lx-k"><i aria-hidden="true"></i>{a.storyTitle ?? 'كيف بدأنا'}</p>
+            <p class="lx-k"><i aria-hidden="true"></i>{a.storyTitle ?? 'قصة التأسيس'}</p>
             <h2>{a.storySub}</h2>
           </header>
           <div class="sc" data-lx-tone="white" data-lx-line=".34" data-lx-z=".5">
