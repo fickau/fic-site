@@ -16,8 +16,8 @@ const a = (await getEntry('about', 'index'))!.data;
 // العناوين بنفس كلمات صفحة باقي الأشكال (طلب المالك 26 ديسمبر: المحتوى واحد): الرؤية، الرسالة، الأهداف، ومعها المقر والإشراف والمحطات الأولى
 const id = [
   { k: 'نبذة', t: a.intro || a.vision },
-  { k: 'الرؤية', t: a.vision },
-  { k: 'الرسالة', t: a.mission },
+  { k: 'الرؤية', w: 'الرؤيــــة', t: a.vision },
+  { k: 'الرسالة', w: 'الرســــالة', t: a.mission },
 ];
 ---
 <section class="lx-ahero" aria-labelledby="lx-at" data-lx-tone="dark">
@@ -88,13 +88,13 @@ const id = [
     <ul class="lx-vm" id="vision" data-lx-tone="dark">
       {id.slice(1).map((x, i) => (
         <li data-lx-rv>
-          <span class="n" dir="ltr">{String(i + 1).padStart(2, '0')}</span>
-          <h2>{x.k}</h2>
+          {/* العنوان بالكشيدة، والقارئ الآلي يقرأه بدونها */}
+          <h2 aria-label={x.k}><span aria-hidden="true">{x.w ?? x.k}</span></h2>
           <p>{x.t}</p>
         </li>
       ))}
-      {a.base && <li data-lx-rv><span class="n" dir="ltr">03</span><h2>المقر والإشراف</h2><p>{a.base}</p></li>}
-      {a.milestones.length > 0 && <li data-lx-rv><span class="n" dir="ltr">{a.base ? '04' : '03'}</span><h2>محطات أولى</h2>{a.milestones.map((m) => <p>{m}</p>)}</li>}
+      {a.base && <li data-lx-rv><h2>المقر والإشراف</h2><p>{a.base}</p></li>}
+      {a.milestones.length > 0 && <li data-lx-rv><h2>محطات أولى</h2>{a.milestones.map((m) => <p>{m}</p>)}</li>}
     </ul>
   </div>
 </section>

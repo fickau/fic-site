@@ -91,7 +91,6 @@ html.look-luxe:not(.dm) .lx-gl li { background: var(--white); border-top-color: 
 html.look-luxe:not(.dm) .lx-gl li:hover { background: var(--mint); }
 html.look-luxe:not(.dm) .lx-gl p { color: var(--lx-ink); } html.look-luxe:not(.dm) .lx-gl .n { -webkit-text-stroke-color: var(--green); }
 html.look-luxe:not(.dm) .lx-why .lx-gl p b { color: var(--emerald); }
-html.look-luxe:not(.dm) .lx-vm li { background: linear-gradient(150deg, var(--green-lo), var(--emerald)); }
 html.look-luxe:not(.dm) .lx-saga mark { color: inherit; }
 
 /* الإعلانات والتذاكر: لوح أخضر الهوية، والكلام أبيض عليه */
