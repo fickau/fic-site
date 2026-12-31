@@ -4,7 +4,7 @@
 // التنسيق في src/styles/modern.css (الأصناف تبدأ بـ m-film).
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
-import { arDate, todayRiyadh } from '../lib/format';
+import { evDate, todayRiyadh } from '../lib/format';
 import { loadEvents } from '../lib/events';
 import { dims } from '../lib/img';
 const path = Astro.url.pathname;
@@ -33,7 +33,7 @@ const two = (n: number) => String(n).padStart(2, '0');
               <img src={asset(src, path)} alt={e.title} width={w} height={h} loading="lazy" />
               {clip && <video class="clip" data-clip={asset(clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
             </div>
-            <figcaption><b>{e.title}</b><span>{arDate(e.date)}</span><a href={page(`events/${e.slug}`, path)}>صفحة الفعالية</a></figcaption>
+            <figcaption><b>{e.title}</b><span>{evDate(e)}</span><a href={page(`events/${e.slug}`, path)}>صفحة الفعالية</a></figcaption>
           </figure>
         ))}
       </div>

@@ -23,7 +23,7 @@ const people = groups.flatMap((g) => g.members.map((m, j) => ({ m, g, j, i: k++ 
           <p class="pp-g"><span>{g.title}</span>{g.members.length > 1 && <span class="pp-c" dir="ltr">{j + 1} / {g.members.length}</span>}</p>
           <h2 class="pp-n" id={`pp-n-${i}`}>{m.name}</h2>
           {m.role && <p class="pp-r">{m.role}</p>}
-          <p class="pp-bio">{m.bio ?? 'تُضاف السيرة الذاتية بعد اعتمادها.'}</p>
+          {m.bio && <p class="pp-bio">{m.bio}</p>}
           {[{ t: 'الشهادات المهنية', l: m.certs }, { t: 'التراخيص المهنية', l: m.licenses }].map(({ t, l }) => l && l.length > 0 && (
             <div class="pp-cr"><h3>{t}</h3><ul>{l.map((c) => <li><b>{c.title}</b>{c.issuer && <span>{c.issuer}</span>}</li>)}</ul></div>
           ))}

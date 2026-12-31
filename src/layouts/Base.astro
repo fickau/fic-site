@@ -58,7 +58,8 @@ interface Props { title?: string; description: string; image?: string; kicker?: 
 const { title, description, image, kicker, shareTitle, shareLine, shareLine2, ld = [], type = 'website', noindex = false, theme = 'modern', homeVariant, lang = 'ar', progress = false } = Astro.props;
 const en = lang === 'en';
 const cta = en ? null : await mainCta();
-// العضوية الأساسية مغلقة: زر «انضم للنادي» يصير «العضويات»، وبند العضويات في القوائم يحمل وسم «مغلق» (الزائر الدائم لا يتفاجأ باختفائه)
+// العضوية الأساسية مغلقة: بند العضويات في القوائم يحمل وسم «مغلق» (الزائر الدائم لا يتفاجأ باختفائه)، وزر «انضم للنادي» في الرأس يختفي ويرجع مع فتح التقديم،
+// لأن وجود «العضويات» مرتين في نفس الشريط تكرار (ملاحظة تالا، 31 ديسمبر)
 const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
 // أشكال الرئيسية المقترحة. بعد اختيار واحد منها تُحذف الصفحات الأخرى وهذا الشريط.
 const lightHead = theme === 'editorial' || theme === 'poster' || theme === 'modern';
@@ -160,8 +161,8 @@ const live = Boolean(process.env.SITE_URL);
 const clean = path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^index$/, '');
 const abs = (file: string) => new URL(file.replace(/^\/+/, ''), Astro.site).href;
 const canonical = live && !noindex ? abs(clean) : null;
-// الصفحات التي لها نسخة إنجليزية (النشرة والمعرفة والأخبار عربية فقط). نفس القاعدة في scripts/make-en.mjs.
-const enUrl = canonical && !/^(newsletter|knowledge|news|albums|behind|story|requests)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
+// الصفحات التي لها نسخة إنجليزية. نفس القاعدة في scripts/make-en.mjs.
+const enUrl = canonical && !/^(behind|requests)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
 // صورة المشاركة في واتساب وغيره: صورة يرفعها المحرر للعدد أو الفعالية إن وُجدت، وإلا صورة تُولَّد لكل صفحة وقت البناء
 // (scripts/make-share.mjs) فيها عنوان الصفحة وخط النادي الصاعد.
 const shareFile = image || `images/share/${(clean || 'index').replace(/\//g, '-')}.jpg`;
@@ -297,7 +298,7 @@ const fontCss = `
             <a class="lang" href={page('en', path)} lang="en" hreflang="en" data-short aria-label="English">EN</a>
             {cta
               ? <a class="lx-cta" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a>
-              : <a class="lx-cta" href={page('membership', path)}>{T.join}</a>}
+              : joinOpen && <a class="lx-cta" href={page('membership', path)}>{T.join}</a>}
             <button class="lx-menu" type="button" aria-expanded="false" aria-controls="lx-nav"><span class="lx-ml">{T.menu}</span><span class="lx-bars" aria-hidden="true"><i></i><i></i></span></button>
           </div>
         </header>
@@ -340,7 +341,7 @@ const fontCss = `
             <Search />
             <button class="mode" type="button" aria-pressed="false" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
             <a class="lang" href={page('en', path)} lang="en" hreflang="en">English</a>
-            <a class="cr-join-s" href={page('membership', path)}>{T.join}</a>
+            {joinOpen && <a class="cr-join-s" href={page('membership', path)}>{T.join}</a>}
             <button class="cr-menu" type="button" aria-expanded="false" aria-controls="cr-nav" hidden>{T.menu}</button>
           </div>
         </header>
@@ -492,7 +493,7 @@ const fontCss = `
               <a href={page(quizLink.t, path)} aria-current={isCurrent(quizLink.t, path) ? 'page' : undefined}>{quizLink.l}</a>
               <div class="side-tools">
                 {cta && !peakHome && <a class="side-cta" href={page(cta.to, path)} data-cta-date={cta.date}>{cta.label}</a>}
-                {!cta && mside && <a class="side-cta" href={page('membership', path)}>{T.join}</a>}
+                {!cta && mside && joinOpen && <a class="side-cta" href={page('membership', path)}>{T.join}</a>}
                 <Search />
               </div>
             </div>
@@ -515,7 +516,7 @@ const fontCss = `
             function open() {
               if (mq.matches) r.classList.add('side-open'); else { r.classList.remove('side-off'); save(''); }
               o.setAttribute('aria-expanded', 'true');
-              var f = s.querySelector('nav a, nav button'); if (f) f.focus({ preventScroll: true });
+              s.tabIndex = -1; s.focus({ preventScroll: true });
               if (mq.matches) s.scrollTop = 0;
             }
             function close() {

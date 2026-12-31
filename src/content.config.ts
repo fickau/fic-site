@@ -139,6 +139,7 @@ const events = defineCollection({
     title: z.string(),
     kind: z.enum(KIND_KEYS).default('meeting'), // نوع البرنامج، وقسمه في صفحة الفعاليات
     date: z.coerce.date(),
+    endDate: z.coerce.date().nullish(), // آخر يوم، للفعالية اللي تمتد أكثر من يوم
     time: z.string().optional(),
     place: z.string().optional(),
     section: z.enum(['الطلاب', 'الطالبات', 'الجميع']).optional(),

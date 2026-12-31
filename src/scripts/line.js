@@ -25,7 +25,7 @@
     var opener = function () { var d = document.querySelector('.dock-m'); return d && d.offsetParent !== null || d && getComputedStyle(d.parentNode).display !== 'none' ? d : btn; };
     btn.addEventListener('click', function () {
       var on = !root.classList.contains('ln-open'); set(on);
-      if (on) { from = opener(); var f = nav.querySelector('a[aria-current="page"], a[href], button'); if (f) f.focus({ preventScroll: true }); }
+      if (on) { from = opener(); nav.tabIndex = -1; nav.focus({ preventScroll: true }); }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('ln-open')) { set(false); (from || btn).focus(); } });
     // رابط لمكان في الصفحة نفسها لا يفتح صفحة جديدة، فنغلق القائمة

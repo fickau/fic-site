@@ -12,7 +12,7 @@
     var toggle = function (on, back) {
       if (on) root.style.setProperty('--rs-navtop', top.getBoundingClientRect().bottom + 'px');
       root.classList.toggle('rs-open', on); btn.setAttribute('aria-expanded', String(on));
-      if (on) { var f = nav.querySelector('a'); if (f) f.focus({ preventScroll: true }); } else if (back) key().focus();
+      if (on) { nav.tabIndex = -1; nav.focus({ preventScroll: true }); } else if (back) key().focus();
     };
     btn.addEventListener('click', function () { toggle(!root.classList.contains('rs-open')); });
     document.addEventListener('keydown', function (e) {
@@ -22,7 +22,7 @@
         var ls = [].filter.call(nav.querySelectorAll('a, button'), function (x) { return x.offsetParent; }), last = ls[ls.length - 1];
         var at = document.activeElement, k = key();
         if (!e.shiftKey && at === last) { e.preventDefault(); k.focus(); }
-        else if (e.shiftKey && at === ls[0]) { e.preventDefault(); k.focus(); }
+        else if (e.shiftKey && (at === ls[0] || at === nav)) { e.preventDefault(); k.focus(); }
         else if (e.shiftKey && at === k) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && at === k) { e.preventDefault(); ls[0].focus(); }
       }

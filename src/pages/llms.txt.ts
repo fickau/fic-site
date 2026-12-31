@@ -2,7 +2,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
 import { loadEvents } from '../lib/events';
-import { arDate } from '../lib/format';
+import { evDate } from '../lib/format';
 import { KINDS } from '../lib/kinds';
 export const GET: APIRoute = async ({ site }) => {
   const abs = (p: string) => new URL(p, site).href;
@@ -30,7 +30,7 @@ export const GET: APIRoute = async ({ site }) => {
     line('English', abs('en'), 'English version of the website.'),
     ...(issues.length ? ['', '## النشرة الأسبوعية', ...issues.map((e) => line(e.data.title, abs(`newsletter/${e.data.issue}`), e.data.summary))] : []),
     ...(articles.length ? ['', '## الأبحاث والمقالات', ...articles.map((e) => line(e.data.title, abs(`knowledge/${e.id}`), e.data.summary))] : []),
-    ...KINDS.map((k) => ({ k, l: events.filter((e) => e.kind === k.key) })).flatMap(({ k, l }) => l.length ? ['', `## ${k.title}`, ...l.map((e) => line(`${e.title} (${arDate(e.date)})`, abs(`events/${e.slug}`), e.summary))] : []),
+    ...KINDS.map((k) => ({ k, l: events.filter((e) => e.kind === k.key) })).flatMap(({ k, l }) => l.length ? ['', `## ${k.title}`, ...l.map((e) => line(`${e.title} (${evDate(e)})`, abs(`events/${e.slug}`), e.summary))] : []),
     '',
   ].join('\n');
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

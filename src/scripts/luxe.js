@@ -49,7 +49,7 @@
     past();
     if (lenis) open ? lenis.stop() : lenis.start();
     behind.forEach(function (el) { el.inert = open; });
-    if (open) { back = seen(btn) ? btn : dockM; nav.scrollTop = 0; var f = nav.querySelector('a'); if (f) f.focus({ preventScroll: true }); } else if (seen(back)) back.focus();
+    if (open) { back = seen(btn) ? btn : dockM; nav.scrollTop = 0; nav.tabIndex = -1; nav.focus({ preventScroll: true }); } else if (seen(back)) back.focus();
   }
   if (btn && nav) {
     btn.addEventListener('click', function () { setMenu(nav.hidden); });

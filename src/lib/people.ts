@@ -24,9 +24,8 @@ export async function loadTeam() {
   const ORDER = ['لجنة الأبحاث', 'لجنة الإدارة المالية', 'قسم العلاقات العامة', 'قسم الأنشطة والفعاليات', 'قسم الموارد البشرية', 'قسم الإعلام'];
   const rank = (u: string) => { const i = ORDER.indexOf(u); return i < 0 ? 99 : i; };
   const units = all.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).sort((x, y) => rank(x.unit) - rank(y.unit));
-  const tiers = (await getCollection('membership')).map((m) => m.data);
   const boards = (await getCollection('boards')).map((b) => b.data).sort((a, b) => a.order - b.order)
-    .map((b) => ({ ...b, count: tiers.find((t) => t.code === b.code)?.members, id: b.code === 'EXP' ? 'experts' : 'alumni', kind: b.code === 'EXP' ? 'exp' as const : 'alm' as const }));
+    .map((b) => ({ ...b, id: b.code === 'EXP' ? 'experts' : 'alumni', kind: b.code === 'EXP' ? 'exp' as const : 'alm' as const }));
   const people = [
     { title: 'قيادة النادي', members: leaders },
     ...units.map((u) => ({ title: u.unit, members: u.members.filter(isPair) })),

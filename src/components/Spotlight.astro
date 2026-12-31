@@ -3,7 +3,7 @@
 // من الفعاليات نفسها: feature ترتيبها هنا، وseries وseriesAbout اسم البرنامج وتعريفه. المحاور تُقرأ من التفاصيل المرقّمة «1) ... 2) ...». الأصناف كلها sp-.
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
-import { arDate } from '../lib/format';
+import { evDate } from '../lib/format';
 import { dims } from '../lib/img';
 import type { EventItem } from '../lib/events';
 interface Props { list: EventItem[] }
@@ -26,7 +26,7 @@ const items = await Promise.all(list.map(async (e) => {
         {topics.length > 0 && <ol class="sp-l" style={`--n:${topics.length}`} aria-label="محاور الجلسة">{topics.map((x, i) => <li style={`--i:${i}`}><b aria-hidden="true">{i + 1}</b><span>{x}</span></li>)}</ol>}
         <div class="sp-m">
           <h3>{e.title.replace(/^.*?:\s*/, '')}</h3>
-          <p>{e.speaker && <span>ضيف الجلسة: {e.speaker.split('،')[0]}</span>}<span>{arDate(e.date)}{e.time ? `، ${e.time}` : ''}</span>{e.place && <span>{e.place}</span>}</p>
+          <p>{e.speaker && <span>ضيف الجلسة: {e.speaker.split('،')[0]}</span>}<span>{evDate(e)}{e.time ? `، ${e.time}` : ''}</span>{e.place && <span>{e.place}</span>}</p>
           <a class="sp-b" href={page(`events/${e.slug}`, path)}>تفاصيل الجلسة</a>
         </div>
       </div>
@@ -43,7 +43,7 @@ const items = await Promise.all(list.map(async (e) => {
       <div class="sp-t">
         <h2 id={`sp-${e.slug}`}>{e.title}</h2>
         <p class="sp-a">{e.summary}</p>
-        <p class="sp-d"><span>{arDate(e.date)}</span>{e.place && <span>{e.place}</span>}</p>
+        <p class="sp-d"><span>{evDate(e)}</span>{e.place && <span>{e.place}</span>}</p>
         <a class="sp-b" href={page(`events/${e.slug}`, path) + (own.length ? '#album' : '')}>{own.length ? 'صور المشاركة' : 'صفحة الفعالية'}</a>
       </div>
     </div>

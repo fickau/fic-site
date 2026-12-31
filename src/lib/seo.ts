@@ -8,7 +8,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const stamp = (day: string, [h, m]: [number, number]) => `${day}T${pad(h)}:${pad(m)}:00+03:00`;
 const online = /عن ?بُ?عد|أونلاين|اونلاين|افتراضي|online|zoom|teams|زوم|تيمز/i;
 
-export interface LdEvent { title: string; date: Date; time?: string; place?: string; summary: string; image?: string; registerUrl?: string; }
+export interface LdEvent { title: string; date: Date; endDate?: Date | null; time?: string; place?: string; summary: string; image?: string; registerUrl?: string; }
 
 export function eventLd(e: LdEvent) {
   const day = iso(e.date), t = parseTime(e.time);
@@ -20,7 +20,7 @@ export function eventLd(e: LdEvent) {
     name: e.title,
     description: e.summary,
     startDate: t ? stamp(day, t.start) : day,
-    ...(hasEnd && t ? { endDate: stamp(day, t.end) } : {}),
+    ...(hasEnd && t ? { endDate: stamp(iso(e.endDate ?? e.date), t.end) } : e.endDate ? { endDate: iso(e.endDate) } : {}),
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: `https://schema.org/${isOnline ? 'Online' : 'Offline'}EventAttendanceMode`,
     ...(e.place && !isOnline ? { location: { '@type': 'Place', name: e.place, address: e.place } } : {}),

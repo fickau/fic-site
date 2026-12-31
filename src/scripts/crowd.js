@@ -21,7 +21,7 @@
     btn.addEventListener('click', function () {
       var on = !root.classList.contains('cr-open'), a = document.activeElement;
       if (on) opener = a && a.closest && a.closest('[data-dock]') ? a : btn;
-      set(on); if (on) { nav.scrollTop = 0; var first = nav.querySelector('a, button'); if (first) first.focus({ preventScroll: true }); } else opener.focus();
+      set(on); if (on) { nav.scrollTop = 0; nav.tabIndex = -1; nav.focus({ preventScroll: true }); } else opener.focus();
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('cr-open') && !document.querySelector('dialog[open]')) { set(false); opener.focus(); } });
     var mq = window.matchMedia('(max-width: 1180px)');

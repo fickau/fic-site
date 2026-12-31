@@ -12,7 +12,7 @@
       btns.forEach(function (b) { b.setAttribute('aria-expanded', String(on)); });
       // ما وراء القائمة خارج التنقل كله: يبقى اللوح وزر الإغلاق فقط
       $$('#main, .foot, .draft, .skip, .br-top .logo, .br-tools > :not(.br-menu)').forEach(function (e) { e.inert = on; });
-      if (on) { nav.scrollTop = 0; var f = $$('a, button', nav).filter(function (e) { return e.offsetWidth; })[0]; if (f) f.focus({ preventScroll: true }); }
+      if (on) { nav.scrollTop = 0; nav.tabIndex = -1; nav.focus({ preventScroll: true }); }
       else if (back && last) last.focus();
     };
     btns.forEach(function (b) { b.hidden = false; b.addEventListener('click', function () { last = b; set(!isOn(), true); }); });

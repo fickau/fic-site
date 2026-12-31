@@ -71,7 +71,8 @@ async function card({ title, kicker, line, lang }) {
   const layers = [{ input: logo.data, left: X(logo.info.width), top: 48 }];
   let y = kicker ? 150 : 166;
   if (kicker) { const k = await text(kicker, FACE.bold, 27, '#A6D96A', maxW); layers.push({ input: k.data, left: X(k.w, 40), top: y }); y += k.h + 16; }
-  const t = await fit(title, rtl ? FACE.title.ar : FACE.title.en, rtl ? [68, 60, 52, 46] : [60, 52, 46, 40], '#FFFFFF', maxW, (s) => s * 2.7);
+  const ar = rtl || /[\u0600-\u06FF]/.test(title); // عنوان بقي عربيًا في صفحة إنجليزية يُرسم بالخط العربي
+  const t = await fit(title, ar ? FACE.title.ar : FACE.title.en, ar ? [68, 60, 52, 46] : [60, 52, 46, 40], '#FFFFFF', maxW, (s) => s * 2.7);
   // الشرطة المائلة قبل العنوان (من ميل سهم الشعار)
   const bar = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="22" height="58"><polygon points="8,0 22,0 14,58 0,58" fill="#86C242"/></svg>`);
   layers.push({ input: bar, left: X(22), top: y + 8 }, { input: t.data, left: X(t.w, 40), top: y });

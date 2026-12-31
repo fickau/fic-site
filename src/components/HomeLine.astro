@@ -6,7 +6,7 @@
 // كل رقم ونص هنا من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي فقط.
 import { getCollection, getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
-import { arDate } from '../lib/format';
+import { evDate } from '../lib/format';
 import { loadHome } from '../lib/home';
 import Leader from './Leader.astro';
 import Board from './Board.astro';
@@ -66,7 +66,7 @@ const members = (n: number) => `${n >= 3 && n <= 10 ? 'أعضاء' : 'عضوًا
         {film.map((x) => (
           <figure class:list={['ln-frame', { poster: x.poster }]} role="tabpanel" id={`film-${x.e.slug}`} aria-labelledby={`film-t-${x.e.slug}`}>
             <a class="im" href={page(`events/${x.e.slug}`, path)} tabindex="-1"><img src={asset(x.img!, path)} alt={x.e.title} width="1280" height="720" loading="lazy" /></a>
-            <figcaption><h3 id={`film-h-${x.e.slug}`}>{x.e.title}</h3><p>{arDate(x.e.date)}</p><a class="ln-a" href={page(`events/${x.e.slug}`, path)} aria-describedby={`film-h-${x.e.slug}`}>صفحة الفعالية</a></figcaption>
+            <figcaption><h3 id={`film-h-${x.e.slug}`}>{x.e.title}</h3><p>{evDate(x.e)}</p><a class="ln-a" href={page(`events/${x.e.slug}`, path)} aria-describedby={`film-h-${x.e.slug}`}>صفحة الفعالية</a></figcaption>
           </figure>
         ))}
       </div>

@@ -7,7 +7,7 @@ import AddCal from '../../components/AddCal.astro';
 import Dated from '../../components/Dated.astro';
 import { loadEvents } from '../../lib/events';
 import { page, asset } from '../../lib/url';
-import { arDate, todayRiyadh, iso } from '../../lib/format';
+import { evDate, todayRiyadh, iso } from '../../lib/format';
 import { inDays } from '../../lib/cal';
 import { eventLd } from '../../lib/seo';
 import { dims } from '../../lib/img';
@@ -26,7 +26,7 @@ const poster = await dims(e.full);
 const albumCount = (await getCollection('photos')).filter((p) => p.data.event === e.slug).length;
 const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
 ---
-<Base title={e.title} description={e.summary} image={e.shareImage} kicker="فعالية" shareLine={arDate(e.date)} shareLine2={e.place} ld={[eventLd(e)]}>
+<Base title={e.title} description={e.summary} image={e.shareImage} kicker="فعالية" shareLine={evDate(e)} shareLine2={e.place} ld={[eventLd(e)]}>
   <PageHead text={e.title} stretched={e.title} parent={{ l: 'برامجنا والأخبار', t: 'events' }}>
   </PageHead>
   <section class="band">
@@ -44,7 +44,7 @@ const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).fi
           {!past && <span class="evin" data-in data-upcoming>{inDays(e.date, today)}</span>}
         </p>
         <ul class="evfacts">
-          <li><Icon name="calendar" /><span>{arDate(e.date)}</span></li>
+          <li><Icon name="calendar" /><span>{evDate(e)}</span></li>
           {e.time && <li><Icon name="clock" /><span>{e.time}</span></li>}
           {e.place && <li><Icon name="pin" /><span>{e.place}</span></li>}
           {e.speaker && <li><Icon name="mic" /><span>{e.speaker}</span></li>}

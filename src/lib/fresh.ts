@@ -1,7 +1,7 @@
 // «جديد النادي»: عناوين تُجمع تلقائيًا من محتوى الموقع نفسه (الأخبار، الفعاليات، النشرة، المعرفة).
 // لا يحتاج أحد أن يكتبها: أي خبر أو فعالية أو عدد جديد يُضاف من لوحة التحرير يظهر هنا وحده.
 import { getCollection } from 'astro:content';
-import { arDate, todayRiyadh } from './format';
+import { evDate, todayRiyadh } from './format';
 import { loadEvents } from './events';
 
 export interface FreshItem { tag: string; text: string; href?: string }
@@ -16,9 +16,9 @@ export async function loadFresh(skipEventSlug?: string): Promise<FreshItem[]> {
   const past = events.filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date).slice(0, 3);
   return [
     ...news.map((n) => ({ tag: 'إعلان', text: n.title, href: 'news' })),
-    ...upcoming.map((e) => ({ tag: 'فعالية قادمة', text: `${e.title}، ${arDate(e.date)}`, href: `events/${e.slug}` })),
+    ...upcoming.map((e) => ({ tag: 'فعالية قادمة', text: `${e.title}، ${evDate(e)}`, href: `events/${e.slug}` })),
     ...issues.map((n) => ({ tag: 'النشرة', text: n.title, href: `newsletter/${n.issue}` })),
-    ...past.map((e) => ({ tag: 'أقيمت', text: `${e.title}، ${arDate(e.date)}`, href: `events/${e.slug}` })),
+    ...past.map((e) => ({ tag: 'أقيمت', text: `${e.title}، ${evDate(e)}`, href: `events/${e.slug}` })),
     ...articles.map((a) => ({ tag: a.data.kind, text: a.data.title, href: `knowledge/${a.id}` })),
   ];
 }

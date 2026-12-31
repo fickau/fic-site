@@ -6,8 +6,9 @@
 // (الرئيسية: dist/en.html). الأرقام والتواريخ والأوقات تُنقل كما هي: في مفتاح الترجمة يُكتب مكانها {}
 // وفي الترجمة {1} و{2}… بترتيب ظهورها.
 //
-// النشرة الأسبوعية والمعرفة والأخبار محتواها عربي، فلا نسخة إنجليزية لها، وروابطها من الإنجليزي تفتح العربي.
-// نص عربي بلا ترجمة يبقى عربيًا في الصفحة الإنجليزية، ويطبع السكربت قائمة بما ينقص.
+// النشرة الأسبوعية والأبحاث محتواها عربي: الصفحة نفسها لها نسخة إنجليزية (القوائم والعناوين والأزرار)، والعنصر الذي عليه data-ar
+// يبقى نصه عربيًا كما نُشر وباتجاهه، وقبل أول عنصر عليه data-ar="note" سطر يقول إن المحتوى بالعربية. فزر EN يفتح نفس الصفحة دائمًا (ملاحظة تالا، 31 ديسمبر).
+// نص عربي بلا ترجمة يبقى عربيًا في الصفحة الإنجليزية (باتجاهه)، ويطبع السكربت قائمة بما ينقص.
 //
 // node scripts/make-en.mjs            يبني النسخة الإنجليزية
 // node scripts/make-en.mjs --missing  يطبع النصوص التي تنقصها ترجمة (JSON) ولا يكتب شيئًا
@@ -20,7 +21,7 @@ const dict = new Map(JSON.parse(readFileSync('src/content/i18n/en.json', 'utf8')
 const AR = /[\u0600-\u06FF]/;
 const MONTHS = { يناير: 'January', فبراير: 'February', مارس: 'March', أبريل: 'April', مايو: 'May', يونيو: 'June', يوليو: 'July', أغسطس: 'August', سبتمبر: 'September', أكتوبر: 'October', نوفمبر: 'November', ديسمبر: 'December' };
 const MON = Object.keys(MONTHS).join('|');
-const SKIP = (p) => /^(newsletter|knowledge|news|albums|behind|story|requests)(\/|\.html$)/.test(p); // محتوى عربي فقط
+const SKIP = (p) => /^(behind|requests)(\/|\.html$)/.test(p); // صفحات عربية فقط
 const enPath = (p) => (p === 'index.html' ? 'en.html' : 'en/' + p);
 // بعد ربط الدومين الروابط من جذر الموقع وبلا .html (انظر src/lib/url.ts). BASE: مسار الجذر، ROOT: رابطه الكامل.
 const SITE = process.env.SITE_URL || '';
@@ -43,7 +44,13 @@ function tr(raw, where) {
     .replace(/[+\-−]?\d[\d,.]*%?/g, (n) => { vals.push(n); return '{}'; });
   if (MONTHS[key]) return lead + MONTHS[key] + tail;
   const en = dict.get(key);
-  if (en === undefined) { if (!missing.has(key)) missing.set(key, where); return raw; }
+  if (en === undefined) {
+    // عنوان صفحة بلا ترجمة («اسم المقال | نادي…»): يبقى الاسم، ويتبدّل اسم النادي
+    const t = key.match(/^(.+) \| نادي التمويل والاستثمار$/);
+    if (t && !vals.length) return lead + tr(t[1], where) + ' | Finance & Investment Club' + tail;
+    if (!missing.has(key)) missing.set(key, where);
+    return raw;
+  }
   return lead + en.replace(/\{(\d+)\}/g, (_, i) => vals[i - 1] ?? '') + tail;
 }
 
@@ -72,17 +79,19 @@ function reurl(u, src, out) {
 }
 
 const TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
-const TEXT_ATTRS = ['alt', 'aria-label', 'title', 'placeholder', 'data-cap', 'data-dark', 'data-light', 'data-on', 'data-off', 'data-kicker', 'data-line', 'data-line2', 'data-say'];
+const TEXT_ATTRS = ['alt', 'aria-label', 'title', 'placeholder', 'data-cap', 'data-dark', 'data-light', 'data-on', 'data-off', 'data-kicker', 'data-line', 'data-line2', 'data-say', 'data-done', 'data-title'];
 const URL_ATTRS = ['href', 'src', 'poster', 'data-clip', 'data-more', 'data-logo'];
 const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function tag(t, src, out) {
+// keep: وسم داخل محتوى يبقى عربيًا، فتتبدّل روابطه فقط
+function tag(t, src, out, keep = false) {
   if (/^<\//.test(t) || /^<!/.test(t)) return t;
   const name = t.match(/^<([a-zA-Z0-9-]+)/)?.[1]?.toLowerCase();
   let s = t.replace(/([a-zA-Z_:][\w:.-]*)\s*=\s*"([^"]*)"/g, (all, attr, val) => {
     const a = attr.toLowerCase();
+    if (keep && !URL_ATTRS.includes(a)) return all;
     if (TEXT_ATTRS.includes(a) || (a === 'content' && AR.test(val))) return `${attr}="${esc(tr(unesc(val), src))}"`;
     if (URL_ATTRS.includes(a)) {
       if (a === 'href' && /^mailto:/i.test(val) && val.includes('?')) return `${attr}="${esc(mail(unesc(val), src))}"`;
@@ -115,7 +124,15 @@ const scripts = (js, src) => js.replace(/(['"])((?:(?!\1)[^\\\n])*[\u0600-\u06FF
 const PART = /<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->|<(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 function translate(html, src, out) {
   let res = '', i = 0, m;
-  const text = (t) => (AR.test(t) ? escText(tr(unesc(t), src)) : t);
+  // نص ناقص الترجمة داخل الصفحة يبقى عربيًا لكن باتجاهه، حتى ما تنقلب علاماته في السطر الإنجليزي
+  let inText = true, svg = false;
+  const text = (t) => {
+    if (held || !AR.test(t)) return t;
+    const x = escText(tr(unesc(t), src));
+    return inText && !svg && AR.test(x) && norm(unesc(x)) === norm(unesc(t)) ? x.replace(/\S[\s\S]*\S|\S/, (m) => `<span lang="ar" dir="rtl">${m}</span>`) : x;
+  };
+  // held: داخل عنصر عليه data-ar. نعدّ الوسوم بنفس الاسم حتى نعرف أين ينتهي
+  let held = null, noted = false;
   PART.lastIndex = 0;
   while ((m = PART.exec(html))) {
     const t = m[0], low = t.slice(0, 8).toLowerCase();
@@ -125,7 +142,25 @@ function translate(html, src, out) {
       const open = t.slice(0, t.indexOf('>') + 1), close = t.slice(t.lastIndexOf('</')), body = t.slice(open.length, t.length - close.length);
       res += tag(open, src, out) + (low.startsWith('<script') ? scripts(body, src) : cssUrls(body, src, out)) + close;
     } else if (low.startsWith('<!--')) res += t;
-    else res += tag(t, src, out);
+    else {
+      const name = t.match(/^<\/?([a-zA-Z0-9-]+)/)?.[1]?.toLowerCase(), closing = t[1] === '/', open = !closing && !/\/>$/.test(t);
+      if (held) {
+        if (name === held.name) held.depth += closing ? -1 : open ? 1 : 0;
+        res += tag(t, src, out, true);
+        if (held.depth === 0) held = null;
+        continue;
+      }
+      const mark = open && t.match(/\sdata-ar(?:="([^"]*)")?(?=[\s>])/);
+      if (mark) {
+        if (mark[1] === 'note' && !noted) { noted = true; res += '<p class="note" data-en-note>This content is published in Arabic.</p>'; }
+        res += tag(t.replace(mark[0], ' lang="ar" dir="rtl"'), src, out, true);
+        held = { name, depth: 1 };
+        continue;
+      }
+      if (name === 'svg') svg = open;
+      inText = !(open && /^(title|option|textarea)$/.test(name));
+      res += tag(t, src, out);
+    }
   }
   return res + text(html.slice(i));
 }

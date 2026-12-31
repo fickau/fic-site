@@ -11,7 +11,7 @@ import Spotlight from './Spotlight.astro';
 import Dated from './Dated.astro';
 import { loadEvents, type EventItem } from '../lib/events';
 import { asset, page } from '../lib/url';
-import { arDate, iso, todayRiyadh } from '../lib/format';
+import { evDate, arDate, iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const all = await loadEvents();
 const t = +todayRiyadh();
@@ -25,7 +25,7 @@ const xUrl = (await getEntry('site', 'index'))?.data.social.x;
 const href = (l: string) => (/^https?:/.test(l) ? l : page(l, path));
 const early = upcoming.filter((e) => e.registrationOpen && e.registerUrl);
 const other = upcoming.filter((e) => e !== next && !early.includes(e));
-const line = (e: EventItem) => [arDate(e.date), e.time, e.place].filter(Boolean) as string[];
+const line = (e: EventItem) => [evDate(e), e.time, e.place].filter(Boolean) as string[];
 // البارزة أول الصفحة (ملاحظة حازم: «مكسب» ثم «رياديون»)، وما تتكرر في أقسامها
 const top = past.filter((e) => e.feature).sort((a, b) => a.feature! - b.feature!);
 // أقسام الفعاليات السابقة: نفس أقسام باقي الأشكال (src/pages/events.astro)
@@ -111,7 +111,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
                 <h3><a href={page(`events/${e.slug}`, path)}>{e.title}</a></h3>
                 <p>{e.summary}</p>
                 <dl class="lx-evd">
-                  <div><dt>التاريخ</dt><dd>{arDate(e.date)}{e.time ? `، ${e.time}` : ''}</dd></div>
+                  <div><dt>التاريخ</dt><dd>{evDate(e)}{e.time ? `، ${e.time}` : ''}</dd></div>
                   {e.place && <div><dt>المكان</dt><dd>{e.place}{e.mapUrl && <> <a class="maplink" href={e.mapUrl} target="_blank" rel="noopener">الخريطة</a></>}</dd></div>}
                   {e.speaker && <div><dt>الضيف</dt><dd>{e.speaker}</dd></div>}
                   {e.section && <div><dt>الحضور</dt><dd>{e.section}</dd></div>}

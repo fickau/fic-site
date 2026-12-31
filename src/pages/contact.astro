@@ -4,6 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import { getEntry, getCollection } from 'astro:content';
 import { asset } from '../lib/url';
 import Icon from '../components/Icon.astro';
+import MailCard from '../components/MailCard.astro';
 import PartnerList from '../components/PartnerList.astro';
 import { CLUB_EMAIL, PARTNERS_FORM } from '../lib/club';
 const a = (await getEntry('about', 'index'))!.data;
@@ -24,14 +25,15 @@ const path = Astro.url.pathname;
         <div>
           {accounts.map((s) => <div class="kv"><h3 class="h3">{s.l}</h3><p><a href={s.u} rel="noopener"><span class="handle">{handle(s.u!)}</span></a></p></div>)}
           {settings?.social.linkedin && <div class="kv"><h3 class="h3">لينكدإن</h3><p><a href={settings.social.linkedin} rel="noopener"><span class="handle">Finance &amp; Investment Club</span></a></p></div>}
-          <div class="kv"><h3 class="h3">البريد</h3><p><a href={`mailto:${CLUB_EMAIL}`}><span class="handle">{CLUB_EMAIL}</span></a></p></div>
+          {/* بلا نموذج تواصل: البريد في بطاقته جنب القنوات، فلا يتكرر هنا (ملاحظة تالا، 31 ديسمبر) */}
+          {formUrl && <div class="kv"><h3 class="h3">البريد</h3><p><a href={`mailto:${CLUB_EMAIL}`}><span class="handle">{CLUB_EMAIL}</span></a></p></div>}
         </div>
       </div>
       <div class="stack">
         <h2 class="h2"><span>{formUrl ? 'نموذج التواصل' : 'راسلنا'}</span></h2>
         {formUrl
           ? <div class="stack"><p class="prose">اكتب رسالتك في النموذج، وستصل مباشرة إلى بريد النادي.</p><div><a class="btn dark" href={formUrl} rel="noopener">افتح نموذج التواصل</a></div></div>
-          : <div class="stack"><p class="prose">اكتب لنا على بريد النادي، واذكر اسمك وجهتك وموضوع رسالتك.</p><div><a class="btn dark" href={`mailto:${CLUB_EMAIL}`}>راسلنا على البريد</a></div></div>}
+          : <div class="stack"><p class="prose">اكتب لنا على بريد النادي، واذكر اسمك وجهتك وموضوع رسالتك.</p><MailCard /></div>}
       </div>
     </div>
   </section>

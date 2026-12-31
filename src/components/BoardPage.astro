@@ -40,7 +40,6 @@ const kind = code === 'EXP' ? 'exp' : 'alm';
       ) : b.members.length > 0 ? (
         <ul class="pp-list">{b.members.map((m, i) => <li><PersonCard m={m} i={i} kind={kind} /></li>)}</ul>
       ) : <p class="bd-none">تُضاف أسماء الأعضاء هنا بعد اعتمادها.</p>}
-      {tier?.members && b.members.length < tier.members && b.members.length > 0 && <p class="bd-none">يُضاف باقي الأعضاء بعد اعتماد أسمائهم.</p>}
       <p class="bd-more"><a href={page('membership', path)}>عن {tier?.name ?? 'العضويات'}</a></p>
     </div>
   </section>

@@ -6,8 +6,8 @@
 // اللقاءات: شريط أفلام مرقّم تحت السهم. الإطار يفتح صورة اللقاء ويحرّك الكاميرا لطيّته.
 import { getCollection, getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
-import { arDate, todayRiyadh } from '../lib/format';
-import { loadHome, months, two } from '../lib/home';
+import { evDate, arDate, todayRiyadh } from '../lib/format';
+import { loadHome, two } from '../lib/home';
 import { loadEvents } from '../lib/events';
 import { rise, cart, walker, seat, heights, CAP, type Pt } from '../lib/rise';
 import Leader from './Leader.astro';
@@ -23,7 +23,7 @@ const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) =>
 const t0 = +todayRiyadh();
 const meets = (await loadEvents()).filter((e) => +e.date < t0 && e.image).sort((a, b) => +a.date - +b.date).slice(-CAP).map((e, i) => {
   const p = photos.find((x) => x.event === e.slug);
-  return { i, slug: e.slug, title: e.title, date: arDate(e.date), day: `${e.date.getUTCDate()} ${months[e.date.getUTCMonth()]}`, thumb: e.image!, img: p?.image ?? e.image!, poster: !p };
+  return { i, slug: e.slug, title: e.title, date: evDate(e), day: evDate(e).replace(/ \d{4}$/, ''), thumb: e.image!, img: p?.image ?? e.image!, poster: !p };
 });
 const N = meets.length, last = N - 1;
 const levels = quiz?.levels ?? [];

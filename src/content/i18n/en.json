@@ -146,7 +146,7 @@
   },
   {
    "ar": "النشرة الأسبوعية",
-   "en": "Newsletter (AR)"
+   "en": "Newsletter"
   },
   {
    "ar": "العضويات",
@@ -318,11 +318,11 @@
   },
   {
    "ar": "ركن النادي في مبادرة «رياديون» بغرفة جدة، {} و{}",
-   "en": "The club's booth at the “Riyadiyoon” initiative at Jeddah Chamber, {1} and {2}"
+   "en": "The club's booth at the “Riyadiyoon” initiative at Jeddah Chamber, {2} and {1}"
   },
   {
    "ar": "كبّر الصورة: ركن النادي في مبادرة «رياديون» بغرفة جدة، {} و{}",
-   "en": "Enlarge photo: The club's booth at the “Riyadiyoon” initiative at Jeddah Chamber, {1} and {2}"
+   "en": "Enlarge photo: The club's booth at the “Riyadiyoon” initiative at Jeddah Chamber, {2} and {1}"
   },
   {
    "ar": "من حضور ورشة «الضرائب» في مجمع وادي جدة للابتكار",
@@ -2498,7 +2498,7 @@
   },
   {
    "ar": "اقرأ النشرة الأسبوعية",
-   "en": "Read the weekly newsletter (AR)"
+   "en": "Read the weekly newsletter"
   },
   {
    "ar": "احضر لقاءً من لقاءات النادي",
@@ -2514,7 +2514,7 @@
   },
   {
    "ar": "اقرأ أبحاث الأعضاء وتقاريرهم",
-   "en": "Read members' research and reports (AR)"
+   "en": "Read members' research and reports"
   },
   {
    "ar": "تعرّف على برامج النادي",
@@ -2566,7 +2566,7 @@
   },
   {
    "ar": "جديد نادي التمويل والاستثمار",
-   "en": "Finance & Investment Club updates (AR)"
+   "en": "Finance & Investment Club updates"
   },
   {
    "ar": "جامعة الملك عبدالعزيز",
@@ -3026,7 +3026,7 @@
   },
   {
    "ar": "الأبحاث",
-   "en": "Research (AR)"
+   "en": "Research"
   },
   {
    "ar": "اترك هذه الخانة فارغة",
@@ -5915,6 +5915,302 @@
   {
    "ar": "النشرة محتوى تعليمي وتوعوي من نادٍ طلابي، وليست توصية أو مشورة استثمارية. الأرقام كما وردت فيها بتاريخ {}.",
    "en": "The newsletter is educational content from a student club, not a recommendation or investment advice. Figures are as stated in it on {1}."
+  },
+  {
+   "ar": "مساران منفصلان عن العضوية الأساسية.",
+   "en": "Two tracks separate from the standard membership."
+  },
+  {
+   "ar": "أكمل الجملة: «أريد أن…» واختر وجهتك.",
+   "en": "Finish the sentence: “I want to…” and pick your direction."
+  },
+  {
+   "ar": "{} و{}",
+   "en": "{2} and {1}"
+  },
+  {
+   "ar": "{} و{} نوفمبر",
+   "en": "{1} and {2} November"
+  },
+  {
+   "ar": "{} و{}، غرفة جدة",
+   "en": "{2} and {1}, Jeddah Chamber"
+  },
+  {
+   "ar": "ركن النادي في مبادرة «رياديون»، {} و{}",
+   "en": "The club's booth at the “Riyadiyoon” initiative, {2} and {1}"
+  },
+  {
+   "ar": "،",
+   "en": ","
+  },
+  {
+   "ar": "أ.د. محمد فداء بهجت ينضم إلى خبراء النادي",
+   "en": "Prof. Mohammed Fida Bahjat joins the club's experts"
+  },
+  {
+   "ar": "منح النادي البروفيسور محمد فداء بهجت عضوية الخبراء في ختام جلسة «ما وراء الأرقام».",
+   "en": "The club awarded Prof. Mohammed Fida Bahjat the experts membership at the close of the “Beyond the Numbers” session."
+  },
+  {
+   "ar": "يشرح البحث أسهم المنح من الناحيتين القانونية والمحاسبية، وأسباب إصدارها، وتفاعل السوق معها، مع دراسة حالة على شركة solutions.",
+   "en": "The paper explains bonus shares from the legal and accounting angles, why they are issued and how the market reacts, with a case study on solutions."
+  },
+  {
+   "ar": "النادي يعلن هيكلته للفصل الدراسي الأول {}هـ",
+   "en": "The club announces its structure for the first semester of {1} AH"
+  },
+  {
+   "ar": "أعلن النادي أسماء قادة أقسامه ولجانه للفصل الدراسي الأول.",
+   "en": "The club announced the leaders of its departments and committees for the first semester."
+  },
+  {
+   "ar": "أول تقرير من لجنة الأبحاث",
+   "en": "The Research Committee's first report"
+  },
+  {
+   "ar": "صدر التقرير الأول للجنة بعنوان «التطورات التنظيمية في السوق المالية السعودية»، عن قرارات أكتوبر ونوفمبر {} وأثرها على المستثمر الفرد.",
+   "en": "The committee released its first report, “Regulatory Developments in the Saudi Capital Market”, on the decisions of October and November {1} and their effect on the individual investor."
+  },
+  {
+   "ar": "محمد آل عبدالرحيم مشرفًا عامًا على النادي",
+   "en": "Mohammed Al Abdulrahim named the club's General Supervisor"
+  },
+  {
+   "ar": "رحّب النادي بالمستشار أ. محمد بن عبدالله آل عبدالرحيم مشرفًا عامًا.",
+   "en": "The club welcomed the consultant Mohammed bin Abdullah Al Abdulrahim as its General Supervisor."
+  },
+  {
+   "ar": "النادي يشارك في أسبوع ريادة الأعمال بمكتبة الملك فهد العامة",
+   "en": "The club takes part in Entrepreneurship Week at King Fahd Public Library"
+  },
+  {
+   "ar": "شارك النادي بجناح تعريفي، وتحدث رئيسه حازم نياز في جلسة حوارية عن الاستثمار الجريء. ومنح النادي الدكتور سعود واصلي عضوية الخبراء.",
+   "en": "The club took part with an information booth, and its president Hazem Niaz spoke in a panel on venture investment. The club also awarded Dr. Saud Wasly the experts membership."
+  },
+  {
+   "ar": "زيارة ميدانية إلى «منشآت»",
+   "en": "A field visit to Monsha'at"
+  },
+  {
+   "ar": "زار أعضاء النادي الهيئة العامة للمنشآت الصغيرة والمتوسطة ضمن برنامج «صيفية استثماري»، وتعرفوا على خدماتها، وحضروا جلسات استشارية مع مستشاريها.",
+   "en": "Club members visited the Small and Medium Enterprises General Authority as part of the “Sayfiyat Istithmari” programme, learned about its services, and attended advisory sessions with its consultants."
+  },
+  {
+   "ar": "احتفى النادي بقائد لجنة الهوية البصرية صابر ريحان، مصمم الشعار والهوية البصرية، تقديرًا لجهوده.",
+   "en": "The club celebrated Sabbir Rayhan, leader of the Visual Identity Committee and designer of the logo and visual identity, in recognition of his work."
+  },
+  {
+   "ar": "يحلل البحث الأداء المالي للشركة بين {} و{}، ومصادر ربحها، وحصتها السوقية، ويقارنها بالشركات المنافسة.",
+   "en": "The paper analyses the company's financial performance between {1} and {2}, its sources of profit and its market share, and compares it with its competitors."
+  },
+  {
+   "ar": "النادي يكشف عن هويته البصرية",
+   "en": "The club unveils its visual identity"
+  },
+  {
+   "ar": "أطلق النادي هويته البصرية وشعاره المبني على السهم الصاعد.",
+   "en": "The club launched its visual identity and its logo, built on the rising arrow."
+  },
+  {
+   "ar": "عدد أسهمك يزيد، وسعر السهم يقل، وقيمة ما تملكه تبقى كما هي.",
+   "en": "You hold more shares, each at a lower price, and the value of what you own stays the same."
+  },
+  {
+   "ar": "التطورات التنظيمية في السوق المالية السعودية",
+   "en": "Regulatory Developments in the Saudi Capital Market"
+  },
+  {
+   "ar": "أبرز التوجهات والقرارات التنظيمية في السوق المالية السعودية بين أكتوبر ونوفمبر {}، وأثرها على المستثمر الفرد.",
+   "en": "The main regulatory directions and decisions in the Saudi capital market between October and November {1}, and their effect on the individual investor."
+  },
+  {
+   "ar": "الأداء التاريخي، والمركز التنافسي، ومضاعفات التقييم.",
+   "en": "Historical performance, competitive position and valuation multiples."
+  },
+  {
+   "ar": "تحليل تاسي، السندات الأمريكية، الاقتصاد الكلي، ومفاهيم للمبتدئ في النشرة الأسبوعية.",
+   "en": "TASI analysis, US bonds, the macro economy, and concepts for beginners in the weekly newsletter."
+  },
+  {
+   "ar": "بحث، لجنة الأبحاث",
+   "en": "Research, Research Committee"
+  },
+  {
+   "ar": "تقرير، لجنة الأبحاث",
+   "en": "Report, Research Committee"
+  },
+  {
+   "ar": "بحث، لجنة الأبحاث، {}",
+   "en": "Research, Research Committee, {1}"
+  },
+  {
+   "ar": "تقرير، لجنة الأبحاث، {}",
+   "en": "Report, Research Committee, {1}"
+  },
+  {
+   "ar": "لجنة الأبحاث، {}",
+   "en": "Research Committee, {1}"
+  },
+  {
+   "ar": "تنزيل الملف (PDF): أسهم المنح",
+   "en": "Download file (PDF): Bonus Shares"
+  },
+  {
+   "ar": "تنزيل الملف (PDF): تكافل الراجحي",
+   "en": "Download file (PDF): Al Rajhi Takaful"
+  },
+  {
+   "ar": "تنزيل الملف (PDF): التطورات التنظيمية في السوق المالية السعودية",
+   "en": "Download file (PDF): Regulatory Developments in the Saudi Capital Market"
+  },
+  {
+   "ar": "قادة النادي",
+   "en": "Club leaders"
+  },
+  {
+   "ar": "اقرأ الكلمة",
+   "en": "Read the message"
+  },
+  {
+   "ar": "هذا المحتوى تعليمي وتوعوي من نادٍ طلابي، وليس توصية أو مشورة استثمارية.",
+   "en": "This is educational content from a student club, not a recommendation or investment advice."
+  },
+  {
+   "ar": "شارك الصفحة",
+   "en": "Share this page"
+  },
+  {
+   "ar": "شارك النشرة",
+   "en": "Share the newsletter"
+  },
+  {
+   "ar": "واتساب",
+   "en": "WhatsApp"
+  },
+  {
+   "ar": "تم نسخ الرابط",
+   "en": "Link copied"
+  },
+  {
+   "ar": "تم النسخ",
+   "en": "Copied"
+  },
+  {
+   "ar": "انسخ الرابط",
+   "en": "Copy link"
+  },
+  {
+   "ar": "اطبع الصفحة",
+   "en": "Print this page"
+  },
+  {
+   "ar": "اطبع النشرة",
+   "en": "Print the newsletter"
+  },
+  {
+   "ar": "قراءة بحث أسهم المنح",
+   "en": "Read the paper: Bonus Shares"
+  },
+  {
+   "ar": "قراءة بحث تكافل الراجحي",
+   "en": "Read the paper: Al Rajhi Takaful"
+  },
+  {
+   "ar": "قراءة تقرير التطورات التنظيمية في السوق المالية السعودية",
+   "en": "Read the report: Regulatory Developments in the Saudi Capital Market"
+  },
+  {
+   "ar": "قراءة النشرة الأسبوعية: السوق يتراجع والفيدرالي يُعقّد المشهد",
+   "en": "Read the weekly newsletter: The market retreats and the Fed complicates the picture"
+  },
+  {
+   "ar": "بحث أسهم المنح بملء الشاشة",
+   "en": "Full screen: Bonus Shares"
+  },
+  {
+   "ar": "بحث تكافل الراجحي بملء الشاشة",
+   "en": "Full screen: Al Rajhi Takaful"
+  },
+  {
+   "ar": "تقرير التطورات التنظيمية في السوق المالية السعودية بملء الشاشة",
+   "en": "Full screen: Regulatory Developments in the Saudi Capital Market"
+  },
+  {
+   "ar": "النشرة الأسبوعية: السوق يتراجع والفيدرالي يُعقّد المشهد بملء الشاشة",
+   "en": "Full screen: The market retreats and the Fed complicates the picture"
+  },
+  {
+   "ar": "النشرة الأسبوعية لنادي التمويل والاستثمار: قراءة تعليمية لأسواق المال كل أسبوع.",
+   "en": "The weekly newsletter of the Finance & Investment Club: an educational read on the financial markets every week."
+  },
+  {
+   "ar": "السوق يتراجع والفيدرالي يُعقّد المشهد، {}",
+   "en": "The market retreats and the Fed complicates the picture, {1}"
+  },
+  {
+   "ar": "النشرات السابقة",
+   "en": "Previous newsletters"
+  },
+  {
+   "ar": "أخبار نادي التمويل والاستثمار بجامعة الملك عبدالعزيز وإعلاناته.",
+   "en": "News and announcements from the Finance & Investment Club at King Abdulaziz University."
+  },
+  {
+   "ar": "إعلانات النادي وما يستجد من أنشطته.",
+   "en": "Club announcements and the latest on its activities."
+  },
+  {
+   "ar": "صور فعاليات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ألبوم لكل فعالية.",
+   "en": "Photos of Finance & Investment Club events at King Abdulaziz University, one album per event."
+  },
+  {
+   "ar": "صور فعاليات النادي، ألبوم لكل فعالية.",
+   "en": "Photos of the club's events, one album per event."
+  },
+  {
+   "ar": "قصة تأسيس نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ومعنى شعاره، ومن أسّسه.",
+   "en": "How the Finance & Investment Club at King Abdulaziz University was founded, what its logo means, and who founded it."
+  },
+  {
+   "ar": "معنى الشعار",
+   "en": "What the logo means"
+  },
+  {
+   "ar": "يمتزج شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.",
+   "en": "The club's logo combines simplicity and precision. It is built on a rising arrow that moves through support and resistance, then launches towards growth."
+  },
+  {
+   "ar": "الدعم",
+   "en": "Support"
+  },
+  {
+   "ar": "المقاومة",
+   "en": "Resistance"
+  },
+  {
+   "ar": "فكرة شعار النادي: الدعم، ثم المقاومة، ثم الانطلاق، تكوّن معًا السهم الصاعد",
+   "en": "The idea of the club's logo: support, then resistance, then launch, together forming the rising arrow"
+  },
+  {
+   "ar": "المؤسسون",
+   "en": "Founders"
+  },
+  {
+   "ar": "ربى بنت عبدالرحمن آل دريم",
+   "en": "Ruba Abdulrahman Alduraym"
+  },
+  {
+   "ar": "المؤسس والمشرف العام على نادي التمويل والاستثمار",
+   "en": "Founder and General Supervisor of the Finance & Investment Club"
+  },
+  {
+   "ar": "المؤسس ورئيس نادي التمويل والاستثمار",
+   "en": "Founder and President of the Finance & Investment Club"
+  },
+  {
+   "ar": "نائبة رئيس نادي التمويل والاستثمار",
+   "en": "Vice President of the Finance & Investment Club"
   }
  ]
 }

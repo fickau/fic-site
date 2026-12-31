@@ -25,7 +25,7 @@ const href = asset(file, path);
 ---
 <section class="rd" aria-label={`قراءة ${name}`}>
   {total > 0 ? (
-    <ol class="rd-pages" role="list">
+    <ol class="rd-pages" role="list" data-ar="note">
       {pages.map((p, i) => {
         const src = `${asset(`${folder}/${p.file}`, path)}?v=${v}`;
         return (
@@ -44,7 +44,7 @@ const href = asset(file, path);
     </object>
   )}
   <div class="rd-bar">
-    {total > 1 && <p class="rd-n" hidden>صفحة <b>1</b> من {total}</p>}
+    {total > 1 && <p class="rd-n" hidden>صفحة <b>1</b> من <span>{total}</span></p>}
     <a class="rd-dl" href={href} download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>تنزيل الملف (PDF)</a>
   </div>
   {total > 0 && (
@@ -81,7 +81,7 @@ const href = asset(file, path);
     if (!dlg || !dlg.showModal) return;
     var stage = dlg.querySelector('.rd-stage'), img = stage.querySelector('img'), count = dlg.querySelector('.rd-c b');
     var zoomBtn = dlg.querySelector('[data-rd="zoom"]'), prev = dlg.querySelector('[data-rd="prev"]'), next = dlg.querySelector('[data-rd="next"]');
-    var at = 0;
+    var at = 0, rtl = getComputedStyle(dlg).direction === 'rtl';
     // التكبير يبقي النقطة المضغوطة في مكانها. من الزر: يبدأ من أعلى يمين الصفحة (بداية السطر العربي)
     function zoom(on, x, y) {
       var r = img.getBoundingClientRect();
@@ -124,8 +124,8 @@ const href = asset(file, path);
     dlg.addEventListener('keydown', function (e) {
       if (e.key === '+' || e.key === '=') zoom(true);
       else if (e.key === '-') zoom(false);
-      else if (!stage.classList.contains('on') && e.key === 'ArrowLeft') { e.preventDefault(); show(at + 1); } // في العربية «التالي» جهة اليسار
-      else if (!stage.classList.contains('on') && e.key === 'ArrowRight') { e.preventDefault(); show(at - 1); }
+      else if (!stage.classList.contains('on') && e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) { e.preventDefault(); show(at + 1); } // في العربية «التالي» جهة اليسار
+      else if (!stage.classList.contains('on') && e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) { e.preventDefault(); show(at - 1); }
     });
     dlg.addEventListener('close', function () {
       document.documentElement.classList.remove('lb-open');
@@ -179,6 +179,7 @@ const href = asset(file, path);
   .rd-top button:hover { background: var(--citrus); }
   .rd-top button:disabled { opacity: .45; cursor: default; background: var(--white); }
   .rd-top button[data-rd="prev"], .rd-top button[data-rd="next"] { padding: 0; }
+  .site.en .rd-top svg { transform: scaleX(-1); }
   .rd-top svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .rd-c { direction: ltr; min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; }
   .rd-stage { flex: 1; min-height: 0; overflow: auto; direction: ltr; padding: 0 .5rem .75rem; display: flex; touch-action: pan-x pan-y pinch-zoom; }

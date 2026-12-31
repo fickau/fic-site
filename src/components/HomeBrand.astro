@@ -7,7 +7,7 @@
 // الرسم من src/lib/brand.ts، وكل رقم ونص من محتوى الموقع. خط «الحرف اليدوية» للعنوان الرئيسي واسم الضيف فقط.
 import { getCollection, getEntry } from 'astro:content';
 import { asset, page } from '../lib/url';
-import { arDate } from '../lib/format';
+import { evDate } from '../lib/format';
 import { dims } from '../lib/img';
 import { loadHome } from '../lib/home';
 import { piece, launchPath, bigHex } from '../lib/brand';
@@ -74,7 +74,7 @@ const PIECE = { STD: 'support', ALM: 'resistance', EXP: 'launch' } as const;
       </div>
       <div class="br-cards">
         {film.map((f, i) => <article class:list={['br-card', { on: i === 0 }]} id={`br-c${i + 1}`} role="tabpanel" aria-labelledby={`br-t${i + 1}`}>
-          <p class="br-tab">{arDate(f.e.date)}</p>
+          <p class="br-tab">{evDate(f.e)}</p>
           <div class:list={['br-fr', { tall: f.tall }]}><img src={asset(f.src, path)} alt={f.e.title} width={f.width} height={f.height} sizes="(min-width: 900px) 46rem, 92vw" loading="lazy" /></div>
           <div class="br-tx">
             <h3 class="br-box">{f.e.title}</h3>

@@ -5,6 +5,14 @@ export function arDate(d: Date | string): string {
   return `${x.getUTCDate()} ${months[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
 }
 
+/** تاريخ الفعالية. لو امتدت أكثر من يوم (endDate): «16 و17 نوفمبر 2026» ليومين متتاليين، و«16 – 18 نوفمبر 2026» لأكثر، و«30 نوفمبر 2026 – 2 ديسمبر 2026» بين شهرين */
+export function evDate(e: { date: Date; endDate?: Date | null }): string {
+  const a = e.date, b = e.endDate;
+  if (!b || +b <= +a) return arDate(a);
+  if (a.getUTCMonth() !== b.getUTCMonth() || a.getUTCFullYear() !== b.getUTCFullYear()) return `${arDate(a)} – ${arDate(b)}`;
+  return `${a.getUTCDate()}${b.getUTCDate() - a.getUTCDate() === 1 ? ' و' : ' – '}${arDate(b)}`;
+}
+
 /** بداية اليوم بتوقيت الرياض، للمقارنة مع تواريخ الفعاليات */
 export function todayRiyadh(): Date {
   const now = new Date(Date.now() + 3 * 3600 * 1000);

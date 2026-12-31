@@ -6,7 +6,7 @@
 import { getCollection } from 'astro:content';
 import { loadEvents } from '../lib/events';
 import { page, asset } from '../lib/url';
-import { arDate, iso, todayRiyadh } from '../lib/format';
+import { evDate, iso, todayRiyadh } from '../lib/format';
 import Notify from './Notify.astro';
 import AddCal from './AddCal.astro';
 const path = Astro.url.pathname;
@@ -17,7 +17,7 @@ const next = (await loadEvents()).filter((e) => +e.date >= t).sort((a, b) => +a.
 const canReg = Boolean(next && next.registrationOpen && next.registerUrl);
 const live = Boolean(process.env.SITE_URL);
 const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
-const line = next ? ([arDate(next.date), next.time, next.place].filter(Boolean) as string[]) : [];
+const line = next ? ([evDate(next), next.time, next.place].filter(Boolean) as string[]) : [];
 ---
 <section class="now-box" aria-labelledby="now-k" data-now>
   <p class="now-k" id="now-k"><i aria-hidden="true"></i>الآن في النادي</p>

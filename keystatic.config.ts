@@ -72,6 +72,7 @@ export default config({
         title: fields.text({ label: 'اسم الفعالية', validation: { isRequired: true } }),
         kind: fields.select({ label: 'النوع', description: 'يحدد قسمها في صفحة الفعاليات.', defaultValue: 'meeting', options: KINDS.map((k) => ({ label: k.one, value: k.key })) }),
         date: fields.date({ label: 'التاريخ', validation: { isRequired: true } }),
+        endDate: fields.date({ label: 'آخر يوم (اختياري)', description: 'للفعالية اللي تمتد أكثر من يوم. يظهر التاريخ: 16 و17 نوفمبر 2026.' }),
         time: fields.text({ label: 'الوقت', description: 'اكتبه بهذا الشكل حتى يدخل التقويم صحيحًا: 7:00 مساءً، أو 1:15 – 2:15 مساءً. أي صيغة أخرى تظهر في الموقع عادي وتدخل التقويم «طوال اليوم».' }),
         place: fields.text({ label: 'المكان' }),
         mapUrl: fields.url({ label: 'رابط المكان في خرائط Google', description: 'اختياري. يظهر زر «الموقع على الخريطة».' }),
