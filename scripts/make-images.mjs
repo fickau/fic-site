@@ -15,7 +15,7 @@ const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.is
 const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"');
 const attr = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}="([^"]*)"`)); return m ? unesc(m[1]) : null; };
 const local = (u) => u && !/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(u);
-const locate = (u, file) => (BASE && u.startsWith(BASE) ? join(DIST, u.slice(BASE.length)) : u.startsWith('/') ? join(DIST, u) : resolve(dirname(file), u));
+const locate = (u, file) => (BASE && u.startsWith(BASE) ? join(DIST, u.slice(BASE.length)) : u.startsWith('/') ? resolve(DIST, u.slice(1)) : resolve(dirname(file), u));
 
 // نسخ كل صورة تُصنع مرة واحدة مهما تكرر ظهورها في الصفحات
 const cache = new Map();
