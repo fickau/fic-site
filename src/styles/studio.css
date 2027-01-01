@@ -1,21 +1,21 @@
 /* صفحة الشغل «صفحاتي»: الصفحة هي الأساس، والأداة حولها هادية. الألوان والخطوط من global.css فقط، والأصناف تبدأ بـ st-.
    الجوال أول: أسماء الصفحات سطر فوق، وشريط عائم تحت مكان شريط الموقع نفسه. من 900 وفوق: الاثنين في سطر واحد فوق. */
-.st { --r: 14px; --top: 3rem; position: fixed; inset: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 1rem; line-height: 1.6; overflow: hidden; -webkit-tap-highlight-color: transparent; }
-html:has(.st), html:has(.st) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-.st :is(button, input, textarea, select) { font: inherit; color: inherit; touch-action: manipulation; }
-.st button { cursor: pointer; }
-.st :focus-visible { outline: 3px solid var(--citrus); outline-offset: 2px; border-radius: 8px; }
-.st h2:focus { outline: none; }
-.st .ico { width: 1.25rem; height: 1.25rem; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; }
-.st small { color: var(--muted); font-size: .875rem; }
+.st-app { --r: 14px; --top: 3rem; position: fixed; inset: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 1rem; line-height: 1.6; overflow: clip; -webkit-tap-highlight-color: transparent; }
+html:has(.st-app), html:has(.st-app) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+:where(.st-app) :is(button, input, textarea, select) { font: inherit; color: inherit; touch-action: manipulation; }
+:where(.st-app) button { cursor: pointer; }
+.st-app :focus-visible { outline: 3px solid var(--citrus); outline-offset: 2px; border-radius: 8px; }
+.st-app h2:focus { outline: none; }
+.st-app .ico { width: 1.25rem; height: 1.25rem; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; }
+.st-app small { color: var(--muted); font-size: .875rem; }
 
 /* ---- أسماء الصفحات ---- */
 .st-top { grid-row: 1; display: flex; align-items: stretch; min-height: calc(var(--top) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); background: var(--card); border-bottom: 1px solid var(--line); position: relative; z-index: 3; }
-.st-tabs { flex: 1; min-width: 0; display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; padding-inline: .5rem; overscroll-behavior-x: contain; }
+.st-tabs { flex: 1; min-width: 0; display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; padding-inline: .5rem 1.25rem; overscroll-behavior-x: contain; -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 1.5rem), transparent); }
 .st-tabs::-webkit-scrollbar { display: none; }
 .st-tab { flex: none; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; padding: 0 .75rem; border: 0; background: none; color: var(--muted); font-weight: 500; white-space: nowrap; box-shadow: inset 0 -3px 0 transparent; }
-.st .st-tab[aria-current] { color: var(--head); font-weight: 700; box-shadow: inset 0 -3px 0 var(--citrus); }
-.st .st-tab:focus-visible { outline-offset: -3px; }
+.st-app .st-tab[aria-current] { color: var(--head); font-weight: 700; box-shadow: inset 0 -3px 0 var(--citrus); }
+.st-app .st-tab:focus-visible { outline-offset: -3px; }
 .st-tab.sub > span { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
 .st-tab.sub::before { content: "‹"; color: var(--muted); font-weight: 400; transform: scaleX(1); }
 .st-tab[data-state="done"]::after, .st-tab[data-state="work"]::after { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: var(--citrus); }
@@ -26,14 +26,14 @@ html:has(.st), html:has(.st) body { height: 100%; overflow: hidden; overscroll-b
 .st-row { grid-row: 2; display: flex; gap: .5rem; align-items: center; overflow-x: auto; scrollbar-width: none; padding: .3rem .75rem; background: var(--card); border-bottom: 1px solid var(--line); z-index: 2; }
 
 /* ---- الصفحة ---- */
-.st-main { grid-row: 3; position: relative; min-height: 0; overflow: hidden; }
+.st-main { grid-row: 3; position: relative; min-height: 0; overflow: clip; }
 .st-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--paper); }
 .st-wait { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; }
 .st-wait i { position: absolute; inset-block-start: 0; inset-inline: 0; height: 3px; background: var(--citrus); transform: scaleX(.18); transform-origin: right; }
-.st.loading .st-wait { opacity: 1; pointer-events: auto; }
+.st-app.loading .st-wait { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: no-preference) {
   .st-wait { transition: opacity .22s ease-out; }
-  .st.loading .st-wait { transition: none; } .st.loading .st-wait i { animation: st-go 2.4s cubic-bezier(.2, .7, .2, 1) both; }
+  .st-app.loading .st-wait { transition: none; } .st-app.loading .st-wait i { animation: st-go 2.4s cubic-bezier(.2, .7, .2, 1) both; }
   @keyframes st-go { from { transform: scaleX(.05); } to { transform: scaleX(.85); } }
 }
 
@@ -44,7 +44,7 @@ html:has(.st), html:has(.st) body { height: 100%; overflow: hidden; overscroll-b
 .st-bar .st-pub { background: var(--mint); color: var(--muted); font-weight: 700; }
 .st-bar .st-pub.has { background: var(--citrus); color: var(--on-citrus); }
 .st-bar .st-pub.has:hover { background: var(--pastel); }
-.st :focus-visible:is(.st-bar button, .st-chip, .st-btn, .st-done) { border-radius: 999px; }
+.st-app :focus-visible:is(.st-bar button, .st-chip, .st-btn, .st-done) { border-radius: 999px; }
 
 /* ---- سطر المكان المختار، فوق الكيبورد ---- */
 .st-line { position: absolute; z-index: 5; inset-inline: .65rem; bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 8px 28px rgba(3, 40, 23, .2); }
@@ -64,7 +64,7 @@ html:has(.st), html:has(.st) body { height: 100%; overflow: hidden; overscroll-b
 
 /* ---- الخانات والأزرار ---- */
 .st-in { width: 100%; min-height: 48px; padding: .55rem .8rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 1rem; line-height: 1.6; }
-.st textarea.st-in { resize: vertical; min-height: 5.5rem; }
+.st-app textarea.st-in { resize: none; field-sizing: content; max-height: 40vh; } .st-sheet textarea.st-in { min-height: 5.5rem; }
 .st-in:focus { border-color: var(--green); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--citrus) 45%, transparent); }
 .st-f { display: grid; gap: .3rem; font-weight: 500; color: var(--head); } .st-f small { font-weight: 400; } .st-f small.over { color: var(--down); }
 .st-f.sw { grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 44px; } .st-f.sw input { width: 1.5rem; height: 1.5rem; accent-color: var(--green); }
@@ -101,7 +101,7 @@ html:has(.st), html:has(.st) body { height: 100%; overflow: hidden; overscroll-b
 .picked .st-toast { bottom: calc(9.4rem + env(safe-area-inset-bottom, 0px)); } .st-line.kb ~ .st-toast { bottom: calc(var(--kb, 0px) + 4.2rem); }
 .st-toast-b { flex: none; min-height: 44px; margin-block: -.4rem; padding: 0 .9rem; border: 0; border-radius: 999px; background: var(--citrus); color: var(--on-citrus); font-weight: 700; }
 .st-sheet > .st-toast { position: fixed; }
-@media (prefers-reduced-motion: no-preference) { .st-toast { transition: opacity .2s, transform .25s cubic-bezier(.2, .8, .2, 1), visibility .2s; } .st-chip, .st-btn, .st-bar button, .st-more-i { transition: background-color .15s; } .st :is(.st-btn, .st-chip, .st-pub, .st-done):active { transform: scale(.97); } }
+@media (prefers-reduced-motion: no-preference) { .st-toast { transition: opacity .2s, transform .25s cubic-bezier(.2, .8, .2, 1), visibility .2s; } .st-chip, .st-btn, .st-bar button, .st-more-i { transition: background-color .15s; } .st-app :is(.st-btn, .st-chip, .st-pub, .st-done):active { transform: scale(.97); } }
 
 /* ---- الباب: بلا رابط، أو التجربة ---- */
 .st-gate { position: absolute; z-index: 10; inset: 0; overflow-y: auto; display: grid; place-content: center; justify-items: center; gap: .75rem; padding: 2rem 1.25rem; background: var(--paper); text-align: center; } .st-gate[hidden] { display: none; }
@@ -117,7 +117,7 @@ html:has(.st), html:has(.st) body { height: 100%; overflow: hidden; overscroll-b
 .st-tip div { display: flex; align-items: center; gap: .5rem; } .st-tip small { color: var(--pastel); flex: 1; } .st-tip button { min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 999px; background: var(--citrus); color: var(--on-citrus); font-weight: 700; } .st-tip button.q { background: none; color: var(--white); font-weight: 500; padding-inline: .6rem; }
 
 /* ---- الأجهزة ---- */
-.st-dv { display: grid; gap: .75rem; grid-template-rows: auto auto minmax(0, 1fr); height: 100%; }
+.st-dv { display: grid; gap: .75rem; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 100%; }
 .st-seg { display: flex; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--mint); } .st-seg button { flex: 1; min-height: 44px; padding: 0 .9rem; border: 0; border-radius: 999px; background: none; font-weight: 500; white-space: nowrap; } .st-seg button[aria-pressed="true"] { background: var(--card); color: var(--head); font-weight: 700; box-shadow: 0 1px 4px rgba(3, 40, 23, .16); }
 .st-dv-top { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; } .st-dv-top .st-seg { flex: 1 1 16rem; max-width: 26rem; }
 .st-dv-i { margin: 0; color: var(--muted); font-size: .9375rem; } .st-dv-i b { color: var(--head); font-weight: 700; }
@@ -137,7 +137,7 @@ html:has(.st), html:has(.st) body { height: 100%; overflow: hidden; overscroll-b
 .st-arr { display: flex; gap: .25rem; } .st-arr button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); } .st-arr button:disabled { opacity: .3; }
 
 @media (min-width: 900px) {
-  .st { --top: 3.5rem; }
+  .st-app { --top: 3.5rem; }
   .st-top { padding-inline-end: 27rem; }
   .st-bar { inset: 0 auto auto .75rem; bottom: auto; height: var(--top); align-items: center; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; grid-template-columns: auto auto auto; direction: rtl; } .st-bar button { min-height: 44px; padding: 0 1.1rem; }
   .st-line { inset-inline: 0; margin-inline: auto; bottom: 1.25rem; width: fit-content; max-width: min(56rem, calc(100% - 3rem)); border-radius: 26px; } .st-line:has(.st-line-x:not(:empty)) { width: min(44rem, calc(100% - 3rem)); } .st-line-r { -webkit-mask-image: none; mask-image: none; padding-inline-end: 2px; }

@@ -86,19 +86,19 @@ function enter(what, el) {
   const L = currentLayer(); if (!may()) { toast('هذا مو من صفحات قسمك.'); return false; } leave(); deselect();
   const list = what === 'cards' ? [...el.children].filter((c) => c.dataset.sc && !c.hidden) : inDom([...groupOf(el).els, ...base(L).adds.values()].filter((x) => x.parentNode === groupOf(el).els[0].parentNode)); if (list.length < 2) return false;
   const block = what === 'cards' ? el.closest('[data-sb]').dataset.sb : null, top = what === 'blocks' ? el.getBoundingClientRect().top : 0; mode = { what, el, block, list, L };
-  L.doc.documentElement.classList.add('st-jig', 'st-quiet'); document.querySelector('.st').classList.add('ordering'); list.forEach((c) => { c.classList.add('st-j'); if (what === 'blocks') c.classList.add('st-b'); });
+  L.doc.documentElement.classList.add('st-jig', 'st-quiet'); document.querySelector('.st-app').classList.add('ordering'); list.forEach((c) => { c.classList.add('st-j'); if (what === 'blocks') c.classList.add('st-b'); });
   if (what === 'blocks') L.win.scrollBy(0, el.getBoundingClientRect().top - Math.min(Math.max(top, 90), L.win.innerHeight * 0.4)); // القسم يبقى تحت الإصبع بعد ما تنطوي الأقسام
   ordBar().querySelector('p').textContent = what === 'cards' ? 'اسحب البطاقة لمكانها.' : 'اسحب القسم لمكانه.'; draws(); try { navigator.vibrate?.(12); } catch {} emit('ordering', true); return true;
 }
 function draws() {
   controls.forEach((c) => c.remove()); controls = []; const b = mode.what === 'cards' ? info(mode.block) : null, edge = (c, s, dy = 0) => () => { const r = c.getBoundingClientRect(); return c.isConnected && !c.hidden ? { getBoundingClientRect: () => new DOMRect(s === 'end' ? r.left : r.right, r.top + dy, 1, 1) } : null; };
   for (const c of mode.list) {
-    if (mode.what === 'blocks') { const k = c.dataset.sb; controls.push(overlay('', { kind: 'name', label: info(k)?.label || c.querySelector('h1,h2,h3')?.textContent.trim().slice(0, 40) || 'قسم', find: edge(c, 'start', 22) })); continue; }
+    if (mode.what === 'blocks') { const k = c.dataset.sb; controls.push(overlay('', { kind: 'name', label: cut(info(k)?.label || c.querySelector('h1,h2,h3')?.textContent.trim() || 'قسم', 36), find: edge(c, 'start', 22) })); continue; }
     controls.push(overlay('', { kind: 'x', label: 'شيلها', find: edge(c, 'start', 12), run: () => drop(c) })); if (b?.sizes) { const two = c.dataset.sz === '2' || c.classList.contains('big'), o = overlay('', { kind: 'size', label: two ? 'صغّرها' : 'كبّرها', find: edge(c, 'end', 12), run: () => resize(c, two ? 1 : 2) }); o.el.style.transform = 'translate(0,-60%)'; controls.push(o); }
   }
 }
 export function leave() {
-  if (!mode) return; const { L, list } = mode; controls.forEach((c) => c.remove()); controls = []; list.forEach((c) => c.classList.remove('st-j', 'st-b', 'st-drag')); L.doc.documentElement.classList.remove('st-jig', 'st-quiet'); document.querySelector('.st').classList.remove('ordering'); const last = mode.last; mode = null; emit('ordering', false); last?.isConnected && last.scrollIntoView({ block: 'center' }); place();
+  if (!mode) return; const { L, list } = mode; controls.forEach((c) => c.remove()); controls = []; list.forEach((c) => c.classList.remove('st-j', 'st-b', 'st-drag')); L.doc.documentElement.classList.remove('st-jig', 'st-quiet'); document.querySelector('.st-app').classList.remove('ordering'); const last = mode.last; mode = null; emit('ordering', false); last?.isConnected && last.scrollIntoView({ block: 'center' }); place();
 }
 const keysNow = (list, a) => list.map((c) => c.dataset[a]);
 function commit() {
@@ -145,10 +145,12 @@ function wire(L) {
 let justDragged = false;
 
 // ---------- «رتّب»: قائمة وسهمين ----------
+// للقسم عنوان غير عناوين بطاقاته؟
+const own = (q) => !!info(q.block)?.label && [...sb(currentLayer(), q.block).querySelectorAll('h1,h2,h3')].some((e) => !e.closest('[data-sc]'));
 function arrows() {
   const L = currentLayer(), B = base(L), sets = []; if (!may()) return toast('هذا مو من صفحات قسمك.');
   B.groups.forEach((g, i) => sets.push({ name: B.groups.length > 1 && i ? `أقسام داخل «${info(g.els[0].parentElement.closest('[data-sb]')?.dataset.sb)?.label ?? 'القسم'}»` : 'أقسام الصفحة', what: 'blocks', el: g.els[0], get: () => inDom([...g.els, ...[...B.adds.values()].filter((a) => a.parentNode === g.els[0].parentNode)]), tell: (e) => info(e.dataset.sb)?.label || e.querySelector('h1,h2,h3')?.textContent || 'قسم' }));
-  B.lists.filter((q) => q.cards.length > 1).forEach((q) => sets.push({ name: `بطاقات «${info(q.block)?.label ?? 'القسم'}»`, what: 'cards', el: q.l, get: () => inDom(q.cards).filter((c) => !c.hidden), tell: (c) => { const t = c.querySelector('h2,h3,h4,b,figcaption,p')?.textContent.trim() || c.textContent.trim(); return t.replace(/\u0640/g, ''); } }));
+  B.lists.filter((q) => q.cards.length > 1).forEach((q) => sets.push({ name: own(q) ? `بطاقات «${cut(info(q.block).label, 30)}»` : 'بطاقات الصفحة', what: 'cards', el: q.l, get: () => inDom(q.cards).filter((c) => !c.hidden), tell: (c) => (['h2', 'h3', 'h4', 'b', 'figcaption', 'p'].map((t) => c.querySelector(t)?.textContent.trim()).find(Boolean) || c.textContent.trim()).replace(/\u0640/g, '') }));
   if (!sets.length) return toast('ما فيه شي يترتب في هذي الصفحة.'); let cur = sets[0]; const list = h('ol', { class: 'st-list' }), say = h('p', { class: 'vh', role: 'status' });
   const sel = h('select', { class: 'st-in', 'aria-label': 'وش ترتّب؟', onchange: () => { cur = sets[sel.value]; draw(); } }, sets.map((s, i) => h('option', { value: String(i), text: s.name })));
   const go = (e, d) => { const els = cur.get(), i = els.indexOf(e), j = i + d; if (j < 0 || j >= els.length) return; const want = [...els]; want.splice(i, 1); want.splice(j, 0, e); const all = cur.what === 'cards' ? inDom(B.lists.find((q) => q.l === cur.el).cards) : els, rest = all.filter((x) => !els.includes(x)); seatAll(all, [...want, ...rest]); mode = { what: cur.what, el: cur.el, block: cur.el.closest('[data-sb]').dataset.sb, list: want, L }; commit(); mode = null; draw(e, d); say.textContent = `${cut(cur.tell(e), 30)} صار رقم ${j + 1}`; };
@@ -162,8 +164,8 @@ let pluses = [];
 function plus() {
   pluses.forEach((p) => p.remove()); pluses = []; const L = currentLayer(); if (!L || !may()) return; const B = base(L), spots = new Set();
   for (const g of B.groups) { const up = g.els[0].parentElement.closest('[data-sb]'); if (up) continue; for (const e of inDom([...g.els, ...[...B.adds.values()].filter((a) => a.parentNode === g.els[0].parentNode)])) spots.add(e); }
-  const head = sb(L, 'head'); let n = head?.nextElementSibling; while (n && /^(SCRIPT|STYLE|NAV)$/.test(n.tagName)) n = n.nextElementSibling; if (n?.dataset.sb) { spots.add(n.previousElementSibling.tagName === 'NAV' ? n.previousElementSibling : head); if (!B.groups.length) spots.add(n); }
-  for (const e of spots) { const k = e.dataset.sb === 'jump' ? 'head' : e.dataset.sb, o = overlay('', { kind: 'plus', label: '+', find: () => { if (!e.isConnected) return null; const r = e.getBoundingClientRect(); return r.height ? { getBoundingClientRect: () => new DOMRect(L.doc.documentElement.clientWidth / 2, r.bottom, 1, 1) } : null; }, run: () => choose(k) }); o.el.setAttribute('aria-label', `زد قسم بعد ${info(k)?.label ?? 'هذا القسم'}`); pluses.push(o); }
+  const head = sb(L, 'head'); let n = head?.nextElementSibling; while (n && (/^(SCRIPT|STYLE)$/.test(n.tagName) || n.dataset.sb === 'jump')) n = n.nextElementSibling; if (n?.dataset.sb) { spots.add(head); if (!B.groups.length) spots.add(n); }
+  for (const e of spots) { const k = e.dataset.sb, o = overlay('', { kind: 'plus', label: '+', find: () => { if (!e.isConnected) return null; const r = e.getBoundingClientRect(); return r.height ? { getBoundingClientRect: () => new DOMRect(L.doc.documentElement.clientWidth / 2, r.bottom, 1, 1) } : null; }, run: () => choose(k) }); o.el.setAttribute('aria-label', `زد قسم بعد ${info(k)?.label ?? 'هذا القسم'}`); pluses.push(o); }
   place();
 }
 function choose(after) { deselect(); const s = sheet({ title: 'وش تزيد هنا؟', body: h('div', { class: 'st-grid' }, Object.entries(KINDS).map(([k, [n, d]]) => h('button', { type: 'button', class: 'st-btn', onclick: () => { s.close(); form(k, after); } }, n, h('small', { text: d })))) }); }

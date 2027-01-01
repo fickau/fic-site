@@ -152,7 +152,7 @@ let enOpen = false;
 const enNow = (v) => { const { key, vals } = enKey(v), e = S.en[key]; return e ? enFill(e, vals) : ''; };
 function english(r) {
   lineX().querySelector('.en')?.remove(); if (!ar(r.base ?? '')) return; let t = 0;
-  const d = draftOf(r.aid, 'text'), inp = h('input', { class: 'st-in', dir: 'ltr', lang: 'en', autocomplete: 'off', placeholder: 'English (optional)', value: d?.en ?? enNow(r.base), onkeydown: (e) => { if (e.key === 'Enter') inp.blur(); }, oninput: () => { clearTimeout(t); t = setTimeout(keepEn, 800); }, onblur: () => { clearTimeout(t); keepEn(); } });
+  const d = draftOf(r.aid, 'text'), inp = h('textarea', { class: 'st-in', rows: (d?.en ?? enNow(r.base)).length > 42 ? 3 : 1, dir: 'ltr', lang: 'en', autocomplete: 'off', placeholder: 'English (optional)', value: d?.en ?? enNow(r.base), onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } }, oninput: () => { clearTimeout(t); t = setTimeout(keepEn, 800); }, onblur: () => { clearTimeout(t); keepEn(); } });
   const first = inp.value, keepEn = () => { const en = one(inp.value); if (!en || en === (draftOf(r.aid, 'text')?.en ?? first)) return; draft({ aid: r.aid, t: 'text', at: r.at, block: r.block, page: r.page, now: valueFor(r.aid, r.base, 'text'), en }); };
   lineX().append(h('label', { class: 'en' }, 'الإنجليزي، لو تعرفه', inp)); count2(r);
 }
@@ -173,7 +173,7 @@ let agreed = false; // سؤال الموافقة مرة لكل دفعة، وير
 const isImg = (r) => r.t === 'image';
 /** يسأل عن الموافقة مرة، ثم يفتح الصور. fn(files) */
 export function pickPhotos(fn, multiple = false) {
-  const inp = h('input', { type: 'file', accept: 'image/*', multiple, hidden: true, onchange: () => { const f = [...inp.files]; inp.remove(); if (f.length) fn(f); } }); $('.st').append(inp);
+  const inp = h('input', { type: 'file', accept: 'image/*', multiple, hidden: true, onchange: () => { const f = [...inp.files]; inp.remove(); if (f.length) fn(f); } }); $('.st-app').append(inp);
   if (agreed) return inp.click();
   sheet({ title: 'اللي في الصور موافقين تنزل في الموقع؟', body: h('p', { text: 'نسألك مرة وحدة عن كل الصور اللي بتحطها الحين. ولو ما فيها أحد، اختر إيه.' }), actions: [{ label: 'إيه، اختر الصورة', kind: 'main', run: () => { agreed = true; inp.click(); } }, { label: 'لا', run: () => { inp.remove(); toast('خذ موافقتهم أول، وارجع حطها.'); } }] });
 }
@@ -295,7 +295,7 @@ export function start() {
   addButton('bar', { id: 'pos', label: 'حرّكها', order: 22, when: (r) => isImg(r) && editable(r) && covers(r.el), run: move });
   if (Rec) addButton('bar', { id: 'mic', label: () => (rec ? 'أسمعك…' : 'مايك'), order: 40, icon: 'mic', when: () => !!ed, run: mic });
   addButton('bar', { id: 'en', label: 'الإنجليزي', order: 50, when: (r) => r.t === 'text' && editable(r) && !r.auto && S.map.pages[r.page]?.en !== false && ar(r.base ?? ''), run: (r) => { enOpen = !lineX().querySelector('.en'); if (enOpen) { english(r); lineX().querySelector('.en input').focus(); } else lineX().querySelector('.en').remove(); } });
-  addButton('bar', { id: 'fields', label: 'التاريخ والمكان', order: 45, when: (r) => !!fieldsOf(r), run: fields });
+  addButton('bar', { id: 'fields', label: (r) => ({ events: 'التاريخ والمكان', news: 'التاريخ والرابط' })[fieldsOf(r).split('/')[0]] ?? 'كل خاناتها', order: 45, when: (r) => !!fieldsOf(r), run: fields });
   addButton('bar', { id: 'link', label: 'الرابط', order: 55, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });
   addButton('bar', { id: 'open', label: 'افتحها', order: 60, when: (r) => !!opens(r), run: open });
   addButton('more', { id: 'find', label: 'دوّر وبدّل', hint: 'كلمة أو اسم في كل صفحاتك، مرة وحدة', order: 20, run: () => findSheet() });

@@ -6,7 +6,7 @@ const shade = (doc, dark) => { doc.documentElement.classList.toggle('dm', dark);
 async function fill(frame, page, dark) { frame.src = urlOf(page); const doc = await loaded(frame, null), L = attach(doc, page); if (dark !== undefined) shade(doc, dark); return L; }
 /** يفتح الصفحة مخفية بعرض ثاني، ويعطي fn طبقتها، ثم يشيلها (لقياس مكان الصورة في الجهاز الثاني) */
 export async function peek(page, width, fn) {
-  const f = h('iframe', { title: '', 'aria-hidden': 'true', tabindex: '-1' }); f.style.cssText = `position:absolute;left:-9999px;top:0;width:${width}px;height:900px;visibility:hidden`; document.querySelector('.st').append(f);
+  const f = h('iframe', { title: '', 'aria-hidden': 'true', tabindex: '-1' }); f.style.cssText = `position:absolute;left:-9999px;top:0;width:${width}px;height:900px;visibility:hidden`; document.querySelector('.st-app').append(f);
   try { const L = await fill(f, page); await new Promise((ok) => setTimeout(ok, 120)); return await fn(L); } finally { f.remove(); }
 }
 const half = (x) => Math.max(1, Math.round(x * 2) / 2);
@@ -36,7 +36,7 @@ function open() {
       if (!d) { const len = lengths(L, t); info.replaceChildren('طول الصفحة: ', h('b', { text: screens(len.page) }), ...(len.block ? [' · أطول قسم: ', h('b', { text: `${len.block.label} (${screens(len.block.len)})` })] : [])); emit('lengths', len); }
     }));
   }
-  const acts = h('div', { class: 'st-dv-top' }, seg, dark, h('button', { type: 'button', class: 'st-chip', text: 'افتحها بجوالك', onclick: qr }));
+  const acts = h('div', { class: 'st-dv-top' }, seg, dark, wide() ? h('button', { type: 'button', class: 'st-chip', text: 'افتحها بجوالك', onclick: qr }) : '');
   let size = 0; const again = () => { clearTimeout(size); size = setTimeout(draw, 250); }; addEventListener('resize', again);
   sheet({ title: nameOf(page), cls: 'full', body: h('div', { class: 'st-dv' }, acts, info, stage), onclose: () => { run++; clear(); removeEventListener('resize', again); } }); draw();
 }

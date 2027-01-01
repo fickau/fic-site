@@ -2,6 +2,7 @@
 // ما يشتغل شي هنا وقت الاستيراد: studio.astro ينادي start(). الواجهة لباقي الملفات مشروحة في آخر تعليق كل دالة.
 import { DEPTS, SYSTEM, deptOfPage, canPage, canFile } from '../../lib/studio-depts.js';
 import { aid as A, norm, parseAid } from '../../lib/studio-aid.js';
+import { MONTHS } from '../../lib/en-key.js';
 import { index as scan, FRAME_CSS, showText, showImage, showPos, showLink, restore } from './page.js';
 
 export const S = {
@@ -61,7 +62,7 @@ export const why = (e) => WHY[e?.error === 'field' ? e.why ?? e.field : e?.error
 let toastT = 0;
 /** toast('نص', { label, run, ms }) تنبيه قصير فوق الشريط، ومعه زر لو لزم */
 export function toast(text, { label, run, ms } = {}) {
-  const t = $('.st-toast'); const box = openSheet?.el.open && openSheet.el.matches(':modal') ? openSheet.el : $('.st');
+  const t = $('.st-toast'); const box = openSheet?.el.open && openSheet.el.matches(':modal') ? openSheet.el : $('.st-app');
   if (t.parentNode !== box) box.append(t);
   clearTimeout(toastT); t.replaceChildren(h('span', { text }), label ? h('button', { type: 'button', class: 'st-toast-b', text: label, onclick: () => { hide(); run?.(); } }) : '');
   const hide = () => t.classList.remove('on');
@@ -81,11 +82,11 @@ export function sheet({ title, body, actions = [], onclose, cls }) {
   const el = h('dialog', { class: 'st-sheet ' + (cls ?? ''), 'aria-labelledby': id },
     h('header', { class: 'st-sheet-h' }, h('h2', { id, text: title ?? '', tabindex: '-1' }), h('button', { type: 'button', class: 'st-x', 'aria-label': 'إغلاق', onclick: () => me.close() }, icon('x'))), wrap, actions.length ? foot : '');
   let done = false;
-  const me = { el, close() { if (done) return; done = true; if (openSheet === me) openSheet = null; const t = $('.st-toast'); if (el.contains(t)) $('.st').append(t); el.close(); el.remove(); onclose?.(); if (back?.isConnected && back !== document.body) back.focus?.({ preventScroll: true }); } };
+  const me = { el, close() { if (done) return; done = true; if (openSheet === me) openSheet = null; const t = $('.st-toast'); if (el.contains(t)) $('.st-app').append(t); el.close(); el.remove(); onclose?.(); if (back?.isConnected && back !== document.body) back.focus?.({ preventScroll: true }); } };
   el.addEventListener('cancel', (e) => { e.preventDefault(); me.close(); });
   el.addEventListener('click', (e) => { if (e.target === el && el.matches(':modal')) me.close(); }); // الضغط برّا اللوح
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); me.close(); } });
-  $('.st').append(el); wide() && !/\bfull\b/.test(cls ?? '') ? el.show() : el.showModal();
+  $('.st-app').append(el); wide() && !/\bfull\b/.test(cls ?? '') ? el.show() : el.showModal();
   ($('[autofocus]', el) ?? $('h2', el)).focus({ preventScroll: true });
   openSheet = me; return me;
 }
@@ -143,7 +144,7 @@ export async function go(page, aid, { y, quiet } = {}) {
   if (!canPage(S.dept, page) || !S.map.pages[page]) { toast('هذي برّا صفحاتك.'); return false; }
   deselect(); closeSheet();
   if (page === S.page && layer) { if (aid) show(aid); return true; }
-  const my = ++turn, f = frameEl(), st = $('.st'); emit('leave', S.page);
+  const my = ++turn, f = frameEl(), st = $('.st-app'); emit('leave', S.page);
   S.page = page; layer = null; st.classList.add('loading'); drawTabs(); drawPageRow();
   let doc; const old = f.contentDocument;
   try { f.contentWindow.location.replace(urlOf(page)); doc = await loaded(f, old); } catch (e) { if (my === turn) { st.classList.remove('loading'); toast('الصفحة ما فتحت.', { label: 'جرّب مرة ثانية', run: () => { S.page = null; go(page, aid); } }); } return false; }
@@ -234,13 +235,18 @@ export function paintAll(L = null) {
     for (const fn of painters) fn(x, m.filter((e) => e.page === x.page));
     const want = new Map(); for (const e of m) if (['text', 'link', 'image', 'pos', 'field'].includes(e.t)) for (const k of keysOf(x, e)) want.set(k, [...(want.get(k) ?? []), e]);
     for (const k of x.painted) if (!want.has(k) && !x.tmp.has(k)) { x.idx.byAid.get(k)?.forEach((u) => u.busy || restore(u)); x.painted.delete(k); }
-    for (const [k, es] of want) { if (x.tmp.has(k)) continue; x.idx.byAid.get(k).forEach((u) => { if (u.busy) return; restore(u); es.forEach((e) => one(x, u, e.t, e.now)); }); x.painted.add(k); }
+    for (const [k, es] of want) { if (x.tmp.has(k)) continue; x.idx.byAid.get(k).forEach((u) => { if (u.busy) return; restore(u); es.forEach((e) => one(x, u, e.t, e.now, e)); }); x.painted.add(k); }
   }
   place();
 }
 // التعديل على أي كلمة أو رابط أو صورة ينطبق؟ مكان الصورة لملفها يجي بعنوان الملف
-const keysOf = (L, e) => (e.t === 'link' ? ['link|' + e.aid] : e.t === 'field' ? ['link|' + e.aid, ...(typeof e.now === 'string' && !L.idx.byAid.get(e.aid)?.[0]?.auto ? [e.aid] : [])] : [e.aid]).filter((k) => L.idx.byAid.has(k));
-function one(L, u, t, now) { if (u.kind === 'link') showLink(u, now); else if (t === 'pos') showPos(u, now, L.win); else if (u.kind === 'image') showImage(u, now); else showText(u, String(now ?? '')); }
+const inFields = (L, e) => (e.aid.startsWith('y:') && !e.at?.line ? [...L.idx.byAid].filter(([k, us]) => us[0].auto === 'fields' && k.split('#')[0] === e.aid.split('#')[0]).map(([k]) => k) : []);
+const keysOf = (L, e) => [...new Set([...inFields(L, e), ...own(e)])].filter((k) => L.idx.byAid.has(k));
+const own = (e) => (e.t === 'link' ? ['link|' + e.aid] : e.t === 'field' ? ['link|' + e.aid, ...(typeof e.now === 'string' ? [e.aid] : [])] : [e.aid]);
+// سطر فيه تاريخ ومكان سوا («19 نوفمبر 2026، مجمع وادي جدة»): يتبدل الجزء اللي تغيّر بس
+const MON = Object.keys(MONTHS), asDay = (v) => String(v ?? '').replace(/^(\d{4})-(\d\d)-(\d\d).*$/, (_, y, m, d) => `${+d} ${MON[m - 1]} ${y}`);
+function oneField(u, e) { const a = asDay(e.was), b = asDay(e.now), cur = (u.node ?? u.el).textContent; if (!a || !cur.includes(a)) return; showText(u, norm(cur).replace(a, b)); }
+function one(L, u, t, now, e) { if (u.auto === 'fields') return e && oneField(u, e); if (u.kind === 'link') showLink(u, now); else if (t === 'pos') showPos(u, now, L.win); else if (u.kind === 'image') showImage(u, now); else showText(u, String(now ?? '')); }
 /** paint(aid, now) يرسم قيمة في مكانها بلا حفظ. paint(aid) يرجّع اللي كان */
 export function paint(aid, now, t) {
   for (const L of [layer, ...layers].filter(Boolean)) {
@@ -305,7 +311,8 @@ export function pick(x, y, L = layer) {
   const els = L.doc.elementsFromPoint(x, y).filter((e) => !e.closest('[data-st]')), seen = new Set();
   const units = els.flatMap((e) => (seen.has(e) ? [] : (seen.add(e), L.idx.at.get(e) ?? [])));
   const text = units.find((u) => u.kind === 'text' && hit(rectsOf(u), x, y)); if (text) return fromUnit(L, text);
-  const img = units.find((u) => u.kind === 'image'); if (img) return fromUnit(L, img);
+  // مساحة الفقرة الفاضية للفقرة نفسها. ورابط البطاقة اللي يغطيها كلها (::after) ما ينحسب إلا على مكانه
+  const near = units.find((u) => hit([u.el.getBoundingClientRect()], x, y, 0)); if (near) return fromUnit(L, near);
   for (const e of els) { if (!/^(A|BUTTON|SUMMARY|LI|FIGURE)$/.test(e.tagName)) continue; const us = L.idx.units.filter((u) => u.kind === 'text' && e.contains(u.el)); if (us.length === 1) return fromUnit(L, us[0]); }
   const b = els.find((e) => e.dataset?.sb !== undefined) ?? els[0]?.closest('[data-sb]'); return b ? fromBlock(L, b) : null;
 }
@@ -335,9 +342,9 @@ const refreshed = (r) => { if (!layer || r.page !== layer.page) return null; if 
 export function select(what, ev) {
   const r = typeof what === 'string' ? (layer?.idx.byAid.get(what) ? fromUnit(layer, layer.idx.byAid.get(what)[0]) : resolve(find(what))) : what?.aid ? what : resolve(what);
   if (!r) return null; if (sel) deselect();
-  sel = r; r.el.classList.add('st-sel'); $('.st').classList.add('picked'); drawLine(); emit('select', Object.assign(r, { event: ev })); return r;
+  sel = r; r.el.classList.add('st-sel'); $('.st-app').classList.add('picked'); drawLine(); emit('select', Object.assign(r, { event: ev })); return r;
 }
-export function deselect() { if (!sel) return; const r = sel; emit('deselect', r); r.el.classList.remove('st-sel'); sel = null; $('.st').classList.remove('picked'); $('.st-line').hidden = true; }
+export function deselect() { if (!sel) return; const r = sel; emit('deselect', r); r.el.classList.remove('st-sel'); sel = null; $('.st-app').classList.remove('picked'); $('.st-line').hidden = true; }
 export const selected = () => sel;
 /** ينزل للمكان ويلمّعه، ويفتح التبويب أو النافذة اللي هو داخلها */
 export function show(aid, quiet) {
@@ -353,7 +360,7 @@ export function show(aid, quiet) {
 const lineRow = () => $('.st-line-r');
 function drawLine() { const r = sel; if (!r) return; const list = buttons.bar.filter((b) => !b.when || b.when(r)); const row = lineRow(), x = row.scrollLeft; row.replaceChildren(...list.map((b) => make(b, 'st-chip', r))); $('.st-line').hidden = false; row.scrollLeft = x; sit(); }
 /** السطر واللوح فوق الكيبورد: مكانهم من visualViewport، والإطار ما يتغير طوله فما تقفز الصفحة */
-export function sit() { const l = $('.st-line'), v = window.visualViewport, gap = v ? Math.max(0, Math.round(innerHeight - v.offsetTop - v.height)) : 0, kb = gap > 90 ? gap : 0; $('.st').style.setProperty('--kb', kb + 'px'); $('.st').style.setProperty('--vvh', Math.round(v?.height ?? innerHeight) + 'px'); l.classList.toggle('kb', kb > 0); emit('sit', kb); }
+export function sit() { const l = $('.st-line'), v = window.visualViewport, gap = v ? Math.max(0, Math.round(innerHeight - v.offsetTop - v.height)) : 0, kb = gap > 90 ? gap : 0; $('.st-app').style.setProperty('--kb', kb + 'px'); $('.st-app').style.setProperty('--vvh', Math.round(v?.height ?? innerHeight) + 'px'); l.classList.toggle('kb', kb > 0); emit('sit', kb); }
 
 // ---------- علامات فوق الصفحة ----------
 const marks = new Set(); let ov = null;
@@ -413,7 +420,7 @@ export const linkTo = (page, aid) => `${location.origin}/studio?p=${encodeURICom
 /** رابطي الخاص كامل (للباركود بس) */
 export const myLink = (page) => `${location.origin}/studio${page ? '?p=' + encodeURIComponent(page) : ''}#k=${S.token}`;
 function gate(e) {
-  S.token = null; const box = $('.st-gate'); $('.st').classList.add('out'); box.hidden = false;
+  S.token = null; const box = $('.st-gate'); $('.st-app').classList.add('out'); box.hidden = false;
   const title = h('h1', { text: 'صفحاتي' });
   if (e?.demo) return emitGate(box, title);
   box.replaceChildren(title, h('p', { text: e?.status === 401 && e.had ? 'رابطك ما عاد يشتغل. اطلب واحد جديد من قائدك.' : e?.status === 0 ? 'النت مقطوع. تأكد منه وحدّث الصفحة.' : 'افتح رابطك من الواتساب مرة ثانية.' }));
@@ -429,7 +436,7 @@ function emitGate(box, title) {
 let modules = [], ran = false, first = {};
 async function boot() {
   const [j, map, en] = await Promise.all([api('open'), S.map ?? getMap(), fetch('/studio-en.json').then((r) => r.json()).catch(() => ({}))]);
-  S.map = map; S.en = en; take(j); $('.st').classList.remove('out'); $('.st-gate').hidden = true;
+  S.map = map; S.en = en; take(j); $('.st-app').classList.remove('out'); $('.st-gate').hidden = true;
   const w = keep.get('wait'); if (w?.who === S.me.id && w.list?.length) { for (const [id, d] of w.list) { waiting.set(id, d); S.drafts = S.drafts.filter((x) => x.id !== id); if (d) S.drafts.push(d); } push(); }
   if (!ran) { ran = true; for (const m of modules) try { m.start?.(); } catch (e) { console.error(e); } }
   drawTabs(); drawBar(); emit('state', S); emit('ready', S); wire();
@@ -454,8 +461,8 @@ export async function start(mods = []) {
   addEventListener('hashchange', () => { const n = new URLSearchParams(location.hash.slice(1)).get('k'); if (n) location.reload(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') deselect(); });
   const had = !!S.token;
-  try { await boot(); } catch (e) {
-    if (e.status === 401 || e.status === 403) { keep.set('k', null); S.token = null; const d = await api('demo', {}).catch((x) => x); gate({ status: 401, had, demo: d.status === 422 }); } // الخادم يعرض التجربة بس لو هي مفعّلة عنده
+  try { if (!had) throw { status: 401 }; await boot(); } catch (e) {
+    if (e.status === 401 || e.status === 403) { keep.set('k', null); S.token = null; const d = await api('demo').catch(() => api('demo', {}).catch((x) => ({ demo: x.status === 422 }))); gate({ status: 401, had, demo: d.demo === true }); } // الخادم يعرض التجربة بس لو هي مفعّلة عنده
     else { console.error(e); gate({ status: e.status ?? 0 }); }
   }
 }
