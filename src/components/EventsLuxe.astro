@@ -130,8 +130,8 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
 
   <section class="lx-feed" aria-label="تقويم النادي والأخبار" data-lx-tone="dark">
     <div class="lx-wrap">
-      <p>{upcoming.length === 0 && <strong>لا توجد فعاليات قادمة معلنة حاليًا. </strong>}اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.</p>
-      <p class="a"><a class="lx-more" href={feed}>اشترك في تقويم النادي</a>{xUrl && <a class="lx-more" href={xUrl} rel="noopener">تابع النادي على X</a>}<a class="lx-more" href={page('news', path)}>أخبار النادي</a><a class="lx-more" href={page('albums', path)}>كل الألبومات</a></p>
+      <p>{upcoming.length === 0 && <strong>لا توجد فعاليات قادمة معلنة حاليًا. </strong>}<span data-cal-sub>اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا. </span><span>ملف المواعيد يضيف الفعاليات المعلنة إلى تقويمك مرة واحدة، ولا يتحدّث تلقائيًا.</span></p>
+      <p class="a"><a class="lx-more" href={feed} data-cal-sub>اشترك في تقويم النادي</a><a class="lx-more" href={asset('events.ics', path)}>حمّل المواعيد</a>{xUrl && <a class="lx-more" href={xUrl} rel="noopener">تابع النادي على X</a>}<a class="lx-more" href={page('news', path)}>أخبار النادي</a><a class="lx-more" href={page('albums', path)}>كل الألبومات</a></p>
     </div>
   </section>
   <Dated />

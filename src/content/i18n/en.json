@@ -1053,6 +1053,14 @@
    "en": "Subscribe to the club's calendar"
   },
   {
+   "ar": "حمّل المواعيد",
+   "en": "Download the dates"
+  },
+  {
+   "ar": "ملف المواعيد يضيف الفعاليات المعلنة إلى تقويمك مرة واحدة، ولا يتحدّث تلقائيًا.",
+   "en": "The dates file adds the announced events to your calendar once, and does not update by itself."
+  },
+  {
    "ar": "فعاليات سابقة",
    "en": "Past events"
   },

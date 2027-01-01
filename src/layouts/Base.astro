@@ -241,8 +241,8 @@ const fontCss = `
           requestAnimationFrame(function () { t.textContent = msg; t.classList.add('on'); });
           window.ficToast._t = setTimeout(function () { t.classList.remove('on'); }, 3200);
         };
-        // رابط الاشتراك في التقويم (webcal) ما يفتحه أندرويد، فينزل له ملف التقويم نفسه
-        if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('a[href^="webcal:"]').forEach(function (a) { a.href = a.href.replace(/^webcal:/, 'https:'); });
+        // أندرويد ما يفتح رابط الاشتراك في التقويم (webcal)، فيظهر له «حمّل المواعيد» وحده بجملته، بلا وعد بالتحديث التلقائي
+        if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('[data-cal-sub]').forEach(function (e) { e.style.display = 'none'; });
         // ملف التقويم (.ics): نقول للزائر وش يسوي فيه بعد ما ينزل
         document.addEventListener('click', function (e) {
           var a = e.target.closest && e.target.closest('a[href$=".ics"]:not([href^="webcal:"])');
