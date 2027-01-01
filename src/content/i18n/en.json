@@ -1465,16 +1465,16 @@
    "en": "How do I find out event dates?"
   },
   {
-   "ar": "من صفحة الفعاليات في هذا الموقع، ومن حساب النادي على منصة X.",
-   "en": "From the Events page on this website, and from the club's account on X."
+   "ar": "من صفحة «البرامج والأخبار» في هذا الموقع، ومن حساب النادي على منصة X.",
+   "en": "From the Programs & News page on this website, and from the club's account on X."
   },
   {
    "ar": "كيف تتعاون جهتي مع النادي أو ترعى فعالية؟",
    "en": "How can my organization work with the club or sponsor an event?"
   },
   {
-   "ar": "صفحة التواصل والشراكات تشرح القطاعات وأنواع العلاقة وخطوات التعاون، وفيها بريد النادي ونموذج التواصل.",
-   "en": "The Contact & partnerships page explains the sectors, types of relationship and steps of cooperation, and has the club's email and the contact form."
+   "ar": "صفحة التواصل والشراكات تشرح القطاعات وأنواع العلاقة وخطوات التعاون، وفيها بريد النادي وحساباته، وزر «قدّم طلب رعاية أو شراكة».",
+   "en": "The Contact page explains the sectors, types of relationship and steps of cooperation, and has the club's email, its accounts and the “Submit a sponsorship or partnership request” button."
   },
   {
    "ar": "هل ما ينشره النادي توصية استثمارية؟",
@@ -3021,8 +3021,8 @@
    "en": "We'll review it and contact you by phone or email to set an interview."
   },
   {
-   "ar": "لا. تعبّئ نموذج التسجيل في صفحة العضويات، ثم تُراجع الطلبات وتُجرى مقابلات قبل القبول.",
-   "en": "No. Fill in the form on the membership page. We review applications and hold interviews before accepting members."
+   "ar": "لا. يظهر رابط التقديم في صفحة العضويات عند فتحه، وحتى ذلك الحين يمكنك الضغط على «نبّهني عند فتح التقديم» لنراسلك. ثم تُراجع الطلبات وتُجرى مقابلات قبل القبول.",
+   "en": "No. The application link appears on the Membership page when applications open. Until then, you can press “Notify me when applications open” and we will write to you. Applications are then reviewed, and interviews are held before acceptance."
   },
   {
    "ar": "الرقم الجامعي {} أرقام",
