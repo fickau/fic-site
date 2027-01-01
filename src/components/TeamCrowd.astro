@@ -67,7 +67,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
         <ul class="tc-o" data-tc-out hidden></ul>
       </form>
       <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
-        <div class="tc-3">
+        <div class="tc-3" data-sl="members/index.yaml#names">
           {everyone.map((m, i) => <button type="button" class:list={['tc-m', m.kind ?? 'std', build(i).shade && `sh${build(i).shade}`]} style={at(i)} id={anchor('m', m.name)} data-n={m.name} data-r={m.role} aria-label={label(m)} tabindex="-1"><svg viewBox="-15 -46 30 50" aria-hidden="true" focusable="false"><use class="tap" href="#tcg-hit" /><use class="fig" href={`#tcg-${figure(m)}`} /></svg></button>)}
         </div>
       </div>

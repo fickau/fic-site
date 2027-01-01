@@ -30,7 +30,7 @@ const evOffer = offers.find((o) => o.href === 'events');
 const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
 ---
 {on('news') && latest && (
-  <section class="sec hm hm-news" aria-labelledby="hm-nl-h" data-lx-tone={tone}>
+  <section class="sec hm hm-news" data-sb="news" aria-labelledby="hm-nl-h" data-lx-tone={tone}>
     <div class="wrap">
       <div class="nextstep hm-nx">
         <div class="hm-nxt">
@@ -45,7 +45,7 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
 )}
 
 {on('offers') && evOffer && (
-  <section class="sec hm hm-offers" data-lx-tone={tone}>
+  <section class="sec hm hm-offers" data-sb="offers" data-lx-tone={tone}>
     <div class="wrap">
       <div class="hm-row">
         <h2 class="h2">ماذا يقدّم النادي</h2>
@@ -64,28 +64,28 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
   </section>
 )}
 
-{on('film') && <div class="hm hm-film" data-lx-tone={tone}><Film /></div>}
+{on('film') && <div class="hm hm-film" data-sb="film" data-lx-tone={tone}><Film /></div>}
 
 {on('compass') && (
-  <section class="sec hm hm-cmp" data-lx-tone={tone}>
+  <section class="sec hm hm-cmp" data-sb="compass" data-lx-tone={tone}>
     <div class="wrap"><Compass /></div>
   </section>
 )}
 
 {on('partners') && partners.length > 0 && (
-  <section class="sec hm hm-part" data-lx-tone={tone}>
+  <section class="sec hm hm-part" data-sb="partners" data-lx-tone={tone}>
     <div class="wrap"><div class="hm-with"><h3>جهات تعاون معها النادي</h3><PartnerList /></div></div>
   </section>
 )}
 
 {on('grow') && (
-  <section class="sec hm hm-grow" id="calc" data-lx-tone={tone}>
+  <section class="sec hm hm-grow" data-sb="grow" id="calc" data-lx-tone={tone}>
     <div class="wrap"><Grow /></div>
   </section>
 )}
 
 {on('quiz') && quiz && (
-  <section class="sec hm hm-quiz" aria-labelledby="hm-qz-h" data-lx-tone={tone}>
+  <section class="sec hm hm-quiz" data-sb="quiz" aria-labelledby="hm-qz-h" data-lx-tone={tone}>
     <div class="wrap">
       <div class="nextstep hm-nx">
         <div class="hm-nxt">
@@ -103,7 +103,7 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
 {on('quotes') && <Quotes />}
 
 {on('join') && (
-  <section class="sec hm hm-join" data-lx-tone={tone}>
+  <section class="sec hm hm-join" data-sb="join" data-lx-tone={tone}>
     <div class="wrap">
       <div class="hm-row">
         <h2 class="h2">العضويات</h2>
@@ -117,13 +117,13 @@ const quiz = on('quiz') ? (await getEntry('quiz', 'index'))?.data : undefined;
 )}
 
 {on('gets') && about.memberGets.length > 0 && (
-  <section class="sec hm hm-gets" data-lx-tone={tone}>
+  <section class="sec hm hm-gets" data-sb="gets" data-lx-tone={tone}>
     <div class="wrap"><Gets chips /></div>
   </section>
 )}
 
 {on('end') && (
-  <section class="sec hm hm-end" data-lx-tone={tone}>
+  <section class="sec hm hm-end" data-sb="end" data-lx-tone={tone}>
     <div class="wrap">
       <div class="nextstep hm-nx">
         <div class="hm-nxt">

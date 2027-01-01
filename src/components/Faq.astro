@@ -11,9 +11,9 @@ const faq = (await getEntry('about', 'index'))!.data.faq;
       <h2 id="fq-h">أسئلة شائعة</h2>
       <p class="fq-m"><span>ألم تجد إجابتك؟</span> <a href={page('contact', Astro.url.pathname)}>راسل النادي</a></p>
     </div>
-    <div class="fq-l">
+    <div class="fq-l" data-sl="about/index.yaml#faq">
       {faq.map((x, i) => (
-        <details name="fq" id={`faq-${i + 1}`}>
+        <details name="fq" id={`faq-${i + 1}`} data-sc={`faq[${i}]`}>
           <summary>{x.q}</summary>
           <p>{x.a}</p>
         </details>

@@ -9,11 +9,11 @@ const { noun, title, to } = Astro.props;
 <div class="sharebar" data-title={title} data-url={to ? page(to, Astro.url.pathname) : undefined} hidden>
   <p class="sb-t">شارك {noun}</p>
   <div class="sb-r">
-    <a class="evlink" data-sb="wa" href="#" target="_blank" rel="noopener"><Icon name="up-right" />واتساب</a>
-    <a class="evlink" data-sb="x" href="#" target="_blank" rel="noopener"><Icon name="up-right" />منصة X</a>
-    <a class="evlink" data-sb="in" href="#" target="_blank" rel="noopener"><Icon name="up-right" />لينكدإن</a>
-    <button class="evlink" type="button" data-sb="copy" data-done="تم نسخ الرابط"><Icon name="link" /><span>انسخ الرابط</span></button>
-    <button class="evlink" type="button" data-sb="print"><Icon name="print" />اطبع {noun}</button>
+    <a class="evlink" data-to="wa" href="#" target="_blank" rel="noopener"><Icon name="up-right" />واتساب</a>
+    <a class="evlink" data-to="x" href="#" target="_blank" rel="noopener"><Icon name="up-right" />منصة X</a>
+    <a class="evlink" data-to="in" href="#" target="_blank" rel="noopener"><Icon name="up-right" />لينكدإن</a>
+    <button class="evlink" type="button" data-to="copy" data-done="تم نسخ الرابط"><Icon name="link" /><span>انسخ الرابط</span></button>
+    <button class="evlink" type="button" data-to="print"><Icon name="print" />اطبع {noun}</button>
   </div>
   <span class="vh" role="status" aria-live="polite"></span>
 </div>
@@ -24,7 +24,7 @@ const { noun, title, to } = Astro.props;
     var cn = document.querySelector('link[rel="canonical"]');
     var own = bar.getAttribute('data-url'), url = own ? new URL(own, location.href).href : (cn && cn.href) || location.href.split('#')[0];
     var title = bar.getAttribute('data-title') || document.title, q = encodeURIComponent;
-    var one = function (k) { return bar.querySelector('[data-sb="' + k + '"]'); };
+    var one = function (k) { return bar.querySelector('[data-to="' + k + '"]'); };
     one('wa').href = 'https://wa.me/?text=' + q(title + ' ' + url);
     one('x').href = 'https://x.com/intent/tweet?text=' + q(title) + '&url=' + q(url);
     one('in').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + q(url);

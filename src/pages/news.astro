@@ -12,13 +12,13 @@ const label = (n: { link?: string | null; linkLabel?: string | null }) => n.link
 ---
 <Base title="الأخبار" description="أخبار نادي التمويل والاستثمار بجامعة الملك عبدالعزيز وإعلاناته.">
   <PageHead text="أخبار النادي" stretched="أخبـــار النـــادي" lead="إعلانات النادي وما يستجد من أنشطته." />
-  <section class="band">
+  <section class="band" data-sb="list">
     <div class="wrap stack">
       {news.length === 0 && <p class="note">لا توجد أخبار منشورة حاليًا. تُضاف الأخبار من لوحة التحرير وتظهر هنا.</p>}
       {/* لوحة بلاطات: الأحدث كبير، والباقي صورة أو لون من الهوية (طلب ربى 27 ديسمبر: بلا شكل الجريدة) */}
-      <ul class="nw">
+      <ul class="nw" data-sl="news">
         {news.map((n, i) => (
-          <li id={`n-${n.id}`} class={`nw-t c${i % 4}${i === 0 ? ' big' : ''}${n.image ? ' pic' : ''}`}>
+          <li id={`n-${n.id}`} data-sc={`news/${n.id}`} class={`nw-t c${i % 4}${i === 0 ? ' big' : ''}${n.image ? ' pic' : ''}`}>
             {n.image && <img src={asset(n.image, path)} alt="" loading="lazy" width="800" height="600" />}
             <div class="nw-in">
               <p class="nw-d">{arDate(n.date)}</p>

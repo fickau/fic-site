@@ -25,7 +25,7 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
     <p class="kn-sum">{a.summary}</p>
   </PageHead>
   {/* القارئ أولًا: من يأتي من رابط في وسائل التواصل يرى الصفحة الأولى مباشرة، والملخص وما بعده تحته (وبجنبه على الشاشات العريضة) */}
-  <section class="band rd-band">
+  <section class="band rd-band" data-sb="body">
     <div class={`rd-layout${a.pdf ? ' rd-two' : ''}`}>
       {a.pdf && <Reader pdf={a.pdf} folder={`files/articles/${slug}/pages`} name={`${a.kind} ${a.title}`} vt={`rd-${slug}`} />}
       <div class="rd-aside">
@@ -35,16 +35,16 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
       </div>
       {(a.authors.length > 0 || a.supervisors.length > 0) && (
         <div class="credits">
-          {a.authors.length > 0 && <div><h2 class="h3">إعداد وكتابة</h2><ul>{a.authors.map((p: { name: string; url?: string | null }) => <li>{p.url ? <a href={p.url} rel="noopener">{p.name}</a> : p.name}</li>)}</ul></div>}
-          {a.supervisors.length > 0 && <div><h2 class="h3">تحت إشراف</h2><ul>{a.supervisors.map((p: { name: string; url?: string | null }) => <li>{p.url ? <a href={p.url} rel="noopener">{p.name}</a> : p.name}</li>)}</ul></div>}
+          {a.authors.length > 0 && <div data-sb="authors"><h2 class="h3">إعداد وكتابة</h2><ul data-sl={`articles/${slug}.yaml#authors`}>{a.authors.map((p: { name: string; url?: string | null }, i: number) => <li data-sc={`authors[${i}]`}>{p.url ? <a href={p.url} rel="noopener">{p.name}</a> : p.name}</li>)}</ul></div>}
+          {a.supervisors.length > 0 && <div data-sb="supervisors"><h2 class="h3">تحت إشراف</h2><ul data-sl={`articles/${slug}.yaml#supervisors`}>{a.supervisors.map((p: { name: string; url?: string | null }, i: number) => <li data-sc={`supervisors[${i}]`}>{p.url ? <a href={p.url} rel="noopener">{p.name}</a> : p.name}</li>)}</ul></div>}
         </div>
       )}
       {a.leaders.length > 0 && (
-        <div class="leaders">
+        <div class="leaders" data-sb="leaders">
           <h2 class="h3">قادة النادي</h2>
-          <ul>
-            {a.leaders.map((l: { name: string; role: string; url?: string | null; word?: string | null }) => (
-              <li>
+          <ul data-sl={`articles/${slug}.yaml#leaders`}>
+            {a.leaders.map((l: { name: string; role: string; url?: string | null; word?: string | null }, i: number) => (
+              <li data-sc={`leaders[${i}]`}>
                 <p class="ln">{l.url ? <a href={l.url} rel="noopener">{l.name}</a> : l.name}</p>
                 <p class="lr">{l.role}</p>
                 {l.word && <details><summary>اقرأ الكلمة</summary><div class="lw" data-ar>{l.word.split(/\n\s*\n/).map((x: string) => <p>{x.trim()}</p>)}</div></details>}

@@ -5,7 +5,7 @@ import { getCollection } from 'astro:content';
 import { asset } from '../lib/url';
 import { dims } from '../lib/img';
 const path = Astro.url.pathname;
-const partners = await Promise.all((await getCollection('partners')).map((e) => e.data).sort((a, b) => a.order - b.order).map(async (x) => ({ ...x, size: await dims(x.logo) })));
+const partners = await Promise.all((await getCollection('partners')).map((e) => ({ ...e.data, id: e.id })).sort((a, b) => a.order - b.order).map(async (x) => ({ ...x, size: await dims(x.logo) })));
 // توازن بصري: كل الشعارات تأخذ مساحة متقاربة، فالشعار العريض يقصر والمربع يطول (بين 2.2 و4 rem).
 const optical = (s: { width?: number; height?: number }) => {
   if (!s.width || !s.height) return undefined;
@@ -14,7 +14,7 @@ const optical = (s: { width?: number; height?: number }) => {
 };
 ---
 {partners.length > 0 && (
-  <ul class="partners">
+  <ul class="partners" data-sl="partners">
     {partners.map((x) => {
       const inner = (
         <>
@@ -22,7 +22,7 @@ const optical = (s: { width?: number; height?: number }) => {
           {x.logo && x.showName && <span class="pn sm">{x.name}</span>}
         </>
       );
-      return <li class:list={{ 'has-logo': !!x.logo }}>{x.url ? <a href={x.url} rel="noopener" title={x.relation || undefined}>{inner}</a> : inner}</li>;
+      return <li class:list={{ 'has-logo': !!x.logo }} data-sc={`partners/${x.id}`}>{x.url ? <a href={x.url} rel="noopener" title={x.relation || undefined}>{inner}</a> : inner}</li>;
     })}
   </ul>
 )}
