@@ -911,6 +911,14 @@ html.no-motion::view-transition-group(*), html.no-motion::view-transition-old(*)
 .site button.evlink:hover { color: var(--head); }
 @media (pointer: coarse), (max-width: 720px) { .sharebar .evlink { min-height: 2.75rem; } }
 
+/* كلمة بكشيدة داخل التظليل (src/lib/mark.ts): المرسوم للعين من data-k، وتحته النص الحقيقي في مكانه بلا لون، فينسخ وينلقى في البحث كلمة عادية.
+   .516em عرض أربع كشيدات بخط DIN. الإنجليزي والطباعة بالنص الحقيقي وحده */
+.mk-w { position: relative; display: inline-block; padding-inline-end: .516em; white-space: nowrap; }
+.mk-w::before { position: absolute; inset-block-start: 0; inset-inline-start: 0; content: attr(data-k); content: attr(data-k) / ""; }
+.mk-w > span { color: transparent; }
+.site.en .mk-w { padding: 0; } .site.en .mk-w::before { content: none; } .site.en .mk-w > span { color: inherit; }
+@media print { .mk-w { padding: 0; } .mk-w::before { content: none !important; } }
+
 /* ===== v2.7: الطباعة. حبر داكن على ورق أبيض بلا خلفيات، بلا قوائم ولا أزرار، وشعار النادي في أعلى الورقة ورابط الصفحة في آخرها. ===== */
 .print-only { display: none; }
 @page { margin: 16mm 14mm; }
