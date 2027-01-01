@@ -5,16 +5,16 @@
 import { getCollection } from 'astro:content';
 import { page } from '../lib/url';
 const path = Astro.url.pathname;
-const list = (await getCollection('quotes')).map((e) => e.data).filter((q) => q.consent).sort((a, b) => a.order - b.order).slice(0, 6);
+const list = (await getCollection('quotes')).map((e) => ({ ...e.data, id: e.id })).filter((q) => q.consent).sort((a, b) => a.order - b.order).slice(0, 6);
 const eventIds = new Set((await getCollection('events')).map((e) => e.id));
 ---
 {list.length > 0 && (
-  <section class="m-sec quotes-sec" lang="ar" dir="rtl" aria-labelledby="quotes-h">
+  <section class="m-sec quotes-sec" data-sb="quotes" lang="ar" dir="rtl" aria-labelledby="quotes-h">
     <div class="wrap">
       <h2 class="m-h2" id="quotes-h">قالوا عن النادي</h2>
-      <ul class:list={['quotes', { one: list.length === 1 }]}>
+      <ul class:list={['quotes', { one: list.length === 1 }]} data-sl="">
         {list.map((q) => (
-          <li>
+          <li data-sc={`quotes/${q.id}`}>
             <figure>
               <blockquote><p>«{q.quote}»</p></blockquote>
               <figcaption>

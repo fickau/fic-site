@@ -3,18 +3,18 @@
 // الأصناف كلها uc-، والألوان من متغيرات --uc-* ولها قيم افتراضية.
 import { FIGS, FIG_KEYS, FIG_BOX, figOf } from '../lib/figure';
 import { anchor } from '../lib/anchor';
-interface Props { units: { unit: string; mandate?: string; members: { name: string; role?: string; link?: string }[] }[]; h?: 'h3' | 'h4' }
+interface Props { units: { id?: string; unit: string; mandate?: string; members: { name: string; role?: string; link?: string }[] }[]; h?: 'h3' | 'h4' }
 const { units, h: H = 'h3' } = Astro.props;
 ---
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{FIG_KEYS.map((k) => <g id={`uc-${k}`} set:html={FIGS[k]} />)}</defs></svg>
-<ul class="uc">
+<ul class="uc" data-sl="">
   {units.map((u) => (
-    <li class="uc-u">
+    <li class="uc-u" data-sc={u.id && `team/${u.id}`} data-sb={u.id && `unit-${u.id}`}>
       <H>{u.unit}</H>
       {u.mandate && <p class="uc-m">{u.mandate}</p>}
-      <ul class="uc-r">
+      <ul class="uc-r" data-sl={u.id && `team/${u.id}.yaml#members`}>
         {u.members.map((m, i) => (
-          <li style={`--i:${i}`} id={anchor('p', m.name)}>
+          <li style={`--i:${i}`} id={anchor('p', m.name)} data-sc={u.id && `team/${u.id}#members[${i}]`}>
             <svg class="uc-f" viewBox={FIG_BOX} aria-hidden="true" focusable="false"><use href={`#uc-${figOf(m.role)}`} /></svg>
             <b>{m.name}</b>
             {m.role && <span>{m.role}</span>}

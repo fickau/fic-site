@@ -40,14 +40,14 @@ const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).fi
     <p><span>{evDate(e)}</span>{e.place && <> · <span>{e.place}</span></>}</p>
   </PageHead>
   {(e.clip || albumCount > 0) && (
-    <section class="band mint evshow" id="album" aria-label="مقطع الفعالية وصورها">
+    <section class="band mint evshow" id="album" data-sb="album" aria-label="مقطع الفعالية وصورها">
       <div class="wrap">
         {e.clip && <div class="evreel" data-clip-host><img src={asset(e.image!, path)} alt="" width={still.width} height={still.height} fetchpriority="high" /><ClipNow src={e.clip} /></div>}
         {albumCount > 0 && <><h2 class="h2">ألبوم الفعالية</h2><Photos event={e.slug} /></>}
       </div>
     </section>
   )}
-  <section class="band">
+  <section class="band" data-sb="body">
     <div class="wrap evpage" data-date={iso(e.date)}>
       <div class="evmain">
         {ad && <a class="evzoom" href={asset(ad, path)} data-lb="poster" data-cap={e.title} aria-label={`كبّر صورة الفعالية: ${e.title}`}><img class="evposter" src={asset(ad, path)} alt="" width={poster.width} height={poster.height} /></a>}

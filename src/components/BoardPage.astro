@@ -11,19 +11,19 @@ import PersonDialog from './PersonDialog.astro';
 interface Props { code: 'EXP' | 'ALM'; stretched: string }
 const { code, stretched } = Astro.props;
 const path = Astro.url.pathname;
-const b = (await getCollection('boards')).map((e) => e.data).find((x) => x.code === code)!;
+const b = (await getCollection('boards')).map((e) => ({ ...e.data, file: e.id })).find((x) => x.code === code)!;
 // التقديم مفتوح: الرابط يفتح نموذج العضوية مباشرة. مغلق: يودّي لمكانها في صفحة العضويات
 const cta = await trackCta(code);
 // البطاقات تنضغط وتفتح النبذة والشهادات (src/components/PersonDialog.astro)
 ---
 <Base title={b.title} description={`${b.title} في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.`}>
   <PageHead text={b.title} stretched={stretched} lead={b.lead} parent={{ l: 'من نحن', t: 'about' }} />
-  <section class="sec">
+  <section class="sec" data-sb="list">
     <div class="wrap">
       {b.members.length > 0 ? (
-        <ul class={`lx-people lx-board b-${code.toLowerCase()}`}>
+        <ul class={`lx-people lx-board b-${code.toLowerCase()}`} data-sl={`boards/${b.file}.yaml#members`}>
           {b.members.map((m, i) => (
-            <li id={anchor('p', m.name)}>
+            <li id={anchor('p', m.name)} data-sc={`boards/${b.file}#members[${i}]`}>
               <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">
                 <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}</span>
                 <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b>{m.bio && <span class="lx-cv">اقرأ السيرة</span>}</span>
@@ -35,7 +35,7 @@ const cta = await trackCta(code);
       {cta && <p class="bd-more"><a href={cta.form ?? page('membership', path) + cta.to} rel={cta.form && 'noopener'}>{cta.label}</a></p>}
     </div>
   </section>
-  {b.members.length > 0 && <PersonDialog people={b.members.map((m) => ({ ...m, group: b.title }))} label={b.title} />}
+  {b.members.length > 0 && <PersonDialog people={b.members.map((m, i) => ({ ...m, sc: `boards/${b.file}#members[${i}]`, group: b.title }))} label={b.title} />}
 </Base>
 <style>
   .bd { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 1.25rem; }

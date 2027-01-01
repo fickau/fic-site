@@ -10,7 +10,7 @@ const path = Astro.url.pathname;
 const [a, b] = l?.mark && l.quote.includes(l.mark) ? [l.quote.slice(0, l.quote.indexOf(l.mark)), l.quote.slice(l.quote.indexOf(l.mark) + l.mark.length)] : [l?.quote, ''];
 ---
 {l && (
-  <section class="ldr" id="leader" aria-label="كلمة ولي العهد" data-ldr>
+  <section class="ldr" id="leader" data-sb="leader" aria-label="كلمة ولي العهد" data-ldr>
     <div class="ldr-s">
       {l.image && <img src={asset(l.image, path)} alt={l.name} width="1000" height="852" loading="lazy" data-nosk />}
     </div>

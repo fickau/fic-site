@@ -8,7 +8,7 @@ import { trackCta } from '../lib/cta';
 import UnitCrowd from './UnitCrowd.astro';
 import PersonDialog, { type Person } from './PersonDialog.astro';
 const path = Astro.url.pathname;
-const team = (await getCollection('team')).map((e) => e.data).sort((x, y) => x.order - y.order);
+const team = (await getCollection('team')).map((e) => ({ ...e.data, id: e.id, members: e.data.members.map((m, i) => ({ ...m, sc: `team/${e.id}#members[${i}]` })) })).sort((x, y) => x.order - y.order);
 const sup = team.find((u) => u.group === 'supervisor')?.members ?? [];
 const lead = team.find((u) => u.group === 'leadership')?.members ?? [];
 // ترتيب بطاقات القيادة: المشرف العام، الرئيس، نائبة الطالبات (بطاقة نائب الطلاب مشالة حاليًا بطلب ربى)
@@ -17,23 +17,23 @@ const ORDER = ['لجنة الأبحاث', 'لجنة الإدارة المالي�
 const rank = (u: string) => { const i = ORDER.indexOf(u); return i < 0 ? 99 : i; };
 // بلا بطاقات ولا نبذة: مجسمات (ملاحظة حازم، 31 ديسمبر)
 const units = team.filter((u) => ['committee', 'students', 'female-students'].includes(u.group)).sort((x, y) => rank(x.unit) - rank(y.unit));
-const boards = (await getCollection('boards')).map((b) => b.data).sort((x, y) => x.order - y.order)
+const boards = (await getCollection('boards')).map((b) => ({ ...b.data, file: b.id })).sort((x, y) => x.order - y.order)
   .map((b) => ({ ...b, id: b.code === 'EXP' ? 'experts' : 'alumni' }));
 const cta = Object.fromEntries(await Promise.all(boards.map(async (b) => [b.code, await trackCta(b.code)] as const)));
 // كل الأشخاص في نافذة وحدة، وكل مجموعة تتنقل داخلها بالأسهم
 const people: Person[] = [
   ...leaders.map((m) => ({ ...m, group: 'قيادة النادي' })),
-  ...boards.flatMap((b) => b.members.map((m) => ({ ...m, group: b.title }))),
+  ...boards.flatMap((b) => b.members.map((m, i) => ({ ...m, sc: `boards/${b.file}#members[${i}]`, group: b.title }))),
 ];
 let k = leaders.length;
 const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b.members.length }));
 ---
-<section class="lx-sec lx-leaders" id="leadership" aria-labelledby="lx-lead" data-lx-tone="dark">
+<section class="lx-sec lx-leaders" id="leadership" data-sb="leadership" aria-labelledby="lx-lead" data-lx-tone="dark">
   <div class="lx-wrap">
     <h2 class="lx-kc" id="lx-lead">قيادة النادي</h2>
-    <ul class="lx-people">
+    <ul class="lx-people" data-sl="">
       {leaders.map((m, i) => (
-        <li data-lx-rv id={anchor('p', m.name)}>
+        <li data-lx-rv id={anchor('p', m.name)} data-sc={m.sc}>
           <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">
             <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}</span>
             <span class="tx"><small>{m.role}</small><b>{m.name}</b>{(m.sections?.length || m.bio) && <span class="lx-cv">اقرأ السيرة</span>}</span>
@@ -44,7 +44,7 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
   </div>
 </section>
 
-<section class="lx-sec lx-units" id="units" aria-labelledby="lx-units" data-lx-tone="light">
+<section class="lx-sec lx-units" id="units" data-sb="units" aria-labelledby="lx-units" data-lx-tone="light">
   <div class="lx-wrap">
     <h2 class="lx-kc" id="lx-units">قادة الأقسام واللجان</h2>
     <p class="lx-blead">للتواصل مع أي قسم، <a href={page('contact', path)}>راسل النادي واذكر اسم القسم</a>.</p>
@@ -53,15 +53,15 @@ const boardCards = boards.map((b) => ({ ...b, start: (k += b.members.length) - b
 </section>
 
 {boardCards.map((b) => (
-  <section class={`lx-sec lx-bsec b-${b.code.toLowerCase()}`} id={b.id} aria-labelledby={`lx-${b.id}`} data-lx-tone="dark">
+  <section class={`lx-sec lx-bsec b-${b.code.toLowerCase()}`} id={b.id} data-sb={b.id} aria-labelledby={`lx-${b.id}`} data-lx-tone="dark">
     <div class="lx-wrap">
       <h2 class="lx-kc" id={`lx-${b.id}`}>{b.title}</h2>
       {b.lead && <p class="lx-blead">{b.lead}</p>}
       {cta[b.code] && <p class="lx-blead"><a href={page('membership', path) + cta[b.code]!.to}>{cta[b.code]!.label}</a></p>}
       {b.members.length > 0 ? (
-        <ul class="lx-people lx-board">
+        <ul class="lx-people lx-board" data-sl={`boards/${b.file}.yaml#members`}>
           {b.members.map((m, j) => (
-            <li data-lx-rv>
+            <li data-lx-rv data-sc={`boards/${b.file}#members[${j}]`}>
               <button class="lx-pc" type="button" data-lx-open={b.start + j} aria-haspopup="dialog">
                 <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}</span>
                 <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b>{m.bio && <span class="lx-cv">اقرأ السيرة</span>}</span>

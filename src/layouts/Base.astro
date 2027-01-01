@@ -151,7 +151,7 @@ const fontCss = `
       </script>
       <a class="skip" href="#main">{T.skip}</a>
       <div class="mx-line" aria-hidden="true"><i></i></div>
-        <header class="lx-head" data-lx-head>
+        <header class="lx-head" data-sb="nav" data-lx-head>
           <a class="lx-logo" href={page('', path)}><img class="w" src={asset('brand/club_horizontal_white.png', path)} alt={T.home} width="520" height="144" /><img class="c" src={asset('brand/club_horizontal_color.png', path)} alt="" width="520" height="144" /></a>
           {/* القائمة الأفقية ظاهرة من أول لحظة، حتى فوق الفيديو (ملاحظة حازم، 29 ديسمبر) */}
           <nav class="lx-bar" aria-label={T.navLabel}>
@@ -174,7 +174,7 @@ const fontCss = `
             <button class="lx-menu" type="button" aria-expanded="false" aria-controls="lx-nav"><span class="lx-ml">{T.menu}</span><span class="lx-bars" aria-hidden="true"><i></i><i></i></span></button>
           </div>
         </header>
-        <div class="lx-nav" id="lx-nav" role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
+        <div class="lx-nav" id="lx-nav" data-sb="nav" role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
           {/* الجوال: البحث أول القائمة، لأن الرأس بلا زر بحث تحت 720 */}
           <button class="srch-m" type="button" aria-haspopup="dialog" data-srch-open hidden><Icon name="search" /><span>{T.search}</span></button>
           <nav aria-label={T.navLabel}>
@@ -205,7 +205,7 @@ const fontCss = `
         <slot />
         <div class="print-only"><p><strong>{siteName}</strong></p><p>{T.aff}</p><p class="pu" dir="ltr" data-print-url></p></div>
       </main>
-      <footer class="foot">
+      <footer class="foot" data-sb="foot">
         <div class="wrap">
           {/* الأسئلة الشائعة أول التذييل وبعرضه، مكان قوائم الروابط (حازم وعبدالرحمن، 31 ديسمبر). والروابط تبقى لمن متصفحه بلا جافاسكربت فقط، لأن زر القائمة عنده يروح لها */}
           <Faq />
@@ -253,7 +253,7 @@ const fontCss = `
       </script>
       {/* الشريط السفلي في الجوال، موحّد في كل الأشكال (قرار عبدالرحمن 25 ديسمبر): زر القائمة أول واحد على اليمين، وبعده أربع صفحات.
           كل شكل يلبسه لباسه بمتغيرات --dock-* (src/styles/global.css). الزر يفتح قائمة الشكل نفسها (src/scripts/shell.js). */}
-        <nav class="dock" aria-label="تنقل سريع" data-dock>
+        <nav class="dock" data-sb="dock" aria-label="تنقل سريع" data-dock>
           <a class="dock-nojs" href="#foot-links"><Icon name="menu" /><span>{T.menu}</span></a>
           <button class="dock-m" type="button" aria-expanded="false" hidden><Icon name="menu" /><span>{T.menu}</span></button>
           <a href={page('', path)} aria-current={isCurrent('', path) ? 'page' : undefined}><Icon name="home" /><span>الرئيسية</span></a>

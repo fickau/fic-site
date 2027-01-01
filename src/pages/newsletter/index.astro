@@ -15,18 +15,18 @@ const [last, ...past] = issues;
   <PageHead text="النشرة الأسبوعية" stretched="النشـــرة الأسبوعيـــة">
     <p>{last ? `${last.title}، ${arDate(last.date)}` : 'قراءة تعليمية أسبوعية لحركة السوق، بلغة تناسب المبتدئ.'}</p>
   </PageHead>
-  {last ? <Issue n={last} /> : <section class="band"><div class="wrap"><p class="note">تُنشر أول نشرة هنا فور صدورها.</p></div></section>}
+  {last ? <Issue n={last} /> : <section class="band" data-sb="reader"><div class="wrap"><p class="note">تُنشر أول نشرة هنا فور صدورها.</p></div></section>}
   {past.length > 0 && (
-    <section class="band" id="past">
+    <section class="band" id="past" data-sb="past">
       <div class="wrap stack">
         <h2 class="h2"><span>النشرات السابقة</span></h2>
-        <ul class="nl-past">
-          {past.map((i) => <li><a href={page(`newsletter/${i.issue}`, path)}><span>{arDate(i.date)}</span><strong>{i.title}</strong></a></li>)}
+        <ul class="nl-past" data-sl="">
+          {past.map((i) => <li data-sc={`newsletter/${i.issue}`}><a href={page(`newsletter/${i.issue}`, path)}><span>{arDate(i.date)}</span><strong>{i.title}</strong></a></li>)}
         </ul>
       </div>
     </section>
   )}
-  {signup && <section class="band"><div class="wrap"><div class="signup"><div><h2>اشترك في النشرة</h2><p>تصلك كل نشرة جديدة على بريدك فور نشرها.</p></div><a class="btn" href={signup} rel="noopener">اشترك بالبريد</a></div></div></section>}
+  {signup && <section class="band" data-sb="signup"><div class="wrap"><div class="signup"><div><h2>اشترك في النشرة</h2><p>تصلك كل نشرة جديدة على بريدك فور نشرها.</p></div><a class="btn" href={signup} rel="noopener">اشترك بالبريد</a></div></div></section>}
 </Base>
 
 <style is:global>
