@@ -1,0 +1,187 @@
+// الـAI حقه، رايح وجاي: ضغطة على «للـAI» تنسخ المكان وقواعده، والرد ينلصق في نفس المكان ويطلع على الصفحة جزء جزء، «خذه» أو «لا».
+// الموقع ما يكلّم أي AI بنفسه، فما فيه حساب ولا تكلفة. كتابة المنسوخ وقراية الرد في parts.js.
+import { S, on, h, keep, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, draft, edits, select, mineAid, currentLayer, mineDrafts, pageDoc, allMine, nameOf, lockOf } from './core.js';
+import { DEPTS } from '../../lib/studio-depts.js';
+import { hash, norm } from '../../lib/studio-aid.js';
+import { unitsIn, copy, btn, count, setMarks, lookAgain } from './marks.js';
+import { readReply, placePrompt, inspirePrompt, failPrompt, englishPrompt, visitPrompt, fullFile, VISITORS } from './parts.js';
+
+// مواقع وصلت من رئيس النادي والفريق. روابط بس
+const SITES = ['accountingteam.net', 'icksu.com', 'enterp.net', 'bus-kau.framer.website'];
+const AIS = [['ChatGPT', 'https://chatgpt.com/'], ['Gemini', 'https://gemini.google.com/app'], ['Claude', 'https://claude.ai/new']];
+const MAX = 60; // أجزاء في النسخة الوحدة: أكثر منها يتلخبط فيها الـAI المجاني
+
+// ---------- المكان وأجزاؤه ----------
+const pins = () => keep.get('pins') ?? [];
+const pinned = (aid) => pins().includes(aid);
+const KIND = { H1: 'عنوان الصفحة', H2: 'عنوان', H3: 'عنوان', H4: 'عنوان', BUTTON: 'زر', SUMMARY: 'سؤال', LI: 'بند', FIGCAPTION: 'وصف صورة' };
+const labelOf = (el) => (el.closest('a') ? (el.closest('.btn') ? 'زر' : 'رابط') : KIND[el.closest('h1,h2,h3,h4,button,summary,figcaption,li')?.tagName] ?? 'نص');
+/** أجزاء تنكتب: نصوص صاحب الصفحة بس، بلا اللي يتحدث لحاله */
+const textParts = (root, L, page, pre = '') => unitsIn(root, L).filter((u) => u.kind === 'text' && !u.auto && norm(u.text) && /\p{L}/u.test(u.text) && mineAid(u.aid, page))
+  .map((u, i) => ({ n: pre + (i + 1), aid: u.aid, block: u.block, page, label: labelOf(u.el), text: u.text, lock: pinned(u.aid) || !!lockOf(u.aid, u.block, page) }));
+/** القسم كامل لو معقول، وإلا أكبر صندوق حوله ما يزيد عن MAX */
+function around(r) {
+  const L = currentLayer(); let root = r.el.closest('[data-sb]') ?? r.el, parts = textParts(root, L, r.page);
+  for (let e = r.el; parts.length > MAX && e !== root; e = e.parentElement) { const up = textParts(e.parentElement, L, r.page); if (up.length > MAX) { root = e; parts = textParts(e, L, r.page); break; } }
+  return parts.slice(0, MAX);
+}
+/** ترتيب الأقسام الحين، بلا رأس الصفحة لأنه ما يتحرك */
+const orderNow = (page) => edits().find((e) => e.t === 'move' && e.at?.blocks && e.page === page)?.now ?? (S.map.pages[page]?.blocks ?? []).map((b) => b.k).filter((k) => k !== 'head');
+const setOrder = (page, now) => draft({ aid: `p:${page}`, t: 'move', at: { blocks: true }, now, was: orderNow(page), page });
+const addSection = (page, after, now) => draft({ aid: `b:${page}:${after}`, t: 'add', at: { after }, now, was: null, page, block: after });
+const sections = (page) => orderNow(page).map((k) => ({ k, label: S.map.pages[page]?.blocks?.find((b) => b.k === k)?.label ?? 'قسم' }));
+function placeCtx(r) {
+  const parts = around(r), secs = sections(r.page), block = r.block ?? parts[0]?.block;
+  return { kind: 'edit', page: r.page, aid: r.aid, block, here: parts.find((p) => p.aid === r.aid)?.n, place: `قسم «${S.map.pages[r.page]?.blocks?.find((b) => b.k === block)?.label ?? nameOf(r.page)}»`, parts, sections: secs, at: Date.now() };
+}
+const promptOf = (c) => placePrompt({ page: nameOf(c.page), place: c.place, q: S.pages[c.page]?.q, here: c.here, parts: c.parts, sections: c.sections.map((s) => s.label) });
+// آخر شي راح للـAI ينحفظ في الجهاز: الجوال ممكن يقفل صفحتنا وهو فاتح الـAI
+const sent = () => { const c = keep.get('ai'); return c && c.who === S.me.id && Date.now() - c.at < 864e5 ? c : null; };
+const remember = (c) => { keep.set('ai', { ...c, who: S.me.id, at: Date.now() }); return c; };
+
+// ---------- «للـAI» ----------
+const openAi = () => h('p', { class: 'st-ais' }, AIS.map(([n, u]) => h('a', { class: 'st-chip', href: u, target: '_blank', rel: 'noopener' }, n)));
+const step = (n, t, ...kids) => h('section', { class: 'st-step' }, h('h3', {}, h('span', { class: 'st-n', 'aria-hidden': 'true' }, String(n)), t), ...kids);
+/** خانة اللصق: تقرأ أول ما ينلصق الرد، بلا زر زيادة */
+export function pasteBox(ctx, { onmarks } = {}) {
+  const say = h('p', { class: 'st-err', role: 'alert' }), box = h('textarea', { class: 'st-in', rows: '4', 'aria-label': 'رد الـAI', placeholder: 'الصق رد الـAI هنا' });
+  const read = () => {
+    say.textContent = ''; if (!box.value.trim()) { say.textContent = 'الصق الرد أول.'; return; }
+    const r = readReply(box.value, ctx.parts, { marks: !!onmarks });
+    if (r.mine) { box.value = ''; say.textContent = 'هذا الكلام اللي نسخته أنت. الصق رد الـAI عليه.'; return; }
+    // رد بجملة وحدة بلا أرقام: يبان على اللي ضغط عليه، وهو يقرر
+    if (!r.edits.length && !r.order && !r.add.length && ctx.here && !onmarks && !r.left.length) { const one = box.value.trim().replace(/^[«"]|[»"]$/g, ''); if (!one.includes('\n') && !/[؟?]$/.test(one)) r.edits = [{ n: ctx.here, now: one }]; }
+    if (!r.edits.length && !r.order && !r.add.length) { say.textContent = r.left.some((x) => x.why === 'lock') ? 'الرد غيّر أشياء قلت «لا تلمسها» بس، فما أخذت منه شي.' : 'ما لقيت في الرد شي أحطه في مكانه. انسخ الرد كامل والصقه، أو قل للـAI: «اكتبها بالشكل اللي طلبته منك».'; return; }
+    keep.set('ai', null); onmarks ? onmarks(r.edits) : review(ctx, r);
+  };
+  box.addEventListener('paste', () => setTimeout(read, 30));
+  return h('div', { class: 'st-paste' }, box, say, btn('شوفه على الصفحة', read, 'main'));
+}
+function aiSheet(r, copied) {
+  const old = sent(), same = old?.kind === 'edit' && old.page === r.page && old.block === (r.block ?? null); // رجع من الـAI والرد في الحافظة: ما ننسخ فوقه
+  let ctx = same && !copied ? old : remember(placeCtx(r)); if (!ctx.parts.length) { toast('هنا ما فيه كلام يتغيّر. اضغط على كلام في نفس القسم.'); return; }
+  const said = h('p', { class: 'st-why' }, same && !copied ? 'نسخته قبل. لو معك الرد، الصقه تحت على طول.' : 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».');
+  const again = () => { ctx = remember(placeCtx(r)); copy(promptOf(ctx)); said.textContent = 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».'; hold.replaceWith(hold = pasteBox(ctx)); };
+  let hold = pasteBox(ctx);
+  const row = (p) => { const own = !!lockOf(p.aid, p.block, r.page); return h('label', { class: 'st-pin' }, h('input', { type: 'checkbox', checked: p.lock, disabled: own, onchange: (e) => { keep.set('pins', e.target.checked ? [...pins(), p.aid] : pins().filter((x) => x !== p.aid)); again(); } }), h('span', {}, p.text)); };
+  sheet({ title: 'للـAI', cls: 'st-ai', body: [
+    step(1, 'انسخ المكان', said, h('div', { class: 'st-acts' }, btn('انسخه مرة ثانية', again)), openAi()),
+    step(2, 'الصق الرد', hold),
+    h('details', { class: 'st-more-d' }, h('summary', {}, 'فيه شي عاجبك؟ علّم عليه «لا تلمس هذا»'), ctx.parts.map(row)),
+    h('div', { class: 'st-acts' }, btn('ألهمني', () => inspire(r))),
+  ] });
+  if (!same || copied) copy(promptOf(ctx));
+}
+/** ألهمني (47): مواقع حلوة بروابطها، أو الـAI يدوّر أمثلة لنفس النوع */
+export function inspire(r) {
+  const c = { ...placeCtx(r), kind: 'inspire' }, sn = nameOf(c.page);
+  sheet({ title: 'ألهمني', body: [
+    h('p', { class: 'st-why' }, `شوف كيف غيرك سوّى نفس القسم، وخذ الفكرة بطريقتك.`),
+    h('div', { class: 'st-list' }, SITES.map((s) => h('a', { class: 'st-item', href: 'https://' + s, target: '_blank', rel: 'noopener' }, h('b', { dir: 'ltr' }, s)))),
+    step(1, 'أو خل الـAI يورّيك أمثلة', btn('انسخ للـAI', () => { remember(c); copy(inspirePrompt({ page: sn, place: c.place.replace(/^قسم «|»$/g, ''), parts: c.parts, sections: c.sections.map((s) => s.label) }, SITES)); }, 'main'), openAi()),
+    step(2, 'عجبك شي؟ الصق الرد', pasteBox(c)),
+  ] });
+}
+
+// ---------- الرد على الصفحة: خذه أو لا (70) ----------
+let rev = null;
+addStyle(`.st-tk{position:absolute;display:flex;gap:6px;direction:rtl;transform:translateX(-100%);z-index:5}
+.st-tk button{all:unset;box-sizing:border-box;min-width:64px;min-height:44px;padding:0 14px;text-align:center;font:700 1rem/44px var(--text);border-radius:8px;cursor:pointer;background:#86C242;color:#03381F;box-shadow:0 2px 10px rgba(3,56,31,.3)}
+.st-tk button+button{background:#fff;color:#12261B}.st-tk button:focus-visible{outline:3px solid #055934;outline-offset:2px}
+.st-ov .st-o-new.box{border:2px solid #86C242;background:rgba(134,194,66,.12)}`);
+export function review(ctx, r) {
+  closeSheet(); stop();
+  const items = r.edits.map((e) => ({ ...ctx.parts.find((p) => p.n === e.n), now: e.now, en: e.en })), keys = ctx.sections?.map((s) => s.k) ?? [];
+  const ord = r.order?.filter((n, i, a) => keys[n - 1] && a.indexOf(n) === i).map((n) => keys[n - 1]);
+  if (ord?.length > 1) items.push({ order: [...ord, ...keys.filter((k) => !ord.includes(k))], page: ctx.page, text: 'ترتيب الأقسام' });
+  for (const a of r.add) items.push({ add: a, page: ctx.page, after: ctx.block, text: a.title });
+  if (r.left.some((x) => x.why === 'lock')) toast('الرد غيّر شي قلت «لا تلمسه»، فخليته مثل ما هو.');
+  rev = { items, i: 0, took: 0, all: items.length, its: [] };
+  rev.bar = h('div', { class: 'st-rev', role: 'region', 'aria-label': 'رد الـAI' }); document.querySelector('.st').append(rev.bar); document.querySelector('.st').classList.add('reviewing'); step2();
+}
+const same = (i) => i.page === S.page;
+async function step2() {
+  const v = rev; if (!v) return; v.its.forEach((i) => i.remove()); v.its = [];
+  if (!v.items.length) { const n = v.took; stop(); toast(n ? `أخذت ${count(n, 'جزء', 'جزئين', 'أجزاء')}. لما يعجبك اضغط «انشر».` : 'خليتها مثل ما هي.'); lookAgain(); return; }
+  v.i = Math.min(v.i, v.items.length - 1); const it = v.items[v.i];
+  if (it.page !== S.page) { v.moving = true; const ok = await go(it.page); v.moving = false; if (!ok || rev !== v) return; }
+  for (const x of v.items.filter((x) => same(x) && x.aid)) { if (find(x.aid)) { paint(x.aid, x.now); v.its.push(overlay(x.aid, { kind: 'new', box: true })); } }
+  if (it.aid && show(it.aid, true)) { const el = h('div', { class: 'st-tk', role: 'group', 'aria-label': 'هذا الجزء' }, h('button', { type: 'button', onclick: () => decide(true) }, 'خذه'), h('button', { type: 'button', onclick: () => decide(false) }, 'لا')); v.its.push(v.tk = overlay(it.aid, { el, at: 'free' })); sit(); } else v.tk = null;
+  const big = it.add ? [h('b', {}, `قسم جديد: ${it.add.title || 'بلا عنوان'}`), h('p', {}, (it.add.items ?? []).map((x) => x.q ?? `${x.value} ${x.label}`).join('، ') || it.add.body || '')] : it.order ? [h('b', {}, 'ترتيب جديد للأقسام'), h('p', {}, it.order.map((k) => S.map.pages[it.page].blocks.find((b) => b.k === k)?.label).join('، '))] : [h('small', {}, 'كان'), h('p', {}, it.text)];
+  v.bar.replaceChildren(h('div', { class: 'st-rev-t' }, big), !it.aid && h('div', { class: 'st-acts' }, btn('خذه', () => decide(true), 'main'), btn('لا', () => decide(false))),
+    h('div', { class: 'st-rev-f' }, btn(v.items.length > 1 ? `خذ الكل (${v.items.length})` : 'خذه', takeAll, 'main'), v.items.length > 1 && btn('اللي بعده', () => { v.i = (v.i + 1) % v.items.length; step2(); }), btn(v.items.length > 1 ? 'ولا شي' : 'لا', () => { rev.items.forEach((x) => x.aid && paint(x.aid)); rev.items = []; step2(); })));
+}
+function sit() { const it = rev?.items[rev.i], el = rev?.tk?.el, t = it?.aid && find(it.aid); if (!el || !t) return; const L = currentLayer(), r = t.getBoundingClientRect(); el.hidden = false; el.style.top = r.bottom + L.win.scrollY + 10 + 'px'; el.style.left = Math.max(r.right + L.win.scrollX, 170) + 'px'; }
+async function take(it) {
+  if (it.aid) { paint(it.aid); await draft({ aid: it.aid, now: it.now, page: it.page, block: it.block, ...(it.en && { en: it.en }) }); }
+  else if (it.order) await setOrder(it.page, it.order); else await addSection(it.page, it.after, it.add);
+  rev && rev.took++;
+}
+async function decide(yes) { const v = rev, [it] = v.items.splice(v.i, 1); try { if (yes) await take(it); else if (it.aid) paint(it.aid); } catch (e) { toast(why(e)); } step2(); }
+async function takeAll() { const v = rev, all = v.items; v.items = []; for (const it of all) { try { await take(it); } catch (e) { toast(why(e)); } } step2(); }
+function stop() { if (!rev) return; rev.items.forEach((x) => x.aid && same(x) && paint(x.aid)); rev.its.forEach((i) => i.remove()); rev.bar.remove(); document.querySelector('.st').classList.remove('reviewing'); rev = null; }
+
+// ---------- الشغل الكبير: الملف الكامل والفحص الأول (40، 6، 7) ----------
+async function deptParts(pages) {
+  const out = []; for (const [i, page] of pages.entries()) { const d = await pageDoc(page), L = d.idx ? { ...d, page } : d; out.push({ page, title: nameOf(page), q: S.pages[page]?.q, sections: S.map.pages[page].blocks?.map((b) => b.label), parts: textParts(L.doc.querySelector('#main'), L, page, `${i + 1}.`) }); } return out;
+}
+const save = (name, text) => { const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/plain;charset=utf-8' })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+export const saveFile = save;
+function bigWork() {
+  const wrap = h('div', { class: 'st-list' }), s = sheet({ title: 'شغل كبير مع الـAI', body: wrap });
+  const pick = (check, title) => {
+    const go1 = btn('يجهّز…', () => {}, 'main'), get = btn('نزّله ملف', () => {}); go1.disabled = get.disabled = true; const hold = h('div'); let all = S.dept === 'all' ? [S.page] : allMine();
+    wrap.replaceChildren(h('p', { class: 'st-why' }, check ? 'الـAI يمر على صفحاتك ويقول لك اللي يبي له نظرة، وليش. اللي يلقاه يطلع علامات على الصفحة.' : 'كل صفحاتك بكلامها، والـAI يمشي معك شي شي.'), step(1, title, h('div', { class: 'st-acts' }, go1, get), openAi()), step(2, 'الصق الرد', hold));
+    deptParts(all).then((pages) => { const text = fullFile({ dept: DEPTS[S.dept].name, pages, check }), ctx = { kind: check ? 'check' : 'full', page: S.page, parts: pages.flatMap((p) => p.parts), sections: [] };
+      go1.disabled = get.disabled = false; go1.textContent = 'انسخه'; go1.onclick = () => { remember(ctx); copy(text); }; get.onclick = () => { remember(ctx); save('صفحاتي.txt', text); };
+      hold.replaceWith(pasteBox(ctx, check && { onmarks: (es) => found(ctx, es, 'check') })); }, (e) => { go1.textContent = why(e); });
+  };
+  wrap.append(h('button', { type: 'button', class: 'st-item', onclick: () => pick(true, 'انسخ للفحص') }, h('b', {}, 'أول فحص لصفحاتي'), h('small', {}, 'يقول اللي يبي له نظرة، وما يغيّر شي')), h('button', { type: 'button', class: 'st-item', onclick: () => pick(false, 'انسخ الملف') }, h('b', {}, 'الملف الكامل'), h('small', {}, 'كل صفحاتك بكلامها، لشغل كبير')));
+  return s;
+}
+
+// ---------- اللي لقاه الـAI يصير علامات عند صاحب الصفحة بس (ما ينرسل لأحد) ----------
+const seen = () => (keep.get('found') ?? []).filter((x) => x.who === S.me.id);
+function found(ctx, edits, kind, by) {
+  const add = edits.map((e) => { const p = ctx.parts.find((x) => x.n === e.n); return { id: `ai:${kind}:${p.aid}`, who: S.me.id, aid: p.aid, page: p.page, text: e.now, by, h: hash(p.text) }; });
+  keep.set('found', [...(keep.get('found') ?? []).filter((x) => !add.some((a) => a.id === x.id)), ...add].slice(-80)); closeSheet(); drawFound();
+  toast(`طلعت ${count(add.length, 'علامة', 'علامتين', 'علامات')} على الصفحة.`); const first = add.find((a) => a.page === S.page) ?? add[0]; go(first.page, first.aid);
+}
+const gone = (id, close) => { keep.set('found', (keep.get('found') ?? []).filter((x) => x.id !== id)); close(); drawFound(); };
+function drawFound() {
+  const L = currentLayer(), text = new Map(L ? unitsIn(L.doc.querySelector('#main'), L).map((u) => [u.aid, hash(u.text)]) : []);
+  setMarks('ai', seen().filter((x) => x.page !== S.page || text.get(x.aid) === x.h).map((x) => ({ id: x.id, aid: x.aid, site: true, face: x.by ? '؟' : '!', q: x.by ? `${x.by} ضاع هنا. هل فيها مشكلة؟` : 'الـAI وقف هنا. هل فيها مشكلة؟', why: x.text, acts: [
+    { label: 'إيه', kind: 'main', run: async (close) => { close(); await go(x.page, x.aid); select(x.aid); } }, { label: 'لا، خلها', run: (close) => gone(x.id, close) }] })));
+}
+/** الزائر التمثيلي (50): يناديه زر «خل أحد يشوفها» */
+export function visit(kind) {
+  const L = currentLayer(), parts = textParts(L.doc.querySelector('#main'), L, S.page), ctx = { kind: 'visit', page: S.page, parts, sections: [] }, name = VISITORS[kind][0];
+  const text = visitPrompt({ page: nameOf(S.page), parts, who: kind }), get = () => { remember(ctx); copy(text); };
+  sheet({ title: `الـAI كأنه ${name}`, body: [step(1, 'انسخ الصفحة', h('p', { class: 'st-why' }, 'الـAI يمشيها بعيونه ويقول لك وين ضاع.'), btn('انسخ للـAI', get, 'main'), openAi()), step(2, 'الصق الرد', pasteBox(ctx, { onmarks: (es) => found(ctx, es, 'visit-' + kind, `الـAI كأنه ${name}`) }))] });
+}
+
+// ---------- الغلط بضغطة (16) ----------
+/** لوح «ما نزل»: بلا أي كلام تقني، والسبب يروح للـAI */
+export function failed({ page = S.page, reason, drafts }) {
+  const list = (drafts ?? mineDrafts().filter((d) => d.page === page)).filter((d) => d.t === 'text' && typeof d.now === 'string'), parts = list.map((d, i) => ({ n: String(i + 1), aid: d.aid, block: d.block, page: d.page, label: '', text: d.now }));
+  const ctx = { kind: 'fail', page, parts, sections: [] }, text = failPrompt({ page: nameOf(page), why: String(reason ?? '').slice(0, 1500), parts });
+  sheet({ title: 'ما نزل التعديل', body: [h('p', {}, 'شغلك محفوظ وما ضاع شي.'), step(1, 'خل الـAI يصلّحه', btn('انسخ السبب للـAI', () => { remember(ctx); copy(text); }, 'main'), openAi()), step(2, 'الصق الرد', pasteBox(ctx))] });
+}
+function english({ page, texts }) {
+  const want = new Set(texts.map(norm)), L = currentLayer(), parts = textParts(L.doc.querySelector('#main'), L, page).filter((p) => want.has(norm(p.text))).slice(0, MAX).map((p, i) => ({ ...p, n: String(i + 1), lock: false }));
+  if (!parts.length) { toast('هذي يكتبها المسؤول عن الموقع.'); return; }
+  const ctx = { kind: 'en', page, parts, sections: [] }; remember(ctx); copy(englishPrompt({ page: nameOf(page), parts }));
+  sheet({ title: 'الإنجليزي', body: [step(1, 'الصقه في الـAI حقك', h('p', { class: 'st-why' }, `انتسخ ${count(parts.length, 'مكان', 'مكانين', 'أماكن')}.`), openAi()), step(2, 'الصق الرد', pasteBox(ctx))] });
+}
+
+export function start() {
+  addButton('bar', { id: 'ai', label: 'للـAI', order: 20, when: (r) => r.mine && !r.locked && r.t !== 'image' && !r.auto, run: (r) => aiSheet(r) });
+  addButton('more', { id: 'aifile', label: 'شغل كبير مع الـAI', order: 30, run: bigWork });
+  on('ai:english', english); on('place', sit); on('page', () => { drawFound(); }); on('drafts', () => drawFound());
+  on('leave', () => { if (rev && !rev.moving) stop(); });
+  on('open', () => { const c = sent(); if (c && c.kind !== 'check' && c.kind !== 'visit') toast('عندك رد من الـAI؟', { label: 'الصقه', run: () => sheet({ title: 'الصق رد الـAI', body: pasteBox(c) }) }); });
+  // الخادم رفض التعديل أو البناء ما مشى: نفس الزر
+  on('refused', ({ edit, error }) => setTimeout(() => toast(why(error), { label: 'انسخ السبب للـAI', run: () => failed({ page: edit.page, reason: error.error, drafts: [edit] }) })));
+  let told = new Set(keep.get('told') ?? []);
+  on('state', () => { const b = S.batches.find((x) => x.by === S.me.id && x.state === 'fail' && !told.has(x.id)); if (!b) return; told.add(b.id); keep.set('told', [...told].slice(-30)); failed({ page: b.page, reason: b.why }); });
+}
