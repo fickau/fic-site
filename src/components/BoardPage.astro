@@ -24,7 +24,7 @@ const tier = (await getCollection('membership')).map((m) => m.data).find((t) => 
             <li id={anchor('p', m.name)}>
               <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">
                 <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}</span>
-                <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b></span>
+                <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b>{m.bio && <span class="lx-cv">اقرأ السيرة</span>}</span>
               </button>
             </li>
           ))}
