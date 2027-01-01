@@ -63,5 +63,6 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
 <style>
   /* سطر واحد فقط، حتى تبقى أول صفحة من البحث في أول شاشة على الجوال */
   .kn-sum { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  @media (max-width: 600px) { :global(html[lang] main:has(.rd) .pagehead) .kn-sum { font-size: .85rem; } }
   @media (min-width: 1100px) { .kn-sum { display: none; } }
 </style>
