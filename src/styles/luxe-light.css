@@ -70,7 +70,8 @@ html.look-luxe:not(.dm) .lx-jump a { color: var(--emerald); } html.look-luxe:not
 
 /* رأس كل صفحة لوح بأخضر النادي: الصورة تذوب في الأخضر بدل الأبيض (كان يطلع بينهما رمادي)، والعنوان أبيض. الطباعة تبقى على ورق أبيض */
 @media screen {
-  html.look-luxe:not(.dm) .site :is(.lx-ahero, .pagehead) { --lx-fg: var(--white); --lx-fg2: color-mix(in srgb, var(--pastel) 35%, var(--white)); --lx-ac: var(--citrus); --lx-ln: rgba(255, 255, 255, .28); background: var(--lx-hero); color: var(--white); }
+  /* !important: في الصفحات التي فيها حشد الأعضاء (من نحن، الفريق) يكتب luxe.js ألوان الكلام على القسم نفسه، فكان العنوان يطلع أخضر غامقًا على الأخضر */
+  html.look-luxe:not(.dm) .site :is(.lx-ahero, .pagehead) { --lx-fg: var(--white) !important; --lx-fg2: color-mix(in srgb, var(--pastel) 35%, var(--white)) !important; --lx-ac: var(--citrus) !important; --lx-ln: rgba(255, 255, 255, .28); background: var(--lx-hero); color: var(--white); }
   html.look-luxe:not(.dm) .site .pagehead .rise { opacity: .6; }
 }
 
