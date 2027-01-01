@@ -19,7 +19,7 @@ const base = process.env.SITE_URL ? pageUrl('verify', Astro.site) : '';
 <Base title="إصدار الشهادات" description="صفحة خاصة بمسؤولي الشهادات في نادي التمويل والاستثمار، تُصدر رموز الشهادات وتحفظ سجلها." noindex>
   <PageHead text="إصدار الشهادات" stretched="إصـــدار الشهـــادات" lead="للمسؤولين عن الشهادات في النادي فقط." />
   <section class="band"><div class="wrap" data-ct data-base={base}>
-    <form class="ct-l" data-login><label for="ct-key">رمز الدخول</label><input id="ct-key" type="password" autocomplete="current-password" required /><button class="btn" type="submit">ادخل</button><p class="ct-e" role="alert" hidden></p><p class="ct-s">هو رمز صفحة طلبات التسجيل نفسه. وللتحقق من شهادة افتح <a href={page('verify', Astro.url.pathname)}>صفحة التحقق</a>.</p></form>
+    <form class="ct-l" data-login><label for="ct-key">رمز الدخول</label><input id="ct-key" type="password" autocomplete="current-password" required /><button class="btn" type="submit">ادخل</button><p class="ct-e" role="alert" hidden></p><p class="ct-s">تحصل على الرمز من مالك الموقع. وللتحقق من شهادة افتح <a href={page('verify', Astro.url.pathname)}>صفحة التحقق</a>.</p></form>
 
     <div data-in hidden class="ct-in">
       <form class="ct-f" data-new novalidate>
@@ -34,6 +34,7 @@ const base = process.env.SITE_URL ? pageUrl('verify', Astro.site) : '';
           <p class="ct-i" data-hours hidden><label for="ct-hours">الساعات التدريبية</label><input id="ct-hours" name="hours" type="number" min="0.5" max="1000" step="0.5" inputmode="decimal" /></p>
         </div>
         <p class="ct-i"><label for="ct-names">الأسماء</label><textarea id="ct-names" name="names" rows="8" aria-describedby="ct-n"></textarea><small id="ct-n" data-count>اسم في كل سطر، كما سيُكتب على الشهادة.</small></p>
+        <div class="ct-w" data-twice role="group" aria-labelledby="ct-tw" tabindex="-1" hidden><h3 id="ct-tw">أسماء مكررة في القائمة</h3><p>لم تصدر أي شهادة بعد. اختر لكل اسم، ثم اضغط «أصدر الشهادات».</p><div data-list></div></div>
         <p class="ct-e" role="alert" hidden></p>
         <p><button class="btn" type="submit">أصدر الشهادات</button></p>
       </form>
@@ -75,6 +76,7 @@ const base = process.env.SITE_URL ? pageUrl('verify', Astro.site) : '';
   .ct-f { display: grid; gap: 1.25rem; max-width: 46rem; } .ct-f fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .ct-f legend, .ct-i label, .ct-q span { padding: 0; font-weight: 700; margin-bottom: .4rem; } .ct-i { display: grid; } .ct-i small { color: var(--muted); font-size: .9375rem; font-weight: 400; } .ct-i > small { margin-top: .35rem; } .ct-i textarea { line-height: 1.9; resize: vertical; }
   .ct-k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; } .ct-k label { position: relative; display: flex; align-items: center; gap: .75rem; padding: .6rem .8rem; min-height: 4rem; background: var(--mint); border: 2px solid transparent; border-radius: 10px; cursor: pointer; line-height: 1.45; font-weight: 700; } .ct-k input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
   .ct-k b { font: 800 1.75rem/1 var(--latin); min-width: 1.6rem; text-align: center; color: var(--link); } .ct-k small { display: block; font-weight: 400; } .ct-k label:has(:checked) { background: var(--emerald); border-color: var(--citrus); color: var(--white); } .ct-k label:has(:checked) b { color: var(--citrus); } .ct-k label:has(:focus-visible) { outline: 3px solid var(--citrus); outline-offset: 2px; }
+  .ct-w { display: grid; gap: .75rem; padding: 1.1rem; border: 2px solid var(--down); border-radius: 10px; } .ct-w h3 { margin: 0; font-size: 1.125rem; color: var(--down); } .ct-w :global(fieldset) { margin: 0; padding: .6rem 0 0; border: 0; border-top: 1px solid var(--line); min-width: 0; } .ct-w :global(fieldset + fieldset) { margin-top: .6rem; } .ct-w :global(legend) { float: inline-start; width: 100%; padding: 0; } .ct-w :global(label) { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; clear: both; cursor: pointer; } .ct-w :global(input) { width: 1.25rem; height: 1.25rem; accent-color: var(--green); }
   .ct-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.25rem; align-items: end; }
   .ct-b { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1rem; } .ct-q { display: grid; flex: 1 1 16rem; max-width: 26rem; } .ct-d { font-weight: 700; font-size: 1.125rem; }
   .ct-t, .tablebox :global(button) { font: inherit; font-weight: 500; color: var(--link); background: none; border: 0; padding: .5rem .25rem; min-height: 2.75rem; cursor: pointer; text-decoration: underline; text-underline-offset: .25em; } .tablebox :global(button + button) { margin-inline-start: .6rem; }

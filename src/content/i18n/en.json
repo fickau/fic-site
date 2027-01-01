@@ -6655,6 +6655,14 @@
   {
    "ar": "جارٍ التحقق…",
    "en": "Verifying…"
+  },
+  {
+   "ar": "قارن الاسم والسبب والتاريخ بالمكتوب على الشهادة التي معك.",
+   "en": "Compare the name, the award reason and the date with the certificate you have."
+  },
+  {
+   "ar": "إن اختلف شيء فلا تعتمد عليها، وراسل النادي:",
+   "en": "If anything differs, do not rely on it, and email the club:"
   }
  ]
 }

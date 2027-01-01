@@ -2,13 +2,15 @@
 //   POST /api/join      يستقبل طلب عضوية من صفحة العضويات ويحفظه.
 //   GET  /api/requests  يعرض الطلبات للمسؤول (صفحة /requests)، ويحتاج الرمز السري ADMIN_KEY.
 //   GET  /api/verify?c= يقول للزائر هل رمز الشهادة صحيح (صفحة /verify). رمز كامل واحد كل مرة، وما فيه طريقة تعرض القائمة.
-// سجل الشهادات (صفحة /certificates)، وكلها تحتاج نفس الرمز السري ADMIN_KEY:
+// سجل الشهادات (صفحة /certificates). رمزه السري CERTS_KEY لو انضبط، وإلا نفس ADMIN_KEY:
 //   GET  /api/certs         السجل كامل.
-//   POST /api/certs         إصدار دفعة: { kind, reason, day, until, hours, names }.
+//   POST /api/certs         إصدار دفعة: { kind, reason, day, until, hours, names }. اسم مكرر في القائمة يوقفها لين يقرر المُصدر:
+//                           many أسماء أصحابها أشخاص مختلفون، وonce أسماء تكررت بالغلط.
 //   POST /api/certs/rename  تصحيح اسم: { code, name }. الرمز نفسه يبقى.
 //   POST /api/certs/revoke  إلغاء شهادة: { code }. السطر يبقى في السجل، فرمزه ما ينصدر مرة ثانية.
 // الرمز ينحط في لوحة Cloudflare: Workers > fic-kau > Settings > Variables and Secrets. ما ينكتب هنا أبدًا، المستودع عام.
 // لو الرمز ما انحط، عرض الطلبات وإصدار الشهادات مقفلة، والتسجيل والتحقق يشتغلون عادي.
+// CERTS_KEY اختياري، لمن يصدر الشهادات ولا يحق له يشوف بيانات المتقدمين: يفتح الشهادات فقط، ووقتها ADMIN_KEY يفتح الطلبات فقط.
 // التخزين: Durable Object بقاعدة SQLite. كل نسخة معاينة لها تخزين منفصل، فالتجارب ما تختلط بالطلبات الحقيقية.
 import { DurableObject } from 'cloudflare:workers';
 import { KINDS, newCode, readCode } from '../src/lib/cert.js';
@@ -37,16 +39,19 @@ export function clean(b) {
 
 const MAX_NAMES = 500;
 const isDay = (s) => { const d = new Date(s + 'T00:00:00Z'); return /^20\d\d-\d\d-\d\d$/.test(s) && !isNaN(d) && d.toISOString().slice(0, 10) === s; };
-// اسم على الشهادة: يشيل الترقيم أول السطر («1. » أو «٢- »)، ويرفض الرقم الطويل والبريد حتى ما يظهر رقم جامعي أو جوال لأحد.
+// كلام الشهادة يظهر للعامة: تنشال الحروف المخفية (تجي مع النسخ من واتساب)، فالاسم نفسه ما يصير اسمين.
+const plain = (s, n) => text(digits(s).normalize('NFC').replace(/[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, ''), n);
+// اسم على الشهادة: يشيل الترقيم أول السطر («1. » أو «٢- »)، ويرفض 4 أرقام فأكثر والبريد حتى ما يظهر رقم جامعي أو جوال لأحد.
 function certName(s) {
-  const v = text(digits(s).replace(/^\s*(?:\d{1,3}\s*[-.)ـ–:]+|\d{1,3}\s+|[-•*–]+)\s*/, ''), 1000);
-  return v.length <= 100 && /\p{L}{2,}/u.test(v) && !/\d{4,}|@/.test(v) ? v : null;
+  const v = plain(plain(s, 1000).replace(/^\s*(?:\d{1,3}\s*[-.)ـ–:]+|\d{1,3}\s+|[-•*–]+)\s*/, ''), 1000);
+  return v.length <= 100 && /\p{L}{2,}/u.test(v) && v.replace(/\D/g, '').length < 4 && !v.includes('@') ? v : null;
 }
 // دفعة شهادات: يرجّعها نظيفة، أو اسم أول خانة فيها خطأ (ومعها السطر لو الخطأ في اسم).
 function cleanCerts(b) {
-  const reason = text(b.reason, 1000), day = String(b.day ?? ''), until = String(b.until ?? ''), hours = b.kind === 'C' ? Number(digits(b.hours)) : 0;
+  const reason = plain(b.reason, 1000), day = String(b.day ?? ''), until = String(b.until ?? ''), hours = b.kind === 'C' ? Number(digits(b.hours)) : 0;
   if (!Object.hasOwn(KINDS, String(b.kind))) return { bad: 'kind' };
-  if (reason.length < 2 || reason.length > 200) return { bad: 'reason' };
+  // رقم من 7 خانات أو جوال مفرّق أو بريد. والسنوات مثل 2026-2027 مقبولة
+  if (reason.length < 2 || reason.length > 200 || /\d{7,}|@|(?<!\d)(?:\+?966[\s-]?|0)?5\d(?:[\s-]?\d){7}/.test(reason)) return { bad: 'reason' };
   if (!isDay(day)) return { bad: 'day' };
   if (until && (!isDay(until) || until < day)) return { bad: 'until' };
   if (b.kind === 'C' && !(hours > 0 && hours <= 1000 && hours * 2 % 1 === 0)) return { bad: 'hours' };
@@ -54,7 +59,8 @@ function cleanCerts(b) {
   if (!lines.length || lines.length > MAX_NAMES) return { bad: 'names' };
   const wrong = lines.find((x) => !certName(x));
   if (wrong) return { bad: 'names', line: text(wrong, 100) };
-  return { row: { kind: b.kind, reason, day, until: until === day ? '' : until, hours }, names: lines.map(certName) };
+  const set = (x) => Array.isArray(x) ? x.slice(0, MAX_NAMES).map(certName) : [];
+  return { row: { kind: b.kind, reason, day, until: until === day ? '' : until, hours }, names: lines.map(certName), many: set(b.many), once: set(b.once) };
 }
 
 export class Requests extends DurableObject {
@@ -63,7 +69,7 @@ export class Requests extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, name TEXT NOT NULL, uid TEXT NOT NULL, phone TEXT NOT NULL,
       email TEXT NOT NULL, major TEXT NOT NULL, unit TEXT NOT NULL, src TEXT NOT NULL, page TEXT NOT NULL, trial INTEGER NOT NULL DEFAULT 0)`);
-    // سجل الشهادات. was: الاسم قبل أول تصحيح. revoked: وقت الإلغاء، وفاضي يعني سارية. ولا سطر ينحذف منه.
+    // سجل الشهادات. was: كل الأسماء قبل التصحيح، اسم في كل سطر. revoked: وقت الإلغاء، وفاضي يعني سارية. ولا سطر ينحذف منه.
     this.sql.exec(`CREATE TABLE IF NOT EXISTS certs (code TEXT PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, reason TEXT NOT NULL, day TEXT NOT NULL,
       until TEXT NOT NULL DEFAULT '', hours REAL NOT NULL DEFAULT 0, was TEXT NOT NULL DEFAULT '', revoked TEXT NOT NULL DEFAULT '')`);
     this.hits = new Map();
@@ -83,30 +89,43 @@ export class Requests extends DurableObject {
   guard(ip) { return this.allow('admin:' + ip); }
   list() { return this.sql.exec('SELECT * FROM requests ORDER BY id DESC LIMIT 10000').toArray(); }
 
-  // التحقق: 15 رمزًا غير موجود في الدقيقة من نفس الشبكة، وبعدها تقفل عليها حتى للرمز الصحيح، عشان ما أحد يخمّن.
-  // والرمز الصحيح ما ينحسب خطأ، فقاعة كاملة على شبكة الجامعة تتحقق من شهاداتها عادي (240 في الدقيقة).
+  // حد التخمين بالرموز غير الموجودة: 60 في الدقيقة لكل متصفح على الشبكة (بعدها ينقفل هو وحده حتى للرمز الصحيح)، و300 للشبكة كلها.
+  // كذا من يعبث على شبكة الجامعة ما يقفل التحقق على غيره، والرمز الصحيح ما ينحسب خطأ أبدًا.
   // العدّ في الذاكرة ويتصفّر لو الخادم خمل ثواني. الحماية الأساسية طول الرمز: 852 مليار احتمال لكل حرف نوع.
-  find(code, ip) {
-    const now = Date.now(), k = 'miss:' + ip, miss = (this.hits.get(k) ?? []).filter((t) => now - t < 60000);
-    if (miss.length >= 15 || !this.allow('see:' + ip, 240)) return { slow: true };
+  find(code, ip, browser) {
+    const now = Date.now(), keys = ['miss:' + ip + ' ' + browser, 'miss:' + ip], miss = keys.map((k) => (this.hits.get(k) ?? []).filter((t) => now - t < 60000));
+    if (miss[0].length >= 60 || miss[1].length >= 300 || !this.allow('see:' + ip, 1200)) return { slow: true };
     const r = this.sql.exec('SELECT code,kind,name,reason,day,until,hours,revoked FROM certs WHERE code=?', code).toArray()[0];
-    if (!r) { this.hits.set(k, [...miss, now]); return { status: 'none', code }; }
+    if (!r) { keys.forEach((k, i) => this.hits.set(k, [...miss[i], now])); return { status: 'none', code }; }
     if (r.revoked) return { status: 'revoked', code };
     delete r.revoked; return { status: 'valid', ...r };
   }
   certs() { return this.sql.exec('SELECT * FROM certs ORDER BY at DESC, rowid LIMIT 20000').toArray(); }
-  // نفس الاسم بنفس النوع والسبب والتاريخ يرجع له رمزه القديم: إعادة الطباعة ما تطلع رمزًا ثانيًا، وتكرار الضغط ما يكرر الشهادات.
-  issue(c, names) {
-    const at = new Date().toISOString();
-    const has = new Map(this.sql.exec("SELECT code,name FROM certs WHERE kind=? AND reason=? AND day=? AND until=? AND hours=? AND revoked=''", c.kind, c.reason, c.day, c.until, c.hours).toArray().map((r) => [r.name, r.code]));
-    return this.ctx.storage.transactionSync(() => names.map((name) => {
-      if (has.has(name)) return { code: has.get(name), name, old: true };
-      let code; do code = newCode(c.kind); while (this.sql.exec('SELECT 1 FROM certs WHERE code=?', code).toArray().length);
-      this.sql.exec('INSERT INTO certs (code,at,kind,name,reason,day,until,hours) VALUES (?,?,?,?,?,?,?,?)', code, at, c.kind, name, c.reason, c.day, c.until, c.hours);
-      has.set(name, code); return { code, name };
+  // نفس الاسم بنفس النوع والسبب والتاريخ يرجع له رمزه القديم، حتى لو تصحّح اسمه بعدها: إعادة لصق القائمة ما تطلع رمزًا ثانيًا.
+  // واسم تكرر في القائمة أكثر من شهاداته الموجودة يرجع في twice بلا أي إصدار، لين يقول المُصدر: أشخاص مختلفون (many) أو تكرار (once).
+  issue(c, names, many, once) {
+    const at = new Date().toISOString(), has = new Map(), count = new Map(), rows = new Map();
+    const add = (name, r) => has.set(name, [...(has.get(name) ?? []), r]);
+    const old = this.sql.exec("SELECT code,name,was FROM certs WHERE kind=? AND reason=? AND day=? AND until=? AND hours=? AND revoked='' ORDER BY at,rowid", c.kind, c.reason, c.day, c.until, c.hours).toArray();
+    old.forEach((r) => add(r.name, r)); old.forEach((r) => r.was.split('\n').filter(Boolean).forEach((w) => add(w, r)));
+    names.forEach((n) => count.set(n, (count.get(n) ?? 0) + 1));
+    const twice = [...count].filter(([name, n]) => n > 1 && (has.get(name) ?? []).length < n && !many.includes(name) && !once.includes(name)).map(([name, n]) => ({ name, n }));
+    if (twice.length) return { twice };
+    this.ctx.storage.transactionSync(() => [...count].forEach(([name, n]) => {
+      for (let i = 0; i < (once.includes(name) ? 1 : n); i++) {
+        const r = has.get(name)?.[i]; if (r) { rows.set(r.code, { code: r.code, name: r.name, old: true, ...(r.name !== name && { from: name }) }); continue; }
+        let code; do code = newCode(c.kind); while (this.sql.exec('SELECT 1 FROM certs WHERE code=?', code).toArray().length);
+        this.sql.exec('INSERT INTO certs (code,at,kind,name,reason,day,until,hours) VALUES (?,?,?,?,?,?,?,?)', code, at, c.kind, name, c.reason, c.day, c.until, c.hours);
+        rows.set(code, { code, name });
+      }
     }));
+    return { rows: [...rows.values()] };
   }
-  rename(code, name) { return this.sql.exec("UPDATE certs SET was=CASE was WHEN '' THEN name ELSE was END, name=? WHERE code=? AND revoked='' RETURNING *", name, code).toArray()[0] ?? null; }
+  rename(code, name) {
+    const r = this.sql.exec("SELECT * FROM certs WHERE code=? AND revoked=''", code).toArray()[0]; if (!r || r.name === name) return r ?? null;
+    const was = [...new Set([...r.was.split('\n'), r.name])].filter((x) => x && x !== name).join('\n');
+    return this.sql.exec('UPDATE certs SET was=?, name=? WHERE code=? RETURNING *', was, name, code).one();
+  }
   revoke(code) { return this.sql.exec("UPDATE certs SET revoked=? WHERE code=? AND revoked='' RETURNING *", new Date().toISOString(), code).toArray()[0] ?? null; }
 }
 
@@ -116,12 +135,15 @@ async function same(a, b) { // مقارنة الرمز بلا تسريب توق�
   const [x, y] = await Promise.all([h(a), h(b)]); return crypto.subtle.timingSafeEqual(x, y);
 }
 
+// موقع ثاني يرسل من متصفح الزائر (صورة مخفية مثلًا): نرفضه قبل ما ينحسب على شبكته
+const foreign = (req) => !['same-origin', 'none', null].includes(req.headers.get('sec-fetch-site'));
 // بوابة المسؤول: ترجّع رد الرفض، أو null لو الرمز السري صحيح
-async function locked(req, env, store, ip) {
-  if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 12) return json({ error: 'closed' }, 503);
-  if (!(await store.guard(ip))) return json({ error: 'slow' }, 429);
+async function locked(req, secret, store, ip) {
+  if (!secret || secret.length < 12) return json({ error: 'closed' }, 503);
+  if (foreign(req)) return json({ error: 'origin' }, 403);
+  if (!(await store.guard(net(ip)))) return json({ error: 'slow' }, 429);
   const key = (req.headers.get('authorization') ?? '').replace(/^Bearer /, '');
-  return (await same(key, env.ADMIN_KEY)) ? null : json({ error: 'key' }, 401);
+  return (await same(key, secret)) ? null : json({ error: 'key' }, 401);
 }
 // عنوان IPv6 المنزلي الواحد فيه ملايين العناوين، فالحد على أول أربع خانات منه
 const net = (ip) => { if (!ip.includes(':')) return ip; const [a, b = []] = ip.split('::').map((x) => x.split(':').filter(Boolean)); return [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b].slice(0, 4).join(':'); };
@@ -145,16 +167,17 @@ export default {
       return r.slow ? json({ error: 'slow' }, 429) : json({ ok: true, id: r.id });
     }
     if (url.pathname === '/api/requests' && req.method === 'GET') {
-      return (await locked(req, env, store, ip)) ?? json({ rows: await store.list() });
+      return (await locked(req, env.ADMIN_KEY, store, ip)) ?? json({ rows: await store.list() });
     }
     if (url.pathname === '/api/verify' && req.method === 'GET') {
+      if (foreign(req)) return json({ error: 'origin' }, 403);
       const c = readCode(url.searchParams.get('c'));
       if (c.bad) return json({ error: 'code', why: c.bad, n: c.n, at: c.at }, 422);
-      const r = await store.find(c.code, net(ip));
+      const r = await store.find(c.code, net(ip), (req.headers.get('user-agent') ?? '').slice(0, 200));
       return r.slow ? json({ error: 'slow' }, 429) : json(r);
     }
     if (/^\/api\/certs(\/rename|\/revoke)?$/.test(url.pathname)) {
-      const no = await locked(req, env, store, ip); if (no) return no;
+      const no = await locked(req, env.CERTS_KEY || env.ADMIN_KEY, store, ip); if (no) return no;
       if (url.pathname === '/api/certs' && req.method === 'GET') return json({ rows: await store.certs() });
       if (req.method !== 'POST') return json({ error: 'not found' }, 404);
       if (+(req.headers.get('content-length') ?? 0) > 300000) return json({ error: 'type' }, 415);
@@ -162,7 +185,8 @@ export default {
       if (!b || typeof b !== 'object') return json({ error: 'json' }, 400);
       if (url.pathname === '/api/certs') {
         const c = cleanCerts(b); if (c.bad) return json({ error: 'field', field: c.bad, line: c.line }, 422);
-        return json({ rows: await store.issue(c.row, c.names) });
+        const r = await store.issue(c.row, c.names, c.many, c.once);
+        return r.twice ? json({ error: 'twice', names: r.twice }, 409) : json(r);
       }
       const { code } = readCode(b.code), name = certName(b.name ?? '');
       if (url.pathname.endsWith('/rename') && !name) return json({ error: 'field', field: 'name' }, 422);
