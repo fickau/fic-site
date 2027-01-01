@@ -11,7 +11,7 @@ const signup = (await getEntry('site', 'index'))?.data.newsletterSignupUrl;
 const issues = (await getCollection('newsletter')).map((e) => e.data).sort((a, b) => +b.date - +a.date || b.issue - a.issue);
 const [last, ...past] = issues;
 ---
-<Base progress title="النشرة الأسبوعية" description="النشرة الأسبوعية لنادي التمويل والاستثمار: قراءة تعليمية لأسواق المال كل أسبوع.">
+<Base progress title="النشرة الأسبوعية" description="النشرة التي يعدّها نادي التمويل والاستثمار بجامعة الملك عبدالعزيز لشرح أسواق المال للمبتدئ.">
   <PageHead text="النشرة الأسبوعية" stretched="النشـــرة الأسبوعيـــة">
     <p>{last ? `${last.title}، ${arDate(last.date)}` : 'قراءة تعليمية أسبوعية لحركة السوق، بلغة تناسب المبتدئ.'}</p>
   </PageHead>

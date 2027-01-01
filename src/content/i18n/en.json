@@ -149,6 +149,14 @@
    "en": "Newsletter"
   },
   {
+   "ar": "آخر نشرة",
+   "en": "Latest newsletter"
+  },
+  {
+   "ar": "نشرة بتاريخ {}. الأسعار فيها ليست أسعار اليوم.",
+   "en": "Newsletter dated {1}. The prices in it are not today's prices."
+  },
+  {
    "ar": "العضويات",
    "en": "Membership"
   },
@@ -6209,8 +6217,8 @@
    "en": "Full screen: The market retreats and the Fed complicates the picture"
   },
   {
-   "ar": "النشرة الأسبوعية لنادي التمويل والاستثمار: قراءة تعليمية لأسواق المال كل أسبوع.",
-   "en": "The weekly newsletter of the Finance & Investment Club: an educational look at the financial markets every week."
+   "ar": "النشرة التي يعدّها نادي التمويل والاستثمار بجامعة الملك عبدالعزيز لشرح أسواق المال للمبتدئ.",
+   "en": "The newsletter the Finance & Investment Club at King Abdulaziz University prepares to explain financial markets to beginners."
   },
   {
    "ar": "السوق يتراجع والفيدرالي يُعقّد المشهد، {}",

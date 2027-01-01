@@ -5,9 +5,13 @@ import type { CollectionEntry } from 'astro:content';
 import ShareBar from './ShareBar.astro';
 import Reader from './Reader.astro';
 import Also from './Also.astro';
-import { arDate } from '../lib/format';
+import { arDate, iso, todayRiyadh } from '../lib/format';
 interface Props { n: CollectionEntry<'newsletter'>['data'] }
 const { n } = Astro.props;
+// نشرة عمرها أكثر من 14 يومًا (نفس مدة شريط المؤشرات، Market.astro): سطر فوق الأرقام يقول إنها ليست أسعار اليوم.
+// الموقع ثابت، فالسكربت الصغير تحت يظهره لو مرّت المدة قبل البناء التالي.
+const FRESH = 14;
+const old = (+todayRiyadh() - +n.date) / 864e5 > FRESH;
 const isNum = (c: string) => /^[+\-−]?[\d.,$]+[%BKM]?$/.test(c.trim());
 const tone = (c: string) => (/^[-−]/.test(c.trim()) ? 'neg' : /^\+/.test(c.trim()) ? 'pos' : '');
 const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
@@ -21,6 +25,13 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
 
 <section class="band">
   <div class="wrap stack light">
+    <p class="note" data-nl-old={iso(n.date)} data-fresh={FRESH} hidden={!old}>نشرة بتاريخ {arDate(n.date)}. الأسعار فيها ليست أسعار اليوم.</p>
+    <script is:inline>
+      (function () {
+        var el = document.querySelector('[data-nl-old]');
+        if (el && (Date.now() + 3 * 3600 * 1000 - Date.parse(el.getAttribute('data-nl-old') + 'T00:00:00Z')) / 864e5 > +el.getAttribute('data-fresh') + 1) el.hidden = false;
+      })();
+    </script>
     <ul class="stats" data-ar="note">
       {n.stats.map((s) => (
         <li>
