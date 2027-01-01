@@ -1,0 +1,120 @@
+---
+// التحقق من الشهادة (طلب رئيس النادي، 1 يناير 2027): الزائر يكتب رمز الشهادة، أو يفتح الصفحة من الباركود المطبوع عليها (/verify?c=الرمز)، فيعرف هل صدرت من النادي.
+// السجل عند الخادم (worker/index.js) وليس في المستودع. الإصدار من src/pages/certificates.astro، والرموز والأنواع في src/lib/cert.js.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import { KINDS } from '../lib/cert.js';
+import { CLUB_EMAIL } from '../lib/club';
+import { asset } from '../lib/url';
+import verifyJs from '../scripts/verify.js?raw';
+const path = Astro.url.pathname;
+const names = JSON.stringify(Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v.name])));
+const mail = `mailto:${CLUB_EMAIL}`;
+---
+<Base title="التحقق من الشهادة" description="اكتب رمز الشهادة لتتأكد أنها صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز." shareLine="تأكد أن الشهادة صادرة عن النادي">
+  <PageHead text="التحقق من الشهادة" stretched="التحقـــق من الشهـــادة" lead="اكتب رمز الشهادة لتتأكد أنها صادرة عن النادي." />
+  <section class="band">
+    <div class="wrap">
+      <div class="vf" data-vf>
+        <form class="vf-f" data-form novalidate>
+          <label for="vf-c">رمز الشهادة</label>
+          <p class="vf-e" id="vf-e" role="alert" hidden></p>
+          <div class="vf-row">
+            <input id="vf-c" name="c" type="text" dir="ltr" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" maxlength="300" aria-describedby="vf-e vf-h" />
+            <button class="btn" type="submit">تحقق</button>
+          </div>
+          <p class="vf-h" id="vf-h">تُقبل الحروف الصغيرة والكبيرة، مع الشرطات أو بدونها.</p>
+          <noscript><p class="note">يحتاج التحقق إلى تفعيل الجافاسكربت في متصفحك، أو راسل النادي برمز الشهادة على <span dir="ltr">{CLUB_EMAIL}</span></p></noscript>
+        </form>
+
+        <div class="vf-o" data-out>
+          <div class="vf-how" data-how>
+            <h2>أين أجد الرمز؟</h2>
+            <p>مكتوب أسفل الشهادة، ويتكوّن من حرف يدل على نوعها ثم ثماني خانات.</p>
+            <div class="vf-x" dir="ltr" role="img" aria-label="مثال على شكل الرمز: T-K7QX-4M9P">
+              <span class="k"><b>T</b><small dir="rtl">حرف النوع</small></span><i>-</i><span><b>K7QX-4M9P</b><small dir="rtl">ثماني خانات، مثال للتوضيح</small></span>
+            </div>
+            <p>لا يُستخدم في الرمز <bdi dir="ltr">0 O 1 I L</bdi> حتى لا تلتبس الخانات.</p>
+          </div>
+
+          <article class="vf-c ok" data-r="valid" aria-labelledby="vf-ok" hidden>
+            <header><Icon name="check" /><div><h2 id="vf-ok" tabindex="-1">شهادة صحيحة</h2><p>صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز</p></div><img src={asset('brand/arrow_mark_white.png', path)} alt="" width="256" height="147" /></header>
+            <div class="b">
+              <p class="nm"><bdi data-f="name"></bdi></p>
+              <dl>
+                <div><dt>نوع الشهادة</dt><dd data-f="kind"></dd></div>
+                <div><dt>السبب</dt><dd><bdi data-f="reason"></bdi></dd></div>
+                <div><dt>التاريخ</dt><dd data-f="day"></dd></div>
+                <div data-hours><dt>الساعات التدريبية</dt><dd data-f="hours"></dd></div>
+                <div><dt>رمز الشهادة</dt><dd><bdi class="cd" dir="ltr" data-f="code"></bdi></dd></div>
+              </dl>
+              <section class="li" aria-labelledby="vf-li">
+                <h3 id="vf-li">لإضافتها في لينكدإن</h3>
+                <p><span><b dir="ltr" lang="en">Credential ID</b><bdi dir="ltr" data-f="code"></bdi></span><button type="button" data-copy="code" aria-label="انسخ رمز الشهادة">انسخ</button></p>
+                <p><span><b dir="ltr" lang="en">Credential URL</b><bdi dir="ltr" data-f="link"></bdi></span><button type="button" data-copy="link" aria-label="انسخ رابط الشهادة">انسخ</button></p>
+              </section>
+            </div>
+          </article>
+
+          <article class="vf-c no" data-r="revoked" aria-labelledby="vf-no" hidden>
+            <header><Icon name="ban" /><div><h2 id="vf-no" tabindex="-1">شهادة ملغاة</h2><p><bdi class="cd" dir="ltr" data-f="code"></bdi></p></div></header>
+            <div class="b"><p>أصدر النادي شهادة بهذا الرمز ثم ألغاها، فلا يُعتمد عليها.</p><p>للاستفسار: <a href={mail} dir="ltr">{CLUB_EMAIL}</a></p></div>
+          </article>
+
+          <article class="vf-c un" data-r="none" aria-labelledby="vf-un" hidden>
+            <header><Icon name="search" /><div><h2 id="vf-un" tabindex="-1">لم نجد هذا الرمز</h2><p><bdi class="cd" dir="ltr" data-f="code"></bdi></p></div></header>
+            <div class="b"><p>لا توجد في سجل النادي شهادة بهذا الرمز. قارنه بالمكتوب على الشهادة حرفًا حرفًا، ثم أعد المحاولة.</p><p>إن كان مطابقًا فراسل النادي: <a href={mail} dir="ltr">{CLUB_EMAIL}</a></p></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script is:inline set:html={`var ficKinds=${names};\n${verifyJs}`}></script>
+</Base>
+
+<style>
+  .vf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .vf [hidden] { display: none !important; }
+  .vf-f { display: grid; gap: .75rem; }
+  .vf-f label { font-weight: 700; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem); color: var(--head); line-height: 1.5; }
+  .vf-row { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .vf-f input { flex: 1 1 13rem; min-width: 0; min-height: 3.5rem; padding: 0 1rem; font-family: var(--latin); font-weight: 600; font-size: 1.25rem; letter-spacing: .04em; text-transform: uppercase; text-align: left; color: var(--ink); background: var(--card); border: 2px solid var(--muted); border-radius: 10px; }
+  .vf-f input[aria-invalid="true"] { border-color: var(--down); }
+  .vf-f .btn { min-height: 3.5rem; font: inherit; font-weight: 700; cursor: pointer; }
+  .vf-f p { margin: 0; } .vf-h { color: var(--muted); font-size: 1rem; }
+  .vf-e { color: var(--down); font-weight: 500; }
+
+  .vf-o { min-width: 0; }
+  .vf-how { display: grid; gap: 1rem; } .vf-how p { margin: 0; color: var(--muted); }
+  .vf-how h2 { margin: 0; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem); font-weight: 700; line-height: 1.5; color: var(--head); }
+  .vf-x { display: flex; justify-content: center; gap: clamp(.3rem, 1.2vw, .7rem); padding: clamp(1.25rem, 4vw, 2rem) .75rem; border-radius: 12px; background: var(--emerald); color: var(--white); }
+  .vf-x :is(b, i) { font: 800 clamp(1.6rem, 1rem + 2.6vw, 2.75rem)/1.2 var(--latin); font-style: normal; }
+  .vf-x span { display: grid; justify-items: center; align-content: start; gap: .5rem; } .vf-x b { padding-bottom: .4rem; border-bottom: 2px solid currentColor; } .vf-x .k { color: var(--citrus); }
+  .vf-x small { font-size: .9375rem; line-height: 1.5; text-align: center; color: var(--white); }
+
+  /* بطاقة النتيجة: الصحيحة لوح أخضر، والملغاة لوح أحمر، وغير الموجودة بلا لوح. واللون معه أيقونة وكلمة دائمًا */
+  .vf-c { --ink: var(--lx-i); --muted: var(--lx-m); --head: var(--lx-h); --link: var(--lx-l); overflow: hidden; border-radius: 12px; background: var(--card); color: var(--ink); border: 2px solid var(--emerald); scroll-margin-top: 6.5rem; }
+  .vf-c header { display: flex; align-items: center; gap: 1rem; padding: 1.1rem clamp(1.1rem, 3vw, 1.75rem); background: var(--emerald); color: var(--white); }
+  .vf-c header :global(.ico) { flex: none; width: 2.6rem; height: 2.6rem; color: var(--citrus); } .vf-c header img { width: 3.75rem; margin-inline-start: auto; }
+  .vf-c h2 { margin: 0; font-size: clamp(1.4rem, 1.2rem + 1vw, 1.875rem); font-weight: 700; line-height: 1.45; color: inherit; } .vf-c h2:focus { outline: none; }
+  .vf-c header p { margin: 0; line-height: 1.6; }
+  .vf-c .b { display: grid; gap: 1rem; padding: clamp(1.1rem, 3vw, 1.75rem); } .vf-c .b > p { margin: 0; }
+  .vf-c .b a { display: inline-flex; align-items: center; min-height: 2.75rem; font-family: var(--latin); font-weight: 600; overflow-wrap: anywhere; }
+  .vf-c .nm { font-size: clamp(1.5rem, 1.2rem + 1.7vw, 2.25rem); font-weight: 700; line-height: 1.5; color: var(--head); overflow-wrap: anywhere; }
+  .vf-c dl { margin: 0; } .vf-c dl div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; padding-block: .7rem; border-top: 1px solid var(--line); }
+  .vf-c dt { color: var(--muted); } .vf-c dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .vf-c .cd { font-family: var(--latin); font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
+  .vf-c .li { padding: 1rem clamp(1rem, 2.5vw, 1.25rem); border-radius: 10px; background: var(--mint); } .vf-c .li h3 { margin: 0 0 .35rem; font-size: 1.0625rem; font-weight: 700; color: var(--head); }
+  .vf-c .li p { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; } .vf-c .li p + p { border-top: 1px solid var(--line); }
+  .vf-c .li span { display: grid; min-width: 0; padding-block: .5rem; justify-items: start; } .vf-c .li b { font-size: .9375rem; font-weight: 500; color: var(--muted); } .vf-c .li bdi { font-family: var(--latin); font-weight: 600; font-size: .9375rem; line-height: 1.5; overflow-wrap: anywhere; text-align: start; }
+  .vf-c .li button { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .25rem; font: inherit; font-weight: 700; color: var(--head); background: none; border: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+  .vf-c.no { border-color: var(--shut); } .vf-c.no header { background: var(--shut); } .vf-c.no header :global(.ico) { color: var(--white); }
+  .vf-c.un { border: 2px dashed var(--muted); } .vf-c.un header { background: none; color: var(--head); padding-bottom: 0; } .vf-c.un header :global(.ico) { color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .vf { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+    .vf.has .vf-o { order: -1; } /* بعد النتيجة: الشهادة أول، ثم خانة رمز ثانٍ */
+  }
+  @media (max-width: 480px) { .vf-f .btn { flex: 1 1 100%; } .vf-c dl div { grid-template-columns: minmax(0, 1fr); gap: 0; } .vf-c header img { display: none; } }
+</style>

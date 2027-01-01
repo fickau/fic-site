@@ -27,6 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
     line('العضويات', abs('membership'), 'مسارات العضوية للطلبة والخريجين والخبراء وطريقة التقديم.'),
     line('التواصل والشراكات', abs('contact'), 'للجهات الراغبة في التعاون مع النادي.'),
     line('اختبار: أين أنت على الخط؟', abs('quiz'), 'خمسة أسئلة تحدد محطة الزائر بين الوعي والازدهار.'),
+    line('التحقق من الشهادة', abs('verify'), 'يتأكد الزائر برمز الشهادة أنها صادرة عن النادي.'),
     line('English', abs('en'), 'English version of the website.'),
     ...(issues.length ? ['', '## النشرة الأسبوعية', ...issues.map((e) => line(e.data.title, abs(`newsletter/${e.data.issue}`), e.data.summary))] : []),
     ...(articles.length ? ['', '## الأبحاث والمقالات', ...articles.map((e) => line(e.data.title, abs(`knowledge/${e.id}`), e.data.summary))] : []),
