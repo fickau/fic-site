@@ -1,5 +1,5 @@
 ---
-// الألبومات: ألبوم صور لكل فعالية سابقة (قرار اجتماع 8 ديسمبر). كل بطاقة تفتح صفحة الفعالية على ألبومها.
+// الألبومات: ألبوم صور لكل فعالية سابقة (قرار اجتماع 8 ديسمبر). كل بطاقة تفتح صفحة الفعالية على ألبومها، والفعالية التي لم تصل صورها بعد تنزل آخر القائمة.
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { getCollection } from 'astro:content';
@@ -12,10 +12,12 @@ const photos = (await getCollection('photos')).map((p) => p.data).sort((a, b) =>
 // صورة حقيقية من اللقاء أولًا، وإعلانه لو ما له صور
 const cover = (e: EventItem) => photos.find((p) => p.event === e.slug)?.image ?? e.image;
 const count = (e: EventItem) => photos.filter((p) => p.event === e.slug).length;
-const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.date - +a.date);
+const past = (await loadEvents()).filter((e) => +e.date < t)
+  // التي لها صور أولًا، ثم الأحدث
+  .sort((a, b) => Number(count(b) > 0) - Number(count(a) > 0) || +b.date - +a.date);
 ---
-<Base title="الألبومات" description="صور فعاليات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ألبوم لكل فعالية.">
-  <PageHead text="الألبومات" stretched="الألبومات" lead="صور فعاليات النادي، ألبوم لكل فعالية." />
+<Base title="الألبومات" description="صور فعاليات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز. اختر فعالية لتفتح صورها.">
+  <PageHead text="الألبومات" stretched="الألبومات" lead="صور فعاليات النادي. اختر فعالية لتفتح صورها." />
   <section class="band">
     <div class="wrap">
       <div class="albs pk-albs">
@@ -26,6 +28,7 @@ const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.d
           </a>
         ))}
       </div>
+      <p class="evlinks evnext"><a class="evlink" href={page('events', path)}>كل الفعاليات القادمة والسابقة</a></p>
     </div>
   </section>
 </Base>

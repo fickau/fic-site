@@ -135,7 +135,8 @@ const record = defineCollection({
 
 const news = defineCollection({
   loader: yaml('news'),
-  schema: z.object({ title: z.string(), date: z.coerce.date(), summary: z.string(), body: z.string().optional(), image: z.string().optional() }),
+  // link: الصفحة التي يتكلم عنها الخبر (اختياري): اسم صفحة في الموقع مثل knowledge/bonus-shares-2026 أو رابط كامل. linkLabel: نص الرابط، وبدونه يُختار من نوع الصفحة (src/pages/news.astro)
+  schema: z.object({ title: z.string(), date: z.coerce.date(), summary: z.string(), body: z.string().optional(), image: z.string().optional(), link: z.string().nullish(), linkLabel: z.string().nullish() }),
 });
 
 const events = defineCollection({
@@ -202,6 +203,7 @@ const partners = defineCollection({
 const site = defineCollection({
   loader: siteLoader,
   schema: z.object({
+    certificatesOpen: z.boolean().default(false), // رابط «التحقق من الشهادة» في التذييل والبحث: يُفتح بعد ما يعتمد رئيس النادي السجل وتصدر أول شهادة
     preview: z.boolean().default(false), // نسخة المعاينة: شريط المؤشرات يظهر حتى لو العدد قديم (Market.astro)
     social: z.object({ x: z.string().optional(), instagram: z.string().optional(), tiktok: z.string().optional(), linkedin: z.string().optional() }).default({}),
     newsletterSignupUrl: z.string().optional(),

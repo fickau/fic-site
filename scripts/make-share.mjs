@@ -6,7 +6,7 @@
 // <meta name="fic:share" …> فيه نصوص الصورة، وهذا السكربت يقرأه، يرسم الصورة في dist/images/share/، ثم يحذف الوسم.
 // الخطوط في scripts/fonts (نسخ TTF من خطوط الموقع نفسها).
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { join } from 'node:path';
 import sharp from 'sharp';
 
 const DIST = process.env.DIST_DIR || 'dist', OUT = 'images/share', W = 1200, H = 630, PAD = 72;
@@ -98,12 +98,10 @@ for (const file of walk(DIST).filter((f) => f.endsWith('.html'))) {
   const title = attr(tag[0], 'content'), kicker = attr(tag[0], 'data-kicker');
   const line = [attr(tag[0], 'data-line'), attr(tag[0], 'data-line2')].filter(Boolean).join(lang === 'en' ? ', ' : '، ');
   writeFileSync(join(DIST, OUT, name), await card({ title, kicker, line, lang }));
-  // رابط الصورة في الصفحة: كامل بعد ربط الدومين (يُعرف من الرابط الأساسي للصفحة)، ونسبي قبله
-  const site = process.env.SITE_URL;
-  const url = site ? new URL(`${OUT}/${name}`, new URL(new URL(site).pathname.replace(/\/?$/, '/'), site)).href : posix.relative(posix.dirname(page), `${OUT}/${name}`).replace(/^(?!\.)/, './');
-  const old = (html.match(/<meta property="og:image" content="([^"]*)"/) || [])[1];
+  // رابط الصورة في الصفحة كامل دائمًا: نفس عنوان الموقع الذي كتبه القالب (src/layouts/Base.astro)، واسم صورة هذه الصفحة
+  const old = (html.match(/<meta property="og:image" content="([^"]*)"/) || [])[1] ?? '';
   html = html.replace(tag[0], '');
-  if (old && old !== url) html = html.split(old).join(url);
+  if (old.includes(`/${OUT}/`)) html = html.split(old).join(old.slice(0, old.indexOf(`/${OUT}/`)) + `/${OUT}/${name}`);
   writeFileSync(file, html);
   made++;
 }

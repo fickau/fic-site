@@ -26,7 +26,10 @@ const marks = ['bulb', 'coins', 'bars', 'trend'];
 const spots = JSON.stringify(riseSpots.map(([x, y]) => [+x.toFixed(2), +y.toFixed(2)]));
 ---
 <Base title={quiz.title} description="اختبار قصير من نادي التمويل والاستثمار: خمسة أسئلة تحدد محطتك بين الوعي والازدهار، وتقترح خطوتك التالية." kicker="اختبار قصير" shareLine={quiz.lead}>
-  <PageHead text={quiz.title} stretched={stretched} lead={quiz.lead} />
+  <PageHead text={quiz.title} stretched={stretched} lead={quiz.lead}>
+    {/* على الجوال السؤال تحت أول شاشة، فالزر ينزل له */}
+    <p class="qz-start"><a class="btn" href="#quiz">ابدأ الاختبار</a></p>
+  </PageHead>
   <section class="band">
     <div class="wrap">
       <div class="quiz" id="quiz" data-quiz data-spots={spots} data-stops={JSON.stringify(stopIdx)}>
@@ -83,6 +86,7 @@ const spots = JSON.stringify(riseSpots.map(([x, y]) => [+x.toFixed(2), +y.toFixe
 </Base>
 
 <style>
+  .qz-start { display: none; }
   .quiz { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 1.25rem clamp(1.5rem, 1rem + 3vw, 3.5rem); align-items: stretch; }
   .quiz [hidden] { display: none !important; }
   .qz-body { display: grid; align-content: start; gap: 1.1rem; min-width: 0; padding-block: .5rem; }
@@ -140,6 +144,7 @@ const spots = JSON.stringify(riseSpots.map(([x, y]) => [+x.toFixed(2), +y.toFixe
     @keyframes qz-land { from { transform: scale(1); } 50% { transform: scale(1.45); } to { transform: scale(1); } }
   }
   @media (max-width: 860px) {
+    .qz-start { display: block; }
     .quiz { grid-template-columns: minmax(0, 1fr); }
     .qz-line { order: -1; min-height: 0; aspect-ratio: 16 / 8.5; border-radius: 18px; }
     .qz-plot { inset: .75rem 1rem 1.9rem 1.25rem; }

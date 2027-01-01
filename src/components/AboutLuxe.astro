@@ -74,6 +74,8 @@ const id = [
             <div class="end" data-lx-tone="dark" data-lx-line=".3" data-lx-z=".5">
               {close && <p class="cl" data-lx-rv set:html={mark(close)} />}
               {motto && <p class="mt" data-lx-rv>{motto}</p>}
+              {/* صفحة القصة فيها معنى الشعار والمؤسسون، وهذا الرابط الذي يوصل لها */}
+              <a class="lx-more" href={page('story', path)}>معنى شعارنا ومؤسسو النادي</a>
             </div>
           )}
         </div>

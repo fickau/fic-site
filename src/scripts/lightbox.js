@@ -41,6 +41,7 @@
     at = (i + group.length) % group.length;
     var a = group[at], clip = !calm && (pressed || !a.hasAttribute('data-clip-of')) && a.getAttribute('data-clip');
     img.src = a.href;
+    img.alt = a.getAttribute('data-cap') || '';
     stop();
     dlg.classList.toggle('reel', !!clip);
     dlg.setAttribute('aria-label', clip ? 'مقطع اللقاء' : 'صورة مكبّرة');

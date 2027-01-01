@@ -35,7 +35,8 @@ const cta = await mainCta();
 const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
 const path = Astro.url.pathname;
 const siteName = 'نادي التمويل والاستثمار';
-const fullTitle = title ? `${title} | ${siteName}` : siteName;
+// الرئيسية بلا title: اسم النادي ومعه الجامعة، لأن العنوان هو الظاهر في نتيجة البحث وعند مشاركة الرابط
+const fullTitle = title ? `${title} | ${siteName}` : `${siteName} بجامعة الملك عبدالعزيز`;
 
 // الأقسام اللي ما فيها محتوى ما تظهر في القائمة. أول ما ينضاف خبر أو فعالية يظهر قسمها تلقائيًا.
 const [news, events, articles] = await Promise.all([getCollection('news'), getCollection('events'), getCollection('articles')]);
@@ -74,7 +75,8 @@ const enUrl = canonical && !/^(behind|requests|certificates)(\/|$)/.test(clean) 
 // صورة المشاركة في واتساب وغيره: صورة يرفعها المحرر للعدد أو الفعالية إن وُجدت، وإلا صورة تُولَّد لكل صفحة وقت البناء
 // (scripts/make-share.mjs) فيها عنوان الصفحة وخط النادي الصاعد.
 const shareFile = image || `images/share/${(clean || 'index').replace(/\//g, '-')}.jpg`;
-const shareUrl = live ? abs(shareFile) : asset(shareFile, path);
+// رابطها كامل دائمًا (بعنوان الموقع الحالي من astro.config.mjs قبل الدومين)، لأن واتساب وX لا يقرآن الرابط النسبي. والفهرسة لا تتأثر: تتبع SITE_URL وحده.
+const shareUrl = abs(shareFile);
 // بيانات منظّمة لقوقل (بعد ربط الدومين فقط): النادي، الموقع، هذه الصفحة ومسارها، وما تضيفه الصفحة نفسها (فعالية أو مقال).
 const root = abs(''), orgId = `${root}#org`, siteId = `${root}#website`;
 const sections: Record<string, string> = { events: 'البرامج والأخبار', knowledge: 'الأبحاث', newsletter: 'النشرة الأسبوعية' };
@@ -212,8 +214,8 @@ const fontCss = `
           <div class="foot-end">
             <img class="lg-c" src={asset('brand/club_stacked_color.png', path)} alt="" width="560" height="363" sizes="130px" loading="lazy" />
             <img class="alt" src={asset('brand/club_stacked_white.png', path)} alt="" width="560" height="365" sizes="130px" loading="lazy" />
-            {/* رابط واحد صغير، خارج القائمة: من وصلته شهادة يتحقق منها من أي صفحة (حازم، 1 يناير) */}
-            <a class="foot-v" href={page('verify', path)} aria-current={isCurrent('verify', path) ? 'page' : undefined}>التحقق من الشهادة</a>
+            {/* رابط واحد صغير، خارج القائمة: من وصلته شهادة يتحقق منها من أي صفحة (حازم، 1 يناير). يظهر لما تتفعّل certificatesOpen في إعدادات الموقع */}
+            {settings?.certificatesOpen && <a class="foot-v" href={page('verify', path)} aria-current={isCurrent('verify', path) ? 'page' : undefined}>التحقق من الشهادة</a>}
           </div>
         </div>
       </footer>
@@ -241,8 +243,8 @@ const fontCss = `
           requestAnimationFrame(function () { t.textContent = msg; t.classList.add('on'); });
           window.ficToast._t = setTimeout(function () { t.classList.remove('on'); }, 3200);
         };
-        // رابط الاشتراك في التقويم (webcal) ما يفتحه أندرويد، فينزل له ملف التقويم نفسه
-        if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('a[href^="webcal:"]').forEach(function (a) { a.href = a.href.replace(/^webcal:/, 'https:'); });
+        // أندرويد ما يفتح رابط الاشتراك في التقويم (webcal)، فيظهر له «حمّل المواعيد» وحده بجملته، بلا وعد بالتحديث التلقائي
+        if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('[data-cal-sub]').forEach(function (e) { e.style.display = 'none'; });
         // ملف التقويم (.ics): نقول للزائر وش يسوي فيه بعد ما ينزل
         document.addEventListener('click', function (e) {
           var a = e.target.closest && e.target.closest('a[href$=".ics"]:not([href^="webcal:"])');

@@ -15,7 +15,7 @@
 // node scripts/make-en.mjs --missing  يطبع النصوص التي تنقصها ترجمة (JSON) ولا يكتب شيئًا
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, posix } from 'node:path';
-import { SEARCH_PAGES, SEARCH_SKIP, SUGGESTED } from '../src/lib/search-pages.js';
+import { SEARCH_PAGES, SUGGESTED } from '../src/lib/search-pages.js';
 
 const DIST = process.env.DIST_DIR || 'dist';
 const onlyMissing = process.argv.includes('--missing');
@@ -61,8 +61,8 @@ if (!onlyMissing) rmSync(join(DIST, 'en'), { recursive: true, force: true });
 const pages = walk(DIST).filter((f) => f.endsWith('.html')).map((f) => f.slice(DIST.length + 1).split('\\').join('/')).filter((p) => !/(^|\/)en(\/|\.html$)/.test(p));
 const hasEn = new Set(pages.filter((p) => !SKIP(p)));
 
-// رابط نسبي من صفحة إلى هدف داخل الموقع
-const rel = (fromPage, target) => { const r = posix.relative(posix.dirname(fromPage), target); return r.startsWith('.') ? r : './' + r; };
+// رابط نسبي من صفحة إلى هدف داخل الموقع. صفحة الخطأ تظهر على أي رابط غلط مهما كان عمقه، فروابطها من جذر الموقع (src/lib/url.ts)
+const rel = (fromPage, target) => { if (/^(en\/)?404\.html$/.test(fromPage)) return '/' + target; const r = posix.relative(posix.dirname(fromPage), target); return r.startsWith('.') ? r : './' + r; };
 // رابط من صفحة إلى صفحة: نسبي في المعاينة، ومن الجذر بلا .html بعد ربط الدومين
 const link = (fromPage, target) => (BASE ? BASE + cleanPath(target) : rel(fromPage, target));
 const isLocal = (u) => u && !/^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(u);
@@ -257,7 +257,7 @@ if (existsSync(ixFile)) {
     ix.items = body.map((h, i) => ({ ...h, x: plus(h.x, en.items[i].t, h.t) }));
     const held = new Set(body.map((h) => h.u)), homeU = link('search.json', 'index.html'), rank = new Map(SEARCH_PAGES.map((r, i) => [r[0] + '.html', i]));
     const list = found.map((f) => ({ ...f, u: link('search.json', f.p), at: rank.get(f.p) ?? 99 }))
-      .filter((f) => !SEARCH_SKIP.includes(f.p.replace(/\.html$/, ''))).filter((f) => rank.has(f.p) || f.u === homeU || !held.has(f.u)).sort((a, b) => a.at - b.at);
+      .filter((f) => rank.has(f.p) || f.u === homeU || !held.has(f.u)).sort((a, b) => a.at - b.at);
     const row = (f, l, home) => ({ k: 0, t: f.u === homeU ? home : f[l].t, d: [f[l].d], u: l === 'ar' ? f.u : reurl(f.u, 'index.html', out), x: SEARCH_PAGES[f.at]?.slice(1), s: f.at < SUGGESTED ? 1 : undefined });
     ix.items.unshift(...list.map((f) => row(f, 'ar', 'الرئيسية')));
     en.items.unshift(...list.map((f) => row(f, 'en', tr('الرئيسية', W))));

@@ -6,12 +6,14 @@ import PageHead from './PageHead.astro';
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
 import { anchor } from '../lib/anchor';
+import { trackCta } from '../lib/cta';
 import PersonDialog from './PersonDialog.astro';
 interface Props { code: 'EXP' | 'ALM'; stretched: string }
 const { code, stretched } = Astro.props;
 const path = Astro.url.pathname;
 const b = (await getCollection('boards')).map((e) => e.data).find((x) => x.code === code)!;
-const tier = (await getCollection('membership')).map((m) => m.data).find((t) => t.code === code);
+// التقديم مفتوح: الرابط يفتح نموذج العضوية مباشرة. مغلق: يودّي لمكانها في صفحة العضويات
+const cta = await trackCta(code);
 // البطاقات تنضغط وتفتح النبذة والشهادات (src/components/PersonDialog.astro)
 ---
 <Base title={b.title} description={`${b.title} في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.`}>
@@ -24,13 +26,13 @@ const tier = (await getCollection('membership')).map((m) => m.data).find((t) => 
             <li id={anchor('p', m.name)}>
               <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">
                 <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}</span>
-                <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b></span>
+                <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b>{m.bio && <span class="lx-cv">اقرأ السيرة</span>}</span>
               </button>
             </li>
           ))}
         </ul>
       ) : <p class="bd-none">تُضاف أسماء الأعضاء هنا بعد اعتمادها.</p>}
-      <p class="bd-more"><a href={page('membership', path)}>عن {tier?.name ?? 'العضويات'}</a></p>
+      {cta && <p class="bd-more"><a href={cta.form ?? page('membership', path) + cta.to} rel={cta.form && 'noopener'}>{cta.label}</a></p>}
     </div>
   </section>
   {b.members.length > 0 && <PersonDialog people={b.members.map((m) => ({ ...m, group: b.title }))} label={b.title} />}

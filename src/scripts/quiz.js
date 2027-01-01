@@ -52,13 +52,20 @@
   // موضع المؤشر أثناء الأسئلة: يصعد بين أول الخط ومحطة «ادخار»، لأن السؤال الأخير قد يقف بالنتيجة عندها. فلا يرجع المؤشر للخلف عند النتيجة.
   function along() { return Math.min((sum() / Math.max(1, max - top)) * STOPS[1], STOPS[cap()]); }
 
+  // الخط فوق السؤال على الجوال (نفس حد quiz.astro): بعد كل إجابة وعند النتيجة تنزل الصفحة لأول الصندوق، فيظهر الخط والسؤال معًا
+  var stacked = window.matchMedia('(max-width: 860px)');
+  function reach(el) {
+    el.focus({ preventScroll: stacked.matches });
+    if (stacked.matches) box.scrollIntoView({ block: 'start' });
+  }
+
   function show(i, focus) {
     cur = i;
     qs.forEach(function (q, k) { q.hidden = k !== i; });
     res.hidden = true; box.classList.remove('done');
     pins.forEach(function (el) { el.classList.remove('on'); });
     back.hidden = i === 0;
-    if (focus) qs[i].querySelector('.qz-t').focus();
+    if (focus) reach(qs[i].querySelector('.qz-t'));
   }
   function result() {
     var total = sum(), level = Math.min(cap(), Math.floor((total / (max + 1)) * 4));
@@ -68,7 +75,7 @@
     box.classList.add('done');
     pins.forEach(function (el, k) { el.classList.toggle('on', k === level); });
     travel(STOPS[level]);
-    res.querySelector('[data-level="' + level + '"] .qz-t').focus();
+    reach(res.querySelector('[data-level="' + level + '"] .qz-t'));
   }
 
   qs.forEach(function (q, i) {

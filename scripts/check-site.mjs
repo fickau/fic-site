@@ -17,7 +17,10 @@ const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&
 const SITE = process.env.SITE_URL, BASE = SITE ? new URL(SITE).pathname.replace(/\/?$/, '/') : null;
 const isFile = (t) => existsSync(t) && statSync(t).isFile();
 const found = (t) => isFile(t) || isFile(t.replace(/\/$/, '') + '.html') || isFile(join(t, 'index.html'));
-const locate = (u, f) => (BASE && u.startsWith(BASE) ? join(DIST, u.slice(BASE.length)) : resolve(dirname(f), u));
+const locate = (u, f) => (BASE && u.startsWith(BASE) ? join(DIST, u.slice(BASE.length)) : u.startsWith('/') ? join(DIST, u) : resolve(dirname(f), u));
+// عنوان الموقع كما كُتب في صورة مشاركة الرئيسية: الدومين، أو العنوان الحالي قبله
+const ogOf = (html) => (html.match(/<meta property="og:image" content="([^"]+)"/) || [])[1];
+const HOME = (() => { try { return new URL(ogOf(readFileSync(join(DIST, 'index.html'), 'utf8'))).origin; } catch (e) { return ''; } })();
 
 for (const f of pages) {
   const html = readFileSync(f, 'utf8'), page = f.slice(DIST.length + 1).split('\\').join('/');
@@ -29,19 +32,18 @@ for (const f of pages) {
     links++;
     if (!found(locate(decodeURI(u.split('#')[0].split('?')[0]), f))) problems.push(`${page}: رابط أو ملف غير موجود: ${u}`);
   }
+  // صفحة الخطأ تظهر على أي رابط غلط: رابط نسبي فيها ينكسر داخل المجلدات
+  if (/^(en\/)?404\.html$/.test(page)) for (const m of html.matchAll(/\s(?:href|src|data-idx)="(\.[^"]*)"|url\(["']?(\.[^"')]*)/g)) problems.push(`${page}: رابط نسبي في صفحة الخطأ: ${m[1] ?? m[2]}`);
   for (const m of body.matchAll(/\ssrcset="([^"]+)"/g)) for (const part of m[1].split(',')) {
     const u = unesc(part.trim().split(/\s+/)[0]);
     if (!u || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u)) continue;
     links++;
     if (!found(locate(decodeURI(u), f))) problems.push(`${page}: صورة غير موجودة في srcset: ${u}`);
   }
-  // صورة المشاركة (لو كانت داخل الموقع)
-  const og = (html.match(/<meta property="og:image" content="([^"]+)"/) || [])[1];
-  const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
-  if (og) {
-    const local = canonical && og.startsWith(new URL(canonical).origin) ? locate(new URL(og).pathname, f) : /^https?:/.test(og) ? null : resolve(dirname(f), og);
-    if (local && !isFile(local)) problems.push(`${page}: صورة المشاركة غير موجودة: ${og}`);
-  }
+  // صورة المشاركة: رابطها كامل (واتساب وX لا يقرآن النسبي)، وملفها موجود في البناء لو كانت من الموقع نفسه
+  const og = ogOf(html);
+  if (og && !/^https?:\/\//.test(og)) problems.push(`${page}: رابط صورة المشاركة ناقص، والمطلوب رابط كامل: ${og}`);
+  else if (og && new URL(og).origin === HOME && !isFile(locate(decodeURI(new URL(og).pathname), f))) problems.push(`${page}: صورة المشاركة غير موجودة: ${og}`);
   // ملف تطبيق الويب (أيقونة الشاشة الرئيسية): في كل صفحة، والإنجليزية تشير للنسخة الإنجليزية
   const mf = (html.match(/<link rel="manifest" href="([^"]+)"/) || [])[1];
   if (!mf) problems.push(`${page}: بلا رابط ملف تطبيق الويب (manifest)`);

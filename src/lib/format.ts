@@ -22,3 +22,5 @@ export const iso = (d: Date) => d.toISOString().slice(0, 10);
 /** «5 دقائق قراءة»، «12 دقيقة قراءة» */
 export const minutesWord = (n: number) => (n >= 3 && n <= 10 ? 'دقائق قراءة' : n === 2 ? 'دقيقتا قراءة' : 'دقيقة قراءة');
 export const minutesRead = (n: number) => (n === 1 ? 'دقيقة قراءة واحدة' : n === 2 ? 'دقيقتا قراءة' : `${n} ${minutesWord(n)}`);
+/** «7 صفحات»، «13 صفحة» */
+export const pagesCount = (n: number) => (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'صفحات' : 'صفحة'}`);

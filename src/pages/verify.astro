@@ -7,12 +7,15 @@ import Icon from '../components/Icon.astro';
 import { KINDS } from '../lib/cert.js';
 import { CLUB_EMAIL } from '../lib/club';
 import { asset } from '../lib/url';
+import { getEntry } from 'astro:content';
 import verifyJs from '../scripts/verify.js?raw';
 const path = Astro.url.pathname;
 const names = JSON.stringify(Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v.name])));
+// لين يعتمد رئيس النادي السجل: الصفحة تفتح برابطها فقط، ولا تدخل البحث (certificatesOpen في src/content/site/index.yaml)
+const open = !!(await getEntry('site', 'index'))?.data.certificatesOpen;
 const mail = `mailto:${CLUB_EMAIL}`;
 ---
-<Base title="التحقق من الشهادة" description="اكتب رمز الشهادة لتتأكد أنها صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز." shareLine="تأكد أن الشهادة صادرة عن النادي">
+<Base title="التحقق من الشهادة" description="اكتب رمز الشهادة لتتأكد أنها صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز." shareLine="تأكد أن الشهادة صادرة عن النادي" noindex={!open}>
   <PageHead text="التحقق من الشهادة" stretched="التحقـــق من الشهـــادة" lead="اكتب رمز الشهادة لتتأكد أنها صادرة عن النادي." />
   <section class="band">
     <div class="wrap">
@@ -39,7 +42,9 @@ const mail = `mailto:${CLUB_EMAIL}`;
           </div>
 
           <article class="vf-c ok" data-r="valid" aria-labelledby="vf-ok" hidden>
-            <header><Icon name="check" /><div><h2 id="vf-ok" tabindex="-1">شهادة صحيحة</h2><p>صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز</p></div><img src={asset('brand/arrow_mark_white.png', path)} alt="" width="256" height="147" /></header>
+            <header><Icon name="check" /><div><h2 id="vf-ok" tabindex="-1" aria-describedby="vf-cmp">شهادة صحيحة</h2><p>صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز</p></div><img src={asset('brand/arrow_mark_white.png', path)} alt="" width="256" height="147" /></header>
+            {/* الرمز الصحيح ممكن ينكتب على شهادة مزوّرة باسم ثانٍ، فالمقارنة جزء من التحقق */}
+            <p class="vf-chk" id="vf-cmp"><b>قارن الاسم والسبب والتاريخ بالمكتوب على الشهادة التي معك.</b> <span>إن اختلف شيء فلا تعتمد عليها، وراسل النادي:</span> <a href={mail} dir="ltr">{CLUB_EMAIL}</a></p>
             <div class="b">
               <p class="nm"><bdi data-f="name"></bdi></p>
               <dl>
@@ -76,7 +81,7 @@ const mail = `mailto:${CLUB_EMAIL}`;
 <style>
   .vf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem clamp(2rem, 5vw, 4.5rem); align-items: start; }
   .vf [hidden] { display: none !important; }
-  .vf-f { display: grid; gap: .75rem; }
+  .vf-f { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
   .vf-f label { font-weight: 700; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem); color: var(--head); line-height: 1.5; }
   .vf-row { display: flex; flex-wrap: wrap; gap: .75rem; }
   .vf-f input { flex: 1 1 13rem; min-width: 0; min-height: 3.5rem; padding: 0 1rem; font-family: var(--latin); font-weight: 600; font-size: 1.25rem; letter-spacing: .04em; text-transform: uppercase; text-align: left; color: var(--ink); background: var(--card); border: 2px solid var(--muted); border-radius: 10px; }
@@ -101,6 +106,7 @@ const mail = `mailto:${CLUB_EMAIL}`;
   .vf-c header p { margin: 0; line-height: 1.6; }
   .vf-c .b { display: grid; gap: 1rem; padding: clamp(1.1rem, 3vw, 1.75rem); } .vf-c .b > p { margin: 0; }
   .vf-c .b a { display: inline-flex; align-items: center; min-height: 2.75rem; font-family: var(--latin); font-weight: 600; overflow-wrap: anywhere; }
+  .vf-c .vf-chk { margin: 0; padding: .9rem clamp(1.1rem, 3vw, 1.75rem); background: var(--info); color: var(--ink); line-height: 1.7; } .vf-c .vf-chk b { display: block; font-weight: 700; font-size: 1.125rem; } .vf-c .vf-chk a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-family: var(--latin); font-weight: 600; overflow-wrap: anywhere; }
   .vf-c .nm { font-size: clamp(1.5rem, 1.2rem + 1.7vw, 2.25rem); font-weight: 700; line-height: 1.5; color: var(--head); overflow-wrap: anywhere; }
   .vf-c dl { margin: 0; } .vf-c dl div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; padding-block: .7rem; border-top: 1px solid var(--line); }
   .vf-c dt { color: var(--muted); } .vf-c dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
