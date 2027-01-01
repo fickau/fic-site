@@ -6,14 +6,14 @@ import { getCollection } from 'astro:content';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { asset, page } from '../lib/url';
-import { arDate, minutesRead } from '../lib/format';
+import { arDate, minutesRead, pagesCount } from '../lib/format';
 const path = Astro.url.pathname;
 const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
 const coverOf = (id: string) => {
   const f = join(process.cwd(), 'public/files/articles', id, 'pages/manifest.json');
   if (!existsSync(f)) return undefined;
-  const p = (JSON.parse(readFileSync(f, 'utf8')).pages as { file: string; width: number; height: number }[])[0];
-  return p && { src: asset(`files/articles/${id}/pages/${p.file}`, path), w: p.width, h: p.height };
+  const all = JSON.parse(readFileSync(f, 'utf8')).pages as { file: string; width: number; height: number }[], p = all[0];
+  return p && { src: asset(`files/articles/${id}/pages/${p.file}`, path), w: p.width, h: p.height, n: all.length };
 };
 ---
 <ul class="bk">
@@ -30,7 +30,7 @@ const coverOf = (id: string) => {
         </a>
         <p class="bk-s">{a.summary}</p>
         {a.authors.length > 0 && <p class="bk-by"><b>إعداد وكتابة</b> <span>{a.authors.map((p, i) => <>{i > 0 && '، '}<bdi>{p.name}</bdi></>)}</span></p>}
-        <p class="bk-d">{arDate(a.date)}{a.readingMinutes ? `، ${minutesRead(a.readingMinutes)}` : ''}{a.pdf && <a href={asset(a.pdf, path)} download aria-label={`تنزيل الملف (PDF): ${a.title}`}>تنزيل الملف (PDF)</a>}</p>
+        <p class="bk-d">{arDate(a.date)}{c ? `، ${pagesCount(c.n)}` : ''}{a.readingMinutes ? `، ${minutesRead(a.readingMinutes)}` : ''}{a.pdf && <a href={asset(a.pdf, path)} download aria-label={`تنزيل الملف (PDF): ${a.title}`}>تنزيل الملف (PDF)</a>}</p>
       </li>
     );
   })}
