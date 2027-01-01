@@ -2,6 +2,7 @@
 // 1) يصنع منها نسخًا بصيغة WebP بعدة مقاسات (480، 800، 1200، 1600 بكسل عرضًا) بجانب الأصل في dist،
 // 2) يعدّل وسم الصورة في كل صفحة ليختار المتصفح المقاس المناسب للشاشة (srcset)،
 // 3) ويجعل رابط التكبير (نافذة الصور) يفتح نسخة لا تتجاوز 1600 بكسل بدل الملف الأصلي.
+// 4) والصورة داخل رسم SVG (<image href> في مشهد «قصة التأسيس») تأخذ نسخة واحدة، 480 بكسل، لأن SVG ما فيه srcset.
 // الملف الأصلي يبقى في مكانه (تستخدمه صورة المشاركة وقوقل). ملفات SVG لا تُمسّ، والصورة التي لا يصغر حجمها تُترك كما هي.
 // صورة لا تريدها أن تتغيّر: أضف data-raw إلى وسمها.
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
@@ -46,16 +47,16 @@ async function variants(file) {
 let pages = 0, tags = 0;
 for (const file of walk(DIST).filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(file, 'utf8');
-  const jobs = [...html.matchAll(/<img\b[^>]*>|<a\b[^>]*\sdata-lb="[^"]*"[^>]*>/g)].map((m) => m[0]);
+  const jobs = [...html.matchAll(/<img\b[^>]*>|<image\b[^>]*>|<a\b[^>]*\sdata-lb="[^"]*"[^>]*>/g)].map((m) => m[0]);
   const swap = new Map();
   for (const tag of new Set(jobs)) {
-    const isImg = tag.startsWith('<img'), key = isImg ? 'src' : 'href', u = attr(tag, key);
+    const isSvg = tag.startsWith('<image'), isImg = tag.startsWith('<img'), key = isImg ? 'src' : 'href', u = attr(tag, key);
     if (!local(u) || /\sdata-raw\b/.test(tag) || !/\.(jpe?g|png)$/i.test(u) || /\ssrcset=/.test(tag)) continue;
     const src = locate(decodeURI(u), file);
     if (!existsSync(src)) continue;
     const v = await variants(src);
     if (!v.length) continue;
-    const url = (name) => u.replace(/[^/]+$/, name), best = v[v.length - 1];
+    const url = (name) => u.replace(/[^/]+$/, name), best = (isSvg && v.find((x) => x.w >= 480)) || v[v.length - 1];
     let next = tag.replace(`${key}="${u.replace(/&/g, '&amp;')}"`, `${key}="${url(best.name)}"`);
     // الصور الصغيرة تُضاف لها المقاسات فقط إذا ذكر الوسم عرضها على الشاشة (sizes)، وإلا تأخذ النسخة الكاملة
     const small = best.w < 700, hasSizes = /\ssizes=/.test(tag);
