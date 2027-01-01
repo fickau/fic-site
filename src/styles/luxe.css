@@ -466,6 +466,7 @@ html.look-luxe .lx-people.lx-board .ph { border-radius: .9rem .9rem 0 0; }
 html.look-luxe .lx-board .tx { padding: 1rem 1.1rem 1.35rem; align-content: start; }
 html.look-luxe .site .lx-board .tx b { color: var(--white); }
 html.look-luxe .site .lx-board .tx small { color: rgba(255, 255, 255, .78); }
+html.look-luxe .site .lx-board .tx .lx-cv { color: var(--citrus); } /* لوح البطاقة غامق في الوضعين */
 @media (max-width: 600px) { html.look-luxe .lx-board .tx { padding: .8rem .8rem 1.1rem; } html.look-luxe .lx-board li::before { height: 2.5rem; } }
 /* قيادة النادي: نفس تنوير البطاقات بأخضر النادي. خط نور على طرف الصورة من تحت، وضوؤه ينزل خلف الاسم ويتلاشى (عبدالرحمن، 31 ديسمبر) */
 html.look-luxe .lx-leaders { --lx-glow: var(--citrus); }
