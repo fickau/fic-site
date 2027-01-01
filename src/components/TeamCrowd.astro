@@ -2,6 +2,7 @@
 // «أعضاء النادي»: حشد واجهة الرئيسية من شكل «الحشد» القديم بنفس رسمته وأماكنه وألوانه، واقف أمام شاشة خضراء غامقة في الوضعين (طلب عبدالرحمن، 31 ديسمبر: «ابي نفس ما كانوا موجودين»).
 // القيادة وسط الصف الأمامي، وحولهم قادة الأقسام واللجان، ثم الأعضاء أبجديًا من الأمام للخلف. ولهم مقاسان: عريض، وللجوال بصفوف أكثر. الأماكن من src/lib/stand.ts.
 // العلامات مثل القديم: الأعضاء رأس دائري، والخريجون أبيض بحزام، والخبراء رأس معيّن.
+// وللعضوات مجسم بحجاب وعباءة بنفس اللغة (طلب عبدالرحمن)، من قائمة women في src/content/members. القيادة وقادة الأقسام على مجسمهم كما كانوا.
 // البحث يقرأ من أول كل كلمة في الاسم (بلا «ال» وبلا فرق بين الهمزات)، والنتائج تطلع أسماء تحت الخانة، واختيار اسم ينزل لمجسمه.
 // الأسماء من src/content/members (الأسماء فقط) والهيكلة والمجالس (src/lib/members.ts). بلا جافاسكربت تظهر الأسماء قائمة.
 import { roster } from '../lib/members';
@@ -18,6 +19,13 @@ const side = 'M0-25C5-25 7.2-21 8.1-14L9.9-2.6Q9.7 0 0 0Q3.6-12 0-25Z';
 const round = 'M0-40A7 7 0 0 1 0-26A7 7 0 0 1 0-40Z', roundB = 'M0-40A7 7 0 0 1 0-26A10.6 10.6 0 0 0 0-40Z';
 const gem = 'M0-42.5L8.2-33.5L0-24.5L-8.2-33.5Z', gemB = 'M0-42.5L8.2-33.5L0-24.5Z';
 const kinds = [{ id: 'std', h: round, hb: roundB }, { id: 'alm', h: round, hb: roundB, belt: true }, { id: 'exp', h: gem, hb: gemB }];
+// مجسم العضوة: عباءة، وفوقها حجاب نازل على الكتفين، وفتحة وجه بلا ملامح من --f و--g. نفس الطول ونفس الضوء والظل والحد
+const abaya = 'M-7.6-21H7.6L10.6-2.7Q10.3 0 0 0Q-10.3 0-10.6-2.7Z', abayaB = 'M0-21H7.6L10.6-2.7Q10.3 0 0 0Q3.6-10 0-21Z';
+const drape = 'C4.7-40.8 7.4-37.6 7.4-33.3C7.4-30.6 6.7-28.9 6.8-27.2C6.9-25.2 7.9-23.6 8.5-21.4Q5.4-17.4 0-17.4';
+const hijab = `M0-40.8${drape}Q-5.4-17.4-8.5-21.4C-7.9-23.6-6.9-25.2-6.8-27.2C-6.7-28.9-7.4-30.6-7.4-33.3C-7.4-37.6-4.7-40.8 0-40.8Z`, hijabB = `M0-40.8${drape}Q3.6-28 0-40.8Z`;
+const hem = 'M8.5-21.4Q5.4-17.4 0-17.4Q-5.4-17.4-8.5-21.4L-8.1-19.4Q-5.2-15.7 0-15.7Q5.2-15.7 8.1-19.4Z';
+const face = 'M0-38A4.5 4.9 0 0 1 0-28.2A4.5 4.9 0 0 1 0-38Z', faceB = 'M0-38A4.5 4.9 0 0 1 0-28.2A7 7.4 0 0 0 0-38Z';
+const figure = (m: { fig: string; kind?: string }, i: number) => m.kind ?? (m.fig === 'f' && i >= lead.length + heads.length ? 'fem' : 'std');
 const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m.role}` : m.name);
 ---
 {everyone.length > 0 && (
@@ -35,6 +43,18 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
           <path fill="var(--h, transparent)" d={body + h} />
         </g>
       ))}
+      <g id="tcg-fem">
+        <ellipse cx="1.5" cy="-1" rx="12" ry="2.6" fill="var(--sh)" />
+        <path fill="var(--o)" stroke="var(--o)" stroke-width="2.4" stroke-linejoin="round" d={abaya + hijab} />
+        <path fill="var(--a)" d={abaya} />
+        <path fill="var(--b)" d={abayaB} />
+        <path fill="var(--o)" d={hem} />
+        <path fill="var(--a)" d={hijab} />
+        <path fill="var(--b)" d={hijabB} />
+        <path fill="var(--f)" d={face} />
+        <path fill="var(--g)" d={faceB} />
+        <path fill="var(--h, transparent)" d={abaya + hijab} />
+      </g>
       <path id="tcg-hit" d={body + round} />
     </defs></svg>
     <div class="tc-in">
@@ -47,10 +67,10 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
       </form>
       <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
         <div class="tc-3">
-          {everyone.map((m, i) => <button type="button" class:list={['tc-m', m.kind ?? 'std', build(i).shade && `sh${build(i).shade}`]} style={at(i)} data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-15 -46 30 50" aria-hidden="true" focusable="false"><use class="tap" href="#tcg-hit" /><use class="fig" href={`#tcg-${m.kind ?? 'std'}`} /></svg></button>)}
+          {everyone.map((m, i) => <button type="button" class:list={['tc-m', m.kind ?? 'std', build(i).shade && `sh${build(i).shade}`]} style={at(i)} data-n={m.name} data-r={m.role} aria-label={label(m)} tabindex="-1"><svg viewBox="-15 -46 30 50" aria-hidden="true" focusable="false"><use class="tap" href="#tcg-hit" /><use class="fig" href={`#tcg-${figure(m, i)}`} /></svg></button>)}
         </div>
       </div>
-      <noscript><ul class="tc-all" lang="ar">{everyone.map((m) => <li>{label(m)}</li>)}</ul></noscript>
+      <noscript><ul class="tc-all">{everyone.map((m) => <li>{label(m)}</li>)}</ul></noscript>
     </div>
     <span class="tc-tag" aria-hidden="true" data-tc-tag></span>
   </section>
@@ -70,7 +90,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   .site .tc-m { all: unset; box-sizing: border-box; position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); z-index: var(--z); width: calc(var(--s) * 30cqw); translate: -50% -92%; pointer-events: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .tc .tc-m svg { display: block; width: 100%; height: auto; aspect-ratio: 30 / 50; overflow: visible; transform: scaleY(var(--t)); transform-origin: 50% 92%; }
   .tc .tc-m .tap { fill: transparent; pointer-events: all; cursor: pointer; } .tc .tc-m .fig { pointer-events: none; transform-origin: 0 0; rotate: var(--lean, 0deg); }
-  .tc .std { --a: var(--citrus); --b: color-mix(in srgb, var(--citrus) 62%, var(--emerald)); } .tc .alm { --a: var(--white); --b: var(--pastel); --k: var(--emerald); } .tc .exp { --a: var(--teal-hi); --b: var(--teal); --o: var(--pastel); }
+  .tc .std { --a: var(--citrus); --b: color-mix(in srgb, var(--citrus) 62%, var(--emerald)); --f: var(--pastel); --g: color-mix(in srgb, var(--pastel) 66%, var(--citrus)); } .tc .alm { --a: var(--white); --b: var(--pastel); --k: var(--emerald); } .tc .exp { --a: var(--teal-hi); --b: var(--teal); --o: var(--pastel); }
   .tc .tc-m { --sh: color-mix(in srgb, var(--on-citrus) 45%, transparent); } .tc .sh1 { --h: rgba(0, 0, 0, .1); } .tc .sh2 { --h: color-mix(in srgb, var(--white) 10%, transparent); }
   .site .tc-m:focus-visible { outline: 3px solid var(--_ink); outline-offset: -1px; border-radius: 6px; }
   .tc-tag { position: absolute; z-index: 5; left: 0; top: 0; max-width: calc(100vw - 24px); width: max-content; padding: .3rem 1.1rem .5rem; border-radius: 1.5rem; background: var(--white); color: var(--on-citrus); font-weight: 700; font-size: 1.125rem; line-height: 1.35; text-align: center; pointer-events: none; visibility: hidden; }
@@ -89,8 +109,8 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
   .site .tc-o button:focus-visible { outline: 3px solid var(--_ink); outline-offset: 2px; }
   .tc-all { columns: 2 9rem; list-style: none; padding: 0; }
   /* المجسم المطلوب بالبحث يبيضّ ويطلع قدام، والباقي يخفت (بلون معتم، فلا تتداخل الأجسام) */
-  .tc .tc-f.find .tc-m:not(.hit, .on) { --a: color-mix(in srgb, var(--citrus) 26%, var(--on-citrus)); --b: color-mix(in srgb, var(--citrus) 16%, var(--on-citrus)); --k: var(--b); --h: transparent; --o: var(--on-citrus); }
-  .site .tc-m.hit { z-index: 1500; --a: var(--white); --b: var(--pastel); --h: transparent; --o: var(--on-citrus); } .tc .tc-m.hit svg { transform: scale(1.2, calc(1.2 * var(--t))); }
+  .tc .tc-f.find .tc-m:not(.hit, .on) { --a: color-mix(in srgb, var(--citrus) 26%, var(--on-citrus)); --b: color-mix(in srgb, var(--citrus) 16%, var(--on-citrus)); --k: var(--b); --f: color-mix(in srgb, var(--pastel) 30%, var(--on-citrus)); --g: color-mix(in srgb, var(--pastel) 22%, var(--on-citrus)); --h: transparent; --o: var(--on-citrus); }
+  .site .tc-m.hit { z-index: 1500; --a: var(--white); --b: var(--pastel); --f: var(--citrus); --g: color-mix(in srgb, var(--citrus) 62%, var(--emerald)); --h: transparent; --o: var(--on-citrus); } .tc .tc-m.hit svg { transform: scale(1.2, calc(1.2 * var(--t))); }
   @media (max-width: 699px) { .tc-3 { aspect-ratio: 390 / 236; } .site .tc-m { left: calc(var(--x2) * 1%); top: calc(var(--y2) * 1%); z-index: var(--z2); width: calc(var(--s2) * 30cqw); } }
   @media (min-width: 1100px) { .tc-all { columns: 5 11rem; } }
   @media (prefers-reduced-motion: no-preference) {
@@ -159,16 +179,18 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
     window.addEventListener('resize', function () { held = null; show(null); });
     // البحث بالاسم: كل كلمة مكتوبة لازم تكون أول كلمة من كلمات الاسم، فـ«ربى» ما تطلع «الحربي»، و«حازم» يطلع رئيس النادي أولًا
     var form = box.querySelector('[data-tc-form]'), q = form.querySelector('input'), say = form.querySelector('[data-tc-say]'), out = form.querySelector('[data-tc-out]'), MAX = 8;
-    var norm = function (t) { return t.replace(/[\u064B-\u0652\u0640.]/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064A').replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A').replace(/\s+/g, ' ').trim(); };
-    var bare = function (w) { return w.length > 3 ? w.replace(/^\u0627\u0644/, '') : w; };
-    var skip = { '\u0628\u0646': 1, '\u0628\u0646\u062A': 1, '\u0627\u0628\u0646': 1, '\u0627\u0644': 1, '\u0627': 1, '\u062F': 1, '\u0627\u062F': 1 }; // بن، بنت، ابن، ال، والألقاب: أ. ود. وأ.د.
+    // في الصفحة الإنجليزية: الاسم الإنجليزي في data-n وأصله العربي في data-k (scripts/make-en.mjs)، والبحث يلقى بالاثنين. واختلاف التهجئة لا يمنع النتيجة: Mohamed وMohammed، وAl-Sharif وAlshareef
+    var latin = function (t) { return t.toLowerCase().replace(/[-\x27\u2019]/g, '').replace(/[eiy]/g, 'i').replace(/[ou]/g, 'u').replace(/([a-z])\1+/g, '$1'); };
+    var norm = function (t) { return latin(t).replace(/[\u064B-\u0652\u0640.]/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064A').replace(/\u0624/g, '\u0648').replace(/\u0626/g, '\u064A').replace(/\s+/g, ' ').trim(); };
+    var bare = function (w) { return w.length > 3 ? w.replace(w.length > 4 ? /^(\u0627\u0644|al)/ : /^\u0627\u0644/, '') : w; };
+    var skip = { '\u0628\u0646': 1, '\u0628\u0646\u062A': 1, '\u0627\u0628\u0646': 1, '\u0627\u0644': 1, '\u0627': 1, '\u062F': 1, '\u0627\u062F': 1, bin: 1, bint: 1, ibn: 1, al: 1, mr: 1, dr: 1, pruf: 1 }; // بن، بنت، ابن، ال، والألقاب: أ. ود. وأ.د. ومقابلها بالإنجليزي (بعد norm)
     var wordsOf = function (t) { return norm(t).split(' ').filter(function (w) { return w && !skip[w]; }); };
-    var list = all.map(function (b, i) { var w = wordsOf(b.getAttribute('data-n')); return { b: b, i: i, w: w, all: w.join('') }; });
-    var score = function (x, qs) { // 0 لا يطابق. الاسم الأول كامل، ثم بداية الاسم الأول، ثم اسم كامل في الوسط، ثم بداية كلمة
+    var list = all.map(function (b, i) { var ws = [b.getAttribute('data-n'), b.getAttribute('data-k') || ''].map(wordsOf); return { b: b, i: i, ws: ws, all: ws.map(function (w) { return w.join(''); }) }; });
+    var score = function (words, qs) { // 0 لا يطابق. الاسم الأول كامل، ثم بداية الاسم الأول، ثم اسم كامل في الوسط، ثم بداية كلمة
       var best = 0;
       for (var k = 0; k < qs.length; k++) {
         var s = 0, v = qs[k], u = bare(v);
-        x.w.forEach(function (w, j) { var y = bare(w); if (w === v || y === u) s = Math.max(s, j ? 2 : 4); else if (w.indexOf(v) === 0 || y.indexOf(u) === 0) s = Math.max(s, j ? 1 : 3); });
+        words.forEach(function (w, j) { var y = bare(w); if (w === v || y === u) s = Math.max(s, j ? 2 : 4); else if (w.indexOf(v) === 0 || y.indexOf(u) === 0) s = Math.max(s, j ? 1 : 3); });
         if (!s) return 0; best = k ? best : s;
       }
       return best;
@@ -183,7 +205,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
     function find(go) {
       var qs = wordsOf(q.value), full = qs.join(''), hits = [];
       if (full.length >= 2) {
-        list.forEach(function (x) { var s = score(x, qs) || (x.all.indexOf(full) === 0 ? 3 : 0); if (s) hits.push({ x: x, s: s }); });
+        list.forEach(function (x) { var s = Math.max(score(x.ws[0], qs), score(x.ws[1], qs)) || (x.all.some(function (a) { return a.indexOf(full) === 0; }) ? 3 : 0); if (s) hits.push({ x: x, s: s }); });
         // لو فيه اسم مطابق كامل، ما تطلع معه أسماء تبدأ بنفس الحروف: «حازم» ما يطلع معه «الحازمي»
         if (hits.some(function (h) { return h.s === 4 || h.s === 2; })) hits = hits.filter(function (h) { return h.s === 4 || h.s === 2; });
         hits.sort(function (a, b) { return b.s - a.s || a.x.i - b.x.i; });

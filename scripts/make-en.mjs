@@ -80,7 +80,7 @@ function reurl(u, src, out) {
 }
 
 const TAG = /<(?:[^>"']|"[^"]*"|'[^']*')*>/g;
-const TEXT_ATTRS = ['alt', 'aria-label', 'title', 'placeholder', 'data-cap', 'data-dark', 'data-light', 'data-on', 'data-off', 'data-kicker', 'data-line', 'data-line2', 'data-say', 'data-done', 'data-title', 'data-group'];
+const TEXT_ATTRS = ['alt', 'aria-label', 'title', 'placeholder', 'data-cap', 'data-dark', 'data-light', 'data-on', 'data-off', 'data-kicker', 'data-line', 'data-line2', 'data-say', 'data-done', 'data-title', 'data-group', 'data-r'];
 const URL_ATTRS = ['href', 'src', 'poster', 'data-clip', 'data-more', 'data-logo'];
 const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -93,6 +93,8 @@ function tag(t, src, out, keep = false) {
   let s = t.replace(/([a-zA-Z_:][\w:.-]*)\s*=\s*"([^"]*)"/g, (all, attr, val) => {
     const a = attr.toLowerCase();
     if (keep && !URL_ATTRS.includes(a)) return all;
+    // اسم الشخص في حشد الأعضاء: يُترجم، ويبقى أصله في data-k فيلقاه البحث بالعربي والإنجليزي (src/components/TeamCrowd.astro)
+    if (a === 'data-n' && AR.test(val)) return `data-n="${esc(tr(unesc(val), src))}" data-k="${val}"`;
     if (TEXT_ATTRS.includes(a) || (a === 'content' && AR.test(val))) return `${attr}="${esc(tr(unesc(val), src))}"`;
     if (URL_ATTRS.includes(a)) {
       if (a === 'href' && /^mailto:/i.test(val) && val.includes('?')) return `${attr}="${esc(mail(unesc(val), src))}"`;
