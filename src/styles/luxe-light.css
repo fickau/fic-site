@@ -73,6 +73,7 @@ html.look-luxe:not(.dm) .lx-jump a { color: var(--emerald); } html.look-luxe:not
   /* !important: في الصفحات التي فيها حشد الأعضاء (من نحن، الفريق) يكتب luxe.js ألوان الكلام على القسم نفسه، فكان العنوان يطلع أخضر غامقًا على الأخضر */
   html.look-luxe:not(.dm) .site :is(.lx-ahero, .pagehead) { --lx-fg: var(--white) !important; --lx-fg2: color-mix(in srgb, var(--pastel) 35%, var(--white)) !important; --lx-ac: var(--citrus) !important; --lx-ln: rgba(255, 255, 255, .28); background: var(--lx-hero); color: var(--white); }
   html.look-luxe:not(.dm) .site .pagehead .rise { opacity: .6; }
+  html.look-luxe:not(.dm) .site .pagehead .crumbs .here { color: var(--pastel); } /* اسم الصفحة في مسار التنقل: الفستقي الصريح على أخضر الرأس تباينه 3.1 فقط */
 }
 
 /* كلمة ولي العهد: بعرض الشاشة كاملًا في الوضعين، وفي الفاتح خلفيتها أخضر النادي، والصورة تذوب فيه */
@@ -83,7 +84,7 @@ html.look-luxe:not(.dm) .lx-jump a { color: var(--emerald); } html.look-luxe:not
 
 /* الألواح: أبيض بحد أخضر واضح وظل خفيف، فتبان على الأبيض وعلى النعناعي */
 html.look-luxe:not(.dm) .site main :is(.grow, .hm .panel:not(.hm-card), .mc:not(.solid), .mt, .whyj li, .tiles li, .kc, .ev, .evside, .alb, .nextstep:not(.hm-nx), .jn-ok, .logo-idea, .types li, .leaders li, .tablebox, .qz, .empty) { --mint: var(--card); --line: var(--lx-line); background-color: var(--card); box-shadow: 0 1.1rem 2.2rem -1.6rem rgba(5, 89, 52, .5); }
-html.look-luxe:not(.dm) .site main .hm-card { background: var(--bandc); }
+html.look-luxe:not(.dm) .site main .hm-card { background: var(--bandc); } html.look-luxe:not(.dm) .site .hm .hm-card .hm-go { color: var(--emerald); }
 html.look-luxe:not(.dm) .site main .qz-opts button { background: var(--mint); }
 html.look-luxe:not(.dm) .site .lx-band span { -webkit-text-stroke-color: var(--green); }
 

@@ -720,7 +720,7 @@ html.lb-open { overflow: hidden; }
 .cmp-body { display: grid; gap: .75rem; }
 .cmp-panel { display: grid; gap: .8rem; align-content: center; padding: clamp(1.5rem, 1rem + 2vw, 2.75rem); border-radius: 10px; background: var(--q); color: var(--white); }
 .cmp-panel[hidden] { display: none; }
-.cmp-w { justify-self: start; padding: .1rem .8rem; background: var(--citrus); color: var(--on-citrus); font-weight: 700; font-size: .95rem; }
+.cmp-panel .cmp-w { justify-self: start; padding: .1rem .8rem; background: var(--citrus); color: var(--on-citrus); font-weight: 700; font-size: .95rem; }
 .site .cmp-panel h3 { margin: 0; font-size: clamp(1.4rem, 1.2rem + .9vw, 2rem); font-weight: 700; line-height: 1.4; color: inherit; }
 .cmp-panel p { margin: 0; max-width: 40rem; line-height: 1.85; color: inherit; }
 .cmp-go { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; padding-top: .4rem; }
