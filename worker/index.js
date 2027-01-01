@@ -10,10 +10,13 @@
 //   POST /api/certs/revoke  إلغاء شهادة: { code }. السطر يبقى في السجل، فرمزه ما ينصدر مرة ثانية.
 // الرمز ينحط في لوحة Cloudflare: Workers > fic-kau > Settings > Variables and Secrets. ما ينكتب هنا أبدًا، المستودع عام.
 // لو الرمز ما انحط، عرض الطلبات وإصدار الشهادات مقفلة، والتسجيل والتحقق يشتغلون عادي.
+// وكل /api/studio/* (صفحة شغل الفرق) في worker/studio.js، بتخزين لحاله.
 // CERTS_KEY اختياري، لمن يصدر الشهادات ولا يحق له يشوف بيانات المتقدمين: يفتح الشهادات فقط، ووقتها ADMIN_KEY يفتح الطلبات فقط.
 // التخزين: Durable Object بقاعدة SQLite. كل نسخة معاينة لها تخزين منفصل، فالتجارب ما تختلط بالطلبات الحقيقية.
 import { DurableObject } from 'cloudflare:workers';
 import { KINDS, newCode, readCode } from '../src/lib/cert.js';
+import { studio } from './studio.js';
+export { Studio } from './studio.js';
 
 export const UNITS = ['الأنشطة والفعاليات', 'الموارد البشرية', 'الإعلام', 'العلاقات العامة', 'الإدارة المالية', 'الأبحاث'];
 const SOURCES = ['x', 'instagram', 'tiktok', 'linkedin', 'whatsapp', 'telegram', 'google', 'event', 'email', 'direct', 'other'];
@@ -154,6 +157,7 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     const store = env.REQUESTS.get(env.REQUESTS.idFromName('club'));
     const ip = req.headers.get('cf-connecting-ip') ?? 'local';
+    if (url.pathname.startsWith('/api/studio/')) return studio(req, env, url, net(ip), { json, foreign, gate: (secret) => locked(req, secret, store, ip) }).catch((e) => { console.error('studio', e.message); return json({ error: 'server' }, 500); });
 
     if (url.pathname === '/api/join' && req.method === 'POST') {
       const from = req.headers.get('origin');
