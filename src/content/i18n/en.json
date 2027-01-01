@@ -250,7 +250,7 @@
   },
   {
    "ar": "كيان مؤسسي يربط بين القطاع المالي والاستثماري والمجتمع الجامعي، ليُعدّ جيلًا واعيًا يصنع الفرص الاستثمارية ويبني اقتصادًا مزدهرًا.",
-   "en": "An institution that connects the financial and investment sector with the university community, and prepares an informed generation to create investment opportunities and build a thriving economy."
+   "en": "An institution that connects the financial and investment sector with the university community, preparing an informed generation that creates investment opportunities and builds a thriving economy."
   },
   {
    "ar": "رسالة النادي",
@@ -406,7 +406,7 @@
   },
   {
    "ar": "تنمية المعرفة والتطبيق وتمكين الكفاءات من صناعة الفرص الاستثمارية.",
-   "en": "Deepen knowledge and practice, and enable talent to create investment opportunities."
+   "en": "Build knowledge and practical experience, and empower talent to create investment opportunities."
   },
   {
    "ar": "التمكين المعرفي والتطبيقي، البحث ومختبر الفرص الاستثمارية",
@@ -594,7 +594,7 @@
   },
   {
    "ar": "قنوات التواصل",
-   "en": "Contact channels"
+   "en": "How to reach us"
   },
   {
    "ar": "صفحة النادي على لينكدإن",
@@ -658,7 +658,7 @@
   },
   {
    "ar": "أنواع العلاقة",
-   "en": "Types of relationship"
+   "en": "Types of collaboration"
   },
   {
    "ar": "الشراكات المعرفية والمهنية",
@@ -674,19 +674,19 @@
   },
   {
    "ar": "التعاون في المشاريع والهاكثونات",
-   "en": "Cooperation on projects and hackathons"
+   "en": "Joint projects and hackathons"
   },
   {
    "ar": "آلية التعاون في خمس خطوات",
-   "en": "How cooperation works, in five steps"
+   "en": "How we work together, in five steps"
   },
   {
    "ar": "تحديد القيمة المشتركة بين النادي والجهة.",
-   "en": "Define the shared value between the club and the organization."
+   "en": "Identify the value the club and the organization share."
   },
   {
    "ar": "التنسيق عبر الأدوار المعتمدة بالنادي.",
-   "en": "Coordinate through the club's approved roles."
+   "en": "Coordinate through the club's designated officers."
   },
   {
    "ar": "استيفاء الموافقات الجامعية أو النظامية المطلوبة.",
@@ -698,7 +698,7 @@
   },
   {
    "ar": "توثيق النتائج وقياس القيمة والاستمرارية.",
-   "en": "Document results and measure value and continuity."
+   "en": "Document the results and assess their value and sustainability."
   },
   {
    "ar": "جهات تعاون معها النادي",
@@ -770,7 +770,7 @@
   },
   {
    "ar": "جلسة حوارية بمناسبة اليوم العالمي للمحاسبة، عن محطات من مسيرة الضيف والمسارات المهنية ومستقبل المحاسبة.",
-   "en": "A panel session on International Accounting Day, covering milestones from the guest's career, career paths, and the future of accounting."
+   "en": "A conversation held for International Accounting Day, covering milestones in the guest's career, career paths, and the future of accounting."
   },
   {
    "ar": "جلسة «ما وراء الأرقام»",
@@ -834,7 +834,7 @@
   },
   {
    "ar": "لقاء مع أبيان المالية ضمن الأسبوع العالمي للمستثمر. المحاور: الادخار نقطة البداية، من الادخار إلى الاستثمار، أدوات الاستثمار المتاحة، والاستثمار الواعي والحذر من الاحتيال.",
-   "en": "A session with Abyan Capital during World Investor Week. Topics: saving as the starting point, from saving to investing, available investment tools, and investing wisely while watching out for fraud."
+   "en": "A session with Abyan Capital during World Investor Week. Topics: saving as a starting point, from saving to investing, available investment instruments, and investing wisely while watching for fraud."
   },
   {
    "ar": "خطوتك الاستثمارية",
@@ -878,7 +878,7 @@
   },
   {
    "ar": "ورشة عمل مع فريق EY عن أساسيات الضرائب ودورها في الاقتصاد، والفرق بين أنواعها، وآلية احتسابها.",
-   "en": "A workshop with the EY team on the basics of taxes and their role in the economy, the difference between their types, and how they are calculated."
+   "en": "A workshop with the EY team covering tax basics, the role of tax in the economy, the different types of tax, and how they are calculated."
   },
   {
    "ar": "ورشة «الضرائب» مع EY",
@@ -1046,7 +1046,7 @@
   },
   {
    "ar": "اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.",
-   "en": "Subscribe to the club's calendar once, and every new event appears in your phone's calendar by itself."
+   "en": "Subscribe to the club's calendar once, and every new event will appear in your phone's calendar automatically."
   },
   {
    "ar": "اشترك في تقويم النادي",
@@ -1166,7 +1166,7 @@
   },
   {
    "ar": "أقيمت",
-   "en": "Held"
+   "en": "Past event"
   },
   {
    "ar": "ورشة «الضرائب» مع EY، {}",
@@ -1226,7 +1226,7 @@
   },
   {
    "ar": "بوصلتك في النادي",
-   "en": "Your compass in the club"
+   "en": "Your club compass"
   },
   {
    "ar": "وش تبغى من النادي؟ اختر وجهتك.",
@@ -1234,7 +1234,7 @@
   },
   {
    "ar": "وجهات النادي",
-   "en": "Club directions"
+   "en": "Where to go in the club"
   },
   {
    "ar": "أفهم السوق",
@@ -1286,7 +1286,7 @@
   },
   {
    "ar": "العضويات والتقديم",
-   "en": "Membership and applying"
+   "en": "Membership and how to apply"
   },
   {
    "ar": "تعرّف على الفريق",
@@ -1494,7 +1494,7 @@
   },
   {
    "ar": "كيف أعرف مواعيد الفعاليات؟",
-   "en": "How do I find out event dates?"
+   "en": "How do I find out when events are happening?"
   },
   {
    "ar": "من صفحة الفعاليات في هذا الموقع، ومن حساب النادي على منصة X.",
@@ -1514,7 +1514,7 @@
   },
   {
    "ar": "لا. المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.",
-   "en": "No. The content is educational and is not an investment recommendation or advice."
+   "en": "No. Our content is for education and awareness only. It is not an investment recommendation or advice."
   },
   {
    "ar": "انضـــم للنـــادي",
@@ -1550,11 +1550,11 @@
   },
   {
    "ar": "تُراجع الطلبات وتُجرى مقابلات قبل القبول.",
-   "en": "Applications are reviewed and interviews are held before acceptance."
+   "en": "We review applications and interview applicants before accepting them."
   },
   {
    "ar": "يحدّد المتقدم القسم الذي يرغب بالانضمام إليه.",
-   "en": "The applicant chooses the department they would like to join."
+   "en": "Applicants choose the department they would like to join."
   },
   {
    "ar": "يعتمد الانضمام أساسًا على الاختيار والاستقطاب.",
@@ -1582,7 +1582,7 @@
   },
   {
    "ar": "يفتح الزر رسالة جاهزة في بريدك. إن لم تُفتح، فراسلنا على",
-   "en": "The button opens a ready-made message in your email. If it doesn't open, write to us at"
+   "en": "The button opens a pre-written email. If it doesn't open, write to us at"
   },
   {
    "ar": "نبّهني عند فتح التقديم على العضوية",
@@ -1706,7 +1706,7 @@
   },
   {
    "ar": "بناء الشراكات وإدارة التواصل مع الجهات",
-   "en": "Building partnerships and managing communication with organizations"
+   "en": "Building partnerships and managing relations with organizations"
   },
   {
    "ar": "القائدة",
@@ -2074,7 +2074,7 @@
   },
   {
    "ar": "إعداد التقارير والتحليلات والنشرة الأسبوعية للأسواق",
-   "en": "Preparing reports, analyses and the weekly markets newsletter"
+   "en": "Preparing reports, analysis and the weekly market newsletter"
   },
   {
    "ar": "زياد المطيري",
@@ -2142,7 +2142,7 @@
   },
   {
    "ar": "مثال تعليمي بعائد ثابت افتراضي. العوائد الفعلية تتغيّر وقد تكون سالبة، وهذا ليس توصية استثمارية.",
-   "en": "An educational example with an assumed fixed return. Actual returns vary and can be negative, and this is not an investment recommendation."
+   "en": "An educational example that assumes a fixed return. Actual returns vary and can be negative. This is not an investment recommendation."
   },
   {
    "ar": "فعاليات ولقاءات",
@@ -2174,7 +2174,7 @@
   },
   {
    "ar": "الرابط خاطئ أو الصفحة نُقلت. الخط ما زال صاعدًا، فاختر وجهتك.",
-   "en": "The link is wrong or the page has moved. The line is still rising, so pick where to go."
+   "en": "The link is incorrect or the page has moved. The line is still rising, so choose where to go next."
   },
   {
    "ar": "الصفحة الرئيسية",
@@ -2194,7 +2194,7 @@
   },
   {
    "ar": "حرّك الأرقام وشاهد الفرق بين الادخار وحده والادخار مع عائد سنوي.",
-   "en": "Move the numbers and see the difference between saving alone and saving with an annual return."
+   "en": "Adjust the numbers to compare saving alone with saving plus an annual return."
   },
   {
    "ar": "تدّخر كل شهر",
@@ -2226,7 +2226,7 @@
   },
   {
    "ar": "نمو العائد",
-   "en": "Growth from return"
+   "en": "Growth from returns"
   },
   {
    "ar": "{} ألف",
@@ -2326,7 +2326,7 @@
   },
   {
    "ar": "فعّل الجافاسكربت في متصفحك ليُحسب موقعك على الخط. الأسئلة والمحطات معروضة هنا للقراءة.",
-   "en": "Turn on JavaScript in your browser to have your place on the line worked out. The questions and stations are listed here to read."
+   "en": "Turn on JavaScript in your browser to see your place on the line. The questions and stations are listed here for reading."
   },
   {
    "ar": "السؤال {} من {}",
@@ -2334,7 +2334,7 @@
   },
   {
    "ar": "عندما يصلك دخل (مكافأة، راتب، أو مصروف)، ما أول ما تفعله؟",
-   "en": "When income reaches you (a stipend, a salary, or an allowance), what do you do first?"
+   "en": "When you receive income (a stipend, salary or allowance), what do you do first?"
   },
   {
    "ar": "أصرف، وما يبقى يبقى",
@@ -2350,7 +2350,7 @@
   },
   {
    "ar": "أوزّعه حسب خطة: مصروف، ادخار، واستثمار",
-   "en": "I split it by a plan: spending, saving, and investing"
+   "en": "I divide it according to a plan: spending, saving and investing"
   },
   {
    "ar": "لو تعطّل جوالك اليوم واحتجت إلى إصلاحه أو استبداله، من أين تدفع؟",
@@ -2386,11 +2386,11 @@
   },
   {
    "ar": "أعرف الفرق بشكل عام",
-   "en": "I know the difference in general"
+   "en": "I know the basic difference"
   },
   {
    "ar": "أعرفه وأستطيع أن أشرح متى يناسب كلٌّ منهما",
-   "en": "I know it and can explain when each one fits"
+   "en": "I know it, and I can explain when each one is suitable"
   },
   {
    "ar": "قبل أن تشتري سهمًا أو تدخل صندوقًا استثماريًا، ماذا تفعل؟",
@@ -2410,7 +2410,7 @@
   },
   {
    "ar": "أقرأ القوائم المالية أو نشرة الصندوق وأقيّم بنفسي",
-   "en": "I read the financial statements or the fund's prospectus and judge for myself"
+   "en": "I read the financial statements or the fund's prospectus and make my own assessment"
   },
   {
    "ar": "لو انخفضت قيمة استثمارك {} في شهر واحد، ماذا تفعل؟",
@@ -2422,7 +2422,7 @@
   },
   {
    "ar": "أبيع فورًا حتى لا أخسر أكثر",
-   "en": "I sell right away so I lose no more"
+   "en": "I sell immediately to avoid losing more"
   },
   {
    "ar": "أنتظر وأراقب",
@@ -2430,7 +2430,7 @@
   },
   {
    "ar": "أراجع أسباب شرائي، وأقرّر بناءً عليها لا على السعر",
-   "en": "I review why I bought, and decide on that, not on the price"
+   "en": "I go back to my reasons for buying and decide based on them, not on the price"
   },
   {
    "ar": "أنا عند محطة «وعي» على خط نادي التمويل والاستثمار. وأين أنت؟",
@@ -2466,19 +2466,19 @@
   },
   {
    "ar": "بداية الطريق، وهي أهم محطة فيه. ما تحتاجه الآن أن تفهم الأساسيات قبل أي قرار مالي.",
-   "en": "The start of the road, and its most important station. What you need now is to understand the basics before any financial decision."
+   "en": "This is the start of the journey, and its most important station. What you need now is to understand the basics before making any financial decision."
   },
   {
    "ar": "لديك عادة الادخار أو بدأت تبنيها. الخطوة التالية أن تفهم كيف يعمل المال المدّخر.",
-   "en": "You have the saving habit, or you have started building it. The next step is to understand how saved money works."
+   "en": "You have a saving habit, or have started to build one. The next step is to understand how the money you save can work for you."
   },
   {
    "ar": "تعرف الأدوات وبدأت تستخدمها. الخطوة التالية تحليل أعمق، وقرار مبني على قراءتك لا على توصية.",
-   "en": "You know the tools and have started using them. The next step is deeper analysis, and decisions built on your own reading rather than on a tip."
+   "en": "You know the instruments and have started using them. The next step is deeper analysis, with decisions based on your own reading rather than on a tip."
   },
   {
    "ar": "مستواك متقدم. مكانك مع من يصنعون المعرفة في النادي، لا مع من يستقبلونها فقط.",
-   "en": "You are at an advanced level. Your place is with those who produce knowledge in the club, not only those who receive it."
+   "en": "You are at an advanced level. Your place is with the members who create knowledge in the club, not only with those who receive it."
   },
   {
    "ar": "خطوتك التالية",
@@ -2498,7 +2498,7 @@
   },
   {
    "ar": "تابع الفعاليات القادمة",
-   "en": "Follow the upcoming events"
+   "en": "Keep up with upcoming events"
   },
   {
    "ar": "اقرأ أبحاث الأعضاء وتقاريرهم",
@@ -2506,7 +2506,7 @@
   },
   {
    "ar": "تعرّف على برامج النادي",
-   "en": "Get to know the club's programs"
+   "en": "Explore the club's programs"
   },
   {
    "ar": "شارك نتيجتك",
@@ -2534,7 +2534,7 @@
   },
   {
    "ar": "تتعرّف على المفاهيم الأساسية، الدخل والمصروف والادخار، ولماذا يهمّ كل ذلك.",
-   "en": "You get to know the basic concepts (income, spending, and saving) and why they all matter."
+   "en": "You learn the basic concepts (income, spending and saving) and why they matter."
   },
   {
    "ar": "تبني عادة الاقتطاع المنتظم، ويكون لديك مبلغ للطوارئ.",
@@ -2542,11 +2542,11 @@
   },
   {
    "ar": "تختار أدواتك الاستثمارية، وتقرأ قبل أن تشتري.",
-   "en": "You choose your investment tools, and you read before you buy."
+   "en": "You choose your investment instruments, and you read before you buy."
   },
   {
    "ar": "تحلّل وتقيّم بنفسك، وتنقل ما تعرفه إلى غيرك.",
-   "en": "You analyze and judge for yourself, and you pass on what you know."
+   "en": "You analyze and evaluate for yourself, and you pass on what you know to others."
   },
   {
    "ar": "اختبار توعوي قصير، وليس تقييمًا ماليًا ولا توصية. إجاباتك تبقى في متصفحك، لا تُحفظ ولا تُرسل.",
@@ -3286,7 +3286,7 @@
   },
   {
    "ar": "النادي يحتفي بصابر ريحان، مصمم شعاره",
-   "en": "The club celebrates Sabbir Rayhan, who designed its logo"
+   "en": "The club honors Sabbir Rayhan, designer of its logo"
   },
   {
    "ar": "لجنة الأبحاث تنشر بحث «تكافل الراجحي»",
@@ -3646,7 +3646,7 @@
   },
   {
    "ar": "المحتوى تعليمي وتوعوي، وليس توصية أو مشورة استثمارية.",
-   "en": "This content is educational and for awareness. It is not a recommendation or investment advice."
+   "en": "This content is for education and awareness only. It is not an investment recommendation or advice."
   },
   {
    "ar": "الكل",
@@ -3706,11 +3706,11 @@
   },
   {
    "ar": "فما بدأ بشغف، وتأسّس برؤية مشتركة، أصبح",
-   "en": "What began with passion, and was founded on a shared vision, has become"
+   "en": "What began with passion and was founded on a shared vision has become"
   },
   {
    "ar": "رسالةً تمتد عبر الأجيال",
-   "en": "a mission that extends across generations"
+   "en": "a mission that spans generations"
   },
   {
    "ar": "برامجنا والأخبار",
@@ -3726,7 +3726,7 @@
   },
   {
    "ar": "برامج وورش نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: أقرب برنامج، والتسجيل المبكر، والبرامج السابقة.",
-   "en": "Programs and workshops of the Finance & Investment Club at King Abdulaziz University: the next program, early registration and past programs."
+   "en": "Programs and workshops from the Finance & Investment Club at King Abdulaziz University: the next program, early registration and past programs."
   },
   {
    "ar": "ضيف يتحدث للحضور في لقاء «خطوتك الاستثمارية»",
@@ -3794,7 +3794,7 @@
   },
   {
    "ar": "حضور اليوم التعريفي للنادي في القاعة",
-   "en": "Attendees in the hall at the club’s introductory day"
+   "en": "The audience at the club's introductory day"
   },
   {
    "ar": "تعريف العضوية",
@@ -3854,7 +3854,7 @@
   },
   {
    "ar": "محلل استثمار أول في الاستثمارات العقارية الإقليمية لدى سدكو كابيتال. عمل مشارك استثمار أول في آرك كابيتال على صناديق العقار والملكية الخاصة، ومحلل استثمار أول في رؤى المدينة القابضة، وتدرّب في الخبير المالية محللًا ماليًا في أسواق المال وفي الوساطة. ترأس فريق المالية في جامعة الملك عبدالعزيز بعد أن قاد فريقه الإعلامي.",
-   "en": "Senior Investment Analyst in Regional Real Estate at SEDCO Capital. He was a Senior Investment Associate at ArchCapital working on real estate and private equity funds, and a Senior Investment Analyst at RUA Al Madinah Holding, and interned at Alkhabeer Capital as a capital markets financial analyst and in brokerage. He was president of the Finance Team at King Abdulaziz University after leading its media team."
+   "en": "Senior Investment Analyst in Regional Real Estate at SEDCO Capital. He was a Senior Investment Associate at ArchCapital working on real estate and private equity funds, and a Senior Investment Analyst at RUA Al Madinah Holding, and interned at Alkhabeer Capital as a financial analyst in capital markets and in brokerage. He was president of the Finance Team at King Abdulaziz University after leading its media team."
   },
   {
    "ar": "اجتاز المستوى الأول من CAIA",
@@ -4070,7 +4070,7 @@
   },
   {
    "ar": "معسكر المحاسبة الجنائية",
-   "en": "Forensic Accounting Training Camp"
+   "en": "Forensic Accounting Bootcamp"
   },
   {
    "ar": "الجمعية السعودية للمحاسبة",
@@ -4466,11 +4466,11 @@
   },
   {
    "ar": "جانب من تقديم لقاء «خطوتك الاستثمارية» مع أبيان المالية وحضور الطلاب والطالبات",
-   "en": "From the “Your Investment Step” session with Abyan Capital, with students attending"
+   "en": "A moment from the “Your Investment Step” session with Abyan Capital, attended by students"
   },
   {
    "ar": "من عرض أدوات الاستثمار خلال لقاء «خطوتك الاستثمارية» مع أبيان المالية",
-   "en": "From the presentation of investment tools during the “Your Investment Step” session with Abyan Capital"
+   "en": "Presenting investment instruments at the “Your Investment Step” session with Abyan Capital"
   },
   {
    "ar": "كبّر الصورة: التعريف بالنادي واستقبال الزوار في ركن غرفة جدة",
@@ -4490,19 +4490,19 @@
   },
   {
    "ar": "كبّر الصورة: جانب من تقديم لقاء «خطوتك الاستثمارية» مع أبيان المالية وحضور الطلاب والطالبات",
-   "en": "Enlarge photo: From the “Your Investment Step” session with Abyan Capital, with students attending"
+   "en": "Enlarge photo: A moment from the “Your Investment Step” session with Abyan Capital, attended by students"
   },
   {
    "ar": "شاهد مقطع اللقاء: جانب من تقديم لقاء «خطوتك الاستثمارية» مع أبيان المالية وحضور الطلاب والطالبات",
-   "en": "Watch the session clip: From the “Your Investment Step” session with Abyan Capital, with students attending"
+   "en": "Watch the session clip: A moment from the “Your Investment Step” session with Abyan Capital, attended by students"
   },
   {
    "ar": "كبّر الصورة: من عرض أدوات الاستثمار خلال لقاء «خطوتك الاستثمارية» مع أبيان المالية",
-   "en": "Enlarge photo: From the presentation of investment tools during the “Your Investment Step” session with Abyan Capital"
+   "en": "Enlarge photo: Presenting investment instruments at the “Your Investment Step” session with Abyan Capital"
   },
   {
    "ar": "شاهد مقطع اللقاء: من عرض أدوات الاستثمار خلال لقاء «خطوتك الاستثمارية» مع أبيان المالية",
-   "en": "Watch the session clip: From the presentation of investment tools during the “Your Investment Step” session with Abyan Capital"
+   "en": "Watch the session clip: Presenting investment instruments at the “Your Investment Step” session with Abyan Capital"
   },
   {
    "ar": "كبّر صورة الفعالية: اللقاء التعريفي لنادي التمويل والاستثمار",
@@ -5366,7 +5366,7 @@
   },
   {
    "ar": "كل ريال ادّخرته أصبح",
-   "en": "Every riyal you saved became"
+   "en": "Every riyal you saved has grown to"
   },
   {
    "ar": "تقريبًا يصبح عائد الشهر أكبر من ادخارك الشهري.",
@@ -5410,7 +5410,7 @@
   },
   {
    "ar": "الانطلاق",
-   "en": "Launch"
+   "en": "Breakout"
   },
   {
    "ar": "عضوًا في مسارات النادي الثلاثة",
@@ -5582,11 +5582,11 @@
   },
   {
    "ar": "منذ الخامسة عشرة من عمره، وجد حازم نياز شغفه في عالم المال والاستثمار. كان يحمل أسئلة وأفكارًا وطموحات أكبر من المساحات المتاحة له، ويبحث عمّن يشاركه الاهتمام بأسواق المال ونظرياتها، حتى التحق بجامعة الملك عبدالعزيز وأصبح يتنقل بين مكاتب أعضاء هيئة التدريس، باحثًا عن إجابات تُشبع فضوله.",
-   "en": "From the age of fifteen, Hazem Niaz found his passion in finance and investment. He carried questions, ideas and ambitions bigger than the spaces open to him, and looked for people who shared his interest in financial markets and their theories, until he joined King Abdulaziz University and began moving between faculty offices in search of answers that would satisfy his curiosity."
+   "en": "Since the age of fifteen, Hazem Niaz has been passionate about finance and investment. His questions, ideas and ambitions were bigger than the spaces open to him, and he looked for people who shared his interest in financial markets and theory. Then he joined King Abdulaziz University and went from one faculty office to another, looking for answers that would satisfy his curiosity."
   },
   {
    "ar": "وفي إحدى محاولاته، وبعد قرابة العشرين من الرسائل والطلبات إلى أحد أساتذته، حصل على فرصة للقاء امتد نحو ست ساعات من النقاشات المالية والاستثمارية. لكن ما بقي في ذاكرته لم يكن طول اللقاء وحسب، بل العبارة التي سمعها في نهايته: «",
-   "en": "In one of those attempts, after about twenty messages and requests to one of his professors, he got a meeting that ran for nearly six hours of financial and investment discussion. What stayed with him was not only the length of the meeting, but the sentence he heard at its end: “"
+   "en": "On one occasion, after about twenty messages and requests to one of his professors, he was given a meeting that turned into nearly six hours of discussion on finance and investment. What stayed with him was not only how long it lasted, but what he was told at the end: “"
   },
   {
    "ar": "يا حازم، ما كان خسارة عليك هذا الوقت",
@@ -5594,11 +5594,11 @@
   },
   {
    "ar": "ولم تتوقف رحلته عند ذلك الموقف، فقد دفعه ذلك الشغف إلى عام كامل من البحث والتعمق في التحليل المالي وأسواق المال، تنقّل خلاله بين الكتب والمراجع والخبرات المختلفة، قبل أن يجمع عددًا من الأكاديميين والطلاب في ورشة علمية لعرض ما توصل إليه ومناقشته. وكانت لحظة تقدير جهوده من أساتذته محطة عززت ثقته بأن الإصرار على المعرفة قادر على فتح آفاق جديدة.",
-   "en": "His journey did not stop there. That passion led him to a full year of research into financial analysis and markets, moving between books, references and different kinds of expertise, before gathering academics and students in a scholarly workshop to present and discuss what he had reached. The moment his professors recognized his effort strengthened his belief that persistence in seeking knowledge can open new horizons."
+   "en": "His journey did not stop there. The same passion drove him through a full year of in-depth research into financial analysis and financial markets, drawing on books, references and the expertise of others, before he brought academics and students together in an academic workshop to present and discuss his findings. His professors' recognition of his work strengthened his belief that persistence in seeking knowledge can open new horizons."
   },
   {
    "ar": "كانت تلك التجارب نقطة تحول، أدرك معها أن شغف الطالب لا ينبغي أن يبقى حبيس محاولاته الفردية، وأن الجامعة تحتاج إلى مساحة تجمع المهتمين بالمال والاستثمار، وتمنح أفكارهم فرصة للنقاش والتطور.",
-   "en": "Those experiences were a turning point. He realized that a student's passion should not stay confined to individual attempts, and that the university needed a space bringing together people interested in finance and investment and giving their ideas a chance to be discussed and developed."
+   "en": "Those experiences were a turning point. He realized that a student's passion should not stay confined to individual effort, and that the university needed a space where people interested in finance and investment could come together, discuss their ideas and develop them."
   },
   {
    "ar": "وفي خضمّ هذه الرحلة، التقى ب",
@@ -5606,11 +5606,11 @@
   },
   {
    "ar": "، الذي وجد فيه من يشاركه الطموح ويؤمن بفكرته، فالتقت رؤى الطموح بالخبرة الاستراتيجية على هدف مشترك، يتمثل في تأسيس بيئة جامعية تجمع الشغوفين بعالم المال والاستثمار، وتحتضن طموحاتهم. وكان لدعمه ومساندته أثرٌ كبير في انتقال الفكرة إلى حيّز التنفيذ.",
-   "en": ", in whom he found someone who shared his ambition and believed in his idea. Ambition and strategic experience met around one goal: a university environment that brings together those passionate about finance and investment and embraces their ambitions. His support had a great effect on turning the idea into reality."
+   "en": ", who shared his ambition and believed in his idea. Ambition and strategic experience came together around a common goal: a university environment that brings together people passionate about finance and investment and nurtures their ambitions. His support played a major part in turning the idea into reality."
   },
   {
    "ar": "ومن هنا، انطلق المؤسسان في العمل على بناء نادي التمويل والاستثمار بجامعة الملك عبدالعزيز. تقدّم حازم بطلب التأسيس إلى إدارة الجامعة وعمادة شؤون الطلاب حتى حصل على الموافقة، لتتحول الفكرة إلى كيان طلابي يحتضن الاهتمامات المالية والاستثمارية، ويفتح المجال أمام المبادرات والمشاريع المرتبطة بها.",
-   "en": "From there, the two founders set out to build the Finance & Investment Club at King Abdulaziz University. Hazem submitted the founding request to the university administration and the Deanship of Student Affairs until it was approved, turning the idea into a student body that embraces financial and investment interests and opens the way for related initiatives and projects."
+   "en": "From there, the two founders set out to build the Finance & Investment Club at King Abdulaziz University. Hazem applied to the university administration and the Deanship of Student Affairs to establish the club, and the application was approved. The idea became a student organization that nurtures interest in finance and investment and opens the way for related initiatives and projects."
   },
   {
    "ar": "لكل عضو مجسم. ابحث بالاسم، أو أشِر إلى أي مجسم.",
@@ -5670,7 +5670,7 @@
   },
   {
    "ar": "«مكسب» سلسلة لقاءات معرفية ينظّمها نادي التمويل والاستثمار، يستضيف فيها مختصين من القطاع المالي، ليعرف الطلبة كيف تُدار الاستثمارات في الواقع: من تحليل السهم، إلى قرار الشراء، إلى بناء المحفظة.",
-   "en": "“Maksab” is a series of knowledge sessions organized by the Finance & Investment Club. It hosts specialists from the financial sector so students learn how investments are managed in practice: from analyzing a stock, to the decision to buy, to building a portfolio."
+   "en": "“Maksab” is a series of educational sessions organized by the Finance & Investment Club. It hosts specialists from the financial sector to show students how investments are managed in practice: from analyzing a stock, to deciding to buy, to building a portfolio."
   },
   {
    "ar": "محاور الجلسة",
@@ -5746,7 +5746,7 @@
   },
   {
    "ar": "النتائج كثيرة، أكمل كتابة الاسم",
-   "en": "Many results. Keep typing the name"
+   "en": "Too many results. Keep typing the name"
   },
   {
    "ar": "الرؤية والرسالة",
@@ -5886,7 +5886,7 @@
   },
   {
    "ar": "النشرة محتوى تعليمي وتوعوي من نادٍ طلابي، وليست توصية أو مشورة استثمارية. الأرقام كما وردت فيها بتاريخ {}.",
-   "en": "The newsletter is educational content from a student club, not a recommendation or investment advice. Figures are as stated in it on {1}."
+   "en": "The newsletter is educational content from a student club. It is not an investment recommendation or advice. Figures are as published on {1}."
   },
   {
    "ar": "مساران منفصلان عن العضوية الأساسية.",
@@ -5894,7 +5894,7 @@
   },
   {
    "ar": "أكمل الجملة: «أريد أن…» واختر وجهتك.",
-   "en": "Finish the sentence: “I want to…” and pick your direction."
+   "en": "Complete the sentence “I want to…” and choose where to go."
   },
   {
    "ar": "{} و{}",
@@ -5922,7 +5922,7 @@
   },
   {
    "ar": "يشرح البحث أسهم المنح من الناحيتين القانونية والمحاسبية، وأسباب إصدارها، وتفاعل السوق معها، مع دراسة حالة على شركة solutions.",
-   "en": "The paper explains bonus shares from the legal and accounting angles, why they are issued and how the market reacts, with a case study on solutions."
+   "en": "The paper explains bonus shares from legal and accounting perspectives, why they are issued and how the market reacts, with a case study on the company “solutions”."
   },
   {
    "ar": "النادي يعلن هيكلته للفصل الدراسي الأول {}هـ",
@@ -5938,7 +5938,7 @@
   },
   {
    "ar": "صدر التقرير الأول للجنة بعنوان «التطورات التنظيمية في السوق المالية السعودية»، عن قرارات أكتوبر ونوفمبر {} وأثرها على المستثمر الفرد.",
-   "en": "The committee released its first report, “Regulatory Developments in the Saudi Capital Market”, on the decisions of October and November {1} and their effect on the individual investor."
+   "en": "The committee released its first report, “Regulatory Developments in the Saudi Capital Market”, covering the decisions of October and November {1} and their impact on individual investors."
   },
   {
    "ar": "محمد آل عبدالرحيم مشرفًا عامًا على النادي",
@@ -5966,7 +5966,7 @@
   },
   {
    "ar": "احتفى النادي بقائد لجنة الهوية البصرية صابر ريحان، مصمم الشعار والهوية البصرية، تقديرًا لجهوده.",
-   "en": "The club celebrated Sabbir Rayhan, leader of the Visual Identity Committee and designer of the logo and visual identity, in recognition of his work."
+   "en": "The club honored Sabbir Rayhan, leader of the Visual Identity Committee and designer of the logo and visual identity, in recognition of his work."
   },
   {
    "ar": "يحلل البحث الأداء المالي للشركة بين {} و{}، ومصادر ربحها، وحصتها السوقية، ويقارنها بالشركات المنافسة.",
@@ -5978,7 +5978,7 @@
   },
   {
    "ar": "أطلق النادي هويته البصرية وشعاره المبني على السهم الصاعد.",
-   "en": "The club launched its visual identity and its logo, built on the rising arrow."
+   "en": "The club launched its visual identity and a logo built around the rising arrow."
   },
   {
    "ar": "عدد أسهمك يزيد، وسعر السهم يقل، وقيمة ما تملكه تبقى كما هي.",
@@ -5990,7 +5990,7 @@
   },
   {
    "ar": "أبرز التوجهات والقرارات التنظيمية في السوق المالية السعودية بين أكتوبر ونوفمبر {}، وأثرها على المستثمر الفرد.",
-   "en": "The main regulatory directions and decisions in the Saudi capital market between October and November {1}, and their effect on the individual investor."
+   "en": "Key regulatory trends and decisions in the Saudi capital market between October and November {1}, and their impact on individual investors."
   },
   {
    "ar": "الأداء التاريخي، والمركز التنافسي، ومضاعفات التقييم.",
@@ -5998,7 +5998,7 @@
   },
   {
    "ar": "تحليل تاسي، السندات الأمريكية، الاقتصاد الكلي، ومفاهيم للمبتدئ في النشرة الأسبوعية.",
-   "en": "TASI analysis, US bonds, the macro economy, and concepts for beginners in the weekly newsletter."
+   "en": "TASI analysis, US bonds, macroeconomics, and concepts for beginners in the weekly newsletter."
   },
   {
    "ar": "بحث، لجنة الأبحاث",
@@ -6042,7 +6042,7 @@
   },
   {
    "ar": "هذا المحتوى تعليمي وتوعوي من نادٍ طلابي، وليس توصية أو مشورة استثمارية.",
-   "en": "This is educational content from a student club, not a recommendation or investment advice."
+   "en": "This is educational content from a student club. It is not an investment recommendation or advice."
   },
   {
    "ar": "شارك الصفحة",
@@ -6110,7 +6110,7 @@
   },
   {
    "ar": "النشرة الأسبوعية لنادي التمويل والاستثمار: قراءة تعليمية لأسواق المال كل أسبوع.",
-   "en": "The weekly newsletter of the Finance & Investment Club: an educational read on the financial markets every week."
+   "en": "The weekly newsletter of the Finance & Investment Club: an educational look at the financial markets every week."
   },
   {
    "ar": "السوق يتراجع والفيدرالي يُعقّد المشهد، {}",
@@ -6146,7 +6146,7 @@
   },
   {
    "ar": "يمتزج شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.",
-   "en": "The club's logo combines simplicity and precision. It is built on a rising arrow that moves through support and resistance, then launches towards growth."
+   "en": "The club's logo combines simplicity and precision. It is built on a rising arrow that moves through support and resistance, then breaks out toward growth."
   },
   {
    "ar": "الدعم",
@@ -6158,7 +6158,7 @@
   },
   {
    "ar": "فكرة شعار النادي: الدعم، ثم المقاومة، ثم الانطلاق، تكوّن معًا السهم الصاعد",
-   "en": "The idea of the club's logo: support, then resistance, then launch, together forming the rising arrow"
+   "en": "The idea of the club's logo: support, then resistance, then breakout, together forming the rising arrow"
   },
   {
    "ar": "المؤسسون",
@@ -6238,7 +6238,7 @@
   },
   {
    "ar": "مشاركة النادي ضمن أسبوع ريادة الأعمال في غرفة جدة يومي {} و{} نوفمبر، عن رأس المال الجريء ودوره في نمو الشركات الناشئة وتوسعها.",
-   "en": "The club took part in Entrepreneurship Week at Jeddah Chamber on {1} and {2} November, on venture capital and how it helps startups grow and scale."
+   "en": "The club took part in Entrepreneurship Week at Jeddah Chamber on {1} and {2} November, with a focus on venture capital and its role in helping startups grow and scale."
   },
   {
    "ar": "اللقاءات والورش والدورات، القادمة والسابقة.",
