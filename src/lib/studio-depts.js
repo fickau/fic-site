@@ -11,16 +11,20 @@ export const DEPTS = {
 // صفحات النظام ما يعدّلها أحد من هنا
 export const SYSTEM = ['404', 'requests', 'certificates', 'verify', 'studio', 'look'];
 
+// خانات داخل ملف قسم، وصاحبها قسم ثاني: نصوص صفحة التواصل محفوظة في about، وحسابات النادي في site
+const PATHS = [['about/index.yaml', /^partner/, 'pr'], ['site/index.yaml', /^social\b/, 'pr']];
+
 const KEYS = Object.keys(DEPTS).filter((k) => k !== 'all');
 /** قسم الصفحة، أو null لصفحة نظام أو اسم غير صالح */
 export function deptOfPage(page) {
   if (typeof page !== 'string' || !/^[a-z0-9][a-z0-9/-]{0,80}$/.test(page) || SYSTEM.includes(page) || page.startsWith('en/') || page === 'en') return null;
   return KEYS.find((k) => DEPTS[k].pages.includes(page) || DEPTS[k].under.some((u) => page.startsWith(u))) ?? 'all';
 }
-/** قسم ملف المحتوى (events/x.yaml)، أو null لملف برّا القائمة */
-export function deptOfFile(file) {
+/** قسم ملف المحتوى (events/x.yaml) والخانة داخله، أو null لملف برّا القائمة */
+export function deptOfFile(file, path = '') {
   if (typeof file !== 'string' || !/^[a-z]+\/[A-Za-z0-9._-]{1,80}\.yaml$/.test(file) || file.includes('..')) return null;
+  const own = PATHS.find(([f, re]) => f === file && re.test(path)); if (own) return own[2];
   return Object.keys(DEPTS).find((k) => DEPTS[k].files.some((f) => file.startsWith(f))) ?? null;
 }
 export const canPage = (dept, page) => { const d = deptOfPage(page); return d !== null && (dept === 'all' || d === dept); };
-export const canFile = (dept, file) => { const d = deptOfFile(file); return d !== null && (dept === 'all' || d === dept); };
+export const canFile = (dept, file, path = '') => { const d = deptOfFile(file, path); return d !== null && (dept === 'all' || d === dept); };
