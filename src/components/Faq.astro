@@ -12,8 +12,8 @@ const faq = (await getEntry('about', 'index'))!.data.faq;
       <p class="fq-m"><span>ألم تجد إجابتك؟</span> <a href={page('contact', Astro.url.pathname)}>راسل النادي</a></p>
     </div>
     <div class="fq-l">
-      {faq.map((x) => (
-        <details name="fq">
+      {faq.map((x, i) => (
+        <details name="fq" id={`faq-${i + 1}`}>
           <summary>{x.q}</summary>
           <p>{x.a}</p>
         </details>

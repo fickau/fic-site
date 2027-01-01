@@ -9,6 +9,7 @@ import { page, asset, isCurrent } from '../lib/url';
 import { inGroup } from '../lib/nav';
 import Icon from '../components/Icon.astro';
 import Faq from '../components/Faq.astro';
+import Search from '../components/Search.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import motionJs from '../scripts/motion.js?raw';
 import lightboxJs from '../scripts/lightbox.js?raw';
@@ -48,7 +49,7 @@ const social = [
   { l: 'لينكدإن', u: settings?.social.linkedin },
 ].filter((s) => s.u);
 // نصوص القالب. النسخة الإنجليزية تتولد منها بعد البناء (scripts/make-en.mjs)
-const T = { aff: 'جامعة الملك عبدالعزيز، عمادة شؤون الطلاب', dark: 'الوضع الداكن', light: 'الوضع الفاتح', join: 'انضم للنادي', menu: 'القائمة', skip: 'انتقل إلى المحتوى', navLabel: 'أقسام الموقع', home: 'نادي التمويل والاستثمار، الصفحة الرئيسية' };
+const T = { aff: 'جامعة الملك عبدالعزيز، عمادة شؤون الطلاب', dark: 'الوضع الداكن', light: 'الوضع الفاتح', join: 'انضم للنادي', menu: 'القائمة', search: 'ابحث في الموقع', skip: 'انتقل إلى المحتوى', navLabel: 'أقسام الموقع', home: 'نادي التمويل والاستثمار، الصفحة الرئيسية' };
 // الفاتح والداكن: زر في الرأس وزر في القائمة (luxe.css وluxe-ideas.js). الفاتح هو تصميم ربى الأصلي، والداكن نفس المشاهد بألوان داكنة.
 // قائمة «فخم» مختصرة بطلب ربى: الفريق داخل «من نحن»، والأخبار مع الفعاليات، و«المعرفة» اسمها «الأبحاث». نفس القائمة في التذييل.
 // «مجلس الخبراء» و«شبكة الخريجين» تحت «الفريق» (عبدالرحمن، 31 ديسمبر)، ولمن يتابع الصفحتين أن يشيلهما.
@@ -162,6 +163,7 @@ const fontCss = `
             </ul>
           </nav>
           <div class="lx-act">
+            <button class="srch-b" type="button" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" data-srch-open hidden><Icon name="search" /><span class="vh">{T.search}</span></button>
             <button class="lx-mode" type="button" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
             <a class="lang" href={page('en', path)} lang="en" hreflang="en" data-short aria-label="English">EN</a>
             {cta
@@ -171,6 +173,8 @@ const fontCss = `
           </div>
         </header>
         <div class="lx-nav" id="lx-nav" role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
+          {/* الجوال: البحث أول القائمة، لأن الرأس بلا زر بحث تحت 720 */}
+          <button class="srch-m" type="button" aria-haspopup="dialog" data-srch-open hidden><Icon name="search" /><span>{T.search}</span></button>
           <nav aria-label={T.navLabel}>
             <ol>
               {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
@@ -251,6 +255,7 @@ const fontCss = `
           <a href={page('newsletter', path)} aria-current={isCurrent('newsletter', path) ? 'page' : undefined}><Icon name="doc" /><span>النشرة</span></a>
           <a href={page('membership', path)} aria-current={isCurrent('membership', path) ? 'page' : undefined}><Icon name="users" /><span>العضويات</span></a>
         </nav>
+      <Search />
       {/* هيكل التحميل: يظهر لو ضغط الزائر رابطًا وتأخرت الصفحة (src/scripts/shell.js) */}
       <div class="skel" aria-hidden="true" hidden><div class="skel-in"><i class="s-h"></i><i class="s-l"></i>{[0, 1, 2].map(() => <div class="s-c"><i class="s-o"></i><i class="s-a"></i><i class="s-b"></i><i class="s-b w"></i></div>)}</div></div>
       <script is:inline set:html={fromJs}></script>

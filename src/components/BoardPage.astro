@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import PageHead from './PageHead.astro';
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
+import { anchor } from '../lib/anchor';
 import PersonDialog from './PersonDialog.astro';
 interface Props { code: 'EXP' | 'ALM'; stretched: string }
 const { code, stretched } = Astro.props;
@@ -20,7 +21,7 @@ const tier = (await getCollection('membership')).map((m) => m.data).find((t) => 
       {b.members.length > 0 ? (
         <ul class={`lx-people lx-board b-${code.toLowerCase()}`}>
           {b.members.map((m, i) => (
-            <li>
+            <li id={anchor('p', m.name)}>
               <button class="lx-pc" type="button" data-lx-open={i} aria-haspopup="dialog">
                 <span class="ph">{m.photo ? <img src={asset(m.photo, path)} alt="" width="800" height="1000" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}</span>
                 <span class="tx">{m.role && <small>{m.role}</small>}<b>{m.name}</b></span>

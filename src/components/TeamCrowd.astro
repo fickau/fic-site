@@ -6,6 +6,7 @@
 // الأسماء من src/content/members (الأسماء فقط) والهيكلة والمجالس (src/lib/members.ts). بلا جافاسكربت تظهر الأسماء قائمة.
 import { roster } from '../lib/members';
 import { build, stand } from '../lib/stand';
+import { anchor } from '../lib/anchor';
 const { lead, heads, rest } = await roster();
 const everyone = [...lead, ...heads, ...rest];
 const N = everyone.length;
@@ -47,7 +48,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
       </form>
       <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
         <div class="tc-3">
-          {everyone.map((m, i) => <button type="button" class:list={['tc-m', m.kind ?? 'std', build(i).shade && `sh${build(i).shade}`]} style={at(i)} data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-15 -46 30 50" aria-hidden="true" focusable="false"><use class="tap" href="#tcg-hit" /><use class="fig" href={`#tcg-${m.kind ?? 'std'}`} /></svg></button>)}
+          {everyone.map((m, i) => <button type="button" class:list={['tc-m', m.kind ?? 'std', build(i).shade && `sh${build(i).shade}`]} style={at(i)} id={anchor('m', m.name)} data-n={m.name} data-r={m.role} aria-label={label(m)} lang="ar" tabindex="-1"><svg viewBox="-15 -46 30 50" aria-hidden="true" focusable="false"><use class="tap" href="#tcg-hit" /><use class="fig" href={`#tcg-${m.kind ?? 'std'}`} /></svg></button>)}
         </div>
       </div>
       <noscript><ul class="tc-all" lang="ar">{everyone.map((m) => <li>{label(m)}</li>)}</ul></noscript>
@@ -174,10 +175,10 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
       return best;
     };
     form.hidden = false;
-    var goTo = function (x) {
+    var goTo = function (x, still) {
       held = null; show(null);
       all.forEach(function (b) { b.classList.toggle('hit', b === x.b); }); field.classList.add('find');
-      x.b.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      x.b.scrollIntoView({ block: 'center', behavior: still || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       setTimeout(function () { if (x.b.classList.contains('hit')) { held = x.b; show(held); } }, 650);
     };
     function find(go) {
@@ -202,13 +203,19 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); find(true); });
     q.addEventListener('input', function () { find(false); });
+    // رابط نتيجة البحث العام (#m-…، من src/lib/anchor.ts): ينزل لمجسم صاحب الاسم، بلا حركة الدخول
+    var io = null, land = function () {
+      var x = /^#m-/.test(location.hash) && list.filter(function (y) { return '#' + y.b.id === location.hash; })[0]; if (!x) return false;
+      if (io) io.disconnect(); field.classList.remove('wait'); goTo(x, true); return true;
+    };
+    window.addEventListener('hashchange', land); window.addEventListener('load', land);
     // دخول الأعضاء أول ما يوصلهم الزائر
-    if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    if (!land() && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       var mid = field.getBoundingClientRect(), cx = mid.left + mid.width / 2;
       // كل نصف يدخل قطعة وحدة من جهته، صف بعد صف، فتبقى المسافات متساوية من أول الحركة لآخرها
       all.forEach(function (m) { var r = m.getBoundingClientRect(), side = r.left + r.width / 2 < cx ? -1 : 1; m.style.setProperty('--from', side * mid.width * 0.55 + 'px'); m.style.setProperty('--d', ((r.top - mid.top) / Math.max(1, mid.height) * 0.7).toFixed(2) + 's'); });
       field.classList.add('wait');
-      var io = new IntersectionObserver(function (es) { if (!es[0].isIntersecting) return; io.disconnect(); field.classList.add('walk'); field.classList.remove('wait'); setTimeout(function () { field.classList.remove('walk'); }, 2800); }, { threshold: 0.1 });
+      io = new IntersectionObserver(function (es) { if (!es[0].isIntersecting) return; io.disconnect(); field.classList.add('walk'); field.classList.remove('wait'); setTimeout(function () { field.classList.remove('walk'); }, 2800); }, { threshold: 0.1 });
       io.observe(field);
     }
   })();

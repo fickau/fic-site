@@ -78,6 +78,22 @@ for (const mfile of ['manifest.json', 'manifest-en.json']) {
     if (!(j.icons || []).some((i) => i.purpose === 'maskable')) notes.push(`${mfile}: بلا أيقونة maskable (أندرويد يقصّ الأيقونة العادية)`);
   } catch (e) { problems.push(`${mfile}: ملف JSON غير صالح`); }
 }
+// فهرس البحث: كل نتيجة لها صفحة موجودة، ومكان موجود داخلها، ولا تدخله الصفحات المخفية
+const ids = new Map();
+const idsOf = (f) => { if (!ids.has(f)) ids.set(f, new Set([...readFileSync(f, 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))); return ids.get(f); };
+for (const sfile of ['search.json', 'search-en.json']) {
+  const sp = join(DIST, sfile);
+  if (!isFile(sp)) { problems.push(`${sfile}: غير موجود في dist`); continue; }
+  const { items } = JSON.parse(readFileSync(sp, 'utf8'));
+  if (!items.some((h) => h.k === 0)) problems.push(`${sfile}: بلا صفحات`);
+  for (const h of items) {
+    const [u, id] = h.u.split('#'), t = u ? locate(u, sp) : join(DIST, sfile === 'search.json' ? 'index.html' : 'en.html');
+    const file = [t, t.replace(/\/$/, '') + '.html', join(t, 'index.html')].find(isFile);
+    if (!file) problems.push(`${sfile}: نتيجة بلا صفحة: ${h.t} (${h.u})`);
+    else if (id && !idsOf(file).has(id)) problems.push(`${sfile}: مكان غير موجود في الصفحة: ${h.t} (${h.u})`);
+    if (/(^|\/)(behind|requests|404)(\.html)?$/.test(u) || (file && !/<meta property="og:image"/.test(readFileSync(file, 'utf8')))) problems.push(`${sfile}: صفحة مخفية في البحث: ${h.u}`);
+  }
+}
 for (const [t, ps] of titles) if (ps.length > 1) problems.push(`عنوان مكرر في ${ps.length} صفحات: «${t}» (${ps.join('، ')})`);
 for (const [d, ps] of descs) if (ps.length > 1) notes.push(`وصف مكرر في ${ps.length} صفحات: ${ps.join('، ')}`);
 if (samples) notes.push(`محتوى تجريبي «(مثال)» ما زال ظاهرًا في ${samples} صفحة. يُحذف قبل الإطلاق.`);

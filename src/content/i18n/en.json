@@ -2101,6 +2101,82 @@
    "en": "Menu"
   },
   {
+   "ar": "ابحث في الموقع",
+   "en": "Search the site"
+  },
+  {
+   "ar": "البحث في الموقع",
+   "en": "Site search"
+  },
+  {
+   "ar": "لقاء، أو بحث، أو اسم، أو سؤال",
+   "en": "A session, paper, name or question"
+  },
+  {
+   "ar": "نتائج البحث",
+   "en": "Search results"
+  },
+  {
+   "ar": "للتنقل",
+   "en": "to move"
+  },
+  {
+   "ar": "للفتح",
+   "en": "to open"
+  },
+  {
+   "ar": "للإغلاق",
+   "en": "to close"
+  },
+  {
+   "ar": "تعذّر تحميل البحث. تحقّق من الاتصال ثم أعد فتح النافذة.",
+   "en": "Search could not load. Check your connection, then open it again."
+  },
+  {
+   "ar": "لا توجد نتائج مطابقة. جرّب كلمة أقصر، أو اختر صفحة من هذه الصفحات:",
+   "en": "No matching results. Try a shorter word, or pick one of these pages:"
+  },
+  {
+   "ar": "لا توجد نتيجة بكل الكلمات. هذه أقرب النتائج:",
+   "en": "Nothing matches every word. These are the closest results:"
+  },
+  {
+   "ar": "صفحات مقترحة",
+   "en": "Suggested pages"
+  },
+  {
+   "ar": "عدد النتائج:",
+   "en": "Results:"
+  },
+  {
+   "ar": "لقاء",
+   "en": "Session"
+  },
+  {
+   "ar": "ورشة",
+   "en": "Workshop"
+  },
+  {
+   "ar": "زيارة",
+   "en": "Visit"
+  },
+  {
+   "ar": "خبر",
+   "en": "News"
+  },
+  {
+   "ar": "سؤال شائع",
+   "en": "FAQ"
+  },
+  {
+   "ar": "عضوية",
+   "en": "Membership"
+  },
+  {
+   "ar": "الاسم بين أعضاء النادي في صفحة الفريق",
+   "en": "Listed among the club members on the Team page"
+  },
+  {
    "ar": "صفحات القسم",
    "en": "Pages in this section"
   },
