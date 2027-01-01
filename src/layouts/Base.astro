@@ -35,7 +35,8 @@ const cta = await mainCta();
 const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
 const path = Astro.url.pathname;
 const siteName = 'نادي التمويل والاستثمار';
-const fullTitle = title ? `${title} | ${siteName}` : siteName;
+// الرئيسية بلا title: اسم النادي ومعه الجامعة، لأن العنوان هو الظاهر في نتيجة البحث وعند مشاركة الرابط
+const fullTitle = title ? `${title} | ${siteName}` : `${siteName} بجامعة الملك عبدالعزيز`;
 
 // الأقسام اللي ما فيها محتوى ما تظهر في القائمة. أول ما ينضاف خبر أو فعالية يظهر قسمها تلقائيًا.
 const [news, events, articles] = await Promise.all([getCollection('news'), getCollection('events'), getCollection('articles')]);

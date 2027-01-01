@@ -41,7 +41,7 @@ const feed = calFeed(Astro.site);
 const day = (d: Date) => String(d.getUTCDate());
 const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
 ---
-<Base title="البرامج والأخبار" description="برامج وورش نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: أقرب برنامج، والتسجيل المبكر، والبرامج السابقة.">
+<Base title="البرامج والأخبار" description="لقاءات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز وورشه: موعد كل فعالية ومكانها وضيفها.">
   <HeadLuxe id="lx-et" text="البرامج والأخبار" stretched="البرامـــج والأخبـــار" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." img="images/photos/investment-step/image.jpg" alt="ضيف يتحدث للحضور في لقاء «خطوتك الاستثمارية»" />
 
   <JumpLuxe items={[...(early.length > 0 ? [{ id: 'early', t: 'التسجيل المبكر' }] : []), ...first.map((e) => ({ id: e.slug, t: e.series! })), ...groups.map((g) => ({ id: g.id, t: g.h })), ...last.map((e) => ({ id: e.slug, t: e.title }))]} />
