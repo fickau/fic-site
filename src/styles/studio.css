@@ -123,7 +123,7 @@ html:has(.st-app), html:has(.st-app) body { height: 100%; overflow: hidden; over
 .st-dv-i { margin: 0; color: var(--muted); font-size: .9375rem; } .st-dv-i b { color: var(--head); font-weight: 700; }
 .st-dv-s { display: flex; gap: .75rem; justify-content: center; align-items: flex-start; min-height: 0; } .st-dv-s.col { flex-direction: column; align-items: center; }
 .st-dv-f { position: relative; flex: none; margin: 0; overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(3, 40, 23, .14); background: var(--card); } .st-dv-f iframe { display: block; border: 0; transform-origin: 0 0; position: absolute; inset: 0 auto auto 0; } .st-dv-f figcaption { position: absolute; z-index: 1; bottom: .5rem; inset-inline-start: .5rem; padding: .1rem .7rem; border-radius: 999px; background: var(--on-citrus); color: var(--white); font-size: .8125rem; font-weight: 500; }
-.st-sheet.full .st-sheet-b { padding-top: .75rem; align-content: stretch; }
+.st-sheet.full .st-sheet-b { padding-top: .75rem; align-content: stretch; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
 .st-qr { display: grid; justify-items: center; gap: .6rem; text-align: center; } .st-qr canvas { width: min(15rem, 70vw); height: auto; border-radius: 12px; image-rendering: pixelated; }
 
 /* ---- الصورة: قصّها ومكانها ---- */

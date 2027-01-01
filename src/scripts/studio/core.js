@@ -260,17 +260,29 @@ export function paint(aid, now, t) {
 let saving = 0, retry = 0, queue = Promise.resolve(); const waiting = new Map();
 const saved = (text, cls = '') => { const e = $('.st-saved'); e.textContent = text; e.className = 'st-saved ' + cls; };
 const eq = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+// نفس القيمة محفوظة في مكانين (اسم العضوة في قائمتين): الثاني يتعدل مع الأول لحاله، وما ينحسب تعديل ثاني
+let twinMap = null;
+function twins(aid) {
+  if (!twinMap) { twinMap = new Map(); for (const P of Object.values(S.map.pages)) for (const [rows, a, o] of [[P.anchors, 2, 3], [P.links, 3, 5], [P.images, 2, 3]]) for (const r of rows ?? []) if (r[o]?.length) twinMap.set(r[a], r[o].map((x) => 'y:' + x)); }
+  return twinMap.get(aid) ?? [];
+}
+const isTwin = (d, all) => all.some((m) => m !== d && m.t === d.t && twins(m.aid).includes(d.aid) && eq(m.now, d.now));
 /** draft({ aid, now, t?, at?, en?, block?, page?, was? }) يحفظ تعديل ويرسمه. نفس المكان ونفس النوع = نفس المسودة */
 export function draft(e) {
   const t = e.t ?? 'text', u = layer?.idx.byAid.get(e.aid)?.[0], x = { ...e, t, at: e.at ?? atOf(e.aid, t, u) }, k = slot({ ...x, id: e.id }), same = (d) => slot(d) === k;
   const old = S.drafts.find((d) => mineDraft(d) && same(d)), lv = layerEdits().get(k), from = lv && lv !== old && !mineDraft(lv) ? lv : S.live.find((l) => same(l));
   const was = old ? old.was : from ? from.now : e.was !== undefined ? e.was : u && (t === 'text' || t === 'image') ? u.base : null;
-  const d = { ...old, ...x, id: old?.id ?? e.id ?? newId(), page: e.page ?? old?.page ?? S.page, was, block: e.block ?? old?.block ?? u?.block ?? parseAid(e.aid)?.block, by: S.me?.id };
+  delete x.twin; const d = { ...old, ...x, id: old?.id ?? e.id ?? newId(), page: e.page ?? old?.page ?? S.page, was, block: e.block ?? old?.block ?? u?.block ?? parseAid(e.aid)?.block, by: S.me?.id };
   for (const f of ['en', 'block']) if (d[f] === undefined || d[f] === '') delete d[f];
   if (eq(d.now, d.was) && d.en === undefined) return old ? undraft(old.id) : Promise.resolve(null); // رجع مثل ما كان
-  S.drafts = [...S.drafts.filter((y) => y.id !== d.id), d]; changed(); waiting.set(d.id, d); return push();
+  S.drafts = [...S.drafts.filter((y) => y.id !== d.id), d]; waiting.set(d.id, d);
+  if (!e.twin) for (const o of twins(d.aid)) draft({ twin: true, aid: o, t, now: d.now, was: d.was, page: d.page, block: d.block }); else return null;
+  changed(); return push();
 }
-export function undraft(id) { S.drafts = S.drafts.filter((x) => x.id !== id); S.holds = S.holds.filter((x) => x.id !== id); changed(); waiting.set(id, null); return push(); }
+export function undraft(id) {
+  const d = S.drafts.find((x) => x.id === id), gone = [id, ...(d ? S.drafts.filter((x) => mineDraft(x) && x !== d && x.t === d.t && twins(d.aid).includes(x.aid)).map((x) => x.id) : [])];
+  S.drafts = S.drafts.filter((x) => !gone.includes(x.id)); S.holds = S.holds.filter((x) => x.id !== id); gone.forEach((g) => waiting.set(g, null)); changed(); return push();
+}
 function changed() { editsMemo = null; paintAll(); emit('drafts', S.drafts); drawBar(); if (sel) { const r = refreshed(sel); if (r) sel = r; drawLine(); } }
 function push() { clearTimeout(retry); hold(); return (queue = queue.then(flush)); }
 const hold = () => keep.set('wait', waiting.size ? { who: S.me?.id, list: [...waiting] } : null); // اللي ما وصل الخادم يبقى في الجهاز
@@ -296,7 +308,8 @@ export function conflict(d, e) {
     { label: 'خذ كلامه', run: () => { S.live = [...S.live.filter((l) => l.aid !== d.aid || l.t !== d.t), { aid: d.aid, t: d.t, page: d.page, was: d.was, now: e.now, by: e.by, batch: e.batch }]; undraft(d.id); } },
   ] });
 }
-export const mineDrafts = () => S.drafts.filter(mineDraft);
+/** مسوداتي، بلا التوأم (all: كلها، للنشر) */
+export const mineDrafts = (all) => { const l = S.drafts.filter(mineDraft); return all ? l : l.filter((d) => !isTwin(d, l)); };
 /** ينتظر لين كل شي ينحفظ (قبل النشر) */
 export async function settled() { await queue; return !waiting.size; }
 
@@ -462,7 +475,7 @@ export async function start(mods = []) {
   addEventListener('keydown', (e) => { if (e.key === 'Escape') deselect(); });
   const had = !!S.token;
   try { if (!had) throw { status: 401 }; await boot(); } catch (e) {
-    if (e.status === 401 || e.status === 403) { keep.set('k', null); S.token = null; const d = await api('demo').catch(() => api('demo', {}).catch((x) => ({ demo: x.status === 422 }))); gate({ status: 401, had, demo: d.demo === true }); } // الخادم يعرض التجربة بس لو هي مفعّلة عنده
+    if (e.status === 401 || e.status === 403) { keep.set('k', null); S.token = null; const d = await api('demo').catch(() => ({})); gate({ status: 401, had, demo: d.demo === true }); } // الخادم يعرض التجربة بس لو هي مفعّلة عنده
     else { console.error(e); gate({ status: e.status ?? 0 }); }
   }
 }
