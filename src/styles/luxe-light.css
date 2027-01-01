@@ -63,6 +63,8 @@ html.look-luxe:not(.dm) .lx-nav .lx-sub a { color: rgba(255, 255, 255, .88); } h
 /* الواجهة: الفيديو على حاله، وستارته أخف وأخضر بدل الأسود */
 html.look-luxe:not(.dm) .lx-over { background: var(--lx-bg, var(--white)); box-shadow: 0 -24px 48px -18px rgba(4, 19, 12, .35); }
 html.look-luxe:not(.dm) .lx-veil { background: linear-gradient(to top, rgba(4, 19, 12, .86) 0%, rgba(4, 26, 16, .6) 36%, rgba(5, 40, 24, .22) 70%, rgba(5, 40, 24, .28) 100%); }
+/* الإنجليزي: العنوان أطول وعلى اليسار، فيطلع أوله فوق سماء الكورنيش الفاتحة (تباينه كان 1.8). ظل أخضر من جهته فقط، والعربي كما هو */
+html.look-luxe:not(.dm) .site.en .lx-veil { background: linear-gradient(to right, rgba(4, 26, 16, .46) 55%, transparent 140%), linear-gradient(to top, rgba(4, 19, 12, .86) 0%, rgba(4, 26, 16, .6) 36%, rgba(5, 40, 24, .22) 70%, rgba(5, 40, 24, .28) 100%); }
 
 /* شريط أقسام الصفحة */
 html.look-luxe:not(.dm) .lx-jump { background: var(--lx-glass); border-color: rgba(5, 89, 52, .2); }
