@@ -3725,10 +3725,6 @@
    "en": "Supervised by"
   },
   {
-   "ar": "أبحاث وتقارير ومقالات في المال والاستثمار يكتبها أعضاء نادي التمويل والاستثمار بجامعة الملك عبدالعزيز. اقرأها كاملة في الموقع أو نزّلها.",
-   "en": "Papers, reports and articles on finance and investment by members of the Finance & Investment Club at King Abdulaziz University. Read them in full on the site or download them."
-  },
-  {
    "ar": "الأبحـــاث",
    "en": "Research"
   },
@@ -6765,24 +6761,12 @@
    "en": "A workshop with the EY team covering the basics of direct and indirect tax, the role of tax in the economy, the different types of tax, and how they are calculated."
   },
   {
-   "ar": "لقاءات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز وورشه: موعد كل فعالية ومكانها وضيفها.",
-   "en": "Sessions and workshops of the Finance & Investment Club at King Abdulaziz University, with each event's date, venue and guest."
-  },
-  {
    "ar": "ورشة «بوصلة الاستثمار» بالتعاون مع سهم كابيتال بمناسبة اليوم العالمي للادخار.",
    "en": "The “Investment Compass” workshop in partnership with Sahm Capital, marking World Savings Day."
   },
   {
    "ar": "منح النادي أ.د. محمد فداء بهجت عضوية الخبراء في ختام جلسة «ما وراء الأرقام».",
    "en": "The club awarded Prof. Mohammed Fida Bahjat Expert membership at the close of the “Beyond the Numbers” session."
-  },
-  {
-   "ar": "صور فعاليات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز. اختر فعالية لتفتح صورها.",
-   "en": "Photos from Finance & Investment Club events at King Abdulaziz University. Pick an event to see its photos."
-  },
-  {
-   "ar": "صور فعاليات النادي. اختر فعالية لتفتح صورها.",
-   "en": "Photos from the club's events. Pick an event to see its photos."
   },
   {
    "ar": "صفحة الجلسة",
@@ -6811,6 +6795,14 @@
   {
    "ar": "لطلب رعاية أو شراكة، قدّم من هنا",
    "en": "To request a sponsorship or partnership, apply here"
+  },
+  {
+   "ar": "تنزيل الصورة",
+   "en": "Download photo"
+  },
+  {
+   "ar": "أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.",
+   "en": "Research, reports and articles on finance and investment by the Finance & Investment Club at King Abdulaziz University."
   }
  ]
 }
