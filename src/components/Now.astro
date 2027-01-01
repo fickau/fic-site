@@ -5,7 +5,8 @@
 // يبدّل السكربت الصغير تحت الحالة 2 إلى الحالة 3. التنسيق الأساسي في src/styles/global.css (.now-box)، وكل شكل يلبسها لباسه.
 import { getCollection } from 'astro:content';
 import { loadEvents } from '../lib/events';
-import { page, asset } from '../lib/url';
+import { page } from '../lib/url';
+import { calFeed } from '../lib/cal';
 import { evDate, iso, todayRiyadh } from '../lib/format';
 import Notify from './Notify.astro';
 import AddCal from './AddCal.astro';
@@ -15,8 +16,7 @@ const joinOpen = Boolean(std?.open);
 const t = +todayRiyadh();
 const next = (await loadEvents()).filter((e) => +e.date >= t).sort((a, b) => +a.date - +b.date)[0];
 const canReg = Boolean(next && next.registrationOpen && next.registerUrl);
-const live = Boolean(process.env.SITE_URL);
-const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
+const feed = calFeed(Astro.site);
 const line = next ? ([evDate(next), next.time, next.place].filter(Boolean) as string[]) : [];
 ---
 <section class="now-box" aria-labelledby="now-k" data-now>

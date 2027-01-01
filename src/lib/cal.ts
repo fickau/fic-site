@@ -115,6 +115,9 @@ export function ics(events: CalEvent[], urlOf: (e: CalEvent) => string | undefin
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
+/** رابط الاشتراك في تقويم النادي (webcal): تقويم الجوال يحدّث نفسه، بدل ملف ينزل مرة. site: عنوان الموقع من astro.config.mjs (الحالي، ثم الدومين) */
+export const calFeed = (site: URL | undefined) => new URL('events.ics', site).href.replace(/^https?:/, 'webcal:');
+
 /** رابط «أضف إلى تقويم Google» */
 export function gcal(e: CalEvent): string {
   const s = span(e);

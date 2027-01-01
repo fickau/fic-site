@@ -10,6 +10,7 @@ import Spotlight from './Spotlight.astro';
 import Dated from './Dated.astro';
 import { loadEvents, type EventItem } from '../lib/events';
 import { asset, page } from '../lib/url';
+import { calFeed } from '../lib/cal';
 import { evDate, arDate, iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const all = await loadEvents();
@@ -36,8 +37,7 @@ const groups = [
   { id: 'initiatives', h: 'المبادرات', l: past.filter((e) => !e.feature && e.kind === 'initiative') },
   { id: 'visits', h: 'الزيارات', l: past.filter((e) => !e.feature && e.kind === 'visit') },
 ].filter((g) => g.l.length > 0);
-const live = Boolean(process.env.SITE_URL);
-const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
+const feed = calFeed(Astro.site);
 const day = (d: Date) => String(d.getUTCDate());
 const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
 ---
