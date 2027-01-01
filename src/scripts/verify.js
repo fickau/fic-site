@@ -35,6 +35,7 @@
   function keep(code) { var q = code ? '?c=' + code : ''; try { history.replaceState(history.state, '', location.pathname + q); } catch (e) {} Array.prototype.forEach.call(document.querySelectorAll('a.lang'), function (a) { a.search = q; }); }
 
   function check(raw) {
+    each('[data-r]', function (a) { a.hidden = true; }); // نتيجة الرمز السابق ما تبقى والجديد تحت التحقق
     var mine = ++turn; say(''); btn.disabled = true; btn.textContent = 'جارٍ التحقق…';
     fetch('/api/verify?c=' + encodeURIComponent(raw)).then(function (r) { return r.json(); }).then(function (j) {
       if (mine !== turn) return;
