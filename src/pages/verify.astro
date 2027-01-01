@@ -7,12 +7,15 @@ import Icon from '../components/Icon.astro';
 import { KINDS } from '../lib/cert.js';
 import { CLUB_EMAIL } from '../lib/club';
 import { asset } from '../lib/url';
+import { getEntry } from 'astro:content';
 import verifyJs from '../scripts/verify.js?raw';
 const path = Astro.url.pathname;
 const names = JSON.stringify(Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v.name])));
+// لين يعتمد رئيس النادي السجل: الصفحة تفتح برابطها فقط، ولا تدخل البحث (certificatesOpen في src/content/site/index.yaml)
+const open = !!(await getEntry('site', 'index'))?.data.certificatesOpen;
 const mail = `mailto:${CLUB_EMAIL}`;
 ---
-<Base title="التحقق من الشهادة" description="اكتب رمز الشهادة لتتأكد أنها صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز." shareLine="تأكد أن الشهادة صادرة عن النادي">
+<Base title="التحقق من الشهادة" description="اكتب رمز الشهادة لتتأكد أنها صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز." shareLine="تأكد أن الشهادة صادرة عن النادي" noindex={!open}>
   <PageHead text="التحقق من الشهادة" stretched="التحقـــق من الشهـــادة" lead="اكتب رمز الشهادة لتتأكد أنها صادرة عن النادي." />
   <section class="band">
     <div class="wrap">

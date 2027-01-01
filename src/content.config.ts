@@ -203,6 +203,7 @@ const partners = defineCollection({
 const site = defineCollection({
   loader: siteLoader,
   schema: z.object({
+    certificatesOpen: z.boolean().default(false), // رابط «التحقق من الشهادة» في التذييل والبحث: يُفتح بعد ما يعتمد رئيس النادي السجل وتصدر أول شهادة
     preview: z.boolean().default(false), // نسخة المعاينة: شريط المؤشرات يظهر حتى لو العدد قديم (Market.astro)
     social: z.object({ x: z.string().optional(), instagram: z.string().optional(), tiktok: z.string().optional(), linkedin: z.string().optional() }).default({}),
     newsletterSignupUrl: z.string().optional(),

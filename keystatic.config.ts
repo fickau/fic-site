@@ -291,6 +291,7 @@ export default config({
       path: 'src/content/site/index',
       format: { data: 'yaml' },
       schema: {
+        certificatesOpen: fields.checkbox({ label: 'التحقق من الشهادات ظاهر للزائر', description: 'مفعّل: رابط «التحقق من الشهادة» يظهر في آخر كل صفحة وفي البحث. مطفأ: الصفحة تفتح برابطها فقط (/verify).', defaultValue: false }),
         preview: fields.checkbox({ label: 'نسخة معاينة', description: 'مفعّلة: يظهر شريط مؤشرات السوق حتى لو العدد قديم. مطفأة: يظهر 14 يومًا فقط بعد كل عدد.', defaultValue: false }),
         social: fields.object({ x: fields.url({ label: 'حساب X' }), instagram: fields.url({ label: 'حساب إنستقرام' }), tiktok: fields.url({ label: 'حساب تيك توك' }), linkedin: fields.url({ label: 'حساب لينكدإن' }) }, { label: 'حسابات النادي' }),
         newsletterSignupUrl: fields.url({ label: 'رابط الاشتراك بالبريد في النشرة' }),
