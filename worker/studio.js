@@ -15,8 +15,9 @@ const MAX_IMAGE = 1.5 * 1024 * 1024, MAX_BODY = 120000, DAY = 86400000;
 const PUT = "('queue','going','out','on')"; // المنشور: من أول ما يضغط «انشر» لين يظهر للزوار
 // أنواع التعديل، وأي عنوان (aid) يقبله كل نوع
 const TYPES = { text: ['yaml', 'text'], link: ['yaml', 'text', 'image', 'block'], image: ['yaml', 'image'], pos: ['yaml', 'image'], move: ['block', 'page'], size: ['block'], add: ['block', 'page'], item: ['block'], field: ['yaml'], seo: ['page'] };
-// خانات يقرأها كود الموقع مو الزائر، فما تنكتب من هنا. والصور لها نوعها
-const CLOSED = /(?:^|\.)(?:storyMarks|storyPhotos|pdf|cv|code|kind|feature|order|group|find)\b/, PHOTO = /(?:^|\.)(?:image|photo|shareImage|clip)$/;
+// خانات ما تتعدل من هنا (نفس FIXED في scripts/studio-lib.mjs): كلمة ولي العهد، واللي يقرأه كود الموقع مو الزائر. والصور لها نوعها
+const FIXED = (file, path) => (file === 'about/index.yaml' && /^leader\b/.test(path)) || /(^|\.)(storyMarks|storyPhotos|code|group|order|feature|low|consent|showName|hide)(\[|\.|$)/.test(path) || (file.startsWith('site/') && /^(stats|preview|certificatesOpen)\b/.test(path)) || (file.startsWith('quiz/') && /\.(points|to)$/.test(path)) || /(^|\.)(pdf|cv|clip|shareImage)$/.test(path);
+const PHOTO = /(^|\.)(image|wide|photo|logo)$/, LINK = /(^|\.)(url|link|\w+Url)$|^social\./; // خانة رابط حتى لو شرطها في البناء «نص»
 const MANY = ['add', 'item']; // كل واحد منها لحاله، والباقي قيمة وحدة لكل مكان
 
 class No extends Error { constructor(s, j) { super(j.error); this.s = s; this.j = j; } }
@@ -130,8 +131,10 @@ export class Studio extends DurableObject {
     if (!x || typeof x !== 'object') bad('edit'); const a = parseAid(x.aid), t = x.t;
     if (!EID.test(x.id)) bad('id'); if (!Object.hasOwn(TYPES, t)) bad('t'); this.need(me, x.page);
     if (!a || !TYPES[t].includes(a.k) || (a.k === 'yaml' && !toPath(a.path)) || (a.k === 'image' && (srcKey(a.src) !== a.src || /[\s<>"'\\]/.test(a.src)))) bad('aid');
-    if (a.k === 'yaml' && (CLOSED.test(a.path) || PHOTO.test(a.path) !== (t === 'image' || t === 'pos'))) bad('aid', 'closed');
+    if (a.k === 'yaml' && (FIXED(a.file, a.path) || PHOTO.test(a.path) !== (t === 'image' || t === 'pos'))) bad('aid', 'closed');
     if (a.k === 'yaml' ? !canFile(me.dept, a.file, a.path) : a.page !== x.page) no(403, 'perm');
+    // كلمة ولي العهد تنتقل وما يتغير منها حرف، والرقم اللي يكتبه الموقع لحاله ما ينكتب فوقه
+    if ((a.block === 'leader' && t !== 'move' && t !== 'add') || ['calc', 'fixed'].includes(this.map?.pages?.[x.page]?.anchors?.find((r) => r[2] === x.aid)?.[4])) bad('aid', 'closed');
     const at = x.at && typeof x.at === 'object' ? x.at : {}, block = a.block ?? (BLOCK.test(x.block ?? '') ? x.block : ''), key = CARD.test(at.key ?? '') ? at.key : '';
     // مكانه من aid نفسه قدر الإمكان، فما يقول المتصفح شي ويقصد غيره
     let loc = a.k === 'yaml' ? { file: a.file, path: a.path, ...(a.line !== undefined && { line: a.line }) } : {}, was = x.was ?? null, now = x.now;
@@ -148,26 +151,20 @@ export class Studio extends DurableObject {
     }
     if (S(was).length > 15000) bad('was', 'long');
     if (t !== 'text' && t !== 'field' && typeof was === 'string') was = tidy(was);
-    const e = { id: x.id, page: x.page, block, t, aid: x.aid, loc, was, now: this.value(me, t, a, loc, now), en: null };
+    const e = { id: x.id, page: x.page, block, t, aid: x.aid, loc, was, now: this.value(me, t, a, loc, now, x.page), en: null };
     if (x.en !== undefined && x.en !== null && x.en !== '') e.en = t === 'seo' ? { title: words(x.en.title, 120, 'en'), desc: words(x.en.desc, 300, 'en') } : words(x.en, 6000, 'en', true);
     e.slot = (a.k === 'yaml' && t !== 'pos' ? 'v' : t) + '|' + (t === 'move' && loc.blocks ? 'p:' + x.page : x.aid) + '|' + (loc.key ?? (MANY.includes(t) ? x.id : ''));
     return e;
   }
   /** القيمة الجديدة نظيفة، أو رفض. null = رجّعها لأصلها (للي محفوظ في pages.json بس) */
-  value(me, t, a, loc, v) {
+  value(me, t, a, loc, v, page) {
     if (v === null && ['pos', 'size', 'move', 'seo', 'add', 'item'].includes(t)) return null;
     if (t === 'text' || t === 'field') {
-      const [min, max, type] = a.k === 'yaml' ? this.limit(a) : [1, 2000, 'text'];
-      if (type === 'bool' || typeof v === 'boolean') { if (typeof v !== 'boolean') bad('now', 'bool'); return v; }
-      if (type === 'number') { const n = Number(digits(tidy(v))); if (tidy(v) === '' || !Number.isFinite(n) || n < (min ?? 0) || n > (max ?? 1e9)) bad('now', 'number', { min, max }); return n; }
-      const s = tidy(v, a.k === 'yaml' && a.line === undefined);
-      if (!s && t === 'field' && !min) return ''; if (!s) bad('now', 'empty');
-      if (type === 'date') { const d = digits(s); if (!/^20\d\d-\d\d-\d\d(T\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)?)?$/.test(d) || isNaN(new Date(d)) || new Date(d.slice(0, 10) + 'T00:00:00Z').toISOString().slice(0, 10) !== d.slice(0, 10)) bad('now', 'date'); return d; }
-      if (type === 'url') return this.link(s);
+      const [min, max, type, must, list] = a.k === 'yaml' ? this.limit(a) : [1, 2000, 'text', 1];
+      if (t === 'field' && v === '' && !min && !must) return '';
       // سطر من قيمة طويلة: الحد على القيمة كلها
-      const whole = a.line === undefined ? '' : this.string(a) ?? '', n = s.length + (whole ? Math.max(0, whole.length - (whole.split(/\n+/)[a.line] ?? '').length) : 0);
-      if (n < min || n > max) bad('now', n < min ? 'short' : 'long', { min, max, n });
-      return s;
+      const whole = a.line === undefined ? '' : this.string(a) ?? '', rest = whole ? Math.max(0, whole.length - (whole.split(/\n+/)[a.line] ?? '').length) : 0;
+      return this.typed(v, a.k === 'yaml' && LINK.test(a.path) ? 'url' : type, { min, max, list, rest, lines: a.k === 'yaml' && a.line === undefined });
     }
     if (t === 'link') return this.link(v);
     if (t === 'image') return typeof v === 'string' ? this.file(v) : this.photo(me, v);
@@ -177,13 +174,27 @@ export class Studio extends DurableObject {
       const re = loc.blocks ? BLOCK : CARD; if (!Array.isArray(v) || !v.length || v.length > 200 || v.some((k) => typeof k !== 'string' || !re.test(k)) || new Set(v).size !== v.length) bad('now', 'move');
       if (loc.blocks && v.indexOf('head') > 0) bad('now', 'head'); return v; // رأس الصفحة ما يتحرك
     }
-    if (t === 'seo') { const o = { title: words(v?.title, 70, 'title'), desc: words(v?.desc, 200, 'desc') }; if (!o.title && !o.desc) bad('now', 'empty'); return o; }
+    if (t === 'seo') { const l = { title: [0, 70], desc: [0, 200], ...this.map?.limits?.seo }, o = Object.fromEntries(['title', 'desc'].map((k) => [k, tidy(v?.[k]) && this.typed(v[k], 'text', { min: l[k][0], max: l[k][1] }, k)])); if (!o.title && !o.desc) bad('now', 'empty'); return o; }
     if (t === 'item') {
-      if (v?.off || v?.on) return v; const add = v?.add; if (!add || typeof add !== 'object' || Array.isArray(add)) bad('now', 'item');
-      const out = {}; for (const [k, x] of Object.entries(add).slice(0, 12)) { if (!/^[A-Za-z]\w{0,30}$/.test(k) || !toPath(k)) bad('now', 'item'); out[k] = x && typeof x === 'object' ? this.photo(me, x) : typeof x === 'boolean' ? x : /^(link|url|href|formUrl|registerUrl)$/.test(k) ? (x ? this.link(x) : '') : words(x, 2000, k, true); }
-      if (!Object.values(out).some(Boolean)) bad('now', 'empty'); return { add: out };
+      if (v?.off || v?.on) return v; let add = v?.add; if (!add || typeof add !== 'object' || Array.isArray(add)) bad('now', 'item');
+      // خانات البند الجديد من الخريطة (blocks[].add)، واسم الخانة فاضي لو البند كلام بس
+      const spec = this.map?.pages?.[page]?.blocks?.find((b) => b.k === loc.cards)?.add, out = {}; if (spec?.length === 1 && spec[0].k === '' && add.body) add = { '': add.body };
+      for (const q of spec ?? []) if (q.req && (add[q.k] ?? '') === '') bad(q.k || 'now', 'empty');
+      for (const [k, x] of Object.entries(add).slice(0, 20)) {
+        const q = spec?.find((y) => y.k === k), type = q?.type ?? (x && typeof x === 'object' ? 'image' : typeof x === 'boolean' ? 'bool' : LINK.test(k) ? 'url' : 'text'); if (spec ? !q : k !== '' && (!toPath(k) || FIXED('', k) || PHOTO.test(k) !== (type === 'image'))) bad('now', 'item');
+        if (x === '' || x === null) continue; out[k] = type === 'image' ? this.photo(me, x) : this.typed(x, type, { max: q?.max ?? 2000, list: q?.options?.map((o) => o[0]), lines: type !== 'url' }, k || 'now');
+      }
+      if (!Object.keys(out).length) bad('now', 'empty'); return { add: out };
     }
     return this.section(me, v); // add
+  }
+  /** قيمة خانة حسب نوعها. الفاضي ينرفض */
+  typed(v, type, { min = 0, max = 6000, list, rest = 0, lines } = {}, f = 'now') {
+    if (type === 'bool' || typeof v === 'boolean') { if (type !== 'bool' || typeof v !== 'boolean') bad(f, 'bool'); return v; }
+    const s = tidy(v, lines); if (!s) bad(f, 'empty'); if (type === 'url') return this.link(s, f); if (type === 'select') return list?.includes(s) ? s : bad(f, 'select', { list });
+    if (type === 'number') { const n = Number(digits(s)); if (!Number.isFinite(n) || n < min || n > max) bad(f, 'number', { min, max }); return n; }
+    if (type === 'date') { const d = digits(s); if (!/^20\d\d-\d\d-\d\d(T\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)?)?$/.test(d) || isNaN(new Date(d)) || new Date(d.slice(0, 10) + 'T00:00:00Z').toISOString().slice(0, 10) !== d.slice(0, 10)) bad(f, 'date'); return d; }
+    const n = s.length + rest; if (n < min || n > max) bad(f, n < min ? 'short' : 'long', { min, max, n }); return s;
   }
   section(me, v) {
     const title = words(v?.title, 120, 'title'), list = (n, f) => { const l = (Array.isArray(v.items) ? v.items : []).map(f); if (!l.length || l.length > n) bad('items', l.length ? 'many' : 'empty', { max: n }); return l; }, must = (s, f) => s || bad(f, 'empty');
@@ -196,24 +207,25 @@ export class Studio extends DurableObject {
     return bad('kind');
   }
   /** رابط مسموح: https أو بريد أو صفحة من الموقع أو مكان في الصفحة. غيره (javascript: و// وhttp:) ينرفض */
-  link(v) {
-    const s = tidy(v).replace(/^(?:\.{1,2}\/)+/, ''), deny = () => bad('now', 'link'); if (!s || s.length > 600 || /[\s\\<>"'`{}|^]/.test(s)) deny();
+  link(v, f = 'now') {
+    const s = tidy(v).replace(/^(?:\.{1,2}\/)+/, ''), deny = () => bad(f, 'link'); if (!s || s.length > 600 || /[\s\\<>"'`{}|^]/.test(s)) deny();
     if (/^https:\/\//i.test(s)) { let u; try { u = new URL(s); } catch { deny(); } if (u.protocol !== 'https:' || u.username || u.password || !/^[^.].*\.[^.]{2,}$/.test(u.hostname)) deny(); return s; }
     if (/^mailto:/i.test(s)) { if (!/^mailto:[^@,;?&%]+@[\w-]+(\.[\w-]+)*\.[a-z]{2,}$/i.test(s)) deny(); return s; }
     if (/^#[\w-]{1,80}$/.test(s)) return s;
     if (/^\/?files\/[\w./-]+$/.test(s) && !/\/\/|\.\./.test(s)) return s.replace(/^\//, '');
     const m = s.match(/^\/?([a-z0-9][a-z0-9/-]{0,80}?)?(?:\.html)?(#[\w-]{1,80})?$/); if (!m || (!m[1] && s !== '/') || s.includes('//')) deny();
-    const p = m[1] ?? 'index'; if (p !== 'verify' && !(this.map?.pages ? Object.hasOwn(this.map.pages, p) : deptOfPage(p))) bad('now', 'page'); return p + (m[2] ?? '');
+    const p = m[1] ?? 'index'; if (p !== 'verify' && !(this.map?.pages ? Object.hasOwn(this.map.pages, p) : deptOfPage(p))) bad(f, 'page'); return p + (m[2] ?? '');
   }
   file(v) { const s = tidy(v).replace(/^(?:\.{0,2}\/)+/, ''); if (!/^images\/[\w./-]{1,200}$/.test(s) || /\/\/|\.\./.test(s)) bad('now', 'image'); return s; }
   photo(me, v) {
     if (!IMG.test(v?.img ?? '')) bad('now', 'image'); const p = this.one('SELECT dept FROM images WHERE id=?', v.img);
     if (!p || (me.dept !== 'all' && p.dept !== me.dept)) bad('now', 'image'); return { img: v.img, alt: words(v.alt, 250, 'alt') };
   }
-  /** [أقل، أكثر، النوع] من studio-map.json، وإلا حد عام آمن */
+  /** [أقل، أكثر، النوع، مطلوبة، الخيارات] من studio-map.json، وإلا حد عام آمن */
   limit(a) {
     const l = this.map?.limits?.[a.file.split('/')[0]], m = l?.[a.path] ?? l?.[a.path.replace(/\[\d+\]/g, '[]')];
-    return m ? [m[0] ?? 0, m[1] ?? 6000, m[2] ?? 'text'] : [0, 6000, 'text'];
+    if (l && !m && !PHOTO.test(a.path)) bad('aid', 'closed'); // خانة ما هي في شروط الملف
+    return m ? [m[0] ?? 0, m[1] ?? (m[2] === 'number' ? 1e9 : 6000), m[2] ?? 'text', m[3], m[4]] : [0, 6000, 'text'];
   }
   string(a) { return this.map?.strings?.find((s) => s[0] === a.file && s[1] === a.path)?.[2]; }
 
@@ -222,11 +234,16 @@ export class Studio extends DurableObject {
   locked(me, e) {
     if (me.role !== 'member') return null; const locks = this.all('SELECT * FROM locks'); if (!locks.length) return null;
     const base = e.aid.replace(/~\d+$/, ''), on = new Set(['p:' + e.page]); if (e.t !== 'add') { on.add(e.aid).add(base); if (e.block) on.add(`b:${e.page}:${e.block}`); }
-    if (e.aid.startsWith('y:')) for (const [p, d] of Object.entries(this.map?.pages ?? {})) for (const an of d.anchors ?? []) if (an[2] === e.aid || an[2] === base) on.add('p:' + p).add(`b:${p}:${an[1]}`);
+    for (const { p, block, ids } of this.spots(e.aid, base)) { on.add('p:' + p).add(`b:${p}:${block}`); ids.forEach((i) => on.add(i)); }
     const key = e.loc.key; // شيل بطاقة فيها كلام معتمد = تعديل عليه
     return locks.find((l) => on.has(l.aid) || l.aid.startsWith(base + '~') || (key && (l.aid.startsWith(`y:${key}.yaml#`) || (l.aid.startsWith('y:') && new RegExp('#' + key.replace(/[[\].]/g, '\\$&') + '(?![\\w])').test(l.aid))))) ?? null;
   }
-  check(me, e) { const l = this.locked(me, e); if (l) no(423, 'locked', { aid: l.aid, by: l.by, at: l.at }); }
+  /** كل مكان في الموقع يعرض نفس القيمة: من سطور anchors وlinks وimages في الخريطة، ومعها المسارات اللي تتعدل سوا */
+  spots(aid, base = aid) {
+    const out = []; if (aid.startsWith('y:')) for (const [p, d] of Object.entries(this.map?.pages ?? {})) for (const [rows, b, i] of [[d.anchors, 1, 2], [d.links, 2, 3], [d.images, 1, 2]]) for (const r of rows ?? []) { const ids = [r[i], ...(r.slice(i + 1).find(Array.isArray) ?? []).map((x) => 'y:' + x)]; if (ids.includes(aid) || ids.includes(base)) out.push({ p, block: r[b], ids }); }
+    return out;
+  }
+  check(me, e) { const l = this.locked(me, e); if (l) no(423, 'locked', { aid: e.aid, lock: l.aid, by: l.by, at: l.at }); }
   /** أحد نشر في نفس المكان بعد ما فتحه؟ يرجّع القيمة الجديدة وصاحبها */
   clash(e) {
     if (MANY.includes(e.t)) return null; const l = this.one(`SELECT * FROM edits WHERE slot=? AND state IN ${PUT} ORDER BY pub DESC LIMIT 1`, e.slot); if (!l) return null;
@@ -266,7 +283,7 @@ export class Studio extends DurableObject {
   $publish(me, { page, ids, consent }) {
     const list = this.all("SELECT * FROM edits WHERE by=? AND state='draft' ORDER BY at, rowid", me.id).filter((r) => (Array.isArray(ids) ? ids.includes(r.id) : !page || r.page === page)).map((r) => ({ ...r, loc: J(r.loc), was: J(r.was), now: J(r.now) }));
     for (const e of list) if (!this.reach(me.dept, e.aid) || !this.sees(me.dept, e.page)) no(403, 'perm', { id: e.id });
-    const shut = list.map((e) => { const l = this.locked(me, e); return l && { id: e.id, aid: e.aid, by: l.by, at: l.at }; }).filter(Boolean); if (shut.length) no(423, 'locked', { ...shut[0], items: shut });
+    const shut = list.map((e) => { const l = this.locked(me, e); return l && { id: e.id, aid: e.aid, lock: l.aid, by: l.by, at: l.at }; }).filter(Boolean); if (shut.length) no(423, 'locked', { ...shut[0], items: shut });
     const items = list.map((e) => this.clash(e)).filter(Boolean); if (items.length) no(409, 'conflict', { ...items[0], items });
     if (consent !== true && list.some((e) => pics(S(e.now)).length)) bad('consent');
     return { ok: true, batches: this.ctx.storage.transactionSync(() => [...new Set(list.map((e) => e.page))].map((p) => this.push(me, p, list.filter((e) => e.page === p)))) };
@@ -360,7 +377,7 @@ export class Studio extends DurableObject {
       notes: notes.map((n) => ({ id: n.id, page: n.page, aid: n.aid, text: n.text, by: n.by, to: n.whom, at: n.at, done: !!n.done, ...(n.kind && { kind: n.kind }), replies: replies.filter((r) => r.re === n.id).map((r) => ({ by: r.by, text: r.text, at: r.at })) })),
       ask: this.all('SELECT * FROM questions ORDER BY rowid').filter((q) => sees(q.page)).map((q) => ({ id: q.id, page: q.page, ...J(q.data) })),
       asks: Object.fromEntries(this.all('SELECT * FROM asks').filter((a) => sees(a.page)).map((a) => [a.id, { v: a.v, by: a.by, at: a.at, h: a.h }])),
-      batches: this.all("SELECT b.*, (SELECT COUNT(*) FROM edits e WHERE e.back=b.id AND e.state='draft') rest FROM batches b WHERE state IN ('wait','queue','going','out') OR at>? ORDER BY at DESC LIMIT 150", iso(Date.now() - 14 * DAY)).filter((b) => sees(b.page))
+      batches: this.all("SELECT b.*, (SELECT COUNT(*) FROM edits e WHERE e.back=b.id AND e.state='draft') rest FROM batches b WHERE (state IN ('wait','queue','going','out') OR at>?) AND id NOT IN (SELECT batch FROM edits WHERE t='makers' AND batch IS NOT NULL) ORDER BY at DESC LIMIT 150", iso(Date.now() - 14 * DAY)).filter((b) => sees(b.page))
         .map((b) => ({ id: b.id, by: b.by, at: b.at, page: b.page, n: b.n, state: b.state, why: b.why, left: b.rest, ok: b.ok, ...(b.state === 'wait' && { edits: this.all("SELECT * FROM edits WHERE batch=? AND state='wait'", b.id).map((r) => this.out(r)) }) })),
       since: { at: me.since || now, items: this.all(`SELECT by, page, aid, MAX(pubAt) at FROM edits WHERE pubAt>? AND by!=? AND state IN ${PUT} GROUP BY slot ORDER BY at DESC LIMIT 200`, me.since || now, me.id).filter((r) => sees(r.page)).slice(0, 40) },
       friends: this.all('SELECT * FROM friends ORDER BY at DESC').filter((f) => sees(f.page)).map((f) => ({ f: f.f, page: f.page, by: f.by, at: f.at, answers: answers.filter((a) => a.f === f.f).map((a) => ({ who: a.who, answer: a.answer, marks: J(a.marks), at: a.at })) })),
@@ -368,7 +385,7 @@ export class Studio extends DurableObject {
   }
   /** المنشور اللي ما ظهر للزوار بعد: آخر قيمة لكل مكان، وwas قيمته في الموقع الحين */
   pending() {
-    const m = new Map(); for (const r of this.all("SELECT * FROM edits WHERE state IN ('queue','going','out') ORDER BY pub")) { const k = r.slot, p = m.get(k); m.delete(k); m.set(k, p ? { ...r, was: p.was } : r); }
+    const m = new Map(); for (const r of this.all("SELECT * FROM edits WHERE state IN ('queue','going','out') AND t!='makers' ORDER BY pub")) { const k = r.slot, p = m.get(k); m.delete(k); m.set(k, p ? { ...r, was: p.was } : r); }
     return [...m.values()];
   }
   /** done في الخريطة = أرقام الإرسالات اللي داخل النسخة المنشورة. اللي قبلها في الدور داخل معها */
@@ -384,8 +401,8 @@ export class Studio extends DurableObject {
   // ——— القفل والملاحظات والأسئلة ———
   /** POST lock {aid,on} → {ok} */
   $lock(me, { aid, on }) { this.boss(me); if (!parseAid(aid)) bad('aid'); if (!this.reach(me.dept, aid)) no(403, 'perm'); if (on) this.sql.exec('INSERT OR IGNORE INTO locks VALUES (?,?,?)', aid, iso(), me.id); else this.sql.exec('DELETE FROM locks WHERE aid=?', aid); this.tell('lock', parseAid(aid).page, me); return { ok: true }; }
-  /** POST askopen {page,aid,why} → {id}. توصل القائد كملاحظة kind:'open' */
-  $askopen(me, { page, aid, why }) { return this.addNote(me, parseAid(aid)?.page ?? page, aid, words(why, 500, 'why', true) || bad('why', 'empty'), null, 'open'); }
+  /** POST askopen {aid,why,page?} → {id}. توصل القائد كملاحظة kind:'open' */
+  $askopen(me, { page, aid, why }) { return this.addNote(me, parseAid(aid)?.page ?? page ?? this.spots(String(aid)).find((s) => this.sees(me.dept, s.p))?.p ?? DEPTS[me.dept].pages[0], aid, words(why, 500, 'why', true) || bad('why', 'empty'), null, 'open'); }
   /** POST note {page,aid,text,to?} → {id}، أو {reply:'<id>',text} */
   $note(me, { page, aid, text, to, reply }) {
     const s = words(text, 1000, 'text', true); if (!s) bad('text', 'empty');
@@ -454,7 +471,7 @@ export class Studio extends DurableObject {
   async look(demo, ip, f, b) {
     try {
       this.kind(demo); const r = this.one('SELECT * FROM friends WHERE f=? AND at>?', f, iso(Date.now() - 14 * DAY)); if (!r) no(this.allow('bad:' + ip, 30) ? 404 : 429, 'none');
-      if (!b) { if (!this.allow('see:' + ip, 120)) no(429, 'slow'); return { s: 200, j: { page: r.page, live: this.pending().filter((e) => e.page === r.page && e.t !== 'makers').map((e) => { const { by, why, ...o } = this.out(e); return o; }) } }; }
+      if (!b) { if (!this.allow('see:' + ip, 120)) no(429, 'slow'); return { s: 200, j: { page: r.page, live: this.pending().filter((e) => e.page === r.page).map((e) => { const { by, why, ...o } = this.out(e); return o; }) } }; }
       const answer = words(b.answer, 500, 'answer', true), who = words(b.who, 40, 'who'), marks = (Array.isArray(b.marks) ? b.marks : []).map((m) => { const a = parseAid(m?.aid); if (!a || (a.k === 'yaml' ? !deptOfFile(a.file, a.path) : a.page !== r.page)) bad('aid'); return { aid: m.aid, text: words(m.text, 500, 'text', true) }; });
       if (marks.length > 20) bad('marks', 'many', { max: 20 }); if (!answer && !marks.length) bad('answer', 'empty');
       if (!this.allow('look:' + ip, 20, 3600000) || this.one('SELECT COUNT(*) n FROM answers WHERE f=?', f).n >= 200) no(429, 'slow');
@@ -604,7 +621,7 @@ export class Studio extends DurableObject {
   // ——— ملف التسليم ———
   /** GET handover → {at, text}. للمالك: مين ماسك وش، ووين وصلت كل صفحة، والقرارات، وكيف يتعدل الموقع */
   $handover(me) {
-    this.owner(me); const day = (s) => (s ? s.slice(0, 10) : ''), who = new Map(this.all('SELECT * FROM members ORDER BY at').map((m) => [m.id, m])), n = (i) => who.get(i)?.name ?? '', L = ['# ملف تسليم موقع نادي التمويل والاستثمار', `كُتب لحاله من صفحة الشغل يوم ${day(iso())}.`, ''];
+    this.owner(me); const day = (s) => (s ? iso(Date.parse(s) + 3 * 3600000).slice(0, 10) : ''), /* بتوقيت جدة */ who = new Map(this.all('SELECT * FROM members ORDER BY at').map((m) => [m.id, m])), n = (i) => who.get(i)?.name ?? '', L = ['# ملف تسليم موقع نادي التمويل والاستثمار', `كُتب لحاله من صفحة الشغل يوم ${day(iso())}.`, ''];
     const info = new Map(this.all('SELECT * FROM pages').map((p) => [p.page, p])), pub = new Map(this.all(`SELECT page, COUNT(*) n, MAX(pubAt) at FROM edits WHERE state IN ${PUT} GROUP BY page`).map((p) => [p.page, p])), names = this.map?.pages ? Object.keys(this.map.pages) : Object.values(DEPTS).flatMap((d) => d.pages);
     for (const [d, { name }] of Object.entries(DEPTS)) {
       const team = [...who.values()].filter((m) => m.dept === d); L.push(`## ${name}`, `- الفريق: ${team.map((m) => m.name + (m.role === 'lead' ? ' (القائد)' : '') + (m.key ? '' : ' (رابطه موقوف)')).join('، ') || 'ما انضاف أحد'}`); if (d !== 'all') L.push(`- النشر: ${this.rule(d) === 'lead' ? 'يمر على القائد' : 'على طول'}`);
@@ -647,7 +664,8 @@ export async function studio(req, env, url, ip, { json, foreign, gate }) {
   } else body = Object.fromEntries(url.searchParams);
 
   if (op === 'first' && post) return (await gate(env.STUDIO_KEY || env.ADMIN_KEY)) ?? send(await store('live').first(body.name));
-  if (op === 'demo' && post) return trial ? send(await store('x').trial(body, ip)) : json({ error: 'none' }, 404);
+  if (op === 'demo' && !post) return json({ demo: trial }); // الصفحة تعرف منها تعرض باب التجربة أو لا
+  if (op === 'demo') return trial ? send(await store('x').trial(body, ip)) : json({ error: 'none' }, 404);
   if (op === 'look') { const f = String(body.f ?? ''); if (!TOKEN.test(f) || !store(f)) return json({ error: 'none' }, 404); return send(await store(f).look(f[0] === 'x', ip, f, post ? body : null)); }
   const k = (req.headers.get('authorization') ?? '').replace(/^Bearer /, ''); if (!TOKEN.test(k) || !store(k)) return json({ error: 'key' }, 401);
   return send(await store(k).api(k[0] === 'x', req.method, op, k, ip, body));
