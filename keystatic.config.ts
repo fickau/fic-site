@@ -144,7 +144,8 @@ export default config({
         image: fields.image({ label: 'الصورة', description: 'صورة عرضية من فعاليات النادي (يفضّل 1600×900).', directory: 'public/images/photos', publicPath: 'images/photos/', validation: { isRequired: true } }),
         order: fields.integer({ label: 'الترتيب', description: 'الأصغر يظهر أولًا، وأول صورة تظهر بحجم أكبر.', defaultValue: 1 }),
         event: fields.relationship({ label: 'الفعالية المرتبطة (اختياري)', description: 'لو اخترت فعالية، يظهر تحت الصورة المكبّرة زر يودّي لصفحتها.', collection: 'events' }),
-        clip: fields.file({ label: 'مقطع قصير (اختياري)', description: 'مقطع صامت من 4 إلى 6 ثوانٍ بصيغة MP4 يشتغل لما يأشّر الزائر على الصورة. يفضّل أقل من 1 ميجا.', directory: 'public/images/photos', publicPath: 'images/photos/' }),
+        // نص وليس رفع ملف: مقطع اللقاء ملف واحد عند الفعالية (images/events)، وخانة الرفع هنا تضيّع المسار الذي خارج مجلدها عند الحفظ
+        clip: fields.text({ label: 'مسار المقطع القصير (اختياري)', description: 'لو هو مقطع الفعالية نفسها فاكتب مساره، مثل images/events/beyond-numbers/clip.mp4، ولا ترفعه مرة ثانية. يشتغل لما يأشّر الزائر على الصورة.' }),
       },
     }),
     partners: collection({
