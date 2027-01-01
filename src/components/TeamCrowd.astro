@@ -2,7 +2,7 @@
 // «أعضاء النادي»: حشد واجهة الرئيسية من شكل «الحشد» القديم بنفس رسمته وأماكنه وألوانه، واقف أمام شاشة خضراء غامقة في الوضعين (طلب عبدالرحمن، 31 ديسمبر: «ابي نفس ما كانوا موجودين»).
 // القيادة وسط الصف الأمامي، وحولهم قادة الأقسام واللجان، ثم الأعضاء أبجديًا من الأمام للخلف. ولهم مقاسان: عريض، وللجوال بصفوف أكثر. الأماكن من src/lib/stand.ts.
 // العلامات مثل القديم: الأعضاء رأس دائري، والخريجون أبيض بحزام، والخبراء رأس معيّن.
-// وللعضوات مجسم بحجاب وعباءة بنفس اللغة (طلب عبدالرحمن)، من قائمة women في src/content/members. القيادة وقادة الأقسام على مجسمهم كما كانوا.
+// وللبنات مجسم بحجاب وعباءة بنفس اللغة (طلب عبدالرحمن وحازم): العضوات من قائمة women في src/content/members، والقائدات من المنصب المكتوب (src/lib/figure.ts).
 // البحث يقرأ من أول كل كلمة في الاسم (بلا «ال» وبلا فرق بين الهمزات)، والنتائج تطلع أسماء تحت الخانة، واختيار اسم ينزل لمجسمه.
 // الأسماء من src/content/members (الأسماء فقط) والهيكلة والمجالس (src/lib/members.ts). بلا جافاسكربت تظهر الأسماء قائمة.
 import { roster } from '../lib/members';
@@ -25,7 +25,7 @@ const drape = 'C4.7-40.8 7.4-37.6 7.4-33.3C7.4-30.6 6.7-28.9 6.8-27.2C6.9-25.2 7
 const hijab = `M0-40.8${drape}Q-5.4-17.4-8.5-21.4C-7.9-23.6-6.9-25.2-6.8-27.2C-6.7-28.9-7.4-30.6-7.4-33.3C-7.4-37.6-4.7-40.8 0-40.8Z`, hijabB = `M0-40.8${drape}Q3.6-28 0-40.8Z`;
 const hem = 'M8.5-21.4Q5.4-17.4 0-17.4Q-5.4-17.4-8.5-21.4L-8.1-19.4Q-5.2-15.7 0-15.7Q5.2-15.7 8.1-19.4Z';
 const face = 'M0-38A4.5 4.9 0 0 1 0-28.2A4.5 4.9 0 0 1 0-38Z', faceB = 'M0-38A4.5 4.9 0 0 1 0-28.2A7 7.4 0 0 0 0-38Z';
-const figure = (m: { fig: string; kind?: string }, i: number) => m.kind ?? (m.fig === 'f' && i >= lead.length + heads.length ? 'fem' : 'std');
+const figure = (m: { fig: string; kind?: string }) => m.kind ?? (m.fig === 'f' ? 'fem' : 'std');
 const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m.role}` : m.name);
 ---
 {everyone.length > 0 && (
@@ -67,7 +67,7 @@ const label = (m: { name: string; role?: string }) => (m.role ? `${m.name}، ${m
       </form>
       <div class="tc-f" role="group" aria-labelledby="tc-h" aria-describedby="tc-p">
         <div class="tc-3">
-          {everyone.map((m, i) => <button type="button" class:list={['tc-m', m.kind ?? 'std', build(i).shade && `sh${build(i).shade}`]} style={at(i)} data-n={m.name} data-r={m.role} aria-label={label(m)} tabindex="-1"><svg viewBox="-15 -46 30 50" aria-hidden="true" focusable="false"><use class="tap" href="#tcg-hit" /><use class="fig" href={`#tcg-${figure(m, i)}`} /></svg></button>)}
+          {everyone.map((m, i) => <button type="button" class:list={['tc-m', m.kind ?? 'std', build(i).shade && `sh${build(i).shade}`]} style={at(i)} data-n={m.name} data-r={m.role} aria-label={label(m)} tabindex="-1"><svg viewBox="-15 -46 30 50" aria-hidden="true" focusable="false"><use class="tap" href="#tcg-hit" /><use class="fig" href={`#tcg-${figure(m)}`} /></svg></button>)}
         </div>
       </div>
       <noscript><ul class="tc-all">{everyone.map((m) => <li>{label(m)}</li>)}</ul></noscript>
