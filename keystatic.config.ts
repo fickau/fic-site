@@ -374,7 +374,7 @@ export default config({
               { label: 'الإجابات', itemLabel: (p) => `${p.fields.points.value ?? 0} نقاط: ${p.fields.text.value}` },
             ),
           }),
-          { label: 'الأسئلة', description: 'النتيجة تُحسب تلقائيًا: مجموع النقاط يُقسم على المحطات الأربع بالتساوي.', itemLabel: (p) => p.fields.text.value },
+          { label: 'الأسئلة', description: 'النتيجة تُحسب تلقائيًا: مجموع النقاط يُقسم على المحطات الأربع بالتساوي. ومن ليس لديه مبلغ للطوارئ أو لم يستثمر لا يتجاوز «ادخار»، ومن يصرف كل دخله وبلا طوارئ نتيجته «وعي». هذه القاعدة مربوطة بالأسئلة 1 و2 و4 و5، فلا تغيّر ترتيبها ولا ترتيب إجاباتها.', itemLabel: (p) => p.fields.text.value },
         ),
         levels: fields.array(
           fields.object({

@@ -1,6 +1,6 @@
 // اختبار «وين أنت على الخط؟»: سؤال واحد كل مرة، ومؤشر الزائر يصعد على الخط مع كل إجابة، ثم تظهر محطته وخطوته التالية.
 // كل شيء يجري في المتصفح: لا حفظ ولا إرسال. بدون هذا الملف تظهر الأسئلة كقائمة للقراءة، وتحتها شرح المحطات.
-// النتيجة: مجموع النقاط مقسومًا على أربع محطات بالتساوي (مثال: 15 نقطة ← كل 4 نقاط محطة).
+// النتيجة: مجموع النقاط مقسومًا على أربع محطات بالتساوي (مثال: 15 نقطة ← كل 4 نقاط محطة)، ولا تتجاوز سقف cap.
 (function () {
   var box = document.querySelector('[data-quiz]');
   if (!box) return;
@@ -10,8 +10,9 @@
   var me = box.querySelector('.qz-me'), pins = list('.qz-stop'), ok = box.querySelector('.qz-ok span');
   var motion = document.documentElement.classList.contains('js-motion');
   var answers = [], cur = 0, pos = 0, raf = 0, max = 0;
+  var top = 0; // أعلى نقاط السؤال الجاري، وبعد الحلقة: أعلى نقاط السؤال الأخير
   qs.forEach(function (q) {
-    var top = 0;
+    top = 0;
     Array.prototype.forEach.call(q.querySelectorAll('[data-pts]'), function (b) { top = Math.max(top, +b.getAttribute('data-pts')); });
     max += top;
   });
@@ -41,6 +42,15 @@
     })(performance.now());
   }
   function sum() { return answers.reduce(function (s, v) { return s + (v || 0); }, 0); }
+  // أعلى محطة تسمح بها الإجابات، مهما كان المجموع. الأرقام ترتيب الأسئلة من الصفر (0 الدخل، 1 الطوارئ، 3 قبل الشراء، 4 الانخفاض)،
+  // فلو تغيّر ترتيبها في لوحة التحرير تتغيّر هنا.
+  // يصرف كل دخله وبلا مبلغ للطوارئ ← «وعي». بلا مبلغ للطوارئ، أو لم يستثمر من قبل، أو ليس لديه استثمار ← «ادخار» بالكثير.
+  function cap() {
+    if (answers[0] === 0 && answers[1] === 0) return 0;
+    return answers[1] < 2 || answers[3] === 0 || answers[4] === 0 ? 1 : 3;
+  }
+  // موضع المؤشر أثناء الأسئلة: يصعد بين أول الخط ومحطة «ادخار»، لأن السؤال الأخير قد يقف بالنتيجة عندها. فلا يرجع المؤشر للخلف عند النتيجة.
+  function along() { return Math.min((sum() / Math.max(1, max - top)) * STOPS[1], STOPS[cap()]); }
 
   function show(i, focus) {
     cur = i;
@@ -51,7 +61,7 @@
     if (focus) qs[i].querySelector('.qz-t').focus();
   }
   function result() {
-    var total = sum(), level = Math.min(3, Math.floor((total / (max + 1)) * 4));
+    var total = sum(), level = Math.min(cap(), Math.floor((total / (max + 1)) * 4));
     qs.forEach(function (q) { q.hidden = true; });
     Array.prototype.forEach.call(res.querySelectorAll('[data-level]'), function (a) { a.hidden = +a.getAttribute('data-level') !== level; });
     res.hidden = false; back.hidden = true; ok.hidden = true;
@@ -67,7 +77,7 @@
       if (!b) return;
       Array.prototype.forEach.call(q.querySelectorAll('[data-pts]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
       answers[i] = +b.getAttribute('data-pts');
-      if (i + 1 < qs.length) { travel((sum() / max) * (S.length - 1)); show(i + 1, true); } else result();
+      if (i + 1 < qs.length) { travel(along()); show(i + 1, true); } else result();
     });
   });
   back.addEventListener('click', function () { if (cur > 0) show(cur - 1, true); });
