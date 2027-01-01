@@ -131,12 +131,12 @@ const href = asset(file, path);
         dlg.showModal();
       });
     });
-    // الجوال: الضغط على الصفحة نفسها يكبّرها مثل زرها. ولا يتعطل تحديد النص: لو فيه نص محدد قبل الضغطة أو بعدها ما تنفتح
-    var phone = window.matchMedia('(max-width: 720px) and (pointer: coarse)'), had = false;
+    // الجوال: الضغط على الصفحة نفسها يكبّرها مثل زرها. ولا يتعطل تحديد النص: الضغطة المطوّلة، والضغطة وفيه نص محدد، ما تفتح شيئًا
+    var phone = window.matchMedia('(max-width: 720px) and (pointer: coarse)'), had = false, t0 = 0;
     var picked = function () { var s = window.getSelection(); return Boolean(s && !s.isCollapsed); };
     sheets.forEach(function (li, i) {
-      li.addEventListener('pointerdown', function () { had = picked(); });
-      li.addEventListener('click', function (e) { if (phone.matches && !had && !picked() && !e.target.closest('a')) links[i].click(); });
+      li.addEventListener('pointerdown', function (e) { had = picked(); t0 = e.timeStamp; });
+      li.addEventListener('click', function (e) { if (phone.matches && !had && !picked() && e.timeStamp - t0 < 400 && !e.target.closest('a')) links[i].click(); });
     });
     dlg.querySelector('[data-rd="close"]').addEventListener('click', function () { dlg.close(); });
     zoomBtn.addEventListener('click', function () { zoom(!stage.classList.contains('on')); });
