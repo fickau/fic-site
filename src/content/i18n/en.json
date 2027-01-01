@@ -169,6 +169,10 @@
    "en": "Enlarged photo"
   },
   {
+   "ar": "مقطع اللقاء",
+   "en": "Session clip"
+  },
+  {
    "ar": "إغلاق",
    "en": "Close"
   },
@@ -285,12 +289,20 @@
    "en": "Enlarge photo: “Taxes” workshop with the EY team, {1}"
   },
   {
+   "ar": "شاهد مقطع اللقاء: ورشة «الضرائب» مع فريق EY، {}",
+   "en": "Watch the session clip: “Taxes” workshop with the EY team, {1}"
+  },
+  {
    "ar": "جلسة «ما وراء الأرقام» مع أ.د. محمد فداء بهجت، في اليوم العالمي للمحاسبة",
    "en": "“Beyond the Numbers” session with Prof. Mohammed Fida Bahjat, on International Accounting Day"
   },
   {
    "ar": "كبّر الصورة: جلسة «ما وراء الأرقام» مع أ.د. محمد فداء بهجت، في اليوم العالمي للمحاسبة",
    "en": "Enlarge photo: “Beyond the Numbers” session with Prof. Mohammed Fida Bahjat, on International Accounting Day"
+  },
+  {
+   "ar": "شاهد مقطع اللقاء: جلسة «ما وراء الأرقام» مع أ.د. محمد فداء بهجت، في اليوم العالمي للمحاسبة",
+   "en": "Watch the session clip: “Beyond the Numbers” session with Prof. Mohammed Fida Bahjat, on International Accounting Day"
   },
   {
    "ar": "ورشة «بوصلة الاستثمار» مع سهم كابيتال، في اليوم العالمي للادخار",
@@ -301,12 +313,20 @@
    "en": "Enlarge photo: “Investment Compass” workshop with Sahm Capital, on World Savings Day"
   },
   {
+   "ar": "شاهد مقطع اللقاء: ورشة «بوصلة الاستثمار» مع سهم كابيتال، في اليوم العالمي للادخار",
+   "en": "Watch the session clip: “Investment Compass” workshop with Sahm Capital, on World Savings Day"
+  },
+  {
    "ar": "لقاء «خطوتك الاستثمارية» مع أبيان المالية، {}",
    "en": "“Your Investment Step” session with Abyan Capital, {1}"
   },
   {
    "ar": "كبّر الصورة: لقاء «خطوتك الاستثمارية» مع أبيان المالية، {}",
    "en": "Enlarge photo: “Your Investment Step” session with Abyan Capital, {1}"
+  },
+  {
+   "ar": "شاهد مقطع اللقاء: لقاء «خطوتك الاستثمارية» مع أبيان المالية، {}",
+   "en": "Watch the session clip: “Your Investment Step” session with Abyan Capital, {1}"
   },
   {
    "ar": "اللقاء التعريفي لنادي التمويل والاستثمار",
@@ -317,6 +337,10 @@
    "en": "Enlarge photo: The Finance & Investment Club's introductory session"
   },
   {
+   "ar": "شاهد مقطع اللقاء: اللقاء التعريفي لنادي التمويل والاستثمار",
+   "en": "Watch the session clip: The Finance & Investment Club's introductory session"
+  },
+  {
    "ar": "من حضور ورشة «الضرائب» في مجمع وادي جدة للابتكار",
    "en": "Attendees of the “Taxes” workshop at Wadi Jeddah Innovation Complex"
   },
@@ -325,12 +349,20 @@
    "en": "Enlarge photo: Attendees of the “Taxes” workshop at Wadi Jeddah Innovation Complex"
   },
   {
+   "ar": "شاهد مقطع اللقاء: من حضور ورشة «الضرائب» في مجمع وادي جدة للابتكار",
+   "en": "Watch the session clip: Attendees of the “Taxes” workshop at Wadi Jeddah Innovation Complex"
+  },
+  {
    "ar": "من حضور ورشة «بوصلة الاستثمار»",
    "en": "Attendees of the “Investment Compass” workshop"
   },
   {
    "ar": "كبّر الصورة: من حضور ورشة «بوصلة الاستثمار»",
    "en": "Enlarge photo: Attendees of the “Investment Compass” workshop"
+  },
+  {
+   "ar": "شاهد مقطع اللقاء: من حضور ورشة «بوصلة الاستثمار»",
+   "en": "Watch the session clip: Attendees of the “Investment Compass” workshop"
   },
   {
    "ar": "استراتيجية {}–{}",
@@ -4461,8 +4493,16 @@
    "en": "Enlarge photo: From the “Your Investment Step” session with Abyan Capital, with students attending"
   },
   {
+   "ar": "شاهد مقطع اللقاء: جانب من تقديم لقاء «خطوتك الاستثمارية» مع أبيان المالية وحضور الطلاب والطالبات",
+   "en": "Watch the session clip: From the “Your Investment Step” session with Abyan Capital, with students attending"
+  },
+  {
    "ar": "كبّر الصورة: من عرض أدوات الاستثمار خلال لقاء «خطوتك الاستثمارية» مع أبيان المالية",
    "en": "Enlarge photo: From the presentation of investment tools during the “Your Investment Step” session with Abyan Capital"
+  },
+  {
+   "ar": "شاهد مقطع اللقاء: من عرض أدوات الاستثمار خلال لقاء «خطوتك الاستثمارية» مع أبيان المالية",
+   "en": "Watch the session clip: From the presentation of investment tools during the “Your Investment Step” session with Abyan Capital"
   },
   {
    "ar": "كبّر صورة الفعالية: اللقاء التعريفي لنادي التمويل والاستثمار",
