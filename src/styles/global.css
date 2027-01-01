@@ -17,7 +17,7 @@
   --line: #B4D0BC;
   --down: #B8372A;       /* نِسب سالبة على فاتح */
   --down-on-dark: #FFA79C;
-  --shut: #B8372A;       /* «التقديم مغلق حاليًا» على لوحة بيضاء، ثابت في الوضعين (ملاحظة حازم، 31 ديسمبر) */
+  --shut: #B8372A;       /* «التقديم مغلق حاليًا» بالأحمر (ملاحظة حازم، 31 ديسمبر)، بلا لوح ولا إطار. وفي الداكن درجته المقروءة (.dm) */
   --slate: #2C5444;      /* الأخضر الرمادي الداكن من دليل الهوية: للصفحات كثيرة النص */
   --teal: #0A353E; --teal-lo: #072A32; --teal-hi: #114854;  /* الأزرق المخضرّ الداكن من خلفيات النادي */
   --strip: #B9D6C0; --bandc: #D3E7CC; --info: #C6E0AE; --ground: #187230;
@@ -154,7 +154,8 @@ html .site :is(#lx-nav, #cr-nav, #rs-nav, #ln-nav, #br-nav, #side):focus { outli
 .track h3 { margin: 0; font-size: 1.5rem; font-weight: 500; line-height: 1.3; }
 .track p { margin: 0; }
 .track .list li::before { background: var(--card); opacity: .8; }
-html[lang] .site .shut:is(.state, .lx-st), html[lang] .site main .track .state.shut { background: var(--white); color: var(--shut); border: 1.5px solid var(--shut); font-weight: 700; opacity: 1; }
+html[lang] .site .shut:is(.state, .lx-st) { padding: 0; background: none; color: var(--shut); border: 0; font-weight: 700; opacity: 1; }
+html[lang] .site main .track .state.shut { color: var(--down-on-dark); } /* بطاقة المسار داكنة في الوضعين */
 .track .state { justify-self: start; background: rgba(255, 255, 255, .16); padding: 4px 12px; font-weight: 500; font-size: .9375rem; }
 .site .track .btn { justify-self: start; }
 
@@ -489,7 +490,7 @@ html[lang] .site .shut:is(.state, .lx-st), html[lang] .site main .track .state.s
 /* الشكل السادس على الجوال: رأس أبيض مصمت حتى تبقى القائمة المفتوحة مقروءة فوق المحتوى */
 
 /* ===== الوضع الداكن (v1.9): زر في الرأس يبدّل بين الفاتح والداكن، والموقع يتذكر اختيار الزائر ===== */
-.dm { color-scheme: dark; --paper: var(--dk-paper); --card: var(--dk-card); --mint: var(--dk-mint); --line: var(--dk-line); --ink: var(--dk-ink); --muted: var(--dk-muted); --head: #DCEFCB; --link: var(--dk-link); --vivid: var(--dk-vivid); --up-text: var(--dk-vivid); --down: #FFA79C; --info: var(--dk-info); --strip: var(--dk-info); --bandc: var(--dk-band); }
+.dm { color-scheme: dark; --paper: var(--dk-paper); --card: var(--dk-card); --mint: var(--dk-mint); --line: var(--dk-line); --ink: var(--dk-ink); --muted: var(--dk-muted); --head: #DCEFCB; --link: var(--dk-link); --vivid: var(--dk-vivid); --up-text: var(--dk-vivid); --down: #FFA79C; --shut: var(--down-on-dark); --info: var(--dk-info); --strip: var(--dk-info); --bandc: var(--dk-band); }
 .dm body { background: var(--paper); }
 .dm .h2 span { background: linear-gradient(transparent 58%, rgba(134, 194, 66, .3) 58%, rgba(134, 194, 66, .3) 92%, transparent 92%); }
 .dm .hl.p { background-image: linear-gradient(transparent 44%, rgba(134, 194, 66, .34) 44%, rgba(134, 194, 66, .34) 86%, transparent 86%); }
