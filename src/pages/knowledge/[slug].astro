@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import ShareBar from '../../components/ShareBar.astro';
 import Reader from '../../components/Reader.astro';
+import Also from '../../components/Also.astro';
 import { getCollection } from 'astro:content';
 import { arDate, minutesRead } from '../../lib/format';
 import { articleLd } from '../../lib/seo';
@@ -12,6 +13,8 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const { a } = Astro.props;
 const path = Astro.url.pathname;
+// الخطوة التالية: أحدث بحث غير هذا، ثم القائمة
+const next = (await getCollection('articles')).filter((e) => e.id !== slug).sort((x, y) => +y.data.date - +x.data.date)[0];
 // نص المقال: كل سطر فاضي يفصل فقرة، والسطر اللي يبدأ بـ ## عنوان فرعي.
 const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filter(Boolean);
 ---
@@ -50,6 +53,7 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
       )}
       <ShareBar noun="الصفحة" title={a.title} />
       <p class="note">هذا المحتوى تعليمي وتوعوي من نادٍ طلابي، وليس توصية أو مشورة استثمارية.</p>
+      <Also links={[...(next ? [{ t: `knowledge/${next.id}`, l: next.data.title }] : []), { t: 'knowledge', l: 'كل الأبحاث' }]} />
       </div>
     </div>
   </section>

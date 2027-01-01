@@ -1,0 +1,12 @@
+---
+// «استكشف أيضًا»: سطر روابط آخر الصفحة حتى لا تنتهي بلا خطوة. نفس سطر صفحة الأبحاث (ResearchLuxe.astro). t عنوان الصفحة في الموقع، وl اسمها.
+import { page } from '../lib/url';
+interface Props { links: { t: string; l: string }[] }
+const { links } = Astro.props;
+const path = Astro.url.pathname;
+---
+<p class="also"><strong>استكشف أيضًا:</strong> {links.map((x, i) => <>{i > 0 && '، '}<a href={page(x.t, path)}>{x.l}</a></>)}</p>
+<style>
+  .also { line-height: 2; }
+  .also a { color: var(--link); font-weight: 700; }
+</style>
