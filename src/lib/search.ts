@@ -27,7 +27,7 @@ export async function searchIndex(): Promise<SearchIndex> {
   for (const { id, data: a } of (await getCollection('articles')).sort(newest))
     add(a.kind, a.title, [a.summary], `knowledge/${id}`, words(a.author, ...[...a.authors, ...a.supervisors].map((p) => p.name), a.typeLine, plain(a.body).slice(0, 500)));
   for (const { data: n } of (await getCollection('newsletter')).sort(newest))
-    add('النشرة', n.title, [`العدد ${n.issue}`, arDate(n.date), n.summary], `newsletter/${n.issue}`, words(...n.sections.flatMap((s) => [s.heading, ...s.items.map((i) => i.title)]), ...n.tables.map((t) => t.heading)));
+    add('النشرة', n.title, [arDate(n.date), n.summary], `newsletter/${n.issue}`, words(...n.sections.flatMap((s) => [s.heading, ...s.items.map((i) => i.title)]), ...n.tables.map((t) => t.heading)));
 
   const a = (await getEntry('about', 'index'))!.data;
   a.faq.forEach((x, i) => add('سؤال شائع', x.q, [x.a], `#faq-${i + 1}`));
@@ -37,6 +37,10 @@ export async function searchIndex(): Promise<SearchIndex> {
   if (a.goals.length) add('من نحن', 'الأهداف', a.goals.slice(0, 2), 'about#goals', words(...a.goals.slice(2)));
   if (a.values.length) add('من نحن', 'القيم', a.values.map((v) => v.title), 'about#values', words(...a.values.map((v) => v.body)));
   if (a.story && a.storyTitle) add('من نحن', a.storyTitle, [a.storySub], 'about#intro', words(a.storyBy));
+
+  // كلمة ولي العهد في الرئيسية. نصها يُبحث فيه بأجزائه حول العبارة المميزة (كما تُعرض وتُترجم في Leader.astro)
+  const l = a.leader;
+  if (l) items.push({ k: kind('الرئيسية'), t: 'كلمة ولي العهد', d: [l.name], u: `${page('', '/')}#leader`, x: words(l.role, ...(l.mark ? [...l.quote.split(l.mark), l.mark] : [l.quote]).map((s) => s.trim())) });
 
   // الأشخاص: نفس قائمة صفحة الفريق (src/lib/members.ts)، الأسماء والمناصب المنشورة فيها فقط
   const person = (k: number, t: string, d: (string | undefined)[], u: string) => items.push({ k, t, d: d.some(Boolean) ? (d.filter(Boolean) as string[]) : undefined, u, h: 1 });
