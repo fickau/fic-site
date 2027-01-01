@@ -444,7 +444,9 @@ html.look-luxe .lx-people > li { flex: 0 0 calc((100% - (var(--n) - 1) * var(--g
 /* عناوين أقسام الأشخاص: في النص، وخط يمين وخط يسار بالتساوي */
 html.look-luxe .lx-kc { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3vw, 2.5rem); margin: 0 0 clamp(1.75rem, 5vh, 3rem); font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.5rem); font-weight: 700; line-height: 1.4; text-align: center; }
 html.look-luxe .lx-kc::before, html.look-luxe .lx-kc::after { content: ""; height: 1px; background: var(--lx-ac); }
-html.look-luxe .lx-bsec .lx-blead { text-align: center; margin-inline: auto; }
+html.look-luxe :is(.lx-bsec, .lx-units) .lx-blead { text-align: center; margin-inline: auto; }
+/* رابط داخل سطر الوصف: التواصل تحت قادة الأقسام، والتقديم تحت الخبراء والخريجين */
+html.look-luxe .site :is(.lx-bsec, .lx-units) .lx-blead a { color: var(--lx-ac); font-weight: 700; }
 html.look-luxe .lx-kc + .lx-blead { margin-top: calc(-1 * clamp(.75rem, 2.5vh, 1.5rem)); }
 
 /* مجلس الخبراء وشبكة الخريجين: البطاقة مرفوعة بضوء من تحتها بلون العضوية (اللون نفسه من الهوية، بس مضيء) */
