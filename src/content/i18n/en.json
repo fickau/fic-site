@@ -526,7 +526,7 @@
   },
   {
    "ar": "ورش عمل ولقاءات وجلسات طوال الفصل الدراسي.",
-   "en": "Workshops, sessions and sessions throughout the semester."
+   "en": "Workshops, talks and sessions throughout the semester."
   },
   {
    "ar": "السلاسل المعرفية:",
@@ -590,7 +590,7 @@
   },
   {
    "ar": "للاستفسارات، التعاون، ورعاية برامج النادي.",
-   "en": "For enquiries, cooperation, and sponsoring the club's programs."
+   "en": "For inquiries, cooperation, and sponsoring the club's programs."
   },
   {
    "ar": "قنوات التواصل",
@@ -1282,7 +1282,7 @@
   },
   {
    "ar": "للطلبة، للخريجين، وللخبراء. التقديم على العضوية الأساسية يُفتح كل فصل دراسي.",
-   "en": "For students, alumni and experts. Applications for the Standard membership open every semester."
+   "en": "For students, alumni and experts. Applications for Standard membership open every semester."
   },
   {
    "ar": "العضويات والتقديم",
@@ -1442,7 +1442,7 @@
   },
   {
    "ar": "عضوية الخبراء",
-   "en": "Experts membership"
+   "en": "Expert membership"
   },
   {
    "ar": "للخبراء والممارسين في مجالات التمويل والاستثمار.",
@@ -1474,7 +1474,7 @@
   },
   {
    "ar": "طلبة جامعة الملك عبدالعزيز من أي تخصص عبر العضوية الأساسية، وهناك مسار للخريجين ومسار للخبراء والممارسين.",
-   "en": "King Abdulaziz University students of any major through the Standard membership, and there is a track for alumni and a track for experts and practitioners."
+   "en": "King Abdulaziz University students of any major through Standard membership, and there is a track for alumni and a track for experts and practitioners."
   },
   {
    "ar": "متى يُفتح التقديم؟",
@@ -1482,7 +1482,7 @@
   },
   {
    "ar": "العضوية الأساسية يُفتح تقديمها كل فصل دراسي. حالة التقديم الحالية لكل مسار تظهر في صفحة العضويات.",
-   "en": "Applications for the Standard membership open every semester. The current status of each track is shown on the Membership page."
+   "en": "Applications for Standard membership open every semester. The current status of each track is shown on the Membership page."
   },
   {
    "ar": "هل أحتاج إلى حساب في الموقع؟",
@@ -1530,7 +1530,7 @@
   },
   {
    "ar": "مسارات العضوية في نادي التمويل والاستثمار: العضوية الأساسية للطلبة، عضوية الخريجين، وعضوية الخبراء، وطريقة التقديم.",
-   "en": "Membership tracks at the Finance & Investment Club: Standard membership for students, Alumni membership, and Experts membership, and how to apply."
+   "en": "Membership tracks at the Finance & Investment Club: Standard membership for students, Alumni membership, and Expert membership, and how to apply."
   },
   {
    "ar": "العضويـــات",
@@ -1686,7 +1686,7 @@
   },
   {
    "ar": "رئيس النادي",
-   "en": "Club president"
+   "en": "Club President"
   },
   {
    "ar": "حازم بن خالد نياز",
@@ -1730,7 +1730,7 @@
   },
   {
    "ar": "الهوية البصرية والمحتوى وإدارة حسابات النادي",
-   "en": "Visual identity, content, and managing the club's accounts"
+   "en": "Visual identity, content, and managing the club's social media accounts"
   },
   {
    "ar": "أسيل البلبيسي",
@@ -1742,7 +1742,7 @@
   },
   {
    "ar": "نائبة رئيس النادي لشطر الطالبات",
-   "en": "Vice president, female students section"
+   "en": "Vice President, Female Students Section"
   },
   {
    "ar": "ربى بنت عبدالرحمن ال دريم",
@@ -1818,7 +1818,7 @@
   },
   {
    "ar": "العضوية الأساسية: {}، عضوية الخريجين: {}، عضوية الخبراء: {}",
-   "en": "Standard membership: {1}, alumni membership: {2}, experts membership: {3}"
+   "en": "Standard membership: {1}, Alumni membership: {2}, Expert membership: {3}"
   },
   {
    "ar": "لقاءات في {}",
@@ -2286,7 +2286,7 @@
   },
   {
    "ar": "ريال ادّخرتها.",
-   "en": "SAR you saved."
+   "en": "SAR is what you saved."
   },
   {
    "ar": "ما تدري من وين تبدأ؟ خمسة أسئلة تحدد محطتك وتقترح خطوتك التالية.",
@@ -2394,7 +2394,7 @@
   },
   {
    "ar": "قبل أن تشتري سهمًا أو تدخل صندوقًا استثماريًا، ماذا تفعل؟",
-   "en": "Before you buy a share or enter an investment fund, what do you do?"
+   "en": "Before you buy a share or invest in a fund, what do you do?"
   },
   {
    "ar": "لم أستثمر من قبل",
@@ -3386,11 +3386,11 @@
   },
   {
    "ar": "المشرف العام",
-   "en": "General supervisor"
+   "en": "General Supervisor"
   },
   {
    "ar": "قادة الأقسام واللجان",
-   "en": "Unit and committee leaders"
+   "en": "Department and committee leaders"
   },
   {
    "ar": "الخبراء والخريجون",
@@ -3430,7 +3430,7 @@
   },
   {
    "ar": "عن عضوية الخريجين",
-   "en": "About the alumni membership"
+   "en": "About Alumni membership"
   },
   {
    "ar": "مجلس الخبراء | نادي التمويل والاستثمار",
@@ -3454,7 +3454,7 @@
   },
   {
    "ar": "عن عضوية الخبراء",
-   "en": "About the experts membership"
+   "en": "About Expert membership"
   },
   {
    "ar": "محمد بن عبدالله آل عبدالرحيم",
@@ -3546,7 +3546,7 @@
   },
   {
    "ar": "لجنة الإفلاس (إيسار)",
-   "en": "Bankruptcy Commission (Esar)"
+   "en": "Bankruptcy Commission (Eisar)"
   },
   {
    "ar": "التراخيص المهنية",
@@ -3574,7 +3574,7 @@
   },
   {
    "ar": "قادة الأقسام",
-   "en": "Unit leaders"
+   "en": "Department leaders"
   },
   {
    "ar": "الخبراء",
@@ -3586,11 +3586,11 @@
   },
   {
    "ar": "التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» ونراسلك أول ما يفتح، ويظهر رابط التقديم في هذه الصفحة وقتها.",
-   "en": "Applications for Standard membership are currently closed and open every semester. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
+   "en": "Applications for Standard membership are currently closed. They open every semester. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
   },
   {
    "ar": "التقديم على العضوية الأساسية مغلق حاليًا، ويفتح كل فصل دراسي. اضغط «نبّهني» لنراسلك فور فتحه، وسيظهر رابط التقديم في هذه الصفحة حينها.",
-   "en": "Applications for Standard membership are currently closed and open every semester. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
+   "en": "Applications for Standard membership are currently closed. They open every semester. Press “Notify me” and we will write to you as soon as they open; the application link will appear on this page then."
   },
   {
    "ar": "نبّهني عند فتح التقديم على العضوية الأساسية",
@@ -3698,7 +3698,7 @@
   },
   {
    "ar": "واليوم، يواصل النادي مسيرته نحو بناء كيان مؤسسي يربط المجتمع الجامعي بالقطاع المالي والاستثماري، وينتقل بالمعرفة من اكتسابها إلى إنتاجها، وبالكفاءات من تأهيلها إلى تمكينها من صناعة الفرص وتحقيق",
-   "en": "Today, the club continues its journey towards building an institutional entity that connects the university community with the financial and investment sector, moving knowledge from acquisition to production, and competencies from preparation to being empowered to create opportunities and achieve"
+   "en": "Today, the club continues its journey toward becoming an institution that connects the university community with the financial and investment sector, moving from acquiring knowledge to producing it, and from developing talent to empowering it to create opportunities and achieve"
   },
   {
    "ar": "أثر اقتصادي مستدام",
@@ -3802,15 +3802,15 @@
   },
   {
    "ar": "قدّم على العضوية الأساسية",
-   "en": "Apply for the Standard membership"
+   "en": "Apply for Standard membership"
   },
   {
    "ar": "قدّم على عضوية الخريجين",
-   "en": "Apply for the Alumni membership"
+   "en": "Apply for Alumni membership"
   },
   {
    "ar": "قدّم على عضوية الخبراء",
-   "en": "Apply for the Experts membership"
+   "en": "Apply for Expert membership"
   },
   {
    "ar": "أعضاء النادي",
@@ -3934,7 +3934,7 @@
   },
   {
    "ar": "اقتصادي مساعد في البنك المركزي السعودي (ساما)، ومرشح للمستوى الثالث في برنامج CFA، ومنتسب لبرنامج الاقتصاديين السعوديين، وماجستير الاقتصاد من جامعة باث. عمل محلل استثمار في سدرة المالية، وأخصائي مالية في مجموعة السليمان، وتدرّب محللًا ماليًا في لوبريف وفي التسعير التحويلي لدى PwC. وصل لنهائيات تحدي أبحاث CFA {}، وأدار الفريق الإعلامي في فريق المالية بجامعة الملك عبدالعزيز.",
-   "en": "Assistant Economist at the Saudi Central Bank (SAMA), a CFA Level III candidate, part of the Saudi Economists Program, and MSc in Economics at the University of Bath. He worked as an Investment Analyst at Sidra Capital and a finance specialist at Alsulaiman Group, and interned as a financial analyst at Luberef and in transfer pricing at PwC. He was a finalist in the CFA Research Challenge {1} and directed the media team of the Finance Team at King Abdulaziz University."
+   "en": "Assistant Economist at the Saudi Central Bank (SAMA). He is a CFA Level III candidate and part of the Saudi Economists Program, and holds an MSc in Economics from the University of Bath. He worked as an Investment Analyst at Sidra Capital and a finance specialist at Alsulaiman Group, and interned as a financial analyst at Luberef and in transfer pricing at PwC. He was a finalist in the CFA Research Challenge {1} and directed the media team of the Finance Team at King Abdulaziz University."
   },
   {
    "ar": "اجتاز المستوى الثاني من برنامج CFA",
@@ -4426,7 +4426,7 @@
   },
   {
    "ar": "الهيكلة الإدارية لنادي التمويل والاستثمار: قيادة النادي، قادة الأقسام واللجان، مجلس الخبراء، وشبكة الخريجين.",
-   "en": "The administrative structure of the Finance & Investment Club: club leadership, unit and committee leaders, the Experts Council, and the Alumni Network."
+   "en": "The organizational structure of the Finance & Investment Club: club leadership, department and committee leaders, the Experts Council, and the Alumni Network."
   },
   {
    "ar": "نادي التمويل والاستثمار بجامعة الملك عبدالعزيز",
@@ -4438,11 +4438,11 @@
   },
   {
    "ar": "التسجيل في العضوية الأساسية مفتوح",
-   "en": "Registration for standard membership is open"
+   "en": "Registration for Standard membership is open"
   },
   {
    "ar": "التسجيل في العضوية الأساسية مغلق حاليًا",
-   "en": "Registration for standard membership is currently closed"
+   "en": "Registration for Standard membership is currently closed"
   },
   {
    "ar": "الفعالية القادمة:",
@@ -4630,7 +4630,7 @@
   },
   {
    "ar": "سند أمريكا {} سنوات",
-   "en": "US {1}-year bond"
+   "en": "US {1}-year Treasury yield"
   },
   {
    "ar": "تداول يومي",
@@ -5354,7 +5354,7 @@
   },
   {
    "ar": "للطلبة، وللخريجين، وللخبراء. التقديم على العضوية الأساسية يُفتح كل فصل دراسي.",
-   "en": "For students, alumni and experts. Applications for the Standard membership open every semester."
+   "en": "For students, alumni and experts. Applications for Standard membership open every semester."
   },
   {
    "ar": "إذا رغبت جهتك في تقديم لقاء أو ورشة للطلبة، فراسلنا.",
@@ -5562,7 +5562,7 @@
   },
   {
    "ar": "استكشف أيضًا:",
-   "en": "Explore also:"
+   "en": "Also explore:"
   },
   {
    "ar": "برامجنا والأخبـــار",
@@ -5594,7 +5594,7 @@
   },
   {
    "ar": "ولم تتوقف رحلته عند ذلك الموقف، فقد دفعه ذلك الشغف إلى عام كامل من البحث والتعمق في التحليل المالي وأسواق المال، تنقّل خلاله بين الكتب والمراجع والخبرات المختلفة، قبل أن يجمع عددًا من الأكاديميين والطلاب في ورشة علمية لعرض ما توصل إليه ومناقشته. وكانت لحظة تقدير جهوده من أساتذته محطة عززت ثقته بأن الإصرار على المعرفة قادر على فتح آفاق جديدة.",
-   "en": "His journey did not stop there. That passion led him to a full year of research into financial analysis and markets, moving between books, references and different kinds of expertise, before gathering academics and students in a scholarly workshop to present and discuss what he had reached. The moment his professors recognised his effort strengthened his belief that persistence in seeking knowledge can open new horizons."
+   "en": "His journey did not stop there. That passion led him to a full year of research into financial analysis and markets, moving between books, references and different kinds of expertise, before gathering academics and students in a scholarly workshop to present and discuss what he had reached. The moment his professors recognized his effort strengthened his belief that persistence in seeking knowledge can open new horizons."
   },
   {
    "ar": "كانت تلك التجارب نقطة تحول، أدرك معها أن شغف الطالب لا ينبغي أن يبقى حبيس محاولاته الفردية، وأن الجامعة تحتاج إلى مساحة تجمع المهتمين بالمال والاستثمار، وتمنح أفكارهم فرصة للنقاش والتطور.",
@@ -5726,7 +5726,7 @@
   },
   {
    "ar": "جميع طلبة الجامعات من أي تخصص، من جامعة الملك عبدالعزيز وغيرها، عبر العضوية الأساسية. وهناك مسار للخريجين، ومسار للخبراء والممارسين.",
-   "en": "All university students of any major, from King Abdulaziz University and beyond, through the basic membership. There is also a track for alumni, and a track for experts and practitioners."
+   "en": "All university students of any major, from King Abdulaziz University and beyond, through Standard membership. There is also a track for alumni, and a track for experts and practitioners."
   },
   {
    "ar": "لجميع طلبة الجامعات من أي تخصص، المهتمين بالتمويل والاستثمار.",
@@ -5738,7 +5738,7 @@
   },
   {
    "ar": "مساران منفصلان عن العضوية الأساسية، يعتمد الانضمام إليهما أساسًا على الاختيار والاستقطاب.",
-   "en": "Two tracks separate from the basic membership. Joining them is mainly by selection and invitation."
+   "en": "Two tracks separate from Standard membership. Joining them is mainly by selection and invitation."
   },
   {
    "ar": "كل مجسم عضو. ابحث بالاسم، أو أشِر إلى أي مجسم.",
@@ -5794,15 +5794,15 @@
   },
   {
    "ar": "أ. محمد بن عبدالله آل عبدالرحيم، المشرف العام",
-   "en": "Mr. Mohammed Alabdulraheem, General supervisor"
+   "en": "Mr. Mohammed Alabdulraheem, General Supervisor"
   },
   {
    "ar": "حازم بن خالد نياز، رئيس النادي",
-   "en": "Hazem bin Khalid Niaz, Club president"
+   "en": "Hazem bin Khalid Niaz, Club President"
   },
   {
    "ar": "ربى بنت عبدالرحمن ال دريم، نائبة رئيس النادي لشطر الطالبات",
-   "en": "Ruba Abdulrahman Alduraym, Vice president, female students section"
+   "en": "Ruba Abdulrahman Alduraym, Vice President, Female Students Section"
   },
   {
    "ar": "البراء باسودان، القائد، قسم الأنشطة والفعاليات",
@@ -5890,7 +5890,7 @@
   },
   {
    "ar": "مساران منفصلان عن العضوية الأساسية.",
-   "en": "Two tracks separate from the standard membership."
+   "en": "Two tracks separate from Standard membership."
   },
   {
    "ar": "أكمل الجملة: «أريد أن…» واختر وجهتك.",
@@ -5918,7 +5918,7 @@
   },
   {
    "ar": "منح النادي البروفيسور محمد فداء بهجت عضوية الخبراء في ختام جلسة «ما وراء الأرقام».",
-   "en": "The club awarded Prof. Mohammed Fida Bahjat the experts membership at the close of the “Beyond the Numbers” session."
+   "en": "The club awarded Prof. Mohammed Fida Bahjat Expert membership at the close of the “Beyond the Numbers” session."
   },
   {
    "ar": "يشرح البحث أسهم المنح من الناحيتين القانونية والمحاسبية، وأسباب إصدارها، وتفاعل السوق معها، مع دراسة حالة على شركة solutions.",
@@ -5954,7 +5954,7 @@
   },
   {
    "ar": "شارك النادي بجناح تعريفي، وتحدث رئيسه حازم نياز في جلسة حوارية عن الاستثمار الجريء. ومنح النادي الدكتور سعود واصلي عضوية الخبراء.",
-   "en": "The club took part with an information booth, and its president Hazem Niaz spoke in a panel on venture investment. The club also awarded Dr. Saud Wasly the experts membership."
+   "en": "The club took part with an information booth, and its president Hazem Niaz spoke in a panel on venture capital. The club also awarded Dr. Saud Wasly Expert membership."
   },
   {
    "ar": "زيارة ميدانية إلى «منشآت»",

@@ -128,7 +128,9 @@ function translate(html, src, out) {
   // نص ناقص الترجمة داخل الصفحة يبقى عربيًا لكن باتجاهه، حتى ما تنقلب علاماته في السطر الإنجليزي
   let inText = true, svg = false;
   const text = (t) => {
-    if (held || !AR.test(t)) return t;
+    if (held) return t;
+    // علامة «» لحالها بين وسمين (بعد عبارة مظللة مثلًا) ما فيها حرف عربي، فتتبدّل هنا لعلامة إنجليزية، والنقطة والفاصلة قبلها
+    if (!AR.test(t)) return t.replace(/«/g, '“').replace(/»([.,]?)/g, '$1”');
     const x = escText(tr(unesc(t), src));
     return inText && !svg && AR.test(x) && norm(unesc(x)) === norm(unesc(t)) ? x.replace(/\S[\s\S]*\S|\S/, (m) => `<span lang="ar" dir="rtl">${m}</span>`) : x;
   };
