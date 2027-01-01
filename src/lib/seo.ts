@@ -30,15 +30,20 @@ export function eventLd(e: LdEvent) {
   };
 }
 
-export interface LdArticle { title: string; date: Date; summary: string; author?: string; }
+export interface LdArticle { title: string; date: Date; summary: string; author?: string; authors?: { name: string; url?: string | null }[]; }
 
 export function articleLd(a: LdArticle) {
+  // كتّاب البحث أشخاص بأسمائهم، و«لجنة الأبحاث» جهة وليست شخصًا
+  const by = [
+    ...(a.authors ?? []).map((p) => ({ '@type': 'Person', name: p.name, ...(p.url ? { url: p.url } : {}) })),
+    ...(a.author ? [{ '@type': /^(لجنة|قسم|نادي) /.test(a.author) ? 'Organization' : 'Person', name: a.author }] : []),
+  ];
   return {
     '@type': 'Article',
     headline: a.title,
     description: a.summary,
     datePublished: iso(a.date),
     inLanguage: 'ar',
-    ...(a.author ? { author: { '@type': 'Person', name: a.author } } : {}),
+    ...(by.length ? { author: by.length > 1 ? by : by[0] } : {}),
   };
 }
