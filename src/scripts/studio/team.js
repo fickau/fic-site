@@ -1,7 +1,7 @@
 // الشغل سوا: ملاحظة على المكان ورد عليها وواتساب، ومين هنا الحين ومؤشره، واللي تغيّر وقديمه، واعتماد وقفل، ووش صار وأنت غايب، ورجوع لأي يوم.
 // الأسماء تجي بلا فعل («تغيير من فلان»)، لأننا ما نعرف نخاطب كل واحد كيف.
 import { S, api, on, h, keep, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, send, refresh, redraw, resolve, currentLayer, nameOf, quick, selected, calm } from './core.js';
-import { setMarks, openMarks, btn, who, count, ago, dayKey, dayName, clock, placeName, placeLink, pageOf, waButton } from './marks.js';
+import { setMarks, openMarks, btn, kids, who, count, ago, dayKey, dayName, clock, placeName, placeLink, pageOf, waButton } from './marks.js';
 
 export const boss = () => S.me?.role === 'lead' || S.me?.role === 'owner';
 const others = () => S.members.filter((m) => m.id !== S.me.id && m.on !== false);
@@ -14,17 +14,17 @@ function sendTo(r) {
   let to = null; const say = h('p', { class: 'st-err', role: 'alert' }), box = h('textarea', { class: 'st-in', rows: '3', 'aria-label': 'الملاحظة', placeholder: 'اكتب ملاحظتك' });
   const fill = () => { if (!/^كمّلها عني/.test(box.value)) box.value = `كمّلها عني${box.value.trim() ? '، ' + box.value.trim() : '، باقي فيها: '}`; box.focus(); };
   const pick = (v, label) => h('label', {}, h('input', { type: 'radio', name: 'st-to', value: v ?? '', checked: v === null, onchange: () => { to = v; } }), h('span', {}, label));
-  const s = sheet({ title: 'أرسلها لواحد', body: [
+  const s = sheet({ title: 'أرسلها لواحد', body: kids(
     h('p', { class: 'st-why' }, `المكان: ${placeName(r.aid)}`), h('fieldset', { class: 'st-pick' }, h('legend', {}, 'لمين؟'), pick(null, 'القسم كله'), others().map((m) => pick(m.id, m.name))),
     h('div', { class: 'st-acts' }, h('button', { type: 'button', class: 'st-chip', onclick: fill }, 'كمّلها عني')), box, say,
-  ], actions: [{ label: 'أرسلها', kind: 'main', run: async () => {
+  ), actions: [{ label: 'أرسلها', kind: 'main', run: async () => {
     const text = box.value.trim(); if (!text) { say.textContent = 'اكتب ملاحظتك أول.'; box.focus(); return false; }
     if (await act('note', { page: r.page, aid: r.aid, text, ...(to && { to }) })) sentSheet(to, `${to ? who(to) + '، ' : ''}${text}`, r.aid); return false;
   } }] });
   return s;
 }
 /** انحفظت على الصفحة، والواتساب عشان يعرف الحين */
-export const sentSheet = (to, text, aid, title = 'وصلت على الصفحة') => sheet({ title, body: [h('p', {}, to ? `${who(to)} بيلقاها على المكان نفسه.` : 'القسم كله بيلقاها على المكان نفسه.'), waButton('أرسلها واتساب', waText(text, aid))] });
+export const sentSheet = (to, text, aid, title = 'وصلت على الصفحة') => sheet({ title, body: kids(h('p', {}, to ? `${who(to)} بيلقاها على المكان نفسه.` : 'القسم كله بيلقاها على المكان نفسه.'), waButton('أرسلها واتساب', waText(text, aid))) });
 const waText = (text, aid) => `${text}\n\nصفحة ${nameOf(pageOf(aid))}، المكان: ${placeName(aid)}\n${placeLink(aid)}`;
 
 const forMe = (n) => !n.to || n.to === S.me.id || n.by === S.me.id;
@@ -32,7 +32,7 @@ function noteMark(n) {
   if (n.kind === 'open') return !boss() && n.by !== S.me.id ? null : { id: 'note:' + n.id, aid: n.aid, face: '…', q: `${who(n.by)}: افتح لي هذا المكان`, why: n.text, acts: boss() ? [
     { label: 'افتحه', kind: 'main', run: async (close) => { if (await act('lock', { aid: n.aid, on: false }, 'انفتح.')) { close(); api('notedone', { id: n.id }).then(refresh, () => {}); } } }, { label: 'خله مقفول', run: async (close) => { if (await act('notedone', { id: n.id })) close(); } }] : [] };
   const box = h('textarea', { class: 'st-in', rows: '2', 'aria-label': 'ردك', placeholder: 'اكتب ردك' }), last = n.replies?.at(-1);
-  return { id: `note:${n.id}:${n.replies?.length ?? 0}`, aid: n.aid, face: '…', q: n.text, why: `${who(n.by)}${n.to ? ` لـ${who(n.to)}` : ''} · ${ago(n.at)}`,
+  return { id: `note:${n.id}:${n.replies?.length ?? 0}`, aid: n.aid, face: '…', q: n.text, why: `${n.by === S.me.id ? 'منك' : `من ${who(n.by)}`}${n.to ? (n.to === S.me.id ? ' لك' : ` لـ${who(n.to)}`) : ''} · ${ago(n.at)}`,
     body: (close) => h('div', { class: 'st-thread' }, (n.replies ?? []).map((x) => h('p', {}, h('small', {}, `${who(x.by)} · ${ago(x.at)}`), x.text)), box, h('div', { class: 'st-acts' },
       btn('رد', async () => { const text = box.value.trim(); if (!text) return box.focus(); if (await act('note', { page: n.page, aid: n.aid, reply: n.id, text })) sentSheet(n.by === S.me.id ? n.to : n.by, text, n.aid, 'وصل ردك'); }, 'main'), btn('خلصت', async () => { if (await act('notedone', { id: n.id }, 'راحت من الصفحة.')) close(); }), !last && n.by === S.me.id && waButton('واتساب', waText(n.text, n.aid)))) };
 }
@@ -62,11 +62,11 @@ function changeMarks() {
 }
 function back(b, e) {
   const box = h('textarea', { class: 'st-in', rows: '3', 'aria-label': 'الملاحظة', placeholder: 'وش تبيه يتغيّر؟' });
-  sheet({ title: 'ردّه بملاحظة', body: [h('p', { class: 'st-why' }, `يرجع لـ${who(b.by)} مع ملاحظتك، والصفحة تبقى مثل ما هي.`), box], actions: [{ label: 'ردّه', kind: 'main', run: async () => { const note = box.value.trim(); if (!note) { box.focus(); return false; } if (await act('reject', { batch: b.id, note })) sentSheet(b.by, `${who(b.by)}، ${note}`, e.aid, 'رجع لصاحبه'); return false; } }] });
+  sheet({ title: 'ردّه بملاحظة', body: kids(h('p', { class: 'st-why' }, `يرجع لـ${who(b.by)} مع ملاحظتك، والصفحة تبقى مثل ما هي.`), box), actions: [{ label: 'ردّه', kind: 'main', run: async () => { const note = box.value.trim(); if (!note) { box.focus(); return false; } if (await act('reject', { batch: b.id, note })) sentSheet(b.by, `${who(b.by)}، ${note}`, e.aid, 'رجع لصاحبه'); return false; } }] });
 }
 function askOpen(r) {
   const box = h('textarea', { class: 'st-in', rows: '2', 'aria-label': 'السبب', placeholder: 'ليش تبيه ينفتح؟' }), lead = S.members.find((m) => m.role !== 'member' && m.on !== false);
-  sheet({ title: 'هذا معتمد ومقفول', body: [h('p', { class: 'st-why' }, 'قائدك اعتمده. تبي تغيّره؟ اكتب له السبب.'), box], actions: [{ label: 'اطلب فتحه', kind: 'main', run: async () => { const text = box.value.trim(); if (!text) { box.focus(); return false; } if (await act('askopen', { page: r.page, aid: r.aid, why: text })) sentSheet(lead?.id, `افتح لي هذا المكان لو سمحت: ${text}`, r.aid, 'وصل طلبك'); return false; } }] });
+  sheet({ title: 'هذا معتمد ومقفول', body: kids(h('p', { class: 'st-why' }, 'قائدك اعتمده. تبي تغيّره؟ اكتب له السبب.'), box), actions: [{ label: 'اطلب فتحه', kind: 'main', run: async () => { const text = box.value.trim(); if (!text) { box.focus(); return false; } if (await act('askopen', { page: r.page, aid: r.aid, why: text })) sentSheet(lead?.id, `افتح لي هذا المكان لو سمحت: ${text}`, r.aid, 'وصل طلبك'); return false; } }] });
 }
 function friendMarks() {
   const gone = keep.get('friend') ?? [];
@@ -111,7 +111,7 @@ function heard(m) {
   if (moved || !p.it) cursor(p); else sit(p); if (fresh) redraw();
 }
 function left(by) { const p = peers.get(by); if (!p) return; p.it?.remove(); if (p.painted) paint(p.painted); peers.delete(by); redraw(); }
-function hello() { clearTimeout(pings.hi); pings.hi = setTimeout(() => S.page && send('at', { page: S.page, aid: selected()?.aid ?? `p:${S.page}`, x: .5, y: .5 }), 200); }
+function hello() { clearTimeout(pings.hi); pings.hi = setTimeout(() => S.page && send('at', { page: S.page, aid: selected()?.aid ?? `p:${S.page}`, x: .02, y: .9 }), 200); }
 /** مرة كل 400ms، وبس لو فيه أحد ثاني في نفس الصفحة (الحصة المجانية مشتركة مع التسجيل) */
 function every(k, data) { pings[k + 'd'] = data; if (pings[k]) return; pings[k] = setTimeout(() => { pings[k] = 0; if (near1().length) send(k, pings[k + 'd']); }, 400); }
 function pointer(doc) {
@@ -132,7 +132,7 @@ async function history() {
 // ---------- سؤال الصفحة (49)، وخلصت صفحتي (22)، وصنّاعها (36) ----------
 function askPage() {
   const p = S.page, box = h('input', { class: 'st-in', type: 'text', maxlength: '120', value: S.pages[p]?.q ?? '', 'aria-label': 'سؤال الصفحة', placeholder: 'مثل: كيف أنضم؟' });
-  sheet({ title: 'وش السؤال اللي تجاوبه هالصفحة؟', body: [h('p', { class: 'st-why' }, 'سؤال واحد في بال الزائر. يبقى فوق الصفحة وأنتم تشتغلون، والزائر ما يشوفه.'), box], actions: [{ label: 'احفظه', kind: 'main', run: async () => !!(await act('question', { page: p, q: box.value.trim() })) }] });
+  sheet({ title: 'وش السؤال اللي تجاوبه هالصفحة؟', body: kids(h('p', { class: 'st-why' }, 'سؤال واحد في بال الزائر. يبقى فوق الصفحة وأنتم تشتغلون، والزائر ما يشوفه.'), box), actions: [{ label: 'احفظه', kind: 'main', run: async () => !!(await act('question', { page: p, q: box.value.trim() })) }] });
 }
 async function done() {
   const p = S.page, on1 = S.pages[p]?.state !== 'done';
@@ -146,12 +146,12 @@ export function start() {
   addButton('page', { id: 'crowd', label: crowd, order: 5, when: () => near1().length > 0, run: () => { const p = near1().find((x) => x.aid && find(x.aid)); if (p) show(p.aid); } });
   addButton('page', { id: 'q', label: (p) => (S.pages[p]?.q ? `سؤالها: ${S.pages[p].q}` : 'وش السؤال اللي تجاوبه هالصفحة؟'), order: 10, run: askPage });
   addButton('page', { id: 'done', label: (p) => (S.pages[p]?.state === 'done' ? 'خلصانة' : 'خلصت صفحتي'), order: 20, when: () => boss(), run: done });
-  addButton('more', { id: 'with', label: () => (with1() ? 'وقّف «سوا» في هالصفحة' : 'نشتغل عليها سوا'), hint: 'قسمك يشوف تعديلك وأنت تكتب', order: 50, run: () => act('with', { page: S.page, on: !with1() }, with1() ? 'رجع شغلك لك بس.' : 'صار قسمك يشوفك وأنت تكتب.') });
-  addButton('more', { id: 'history', label: 'نسخ الصفحة', hint: 'ترجع لأي يوم', order: 60, run: history });
-  addButton('more', { id: 'maker', label: () => (inMakers() ? 'شيل اسمي من صنّاع الصفحة' : 'حط اسمي مع صنّاع الصفحة'), hint: 'سطر شكر آخر الصفحة، للي يوافق', order: 80, run: () => { const on1 = !inMakers(); act('maker', { page: S.page, on: on1 }, on1 ? 'انضاف اسمك. يطلع مع أول نشر.' : 'انشال اسمك.'); } });
+  addButton('more', { id: 'with', group: 'team', label: () => (with1() ? 'وقّف «سوا» في هالصفحة' : 'نشتغل عليها سوا'), hint: 'قسمك يشوف تعديلك وأنت تكتب', order: 50, run: () => act('with', { page: S.page, on: !with1() }, with1() ? 'رجع شغلك لك بس.' : 'صار قسمك يشوفك وأنت تكتب.') });
+  addButton('more', { id: 'history', group: 'page', label: 'نسخ الصفحة', hint: 'ترجع لأي يوم', order: 60, run: history });
+  addButton('more', { id: 'maker', group: 'team', label: () => (inMakers() ? 'شيل اسمي من صنّاع الصفحة' : 'حط اسمي مع صنّاع الصفحة'), hint: 'سطر شكر آخر الصفحة، للي يوافق', order: 80, run: () => { const on1 = !inMakers(); act('maker', { page: S.page, on: on1 }, on1 ? 'انضاف اسمك. يطلع مع أول نشر.' : 'انشال اسمك.'); } });
   quick(() => S.notes.filter((n) => !n.done && n.by !== S.me.id && forMe(n)).map((n) => ({ label: `ملاحظة من ${who(n.by)}: ${n.text}`, page: n.page, aid: n.aid })));
-  on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) p.it = null; drawTeam(); hello(); setTimeout(() => near1().forEach(cursor), 300); });
-  on('open', since); on('locked', askOpen); on('place', () => near1().forEach(sit)); on('select', (r) => { if (near1().length) send('at', { page: S.page, aid: r.aid, x: .5, y: .5 }); });
+  on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) { p.it?.remove(); p.it = null; } drawTeam(); hello(); setTimeout(() => near1().forEach(cursor), 300); });
+  on('open', since); on('locked', askOpen); on('place', () => near1().forEach(sit)); on('select', (r) => { if (near1().length) send('at', { page: S.page, aid: r.aid, x: .02, y: .9 }); });
   on('typing', ({ aid, text }) => every('typing', { page: S.page, aid, ...(with1() && { text }) }));
   on('socket:hi', (m) => { for (const p of m.here ?? []) heard({ k: 'at', ...p }); hello(); }); on('socket:at', heard); on('socket:typing', heard); on('socket:bye', (m) => left(m.id)); on('socket:close', () => [...peers.keys()].forEach(left));
 }

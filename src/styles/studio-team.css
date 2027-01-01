@@ -1,8 +1,8 @@
 /* الفريق والـAI والملّاك داخل صفحة الشغل، وصفحة الصديق /look. نفس أزرار studio.css وألوانه، والأصناف st- و lk- */
 .st-off { position: fixed; inset-inline-start: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
 .st-probe { position: fixed; top: 0; left: -3000px; width: 390px; height: 844px; border: 0; visibility: hidden; pointer-events: none; }
-.st a.st-btn, .lk a.st-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.st a.st-chip { text-decoration: none; }
+.st-app a.st-btn, .lk a.st-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.st-app a.st-chip { text-decoration: none; }
 .st-sheet-b .st-btn { justify-self: start; } .st-sheet-b > .st-wa { justify-self: stretch; }
 .st-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .st-acts .st-btn { padding-inline: 1.15rem; }
 .st-why { color: var(--muted); } .st-err { color: var(--down); font-weight: 500; } .st-err:empty { display: none; }
@@ -15,7 +15,7 @@
 .st-card .st-why { overflow-wrap: anywhere; }
 .st-two small { font-weight: 500; } .st-two p:last-child { background: var(--info); } .dm .st-two p:last-child { background: var(--green-lo); } .st-two img { max-width: 100%; max-height: 11rem; border-radius: 8px; display: block; }
 .st-thread { display: grid; gap: .6rem; } .st-thread > p { display: grid; gap: .1rem; padding: .6rem .85rem; border-radius: 12px; background: var(--mint); overflow-wrap: anywhere; white-space: pre-line; }
-.st textarea.st-in[rows="2"] { min-height: 4.25rem; }
+.st-app textarea.st-in[rows="2"] { min-height: 4.25rem; }
 
 /* ---- صفوف تنضغط ---- */
 .st-item { display: grid; gap: .1rem; align-content: center; width: 100%; min-height: 56px; padding: .6rem 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); text-align: start; text-decoration: none; overflow-wrap: anywhere; } .st-list > .st-item:first-child { border-top: 0; }
@@ -39,7 +39,7 @@
 /* ---- وش صار وأنت غايب ---- */
 .st-since { position: absolute; z-index: 3; inset-inline: .65rem; top: .65rem; display: flex; align-items: center; gap: .25rem; padding: .2rem 1rem .2rem .5rem; padding-inline: 1rem .5rem; border-radius: 18px; background: var(--emerald); color: var(--white); box-shadow: 0 8px 28px rgba(3, 40, 23, .25); } .dm .st-since { background: var(--green-lo); }
 .st-since > div { flex: 1; min-width: 0; display: grid; } .st-since div button { min-height: 44px; padding: .25rem 0; border: 0; background: none; color: inherit; font-weight: 500; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st-since div button + button { border-top: 1px solid rgba(255, 255, 255, .18); }
-.st .st-since .st-x { color: inherit; font-size: 1.5rem; margin: 0; } .st-since .st-x:hover { background: rgba(255, 255, 255, .12); }
+.st-app .st-since .st-x { color: inherit; font-size: 1.5rem; margin: 0; } .st-since .st-x:hover { background: rgba(255, 255, 255, .12); }
 
 /* ---- نسخ الصفحة ---- */
 .st-day { padding-block: .75rem; border-top: 1px solid var(--line); } .st-day:first-child { border-top: 0; padding-top: 0; } .st-day h3 { margin: 0 0 .25rem; font-size: 1rem; color: var(--head); }
@@ -58,7 +58,7 @@
 .st-msg { margin: 0; padding: .85rem 1rem; border-radius: 4px 16px 16px; background: var(--mint); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- آخر مرور، واسأل ---- */
-.st progress { height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--mint); accent-color: var(--green); } .st progress::-webkit-progress-bar { background: var(--mint); } .st progress::-webkit-progress-value { background: var(--citrus); }
+.st-app progress { height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--mint); accent-color: var(--green); } .st-app progress::-webkit-progress-bar { background: var(--mint); } .st-app progress::-webkit-progress-value { background: var(--citrus); }
 .st-found { border-top: 1px solid var(--line); } .st-found summary { display: flex; justify-content: space-between; gap: 1rem; align-items: center; min-height: 52px; cursor: pointer; } .st-found summary b { color: var(--head); } .st-found .st-item { padding-inline-start: 1rem; }
 .st-faq details { border-top: 1px solid var(--line); } .st-faq details:first-child { border-top: 0; } .st-faq summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 500; color: var(--head); } .st-faq details p { padding-bottom: .8rem; } .st-faq .st-acts { padding-top: .9rem; border-top: 1px solid var(--line); }
 

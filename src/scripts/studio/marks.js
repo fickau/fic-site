@@ -5,6 +5,8 @@ import { hash, norm, srcKey, aid as A } from '../../lib/studio-aid.js';
 
 // ---------- أدوات صغيرة يستعملها ai وteam وowner ----------
 export const btn = (label, run, kind = 'quiet') => h('button', { type: 'button', class: `st-btn ${kind}`, onclick: run }, label);
+/** أبناء لوح بلا الفاضي: body: kids(a, شرط && b) */
+export const kids = (...x) => x.flat().filter(Boolean);
 export const who = (id) => (id === S.me?.id ? 'أنت' : S.members?.find((m) => m.id === id)?.name ?? 'واحد من القسم');
 /** عدد مع كلمته: count(3, 'مكان', 'مكانين', 'أماكن') */
 export const count = (n, one, two, few) => (n === 1 ? `${one} واحد` : n === 2 ? two : n < 11 ? `${n} ${few}` : `${n} ${one}`);
@@ -67,7 +69,7 @@ addStyle(`.st-ov .st-mk{all:unset;box-sizing:border-box;position:absolute;width:
 .st-ov .st-mk[hidden]{display:none}
 .st-ov .st-mk span{min-width:26px;height:26px;box-sizing:border-box;padding:0 6px;display:grid;place-items:center;border-radius:13px 13px 13px 3px;background:#86C242;color:#03381F;border:2px solid #fff;font:700 14px/1 "DIN Next",Tahoma,sans-serif;box-shadow:0 1px 5px rgba(3,56,31,.35)}
 .st-ov .st-mk:focus-visible span{outline:3px solid #055934;outline-offset:2px}
-.st-ov .st-o-changed.box{border:2px dashed #86C242;border-radius:8px;pointer-events:none}`);
+.st-ov .st-o-changed.box{border:2px dashed #86C242;border-radius:8px;box-shadow:0 0 0 2px #055934;pointer-events:none}`);
 export const LAST = 'هذا اللي لقيته، والباقي مرّ عليه بنفسك.';
 const last = () => h('p', { class: 'st-last' }, LAST);
 const card = (m, close) => h('article', { class: 'st-card', 'data-card': m.id }, h('p', { class: 'st-q' }, m.q), m.why && h('p', { class: 'st-why' }, m.why), m.src && h('a', { class: 'st-src', href: m.src, target: '_blank', rel: 'noopener' }, 'افتح المصدر'),
@@ -191,5 +193,5 @@ export function start() {
     if (!sized.has(page)) setTimeout(() => { if (S.page === page && !sized.has(page) && !document.hidden) { sized.set(page, []); probe(page, screens).then((x) => { sized.set(page, x); if (x.length) later(); }, () => sized.delete(page)); } }, 4000); // أول ما يهدأ الجوال
   });
   on('drafts', later); on('state', later);
-  addButton('more', { id: 'marks', label: 'اللي لقيته في الصفحة', order: 10, run: openList });
+  addButton('more', { id: 'marks', group: 'page', label: 'اللي لقيته في الصفحة', order: 10, run: openList });
 }
