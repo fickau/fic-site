@@ -22,7 +22,7 @@ const dict = new Map(JSON.parse(readFileSync('src/content/i18n/en.json', 'utf8')
 const AR = /[\u0600-\u06FF]/;
 const MONTHS = { يناير: 'January', فبراير: 'February', مارس: 'March', أبريل: 'April', مايو: 'May', يونيو: 'June', يوليو: 'July', أغسطس: 'August', سبتمبر: 'September', أكتوبر: 'October', نوفمبر: 'November', ديسمبر: 'December' };
 const MON = Object.keys(MONTHS).join('|');
-const SKIP = (p) => /^(behind|requests)(\/|\.html$)/.test(p); // صفحات عربية فقط
+const SKIP = (p) => /^(behind|requests|certificates)(\/|\.html$)/.test(p); // صفحات عربية فقط
 const enPath = (p) => (p === 'index.html' ? 'en.html' : 'en/' + p);
 // بعد ربط الدومين الروابط من جذر الموقع وبلا .html (انظر src/lib/url.ts). BASE: مسار الجذر، ROOT: رابطه الكامل.
 const SITE = process.env.SITE_URL || '';

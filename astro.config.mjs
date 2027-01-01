@@ -17,6 +17,6 @@ export default defineConfig({
   build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [
     ...(withCms ? [react(), markdoc(), keystatic()] : []),
-    ...(process.env.SITE_URL ? [sitemap({ filter: (page) => !/\/(404|requests)(\.html)?\/?$/.test(page) })] : []),
+    ...(process.env.SITE_URL ? [sitemap({ filter: (page) => !/\/(404|requests|certificates)(\.html)?\/?$/.test(page) })] : []),
   ],
 });

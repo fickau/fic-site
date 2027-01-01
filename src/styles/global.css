@@ -214,6 +214,7 @@ html[lang] .site .shut:is(.state, .lx-st), html[lang] .site main .track .state.s
 .foot .wrap { padding-block: 2.5rem 1.75rem; display: grid; gap: 2rem; }
 .foot .foot-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2.5rem; }
 .foot img { width: 130px; height: auto; margin: 0; }
+.site .foot .foot-v { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--citrus); text-decoration-thickness: 2px; text-underline-offset: .35em; }
 .foot p { margin: 0; color: var(--pastel); max-width: 34rem; }
 .foot ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.5rem; }
 .site .foot a { color: var(--white); text-decoration: none; }

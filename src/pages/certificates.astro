@@ -1,0 +1,84 @@
+---
+// صفحة المسؤول: إصدار شهادات النادي وسجلها. ما تعرض شي إلا بالرمز السري نفسه حق صفحة الطلبات (worker/index.js)، وما لها رابط في الموقع.
+// يلصق الأسماء فتطلع لكل اسم شهادة برمزها، وينزّلها ملف Excel وباركودات. ويصحّح اسمًا أو يلغي شهادة. السكربت: src/scripts/certificates.js
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { KINDS } from '../lib/cert.js';
+import { page, pageUrl } from '../lib/url';
+import qrJs from '../scripts/qr.js?raw';
+import certJs from '../scripts/certificates.js?raw';
+// وش ينكتب في خانة السبب لكل نوع، من نص كل شهادة في ورقة «رموز الشهادات»
+const HINT: Record<string, string> = {
+  T: 'سبب الشكر، ومعه الفصل الدراسي والعام الجامعي.', E: 'اسم الورشة أو اللقاء أو المحاضرة.', M: 'اسم الملتقى أو المسابقة أو المعرض.',
+  C: 'اسم الدورة.', H: 'الإنجاز أو سبب التكريم، في سطر واحد.', G: 'اسم اللقاء أو سبب الشكر.',
+};
+const names = JSON.stringify(Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v.name])));
+// بعد ربط الدومين يُكتب الباركود على عنوانه، حتى لو فتح المسؤول الصفحة من عنوان ثانٍ
+const base = process.env.SITE_URL ? pageUrl('verify', Astro.site) : '';
+---
+<Base title="إصدار الشهادات" description="صفحة خاصة بمسؤولي الشهادات في نادي التمويل والاستثمار، تُصدر رموز الشهادات وتحفظ سجلها." noindex>
+  <PageHead text="إصدار الشهادات" stretched="إصـــدار الشهـــادات" lead="للمسؤولين عن الشهادات في النادي فقط." />
+  <section class="band"><div class="wrap" data-ct data-base={base}>
+    <form class="ct-l" data-login><label for="ct-key">رمز الدخول</label><input id="ct-key" type="password" autocomplete="current-password" required /><button class="btn" type="submit">ادخل</button><p class="ct-e" role="alert" hidden></p><p class="ct-s">هو رمز صفحة طلبات التسجيل نفسه. وللتحقق من شهادة افتح <a href={page('verify', Astro.url.pathname)}>صفحة التحقق</a>.</p></form>
+
+    <div data-in hidden class="ct-in">
+      <form class="ct-f" data-new novalidate>
+        <h2 class="ct-h">شهادات جديدة</h2>
+        <fieldset><legend>نوع الشهادة</legend>
+          <div class="ct-k">{Object.entries(KINDS).map(([k, v]) => <label><input type="radio" name="kind" value={k} data-hint={HINT[k]} /><b aria-hidden="true">{k}</b><span>{v.name}<small>{v.use}</small></span></label>)}</div>
+        </fieldset>
+        <p class="ct-i"><label for="ct-reason">السبب</label><input id="ct-reason" name="reason" type="text" maxlength="200" autocomplete="off" aria-describedby="ct-hint" /><small id="ct-hint">يظهر لمن يتحقق من الشهادة.</small></p>
+        <div class="ct-g">
+          <p class="ct-i"><label for="ct-day">التاريخ</label><input id="ct-day" name="day" type="date" /></p>
+          <p class="ct-i"><label for="ct-until">إلى تاريخ <small>(اختياري، إن امتد أكثر من يوم)</small></label><input id="ct-until" name="until" type="date" /></p>
+          <p class="ct-i" data-hours hidden><label for="ct-hours">الساعات التدريبية</label><input id="ct-hours" name="hours" type="number" min="0.5" max="1000" step="0.5" inputmode="decimal" /></p>
+        </div>
+        <p class="ct-i"><label for="ct-names">الأسماء</label><textarea id="ct-names" name="names" rows="8" aria-describedby="ct-n"></textarea><small id="ct-n" data-count>اسم في كل سطر، كما سيُكتب على الشهادة.</small></p>
+        <p class="ct-e" role="alert" hidden></p>
+        <p><button class="btn" type="submit">أصدر الشهادات</button></p>
+      </form>
+
+      <section aria-labelledby="ct-log" data-log>
+        <h2 class="ct-h" id="ct-log" tabindex="-1">سجل الشهادات</h2>
+        <p class="ct-d" role="status" data-done hidden></p>
+        <div class="ct-b">
+          <label class="ct-q"><span>ابحث بالاسم أو الرمز أو السبب</span><input type="search" data-q autocomplete="off" /></label>
+          <button class="btn" type="button" data-csv>نزّل ملف Excel</button><button class="btn" type="button" data-zip>نزّل الباركودات</button><button class="ct-t" type="button" data-all hidden>اعرض السجل كاملًا</button>
+        </div>
+        <p class="ct-s" data-n></p>
+        <div class="tablebox" tabindex="0" role="region" aria-labelledby="ct-log"><table><thead><tr><th>الرمز</th><th>الاسم</th><th>الشهادة</th><th>السبب</th><th>التاريخ</th><th>الساعات</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody data-rows></tbody></table></div>
+      </section>
+    </div>
+
+    <dialog class="ct-dlg" data-dlg aria-labelledby="ct-dt">
+      <form method="dialog" novalidate>
+        <h2 class="ct-h" id="ct-dt"></h2>
+        <p class="ct-c"><bdi dir="ltr" data-code></bdi></p>
+        <p class="ct-i" data-name hidden><label for="ct-fix">الاسم الصحيح</label><input id="ct-fix" type="text" maxlength="100" autocomplete="off" /></p>
+        <canvas data-qr role="img" hidden></canvas>
+        <p data-text></p>
+        <p class="ct-e" role="alert" hidden></p>
+        <p class="ct-a"><button class="btn" type="submit" data-go></button><button class="ct-t" type="button" data-x>إغلاق</button></p>
+      </form>
+    </dialog>
+  </div></section>
+</Base>
+<script is:inline set:html={`var ficKinds=${names};\n${qrJs}\n${certJs}`}></script>
+<style>
+  [data-ct] [hidden] { display: none !important; }
+  :global(.site) [data-ct] .btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; min-height: 48px; background: var(--green); color: var(--white); } :global(.site) [data-ct] .btn:hover { background: var(--emerald); color: var(--white); } :global(.site) [data-ct] .btn:disabled { opacity: .6; cursor: default; } :global(.site) [data-ct] .btn.stop { background: var(--shut); }
+  [data-ct] :is(input:not([type="radio"]), textarea) { min-height: 48px; padding: .5rem .9rem; font: inherit; border: 1.5px solid var(--muted); border-radius: 8px; background: var(--card); color: var(--ink); max-width: 100%; }
+  [data-ct] p { margin: 0; } .ct-e { color: var(--down); font-weight: 500; } .ct-s { color: var(--muted); }
+  .ct-l { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; } .ct-l label { font-weight: 700; } .ct-l input { min-width: min(20rem, 100%); } .ct-l p { flex-basis: 100%; }
+  .ct-h { margin: 0; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem); font-weight: 700; line-height: 1.5; color: var(--head); } .ct-h:focus { outline: none; }
+  .ct-in { display: grid; gap: clamp(2.5rem, 6vw, 4rem); } .ct-in > * { min-width: 0; } .ct-in > section { display: grid; gap: 1rem; scroll-margin-top: 6.5rem; } .ct-in > section > * { min-width: 0; }
+  .ct-f { display: grid; gap: 1.25rem; max-width: 46rem; } .ct-f fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .ct-f legend, .ct-i label, .ct-q span { padding: 0; font-weight: 700; margin-bottom: .4rem; } .ct-i { display: grid; } .ct-i small { color: var(--muted); font-size: .9375rem; font-weight: 400; } .ct-i > small { margin-top: .35rem; } .ct-i textarea { line-height: 1.9; resize: vertical; }
+  .ct-k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; } .ct-k label { position: relative; display: flex; align-items: center; gap: .75rem; padding: .6rem .8rem; min-height: 4rem; background: var(--mint); border: 2px solid transparent; border-radius: 10px; cursor: pointer; line-height: 1.45; font-weight: 700; } .ct-k input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .ct-k b { font: 800 1.75rem/1 var(--latin); min-width: 1.6rem; text-align: center; color: var(--link); } .ct-k small { display: block; font-weight: 400; } .ct-k label:has(:checked) { background: var(--emerald); border-color: var(--citrus); color: var(--white); } .ct-k label:has(:checked) b { color: var(--citrus); } .ct-k label:has(:focus-visible) { outline: 3px solid var(--citrus); outline-offset: 2px; }
+  .ct-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.25rem; align-items: end; }
+  .ct-b { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1rem; } .ct-q { display: grid; flex: 1 1 16rem; max-width: 26rem; } .ct-d { font-weight: 700; font-size: 1.125rem; }
+  .ct-t, .tablebox :global(button) { font: inherit; font-weight: 500; color: var(--link); background: none; border: 0; padding: .5rem .25rem; min-height: 2.75rem; cursor: pointer; text-decoration: underline; text-underline-offset: .25em; } .tablebox :global(button + button) { margin-inline-start: .6rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9375rem; } th, .tablebox :global(td) { padding: .35rem .8rem; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; } .tablebox :global(td[dir="ltr"]) { text-align: right; font-family: var(--latin); } .tablebox :global(td.w) { white-space: normal; min-width: 14rem; } .tablebox :global(tr.off td:nth-child(-n+6)) { color: var(--muted); text-decoration: line-through; } .tablebox :global(.st) { color: var(--down); font-weight: 700; } .tablebox :global(small) { display: block; color: var(--muted); }
+  .ct-dlg { --ink: var(--lx-i); --muted: var(--lx-m); --head: var(--lx-h); --link: var(--lx-l); width: min(28rem, calc(100% - 2rem)); padding: 1.5rem; border: 2px solid var(--emerald); border-radius: 12px; background: var(--card); color: var(--ink); } .ct-dlg::backdrop { background: rgba(4, 19, 12, .7); } .ct-dlg form { display: grid; gap: 1rem; } .ct-c { font: 700 1.125rem/1.5 var(--latin); } .ct-dlg canvas { width: 15rem; height: 15rem; justify-self: center; border-radius: 8px; image-rendering: pixelated; } .ct-a { display: flex; gap: 1.25rem; align-items: center; } .ct-dlg [data-text] { overflow-wrap: anywhere; }
+  @media (max-width: 720px) { .ct-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ct-k label { padding: .6rem; gap: .5rem; } }
+</style>

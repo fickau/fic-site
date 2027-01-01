@@ -69,7 +69,7 @@ const clean = path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^in
 const abs = (file: string) => new URL(file.replace(/^\/+/, ''), Astro.site).href;
 const canonical = live && !noindex ? abs(clean) : null;
 // الصفحات التي لها نسخة إنجليزية. نفس القاعدة في scripts/make-en.mjs.
-const enUrl = canonical && !/^(behind|requests)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
+const enUrl = canonical && !/^(behind|requests|certificates)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
 // صورة المشاركة في واتساب وغيره: صورة يرفعها المحرر للعدد أو الفعالية إن وُجدت، وإلا صورة تُولَّد لكل صفحة وقت البناء
 // (scripts/make-share.mjs) فيها عنوان الصفحة وخط النادي الصاعد.
 const shareFile = image || `images/share/${(clean || 'index').replace(/\//g, '-')}.jpg`;
@@ -208,6 +208,8 @@ const fontCss = `
           <div class="foot-end">
             <img class="lg-c" src={asset('brand/club_stacked_color.png', path)} alt="" width="560" height="363" sizes="130px" loading="lazy" />
             <img class="alt" src={asset('brand/club_stacked_white.png', path)} alt="" width="560" height="365" sizes="130px" loading="lazy" />
+            {/* رابط واحد صغير، خارج القائمة: من وصلته شهادة يتحقق منها من أي صفحة (حازم، 1 يناير) */}
+            <a class="foot-v" href={page('verify', path)} aria-current={isCurrent('verify', path) ? 'page' : undefined}>التحقق من الشهادة</a>
           </div>
         </div>
       </footer>

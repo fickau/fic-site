@@ -6271,6 +6271,190 @@
   {
    "ar": "مقال الأسهم السامة بملء الشاشة",
    "en": "Full screen: Toxic Stocks"
+  },
+  {
+   "ar": "التحقق من الشهادة",
+   "en": "Verify a certificate"
+  },
+  {
+   "ar": "اكتب رمز الشهادة لتتأكد أنها صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.",
+   "en": "Enter a certificate code to confirm that it was issued by the Finance & Investment Club at King Abdulaziz University."
+  },
+  {
+   "ar": "تأكد أن الشهادة صادرة عن النادي",
+   "en": "Confirm that a certificate was issued by the club"
+  },
+  {
+   "ar": "التحقـــق من الشهـــادة",
+   "en": "Verify a certificate"
+  },
+  {
+   "ar": "اكتب رمز الشهادة لتتأكد أنها صادرة عن النادي.",
+   "en": "Enter the certificate code to confirm that the club issued it."
+  },
+  {
+   "ar": "رمز الشهادة",
+   "en": "Certificate code"
+  },
+  {
+   "ar": "تحقق",
+   "en": "Verify"
+  },
+  {
+   "ar": "تُقبل الحروف الصغيرة والكبيرة، مع الشرطات أو بدونها.",
+   "en": "Upper or lower case, with or without hyphens."
+  },
+  {
+   "ar": "يحتاج التحقق إلى تفعيل الجافاسكربت في متصفحك، أو راسل النادي برمز الشهادة على",
+   "en": "Verification needs JavaScript turned on in your browser. You can also email the certificate code to the club at"
+  },
+  {
+   "ar": "أين أجد الرمز؟",
+   "en": "Where is the code?"
+  },
+  {
+   "ar": "مكتوب أسفل الشهادة، ويتكوّن من حرف يدل على نوعها ثم ثماني خانات.",
+   "en": "It is printed at the bottom of the certificate: one letter for the type, then eight characters."
+  },
+  {
+   "ar": "مثال على شكل الرمز: T-K{}QX{}M{}P",
+   "en": "Example of a code: T-K{1}QX{2}M{3}P"
+  },
+  {
+   "ar": "حرف النوع",
+   "en": "Type letter"
+  },
+  {
+   "ar": "ثماني خانات، مثال للتوضيح",
+   "en": "Eight characters, example only"
+  },
+  {
+   "ar": "لا يُستخدم في الرمز",
+   "en": "Codes never use"
+  },
+  {
+   "ar": "حتى لا تلتبس الخانات.",
+   "en": "so that characters are not mixed up."
+  },
+  {
+   "ar": "شهادة صحيحة",
+   "en": "Valid certificate"
+  },
+  {
+   "ar": "صادرة عن نادي التمويل والاستثمار بجامعة الملك عبدالعزيز",
+   "en": "Issued by the Finance & Investment Club at King Abdulaziz University"
+  },
+  {
+   "ar": "نوع الشهادة",
+   "en": "Certificate type"
+  },
+  {
+   "ar": "السبب",
+   "en": "Awarded for"
+  },
+  {
+   "ar": "الساعات التدريبية",
+   "en": "Training hours"
+  },
+  {
+   "ar": "لإضافتها في لينكدإن",
+   "en": "To add it on LinkedIn"
+  },
+  {
+   "ar": "انسخ",
+   "en": "Copy"
+  },
+  {
+   "ar": "انسخ رمز الشهادة",
+   "en": "Copy the certificate code"
+  },
+  {
+   "ar": "انسخ رابط الشهادة",
+   "en": "Copy the certificate link"
+  },
+  {
+   "ar": "شهادة ملغاة",
+   "en": "Revoked certificate"
+  },
+  {
+   "ar": "أصدر النادي شهادة بهذا الرمز ثم ألغاها، فلا يُعتمد عليها.",
+   "en": "The club issued a certificate with this code and later revoked it, so it should not be relied on."
+  },
+  {
+   "ar": "للاستفسار:",
+   "en": "Questions:"
+  },
+  {
+   "ar": "لم نجد هذا الرمز",
+   "en": "Code not found"
+  },
+  {
+   "ar": "لا توجد في سجل النادي شهادة بهذا الرمز. قارنه بالمكتوب على الشهادة حرفًا حرفًا، ثم أعد المحاولة.",
+   "en": "The club's records have no certificate with this code. Compare it with the printed certificate character by character, then try again."
+  },
+  {
+   "ar": "إن كان مطابقًا فراسل النادي:",
+   "en": "If it matches, email the club:"
+  },
+  {
+   "ar": "شهادة شكر وتقدير",
+   "en": "Certificate of Appreciation"
+  },
+  {
+   "ar": "شهادة حضور",
+   "en": "Certificate of Attendance"
+  },
+  {
+   "ar": "شهادة مشاركة",
+   "en": "Certificate of Participation"
+  },
+  {
+   "ar": "شهادة إتمام",
+   "en": "Certificate of Completion"
+  },
+  {
+   "ar": "شهادة تكريم",
+   "en": "Certificate of Recognition"
+  },
+  {
+   "ar": "شهادة شكر",
+   "en": "Certificate of Appreciation"
+  },
+  {
+   "ar": "اكتب رمز الشهادة أولًا.",
+   "en": "Enter the certificate code first."
+  },
+  {
+   "ar": "الرمز ناقص. يتكوّن من حرف ثم ثماني خانات.",
+   "en": "The code is incomplete. It has one letter, then eight characters."
+  },
+  {
+   "ar": "الرمز أطول من اللازم. يتكوّن من حرف ثم ثماني خانات.",
+   "en": "The code is too long. It has one letter, then eight characters."
+  },
+  {
+   "ar": "يبدأ الرمز بحرف النوع، وهو أحد هذه الحروف: T E M C H G",
+   "en": "The code starts with a type letter, one of these: T E M C H G"
+  },
+  {
+   "ar": "لا يُستخدم في الرموز {} أو O أو {} أو I أو L. راجع هذه الخانة على الشهادة.",
+   "en": "Codes never use {1}, O, {2}, I or L. Check that character on the certificate."
+  },
+  {
+   "ar": "في الرمز خانة غير مستخدمة. الرمز حروف إنجليزية وأرقام فقط.",
+   "en": "The code has a character that is not used. Codes contain English letters and numbers only."
+  },
+  {
+   "ar": "محاولات كثيرة من شبكتك. حاول بعد دقيقة.",
+   "en": "Too many attempts from your network. Try again in a minute."
+  },
+  {
+   "ar": "تعذّر الوصول إلى سجل الشهادات. تأكد من اتصالك ثم حاول مرة أخرى.",
+   "en": "The certificate records could not be reached. Check your connection, then try again."
+  },
+  {
+   "ar": "جارٍ التحقق…",
+   "en": "Verifying…"
   }
  ]
 }
