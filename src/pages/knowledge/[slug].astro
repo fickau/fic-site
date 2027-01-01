@@ -21,6 +21,8 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
 <Base progress title={a.title} description={a.summary} type="article" kicker={a.kind} shareLine={`${a.author ? a.author + '، ' : ''}${arDate(a.date)}`} ld={[articleLd(a)]}>
   <PageHead text={a.title} stretched={a.title} parent={{ l: 'الأبحاث', t: 'knowledge' }}>
     <p>{a.kind}{a.author ? `، ${a.author}` : ''}، {arDate(a.date)}{a.readingMinutes ? `، ${minutesRead(a.readingMinutes)}` : ''}</p>
+    {/* خلاصة البحث بسطر واحد، وكاملة تحت الصفحات. على الشاشات العريضة الخلاصة بجنب أول صفحة فلا تتكرر هنا */}
+    <p class="kn-sum">{a.summary}</p>
   </PageHead>
   {/* القارئ أولًا: من يأتي من رابط في وسائل التواصل يرى الصفحة الأولى مباشرة، والملخص وما بعده تحته (وبجنبه على الشاشات العريضة) */}
   <section class="band rd-band">
@@ -58,3 +60,8 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
     </div>
   </section>
 </Base>
+<style>
+  /* سطر واحد فقط، حتى تبقى أول صفحة من البحث في أول شاشة على الجوال */
+  .kn-sum { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  @media (min-width: 1100px) { .kn-sum { display: none; } }
+</style>
