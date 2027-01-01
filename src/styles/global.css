@@ -454,6 +454,7 @@ html[lang] .site main .track .state.shut { color: var(--down-on-dark); } /* بط
 .evfacts .ico { color: var(--vivid); margin-top: .3em; }
 .site .evside .btn { text-align: center; }
 .evlinks { display: grid; gap: .1rem; justify-items: start; border-top: 1px solid var(--line); padding-top: .75rem; }
+.evnext { margin-top: 2rem; }
 .site .evlink { display: inline-flex; align-items: center; gap: .4rem; font-weight: 500; padding-block: .4rem; }
 @media (max-width: 860px) { .evpage { grid-template-columns: minmax(0, 1fr); } .evside { position: static; order: -1; } }
 
@@ -824,11 +825,14 @@ html.js-motion .dots.in .dots-grid i { opacity: 1; transform: none; }
   .site .dock :is(a[aria-current="page"], button[aria-expanded="true"]) { background: var(--dock-on-bg, var(--mint)); color: var(--dock-on, var(--head)); }
   /* زر واحد فقط معلّم (ملاحظة تالا): والقائمة مفتوحة يبقى التعليم على «القائمة» وحدها */
   .site .dock:has(button[aria-expanded="true"]) a[aria-current="page"] { background: none; color: var(--dock-ink, var(--muted)); }
+  /* الكلمات الإنجليزية متفاوتة الطول (Menu وMembership): كل خانة بعرض كلمتها، فلا ينقص شيء منها من 360 وفوق */
+  html[lang="en"] .dock { grid-auto-columns: auto; }
   .dock span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dock svg { width: 1.35rem; height: 1.35rem; }
   .dock [hidden] { display: none; }
   .site { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)); }
 }
+@media (max-width: 340px) { html[lang="en"] .site .dock :is(a, button) { font-size: .6875rem; } }
 
 /* ===== «الآن في النادي»: خانة ثابتة أول الرئيسية (src/components/Now.astro) =====
    الصنف الجذر now-box وليس now: الصنف now مستخدم في حركة الظهور (motion.js) وفي الحشد وفخم. */

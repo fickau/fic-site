@@ -135,7 +135,8 @@ const record = defineCollection({
 
 const news = defineCollection({
   loader: yaml('news'),
-  schema: z.object({ title: z.string(), date: z.coerce.date(), summary: z.string(), body: z.string().optional(), image: z.string().optional() }),
+  // link: الصفحة التي يتكلم عنها الخبر (اختياري): اسم صفحة في الموقع مثل knowledge/bonus-shares-2026 أو رابط كامل. linkLabel: نص الرابط، وبدونه يُختار من نوع الصفحة (src/pages/news.astro)
+  schema: z.object({ title: z.string(), date: z.coerce.date(), summary: z.string(), body: z.string().optional(), image: z.string().optional(), link: z.string().nullish(), linkLabel: z.string().nullish() }),
 });
 
 const events = defineCollection({

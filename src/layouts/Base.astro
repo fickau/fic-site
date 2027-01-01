@@ -35,7 +35,8 @@ const cta = await mainCta();
 const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
 const path = Astro.url.pathname;
 const siteName = 'نادي التمويل والاستثمار';
-const fullTitle = title ? `${title} | ${siteName}` : siteName;
+// الرئيسية بلا title: اسم النادي ومعه الجامعة، لأن العنوان هو الظاهر في نتيجة البحث وعند مشاركة الرابط
+const fullTitle = title ? `${title} | ${siteName}` : `${siteName} بجامعة الملك عبدالعزيز`;
 
 // الأقسام اللي ما فيها محتوى ما تظهر في القائمة. أول ما ينضاف خبر أو فعالية يظهر قسمها تلقائيًا.
 const [news, events, articles] = await Promise.all([getCollection('news'), getCollection('events'), getCollection('articles')]);
@@ -74,7 +75,8 @@ const enUrl = canonical && !/^(behind|requests|certificates)(\/|$)/.test(clean) 
 // صورة المشاركة في واتساب وغيره: صورة يرفعها المحرر للعدد أو الفعالية إن وُجدت، وإلا صورة تُولَّد لكل صفحة وقت البناء
 // (scripts/make-share.mjs) فيها عنوان الصفحة وخط النادي الصاعد.
 const shareFile = image || `images/share/${(clean || 'index').replace(/\//g, '-')}.jpg`;
-const shareUrl = live ? abs(shareFile) : asset(shareFile, path);
+// رابطها كامل دائمًا (بعنوان الموقع الحالي من astro.config.mjs قبل الدومين)، لأن واتساب وX لا يقرآن الرابط النسبي. والفهرسة لا تتأثر: تتبع SITE_URL وحده.
+const shareUrl = abs(shareFile);
 // بيانات منظّمة لقوقل (بعد ربط الدومين فقط): النادي، الموقع، هذه الصفحة ومسارها، وما تضيفه الصفحة نفسها (فعالية أو مقال).
 const root = abs(''), orgId = `${root}#org`, siteId = `${root}#website`;
 const sections: Record<string, string> = { events: 'البرامج والأخبار', knowledge: 'الأبحاث', newsletter: 'النشرة الأسبوعية' };

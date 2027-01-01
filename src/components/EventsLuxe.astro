@@ -41,7 +41,7 @@ const feed = calFeed(Astro.site);
 const day = (d: Date) => String(d.getUTCDate());
 const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
 ---
-<Base title="البرامج والأخبار" description="برامج وورش نادي التمويل والاستثمار بجامعة الملك عبدالعزيز: أقرب برنامج، والتسجيل المبكر، والبرامج السابقة.">
+<Base title="البرامج والأخبار" description="لقاءات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز وورشه: موعد كل فعالية ومكانها وضيفها.">
   <HeadLuxe id="lx-et" text="البرامج والأخبار" stretched="البرامـــج والأخبـــار" lead="برامج النادي ولقاءاته، مع موعد كل فعالية ومكانها." img="images/photos/investment-step/image.jpg" alt="ضيف يتحدث للحضور في لقاء «خطوتك الاستثمارية»" />
 
   <JumpLuxe items={[...(early.length > 0 ? [{ id: 'early', t: 'التسجيل المبكر' }] : []), ...first.map((e) => ({ id: e.slug, t: e.series! })), ...groups.map((g) => ({ id: g.id, t: g.h })), ...last.map((e) => ({ id: e.slug, t: e.title }))]} />
@@ -104,7 +104,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
             <li data-lx-rv data-clip-host data-date={+e.date >= t ? iso(e.date) : undefined}>
               <div class:list={['im', { no: !e.image }]}>
                 {e.image ? <img src={asset(e.image, path)} alt="" width="800" height="450" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}
-                {e.image && e.clip && <video class="clip" data-clip={asset(e.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
+                {e.image && e.clip && <video class="clip" data-clip={asset(e.clipSm!, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
               </div>
               <div class="tx">
                 {/* نفس حقول بطاقة الفعالية في باقي الأشكال: الحالة، التاريخ مع الوقت، المكان، الضيف، الحضور */}

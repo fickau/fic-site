@@ -144,7 +144,8 @@ export default config({
         image: fields.image({ label: 'الصورة', description: 'صورة عرضية من فعاليات النادي (يفضّل 1600×900).', directory: 'public/images/photos', publicPath: 'images/photos/', validation: { isRequired: true } }),
         order: fields.integer({ label: 'الترتيب', description: 'الأصغر يظهر أولًا، وأول صورة تظهر بحجم أكبر.', defaultValue: 1 }),
         event: fields.relationship({ label: 'الفعالية المرتبطة (اختياري)', description: 'لو اخترت فعالية، يظهر تحت الصورة المكبّرة زر يودّي لصفحتها.', collection: 'events' }),
-        clip: fields.file({ label: 'مقطع قصير (اختياري)', description: 'مقطع صامت من 4 إلى 6 ثوانٍ بصيغة MP4 يشتغل لما يأشّر الزائر على الصورة. يفضّل أقل من 1 ميجا.', directory: 'public/images/photos', publicPath: 'images/photos/' }),
+        // نص وليس رفع ملف: مقطع اللقاء ملف واحد عند الفعالية (images/events)، وخانة الرفع هنا تضيّع المسار الذي خارج مجلدها عند الحفظ
+        clip: fields.text({ label: 'مسار المقطع القصير (اختياري)', description: 'لو هو مقطع الفعالية نفسها فاكتب مساره، مثل images/events/beyond-numbers/clip.mp4، ولا ترفعه مرة ثانية. يشتغل لما يأشّر الزائر على الصورة.' }),
       },
     }),
     partners: collection({
@@ -207,6 +208,8 @@ export default config({
         date: fields.date({ label: 'التاريخ', validation: { isRequired: true } }),
         summary: fields.text({ label: 'ملخص الخبر', multiline: true, validation: { isRequired: true } }),
         body: fields.text({ label: 'نص الخبر', multiline: true }),
+        link: fields.text({ label: 'صفحة الخبر (اختياري)', description: 'الصفحة التي يتكلم عنها الخبر: اسمها في الموقع (مثل knowledge/bonus-shares-2026 أو events/beyond-numbers) أو رابط كامل يبدأ بـ https. لو تُركت فارغة يبقى الخبر بلا رابط.' }),
+        linkLabel: fields.text({ label: 'نص الرابط (اختياري)', description: 'مثل: صفحة الجلسة. لو تُرك فارغًا: «اقرأ البحث» للأبحاث، و«صفحة الفعالية» للفعاليات، و«التفاصيل» لغيرها.' }),
       },
     }),
     team: collection({

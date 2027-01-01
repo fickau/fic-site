@@ -10,7 +10,7 @@ import { page, asset } from '../../lib/url';
 import { evDate, todayRiyadh, iso } from '../../lib/format';
 import { inDays } from '../../lib/cal';
 import { eventLd } from '../../lib/seo';
-import { dims } from '../../lib/img';
+import { dims, samePic } from '../../lib/img';
 import Photos from '../../components/Photos.astro';
 import ClipNow from '../../components/ClipNow.astro';
 import { getCollection } from 'astro:content';
@@ -21,16 +21,23 @@ const { e } = Astro.props;
 const path = Astro.url.pathname;
 const today = todayRiyadh();
 const past = +e.date < +today;
+// اللقاء السابق: آخر فعالية انتهت قبل هذه
+const before = (await loadEvents()).filter((x) => +x.date < +e.date && +x.date < +today).sort((a, b) => +b.date - +a.date)[0];
 const open = !past && e.registrationOpen && e.registerUrl;
 const poster = await dims(e.full);
 // ألبوم الفعالية: صورها من «صور النادي» المربوطة بها (قرار اجتماع 8 ديسمبر: ألبوم صور لكل فعالية).
-const albumCount = (await getCollection('photos')).filter((p) => p.data.event === e.slug).length;
+const album = (await getCollection('photos')).filter((p) => p.data.event === e.slug);
+const albumCount = album.length;
+// صورة الفعالية الكبيرة تظهر لو كانت إعلانًا، وما تتكرر لو هي نفسها صورة في الألبوم الذي فوقها
+const ad = album.some((p) => samePic(p.data.image, e.full)) ? undefined : e.full;
 // الضغط على لقاء أو برنامج أو مبادرة يفتح هنا: مقطعها يشتغل على طول فوق الصفحة، وتحته ألبومها (طلب عبدالرحمن، 31 ديسمبر). وبلا مقطع يبدأ بالألبوم.
 const still = await dims(e.image);
 const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
 ---
 <Base title={e.title} description={e.summary} image={e.shareImage} kicker="فعالية" shareLine={evDate(e)} shareLine2={e.place} ld={[eventLd(e)]}>
   <PageHead text={e.title} stretched={e.title} parent={{ l: 'البرامج والأخبار', t: 'events' }}>
+    {/* الموعد والمكان من أول شاشة، لأن تفاصيلهما تحت المقطع والألبوم. كل جزء لحاله حتى يُترجم لحاله */}
+    <p><span>{evDate(e)}</span>{e.place && <> · <span>{e.place}</span></>}</p>
   </PageHead>
   {(e.clip || albumCount > 0) && (
     <section class="band mint evshow" id="album" aria-label="مقطع الفعالية وصورها">
@@ -43,7 +50,7 @@ const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).fi
   <section class="band">
     <div class="wrap evpage" data-date={iso(e.date)}>
       <div class="evmain">
-        {e.full && <a class="evzoom" href={asset(e.full, path)} data-lb="poster" data-cap={e.title} aria-label={`كبّر صورة الفعالية: ${e.title}`}><img class="evposter" src={asset(e.full, path)} alt="" width={poster.width} height={poster.height} /></a>}
+        {ad && <a class="evzoom" href={asset(ad, path)} data-lb="poster" data-cap={e.title} aria-label={`كبّر صورة الفعالية: ${e.title}`}><img class="evposter" src={asset(ad, path)} alt="" width={poster.width} height={poster.height} /></a>}
         <p class="lead">{e.summary}</p>
         {paras(e.details).map((p) => <p class="prose">{p}</p>)}
         {e.audience && <div class="evblock"><h2 class="h3">لمن هذه الفعالية</h2><p>{e.audience}</p></div>}
@@ -69,6 +76,11 @@ const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).fi
         </div>
       </aside>
     </div>
+    {/* الخطوة التالية آخر الصفحة */}
+    <div class="wrap"><nav class="evlinks evnext" aria-label="فعاليات أخرى">
+      <a class="evlink" href={page('events', path)}>كل الفعاليات</a>
+      {before && <a class="evlink" href={page(`events/${before.slug}`, path)}><span>اللقاء السابق: <span>{before.title}</span></span></a>}
+    </nav></div>
   </section>
   <Dated />
   <script is:inline>

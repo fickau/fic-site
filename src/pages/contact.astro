@@ -32,9 +32,10 @@ const path = Astro.url.pathname;
       </div>
       <div class="stack">
         <h2 class="h2"><span>{formUrl ? 'نموذج التواصل' : 'راسلنا'}</span></h2>
+        {/* طلب الشراكة رابط تحت أول جملة، وزره الكبير باقٍ آخر الصفحة مع القيمة المضافة */}
         {formUrl
-          ? <div class="stack"><p class="prose">اكتب رسالتك في النموذج، وستصل مباشرة إلى بريد النادي.</p><div><a class="btn dark" href={formUrl} rel="noopener">افتح نموذج التواصل</a></div></div>
-          : <div class="stack"><p class="prose">اكتب لنا على بريد النادي، واذكر اسمك وجهتك وموضوع رسالتك.</p><MailCard /></div>}
+          ? <div class="stack"><p class="prose">اكتب رسالتك في النموذج، وستصل مباشرة إلى بريد النادي.</p><p class="prose"><a href={PARTNERS_FORM} rel="noopener">لطلب رعاية أو شراكة، قدّم من هنا</a></p><div><a class="btn dark" href={formUrl} rel="noopener">افتح نموذج التواصل</a></div></div>
+          : <div class="stack"><p class="prose">اكتب لنا على بريد النادي، واذكر اسمك وجهتك وموضوع رسالتك.</p><p class="prose"><a href={PARTNERS_FORM} rel="noopener">لطلب رعاية أو شراكة، قدّم من هنا</a></p><MailCard /></div>}
       </div>
     </div>
   </section>
