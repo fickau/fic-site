@@ -30,7 +30,7 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
       {a.pdf && <Reader pdf={a.pdf} folder={`files/articles/${slug}/pages`} name={`${a.kind} ${a.title}`} vt={`rd-${slug}`} />}
       <div class="rd-aside">
       <p class="lead">{a.summary}</p>
-      <div class="article" data-ar="note">
+      <div class="article">
         {blocks.map((b: string) => b.startsWith('## ') ? <h2 class="h3">{b.slice(3)}</h2> : <p>{b}</p>)}
       </div>
       {(a.authors.length > 0 || a.supervisors.length > 0) && (

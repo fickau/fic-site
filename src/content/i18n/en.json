@@ -3765,6 +3765,58 @@
    "en": "Al Rajhi Takaful"
   },
   {
+   "ar": "محتويات البحث",
+   "en": "Contents"
+  },
+  {
+   "ar": "محتويات التقرير",
+   "en": "Contents"
+  },
+  {
+   "ar": "محتويات المقالة",
+   "en": "Contents"
+  },
+  {
+   "ar": "المقدمة · الأسباب والدوافع · الأثر المالي والسلوكي · دراسة حالة: سلوشنز · المراجع والمصادر.",
+   "en": "Introduction · Reasons and motives · Financial and behavioural impact · Case study: solutions by stc · References and sources."
+  },
+  {
+   "ar": "المنحة بالأرقام (حالة سلوشنز من stc — منحة سهم لكل سهم)",
+   "en": "The bonus issue in numbers (solutions by stc: one bonus share for every share)"
+  },
+  {
+   "ar": "عدد الأسهم: {} ← {} مليون سهم · رأس المال: {} ← {} مليار ريال · ربحية السهم {}: {} ← {} ريال · إجمالي حقوق الملكية: {} مليون ريال (لا يتغير).",
+   "en": "Number of shares: {1} → {2} million · Share capital: SAR {3} → {4} billion · Earnings per share, {5}: SAR {6} → {7} · Total equity: SAR {8} million (unchanged)."
+  },
+  {
+   "ar": "المقدمة والخلفية · واقع السوق المالية السعودية · تطوير الطروحات الأولية · تعزيز الشفافية والحوكمة · تنظيم التداول وإدارة المخاطر · أثر التطورات التنظيمية على المستثمر الفرد · الخلاصة · المراجع.",
+   "en": "Introduction and background · The Saudi capital market today · Developing initial public offerings · Strengthening transparency and governance · Regulating trading and managing risk · Impact of the regulatory developments on individual investors · Conclusion · References."
+  },
+  {
+   "ar": "التعريف بالشركة والأداء التاريخي · نتائج خدمات التأمين والاستثمار · تحليل القطاع والمركز التنافسي · التحليل والمقارنة المالية · تحليل SWOT · الخاتمة · المراجع.",
+   "en": "Company overview and historical performance · Insurance service and investment results · Sector analysis and competitive position · Financial analysis and comparison · SWOT analysis · Conclusion · References."
+  },
+  {
+   "ar": "تكافل الراجحي بالأرقام (رمز السهم {} — بيانات {})",
+   "en": "Al Rajhi Takaful in numbers (ticker {1}, {2} data)"
+  },
+  {
+   "ar": "إجمالي الأقساط المكتتبة: {} مليار ريال · الحصة السوقية: {} (المركز الثالث) · صافي الربح بعد الزكاة: {} مليون ريال · نمو صافي الربح: {} · العائد على حقوق الملكية: {} · مكرر الربحية: {}x (مضاعف القيمة الدفترية {}x).",
+   "en": "Gross written premiums: SAR {1} billion · Market share: {2} (third place) · Net profit after zakat: SAR {3} million · Net profit growth: {4} · Return on equity: {5} · Price-to-earnings ratio: {6}x (price-to-book {7}x)."
+  },
+  {
+   "ar": "تجزئة الأسهم في السوق السعودي · الجدوى من التجزئة · خفايا تجزئة الأسهم · الخاتمة · المصادر.",
+   "en": "Stock splits in the Saudi market · The case for splitting · The hidden side of stock splits · Conclusion · Sources."
+  },
+  {
+   "ar": "المقالة بالأرقام (السوق الرئيسية، {} – {})",
+   "en": "The article in numbers (Main Market, {1} – {2})"
+  },
+  {
+   "ar": "شركات جزّأت أسهمها: {} شركة ({} من السوق) · جزّأت في {} وحدها: {} شركة · حققت هدف التجزئة: {} من الشركات المجزئة · لم تحقق هدف التجزئة: {} من الشركات المجزئة.",
+   "en": "Companies that split their shares: {1} ({2} of the market) · In {3} alone: {4} · Achieved the aim of the split: {5} of them · Did not achieve it: {6} of them."
+  },
+  {
    "ar": "من الشغف إلى أثر مستدام",
    "en": "From passion to sustainable impact"
   },
