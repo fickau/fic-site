@@ -31,6 +31,8 @@ const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).fi
 ---
 <Base title={e.title} description={e.summary} image={e.shareImage} kicker="فعالية" shareLine={evDate(e)} shareLine2={e.place} ld={[eventLd(e)]}>
   <PageHead text={e.title} stretched={e.title} parent={{ l: 'البرامج والأخبار', t: 'events' }}>
+    {/* الموعد والمكان من أول شاشة، لأن تفاصيلهما تحت المقطع والألبوم. كل جزء لحاله حتى يُترجم لحاله */}
+    <p><span>{evDate(e)}</span>{e.place && <> · <span>{e.place}</span></>}</p>
   </PageHead>
   {(e.clip || albumCount > 0) && (
     <section class="band mint evshow" id="album" aria-label="مقطع الفعالية وصورها">
