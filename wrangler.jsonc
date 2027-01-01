@@ -9,10 +9,11 @@
 	"main": "worker/index.js",
 	"compatibility_date": "2026-12-02",
 	// تخزين طلبات التسجيل. نسخ المعاينة لها تخزينها المنفصل، فالتجارب ما تدخل مع الطلبات الحقيقية.
-	"durable_objects": { "bindings": [{ "name": "REQUESTS", "class_name": "Requests" }] },
-	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Requests"] }],
+	// STUDIO: تخزين صفحة شغل الفرق (worker/studio.js). المعاينة ما عندها مفتاح GitHub، فما تنشر شي.
+	"durable_objects": { "bindings": [{ "name": "REQUESTS", "class_name": "Requests" }, { "name": "STUDIO", "class_name": "Studio" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Requests"] }, { "tag": "v2", "new_sqlite_classes": ["Studio"] }],
 	// روابط المعاينة لكل فرع وطلب دمج (npx wrangler preview) تحتاج هذا القسم، ولو فاضي.
-	"previews": { "durable_objects": { "bindings": [{ "name": "REQUESTS", "class_name": "Requests" }] } },
+	"previews": { "durable_objects": { "bindings": [{ "name": "REQUESTS", "class_name": "Requests" }, { "name": "STUDIO", "class_name": "Studio" }] } },
 	"assets": {
 		"directory": "./dist",
 		"binding": "ASSETS",
