@@ -6077,6 +6077,14 @@
    "en": "You hold more shares, each at a lower price, and in theory the value of what you own stays the same."
   },
   {
+   "ar": "التقرير بالأرقام (حتى {})",
+   "en": "The report in numbers (as of {1})"
+  },
+  {
+   "ar": "حصة الأفراد ومحافظهم المدارة من القيمة السوقية: {} (نهاية الربع الثاني {}) · حصة الأفراد المستهدفة في الطروحات الأولية: {} (بدل {} في بعض الطروحات) · حد معدل الأوامر الخوارزمية إلى الصفقات المنفذة: {} (لكل متداول ولكل ورقة مالية يوميًا) · الهامش الأولي في الأسواق الخارجية: {} (من قيمة الصفقة كحد أدنى) · هامش التغطية اليومي: {} (من القيمة الحالية للمركز) · لقاءات مناقشة النتائج المالية: مرتين سنويًا على الأقل.",
+   "en": "Share of market value held by individuals and their managed portfolios: {1} (end of Q2 {2}) · Target allocation for individuals in IPOs: {3} (instead of {4} in some offerings) · Limit on the ratio of algorithmic orders to executed trades: {5} (per trader and per security, daily) · Initial margin in foreign markets: {6} (of the trade value, as a minimum) · Daily maintenance margin: {7} (of the current value of the position) · Meetings to discuss financial results: at least twice a year."
+  },
+  {
    "ar": "التطورات التنظيمية في السوق المالية السعودية",
    "en": "Regulatory Developments in the Saudi Capital Market"
   },
