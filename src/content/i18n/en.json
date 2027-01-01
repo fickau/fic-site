@@ -3809,6 +3809,10 @@
    "en": "Gross written premiums: SAR {1} billion · Market share: {2} (third place) · Net profit after zakat: SAR {3} million · Net profit growth: {4} · Return on equity: {5}."
   },
   {
+   "ar": "وفي النصف الأول {}: ارتفع صافي الربح {}، وانخفضت نتيجة خدمات التأمين بعد إعادة التكافل {}، مقارنةً بالفترة المماثلة من {}",
+   "en": "In the first half of {1}, net profit rose {2} and the insurance service result after retakaful fell {3}, compared with the same period of {4}"
+  },
+  {
    "ar": "تجزئة الأسهم في السوق السعودي · الجدوى من التجزئة · خفايا تجزئة الأسهم · الخاتمة · المصادر.",
    "en": "Stock splits in the Saudi market · The case for splitting · The hidden side of stock splits · Conclusion · Sources."
   },
