@@ -646,6 +646,10 @@ html.js-motion .board.live.run::after { animation: board-fill var(--hold, 5s) li
 .lb-nav.prev { inset-inline-start: .7rem; }
 .lb-nav.next { inset-inline-end: .7rem; }
 .lb.single .lb-nav { display: none; }
+/* مقطع اللقاء (src/scripts/lightbox.js): إطار عريض بمقاس المقطع، والصورة تحته لين يبدأ */
+.lb.reel { width: min(94vw, 64rem, 135vh); }
+.lb.reel .lb-img { aspect-ratio: 16 / 9; }
+.lb.reel .lb-img img { height: 100%; max-height: none; object-fit: cover; }
 html.lb-open { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) { .lb[open] { animation: lb-in .28s cubic-bezier(.2, .7, .2, 1); } @keyframes lb-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } } }
 .evzoom { display: block; border-radius: inherit; cursor: zoom-in; }
