@@ -2941,6 +2941,14 @@
    "en": "Latest newsletter issue"
   },
   {
+   "ar": "عجز الميزانية في الربع الأول: {} مليار ريال",
+   "en": "First-quarter budget deficit: SAR {1} billion"
+  },
+  {
+   "ar": "الإيرادات {} مليار (أقل {}) والمصروفات {} مليار (أعلى {}) عن الربع الأول {}.",
+   "en": "Revenue was SAR {1} billion (down {2}) and spending SAR {3} billion (up {4}) compared with the first quarter of {5}."
+  },
+  {
    "ar": "السوق يتراجع والفيدرالي يُعقّد المشهد",
    "en": "The market retreats and the Fed complicates the picture"
   },
