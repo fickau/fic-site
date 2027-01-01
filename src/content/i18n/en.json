@@ -877,8 +877,8 @@
    "en": "“Taxes” workshop with EY | Finance & Investment Club"
   },
   {
-   "ar": "ورشة عمل مع فريق EY عن أساسيات الضرائب ودورها في الاقتصاد، والفرق بين أنواعها، وآلية احتسابها.",
-   "en": "A workshop with the EY team covering tax basics, the role of tax in the economy, the different types of tax, and how they are calculated."
+   "ar": "ورشة عمل مع فريق EY عن أساسيات الضرائب المباشرة وغير المباشرة ودورها في الاقتصاد، والفرق بين أنواعها، وآلية احتسابها.",
+   "en": "A workshop with the EY team covering the basics of direct and indirect tax, the role of tax in the economy, the different types of tax, and how they are calculated."
   },
   {
    "ar": "ورشة «الضرائب» مع EY",
@@ -5993,7 +5993,7 @@
    "en": "Prof. Mohammed Fida Bahjat joins the club's experts"
   },
   {
-   "ar": "منح النادي البروفيسور محمد فداء بهجت عضوية الخبراء في ختام جلسة «ما وراء الأرقام».",
+   "ar": "منح النادي أ.د. محمد فداء بهجت عضوية الخبراء في ختام جلسة «ما وراء الأرقام».",
    "en": "The club awarded Prof. Mohammed Fida Bahjat Expert membership at the close of the “Beyond the Numbers” session."
   },
   {
@@ -6667,6 +6667,10 @@
   {
    "ar": "كل الفعاليات القادمة والسابقة",
    "en": "All upcoming and past events"
+  },
+  {
+   "ar": "مُحاور الجلسة: سلمان نمنقاني. وفي ختامها منح النادي أ.د. محمد فداء بهجت عضوية الخبراء.",
+   "en": "Session moderator: Salman Namanqani. At its close, the club awarded Prof. Mohammed Fida Bahjat Expert membership."
   }
  ]
 }
