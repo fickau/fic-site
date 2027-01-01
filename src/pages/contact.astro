@@ -12,25 +12,25 @@ const settings = (await getEntry('site', 'index'))?.data;
 const formUrl = settings?.contactFormUrl;
 // حسابات النادي تُقرأ من إعدادات الموقع، حتى لا يبقى حساب قديم مكتوبًا باليد.
 const handle = (u: string) => '@' + u.replace(/\/+$/, '').split('/').pop()!.replace(/^@/, '').toLowerCase(); // كل الحسابات بأحرف صغيرة، والرابط نفسه ما يتغيّر
-const accounts = [{ l: 'منصة X', u: settings?.social.x }, { l: 'إنستقرام', u: settings?.social.instagram }, { l: 'تيك توك', u: settings?.social.tiktok }, { l: 'لينكدإن', u: settings?.social.linkedin, h: 'Finance & Investment Club' }]
+const accounts = [{ k: 'x', l: 'منصة X', u: settings?.social.x }, { k: 'instagram', l: 'إنستقرام', u: settings?.social.instagram }, { k: 'tiktok', l: 'تيك توك', u: settings?.social.tiktok }, { k: 'linkedin', l: 'لينكدإن', u: settings?.social.linkedin, h: 'Finance & Investment Club' }]
   .filter((s) => s.u).map((s) => ({ ...s, h: s.h ?? handle(s.u!) }));
 const partners = (await getCollection('partners')).map((e) => e.data).sort((x, y) => x.order - y.order);
 const path = Astro.url.pathname;
 ---
 <Base title="التواصل والشراكات" description="تواصل مع نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، وتعرّف على قيمة الشراكة مع النادي.">
   <PageHead text="التواصل والشراكات" stretched="التواصـــل والشراكـــات" lead="للاستفسارات، التعاون، ورعاية برامج النادي." />
-  <section class="band">
+  <section class="band" data-sb="reach">
     <div class="wrap cols2">
-      <div class="stack">
+      <div class="stack" data-sb="channels">
         <h2 class="h2"><span>قنوات التواصل</span></h2>
-        <div>
+        <div data-sl="">
           {/* الصف كامل يفتح حساب المنصة في تبويب جديد (ملاحظة حازم، 31 ديسمبر) */}
-          {accounts.map((s) => <a class="kv soc" href={s.u} target="_blank" rel="noopener"><b class="h3">{s.l}</b><span class="handle">{s.h}</span><Icon name="up-right" /></a>)}
+          {accounts.map((s) => <a class="kv soc" data-sc={`site/index#social.${s.k}`} href={s.u} target="_blank" rel="noopener"><b class="h3">{s.l}</b><span class="handle">{s.h}</span><Icon name="up-right" /></a>)}
           {/* بلا نموذج تواصل: البريد في بطاقته جنب القنوات، فلا يتكرر هنا (ملاحظة تالا، 31 ديسمبر) */}
           {formUrl && <div class="kv"><h3 class="h3">البريد</h3><p><a href={`mailto:${CLUB_EMAIL}`}><span class="handle">{CLUB_EMAIL}</span></a></p></div>}
         </div>
       </div>
-      <div class="stack">
+      <div class="stack" data-sb="write">
         <h2 class="h2"><span>{formUrl ? 'نموذج التواصل' : 'راسلنا'}</span></h2>
         {/* طلب الشراكة رابط تحت أول جملة، وزره الكبير باقٍ آخر الصفحة مع القيمة المضافة */}
         {formUrl
@@ -40,7 +40,7 @@ const path = Astro.url.pathname;
     </div>
   </section>
   {(a.partnerSectors.length > 0 || a.partnerSteps.length > 0) && (
-    <section class="sec white">
+    <section class="sec white" data-sb="partnership">
       <div class="wrap">
         <header class="st"><h2><Icon name="up-right" />الشراكات وقطاعاتها</h2><p>الجهات التي يتعاون معها النادي، وطريقة التعاون</p></header>
         {/* القطاعات وأنواع العلاقة وخطوات التعاون في تبويبات (ملاحظة رسيل: كلام كثير في قسم واحد). بدون جافاسكربت تظهر الثلاثة تحت بعض. */}
@@ -51,29 +51,29 @@ const path = Astro.url.pathname;
             {a.partnerSteps.length > 0 && <a role="tab" href="#steps" id="steps-t" aria-controls="steps" aria-selected="false">آلية التعاون</a>}
           </div>
           {a.partnerSectors.length > 0 && (
-            <div class="ptab" role="tabpanel" id="sectors" aria-labelledby="sectors-t">
+            <div class="ptab" role="tabpanel" id="sectors" data-sb="sectors" aria-labelledby="sectors-t">
               <h3 class="h3 vh-tabs">قطاعات الشراكة</h3>
-              <div class="cols4 gap-s">{a.partnerSectors.map((x, i) => <div class:list={['mc', { solid: i === 0 }]}><h4 class="h4">{x.title}</h4><p>{x.body}</p></div>)}</div>
+              <div class="cols4 gap-s" data-sl="about/index.yaml#partnerSectors">{a.partnerSectors.map((x, i) => <div class:list={['mc', { solid: i === 0 }]} data-sc={`partnerSectors[${i}]`}><h4 class="h4">{x.title}</h4><p>{x.body}</p></div>)}</div>
             </div>
           )}
-          {a.partnerTypes.length > 0 && <div class="ptab" role="tabpanel" id="types" aria-labelledby="types-t"><h3 class="h3 vh-tabs">أنواع العلاقة</h3><ul class="types">{a.partnerTypes.map((x) => <li>{x}</li>)}</ul></div>}
-          {a.partnerSteps.length > 0 && <div class="ptab" role="tabpanel" id="steps" aria-labelledby="steps-t"><h3 class="h3 vh-tabs">{a.partnerSteps.length === 5 ? 'آلية التعاون في خمس خطوات' : 'آلية التعاون'}</h3><ol class="steps">{a.partnerSteps.map((x) => <li>{x}</li>)}</ol></div>}
+          {a.partnerTypes.length > 0 && <div class="ptab" role="tabpanel" id="types" data-sb="types" aria-labelledby="types-t"><h3 class="h3 vh-tabs">أنواع العلاقة</h3><ul class="types" data-sl="about/index.yaml#partnerTypes">{a.partnerTypes.map((x, i) => <li data-sc={`partnerTypes[${i}]`}>{x}</li>)}</ul></div>}
+          {a.partnerSteps.length > 0 && <div class="ptab" role="tabpanel" id="steps" data-sb="steps" aria-labelledby="steps-t"><h3 class="h3 vh-tabs">{a.partnerSteps.length === 5 ? 'آلية التعاون في خمس خطوات' : 'آلية التعاون'}</h3><ol class="steps" data-sl="about/index.yaml#partnerSteps">{a.partnerSteps.map((x, i) => <li data-sc={`partnerSteps[${i}]`}>{x}</li>)}</ol></div>}
         </div>
       </div>
     </section>
   )}
   {partners.length > 0 && (
-    <section class="band" id="partners">
+    <section class="band" id="partners" data-sb="partners">
       <div class="wrap">
         <h2 class="h2"><span>جهات تعاون معها النادي</span></h2>
         <PartnerList />
       </div>
     </section>
   )}
-  <section class="band mint">
+  <section class="band mint" data-sb="value">
     <div class="wrap">
       <h2 class="h2"><span>القيمة المضافة للشريك الاستراتيجي</span></h2>
-      <div class="cols3">{a.partnerValue.map((x) => <div class="corner"><h3 class="h3">{x.title}</h3><p>{x.body}</p></div>)}</div>
+      <div class="cols3" data-sl="about/index.yaml#partnerValue">{a.partnerValue.map((x, i) => <div class="corner" data-sc={`partnerValue[${i}]`}><h3 class="h3">{x.title}</h3><p>{x.body}</p></div>)}</div>
       <div class="pacts"><a class="btn" href={PARTNERS_FORM} rel="noopener">قدّم طلب رعاية أو شراكة</a><a class="btn dark" href={asset('files/club-profile.pdf', Astro.url.pathname)}>افتح الملف التعريفي للنادي</a></div>
     </div>
   </section>

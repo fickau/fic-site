@@ -19,21 +19,21 @@ const list = (await Promise.all(shots.filter((x) => x.src).map(async (x) => ({ .
 const no = (i: number) => String(i + 1).padStart(2, '0');
 ---
 {list.length > 1 && (
-  <section class="lx-sec lx-film" id="album" aria-labelledby="lx-film" data-lx-tone="deep">
+  <section class="lx-sec lx-film" id="album" data-sb="film" aria-labelledby="lx-film" data-lx-tone="deep">
     <div class="lx-wrap">
       <h2 class="lx-kc" id="lx-film">{title}</h2>
       <div data-tabs data-lx-film>
-        <div class="stage">
+        <div class="stage" data-sl="">
           {list.map((x, i) => (
-            <figure id={`film-${x.id}`} role="tabpanel" aria-labelledby={`film-t-${x.id}`}>
+            <figure id={`film-${x.id}`} data-sc={`events/${x.id}`} role="tabpanel" aria-labelledby={`film-t-${x.id}`}>
               <div class="fr" data-clip-host><img src={asset(x.src!, path)} alt={x.alt} width={x.d.width} height={x.d.height} loading="lazy" />{x.clip && <ClipNow src={x.clip} />}</div>
               <figcaption><span class="no" dir="ltr" aria-hidden="true">{no(i)}</span><b>{x.cap}</b><span>{evDate(x.e)}</span><a class="lx-more" href={page(`events/${x.e.slug}`, path)}>صفحة الفعالية</a></figcaption>
             </figure>
           ))}
         </div>
-        <div class="reel" role="tablist" aria-label="اختر لقاءً من الألبوم">
+        <div class="reel" data-sl="" role="tablist" aria-label="اختر لقاءً من الألبوم">
           {list.map((x, i) => (
-            <a role="tab" href={`#film-${x.id}`} id={`film-t-${x.id}`} aria-controls={`film-${x.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-label={x.cap}>
+            <a role="tab" href={`#film-${x.id}`} data-sc={`events/${x.id}`} id={`film-t-${x.id}`} aria-controls={`film-${x.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-label={x.cap}>
               <img src={asset(x.src!, path)} alt="" width={x.d.width} height={x.d.height} loading="lazy" /><span dir="ltr" aria-hidden="true">{no(i)}</span>
             </a>
           ))}

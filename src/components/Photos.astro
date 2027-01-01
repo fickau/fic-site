@@ -14,7 +14,7 @@ import { asset, page } from '../lib/url';
 interface Props { feature?: boolean; event?: string; }
 const { feature = false, event } = Astro.props;
 const path = Astro.url.pathname;
-const all = (await getCollection('photos')).map((e) => e.data).filter((p) => !event || p.event === event).sort((a, b) => a.order - b.order);
+const all = (await getCollection('photos')).map((e) => ({ ...e.data, id: e.id })).filter((p) => !event || p.event === event).sort((a, b) => a.order - b.order);
 const list = feature ? all.slice(0, 5) : all;
 const events = await getCollection('events');
 const eventIds = new Set(events.map((e) => e.id));
@@ -24,9 +24,9 @@ const clipOf = (p: (typeof all)[number]) => (event ? undefined : p.clip ?? (p.ev
 const nameOf = (p: (typeof all)[number]) => (!event && p.event && titles.get(p.event)) || p.caption;
 ---
 {list.length > 0 && (<>
-  <ul class:list={['photos', { feature: feature && list.length >= 5, album: Boolean(event) }]}>
+  <ul class:list={['photos', { feature: feature && list.length >= 5, album: Boolean(event) }]} data-sl={event ? `photos?event=${event}` : 'photos'}>
     {list.map((p) => (
-      <li data-rv="scale">
+      <li data-rv="scale" data-sc={`photos/${p.id}`}>
         <figure data-clip-host>
           <img src={asset(p.image, path)} alt="" width="800" height="450" loading="lazy" />
           {p.clip && <video class="clip" data-clip={asset(p.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}

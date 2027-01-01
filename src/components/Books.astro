@@ -16,11 +16,11 @@ const coverOf = (id: string) => {
   return p && { src: asset(`files/articles/${id}/pages/${p.file}`, path), w: p.width, h: p.height, n: all.length };
 };
 ---
-<ul class="bk">
+<ul class="bk" data-sl="">
   {all.map(({ id, data: a }, i) => {
     const c = coverOf(id);
     return (
-      <li class="bk-i">
+      <li class="bk-i" data-sc={`articles/${id}`}>
         <a class="bk-a" href={page(`knowledge/${id}`, path)}>
           <span class="bk-cv" style={`view-transition-name:rd-${id}`}>
             {c ? <img src={c.src} alt="" width={c.w} height={c.h} loading={i > 2 ? 'lazy' : undefined} /> : <span class="bk-no" aria-hidden="true">{a.title}</span>}
