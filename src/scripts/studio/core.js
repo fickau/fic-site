@@ -7,7 +7,7 @@ import { index as scan, FRAME_CSS, showText, showImage, showPos, showLink, resto
 
 export const S = {
   me: null, dept: null, page: null, map: null, en: {}, token: null,
-  drafts: [], live: [], locks: [], notes: [], asks: {}, members: [], batches: [], friends: [], holds: [], pages: {},
+  drafts: [], live: [], locks: [], notes: [], asks: {}, members: [], batches: [], friends: [], holds: [], ask: [], rules: {}, with: [], key: null, pages: {},
   rule: 'direct', since: null, frozen: false, demo: false, canPublish: true,
 };
 const $ = (q, r = document) => r.querySelector(q);
@@ -407,7 +407,7 @@ function wire() {
 let soon = 0; const refreshSoon = () => { clearTimeout(soon); soon = setTimeout(() => refresh().catch(() => {}), 500); };
 function take(j) {
   const keepMine = [...waiting].filter(([, d]) => d).map(([, d]) => d), gone = new Set([...waiting].filter(([, d]) => !d).map(([id]) => id));
-  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'items']) if (j[k] !== undefined) S[k] = j[k];
+  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key']) if (j[k] !== undefined) S[k] = j[k];
   S.drafts = [...(S.drafts ?? []).filter((d) => !gone.has(d.id) && !keepMine.some((x) => x.id === d.id)), ...keepMine]; editsMemo = null;
 }
 /** يجيب آخر حالة من الخادم ويعيد الرسم */

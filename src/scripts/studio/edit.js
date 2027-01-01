@@ -289,7 +289,7 @@ const states = new Map();
 function watch() { for (const b of S.batches ?? []) { const old = states.get(b.id); if (b.by === S.me.id && old && old !== 'on' && b.state === 'on') toast('يبان للكل الحين.'); states.set(b.id, b.state); } }
 
 export function start() {
-  on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch);
+  on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch); on('seo', (p) => (p && p !== S.page ? go(p).then(seo) : seo()));
   addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: editable, off: (r) => !hasBack(r), run: (r) => back(r.aid).catch((e) => toast(why(e))) });
   addButton('bar', { id: 'swap', label: 'بدّلها', order: 21, when: (r) => isImg(r) && editable(r), run: swap });
   addButton('bar', { id: 'pos', label: 'حرّكها', order: 22, when: (r) => isImg(r) && editable(r) && covers(r.el), run: move });
