@@ -26,6 +26,7 @@ const past = (await loadEvents()).filter((e) => +e.date < t).sort((a, b) => +b.d
           </a>
         ))}
       </div>
+      <p class="evlinks evnext"><a class="evlink" href={page('events', path)}>كل الفعاليات القادمة والسابقة</a></p>
     </div>
   </section>
 </Base>

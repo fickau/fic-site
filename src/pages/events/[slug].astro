@@ -21,6 +21,8 @@ const { e } = Astro.props;
 const path = Astro.url.pathname;
 const today = todayRiyadh();
 const past = +e.date < +today;
+// اللقاء السابق: آخر فعالية انتهت قبل هذه
+const before = (await loadEvents()).filter((x) => +x.date < +e.date && +x.date < +today).sort((a, b) => +b.date - +a.date)[0];
 const open = !past && e.registrationOpen && e.registerUrl;
 const poster = await dims(e.full);
 // ألبوم الفعالية: صورها من «صور النادي» المربوطة بها (قرار اجتماع 8 ديسمبر: ألبوم صور لكل فعالية).
@@ -71,6 +73,11 @@ const paras = (t?: string) => (t ?? '').split(/\n\s*\n/).map((x) => x.trim()).fi
         </div>
       </aside>
     </div>
+    {/* الخطوة التالية آخر الصفحة */}
+    <div class="wrap"><nav class="evlinks evnext" aria-label="فعاليات أخرى">
+      <a class="evlink" href={page('events', path)}>كل الفعاليات</a>
+      {before && <a class="evlink" href={page(`events/${before.slug}`, path)}><span>اللقاء السابق: <span>{before.title}</span></span></a>}
+    </nav></div>
   </section>
   <Dated />
   <script is:inline>
