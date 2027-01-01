@@ -6373,8 +6373,8 @@
    "en": "Toxic Stocks"
   },
   {
-   "ar": "هل يمكن أن تتحول تجزئة الأسهم إلى سمّ يستنزف محفظة المستثمر؟",
-   "en": "Can a stock split turn into a poison that drains an investor's portfolio?"
+   "ar": "{} شركة جزّأت أسهمها بين {} و{}، و{} منها لم تحقق هدف التجزئة.",
+   "en": "{1} companies split their shares between {2} and {3}, and {4} of them did not achieve the aim of the split."
   },
   {
    "ar": "مقال، لجنة الأبحاث",
