@@ -3741,6 +3741,14 @@
    "en": "Bonus Shares"
   },
   {
+   "ar": "مكرر الربحية {}x (أرباح آخر {} شهرًا) ومضاعف القيمة الدفترية {}x، بأسعار إغلاق {}.",
+   "en": "Price-to-earnings ratio {1}x (last {2} months’ earnings) and price-to-book ratio {3}x, at closing prices on {4}."
+  },
+  {
+   "ar": "وفي النصف الأول {}: ارتفع صافي الربح {}، وانخفضت نتيجة خدمات التأمين بعد إعادة التكافل {}، مقارنةً بالفترة المماثلة من {}.",
+   "en": "In the first half of {1}, net profit rose {2} and the insurance service result after retakaful fell {3}, compared with the same period of {4}."
+  },
+  {
    "ar": "تكافل الراجحي",
    "en": "Al Rajhi Takaful"
   },
