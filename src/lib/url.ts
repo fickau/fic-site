@@ -11,8 +11,11 @@ function depth(pathname: string): number {
   if (!clean) return 0;
   return Math.max(0, clean.split('/').length - 1);
 }
+// صفحة الخطأ تُعرض على أي رابط غلط مهما كان عمقه (مثل /events/nothing)، فروابطها من جذر الموقع دائمًا. ونفس القاعدة للإنجليزية في scripts/make-en.mjs.
+const isError = (pathname: string) => /^\/?404(\.html)?\/?$/.test(pathname);
 export function prefix(pathname: string): string {
   if (base) return base;
+  if (isError(pathname)) return '/';
   const d = depth(pathname);
   return d === 0 ? './' : '../'.repeat(d);
 }

@@ -17,7 +17,7 @@ const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&
 const SITE = process.env.SITE_URL, BASE = SITE ? new URL(SITE).pathname.replace(/\/?$/, '/') : null;
 const isFile = (t) => existsSync(t) && statSync(t).isFile();
 const found = (t) => isFile(t) || isFile(t.replace(/\/$/, '') + '.html') || isFile(join(t, 'index.html'));
-const locate = (u, f) => (BASE && u.startsWith(BASE) ? join(DIST, u.slice(BASE.length)) : resolve(dirname(f), u));
+const locate = (u, f) => (BASE && u.startsWith(BASE) ? join(DIST, u.slice(BASE.length)) : u.startsWith('/') ? join(DIST, u) : resolve(dirname(f), u));
 
 for (const f of pages) {
   const html = readFileSync(f, 'utf8'), page = f.slice(DIST.length + 1).split('\\').join('/');
@@ -29,6 +29,8 @@ for (const f of pages) {
     links++;
     if (!found(locate(decodeURI(u.split('#')[0].split('?')[0]), f))) problems.push(`${page}: رابط أو ملف غير موجود: ${u}`);
   }
+  // صفحة الخطأ تظهر على أي رابط غلط: رابط نسبي فيها ينكسر داخل المجلدات
+  if (/^(en\/)?404\.html$/.test(page)) for (const m of html.matchAll(/\s(?:href|src|data-idx)="(\.[^"]*)"|url\(["']?(\.[^"')]*)/g)) problems.push(`${page}: رابط نسبي في صفحة الخطأ: ${m[1] ?? m[2]}`);
   for (const m of body.matchAll(/\ssrcset="([^"]+)"/g)) for (const part of m[1].split(',')) {
     const u = unesc(part.trim().split(/\s+/)[0]);
     if (!u || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u)) continue;

@@ -61,8 +61,8 @@ if (!onlyMissing) rmSync(join(DIST, 'en'), { recursive: true, force: true });
 const pages = walk(DIST).filter((f) => f.endsWith('.html')).map((f) => f.slice(DIST.length + 1).split('\\').join('/')).filter((p) => !/(^|\/)en(\/|\.html$)/.test(p));
 const hasEn = new Set(pages.filter((p) => !SKIP(p)));
 
-// رابط نسبي من صفحة إلى هدف داخل الموقع
-const rel = (fromPage, target) => { const r = posix.relative(posix.dirname(fromPage), target); return r.startsWith('.') ? r : './' + r; };
+// رابط نسبي من صفحة إلى هدف داخل الموقع. صفحة الخطأ تظهر على أي رابط غلط مهما كان عمقه، فروابطها من جذر الموقع (src/lib/url.ts)
+const rel = (fromPage, target) => { if (/^(en\/)?404\.html$/.test(fromPage)) return '/' + target; const r = posix.relative(posix.dirname(fromPage), target); return r.startsWith('.') ? r : './' + r; };
 // رابط من صفحة إلى صفحة: نسبي في المعاينة، ومن الجذر بلا .html بعد ربط الدومين
 const link = (fromPage, target) => (BASE ? BASE + cleanPath(target) : rel(fromPage, target));
 const isLocal = (u) => u && !/^(#|[a-z][a-z0-9+.-]*:|\/\/)/i.test(u);
