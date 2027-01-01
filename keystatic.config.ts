@@ -207,6 +207,8 @@ export default config({
         date: fields.date({ label: 'التاريخ', validation: { isRequired: true } }),
         summary: fields.text({ label: 'ملخص الخبر', multiline: true, validation: { isRequired: true } }),
         body: fields.text({ label: 'نص الخبر', multiline: true }),
+        link: fields.text({ label: 'صفحة الخبر (اختياري)', description: 'الصفحة التي يتكلم عنها الخبر: اسمها في الموقع (مثل knowledge/bonus-shares-2026 أو events/beyond-numbers) أو رابط كامل يبدأ بـ https. لو تُركت فارغة يبقى الخبر بلا رابط.' }),
+        linkLabel: fields.text({ label: 'نص الرابط (اختياري)', description: 'مثل: صفحة الجلسة. لو تُرك فارغًا: «اقرأ البحث» للأبحاث، و«صفحة الفعالية» للفعاليات، و«التفاصيل» لغيرها.' }),
       },
     }),
     team: collection({
