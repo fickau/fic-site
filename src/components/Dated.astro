@@ -15,6 +15,7 @@
         return;
       }
       if (el.hasAttribute('data-next')) { el.hidden = true; return; }
+      el.querySelectorAll('[data-ended]').forEach(function (x) { x.hidden = false; });
       var b = el.querySelector('[data-badge]'); if (b) { b.textContent = 'انتهت'; b.className = 'badge done'; }
       el.querySelectorAll('[data-register], [data-upcoming]').forEach(function (r) { r.hidden = true; });
     });
