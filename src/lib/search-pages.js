@@ -9,6 +9,7 @@ export const SEARCH_PAGES = [
   ['newsletter', 'أسواق تاسي أسهم', 'markets tasi stocks'],
   ['contact', 'تواصل بريد إيميل رعاية شراكة تعاون', 'email sponsor sponsorship partner partnership'],
   ['about', 'رؤية رسالة قيم أهداف تأسيس', 'vision mission values goals story founding'],
+  ['story', 'شعار مؤسس مؤسسون بداية', 'logo founder founders beginning'],
   ['news', 'إعلانات مستجدات', 'announcements updates'],
   ['experts', 'خبير ممارس', 'expert practitioner'],
   ['alumni', 'خريج', 'graduate graduates'],
@@ -16,5 +17,3 @@ export const SEARCH_PAGES = [
   ['quiz', 'اختبار أسئلة استثمار', 'test questions investor'],
 ];
 export const SUGGESTED = 6;
-// صفحات لا تدخل البحث مع أنها منشورة: القصة نفسها داخل «من نحن»، ولا رابط في الموقع يوصل لصفحتها القديمة
-export const SEARCH_SKIP = ['story'];
