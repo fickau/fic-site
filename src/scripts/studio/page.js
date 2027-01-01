@@ -1,0 +1,69 @@
+// الشغل داخل مستند الصفحة نفسها: يعطي كل كلمة وصورة عنوانها الثابت (من studio-map.json)، ويرسم القيم الجديدة فوقها ويرجّعها.
+import { norm, srcKey } from '../../lib/studio-aid.js';
+import { indexPage, textOf as walkText } from '../../lib/studio-walk.js';
+
+const DOM = { kids: (n) => [...n.childNodes].filter((k) => k.nodeType === 1 || k.nodeType === 3), text: (n) => (n.nodeType === 3 ? n.data : null), tag: (n) => n.localName ?? '', attr: (n, k) => n.getAttribute?.(k) ?? null, up: (n) => n.parentElement };
+/** index(doc, page, map) ← { units, links, byAid, of, at, label }. لازم ينادى قبل أي رسم فوق الصفحة. الربط نفسه في src/lib/studio-walk.js */
+export function index(doc, page, map) {
+  const byAid = new Map(), of = new WeakMap(), at = new WeakMap(), units = [], links = [], labels = new Map((map?.pages?.[page]?.blocks ?? []).map((b) => [b.k, b.label]));
+  const put = (m, k, v) => { const l = m.get(k); l ? l.push(v) : m.set(k, [v]); };
+  for (const x of indexPage(doc, map, page)) {
+    const u = { ...x, block: x.el.closest('[data-sb]')?.dataset.sb ?? '' };
+    if (u.kind === 'link') { u.base = u.value ?? u.el.getAttribute('href'); u.href = u.el.getAttribute('href'); u.text = norm(walkText(u.el, DOM)); links.push(u); put(byAid, 'link|' + u.aid, u); continue; }
+    if (u.kind === 'image') { u.key = srcKey(u.el.getAttribute('src')); u.base = u.key; u.attrs = ['src', 'srcset', 'sizes', 'alt', 'style'].map((k) => [k, u.el.getAttribute(k)]); u.sources = [...(u.el.closest('picture')?.querySelectorAll('source') ?? [])].map((s) => [s, s.getAttribute('srcset')]); }
+    else {
+      const el = u.node.nodeType === 1; u.h1 = !!u.head && u.node.hasAttribute('aria-label');
+      u.base = u.h1 ? u.el.getAttribute('aria-label') : norm(el ? walkText(u.node, DOM) : u.node.data); u.raw = el ? null : u.node.data;
+      if (u.h1) { u.kids = [...u.el.childNodes].map((c) => [c, c.textContent]); u.crumb = doc.querySelector('.crumbs .here'); } else { u.kids = el ? [...u.node.childNodes] : null; u.label = labelled(u.el, u.base); }
+      if (el) u.node = null;
+    }
+    units.push(u); put(byAid, u.aid, u); of.set(u.node ?? u.el, u); put({ get: (k) => at.get(k), set: (k, v) => at.set(k, v) }, u.el, u);
+  }
+  const linkOf = new WeakMap(links.map((l) => [l.el, l]));
+  return { units, links, linkOf, byAid, of, at, label: (k) => labels.get(k) ?? 'قسم' };
+}
+const labelled = (el, text) => { const l = el.closest('[aria-label]'); return l && norm(l.getAttribute('aria-label')) === norm(text) ? [l, l.getAttribute('aria-label')] : null; };
+
+export function showText(u, v) {
+  if (u.h1) { u.el.setAttribute('aria-label', v); u.kids.forEach(([c]) => { c.textContent = v; }); if (u.crumb) { u.crumb0 ??= u.crumb.textContent; u.crumb.textContent = v; } return; }
+  if (u.node) u.node.data = u.raw.match(/^\s*/)[0] + v + u.raw.match(/\s*$/)[0]; else u.el.replaceChildren(u.el.ownerDocument.createTextNode(v));
+  u.label?.[0].setAttribute('aria-label', v);
+}
+/** now: { img: '<id>', alt } صورة مرفوعة، أو مسار صورة من الموقع */
+export function showImage(u, now) {
+  u.el.removeAttribute('srcset'); u.el.removeAttribute('sizes'); u.sources.forEach(([s]) => s.removeAttribute('srcset'));
+  u.el.src = now?.img ? '/api/studio/image/' + now.img : '/' + String(now?.src ?? now).replace(/^\/+/, ''); if (now?.alt !== undefined) u.el.alt = now.alt;
+}
+export function showPos(u, p, win) { const s = win.innerWidth <= 720; u.el.style.objectPosition = `${s ? p.mx : p.x}% ${s ? p.my : p.y}%`; }
+export function showLink(u, href) { u.el.setAttribute('href', /^[a-z]+:|^#|^\//i.test(href) ? href : '/' + (href === 'index' ? '' : href)); }
+/** يرجّع المكان مثل ما هو في الموقع */
+export function restore(u) {
+  if (u.kind === 'link') return u.el.setAttribute('href', u.href);
+  if (u.kind === 'image') { u.attrs.forEach(([k, v]) => { if (u.el.getAttribute(k) !== v) v === null ? u.el.removeAttribute(k) : u.el.setAttribute(k, v); }); u.sources.forEach(([s, v]) => v && s.setAttribute('srcset', v)); return; }
+  if (u.h1) { u.el.setAttribute('aria-label', u.base); u.kids.forEach(([c, t]) => { c.textContent = t; }); if (u.crumb0 !== undefined) u.crumb.textContent = u.crumb0; }
+  else { if (u.node) u.node.data = u.raw; else if (u.el.firstChild !== u.kids[0] || u.el.childNodes.length !== u.kids.length) u.el.replaceChildren(...u.kids); if (u.label) u.label[0].setAttribute('aria-label', u.label[1]); }
+}
+
+// داخل الصفحة وقت الشغل: شريط الموقع السفلي يختفي (شريطنا مكانه)، والرأس ينزل مع الصفحة، والحركة توقف، وكل شي ينضغط
+export const FRAME_CSS = `
+html{scroll-behavior:auto!important;-webkit-touch-callout:none}
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#main *:not([data-st] *),.foot *,.lx-head *{pointer-events:auto!important;cursor:pointer}
+.dock,.skel,.toaster,.skip,.mx-line{display:none!important}
+html .site .lx-head{position:absolute!important}
+.site{padding-bottom:0!important} body{padding-bottom:var(--st-pad,6.5rem)}
+html [data-rv],html [data-lx-rv]{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
+.st-sel{outline:2px solid var(--citrus)!important;outline-offset:4px;border-radius:4px}
+[data-st-w]{-webkit-user-select:text;user-select:text;cursor:text!important;outline:none;white-space:pre-wrap;caret-color:currentColor;min-width:1ch;display:inline-block;color:inherit;background:none}
+[data-st-w]:empty::before{content:"\\200b"}
+.st-ov{position:absolute;inset:0 auto auto 0;width:0;height:0;z-index:60;font-family:var(--text);direction:rtl}
+.st-o{position:absolute;box-sizing:border-box;margin:0;padding:0;border:0;background:none;font:500 .8125rem/1.5 var(--text);color:var(--on-citrus)}
+.st-o:not(.box){transform:translate(-100%,-60%)}
+.st-o>span{display:inline-block;padding:.1rem .6rem;border-radius:6px;background:var(--citrus);color:var(--on-citrus);white-space:nowrap}
+.st-o.box{border:2px solid var(--citrus);border-radius:8px;pointer-events:none}
+.st-o.box>*{pointer-events:auto;position:absolute;inset-block-start:-.9rem;inset-inline-start:.5rem}
+button.st-o{cursor:pointer;min-width:44px;min-height:44px;display:grid;place-items:center}
+.st-o:focus-visible,.st-ov :focus-visible{outline:3px solid var(--citrus);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.st-flash{animation:st-flash .6s ease-out 3}@keyframes st-flash{from{box-shadow:0 0 0 0 var(--citrus)}to{box-shadow:0 0 0 14px transparent}}}
+@media (prefers-reduced-motion:reduce){.st-flash{outline:3px solid var(--citrus)}}
+`;

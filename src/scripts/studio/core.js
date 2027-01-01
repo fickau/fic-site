@@ -1,0 +1,462 @@
+// قلب صفحة الشغل («صفحاتي»): الحالة، والاتصال بالخادم، والصفحة الحقيقية داخل الإطار، ورسم المسودات فوقها، واختيار المكان.
+// ما يشتغل شي هنا وقت الاستيراد: studio.astro ينادي start(). الواجهة لباقي الملفات مشروحة في آخر تعليق كل دالة.
+import { DEPTS, SYSTEM, deptOfPage, canPage, canFile } from '../../lib/studio-depts.js';
+import { aid as A, norm, parseAid } from '../../lib/studio-aid.js';
+import { index as scan, FRAME_CSS, showText, showImage, showPos, showLink, restore } from './page.js';
+
+export const S = {
+  me: null, dept: null, page: null, map: null, en: {}, token: null,
+  drafts: [], live: [], locks: [], notes: [], asks: {}, members: [], batches: [], friends: [], holds: [], pages: {},
+  rule: 'direct', since: null, frozen: false, demo: false, canPublish: true,
+};
+const $ = (q, r = document) => r.querySelector(q);
+/** عنصر جديد: h('button', { class, text, onclick }, ...أبناء). النص دايمًا textContent */
+export function h(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'text') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k in e && !/^(class|style|list|for|form|width|height|dir)$/.test(k) && typeof v !== 'string') e[k] = v;
+    else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids.flat().filter((x) => x !== undefined && x !== null && x !== false)); return e;
+}
+export const newId = (p = 'e') => p + [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const wide = () => matchMedia('(min-width: 900px)').matches;
+// تفضيلات هذا الجهاز بس (وين وقف، شاف التلميحات). التخزين ممكن يكون مقفول، فما يوقف شي
+export const keep = { get(k) { try { return JSON.parse(localStorage.getItem('fic-studio-' + k)); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem('fic-studio-' + k) : localStorage.setItem('fic-studio-' + k, JSON.stringify(v)); } catch {} } };
+
+// ---------- الأحداث ----------
+const subs = {};
+/** on('page'|'select'|'deselect'|'drafts'|'state'|'ready'|'edit'|'typing'|'edited'|'locked'|'place'|'socket:<k>', fn) */
+export function on(event, fn) { (subs[event] ??= new Set()).add(fn); return () => subs[event].delete(fn); }
+export function emit(event, data) { for (const fn of subs[event] ?? []) { try { fn(data); } catch (e) { console.error(e); } } }
+
+/** فيه أحد يسمع هذا الحدث؟ */
+export const has = (event) => !!subs[event]?.size;
+
+// ---------- الخادم ----------
+export async function api(path, body) {
+  const blob = body instanceof Blob; let r;
+  try {
+    r = await fetch('/api/studio/' + path, {
+      method: body === undefined ? 'GET' : 'POST', cache: 'no-store',
+      headers: { ...(S.token && { authorization: 'Bearer ' + S.token }), ...(body !== undefined && { 'content-type': blob ? body.type : 'application/json' }) },
+      body: body === undefined ? undefined : blob ? body : JSON.stringify(body),
+    });
+  } catch { throw Object.assign(new Error('net'), { status: 0, error: 'net' }); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || String(r.status)), j, { status: r.status });
+  return j;
+}
+const WHY = {
+  net: 'النت مقطوع. شغلك محفوظ في جهازك، وينرسل لحاله لما يرجع.', slow: 'لحظة، فيه ضغط. جرّب بعد دقيقة.', locked: 'هذا اعتمده قائدك ومقفول.', frozen: 'التعديل موقوف الحين قبل الإطلاق.', perm: 'هذا مو من صفحات قسمك.', full: 'وصلت الحد. انشر اللي عندك أول.', big: 'الصورة كبيرة مرة. جرّب غيرها.', type: 'هذي مو صورة أقدر أفتحها.',
+  long: 'الكلام أطول من مكانه.', short: 'الكلام أقصر من اللازم.', empty: 'ما ينفع يبقى فاضي.', link: 'الرابط مو صحيح. انسخه كامل من المتصفح.', page: 'هذي الصفحة ما هي موجودة في الموقع.', date: 'التاريخ مو صحيح.', number: 'اكتب رقم بس.', consent: 'باقي موافقة أصحاب الصور.',
+};
+/** كلام بسيط لأي خطأ من api */
+export const why = (e) => WHY[e?.error === 'field' ? e.why ?? e.field : e?.error] ?? (e?.status === 401 ? 'رابطك ما عاد يشتغل. اطلب واحد جديد من قائدك.' : 'ما مشت. جرّب مرة ثانية.');
+
+// ---------- الواجهة الصغيرة: تنبيه، ولوح ----------
+let toastT = 0;
+/** toast('نص', { label, run, ms }) تنبيه قصير فوق الشريط، ومعه زر لو لزم */
+export function toast(text, { label, run, ms } = {}) {
+  const t = $('.st-toast'); const box = openSheet?.el.open && openSheet.el.matches(':modal') ? openSheet.el : $('.st');
+  if (t.parentNode !== box) box.append(t);
+  clearTimeout(toastT); t.replaceChildren(h('span', { text }), label ? h('button', { type: 'button', class: 'st-toast-b', text: label, onclick: () => { hide(); run?.(); } }) : '');
+  const hide = () => t.classList.remove('on');
+  t.classList.add('on'); toastT = setTimeout(hide, ms ?? (label ? 8000 : 3600));
+}
+let openSheet = null;
+/** sheet({ title, body, actions:[{label,run,kind:'main'|'quiet'|'warn'}], onclose }) ← { close(), el }. من تحت على الجوال، وجنب على اللابتوب. run لو رجّعت false يبقى مفتوح */
+export function sheet({ title, body, actions = [], onclose, cls }) {
+  openSheet?.close();
+  const back = document.activeElement, id = newId('s');
+  const wrap = h('div', { class: 'st-sheet-b' });
+  if (typeof body === 'string') wrap.innerHTML = body; else if (body) wrap.append(...[body].flat());
+  const foot = h('div', { class: 'st-sheet-f' }, actions.map((a) => h('button', { type: 'button', class: `st-btn ${a.kind ?? 'quiet'}`, text: a.label, onclick: async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    try { if (await a.run?.(me) !== false) me.close(); } catch (x) { toast(why(x)); } finally { b.disabled = false; }
+  } })));
+  const el = h('dialog', { class: 'st-sheet ' + (cls ?? ''), 'aria-labelledby': id },
+    h('header', { class: 'st-sheet-h' }, h('h2', { id, text: title ?? '', tabindex: '-1' }), h('button', { type: 'button', class: 'st-x', 'aria-label': 'إغلاق', onclick: () => me.close() }, icon('x'))), wrap, actions.length ? foot : '');
+  let done = false;
+  const me = { el, close() { if (done) return; done = true; if (openSheet === me) openSheet = null; const t = $('.st-toast'); if (el.contains(t)) $('.st').append(t); el.close(); el.remove(); onclose?.(); if (back?.isConnected && back !== document.body) back.focus?.({ preventScroll: true }); } };
+  el.addEventListener('cancel', (e) => { e.preventDefault(); me.close(); });
+  el.addEventListener('click', (e) => { if (e.target === el && el.matches(':modal')) me.close(); }); // الضغط برّا اللوح
+  el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); me.close(); } });
+  $('.st').append(el); wide() && !/\bfull\b/.test(cls ?? '') ? el.show() : el.showModal();
+  ($('[autofocus]', el) ?? $('h2', el)).focus({ preventScroll: true });
+  openSheet = me; return me;
+}
+export const closeSheet = () => openSheet?.close();
+const ICON = {
+  x: 'M6 6l12 12M18 6L6 18', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', back: 'M9 6l6 6-6 6', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', plus: 'M12 5v14M5 12h14', drag: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+  mic: 'M12 3.5A2.5 2.5 0 0 0 9.5 6v5a2.5 2.5 0 0 0 5 0V6A2.5 2.5 0 0 0 12 3.5zM6 11a6 6 0 0 0 12 0M12 17v3.5M9 20.5h6', check: 'M4.5 12.5l5 5 10-11', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+};
+export function icon(name) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[name] ?? name); s.append(p); return s; }
+
+// ---------- الأزرار: سطر العنصر، و«المزيد»، وفوق الصفحة ----------
+const buttons = { bar: [], more: [], page: [] };
+/** addButton('bar'|'more'|'page', { id, label: نص أو دالة, order, when?(r), run(r), el? }). bar: سطر المكان المختار، وr هو resolve حقه */
+export function addButton(where, b) { const list = buttons[where], i = list.findIndex((x) => x.id === b.id); i < 0 ? list.push(b) : list.splice(i, 1, b); list.sort((x, y) => (x.order ?? 50) - (y.order ?? 50)); if (where === 'page') drawPageRow(); if (where === 'bar' && sel) drawLine(); return () => { const k = list.indexOf(b); if (k >= 0) list.splice(k, 1); }; }
+const make = (b, cls, r) => b.el ? (typeof b.el === 'function' ? b.el(r) : b.el) : h('button', { type: 'button', class: cls, 'data-id': b.id, 'aria-disabled': b.off?.(r) ? 'true' : null, 'aria-label': b.aria, onclick: (e) => { if (e.currentTarget.getAttribute('aria-disabled') !== 'true') b.run?.(r, e.currentTarget); } }, b.icon ? icon(b.icon) : '', h('span', { text: typeof b.label === 'function' ? b.label(r) : b.label }));
+function drawPageRow() { const row = $('.st-row'), list = buttons.page.filter((b) => S.page && (!b.when || b.when(S.page))); row.hidden = !list.length; row.replaceChildren(...list.map((b) => make(b, 'st-chip', S.page))); }
+/** يعيد رسم أزرار فوق الصفحة وسطر المكان (لو تغيّر كلامها) */
+export function redraw() { drawPageRow(); if (sel) drawLine(); drawBar(); }
+export function more() {
+  const list = buttons.more.filter((b) => !b.when || b.when());
+  const s = sheet({ title: 'المزيد', body: h('div', { class: 'st-more' }, list.map((b) => { const e = make({ ...b, run: () => { s.close(); b.run?.(); } }, 'st-more-i'); if (b.hint) e.append(h('small', { text: b.hint })); return e; })) });
+}
+
+// ---------- الصفحة داخل الإطار ----------
+const frameEl = () => $('.st-frame');
+export const nameOf = (page) => (page === 'index' ? 'الرئيسية' : (S.map?.pages[page]?.title ?? page).split(' | ')[0]);
+/** صفحات قسمي بالترتيب، بلا الصفحات اللي تحتها (events/x) */
+export const myPages = () => (S.dept === 'all' ? [...DEPTS.all.pages, ...Object.keys(DEPTS).filter((k) => k !== 'all').flatMap((k) => DEPTS[k].pages)] : DEPTS[S.dept].pages).filter((p) => S.map.pages[p]);
+/** كل صفحاتي، ومعها صفحات الفعاليات والأبحاث والأعداد */
+export const allMine = () => { const top = myPages(); return [...top, ...Object.keys(S.map.pages).filter((p) => !top.includes(p) && canPage(S.dept, p))]; };
+export const urlOf = (page) => '/' + (page === 'index' ? '' : page);
+export function pageOf(url) { const u = new URL(url, location.href); if (u.origin !== location.origin) return null; const p = decodeURI(u.pathname).replace(/^\/+|\/+$/g, '').replace(/\.html$/, '') || 'index'; return S.map.pages[p] ? p : null; }
+
+let turn = 0, layer = null, sel = null;
+/** ينتظر المستند الجديد في إطار: سكربتات الصفحة خلصت، والصور تكمل وراه */
+export function loaded(frame, old, ms = 20000) {
+  return new Promise((ok, no) => { const t0 = Date.now(), look = () => {
+    let d = null; try { d = frame.contentDocument; } catch {}
+    if (d && d !== old && d.readyState !== 'loading' && d.URL !== 'about:blank' && d.getElementById('main')) return ok(d);
+    Date.now() - t0 > ms ? no(Object.assign(new Error('page'), { error: 'page' })) : setTimeout(look, 30);
+  }; look(); });
+}
+/** طبقة على مستند: فهرس أماكنه، والمسودات والمنشور مرسومة فوقه. يستعملها الإطار الرئيسي وإطارات «الأجهزة» */
+export function attach(doc, page) {
+  const style = doc.createElement('style'); style.dataset.st = ''; style.textContent = FRAME_CSS + extraCss; doc.head.append(style);
+  const L = { doc, page, win: doc.defaultView, idx: scan(doc, page, S.map), painted: new Set(), tmp: new Map() };
+  paintAll(L); return L;
+}
+let extraCss = '';
+/** تنسيق ينحط داخل كل صفحة تنفتح (للعلامات اللي فوق الأماكن) */
+export function addStyle(css) { extraCss += '\n' + css; if (layer) { const s = layer.doc.createElement('style'); s.dataset.st = ''; s.textContent = css; layer.doc.head.append(s); } }
+
+/** go('news', aid?) يفتح صفحة من صفحاتي وينزل للمكان */
+export async function go(page, aid, { y, quiet } = {}) {
+  if (!canPage(S.dept, page) || !S.map.pages[page]) { toast('هذي برّا صفحاتك.'); return false; }
+  deselect(); closeSheet();
+  if (page === S.page && layer) { if (aid) show(aid); return true; }
+  const my = ++turn, f = frameEl(), st = $('.st'); emit('leave', S.page);
+  S.page = page; layer = null; st.classList.add('loading'); drawTabs(); drawPageRow();
+  let doc; const old = f.contentDocument;
+  try { f.contentWindow.location.replace(urlOf(page)); doc = await loaded(f, old); } catch (e) { if (my === turn) { st.classList.remove('loading'); toast('الصفحة ما فتحت.', { label: 'جرّب مرة ثانية', run: () => { S.page = null; go(page, aid); } }); } return false; }
+  if (my !== turn) return false;
+  layer = attach(doc, page); listen(layer); ovBox(layer);
+  if (y) layer.win.scrollTo(0, y);
+  st.classList.remove('loading'); f.title = 'صفحة ' + nameOf(page); emit('page', { page, doc });
+  place(); if (aid) show(aid, quiet); return true;
+}
+/** frame() ← { doc, win, scale, rect(el) }: مكان العنصر على شاشة صفحة الشغل */
+export function frame() { if (!layer) return null; const f = frameEl().getBoundingClientRect(), scale = f.width / (frameEl().offsetWidth || 1); return { doc: layer.doc, win: layer.win, scale, rect(el) { const r = el.getBoundingClientRect(); return new DOMRect(f.left + r.left * scale, f.top + r.top * scale, r.width * scale, r.height * scale); } }; }
+export const currentLayer = () => layer;
+
+// ---------- حلّ الأماكن ----------
+/** index(doc, page) ← { units, byAid } لأي مستند (رابط الصديق، والملف الكامل، ودوّر وبدّل) */
+export const index = (doc, page) => scan(doc, page, S.map);
+const docs = new Map();
+/** مستند صفحة بلا ما تنفتح، ومعه فهرسه: { doc, idx } */
+export function pageDoc(page) { if (!docs.has(page)) docs.set(page, fetch(urlOf(page)).then((r) => r.text()).then((t) => { const doc = new DOMParser().parseFromString(t, 'text/html'); return { doc, idx: index(doc, page) }; }).catch((e) => { docs.delete(page); throw Object.assign(e, { status: 0, error: 'net' }); })); return docs.get(page); }
+const smalls = [];
+/** quick(fn): fn() ترجّع [{ label, page, aid, run? }] شغلات صغيرة لـ«عندي 5 دقايق» */
+export const quick = (fn) => smalls.push(fn);
+export const quickList = async () => (await Promise.all(smalls.map(async (f) => { try { return (await f()) ?? []; } catch { return []; } }))).flat();
+const cut = (s, n = 60) => (s.length > n ? s.slice(0, n).trim() + '…' : s);
+export const liveOf = (aid, t) => S.live.find((l) => l.aid === aid && (!t || l.t === t));
+export const draftOf = (aid, t) => S.drafts.find((d) => d.aid === aid && mineDraft(d) && (!t || d.t === t));
+const mineDraft = (d) => !d.by || d.by === S.me?.id;
+export const lockOf = (aid, block, page = S.page) => S.locks.find((l) => l.aid === aid || l.aid === `p:${page}` || (block && l.aid === `b:${page}:${block}`));
+/** يقدر يعدّله؟ قسم الصفحة، وقسم الملف لو كلامه من ملف */
+export function mineAid(aid, page = S.page) { const p = parseAid(aid); if (!p) return false; return p.k === 'yaml' ? canFile(S.dept, p.file, p.path) : p.page === '*' ? S.dept === 'all' : canPage(S.dept, p.page ?? page); }
+export const ownerOf = (aid, page = S.page) => { const p = parseAid(aid); const d = p?.k === 'yaml' ? Object.keys(DEPTS).find((k) => k !== 'all' && canFile(k, p.file, p.path)) : deptOfPage(p?.page ?? page); return DEPTS[d ?? 'all']?.name; };
+const fromUnit = (L, u) => {
+  const p = parseAid(u.aid), t = u.kind === 'image' ? 'image' : 'text';
+  const page = p?.k === 'text' && p.page === '*' ? '*' : L.page; // القائمة وآخر الصفحة مشتركة بين كل الصفحات
+  return { aid: u.aid, t, at: atOf(u.aid, t, u), value: valueOf(u), base: u.base, el: u.el, unit: u, others: u.others ?? [], block: u.block, page, file: p?.k === 'yaml' ? p.file : null, mine: mineAid(u.aid, L.page), ...(u.auto && { auto: u.auto }), ...(u.why && { why: u.why }), locked: lockOf(u.aid, u.block, L.page) ?? null, card: u.el.closest('[data-sc]')?.dataset.sc ?? null, list: u.el.closest('[data-sl]')?.dataset.sl ?? null };
+};
+const fromBlock = (L, el) => { const k = el.dataset.sb, aid = A.block(L.page, k); return { aid, t: 'block', at: {}, value: L.idx.label(k), el, block: k, page: L.page, file: null, mine: canPage(S.dept, L.page), locked: lockOf(aid, k, L.page) ?? null }; };
+/** resolve(عنصر داخل الصفحة) ← { aid, at, t, value, el, block, mine, auto?, locked } أو null */
+export function resolve(el, L = layer) {
+  if (!L || !el) return null; const e = el.nodeType === 3 ? el.parentElement : el;
+  for (let x = el; x && x !== L.doc.body; x = x.parentNode) { const u = L.idx.of.get(x); if (u) return fromUnit(L, u); }
+  const inside = L.idx.units.filter((u) => e.contains(u.el)); if (inside.length === 1) return fromUnit(L, inside[0]);
+  const b = e.closest?.('[data-sb]'); return b ? fromBlock(L, b) : null;
+}
+/** find(aid) ← العنصر في الصفحة الحالية أو null */
+export function find(aid, L = layer) {
+  if (!L) return null; const u = L.idx.byAid.get(aid); if (u) return (u.find((x) => x.el.getClientRects().length) ?? u[0]).el;
+  const p = parseAid(aid); if (!p) return null;
+  if (p.k === 'block') return L.doc.querySelector(`[data-sb="${CSS.escape(p.block)}"]`);
+  if (p.k === 'page') return L.doc.querySelector('#main h1');
+  if (p.k === 'yaml') { const up = [...L.idx.byAid.keys()].find((k) => k.startsWith(aid + '~') || k.startsWith(aid + '.') || k.startsWith(aid + '[')); if (up) return L.idx.byAid.get(up)[0].el; const card = L.doc.querySelector(`[data-sc="${CSS.escape(p.file.replace(/\.yaml$/, ''))}"]`); return card; }
+  return null;
+}
+export function atOf(aid, t, u) {
+  const p = parseAid(aid); if (!p) return {};
+  if (p.k === 'yaml') return { file: p.file, path: p.path, ...(p.line !== undefined && { line: p.line }), ...(t === 'pos' && { src: u?.key ?? '' }) };
+  if (t === 'image' || t === 'pos') return { src: p.src ?? u?.key };
+  return p.k === 'text' ? { text: u?.base ?? '', n: p.n ?? 0 } : {};
+}
+/** رابط المكان: { aid, at, value, base } أو null */
+export function linkAid(r) {
+  const a = r.el.closest('a[href]'), l = a && layer?.idx.linkOf.get(a); if (!l) return null; const p = parseAid(l.aid), base = p?.k === 'yaml' ? l.base : l.href.replace(/^(\.{0,2}\/)+/, '').replace(/\.html(?=$|#)/, '') || 'index';
+  return { aid: l.aid, at: p?.k === 'yaml' ? { file: p.file, path: p.path } : { href: l.href, text: l.text }, base, value: valueFor(l.aid, base, 'link'), mine: mineAid(l.aid) };
+}
+const valueOf = (u) => valueFor(u.aid, u.base, u.kind === 'image' ? 'image' : 'text');
+// خانة التعديل، نفس قاعدة الخادم: مكان واحد ونوع واحد = تعديل واحد، إلا الإضافات فكل وحدة لحالها
+const slot = (e) => `${e.aid.startsWith('y:') && e.t !== 'pos' ? 'v' : e.t}|${e.aid}|${e.at?.key ?? (e.t === 'add' || e.t === 'item' ? e.now?.off ?? e.id : '')}`;
+let editsMemo = null;
+function layerEdits() {
+  if (editsMemo) return editsMemo; const m = new Map(), done = new Set(S.map?.done ?? []), add = (e) => { const k = slot(e); m.delete(k); m.set(k, e); };
+  for (const e of S.live) if (!done.has(e.job)) add(e); for (const e of S.holds) add(e); for (const e of S.drafts) if (mineDraft(e) || e.with) add(e);
+  return (editsMemo = m);
+}
+/** القيمة الحين لمكان: مسودتي، ثم المنشور اللي ما وصل الموقع، ثم base */
+export const valueFor = (aid, base, t = 'text') => { const e = layerEdits().get(slot({ aid, t })); return e && (e.t === t || (e.aid.startsWith('y:') && t !== 'pos' && e.t !== 'pos')) ? e.now : base; };
+/** كل اللي يتغيّر الحين: المنشور اللي ما وصل، وفوقه المسودات */
+export const edits = () => [...layerEdits().values()];
+
+// ---------- الرسم ----------
+const painters = [];
+/** رسّام لشي أكبر من نص وصورة (الترتيب، الأقسام المضافة): fn(layer, edits) يرجّع الصفحة لأصلها ثم يطبّق */
+export const painter = (fn) => painters.push(fn);
+const layers = new Set();
+export const track = (L) => { layers.add(L); return () => layers.delete(L); };
+export function paintAll(L = null) {
+  const list = L ? [L] : [layer, ...layers].filter(Boolean), m = [...layerEdits().values()];
+  for (const x of list) {
+    for (const fn of painters) fn(x, m.filter((e) => e.page === x.page));
+    const want = new Map(); for (const e of m) if (['text', 'link', 'image', 'pos', 'field'].includes(e.t)) for (const k of keysOf(x, e)) want.set(k, [...(want.get(k) ?? []), e]);
+    for (const k of x.painted) if (!want.has(k) && !x.tmp.has(k)) { x.idx.byAid.get(k)?.forEach((u) => u.busy || restore(u)); x.painted.delete(k); }
+    for (const [k, es] of want) { if (x.tmp.has(k)) continue; x.idx.byAid.get(k).forEach((u) => { if (u.busy) return; restore(u); es.forEach((e) => one(x, u, e.t, e.now)); }); x.painted.add(k); }
+  }
+  place();
+}
+// التعديل على أي كلمة أو رابط أو صورة ينطبق؟ مكان الصورة لملفها يجي بعنوان الملف
+const keysOf = (L, e) => (e.t === 'link' ? ['link|' + e.aid] : e.t === 'field' ? ['link|' + e.aid, ...(typeof e.now === 'string' && !L.idx.byAid.get(e.aid)?.[0]?.auto ? [e.aid] : [])] : [e.aid]).filter((k) => L.idx.byAid.has(k));
+function one(L, u, t, now) { if (u.kind === 'link') showLink(u, now); else if (t === 'pos') showPos(u, now, L.win); else if (u.kind === 'image') showImage(u, now); else showText(u, String(now ?? '')); }
+/** paint(aid, now) يرسم قيمة في مكانها بلا حفظ. paint(aid) يرجّع اللي كان */
+export function paint(aid, now, t) {
+  for (const L of [layer, ...layers].filter(Boolean)) {
+    const us = L.idx.byAid.get(aid); if (!us) continue;
+    if (now === undefined) { L.tmp.delete(aid); L.painted.add(aid); } else { L.tmp.set(aid, now); us.forEach((u) => { if (!u.busy) { restore(u); one(L, u, t ?? (now?.x !== undefined ? 'pos' : 'text'), now); } }); }
+  }
+  if (now === undefined) paintAll(); else place();
+}
+
+// ---------- المسودات ----------
+let saving = 0, retry = 0, queue = Promise.resolve(); const waiting = new Map();
+const saved = (text, cls = '') => { const e = $('.st-saved'); e.textContent = text; e.className = 'st-saved ' + cls; };
+const eq = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** draft({ aid, now, t?, at?, en?, block?, page?, was? }) يحفظ تعديل ويرسمه. نفس المكان ونفس النوع = نفس المسودة */
+export function draft(e) {
+  const t = e.t ?? 'text', u = layer?.idx.byAid.get(e.aid)?.[0], x = { ...e, t, at: e.at ?? atOf(e.aid, t, u) }, k = slot({ ...x, id: e.id }), same = (d) => slot(d) === k;
+  const old = S.drafts.find((d) => mineDraft(d) && same(d)), lv = layerEdits().get(k), from = lv && lv !== old && !mineDraft(lv) ? lv : S.live.find((l) => same(l));
+  const was = old ? old.was : from ? from.now : e.was !== undefined ? e.was : u && (t === 'text' || t === 'image') ? u.base : null;
+  const d = { ...old, ...x, id: old?.id ?? e.id ?? newId(), page: e.page ?? old?.page ?? S.page, was, block: e.block ?? old?.block ?? u?.block ?? parseAid(e.aid)?.block, by: S.me?.id };
+  for (const f of ['en', 'block']) if (d[f] === undefined || d[f] === '') delete d[f];
+  if (eq(d.now, d.was) && d.en === undefined) return old ? undraft(old.id) : Promise.resolve(null); // رجع مثل ما كان
+  S.drafts = [...S.drafts.filter((y) => y.id !== d.id), d]; changed(); waiting.set(d.id, d); return push();
+}
+export function undraft(id) { S.drafts = S.drafts.filter((x) => x.id !== id); S.holds = S.holds.filter((x) => x.id !== id); changed(); waiting.set(id, null); return push(); }
+function changed() { editsMemo = null; paintAll(); emit('drafts', S.drafts); drawBar(); if (sel) { const r = refreshed(sel); if (r) sel = r; drawLine(); } }
+function push() { clearTimeout(retry); hold(); return (queue = queue.then(flush)); }
+const hold = () => keep.set('wait', waiting.size ? { who: S.me?.id, list: [...waiting] } : null); // اللي ما وصل الخادم يبقى في الجهاز
+async function flush() {
+  while (waiting.size) {
+    const [id, d] = waiting.entries().next().value; saving++; saved('يحفظ…');
+    try {
+      if (d) await api('draft', { edit: clean(d) }); else await api('undraft', { id }).catch((e) => { if (e.status !== 404) throw e; });
+      if (waiting.get(id) === d) waiting.delete(id); hold(); saved(waiting.size ? 'يحفظ…' : 'محفوظ', 'ok');
+    } catch (e) {
+      if (!e.status || e.status === 429 || e.status >= 500) { saved('محفوظ في جوالك', 'wait'); if (!navigator.onLine || !e.status) toast(why(e)); retry = setTimeout(push, e.status === 429 ? 15000 : 5000); return; }
+      if (waiting.get(id) === d) waiting.delete(id); hold(); saved(''); if (d) bad(d, e);
+    } finally { saving--; }
+  }
+}
+const clean = (d) => Object.fromEntries(Object.entries(d).filter(([k]) => ['id', 'page', 't', 'aid', 'at', 'was', 'now', 'en', 'block'].includes(k)));
+function bad(d, e) { if (e.status === 409) return conflict(d, e); S.drafts = S.drafts.filter((x) => x.id !== d.id); changed(); if (e.status === 401) return gate(e); emit('refused', { edit: d, error: e }); toast(why(e)); }
+/** أحد سبقه على نفس المكان: يشوف كلامه وكلام غيره ويختار */
+export function conflict(d, e) {
+  const who = S.members.find((m) => m.id === e.by)?.name ?? 'واحد من قسمك', plain = (v) => (typeof v === 'string' ? v : 'صورة أو ترتيب');
+  sheet({ title: `${who} غيّر هذا قبلك`, body: h('div', { class: 'st-two' }, h('p', {}, h('small', { text: 'كلامه' }), h('span', { text: plain(e.now) })), h('p', {}, h('small', { text: 'كلامك' }), h('span', { text: plain(d.now) }))), actions: [
+    { label: 'حط كلامي', kind: 'main', run: () => { S.live = [...S.live.filter((l) => l.aid !== d.aid || l.t !== d.t), { aid: d.aid, t: d.t, page: d.page, was: d.was, now: e.now, by: e.by, batch: e.batch }]; S.drafts = S.drafts.filter((x) => x.id !== d.id); draft({ ...d, was: e.now }); } },
+    { label: 'خذ كلامه', run: () => { S.live = [...S.live.filter((l) => l.aid !== d.aid || l.t !== d.t), { aid: d.aid, t: d.t, page: d.page, was: d.was, now: e.now, by: e.by, batch: e.batch }]; undraft(d.id); } },
+  ] });
+}
+export const mineDrafts = () => S.drafts.filter(mineDraft);
+/** ينتظر لين كل شي ينحفظ (قبل النشر) */
+export async function settled() { await queue; return !waiting.size; }
+
+// ---------- الضغط والاختيار ----------
+let pass = false;
+/** ضغطة حقيقية على عنصر في الصفحة (تفتح نافذة أو تبويب) */
+export function press(el) { pass = true; try { el.click(); } finally { pass = false; } setTimeout(place, 350); }
+const hit = (rects, x, y, s = 5) => [...rects].some((r) => x >= r.left - s && x <= r.right + s && y >= r.top - s && y <= r.bottom + s);
+function rectsOf(u) { if (u.kind === 'image' || !u.node) return u.el.getClientRects(); const r = u.el.ownerDocument.createRange(); r.selectNode(u.node); return r.getClientRects(); }
+/** أقرب مكان يتعدل تحت الإصبع: كلام أول، ثم صورة، ثم الزر أو البطاقة اللي حوله، ثم القسم */
+export function pick(x, y, L = layer) {
+  const els = L.doc.elementsFromPoint(x, y).filter((e) => !e.closest('[data-st]')), seen = new Set();
+  const units = els.flatMap((e) => (seen.has(e) ? [] : (seen.add(e), L.idx.at.get(e) ?? [])));
+  const text = units.find((u) => u.kind === 'text' && hit(rectsOf(u), x, y)); if (text) return fromUnit(L, text);
+  const img = units.find((u) => u.kind === 'image'); if (img) return fromUnit(L, img);
+  for (const e of els) { if (!/^(A|BUTTON|SUMMARY|LI|FIGURE)$/.test(e.tagName)) continue; const us = L.idx.units.filter((u) => u.kind === 'text' && e.contains(u.el)); if (us.length === 1) return fromUnit(L, us[0]); }
+  const b = els.find((e) => e.dataset?.sb !== undefined) ?? els[0]?.closest('[data-sb]'); return b ? fromBlock(L, b) : null;
+}
+function listen(L) {
+  const d = L.doc;
+  d.addEventListener('click', (e) => {
+    if (pass || L !== layer) return; const ov = e.target.closest?.('[data-st]');
+    if (ov) { if (!ov.closest('[contenteditable]')) return; return; }
+    if (e.target.closest?.('[contenteditable]')) { e.stopPropagation(); return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (swallow) { swallow = false; return; }
+    const r = e.detail === 0 ? resolve(e.target) : pick(e.clientX, e.clientY); // detail 0 = لوحة المفاتيح
+    r ? select(r, e) : deselect();
+  }, true);
+  for (const k of ['submit', 'auxclick', 'dragstart', 'contextmenu']) d.addEventListener(k, (e) => { if (!e.target.closest?.('[contenteditable]')) e.preventDefault(); }, true);
+  L.win.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.target.closest?.('[contenteditable]')) deselect(); }, true);
+  let tick = 0; d.addEventListener('scroll', () => { if (!tick) tick = L.win.requestAnimationFrame(() => { tick = 0; if (L === layer) { place(); emit('scroll'); } }); }, { capture: true, passive: true });
+  new L.win.ResizeObserver(() => L === layer && place()).observe(d.getElementById('main'));
+  d.addEventListener('load', () => L === layer && place(), true);
+  emit('listen', L);
+}
+let swallow = false;
+/** الضغطة الجاية ما تنحسب (بعد السحب) */
+export const ignoreNext = () => { swallow = true; setTimeout(() => { swallow = false; }, 400); };
+const refreshed = (r) => { if (!layer || r.page !== layer.page) return null; if (r.unit) return { ...fromUnit(layer, r.unit), card: r.card, list: r.list }; return r; };
+/** select(aid أو عنصر أو ناتج resolve) يعلّم المكان ويطلّع سطره */
+export function select(what, ev) {
+  const r = typeof what === 'string' ? (layer?.idx.byAid.get(what) ? fromUnit(layer, layer.idx.byAid.get(what)[0]) : resolve(find(what))) : what?.aid ? what : resolve(what);
+  if (!r) return null; if (sel) deselect();
+  sel = r; r.el.classList.add('st-sel'); $('.st').classList.add('picked'); drawLine(); emit('select', Object.assign(r, { event: ev })); return r;
+}
+export function deselect() { if (!sel) return; const r = sel; emit('deselect', r); r.el.classList.remove('st-sel'); sel = null; $('.st').classList.remove('picked'); $('.st-line').hidden = true; }
+export const selected = () => sel;
+/** ينزل للمكان ويلمّعه، ويفتح التبويب أو النافذة اللي هو داخلها */
+export function show(aid, quiet) {
+  const el = find(aid); if (!el) { toast('هذا المكان تغيّر وما عاد موجود.'); return false; }
+  const tab = el.closest('[role="tabpanel"][hidden]'); if (tab) press(layer.doc.querySelector(`[aria-controls~="${CSS.escape(tab.id)}"]`));
+  const det = el.closest('details:not([open])'); if (det) det.open = true;
+  const dlg = el.closest('dialog:not([open])'); if (dlg) { toast('هذا داخل نافذة. اضغط البطاقة ثم «افتحها».'); return false; }
+  el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'auto' }); place();
+  if (!quiet) { el.classList.remove('st-flash'); void el.offsetWidth; el.classList.add('st-flash'); setTimeout(() => el.classList.remove('st-flash'), 1800); } return true;
+}
+
+// ---------- سطر المكان المختار ----------
+const lineRow = () => $('.st-line-r');
+function drawLine() { const r = sel; if (!r) return; const list = buttons.bar.filter((b) => !b.when || b.when(r)); const row = lineRow(), x = row.scrollLeft; row.replaceChildren(...list.map((b) => make(b, 'st-chip', r))); $('.st-line').hidden = false; row.scrollLeft = x; sit(); }
+/** السطر واللوح فوق الكيبورد: مكانهم من visualViewport، والإطار ما يتغير طوله فما تقفز الصفحة */
+export function sit() { const l = $('.st-line'), v = window.visualViewport, gap = v ? Math.max(0, Math.round(innerHeight - v.offsetTop - v.height)) : 0, kb = gap > 90 ? gap : 0; $('.st').style.setProperty('--kb', kb + 'px'); $('.st').style.setProperty('--vvh', Math.round(v?.height ?? innerHeight) + 'px'); l.classList.toggle('kb', kb > 0); emit('sit', kb); }
+
+// ---------- علامات فوق الصفحة ----------
+const marks = new Set(); let ov = null;
+function ovBox(L) { ov = L.doc.createElement('div'); ov.className = 'st-ov'; ov.dataset.st = ''; L.doc.body.append(ov); for (const m of marks) ov.append(m.el); }
+/** overlay(aid, { kind, label, run, el?, box?, at? }) ← { el, remove() }. علامة داخل الصفحة نفسها فتمشي مع النزول. box: إطار حول المكان */
+export function overlay(aid, { kind = 'mark', label = '', run, el, box = false, at = 'start', find: f } = {}) {
+  const e = el ?? h(run ? 'button' : 'span', { class: `st-o st-o-${kind}${box ? ' box' : ''}`, ...(run && { type: 'button' }) }, label ? h('span', { text: label }) : '');
+  e.dataset.st = ''; e.style.position = 'absolute'; if (run) e.addEventListener('click', (x) => { x.preventDefault(); x.stopPropagation(); run(x); });
+  const m = { aid, el: e, box, at, f }; marks.add(m); ov?.append(e); place(m); return { el: e, remove() { marks.delete(m); e.remove(); } };
+}
+/** يعيد حساب أماكن العلامات (بعد ما يتغير طول شي في الصفحة) */
+export function place(just) {
+  if (!layer || !ov) return; const sx = layer.win.scrollX, sy = layer.win.scrollY, vw = layer.doc.documentElement.clientWidth;
+  const put = []; for (const m of just?.el ? [just] : marks) { const t = m.f ? m.f() : find(m.aid), r = t?.getBoundingClientRect(); put.push([m, r && (r.width || r.height) ? r : null]); }
+  for (const [m, r] of put) {
+    m.el.hidden = !r; if (!r) continue; const s = m.el.style;
+    if (m.box) { s.left = r.left + sx - 4 + 'px'; s.top = r.top + sy - 4 + 'px'; s.width = r.width + 8 + 'px'; s.height = r.height + 8 + 'px'; continue; }
+    if (m.at === 'free') continue; // صاحبها يحط مكانها
+    s.top = r.top + sy + 'px'; s.left = Math.min(Math.max(r.right + sx, 24), vw - 8) + 'px';
+  }
+  if (!just?.el) emit('place', layer);
+}
+
+// ---------- الأسماء فوق، والشريط تحت ----------
+function drawTabs() {
+  const nav = $('.st-tabs'), top = myPages(), sub = S.page && !top.includes(S.page) ? S.page : null, parent = sub && top.find((p) => DEPTS[deptOfPage(sub)].under.some((u) => sub.startsWith(u) && u.startsWith(p + '/')));
+  nav.replaceChildren(...top.flatMap((p) => { const b = h('button', { type: 'button', class: 'st-tab', 'data-page': p, 'data-state': S.pages[p]?.state ?? null, 'aria-current': p === S.page ? 'page' : null, text: nameOf(p), onclick: () => go(p) }); return p === parent ? [b, h('button', { type: 'button', class: 'st-tab sub', 'data-page': sub, 'data-state': S.pages[sub]?.state ?? null, 'aria-current': 'page', onclick: () => layer?.win.scrollTo(0, 0) }, h('span', { text: nameOf(sub) }))] : [b]; }));
+  const now = $('[aria-current]', nav); if (now) nav.scrollTo({ left: now.offsetLeft - (nav.clientWidth - now.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' }); emit('tabs', nav);
+}
+export function drawBar() { const n = mineDrafts().length, b = $('[data-do="publish"]'); if (!b) return; $('span', b).textContent = n ? `انشر (${n})` : 'انشر'; b.classList.toggle('has', n > 0); b.setAttribute('aria-disabled', String(!n)); }
+
+// ---------- الاتصال المباشر ----------
+let ws = null, wsWait = 1000, wsT = 0;
+/** send('at', { page, aid, x, y }) يرسل لباقي القسم. يرجّع false لو ما فيه اتصال */
+export function send(k, data = {}) { if (ws?.readyState !== 1) return false; ws.send(JSON.stringify({ k, ...data })); return true; }
+function wire() {
+  clearTimeout(wsT); if (!S.token) return;
+  try { ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/studio/live`, ['fic', 'k.' + S.token]); } catch { return; }
+  const me = ws;
+  me.onopen = () => { wsWait = 1000; emit('socket:open'); };
+  me.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } if (!m || typeof m.k !== 'string') return; if (m.k === 'changed') refreshSoon(); emit('socket:' + m.k, m); };
+  me.onclose = () => { if (ws !== me) return; emit('socket:close'); if (document.hidden) return; wsT = setTimeout(wire, wsWait); wsWait = Math.min(wsWait * 2, 60000); }; // كل نشر يقطع الكل، فيرجع لحاله
+}
+let soon = 0; const refreshSoon = () => { clearTimeout(soon); soon = setTimeout(() => refresh().catch(() => {}), 500); };
+function take(j) {
+  const keepMine = [...waiting].filter(([, d]) => d).map(([, d]) => d), gone = new Set([...waiting].filter(([, d]) => !d).map(([id]) => id));
+  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'items']) if (j[k] !== undefined) S[k] = j[k];
+  S.drafts = [...(S.drafts ?? []).filter((d) => !gone.has(d.id) && !keepMine.some((x) => x.id === d.id)), ...keepMine]; editsMemo = null;
+}
+/** يجيب آخر حالة من الخادم ويعيد الرسم */
+export async function refresh() { take(await api('open')); paintAll(); emit('drafts', S.drafts); emit('state', S); drawTabs(); redraw(); return S; }
+const getMap = () => fetch('/studio-map.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw Object.assign(new Error('map'), { error: 'map' }); return r.json(); });
+
+// ---------- الدخول ----------
+/** رابط لمكان: /studio?p=news&a=<aid>، بلا رمز فينرسل لأي أحد من القسم */
+export const linkTo = (page, aid) => `${location.origin}/studio?p=${encodeURIComponent(page)}${aid ? '&a=' + encodeURIComponent(aid) : ''}`;
+/** رابطي الخاص كامل (للباركود بس) */
+export const myLink = (page) => `${location.origin}/studio${page ? '?p=' + encodeURIComponent(page) : ''}#k=${S.token}`;
+function gate(e) {
+  S.token = null; const box = $('.st-gate'); $('.st').classList.add('out'); box.hidden = false;
+  const title = h('h1', { text: 'صفحاتي' });
+  if (e?.demo) return emitGate(box, title);
+  box.replaceChildren(title, h('p', { text: e?.status === 401 && e.had ? 'رابطك ما عاد يشتغل. اطلب واحد جديد من قائدك.' : e?.status === 0 ? 'النت مقطوع. تأكد منه وحدّث الصفحة.' : 'افتح رابطك من الواتساب مرة ثانية.' }));
+}
+function emitGate(box, title) {
+  let dept = 'events', role = 'lead';
+  const pickOne = (name, opts, set, cur) => h('fieldset', { class: 'st-pick' }, h('legend', { text: name }), opts.map(([v, l]) => h('label', {}, h('input', { type: 'radio', name, value: v, checked: v === cur, onchange: () => set(v) }), h('span', { text: l }))));
+  const go1 = h('button', { type: 'submit', class: 'st-btn main', text: 'جرّبها' });
+  box.replaceChildren(h('form', { onsubmit: async (e) => { e.preventDefault(); go1.disabled = true; try { const j = await api('demo', { dept, role }); S.token = j.k; keep.set('k', S.token); await boot(); } catch (x) { toast(why(x)); } go1.disabled = false; } },
+    title, h('p', { text: 'هذي نسخة للتجربة. العب فيها براحتك، وما ينزل شي للموقع.' }),
+    pickOne('قسمك', Object.entries(DEPTS).map(([k, v]) => [k, v.name]), (v) => { dept = v; }, dept), pickOne('أنت', [['lead', 'قائد'], ['member', 'عضو']], (v) => { role = v; }, role), go1));
+}
+let modules = [], ran = false, first = {};
+async function boot() {
+  const [j, map, en] = await Promise.all([api('open'), S.map ?? getMap(), fetch('/studio-en.json').then((r) => r.json()).catch(() => ({}))]);
+  S.map = map; S.en = en; take(j); $('.st').classList.remove('out'); $('.st-gate').hidden = true;
+  const w = keep.get('wait'); if (w?.who === S.me.id && w.list?.length) { for (const [id, d] of w.list) { waiting.set(id, d); S.drafts = S.drafts.filter((x) => x.id !== id); if (d) S.drafts.push(d); } push(); }
+  if (!ran) { ran = true; for (const m of modules) try { m.start?.(); } catch (e) { console.error(e); } }
+  drawTabs(); drawBar(); emit('state', S); emit('ready', S); wire();
+  const last = keep.get('at'), p = first.p && canPage(S.dept, first.p) && S.map.pages[first.p] ? first.p : null;
+  if (first.p && !p) toast('هذا المكان من صفحات قسم ثاني.');
+  const back = !p && last?.who === S.me.id && canPage(S.dept, last.page) && S.map.pages[last.page] ? last : null;
+  await go(p ?? back?.page ?? myPages()[0], p ? first.a : null, { y: back?.y });
+  emit('open', { resumed: back, linked: !!p });
+}
+/** يبدأ صفحة الشغل. mods: ملفات لها start()، تشتغل بعد ما توصل الحالة وقبل أول صفحة */
+export async function start(mods = []) {
+  modules = mods;
+  const hash = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search), k = hash.get('k');
+  first = { p: q.get('p') ?? hash.get('p'), a: q.get('a') ?? hash.get('a') };
+  if (k && /^x?[0-9a-f]{32}$/.test(k)) keep.set('k', k);
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname); // الرمز ما يبقى في العنوان
+  S.token = keep.get('k');
+  $('[data-do="more"]').onclick = more;
+  const v = window.visualViewport; v?.addEventListener('resize', sit); v?.addEventListener('scroll', sit); addEventListener('resize', () => { sit(); place(); });
+  addEventListener('online', push); addEventListener('offline', () => saved('محفوظ في جوالك', 'wait'));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me) { if (ws?.readyState !== 1) wire(); refresh().catch(() => {}); } });
+  addEventListener('hashchange', () => { const n = new URLSearchParams(location.hash.slice(1)).get('k'); if (n) location.reload(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') deselect(); });
+  const had = !!S.token;
+  try { await boot(); } catch (e) {
+    if (e.status === 401 || e.status === 403) { keep.set('k', null); S.token = null; const d = await api('demo', {}).catch((x) => x); gate({ status: 401, had, demo: d.status === 422 }); } // الخادم يعرض التجربة بس لو هي مفعّلة عنده
+    else { console.error(e); gate({ status: e.status ?? 0 }); }
+  }
+}
+export { norm, parseAid, cut, canPage, canFile, deptOfPage, DEPTS, SYSTEM, A as aid };
