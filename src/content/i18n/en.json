@@ -3805,6 +3805,10 @@
    "en": "Gross written premiums: SAR {1} billion · Market share: {2} (third place) · Net profit after zakat: SAR {3} million · Net profit growth: {4} · Return on equity: {5} · Price-to-earnings ratio: {6}x (price-to-book {7}x)."
   },
   {
+   "ar": "إجمالي الأقساط المكتتبة: {} مليار ريال · الحصة السوقية: {} (المركز الثالث) · صافي الربح بعد الزكاة: {} مليون ريال · نمو صافي الربح: {} · العائد على حقوق الملكية: {}.",
+   "en": "Gross written premiums: SAR {1} billion · Market share: {2} (third place) · Net profit after zakat: SAR {3} million · Net profit growth: {4} · Return on equity: {5}."
+  },
+  {
    "ar": "تجزئة الأسهم في السوق السعودي · الجدوى من التجزئة · خفايا تجزئة الأسهم · الخاتمة · المصادر.",
    "en": "Stock splits in the Saudi market · The case for splitting · The hidden side of stock splits · Conclusion · Sources."
   },
