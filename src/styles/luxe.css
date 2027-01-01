@@ -152,7 +152,7 @@ html.look-luxe .lx-people .tx { justify-items: center; text-align: center; text-
 html.look-luxe .lx-people .tx b { order: -1; color: var(--ink); font-size: clamp(1rem, .9rem + .35vw, 1.2rem); line-height: 1.55; }
 html.look-luxe .lx-people .tx small { color: var(--muted); font-size: .9rem; line-height: 1.6; }
 /* تظهر تحت من له سيرة، عشان يعرف الزائر إن الصورة تنضغط */
-html.look-luxe .lx-people .tx .rd { margin-top: .35rem; padding-bottom: .1rem; color: var(--lx-ac); border-bottom: 2px solid var(--citrus); font-weight: 700; font-size: .95rem; line-height: 1.6; }
+html.look-luxe .lx-people .tx .lx-cv { margin-top: .35rem; padding-bottom: .1rem; color: var(--lx-ac); border-bottom: 2px solid var(--citrus); font-weight: 700; font-size: .95rem; line-height: 1.6; }
 @media (max-width: 600px) { html.look-luxe .lx-people .tx b { font-size: .98rem; } html.look-luxe .lx-people .tx small { font-size: .8rem; } }
 /* قادة الأقسام واللجان: نفس بطاقات القيادة، كل قسم بطاقتين (قائد ونائب) واسم القسم فوقها */
 html.look-luxe .lx-units { background: transparent; }
@@ -444,7 +444,9 @@ html.look-luxe .lx-people > li { flex: 0 0 calc((100% - (var(--n) - 1) * var(--g
 /* عناوين أقسام الأشخاص: في النص، وخط يمين وخط يسار بالتساوي */
 html.look-luxe .lx-kc { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(1rem, 3vw, 2.5rem); margin: 0 0 clamp(1.75rem, 5vh, 3rem); font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.5rem); font-weight: 700; line-height: 1.4; text-align: center; }
 html.look-luxe .lx-kc::before, html.look-luxe .lx-kc::after { content: ""; height: 1px; background: var(--lx-ac); }
-html.look-luxe .lx-bsec .lx-blead { text-align: center; margin-inline: auto; }
+html.look-luxe :is(.lx-bsec, .lx-units) .lx-blead { text-align: center; margin-inline: auto; }
+/* رابط داخل سطر الوصف: التواصل تحت قادة الأقسام، والتقديم تحت الخبراء والخريجين */
+html.look-luxe .site :is(.lx-bsec, .lx-units) .lx-blead a { color: var(--lx-ac); font-weight: 700; }
 html.look-luxe .lx-kc + .lx-blead { margin-top: calc(-1 * clamp(.75rem, 2.5vh, 1.5rem)); }
 
 /* مجلس الخبراء وشبكة الخريجين: البطاقة مرفوعة بضوء من تحتها بلون العضوية (اللون نفسه من الهوية، بس مضيء) */
@@ -464,6 +466,7 @@ html.look-luxe .lx-people.lx-board .ph { border-radius: .9rem .9rem 0 0; }
 html.look-luxe .lx-board .tx { padding: 1rem 1.1rem 1.35rem; align-content: start; }
 html.look-luxe .site .lx-board .tx b { color: var(--white); }
 html.look-luxe .site .lx-board .tx small { color: rgba(255, 255, 255, .78); }
+html.look-luxe .site .lx-board .tx .lx-cv { color: var(--citrus); } /* لوح البطاقة غامق في الوضعين */
 @media (max-width: 600px) { html.look-luxe .lx-board .tx { padding: .8rem .8rem 1.1rem; } html.look-luxe .lx-board li::before { height: 2.5rem; } }
 /* قيادة النادي: نفس تنوير البطاقات بأخضر النادي. خط نور على طرف الصورة من تحت، وضوؤه ينزل خلف الاسم ويتلاشى (عبدالرحمن، 31 ديسمبر) */
 html.look-luxe .lx-leaders { --lx-glow: var(--citrus); }

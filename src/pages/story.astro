@@ -6,6 +6,7 @@
 // «صنّاع الموقع» مؤجل بطلب مسؤول المشروع (12 ديسمبر).
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import Also from '../components/Also.astro';
 import { asset } from '../lib/url';
 import { markText } from '../lib/mark';
 import { getEntry } from 'astro:content';
@@ -50,7 +51,7 @@ const founders = [
         </article>
       )}
       <h2 class="h2">معنى الشعار</h2>
-      <p class="lead">يمتزج شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.</p>
+      <p class="lead">يجمع شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.</p>
       <figure class="logo-idea">
         <div class="parts" dir="ltr">
           {parts.map((p, i) => (
@@ -66,6 +67,7 @@ const founders = [
       <ul class="founders">
         {founders.map((f) => <li data-rv><p class="fn">{f.n}</p><p class="fr">{f.r}</p></li>)}
       </ul>
+      <Also links={[{ t: 'team', l: 'الفريق' }, { t: 'membership', l: 'العضويات' }]} />
     </div>
   </section>
 </Base>
@@ -93,6 +95,7 @@ const founders = [
   .eq i { flex: 1; height: 1px; background: #D3E6BE; }
   .eq span { font-family: "Montserrat", var(--text); font-size: 1.75rem; color: var(--muted); }
   .whole { width: clamp(120px, 18vw, 180px); height: auto; }
+  .story > :global(.also) { margin-top: 2.5rem; text-align: center; }
   .founders { list-style: none; margin: 1rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
   .yr { margin: 0; font-size: 1.0625rem; color: var(--head); } .yr b { font-family: var(--latin); font-weight: 500; font-variant-numeric: tabular-nums; }
   .founders li { background: var(--card); border: 1px solid var(--line); border-top: 4px solid #86C242; padding: 1rem 1.25rem; }

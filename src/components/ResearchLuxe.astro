@@ -8,7 +8,7 @@ import Books from './Books.astro';
 const path = Astro.url.pathname;
 const all = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date);
 ---
-<Base title="الأبحاث" description="أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.">
+<Base title="الأبحاث" description="أبحاث وتقارير ومقالات في المال والاستثمار يكتبها أعضاء نادي التمويل والاستثمار بجامعة الملك عبدالعزيز. اقرأها كاملة في الموقع أو نزّلها.">
   <HeadLuxe id="lx-rt" text="الأبحاث" stretched="الأبحـــاث" lead="أبحاث وتقارير ومقالات يكتبها أعضاء النادي." />
   <section class="lx-sec lx-shelf" aria-label="إصدارات النادي" data-lx-tone="white" data-lx-line=".2" data-lx-z=".22">
     <div class="lx-wrap">

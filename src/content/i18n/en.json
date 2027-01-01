@@ -149,6 +149,14 @@
    "en": "Newsletter"
   },
   {
+   "ar": "آخر نشرة",
+   "en": "Latest newsletter"
+  },
+  {
+   "ar": "نشرة بتاريخ {}. الأسعار فيها ليست أسعار اليوم.",
+   "en": "Newsletter dated {1}. The prices in it are not today's prices."
+  },
+  {
    "ar": "العضويات",
    "en": "Membership"
   },
@@ -2573,16 +2581,16 @@
    "en": "Read the weekly newsletter"
   },
   {
-   "ar": "احضر لقاءً من لقاءات النادي",
-   "en": "Attend one of the club's sessions"
+   "ar": "فعاليات النادي",
+   "en": "Club events"
+  },
+  {
+   "ar": "العضويات ومواعيد التقديم",
+   "en": "Memberships and application dates"
   },
   {
    "ar": "جرّب حاسبة «كم ينمو ريالك؟»",
    "en": "Try the “How far can your riyal grow?” calculator"
-  },
-  {
-   "ar": "تابع الفعاليات القادمة",
-   "en": "Keep up with upcoming events"
   },
   {
    "ar": "اقرأ أبحاث الأعضاء وتقاريرهم",
@@ -2819,6 +2827,10 @@
   {
    "ar": "قصة التأسيس",
    "en": "Founding story"
+  },
+  {
+   "ar": "معنى شعارنا ومؤسسو النادي",
+   "en": "Our logo and founders"
   },
   {
    "ar": "الألبومات",
@@ -3103,6 +3115,14 @@
   {
    "ar": "الأبحاث",
    "en": "Research"
+  },
+  {
+   "ar": "{}، {} صفحة",
+   "en": "{1}, {2} pages"
+  },
+  {
+   "ar": "{}، {} صفحات",
+   "en": "{1}, {2} pages"
   },
   {
    "ar": "اترك هذه الخانة فارغة",
@@ -3477,6 +3497,14 @@
    "en": "Department and committee leaders"
   },
   {
+   "ar": "للتواصل مع أي قسم،",
+   "en": "To reach any department,"
+  },
+  {
+   "ar": "راسل النادي واذكر اسم القسم",
+   "en": "email the club and mention its name"
+  },
+  {
    "ar": "الخبراء والخريجون",
    "en": "Experts & alumni"
   },
@@ -3705,8 +3733,8 @@
    "en": "Supervised by"
   },
   {
-   "ar": "أبحاث وتقارير ومقالات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز في المال والاستثمار.",
-   "en": "Research, reports and articles on finance and investment by the Finance & Investment Club at King Abdulaziz University."
+   "ar": "أبحاث وتقارير ومقالات في المال والاستثمار يكتبها أعضاء نادي التمويل والاستثمار بجامعة الملك عبدالعزيز. اقرأها كاملة في الموقع أو نزّلها.",
+   "en": "Papers, reports and articles on finance and investment by members of the Finance & Investment Club at King Abdulaziz University. Read them in full on the site or download them."
   },
   {
    "ar": "الأبحـــاث",
@@ -3743,6 +3771,66 @@
   {
    "ar": "تكافل الراجحي",
    "en": "Al Rajhi Takaful"
+  },
+  {
+   "ar": "محتويات البحث",
+   "en": "Contents"
+  },
+  {
+   "ar": "محتويات التقرير",
+   "en": "Contents"
+  },
+  {
+   "ar": "محتويات المقالة",
+   "en": "Contents"
+  },
+  {
+   "ar": "المقدمة · الأسباب والدوافع · الأثر المالي والسلوكي · دراسة حالة: سلوشنز · المراجع والمصادر.",
+   "en": "Introduction · Reasons and motives · Financial and behavioural impact · Case study: solutions by stc · References and sources."
+  },
+  {
+   "ar": "المنحة بالأرقام (حالة سلوشنز من stc — منحة سهم لكل سهم)",
+   "en": "The bonus issue in numbers (solutions by stc: one bonus share for every share)"
+  },
+  {
+   "ar": "عدد الأسهم: {} ← {} مليون سهم · رأس المال: {} ← {} مليار ريال · ربحية السهم {}: {} ← {} ريال · إجمالي حقوق الملكية: {} مليون ريال (لا يتغير).",
+   "en": "Number of shares: {1} → {2} million · Share capital: SAR {3} → {4} billion · Earnings per share, {5}: SAR {6} → {7} · Total equity: SAR {8} million (unchanged)."
+  },
+  {
+   "ar": "المقدمة والخلفية · واقع السوق المالية السعودية · تطوير الطروحات الأولية · تعزيز الشفافية والحوكمة · تنظيم التداول وإدارة المخاطر · أثر التطورات التنظيمية على المستثمر الفرد · الخلاصة · المراجع.",
+   "en": "Introduction and background · The Saudi capital market today · Developing initial public offerings · Strengthening transparency and governance · Regulating trading and managing risk · Impact of the regulatory developments on individual investors · Conclusion · References."
+  },
+  {
+   "ar": "التعريف بالشركة والأداء التاريخي · نتائج خدمات التأمين والاستثمار · تحليل القطاع والمركز التنافسي · التحليل والمقارنة المالية · تحليل SWOT · الخاتمة · المراجع.",
+   "en": "Company overview and historical performance · Insurance service and investment results · Sector analysis and competitive position · Financial analysis and comparison · SWOT analysis · Conclusion · References."
+  },
+  {
+   "ar": "تكافل الراجحي بالأرقام (رمز السهم {} — بيانات {})",
+   "en": "Al Rajhi Takaful in numbers (ticker {1}, {2} data)"
+  },
+  {
+   "ar": "إجمالي الأقساط المكتتبة: {} مليار ريال · الحصة السوقية: {} (المركز الثالث) · صافي الربح بعد الزكاة: {} مليون ريال · نمو صافي الربح: {} · العائد على حقوق الملكية: {} · مكرر الربحية: {}x (مضاعف القيمة الدفترية {}x).",
+   "en": "Gross written premiums: SAR {1} billion · Market share: {2} (third place) · Net profit after zakat: SAR {3} million · Net profit growth: {4} · Return on equity: {5} · Price-to-earnings ratio: {6}x (price-to-book {7}x)."
+  },
+  {
+   "ar": "إجمالي الأقساط المكتتبة: {} مليار ريال · الحصة السوقية: {} (المركز الثالث) · صافي الربح بعد الزكاة: {} مليون ريال · نمو صافي الربح: {} · العائد على حقوق الملكية: {}.",
+   "en": "Gross written premiums: SAR {1} billion · Market share: {2} (third place) · Net profit after zakat: SAR {3} million · Net profit growth: {4} · Return on equity: {5}."
+  },
+  {
+   "ar": "وفي النصف الأول {}: ارتفع صافي الربح {}، وانخفضت نتيجة خدمات التأمين بعد إعادة التكافل {}، مقارنةً بالفترة المماثلة من {}",
+   "en": "In the first half of {1}, net profit rose {2} and the insurance service result after retakaful fell {3}, compared with the same period of {4}"
+  },
+  {
+   "ar": "تجزئة الأسهم في السوق السعودي · الجدوى من التجزئة · خفايا تجزئة الأسهم · الخاتمة · المصادر.",
+   "en": "Stock splits in the Saudi market · The case for splitting · The hidden side of stock splits · Conclusion · Sources."
+  },
+  {
+   "ar": "المقالة بالأرقام (السوق الرئيسية، {} – {})",
+   "en": "The article in numbers (Main Market, {1} – {2})"
+  },
+  {
+   "ar": "شركات جزّأت أسهمها: {} شركة ({} من السوق) · جزّأت في {} وحدها: {} شركة · حققت هدف التجزئة: {} من الشركات المجزئة · لم تحقق هدف التجزئة: {} من الشركات المجزئة.",
+   "en": "Companies that split their shares: {1} ({2} of the market) · In {3} alone: {4} · Achieved the aim of the split: {5} of them · Did not achieve it: {6} of them."
   },
   {
    "ar": "من الشغف إلى أثر مستدام",
@@ -5645,6 +5733,10 @@
    "en": "Also explore:"
   },
   {
+   "ar": "كل الأبحاث",
+   "en": "All research"
+  },
+  {
    "ar": "برامجنا والأخبـــار",
    "en": "Programs & News"
   },
@@ -6193,8 +6285,8 @@
    "en": "Full screen: The market retreats and the Fed complicates the picture"
   },
   {
-   "ar": "النشرة الأسبوعية لنادي التمويل والاستثمار: قراءة تعليمية لأسواق المال كل أسبوع.",
-   "en": "The weekly newsletter of the Finance & Investment Club: an educational look at the financial markets every week."
+   "ar": "النشرة التي يعدّها نادي التمويل والاستثمار بجامعة الملك عبدالعزيز لشرح أسواق المال للمبتدئ.",
+   "en": "The newsletter the Finance & Investment Club at King Abdulaziz University prepares to explain financial markets to beginners."
   },
   {
    "ar": "السوق يتراجع والفيدرالي يُعقّد المشهد، {}",
@@ -6229,7 +6321,7 @@
    "en": "What the logo means"
   },
   {
-   "ar": "يمتزج شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.",
+   "ar": "يجمع شعار النادي بين البساطة والدقة، معتمدًا على حركة سهم صاعدة تتمثل في الدعم والمقاومة، ومن ثم الانطلاق نحو النمو.",
    "en": "The club's logo combines simplicity and precision. It is built on a rising arrow that moves through support and resistance, then breaks out toward growth."
   },
   {
