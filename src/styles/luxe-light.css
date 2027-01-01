@@ -52,8 +52,8 @@ html.look-luxe:not(.dm) .lx-bar a { color: var(--lx-ink); }
 html.look-luxe:not(.dm) .lx-bar a:is(:hover, :focus-visible, [aria-current="page"]) { color: var(--green-lo); }
 html.look-luxe:not(.dm) .lx-bar .dd { background: var(--white); border-color: var(--line); }
 html.look-luxe:not(.dm) .lx-head .lang, html.look-luxe:not(.dm) .lx-head .lang:hover, html.look-luxe:not(.dm) .lx-menu { color: var(--lx-ink); }
-html.look-luxe:not(.dm) .lx-head .lx-mode { color: var(--emerald); border-color: rgba(5, 89, 52, .3); }
-html.look-luxe:not(.dm) .lx-head .lx-mode:hover { color: var(--green-lo); border-color: var(--green-lo); }
+html.look-luxe:not(.dm) .lx-head :is(.lx-mode, .srch-b) { color: var(--emerald); border-color: rgba(5, 89, 52, .3); }
+html.look-luxe:not(.dm) .lx-head :is(.lx-mode, .srch-b):hover { color: var(--green-lo); border-color: var(--green-lo); }
 html.look-luxe:not(.dm) .lx-cta:hover { background: var(--emerald); color: var(--white); }
 
 /* القائمة الكاملة: لوح بأخضر النادي وكلام أبيض (الأساس في luxe.css) */

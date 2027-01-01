@@ -15,6 +15,7 @@
 // node scripts/make-en.mjs --missing  يطبع النصوص التي تنقصها ترجمة (JSON) ولا يكتب شيئًا
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, posix } from 'node:path';
+import { SEARCH_PAGES, SEARCH_SKIP, SUGGESTED } from '../src/lib/search-pages.js';
 
 const DIST = process.env.DIST_DIR || 'dist';
 const onlyMissing = process.argv.includes('--missing');
@@ -186,6 +187,8 @@ function headEn(html, out) {
   // الصفحة الإنجليزية خطها الأساسي Montserrat: هو الذي يُحمَّل مبكرًا بدل الخطوط العربية
   // الصفحة الإنجليزية لها ملف تطبيق ويب إنجليزي (اسم الأيقونة بالإنجليزي ورابط البداية /en)
   html = html.replace(/(<link rel="manifest" href="[^"]*)manifest\.json"/, '$1manifest-en.json"');
+  // وفهرس بحث إنجليزي
+  html = html.replace(/ data-idx="[^"]*"/, ` data-idx="${BASE ? BASE + 'search-en.json' : rel(out, 'search-en.json')}"`);
   html = html.replace(/<link rel="preload" as="font"[^>]*href="[^"]*(?:din-Medium|handicrafts-bold)\.woff2"[^>]*>/g, '').replace(/(<link rel="preload" as="font"[^>]*href="[^"]*)din-Regular(\.woff2")/, '$1montserrat$2');
   if (!m || !ROOT) return html;
   const arUrl = m[1], enUrl = ROOT + cleanPath(out);
@@ -219,15 +222,14 @@ const langLink = (html, href, label, lang) => html.replace(/<a class="lang"([^>]
   ? `<a class="lang" href="${href}" lang="${lang}" hreflang="${lang}" data-short aria-label="${label}">${lang === 'en' ? 'EN' : 'AR'}</a>`
   : `<a class="lang" href="${href}" lang="${lang}" hreflang="${lang}">${label}</a>`);
 
-// قطع عربية فقط تُشال من النسخة الإنجليزية قبل الترجمة:
-// البحث (فهرسه عربي، src/components/Search.astro)، وعنوان «عادي» بالصور (يُكتفى بالعنوان العادي .tp).
+// قطعة عربية فقط تُشال من النسخة الإنجليزية قبل الترجمة: عنوان «عادي» بالصور (يُكتفى بالعنوان العادي .tp).
 const arOnly = (html) => html
-  .replace(/<button class="srch-btn"[\s\S]*?<\/button>/g, '')
-  .replace(/<dialog id="srch"[\s\S]*?<\/dialog>/, '')
-  .replace(/<script type="application\/json" id="srch-data"[\s\S]*?<\/script>/, '')
-  .replace(/<script>\/\/ البحث داخل الموقع[\s\S]*?<\/script>/, '')
   .replace(/<span aria-hidden="true" class="tpi"[^>]*>[\s\S]*?<\/span>/, '');
 
+// صفحات البحث (src/lib/search.ts): عنوان كل صفحة ووصفها كما هما فيها، بالعربية وبالإنجليزية.
+// لا تدخل الصفحات العربية فقط (SKIP)، ولا الصفحات التي لا تُفهرس (noindex: بلا صورة مشاركة)
+const found = [];
+const headOf = (html) => ({ t: unesc((html.match(/<title>([^<]*)<\/title>/) || [])[1] || '').split(' | ')[0].trim(), d: unesc((html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '') });
 let made = 0;
 for (const p of pages) {
   const file = join(DIST, p);
@@ -236,10 +238,32 @@ for (const p of pages) {
   const out = enPath(p);
   const en = headEn(langLink(translate(arOnly(ar), p, out), link(out, p), 'العربية', 'ar'), out);
   if (onlyMissing) continue;
+  if (/<meta property="og:image"/.test(ar)) found.push({ p, ar: headOf(ar), en: headOf(en) });
   mkdirSync(dirname(join(DIST, out)), { recursive: true });
   writeFileSync(join(DIST, out), en);
   writeFileSync(file, langLink(ar, link(p, out), 'English', 'en'));
   made++;
+}
+// فهرس البحث: المحتوى يكتبه src/lib/search.ts في search.json، وهنا تنضاف له الصفحات، ومنه تُكتب النسخة الإنجليزية search-en.json.
+// كل نتيجة تُلقى بعنوانها في اللغتين (x)، فمن يكتب الاسم بالإنجليزية في الموقع العربي يجده، والعكس.
+const ixFile = join(DIST, 'search.json');
+if (existsSync(ixFile)) {
+  const ix = JSON.parse(readFileSync(ixFile, 'utf8')), W = 'search.json', out = 'search-en.json';
+  const soft = (s) => (dict.has(norm(s)) ? dict.get(norm(s)) : s); // كلمات لا تظهر للزائر: بلا ترجمة تبقى كما هي
+  const plus = (x, t, own) => { const l = [...(x || [])]; if (t !== own && !l.includes(t)) l.push(t); return l.length ? l : undefined; };
+  const body = ix.items.filter((h) => h.k !== 0);
+  const en = { kinds: ix.kinds.map((k) => k.map((s) => tr(s, W).replace(/^[a-z]/, (c) => c.toUpperCase()))), items: body.map((h) => { const t = tr(h.t, W); return { ...h, t, d: h.d?.map((s) => tr(s, W)), u: reurl(h.u, 'index.html', out), x: plus(h.x?.map(soft), h.t, t) }; }) };
+  if (!onlyMissing) {
+    ix.items = body.map((h, i) => ({ ...h, x: plus(h.x, en.items[i].t, h.t) }));
+    const held = new Set(body.map((h) => h.u)), homeU = link('search.json', 'index.html'), rank = new Map(SEARCH_PAGES.map((r, i) => [r[0] + '.html', i]));
+    const list = found.map((f) => ({ ...f, u: link('search.json', f.p), at: rank.get(f.p) ?? 99 }))
+      .filter((f) => !SEARCH_SKIP.includes(f.p.replace(/\.html$/, ''))).filter((f) => rank.has(f.p) || f.u === homeU || !held.has(f.u)).sort((a, b) => a.at - b.at);
+    const row = (f, l, home) => ({ k: 0, t: f.u === homeU ? home : f[l].t, d: [f[l].d], u: l === 'ar' ? f.u : reurl(f.u, 'index.html', out), x: SEARCH_PAGES[f.at]?.slice(1), s: f.at < SUGGESTED ? 1 : undefined });
+    ix.items.unshift(...list.map((f) => row(f, 'ar', 'الرئيسية')));
+    en.items.unshift(...list.map((f) => row(f, 'en', tr('الرئيسية', W))));
+    writeFileSync(ixFile, JSON.stringify(ix));
+    writeFileSync(join(DIST, out), JSON.stringify(en));
+  }
 }
 if (onlyMissing) { console.log(JSON.stringify([...missing.keys()], null, 0)); process.exit(0); }
 // خريطة الموقع (تُبنى بعد ربط الدومين فقط): تُضاف لها الصفحات الإنجليزية

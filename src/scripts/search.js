@@ -1,132 +1,140 @@
-// البحث داخل الموقع (src/components/Search.astro). بلا مكتبات.
-// المطابقة: كل كلمة في البحث لازم تطلع في العنوان أو الوصف، بعد توحيد الهمزات والتاء المربوطة والياء وحذف التشكيل والكشيدة.
+// نافذة البحث (src/components/Search.astro). بلا مكتبات. الفهرس يُحمَّل أول ما تُفتح النافذة فقط.
 (function () {
-  var dlg = document.getElementById('srch'), raw = document.getElementById('srch-data');
-  if (!dlg || !raw || typeof dlg.showModal !== 'function') { var b0 = document.querySelector('[data-srch-open]'); if (b0) b0.hidden = true; return; }
-  var data = []; try { data = JSON.parse(raw.textContent || '[]'); } catch (e) {}
-  var input = dlg.querySelector('.srch-in'), list = dlg.querySelector('.srch-list'), empty = dlg.querySelector('.srch-empty'), count = dlg.querySelector('[data-srch-count]');
-  var root = dlg.getAttribute('data-root'), ext = dlg.getAttribute('data-ext'), home = dlg.getAttribute('data-home');
+  var dlg = document.getElementById('srch'), root = document.documentElement;
+  if (!dlg || typeof dlg.showModal !== 'function' || !window.fetch) return;
+  var $ = function (s) { return dlg.querySelector(s); };
+  var input = $('.srch-in'), list = $('.srch-list'), out = $('.srch-out'), head = $('[data-srch-head]'), say = $('[data-srch-say]'), openers = [].slice.call(document.querySelectorAll('[data-srch-open]'));
+  var file = new URL(dlg.getAttribute('data-idx'), location.href), kinds = [], items = null, failed = false, asked = null, shown = [], active = -1, opener = null, sayT = 0;
 
+  var CLUB = 'نادي التمويل والاستثمار';
+
+  // ---------- المطابقة ----------
+  // تتجاهل التشكيل والكشيدة والهمزات، وتساوي بين التاء المربوطة والهاء وبين الألف المقصورة والياء، و«عبد الله» مثل «عبدالله»
   var norm = function (s) {
-    return String(s || '').toLowerCase()
-      .replace(/[ً-ٰٟـ]/g, '')
-      .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
-      .replace(/[^؀-ۿa-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    return String(s || '').toLowerCase().normalize('NFKD')
+      .replace(/[\u0300-\u036F\u0610-\u061A\u0621\u0640\u064B-\u065F\u0670]/g, '')
+      .replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 0x660; })
+      .replace(/\u0671/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/[\u0649\u06CC]/g, '\u064A').replace(/\u06A9/g, '\u0643').replace(/[\u2019\x27]/g, '')
+      .replace(/[^\u0621-\u064Aa-z0-9]+/g, ' ').replace(/(^| )(\u0639\u0628\u062F )?\u0627\u0644 (?=\S)/g, '$1$2\u0627\u0644').replace(/(^| )\u0639\u0628\u062F \u0627\u0644/g, '$1\u0639\u0628\u062F\u0627\u0644').trim();
   };
-  // «ال» في أول الكلمة ما تلزم: «فعاليه» تلقى «الفعاليات»
-  var stem = function (w) { return w.length > 3 && w.indexOf('ال') === 0 ? w.slice(2) : w; };
-  data.forEach(function (h) { h._t = norm(h.t); h._d = norm(h.d + ' ' + h.k); });
-  var href = function (u) {
-    if (!u) return home;
-    if (u.charAt(0) === '#') return home + u;
-    var i = u.indexOf('#'), p = i < 0 ? u : u.slice(0, i), hash = i < 0 ? '' : u.slice(i);
-    return root + p + ext + hash;
-  };
-  // اختصارات تظهر قبل ما يكتب الزائر شي
-  var START = ['العضويات', 'البرامج والأخبار', 'كم ينمو ريالك؟', 'اختبار المستثمر', 'فريق النادي', 'النشرة'];
-
-  var shown = [], active = -1;
-  var find = function (q) {
-    var words = norm(q).split(' ').filter(Boolean).map(stem);
-    if (!words.length) return START.map(function (t) { return data.filter(function (h) { return h.t === t; })[0]; }).filter(Boolean);
-    var res = [];
-    data.forEach(function (h) {
-      var score = 0;
-      for (var i = 0; i < words.length; i++) {
-        var w = words[i], ti = h._t.indexOf(w);
-        if (ti >= 0) score += (ti === 0 || h._t.charAt(ti - 1) === ' ' || h._t.substr(ti - 2, 2) === 'ال') ? 6 : 4;
-        else if (h._d.indexOf(w) >= 0) score += 1;
-        else return;
-      }
-      if (h.k === 'صفحة') score += 1;
-      res.push({ h: h, s: score });
-    });
-    // كل نوع مع بعضه، والأنواع مرتبة بأعلى نتيجة فيها
-    var best = {};
-    res.forEach(function (r) { best[r.h.k] = Math.max(best[r.h.k] || 0, r.s); });
-    res.sort(function (x, y) { return (best[y.h.k] - best[x.h.k]) || (x.h.k < y.h.k ? -1 : x.h.k > y.h.k ? 1 : 0) || (y.s - x.s); });
-    return res.slice(0, 30).map(function (r) { return r.h; });
-  };
-  var el = function (tag, attrs, kids) {
-    var e = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
-    (kids || []).forEach(function (c) { e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
-    return e;
-  };
-  var render = function () {
-    var q = input.value.trim();
-    shown = find(q); active = shown.length ? 0 : -1;
-    var frag = document.createDocumentFragment(), last = null;
-    shown.forEach(function (h, i) {
-      if (!q && i === 0) frag.appendChild(el('li', { 'class': 'srch-g', role: 'presentation' }, ['اختصارات']));
-      else if (q && h.k !== last) frag.appendChild(el('li', { 'class': 'srch-g', role: 'presentation' }, [h.k]));
-      last = h.k;
-      frag.appendChild(el('li', { role: 'option', id: 'srch-o' + i, 'aria-selected': String(i === active) }, [
-        el('a', { href: href(h.u), tabindex: '-1' }, [el('b', {}, [h.t]), el('span', {}, [h.d])]),
-      ]));
-    });
-    list.textContent = ''; list.appendChild(frag);
-    list.hidden = !shown.length;
-    empty.hidden = !!shown.length;
-    if (!shown.length) {
-      empty.textContent = '';
-      empty.appendChild(document.createTextNode('لا توجد نتائج لكلمة «' + q + '». جرّب كلمة أقصر، أو تصفّح '));
-      empty.appendChild(el('a', { href: href('events') }, ['البرامج والأخبار']));
-      empty.appendChild(document.createTextNode(' و'));
-      empty.appendChild(el('a', { href: href('knowledge') }, ['الأبحاث']));
-      empty.appendChild(document.createTextNode('.'));
+  // بلا أداة التعريف وما يلصق بها: ال، وال، بال، كال، فال، لل. وبالإنجليزي al في أول الأسماء
+  var bare = function (w) { return w.replace(/^\u0627\u0644(?=..)/, '').replace(/^(?:[\u0648\u0628\u0643\u0641]\u0627\u0644|\u0644\u0644)(?=...)/, '').replace(/^al(?=.{4})/, ''); };
+  // أصل تقريبي: بلا علامة الجمع أو التأنيث في آخر الكلمة
+  var stem = function (w) { return w.replace(/(...)(?:\u0627\u062A|\u064A\u0647|\u064A\u0646|\u0648\u0646|\u0647|\u064A|ing|ies|es|s|ed)$/, '$1'); };
+  // كلمات لا تدل على المطلوب: كيف، من، متى، هل، ما، ماذا، اين، وين، وش، في، على، عن، الى، مع، او، هذا، لماذا، ليش، ابي، ابغى، اريد، نادي، بن، بنت، ابن
+  var SKIP = /^(?:.|\u0643\u064A\u0641|\u0645\u0646|\u0645\u062A\u064A|\u0647\u0644|\u0645\u0627|\u0645\u0627\u0630\u0627|\u0627\u064A\u0646|\u0648\u064A\u0646|\u0648\u0634|\u0641\u064A|\u0639\u0644\u064A|\u0639\u0646|\u0627\u0644\u064A|\u0645\u0639|\u0627\u0648|\u0647\u0630\u0627|\u0644\u0645\u0627\u0630\u0627|\u0644\u064A\u0634|\u0627\u0628\u064A|\u0627\u0628\u063A\u064A|\u0627\u0631\u064A\u062F|\u0646\u0627\u062F\u064A|\u0628\u0646|\u0628\u0646\u062A|\u0627\u0628\u0646|\u0627\u062F|how|do|does|can|to|the|an|of|in|on|is|are|what|when|where|who|why|for|and|or|my|me|we|you|your|with|about|club|bin|al|dr|mr|prof)$/;
+  var cut = function (s) { return norm(s).split(' ').filter(Boolean).map(function (w) { return [w, bare(w)]; }); };
+  // درجة كلمة في نص: مطابقة كاملة، ثم أول كلمة، ثم أصلها، ثم داخلها. الأسماء من أول الكلمة فقط، حتى لا تأتي «ربى» بكل «الحربي»
+  var rate = function (q, words, name) {
+    var best = 0;
+    for (var i = 0; i < words.length && best < 10; i++) {
+      var w = words[i][0], b = words[i][1];
+      var s = w === q.w || b === q.b ? 10 : w.indexOf(q.w) === 0 || b.indexOf(q.b) === 0 ? 7 : name ? 0 : q.s !== q.b && b.indexOf(q.s) === 0 ? 4 : q.b.length > 2 && w.indexOf(q.b) > 0 ? 2 : 0;
+      if (s > best) best = s;
     }
-    var n = shown.length, word = n === 1 ? 'نتيجة واحدة' : n === 2 ? 'نتيجتان' : n <= 10 ? n + ' نتائج' : n + ' نتيجة';
-    count.textContent = q ? (n ? word : 'لا نتائج') : '';
+    return best;
+  };
+  var find = function (text) {
+    var all = cut(text), use = all.filter(function (w) { return !SKIP.test(w[1]); });
+    var qs = (use.length ? use : all).map(function (w) { return { w: w[0], b: w[1], s: stem(w[1]) }; }), line = qs.map(function (q) { return q.b; }).join(' ');
+    if (!qs.length) return { hits: items.filter(function (h) { return h.s; }), none: !!text };
+    var full = [], part = [];
+    items.forEach(function (h, i) {
+      var n = 0, sum = 0;
+      qs.forEach(function (q) { var s = Math.max(rate(q, h.T, h.h) * 3, rate(q, h.X, h.h) * (h.h || !h.k ? 3 : 1.5), rate(q, h.D) * 1.2); if (s) n++; sum += s; });
+      if (!n) return;
+      if (!h.k) sum += 5;
+      var at = (' ' + h.L).indexOf(' ' + line); if (at >= 0) sum += qs.length > 1 ? (at ? 12 : 18) : at ? 0 : 6;
+      (n === qs.length ? full : part).push({ h: h, s: sum, n: n, i: i });
+    });
+    var sort = function (a, b) { return b.n - a.n || b.s - a.s || a.i - b.i; }, pick = function (r) { return r.h; };
+    if (full.length) return { hits: full.sort(sort).slice(0, 24).map(pick) };
+    part = part.sort(sort).filter(function (r) { return r.s >= 15; }).slice(0, 6).map(pick);
+    return part.length ? { hits: part, near: true } : { hits: items.filter(function (h) { return h.s; }), none: true };
+  };
+
+  // ---------- العرض ----------
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) { var b = document.createElement('bdi'); b.textContent = text; if (root.lang === 'en' && /[\u0600-\u06FF]/.test(text)) b.lang = 'ar'; e.appendChild(b); } return e; };
+  var href = function (u) { return u.charAt(0) === '#' ? location.pathname + location.search + u : new URL(u, file).href; };
+  var mark = function () {
+    [].forEach.call(list.children, function (o, i) { o.setAttribute('aria-selected', String(i === active)); });
+    if (active < 0) { input.removeAttribute('aria-activedescendant'); return; }
+    input.setAttribute('aria-activedescendant', 'srch-o' + active);
+    list.children[active].scrollIntoView({ block: 'nearest' });
+  };
+  var tell = function (t) { clearTimeout(sayT); sayT = setTimeout(function () { say.textContent = t; }, 400); };
+  var render = function () {
+    var q = input.value.trim(), r = items ? find(q) : { hits: [] };
+    shown = r.hits; active = q && shown.length && !r.none ? 0 : -1;
+    var msg = failed ? 'تعذّر تحميل البحث. تحقّق من الاتصال ثم أعد فتح النافذة.' : !items ? '' : r.none ? 'لا توجد نتائج مطابقة. جرّب كلمة أقصر، أو اختر صفحة من هذه الصفحات:' : r.near ? 'لا توجد نتيجة بكل الكلمات. هذه أقرب النتائج:' : q ? '' : 'صفحات مقترحة';
+    head.textContent = msg; head.hidden = !msg; head.classList.toggle('srch-hb', failed || !!r.none); list.classList.toggle('srch-brief', !q || !!r.none);
+    list.textContent = '';
+    shown.forEach(function (h, i) {
+      var li = el('li'), a = el('a'), d = h.d || kinds[h.k].slice(1);
+      li.id = 'srch-o' + i; li.setAttribute('role', 'option'); a.href = href(h.u); a.tabIndex = -1;
+      a.appendChild(el('b', '', h.t)); a.appendChild(el('span', 'srch-k', kinds[h.k][0])); if (d.length) a.appendChild(el('span', 'srch-d', d.join(' · ')));
+      li.appendChild(a); list.appendChild(li);
+    });
+    list.hidden = !shown.length; input.setAttribute('aria-expanded', String(shown.length > 0)); out.scrollTop = 0;
+    tell(failed || r.none || r.near ? msg : q && items ? 'عدد النتائج: ' + shown.length : '');
     mark();
   };
-  var mark = function () {
-    Array.prototype.forEach.call(list.querySelectorAll('[role="option"]'), function (o, i) { o.setAttribute('aria-selected', String(i === active)); });
-    if (active >= 0) { input.setAttribute('aria-activedescendant', 'srch-o' + active); var el = document.getElementById('srch-o' + active); if (el) el.scrollIntoView({ block: 'nearest' }); }
-    else input.removeAttribute('aria-activedescendant');
+  var load = function () {
+    if (items || asked) return;
+    failed = false;
+    asked = fetch(file).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      kinds = j.kinds; items = j.items;
+      // اسم النادي في وصف كل صفحة، فلا يُحسب إلا للرئيسية (وهي بلا x): «استثمار» تأتي بما يخص الاستثمار
+      items.forEach(function (h) { h.T = cut(h.t); h.X = cut((h.x || []).join(' ')); h.D = cut((h.d || []).concat(kinds[h.k][0]).join(' ').split(h.x ? CLUB : '\n').join(' ')); h.L = h.T.map(function (w) { return w[1]; }).join(' '); });
+    }).catch(function () { failed = true; }).then(function () { asked = null; if (dlg.open) render(); });
   };
-  var opener = null;
-  // أمثلة تنكتب في خانة البحث حرف حرف (Text Type في React Bits): تعلّم الزائر وش يقدر يدوّر عليه، وتوقف أول ما يكتب.
-  // من طلب «تقليل الحركة» تتبدل الأمثلة كاملة كل ثلاث ثوان بدل الكتابة.
-  var EX = ['ورشة الضرائب', 'العضوية الأساسية', 'حازم', 'كم ينمو ريالك', 'النشرة', 'الاستثمار'], base0 = input.getAttribute('placeholder'), typer = null;
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var stopType = function () { clearTimeout(typer); typer = null; input.setAttribute('placeholder', base0); };
-  var startType = function () {
-    var i = 0, j = 0, back = false;
-    var tick = function () {
-      if (!dlg.open || input.value) { stopType(); return; }
-      var w = EX[i % EX.length];
-      if (still) { input.setAttribute('placeholder', 'جرّب: ' + w); i++; typer = setTimeout(tick, 3000); return; }
-      j += back ? -1 : 1;
-      input.setAttribute('placeholder', 'جرّب: ' + w.slice(0, j));
-      if (!back && j === w.length) { back = true; typer = setTimeout(tick, 1500); return; }
-      if (back && j === 0) { back = false; i++; typer = setTimeout(tick, 350); return; }
-      typer = setTimeout(tick, back ? 35 : 85);
-    };
-    typer = setTimeout(tick, 700);
+
+  // ---------- الفتح والإغلاق ----------
+  var open = function (by) {
+    if (dlg.open || document.querySelector('dialog[open]')) return;
+    opener = by || document.activeElement; input.value = ''; say.textContent = '';
+    dlg.showModal(); root.classList.add('srch-on'); load(); render(); input.focus();
   };
-  var open = function () { if (dlg.open) return; opener = document.activeElement; dlg.showModal(); document.documentElement.classList.add('srch-on'); input.value = ''; render(); input.focus(); startType(); };
   var close = function () { if (dlg.open) dlg.close(); };
-  dlg.addEventListener('close', function () { stopType(); document.documentElement.classList.remove('srch-on'); if (opener && opener.focus) opener.focus(); });
-  // الضغط خارج الصندوق يقفل
-  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-srch-open]'), function (b) { b.addEventListener('click', open); });
-  dlg.querySelector('[data-srch-close]').addEventListener('click', close);
-  input.addEventListener('input', function () { if (input.value) stopType(); else if (!typer) startType(); render(); });
-  input.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      if (!shown.length) return;
-      e.preventDefault();
-      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length; mark();
-    } else if (e.key === 'Enter') {
-      if (active >= 0) { e.preventDefault(); var a = document.querySelector('#srch-o' + active + ' a'); if (a) { close(); location.href = a.href; } }
-    }
+  dlg.addEventListener('close', function () { clearTimeout(sayT); root.classList.remove('srch-on'); if (opener && opener !== document.body && opener.focus) opener.focus({ preventScroll: true }); opener = null; });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); }); // الضغط خارج الصندوق
+  $('[data-srch-close]').addEventListener('click', close);
+  openers.forEach(function (b) { b.hidden = false; b.addEventListener('click', function () { open(b); }); });
+  input.addEventListener('input', render);
+
+  // لوحة المفاتيح. الحرف ظ مكان الشرطة المائلة في اللوحة العربية، والحرف ن مكان K، فالاختصاران يعملان باللغتين
+  var isK = function (e) { return (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (/^k$/i.test(e.key) || (e.code === 'KeyK' && !/^[a-z]$/i.test(e.key))); };
+  dlg.addEventListener('keydown', function (e) {
+    e.stopPropagation(); // القائمة التي تحت النافذة تسمع Esc وTab أيضًا
+    if (e.key === 'Escape' || isK(e)) { e.preventDefault(); close(); return; }
+    if (e.target !== input || e.isComposing) return;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && shown.length) {
+      e.preventDefault(); var d = e.key === 'ArrowDown' ? 1 : -1;
+      active = active < 0 ? (d > 0 ? 0 : shown.length - 1) : (active + d + shown.length) % shown.length; mark();
+    } else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) list.children[active].firstChild.click(); }
   });
-  // الرابط داخل نفس الصفحة (مثل #faq) يقفل النافذة قبل القفز
-  list.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
   document.addEventListener('keydown', function (e) {
     var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); dlg.open ? close() : open(); }
-    else if (e.key === '/' && !typing && !dlg.open) { e.preventDefault(); open(); }
+    if (isK(e) || (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '/' || e.key === '\u0638'))) { e.preventDefault(); open(); }
   });
+
+  // ---------- الوصول ----------
+  // نتيجة في صفحة ثانية رابط عادي. ونتيجة في الصفحة نفسها: تنقفل النافذة (والقائمة التي تحتها) ثم ينزل الزائر لمكانها
+  list.addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (a.pathname !== location.pathname || a.search !== location.search) { close(); return; }
+    e.preventDefault(); opener = null; close();
+    var nav = document.getElementById('lx-nav'), menu = document.querySelector('.lx-menu'); if (nav && !nav.hidden && menu) menu.click();
+    if (!a.hash) window.scrollTo(0, 0); else if (a.hash === location.hash) window.dispatchEvent(new Event('hashchange')); else location.hash = a.hash;
+    land(true);
+  });
+  // سؤال شائع: ينفتح جوابه. ومن لوحة المفاتيح ينتقل التركيز للمكان نفسه
+  var land = function (focus) {
+    var t = /^#(?:faq|[pn])-[\w-]+$/.test(location.hash) && document.getElementById(location.hash.slice(1)); if (!t) return;
+    if (t.tagName === 'DETAILS') t.open = true;
+    if (focus !== true) return;
+    t.scrollIntoView();
+    var f = t.querySelector('summary, button'); if (!f) { f = t; t.tabIndex = -1; } f.focus({ preventScroll: true });
+  };
+  land(); window.addEventListener('hashchange', land);
 })();

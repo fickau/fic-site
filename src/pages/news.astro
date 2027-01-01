@@ -5,7 +5,7 @@ import { getCollection } from 'astro:content';
 import { arDate } from '../lib/format';
 import { asset } from '../lib/url';
 const path = Astro.url.pathname;
-const news = (await getCollection('news')).map((e) => e.data).sort((a, b) => +b.date - +a.date);
+const news = (await getCollection('news')).map((e) => ({ ...e.data, id: e.id })).sort((a, b) => +b.date - +a.date);
 ---
 <Base title="الأخبار" description="أخبار نادي التمويل والاستثمار بجامعة الملك عبدالعزيز وإعلاناته.">
   <PageHead text="أخبار النادي" stretched="أخبـــار النـــادي" lead="إعلانات النادي وما يستجد من أنشطته." />
@@ -15,7 +15,7 @@ const news = (await getCollection('news')).map((e) => e.data).sort((a, b) => +b.
       {/* لوحة بلاطات: الأحدث كبير، والباقي صورة أو لون من الهوية (طلب ربى 27 ديسمبر: بلا شكل الجريدة) */}
       <ul class="nw">
         {news.map((n, i) => (
-          <li class={`nw-t c${i % 4}${i === 0 ? ' big' : ''}${n.image ? ' pic' : ''}`}>
+          <li id={`n-${n.id}`} class={`nw-t c${i % 4}${i === 0 ? ' big' : ''}${n.image ? ' pic' : ''}`}>
             {n.image && <img src={asset(n.image, path)} alt="" loading="lazy" width="800" height="600" />}
             <div class="nw-in">
               <p class="nw-d">{arDate(n.date)}</p>

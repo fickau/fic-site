@@ -618,10 +618,10 @@ html.look-luxe .site { --line: var(--lx-ln); }
 
 /* ---------- الرأس ---------- */
 html.look-luxe .lx-head .lang { min-width: 2.75rem; min-height: 2.75rem; padding: 0; display: inline-grid; place-items: center; }
-html.look-luxe .lx-head .lx-mode { width: 2.75rem; height: 2.75rem; padding: 0; display: inline-grid; place-items: center; background: none; border: 1px solid rgba(211, 230, 190, .3); border-radius: 50%; color: #fff; cursor: pointer; }
-html.look-luxe .lx-head .lx-mode:hover { border-color: var(--citrus); color: var(--citrus); }
-html.look-luxe .site .lx-mode[hidden] { display: none; }
-html.look-luxe .lx-mode svg { width: 1.2rem; height: 1.2rem; }
+html.look-luxe .lx-head :is(.lx-mode, .srch-b) { width: 2.75rem; height: 2.75rem; padding: 0; display: inline-grid; place-items: center; background: none; border: 1px solid rgba(211, 230, 190, .3); border-radius: 50%; color: #fff; cursor: pointer; }
+html.look-luxe .lx-head :is(.lx-mode, .srch-b):hover { border-color: var(--citrus); color: var(--citrus); }
+html.look-luxe .site :is(.lx-mode, .srch-b)[hidden] { display: none; }
+html.look-luxe :is(.lx-mode, .srch-b) svg { width: 1.2rem; height: 1.2rem; }
 html.look-luxe .lx-head .mode-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 html.look-luxe .lx-mode .i-sun, html.look-luxe.dm .lx-mode .i-moon { display: none; }
 html.look-luxe.dm .lx-mode .i-sun { display: block; }
@@ -634,7 +634,7 @@ html.look-luxe.lx-locked .site .lx-head { top: 0; }
 html.look-luxe .site .skip, html.look-luxe .site .skip:hover { z-index: 80; color: var(--on-citrus); }
 /* الجوال: القائمة من الشريط السفلي، والرأس سطر واحد نحيف */
 @media (max-width: 720px) {
-  html.look-luxe .lx-menu, html.look-luxe .lx-head.white .lx-bar { display: none; }
+  html.look-luxe .lx-menu, html.look-luxe .lx-head .srch-b, html.look-luxe .lx-head.white .lx-bar { display: none; }
   /* حافة زجاجية: لمعة خفيفة من فوق وظل من تحت */
   html.look-luxe .dock { box-shadow: 0 8px 28px rgba(3, 40, 23, .22), inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -10px 18px -14px rgba(255, 255, 255, .3); }
   html.look-luxe .lx-head, html.look-luxe .lx-head:is(.white, .solid) { padding-block: .5rem; }
