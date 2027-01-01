@@ -715,7 +715,9 @@ html.look-luxe .lx-film .end { margin: 0; text-align: center; }
 
 html.look-luxe .lx-mcs li { perspective: 1400px; }
 html.look-luxe .lx-w { position: relative; transform-style: preserve-3d; }
-html.look-luxe .lx-tap { display: none; margin: 1.5rem 0 0; text-align: center; color: var(--lx-fg2); }
+/* سطر «اضغط على البطاقة» وزر التقديم تحتها يظهران مع الجافاسكربت فقط: بدونه تفاصيل البطاقة ورابطها مفتوحان تحتها أصلًا */
+html.look-luxe .lx-tap { display: none; margin: .25rem 0 0; text-align: center; color: var(--lx-fg2); } html.look-luxe.lx-on .lx-tap { display: block; }
+html.look-luxe .lx-ap { display: none; margin: 1.25rem 0 0; text-align: center; } html.look-luxe.lx-on .lx-ap { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   html.look-luxe { scroll-behavior: smooth; } /* روابط داخل الصفحة تنزل بنعومة */
   /* تدرّج ألوان الصفحة مع النزول ينزل على درجات (src/scripts/luxe.js)، وهذا الانتقال القصير ينعّم ما بينها */
@@ -724,7 +726,6 @@ html.look-luxe .lx-tap { display: none; margin: 1.5rem 0 0; text-align: center; 
   html.look-luxe .site .st-thread li::before { transition: background-color .3s linear; }
   html.look-luxe.lx-fade .site, html.look-luxe.lx-fade :is(.lx-head, .lx-jump, .foot, .dock) { transition: background-color .6s ease, color .6s ease; }
 }
-@media (prefers-reduced-motion: reduce) { html.look-luxe .lx-tap { display: block; } }
 
 /* ---------- الصفحات المشتركة بلغة «فخم» ----------
    واجهة داكنة في الوسط بخط الهوية، ثم أقسام بلا صناديق خلفية يتبدّل لون الصفحة تحتها (luxe.js يضع lx-auto). */
