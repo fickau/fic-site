@@ -53,6 +53,8 @@ html .site .srch-in:focus-visible { outline: none; }
   @keyframes srch-bg { from { opacity: 0; } }
 }
 html.srch-on { overflow: hidden; }
+/* كلمة ولي العهد: تقف تحت الرأس الثابت لما يوصلها رابط البحث */
+#leader { scroll-margin-top: var(--lx-headh, 4.25rem); }
 /* المكان الذي وصل له الزائر من نتيجة البحث: خبر أو شخص (بإطار)، أو سؤال */
 .site :is(.nw-t, .lx-people > li, .uc-r > li, .fq details) { scroll-margin-block: 9rem; }
 .site :is(.nw-t, .lx-people > li, .uc-r > li):target:not(:focus-within) { outline: 3px solid var(--citrus); outline-offset: 6px; }
