@@ -13,7 +13,7 @@ export const tally = (...pages) => { const all = pages.flatMap(list); return all
 export const needPages = () => Object.keys(S.needs ?? {}).filter((p) => list(p).length && S.map.pages[p]);
 
 // ---------- البطاقة ----------
-let box = null, sig = '', asked = true; const shut1 = new Map(); // انطوت لأنه بدأ يشتغل: ترجع مفتوحة المرة الجاية. طواها بيده: تبقى مطوية على جهازه لين يتغيّر المطلوب
+let box = null, sig = '', asked = true, wide1 = false; const shut1 = new Map(); // انطوت لأنه بدأ يشتغل: ترجع مفتوحة المرة الجاية. طواها بيده: تبقى مطوية على جهازه لين يتغيّر المطلوب
 const key = (p = S.page) => hash(list(p).map((x) => x.t).join('|')), held = () => keep.get('need-shut')?.[S.page] === key(), hold = (on1) => { const { [S.page]: _, ...o } = keep.get('need-shut') ?? {}; keep.set('need-shut', on1 ? { ...o, [S.page]: key() } : o); };
 const isOpen = () => !!S.page && asked && list().length > 0 && !(shut1.get(S.page) ?? (held() || !left().length));
 export function fold(on1 = false, hand = false) { if (on1) asked = true; const was = isOpen(); if (!list().length) return; if (on1 || hand) hold(!on1); if (was === on1 && isOpen() === on1) return; shut1.set(S.page, !on1); draw(); redraw(); emit(on1 ? 'needs:open' : 'needs:shut'); if (on1) box.querySelector('.st-need-h').focus({ preventScroll: true }); }
@@ -49,7 +49,7 @@ function draw() {
   const line = (x, i) => h('li', { class: x.v ? 'on' : null }, h('label', { class: 'st-need-c' }, h('input', { type: 'checkbox', checked: x.v, 'data-k': 'c' + i, 'aria-label': `خلصنا: ${x.t}`, onchange: (e) => tick(x, e.target.checked) }), h('i', { 'aria-hidden': 'true' })), h('button', { type: 'button', 'data-k': 't' + i, onclick: () => visit(x) }, h('span', { text: x.t }), x.v && x.by ? h('small', { text: `${x.by === S.me.id ? 'علّمتها أنت' : `الصح من ${who(x.by)}`} · ${ago(x.at)}` }) : ''));
   box.replaceChildren(h('div', { class: 'st-need-in' }, kids(
     h('h2', {}, h('button', { type: 'button', class: 'st-need-h', 'aria-expanded': 'true', 'data-k': 'h', onclick: () => fold(false, true) }, h('b', { text: `المطلوب منكم، آخر موعد ${DUE}` }), h('span', { class: 'n', text: tally(S.page) }), icon(UP))),
-    h('p', { text: rest ? 'اضغط السطر يوديك لمكانه. ولما تخلصه، علّم عليه.' : 'كلها عليها صح. كمّل المراحل قبل ما ترسلها.' }), h('ul', {}, l.map(line)),
+    h('p', { text: rest ? 'اضغط السطر يوديك لمكانه. ولما تخلصه، علّم عليه.' : 'كلها عليها صح. كمّل المراحل قبل ما ترسلها.' }), h('ul', {}, (wide1 ? l : l.slice(0, 5)).map(line)), l.length > 5 && !wide1 && h('button', { type: 'button', class: 'st-more-b', 'data-k': 'w', onclick: () => { wide1 = true; sig = ''; draw(); } }, `والباقي (${l.length - 5})`),
     h('div', { class: 'st-need-f' }, kids(h('button', { type: 'button', class: 'st-chip', 'data-k': 's', onclick: () => standards() }, stageSay()), leads() && h('button', { type: 'button', class: 'st-chip', 'data-k': 'r', onclick: () => standards(true) }, RULE.pick.find((x) => x.v === S.rule)?.short ?? 'أنت وفريقك'), !!others.length && h('button', { type: 'button', class: 'st-chip', 'data-k': 'o', onclick: () => elsewhere(others) }, `باقي صفحاتك (${others.length})`))))));
   if (at) box.querySelector(`[data-k="${at}"]`)?.focus({ preventScroll: true }); size();
 }

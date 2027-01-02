@@ -63,7 +63,7 @@ export function readNeeds(text) {
     (out[m[1]] ??= []).push(...[...m[2].matchAll(/"((?:[^"\\]|\\.)*)"|'([^']*)'/g)].map((x) => (x[1]?.replace(/\\(.)/g, '$1') ?? x[2]).trim()));
   } return Object.keys(out).length ? out : null;
 }
-const BADNEED = { page: () => 'ما فيه صفحة بهذا الاسم', many: (e) => (e.page ? 'أكثر من 5 أسطر' : 'القائمة أطول من اللي تاخذه'), long: () => 'السطر طويل، اختصره', empty: () => 'فيه سطر فاضي', used: () => 'السطر مكرر' };
+const BADNEED = { page: () => 'ما فيه صفحة بهذا الاسم', many: (e) => (e.page ? 'أكثر من 40 سطر' : 'القائمة أطول من اللي تاخذه'), long: () => 'السطر طويل، اختصره', empty: () => 'فيه سطر فاضي', used: () => 'السطر مكرر' };
 const needErr = (e) => `المطلوب${e.page ? ` من «${S.map.pages[e.page] ? nameOf(e.page) : e.page}»` : ''}${e.i !== undefined ? `، السطر ${e.i + 1}` : ''}: ${BADNEED[e.why]?.(e) ?? 'فيه شي ناقص'}. ما انحفظ شي.`;
 function asksSheet() {
   const box = h('textarea', { class: 'st-in', rows: '8', 'aria-label': 'الأسئلة', placeholder: 'الصق القائمة هنا' }), say = h('p', { class: 'st-err', role: 'alert' });
