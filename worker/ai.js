@@ -103,7 +103,8 @@ export function readAi(raw, parts, task, known, { english = task === 'en', only 
     if (!look.words) edits = []; // طلب شكل: الكلام يبقى مثل ما هو
     const say = (x, p) => { x.say = sayLook('text', `${p.label === 'زر' ? 'الزر ' : ''}${short(p.text)}`, x.now, p.st); };
     if (!look.small) for (const x of styles) { const p = parts.find((y) => y.n === x.n); if (p && x.now.s < (p.st?.s ?? 100)) { delete x.now.s; delete x.was.s; say(x, p); } } // ما طلب تصغير، والكلام الأصغر أصعب
-    styles.splice(0, 99, ...styles.filter((x) => Object.keys(x.now).length)); if (!styles.length) out.notes.push({ n: null, text: 'ما لقيت شي يفرق في شكلها. قل لي وش تبي يتغيّر: اللون أو الحجم أو الصورة.' });
+    let gone = false; for (const x of styles) if (x.now.off || x.now.o) { gone = true; delete x.now.off; delete x.now.o; const p = parts.find((y) => y.n === x.n); if (p) say(x, p); } // الشيل والنقل ما يقررهم النموذج: يا نفهمهم حنا أو يضغط على اللي يقصده
+    styles.splice(0, 99, ...styles.filter((x) => Object.keys(x.now).length)); if (gone) out.notes.push({ n: null, text: 'للشيل والنقل: اضغط على اللي تقصده نفسه، ثم قلها مرة ثانية.' }); else if (!styles.length) out.notes.push({ n: null, text: 'ما لقيت شي يفرق في شكلها. قل لي وش تبي يتغيّر: اللون أو الحجم أو الصورة.' });
     const g = styles.find((x) => x.n === 'b')?.now.bg ?? look.bg; if (g) for (const x of styles) { const p = x.now.c && parts.find((y) => y.n === x.n); if (!p) continue; const v = readable(x.now.c, hexOf(g, false, true), /^عنوان/.test(p.label)); if (!v.ok) { x.now.c = v.best; say(x, p); } } // لون ما ينقرا على الخلفية: أقرب لون ينقرا
   }
   if (out.ask) { edits = []; order = null; add = []; styles.length = 0; } // ناقصته معلومة: السؤال قبل أي كتابة
