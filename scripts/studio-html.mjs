@@ -231,11 +231,11 @@ for (const [file, page] of files) {
   // ——— الصور ———
   for (const t of P.images ?? []) {
     const hit = im.filter((m) => m.design && m.key === srcKey(t.src)), d = await sizeOf(t.now); if (!hit.length || !d) { miss('صورة ما عاد لها مكان'); lost.push(aid.image(page, t.src)); continue; }
-    for (const m of hit) { m.key = srcKey(t.now); setAttr(m.node, 'src', fileUrl(t.now, page)); setAttr(m.node, 'srcset', null); setAttr(m.node, 'width', d[0]); setAttr(m.node, 'height', d[1]); if (t.alt !== undefined) setAttr(m.node, 'alt', t.alt); }
+    for (const m of hit) { m.orig ??= m.key; m.key = srcKey(t.now); setAttr(m.node, 'src', fileUrl(t.now, page)); setAttr(m.node, 'srcset', null); setAttr(m.node, 'width', d[0]); setAttr(m.node, 'height', d[1]); if (t.alt !== undefined) setAttr(m.node, 'alt', t.alt); }
     all(main, (n) => T.attr(n, 'data-lb') !== null && srcKey(T.attr(n, 'href')) === srcKey(t.src)).forEach((n) => setAttr(n, 'href', fileUrl(t.now, page)));
   }
   const css = [];
-  (P.pos ?? []).forEach((t, i) => { const hit = im.filter((m) => m.key === srcKey(t.src)); if (!hit.length) return miss('مكان صورة ما عاد موجود'); hit.forEach((m) => setAttr(m.node, 'data-pos', i)); css.push(`.site img[data-pos="${i}"]{object-position:${+t.x}% ${+t.y}%}@media(max-width:699px){.site img[data-pos="${i}"]{object-position:${+(t.mx ?? t.x)}% ${+(t.my ?? t.y)}%}}`); });
+  (P.pos ?? []).forEach((t, i) => { const hit = im.filter((m) => [m.key, m.orig].includes(srcKey(t.src))); /* الاسم الأصلي يكفي حتى لو الصورة تبدّلت */ if (!hit.length) return miss('مكان صورة ما عاد موجود'); hit.forEach((m) => setAttr(m.node, 'data-pos', i)); css.push(`.site img[data-pos="${i}"]{object-position:${+t.x}% ${+t.y}%}@media(max-width:699px){.site img[data-pos="${i}"]{object-position:${+(t.mx ?? t.x)}% ${+(t.my ?? t.y)}%}}`); });
 
   // ——— الترتيب: كل مجموعة إخوان تتبدّل داخل خاناتها. والسكربت اللي بينهم يروح بعد آخرهم، فما يشتغل قبل قسمه ———
   const shuffle = (kids, order, slot) => {
