@@ -1,8 +1,9 @@
 // القائد وأصحاب الموقع: خريطة الموقع بالألوان، والروابط الخاصة ورسالة البداية، وقاعدة النشر، وقفل الإطلاق وفحصه الأخير، وملف التسليم.
 // ومعها اللي للكل داخل «المزيد»: «خل أحد يشوفها» و«اسأل».
-import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh } from './core.js';
+import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet } from './core.js';
+import { newCard, dropCard, hasCards } from './order.js';
 import { DEPTS, deptOfPage } from '../../lib/studio-depts.js';
-import { btn, kids, count, copy, ago, who, waButton, checks, screens, probe, openMarks, LAST } from './marks.js';
+import { btn, kids, count, copy, ago, who, from, waButton, checks, screens, asked, probe, openMarks, openList, lookAgain, LAST } from './marks.js';
 import { visit, saveFile } from './ai.js';
 import { act, boss, leadOf, sentSheet } from './team.js';
 
@@ -11,7 +12,7 @@ const SAYS = { done: 'خلصوها', work: 'شغّالين عليها', new: 'م
 
 // ---------- خريطة الموقع (9، 26) ----------
 function siteMap() {
-  const open = (d) => [...new Set([...DEPTS[d].pages, ...Object.keys(S.map.pages).filter((p) => deptOfPage(p) === d && !DEPTS[d].under.some((u) => p.startsWith(u)))])].filter((p) => S.map.pages[p]), all = Object.keys(DEPTS).flatMap(open), done = all.filter((p) => S.pages[p]?.state === 'done').length;
+  const open = mainPages, all = Object.keys(DEPTS).flatMap(open), done = all.filter((p) => S.pages[p]?.state === 'done').length;
   const tile = (p) => { const st = S.pages[p]?.state ?? 'new', notes = S.notes.filter((n) => !n.done && n.page === p).length, w = S.batches.filter((b) => b.state === 'wait' && b.page === p).length;
     return h('button', { type: 'button', class: 'st-tile', 'data-state': st, 'data-page': p, onclick: () => { s.close(); go(p); } }, h('b', {}, nameOf(p)), h('small', {}, [SAYS[st], w && `${count(w, 'إرسال', 'إرسالين', 'إرسالات')} بالانتظار`, notes && count(notes, 'ملاحظة', 'ملاحظتين', 'ملاحظات')].filter(Boolean).join(' · '))); };
   const s = sheet({ title: 'خريطة الموقع', cls: 'full st-long', body: kids(
@@ -60,21 +61,39 @@ function asksSheet() {
 }
 
 // ---------- قفل الإطلاق وآخر مرور (37) ----------
+/** كل صفحات القوائم (بلا اللي تحتها) */
+const mainPages = (d) => [...new Set([...DEPTS[d].pages, ...Object.keys(S.map.pages).filter((p) => deptOfPage(p) === d && !DEPTS[d].under.some((u) => p.startsWith(u)))])].filter((p) => S.map.pages[p]);
+/** وش باقي قبل الإطلاق: أسئلة بلا جواب، وإرسال ينتظر، وشغل ما انتشر، وصفحات ما خلصت. كل سطر يودّي لمكانه */
+function left() {
+  const open = new Map(); for (const x of S.ask ?? []) if (!S.asks?.[x.id]) open.set(x.page, (open.get(x.page) ?? 0) + 1);
+  const name = (p) => (p === '*' ? 'القائمة وآخر الصفحة' : nameOf(p)), jump = (p) => go(p === '*' ? 'index' : p), edits = (n) => count(n, 'تغيير', 'تغييرين', 'تغييرات');
+  return [
+    { id: 'asks', title: 'أسئلة بلا جواب', n: [...open.values()].reduce((a, b) => a + b, 0), say: (n) => count(n, 'سؤال بلا جواب', 'سؤالين بلا جواب', 'أسئلة بلا جواب').replace('جواب واحد', 'جواب'), rows: [...open].map(([p, n]) => [name(p), count(n, 'سؤال', 'سؤالين', 'أسئلة'), async () => { if (await go(p)) { await lookAgain(); openList(); } }]) },
+    { id: 'waits', title: 'إرسال ينتظر اعتماد', rows: S.batches.filter((x) => x.state === 'wait').map((x) => [name(x.page), `${edits(x.n)} ${from(x.by)}`, async () => { const a = x.edits?.[0]?.aid; if (await go(x.page, a) && a) openMarks(a); }]), say: (n) => `${count(n, 'إرسال', 'إرسالين', 'إرسالات')} بانتظار اعتماد` },
+    { id: 'unsent', title: 'شغل ما انتشر', rows: (S.unsent ?? []).map((x) => [name(x.page), `${edits(x.n)} ${x.by === S.me.id ? 'عندك' : `عند ${who(x.by)}`}`, () => jump(x.page)]), n: (S.unsent ?? []).reduce((a, x) => a + x.n, 0), say: (n) => `${edits(n)} ما انتشرت` },
+    { id: 'open', title: 'صفحات ما انقال عنها «خلصت»', rows: Object.keys(DEPTS).flatMap(mainPages).filter((p) => S.pages[p]?.state !== 'done').map((p) => [name(p), SAYS[S.pages[p]?.state ?? 'new'], () => jump(p)]), say: (n) => `${count(n, 'صفحة', 'صفحتين', 'صفحات')} ما خلصت` },
+  ].map((x) => ({ ...x, n: x.n ?? x.rows.length })).filter((x) => x.n);
+}
+const leftList = (l) => h('div', { class: 'st-list' }, l.map((x) => h('details', { class: 'st-found', 'data-left': x.id }, h('summary', {}, h('b', {}, x.title), h('small', {}, String(x.n))), x.rows.map(([t, d, run]) => h('button', { type: 'button', class: 'st-item', onclick: run }, h('span', {}, t), h('small', {}, d))))));
+const leftSay = (l) => (l.length ? `باقي قبل الإطلاق: ${l.map((x) => x.say(x.n)).join('، ')}.` : 'ولا شي ينتظر من الفريق.');
+const reopen = { label: 'افتح التعديل', run: async () => !!(await act('freeze', { on: false }, 'انفتح التعديل للكل.')) };
 let walk = 0;
-function launch() {
-  if (S.frozen) return sheet({ title: 'التعديل موقوف', body: kids(h('p', {}, `موقوف من ${ago(S.frozen.at)}. الملاحظات والأسئلة شغّالة.`)), actions: [{ label: 'افتح التعديل', kind: 'main', run: async () => !!(await act('freeze', { on: false }, 'انفتح التعديل للكل.')) }, { label: 'مر على الصفحات مرة ثانية', run: () => { lastPass(); return false; } }] });
-  sheet({ title: 'قفل الإطلاق', body: kids(h('p', {}, 'يوقف التعديل على الموقع كله، ويمر على كل الصفحات مرة أخيرة ويعطيك اللي لقاه.'), h('p', { class: 'st-why' }, 'شغل الفريق اللي ما انتشر يبقى محفوظ، وتقدر تفتح التعديل متى ما بغيت.')), actions: [{ label: 'اقفل وابدأ المرور', kind: 'warn', run: async () => { if (await act('freeze', { on: true })) lastPass(); return false; } }, { label: 'مو الحين', run: () => {} }] });
+async function launch() {
+  if (S.frozen) return sheet({ title: 'التعديل موقوف', body: kids(h('p', {}, `موقوف من ${ago(S.frozen.at)}. الملاحظات والأسئلة شغّالة.`)), actions: [{ ...reopen, kind: 'main' }, { label: 'مر على الصفحات مرة ثانية', run: () => { lastPass(); return false; } }] });
+  await refresh().catch(() => {}); const l = left();
+  sheet({ title: 'قفل الإطلاق', body: kids(h('p', {}, 'يوقف التعديل على الموقع كله، ويمر على كل الصفحات مرة أخيرة ويعطيك اللي لقاه.'), h('p', { class: 'st-q' }, leftSay(l)), leftList(l), h('p', { class: 'st-why' }, 'شغل الفريق اللي ما انتشر يبقى محفوظ، وتقدر تفتح التعديل متى ما بغيت.')), actions: [{ label: 'اقفل وابدأ المرور', kind: 'warn', run: async () => { if (await act('freeze', { on: true })) lastPass(); return false; } }, { label: 'مو الحين', run: () => {} }] });
 }
 async function lastPass(pages = allMine()) {
-  const my = ++walk, now = h('p', { class: 'st-why', role: 'status' }), bar = h('progress', { max: String(pages.length), value: '0', 'aria-label': 'المرور على الصفحات' }), out = h('div', { class: 'st-list' });
-  sheet({ title: 'آخر مرور على الموقع', cls: 'full st-long', body: kids(now, bar, out), onclose: () => { walk++; } }); const all = [];
+  const my = ++walk, now = h('p', { class: 'st-why', role: 'status' }), bar = h('progress', { max: String(pages.length), value: '0', 'aria-label': 'المرور على الصفحات' }), l = left(), out = h('div', { class: 'st-list' });
+  sheet({ title: 'آخر مرور على الموقع', cls: 'full st-long', body: kids(h('p', { class: 'st-q' }, leftSay(l)), leftList(l), now, bar, out), actions: S.frozen ? [reopen] : [], onclose: () => { walk++; } }); let n = 0;
   for (const [i, page] of pages.entries()) {
-    now.textContent = `${nameOf(page)}، ${i + 1} من ${pages.length}`; let list = null;
-    try { list = await probe(page, async (L, f) => [...(await checks(L)), ...(await screens(L, f))]); } catch { /* تنكتب تحت إنها ما انفتحت */ }
-    if (my !== walk) return; bar.value = i + 1; if (list && !list.length) continue; all.push(...(list ?? []).map((m) => ({ ...m, page })));
+    now.textContent = `أمر على الصفحات: ${nameOf(page)}، ${i + 1} من ${pages.length}`; let list = null;
+    // سؤال قالوا «إيه» وكلامه باقي مثل ما هو يطلع هنا. واللي بلا جواب محسوب فوق
+    try { list = await probe(page, async (L, f) => [...asked(L).filter((m) => S.asks?.[m.id]?.v === 'yes'), ...(await checks(L)), ...(await screens(L, f))]); } catch { /* تنكتب تحت إنها ما انفتحت */ }
+    if (my !== walk) return; bar.value = i + 1; if (list && !list.length) continue; n += list?.length ?? 0;
     out.append(h('details', { class: 'st-found', 'data-page': page }, h('summary', {}, h('b', {}, nameOf(page)), h('small', {}, list ? count(list.length, 'سؤال', 'سؤالين', 'أسئلة') : 'ما انفتحت معي')), (list ?? []).map((m) => h('button', { type: 'button', class: 'st-item', onclick: async () => { await go(page, m.aid); openMarks(m.aid); } }, h('span', {}, m.q), (m.spot || m.why) && h('small', {}, m.spot || m.why)))));
   }
-  now.textContent = `مريت على ${count(pages.length, 'صفحة', 'صفحتين', 'صفحات')}، وطلع عندي ${all.length ? count(all.length, 'سؤال', 'سؤالين', 'أسئلة') : 'ولا سؤال'}.`; out.append(h('p', { class: 'st-last' }, LAST));
+  now.textContent = `مريت على ${count(pages.length, 'صفحة', 'صفحتين', 'صفحات')}، وطلع في كلامها وشكلها ${n ? count(n, 'سؤال', 'سؤالين', 'أسئلة') : 'ولا سؤال'}.`; out.append(h('p', { class: 'st-last' }, LAST));
 }
 async function handover() { try { const j = await api('handover'); saveFile('ملف تسليم الموقع.md', j.text); sheet({ title: 'ملف التسليم', body: kids(h('p', {}, 'نزل في جهازك. فيه مين ماسك وش، ووين وصلت كل صفحة، والقرارات، وكيف يتعدّل الموقع.'), h('div', { class: 'st-acts' }, btn('انسخه', () => copy(j.text), 'main'))) }); } catch (e) { toast(why(e)); } }
 
@@ -83,7 +102,7 @@ function someone() {
   const page = S.page, got = S.friends.filter((f) => f.page === page).flatMap((f) => f.answers ?? []), hold = h('div', { class: 'st-acts' });
   hold.append(btn('سوّ رابط لصديق', async (e) => { e.target.disabled = true; try { const { f } = await api('friend', { page }), url = `${location.origin}/look#f=${f}`, text = `شوف هذي الصفحة وقل لي وش فهمت منها، دقيقة وحدة بس:\n${url}`; hold.replaceChildren(waButton('أرسله واتساب', text), btn('انسخ الرابط', () => copy(url))); } catch (x) { toast(why(x)); e.target.disabled = false; } }, 'main'));
   sheet({ title: 'خل أحد يشوفها', body: kids(
-    h('section', { class: 'st-step' }, h('h3', {}, 'صديق ما يعرف الموقع'), h('p', { class: 'st-why' }, 'يفتحها من جواله، ويكتب وش فهم منها، ويضغط على المكان اللي ضاع فيه. والرابط يوقف بعد أسبوعين.'), hold),
+    h('section', { class: 'st-step' }, h('h3', {}, 'صديق ما يعرف الموقع'), h('p', { class: 'st-why' }, 'يشوفها مثل ما تشوفها أنت الحين، ومعها تعديلك اللي ما نشرته. يكتب وش فهم منها، ويضغط على المكان اللي ضاع فيه. والرابط يوقف بعد أسبوعين.'), hold),
     h('section', { class: 'st-step' }, h('h3', {}, 'أو الـAI كأنه زائر'), h('div', { class: 'st-acts' }, btn('طالب مستجد', () => visit('new')), btn('شركة', () => visit('company')), btn('خريج', () => visit('alumni')))),
     got.length && h('section', { class: 'st-step' }, h('h3', {}, 'وش فهموا منها'), h('div', { class: 'st-thread' }, got.map((a) => h('p', {}, h('small', {}, `${a.who || 'زائر'} · ${ago(a.at)}${a.marks?.length ? ` · ${count(a.marks.length, 'مكان', 'مكانين', 'أماكن')} ما كانت واضحة` : ''}`), a.answer || '—')))),
   ) });
@@ -93,6 +112,8 @@ function someone() {
 const FAQ = [
   ['كيف أغيّر كلام؟', 'اضغط عليه واكتب. ينحفظ لحاله.'], ['وين راح تعديلي؟', 'محفوظ لك. يبان للزوار بعد ما تضغط «انشر».'], ['كيف أرجّع تعديل؟', 'اضغط على المكان، ثم «رجّعه».'], ['كيف أرجّع الصفحة مثل أمس؟', '«المزيد»، ثم «نسخ الصفحة»، واختر اليوم.'],
   ['متى يبان اللي نشرته؟', 'لك على طول، وللزوار خلال 10 دقايق تقريبًا.'], ['المكان مقفول، وش أسوي؟', 'قائدك اعتمده. اضغط عليه واختر «اطلب فتحه».'], ['كيف أبدّل صورة؟', 'اضغط على الصورة واختر وحدة من جوالك.'], ['كيف أرتّب الصفحة؟', 'اضغط مطوّل على القسم واسحبه، أو «المزيد» ثم «رتّب».'],
+  ['كيف أضيف خبر؟', 'من هنا، أو اضغط على أي خبر ثم «زد مثلها».', ['زد خبر', () => newCard('news'), () => hasCards('news')]], ['كيف أحذف خبر؟', 'كل خبر عليه «شيلها»، وترجع لو ندمت.', ['شيل خبر', () => dropCard('news'), () => hasCards('news')]],
+  ['كيف أضيف فعالية؟', 'من هنا، أو اضغط على أي فعالية ثم «زد مثلها».', ['زد فعالية', () => newCard('events'), () => hasCards('events')]], ['كيف أضيف صورة؟', 'من هنا، أو اضغط على أي صورة ثم «زد مثلها».', ['زد صورة', () => newCard('photos'), () => hasCards('photos')]],
   ['أبي قسم جديد', 'اضغط «+» بين قسمين واختر نوعه.'], ['ما عندي وقت أكمّل', 'اضغط على المكان، ثم «أرسلها لواحد»، واختر «كمّلها عني».'], ['كيف يساعدني الـAI؟', 'اضغط على المكان، ثم «للـAI». الصقه في الـAI حقك، والصق رده هنا.'], ['أحد ثاني يشوف شغلي؟', 'لا، لين تنشر. ولو تبي قسمك يشوفه وأنت تكتب: «المزيد»، ثم «نشتغل عليها سوا».'],
   ['العلامة الخضراء على الصفحة وش هي؟', 'سؤال أو ملاحظة أو تغيير. اضغطها. ولو هي سؤال وما فيها مشكلة اختر «لا، خلها».'], ['رابطي ضاع', 'افتحه من الواتساب. ولو ما لقيته قائدك يسوي لك واحد جديد.'],
 ];
@@ -100,8 +121,8 @@ const plain = (s) => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/
 function askMe() {
   const box = h('input', { class: 'st-in', type: 'search', 'aria-label': 'سؤالك', placeholder: 'اكتب سؤالك', oninput: () => draw() }), list = h('div', { class: 'st-faq' }), lead = leadOf();
   const send = async () => { const text = box.value.trim(); if (!text) { box.focus(); return toast('اكتب سؤالك فوق أول.'); } const aid = `p:${S.page}`; if (await act('note', { page: S.page, aid, text, ...(lead && { to: lead.id }) })) sentSheet(lead?.id, text, aid, 'وصل سؤالك'); };
-  const draw = () => { const words = plain(box.value).split(/\s+/).filter((w) => w.length > 2).map((w) => w.replace(/^(ال|كيف|وش|ابي|ليش)/, '')).filter((w) => w.length > 1), hit = FAQ.map((f) => [f, words.filter((w) => plain(f.join(' ')).includes(w)).length]).filter(([, n]) => !words.length || n).sort((a, b) => b[1] - a[1]);
-    list.replaceChildren(...hit.map(([[q, a]], i) => h('details', { open: words.length > 0 && i === 0 }, h('summary', {}, q), h('p', {}, a))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
+  const draw = () => { const words = plain(box.value).split(/\s+/).filter((w) => w.length > 2).map((w) => w.replace(/^(ال|كيف|وش|ابي|ليش)/, '')).filter((w) => w.length > 1), hit = FAQ.filter((f) => !f[2] || f[2][2]()).map((f) => [f, words.filter((w) => plain(f[0] + ' ' + f[1]).includes(w)).length]).filter(([, n]) => !words.length || n).sort((a, b) => b[1] - a[1]);
+    list.replaceChildren(...hit.map(([[q, a, b]], i) => h('details', { open: words.length > 0 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); b[1](); }, 'main'))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
   draw(); sheet({ title: 'اسأل', body: kids(box, list) });
 }
 

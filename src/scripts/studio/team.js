@@ -1,7 +1,8 @@
 // الشغل سوا: ملاحظة على المكان ورد عليها وواتساب، ومين هنا الحين ومؤشره، واللي تغيّر وقديمه، واعتماد وقفل، ووش صار وأنت غايب، ورجوع لأي يوم.
 // الأسماء تجي بلا فعل («تغيير من فلان»)، لأننا ما نعرف نخاطب كل واحد كيف.
-import { S, api, on, h, keep, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, send, refresh, redraw, resolve, currentLayer, nameOf, selected } from './core.js';
-import { setMarks, openMarks, btn, kids, who, count, ago, dayKey, dayName, clock, placeName, placeLink, pageOf, waButton } from './marks.js';
+import { S, api, on, h, keep, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, send, refresh, redraw, resolve, currentLayer, nameOf, icon, select, selected, mineDrafts } from './core.js';
+import { changed } from './change.js';
+import { setMarks, openMarks, btn, kids, who, from, count, ago, placeName, placeLink, pageOf, waButton } from './marks.js';
 
 export const boss = () => S.me?.role === 'lead' || S.me?.role === 'owner';
 const others = () => S.members.filter((m) => m.id !== S.me.id && m.on !== false);
@@ -11,7 +12,6 @@ export const leadOf = () => { const on1 = others(); return on1.find((m) => m.rol
 export async function act(path, body, said) { try { const j = await api(path, body); await refresh(); if (said) toast(said); return j ?? true; } catch (e) { toast(why(e)); return false; } }
 
 // ---------- أرسلها لواحد (13، 24، 29، 32، 57) ----------
-const names = (ids) => ids.map(who).join(' و');
 function sendTo(r) {
   let to = null; const say = h('p', { class: 'st-err', role: 'alert' }), box = h('textarea', { class: 'st-in', rows: '3', 'aria-label': 'الملاحظة', placeholder: 'اكتب ملاحظتك' });
   const fill = () => { if (!/^كمّلها عني/.test(box.value)) box.value = `كمّلها عني${box.value.trim() ? '، ' + box.value.trim() : '، باقي فيها: '}`; box.focus(); };
@@ -29,35 +29,42 @@ function sendTo(r) {
 export const sentSheet = (to, text, aid, title = 'وصلت على الصفحة') => sheet({ title, body: kids(h('p', {}, to ? `${who(to)} بيلقاها على المكان نفسه.` : 'القسم كله بيلقاها على المكان نفسه.'), waButton('أرسلها واتساب', waText(text, aid))) });
 const waText = (text, aid) => `${text}\n\nصفحة ${nameOf(pageOf(aid))}، المكان: ${placeName(aid)}\n${placeLink(aid)}`;
 
+// ملاحظة أو طلب فتح أو رد لي وما شفته. يتعلّم عليه «انشاف» أول ما ينفتح على مكانه
+const noteKey = (n) => `${n.id}:${n.replies?.length ?? 0}`, lastBy = (n) => n.replies?.at(-1)?.by ?? n.by;
+const unread = () => { const seen1 = keep.get('notes') ?? []; return S.notes.filter((n) => !n.done && lastBy(n) !== S.me.id && (n.kind === 'open' ? boss() : forMe(n)) && !seen1.includes(noteKey(n))); };
+const read = (n) => { const k = noteKey(n), l = keep.get('notes') ?? []; if (!l.includes(k)) { keep.set('notes', [...l, k].slice(-300)); setTimeout(redraw); } };
+const openNote = async (n) => { await go(n.page, n.aid); openMarks(n.aid); read(n); };
 const forMe = (n) => !n.to || n.to === S.me.id || n.by === S.me.id;
 function noteMark(n) {
-  if (n.kind === 'open') return !boss() && n.by !== S.me.id ? null : { id: 'note:' + n.id, aid: n.aid, face: '…', q: `${who(n.by)}: افتح لي هذا المكان`, why: n.text, acts: boss() ? [
+  if (n.kind === 'open') return !boss() && n.by !== S.me.id ? null : { id: 'note:' + n.id, aid: n.aid, face: '…', q: `${who(n.by)}: افتح لي هذا المكان`, why: n.text, body: () => { read(n); return null; }, acts: boss() ? [
     { label: 'افتحه', kind: 'main', run: async (close) => { if (await act('lock', { aid: n.aid, on: false }, 'انفتح.')) { close(); api('notedone', { id: n.id }).then(refresh, () => {}); } } }, { label: 'خله مقفول', run: async (close) => { if (await act('notedone', { id: n.id })) close(); } }] : [] };
   const box = h('textarea', { class: 'st-in', rows: '2', 'aria-label': 'ردك', placeholder: 'اكتب ردك' }), last = n.replies?.at(-1);
-  return { id: `note:${n.id}:${n.replies?.length ?? 0}`, aid: n.aid, face: '…', q: n.text, why: `${n.by === S.me.id ? 'منك' : `من ${who(n.by)}`}${n.to ? (n.to === S.me.id ? ' لك' : ` لـ${who(n.to)}`) : ''} · ${ago(n.at)}`,
-    body: (close) => h('div', { class: 'st-thread' }, (n.replies ?? []).map((x) => h('p', {}, h('small', {}, `${who(x.by)} · ${ago(x.at)}`), x.text)), box, h('div', { class: 'st-acts' },
-      btn('رد', async () => { const text = box.value.trim(); if (!text) return box.focus(); if (await act('note', { page: n.page, aid: n.aid, reply: n.id, text })) sentSheet(n.by === S.me.id ? n.to : n.by, text, n.aid, 'وصل ردك'); }, 'main'), btn('خلصت', async () => { if (await act('notedone', { id: n.id }, 'راحت من الصفحة.')) close(); }), !last && n.by === S.me.id && waButton('واتساب', waText(n.text, n.aid)))) };
+  return { id: `note:${n.id}:${n.replies?.length ?? 0}`, aid: n.aid, face: '…', q: n.text, why: `${from(n.by)}${n.to ? (n.to === S.me.id ? ' لك' : ` لـ${who(n.to)}`) : ''} · ${ago(n.at)}`,
+    body: (close) => (read(n), h('div', { class: 'st-thread' }, (n.replies ?? []).map((x) => h('p', {}, h('small', {}, `${who(x.by)} · ${ago(x.at)}`), x.text)), box, h('div', { class: 'st-acts' },
+      btn('رد', async () => { const text = box.value.trim(); if (!text) return box.focus(); if (await act('note', { page: n.page, aid: n.aid, reply: n.id, text })) sentSheet(n.by === S.me.id ? n.to : n.by, text, n.aid, 'وصل ردك'); }, 'main'), btn('خلصت', async () => { if (await act('notedone', { id: n.id }, 'راحت من الصفحة.')) close(); }), !last && n.by === S.me.id && waButton('واتساب', waText(n.text, n.aid))))) };
 }
 
 // ---------- وش تغيّر، والقديم والجديد (14، 23، 28، 30، 31) ----------
-const DID = { move: 'ترتيب جديد للأقسام', add: 'قسم جديد', size: 'مقاس بطاقة', pos: 'مكان الصورة داخل إطارها', seo: 'الاسم والوصف في قوقل', item: 'بند في القائمة' };
-const pic = (v) => h('img', { alt: '', src: v?.img ? '/api/studio/image/' + v.img : '/' + String(v?.src ?? v ?? '').replace(/^\/+/, '').replace(/^(?!api)([^.]+)$/, '$1.jpg') });
-const shown = (t, v) => (v == null || v === '' ? h('span', {}, 'فاضي') : t === 'image' ? pic(v) : h('span', {}, typeof v === 'string' ? v : typeof v === 'boolean' ? (v ? 'إيه' : 'لا') : v.title ?? v.desc ?? '—'));
-export const two = (e) => { const t = e.t ?? 'text'; return t in DID && t !== 'seo' ? h('p', { class: 'st-why' }, t === 'add' ? `${DID.add}: ${e.now?.title ?? ''}` : DID[t]) : h('div', { class: 'st-two' }, h('p', {}, h('small', {}, 'كان'), shown(t, e.was)), h('p', {}, h('small', {}, 'صار'), shown(t, e.now))); };
 /** قديم شي ظهر خلاص: الخادم يحسبه بلا ما يرجّع شي */
-function old(aid) { const box = h('div', {}, h('p', { class: 'st-why' }, 'لحظة…')); api('revert', { aid, dry: true }).then(({ edits: [e] }) => box.replaceChildren(two({ t: e.t, was: e.now, now: e.was })), () => box.replaceChildren()); return box; }
+function old(aid) { const box = h('div', {}, h('p', { class: 'st-why' }, 'لحظة…')); api('revert', { aid, dry: true }).then(({ edits }) => box.replaceChildren(changed(edits.map((e) => ({ ...e, was: e.now, now: e.was })))), () => box.replaceChildren()); return box; }
+/** كل تعديلات المكان الواحد مع بعض: [[aid, [تعديلات]]] */
+const byPlace = (list, split) => { const m = new Map(); for (const e of list) { const k = split && e.t === 'item' && e.now?.add ? `${e.aid}|${e.id}` : e.aid; m.set(k, [...(m.get(k) ?? []), e]); } return [...m]; };
 const seen = () => keep.get('seen') ?? {}, saw = (e) => { const s = seen(); s[e.aid] = e.when; keep.set('seen', Object.fromEntries(Object.entries(s).slice(-300))); drawTeam(); };
 const waits = () => S.batches.filter((b) => b.state === 'wait');
 const isLocked = (aid) => S.locks.some((l) => l.aid === aid);
 function changeMarks() {
   const out = [], mine = seen();
-  for (const b of waits()) for (const e of b.edits ?? []) out.push({ id: `wait:${b.id}:${e.id ?? e.aid}`, aid: e.aid, box: true, face: '✎', q: b.by === S.me.id ? 'هذا ينتظر قائدك' : `تغيير من ${who(b.by)} ينتظرك`, why: `${ago(b.at)}${b.n > 1 ? ` · معه ${count(b.n - 1, 'تغيير', 'تغييرين', 'تغييرات')} في نفس الإرسال` : ''}`, body: two(e), acts: boss() ? [
-    { label: 'انشره', kind: 'main', run: async (close) => { if (await act('approve', { batch: b.id, lock: false }, 'راح للنشر.')) close(); } },
-    { label: 'انشره واقفله', run: async (close) => { if (await act('approve', { batch: b.id, lock: true }, 'راح للنشر وانقفل.')) close(); } },
-    { label: 'ردّه بملاحظة', run: () => back(b, e) }] : [] });
-  const fresh = new Map(); // المنشور اللي ما ظهر معه قديمه، واللي ظهر وأنا غايب نجيب قديمه وقت الضغط
-  for (const e of S.live) if (e.t !== 'makers') fresh.set(e.aid, e); for (const e of S.since?.items ?? []) if (!fresh.has(e.aid)) fresh.set(e.aid, { ...e, when: e.at, lazy: true });
-  for (const e of fresh.values()) if (e.by !== S.me.id && mine[e.aid] !== e.when && !(boss() && isLocked(e.aid))) out.push({ id: `live:${e.aid}:${e.when}`, aid: e.aid, box: true, face: '✎', q: `تغيير من ${who(e.by)}`, why: ago(e.when), body: () => (e.lazy ? old(e.aid) : two(e)), acts: [
+  for (const b of waits()) for (const [key, list] of byPlace(b.edits ?? [], b.by === S.me.id)) {
+    const own = b.by === S.me.id, aid = list[0].aid, rest = b.n - list.length;
+    out.push({ id: `wait:${b.id}:${key}`, aid, ...(key !== aid && { key, find: () => currentLayer()?.doc.querySelector(`[data-item="${list[0].id}"]`) }), box: true, face: own ? 'ينتظر قائدك' : '✎', q: own ? 'ينتظر قائدك' : `تغيير من ${who(b.by)} ينتظرك`, why: `${ago(b.at)}${rest > 0 ? ` · معه ${count(rest, 'تغيير', 'تغييرين', 'تغييرات')} في نفس الإرسال` : ''}`, body: () => changed(list), acts: boss() && !own ? [
+      { label: 'انشره', kind: 'main', run: async (close) => { if (await act('approve', { batch: b.id, lock: false }, 'راح للنشر.')) close(); } },
+      { label: 'انشره واقفله', run: async (close) => { if (await act('approve', { batch: b.id, lock: true }, 'راح للنشر وانقفل.')) close(); } },
+      { label: 'ردّه بملاحظة', run: () => back(b, list[0]) }] : [] });
+  }
+  // المنشور اللي ما ظهر معه قديمه، واللي ظهر وأنا غايب نجيب قديمه وقت الضغط
+  const live = byPlace(S.live.filter((e) => e.t !== 'makers' && e.by !== S.me.id)), have = new Set(S.live.map((e) => e.aid));
+  const fresh = [...live.map(([aid, list]) => { const last = list.reduce((a, b) => (a.when > b.when ? a : b)); return { aid, list, by: last.by, when: last.when }; }), ...(S.since?.items ?? []).filter((e) => !have.has(e.aid) && e.by !== S.me.id).map((e) => ({ aid: e.aid, by: e.by, when: e.at }))];
+  for (const e of fresh) if (mine[e.aid] !== e.when && !(boss() && isLocked(e.aid))) out.push({ id: `live:${e.aid}:${e.when}`, aid: e.aid, box: true, face: '✎', q: `تغيير من ${who(e.by)}`, why: ago(e.when), body: () => (e.list ? changed(e.list) : old(e.aid)), acts: [
     { label: 'شفته', kind: 'main', run: (close) => { close(); saw(e); } }, boss() && { label: 'اعتمده واقفله', run: async (close) => { if (await act('lock', { aid: e.aid, on: true }, 'انقفل. اللي يبي يغيّره يطلب منك.')) { close(); saw(e); } } },
     { label: 'رجّع القديم', run: async (close) => { if (await act('revert', { aid: e.aid }, 'رجع مثل ما كان.')) { close(); saw(e); } } }, { label: 'اكتب ملاحظة', run: () => { closeSheet(); sendTo({ aid: e.aid, page: pageOf(e.aid) }); } }].filter(Boolean) });
   return out;
@@ -65,6 +72,12 @@ function changeMarks() {
 function back(b, e) {
   const box = h('textarea', { class: 'st-in', rows: '3', 'aria-label': 'الملاحظة', placeholder: 'وش تبيه يتغيّر؟' });
   sheet({ title: 'ردّه بملاحظة', body: kids(h('p', { class: 'st-why' }, `يرجع لـ${who(b.by)} مع ملاحظتك، والصفحة تبقى مثل ما هي.`), box), actions: [{ label: 'ردّه', kind: 'main', run: async () => { const note = box.value.trim(); if (!note) { box.focus(); return false; } if (await act('reject', { batch: b.id, note })) sentSheet(b.by, `${who(b.by)}، ${note}`, e.aid, 'رجع لصاحبه'); return false; } }] });
+}
+/** ضغط مكان مقفول: العضو يطلب فتحه، والقائد أو المالك يفتحه من هنا */
+function locked(r) {
+  const l = r.locked ?? S.locks.find((x) => x.aid === r.aid); if (!boss()) return askOpen(r);
+  sheet({ title: 'هذا مقفول', body: h('p', {}, `${!l ? 'معتمد' : l.by === S.me.id ? `اعتمدته أنت ${ago(l.at)}` : `اعتماد من ${who(l.by)} ${ago(l.at)}`}. الفريق ما يقدر يغيّره لين تفتحه.`), actions: [
+    { label: 'افتح القفل', kind: 'main', run: async () => { if (!await act('lock', { aid: l?.aid ?? r.aid, on: false }, 'انفتح. تقدر تعدّل عليه.')) return false; setTimeout(() => select(r.aid), 60); } }, { label: 'خله مقفول', run: () => {} }] });
 }
 function askOpen(r) {
   const box = h('textarea', { class: 'st-in', rows: '2', 'aria-label': 'السبب', placeholder: 'ليش تبيه ينفتح؟' }), lead = leadOf();
@@ -79,11 +92,30 @@ function friendMarks() {
 function near(m, page) { const L = currentLayer(), b = L?.page === page && find(m.aid); return (b && m.text && L.idx.units.find((u) => b.contains(u.el) && u.kind === 'text' && m.text.startsWith(u.base.slice(0, 60)))?.aid) || m.aid; }
 function drawTeam() { setMarks('team', [...changeMarks(), ...S.notes.filter((n) => !n.done && forMe(n)).map(noteMark).filter(Boolean), ...friendMarks()]); }
 
+// ---------- خلصت صفحة (22): يوصل أصحاب الموقع بالاسم ----------
+const doneSay = (p, v) => `خلصت صفحة ${nameOf(p)} · ${who(v.doneBy)}`, donePages = () => (S.dept === 'all' ? Object.entries(S.pages).filter(([, v]) => v.state === 'done' && v.doneBy !== S.me.id) : []);
+const doneNews = () => donePages().filter(([, v]) => v.doneAt > (S.since?.at ?? '')).sort(([, a], [, b]) => (a.doneAt < b.doneAt ? 1 : -1)); // الأحدث أول
+let known = null; // اللي وصلني وأنا فاتح: تنبيه له زر يودّي للمكان، من أي صفحة
+function arrived() {
+  const now = new Map([...unread().map((n) => ['n' + noteKey(n), { text: n.kind === 'open' ? `${who(n.by)}: افتح لي مكان في ${nameOf(n.page)}` : `ملاحظة من ${who(lastBy(n))}: ${n.replies?.at(-1)?.text ?? n.text}`, run: () => openNote(n) }]), ...donePages().map(([p, v]) => ['d' + p + v.doneAt, { text: doneSay(p, v), run: () => go(p) }])]);
+  const fresh = known && [...now].filter(([k]) => !known.has(k)).at(-1)?.[1]; known = new Set([...(known ?? []), ...now.keys()]); if (fresh) toast(fresh.text.length > 90 ? fresh.text.slice(0, 88) + '…' : fresh.text, { label: 'افتحها', run: fresh.run, ms: 12000 });
+}
+/** النشر واقف أو التعديل موقوف، وله شغل ينتظر: سطر هادي يبقى */
+const held = () => { const q = S.batches.some((b) => b.by === S.me.id && (b.state === 'queue' || b.state === 'going')); return S.frozen && (q || mineDrafts().length) ? 'التعديل موقوف. شغلك محفوظ وينتظر' : !S.canPublish && !S.demo && q ? 'تعديلك محفوظ وينتظر' : ''; };
+
+// ---------- علامة القفل (31) ----------
+let locks = [];
+addStyle(`.st-ov .st-lk{position:absolute;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#03381F;color:#fff;border:2px solid #fff;box-sizing:border-box;pointer-events:none;z-index:1}.st-ov .st-lk[hidden]{display:none}.st-ov .st-lk svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6}`);
+const LOCK = 'M6 11h12v9H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11';
+function drawLocks() { locks.forEach((l) => l.it.remove()); locks = S.locks.filter((l) => pageOf(l.aid) === S.page && find(l.aid)).map((l) => ({ aid: l.aid, it: overlay(l.aid, { at: 'free', el: h('span', { class: 'st-lk', role: 'img', 'aria-label': 'مقفول' }, icon(LOCK)) }) })); sitLocks(); }
+function sitLocks() { const L = currentLayer(); for (const { aid, it } of locks) { const r = find(aid)?.getBoundingClientRect(); if (!r) continue; it.el.style.left = Math.max(r.left + L.win.scrollX - 14, 2) + 'px'; it.el.style.top = r.top + L.win.scrollY - 12 + 'px'; } }
+
 // ---------- وش صار وأنت غايب (33): سطرين، وتروح لحالها ----------
 function since() {
   const groups = new Map(); for (const x of S.since?.items ?? []) { if (x.by === S.me.id) continue; const k = x.by + x.page, g = groups.get(k) ?? { ...x, n: 0 }; g.n++; groups.set(k, g); }
   const lines = [], note = S.notes.filter((n) => !n.done && n.by !== S.me.id && forMe(n) && (!S.since?.at || n.at > S.since.at)).at(-1), w = boss() ? waits().filter((b) => b.by !== S.me.id) : [], ret = S.batches.filter((b) => b.by === S.me.id && b.state === 'back').at(-1);
   if (w.length) lines.push([`ينتظرك ${count(w.reduce((s, b) => s + b.n, 0), 'تغيير', 'تغييرين', 'تغييرات')} في ${nameOf(w[0].page)}`, w[0].page, w[0].edits?.[0]?.aid]);
+  for (const [p, v] of doneNews()) lines.push([doneSay(p, v), p]);
   if (note) lines.push([`ملاحظة من ${who(note.by)}: ${note.text}`, note.page, note.aid]); if (ret && !note) lines.push(['رجع لك تعديل مع ملاحظة', ret.page]);
   for (const g of [...groups.values()].sort((a, b) => b.n - a.n)) lines.push([`${count(g.n, 'تغيير', 'تغييرين', 'تغييرات')} من ${who(g.by)} في ${nameOf(g.page)}`, g.page, g.aid]);
   if (!lines.length) return; document.querySelector('.st-since')?.remove();
@@ -95,7 +127,7 @@ function since() {
 const peers = new Map(), INK = ['--emerald', '--exp', '--alm', '--teal', '--slate', '--vivid']; let pings = {};
 addStyle(`.st-pt{position:absolute;display:flex;align-items:flex-start;gap:2px;direction:ltr;pointer-events:none;z-index:6;color:var(--emerald)}
 .st-pt[hidden]{display:none}.st-pt svg{width:16px;height:20px;fill:currentColor;stroke:#fff;stroke-width:1.5;flex:none}
-.st-pt span{margin-top:12px;padding:3px 10px;border-radius:3px 12px 12px 12px;background:currentColor;font:700 13px/1.5 var(--text);white-space:nowrap}.st-pt b{color:#fff;font-weight:700}
+.st-pt span{box-shadow:0 0 0 1.5px #fff;margin-top:12px;padding:3px 10px;border-radius:3px 12px 12px 12px;background:currentColor;font:700 13px/1.5 var(--text);white-space:nowrap}.st-pt b{color:#fff;font-weight:700}
 @media (prefers-reduced-motion:no-preference){.st-pt{transition:top .35s ease-out,left .35s ease-out}}`);
 const colorOf = (id) => INK[Math.max(0, S.members.findIndex((m) => m.id === id)) % INK.length];
 const with1 = (p = S.page) => !!S.with?.includes(p), inMakers = () => !!S.pages[S.page]?.makers?.some((m) => m.id === S.me.id);
@@ -120,16 +152,7 @@ function pointer(doc) {
   const say = (e) => { if (!near1().length) return; const r = resolve(e.target); if (!r || r.t === 'block' && !r.el) return; const b = r.el.getBoundingClientRect(); every('at', { page: S.page, aid: r.aid, x: +((e.clientX - b.left) / (b.width || 1)).toFixed(3), y: +((e.clientY - b.top) / (b.height || 1)).toFixed(3) }); };
   doc.addEventListener('pointermove', say, { passive: true }); doc.addEventListener('pointerdown', say, { passive: true });
 }
-const crowd = () => { const p = near1(); return p.length ? `${names(p.slice(0, 2).map((x) => x.by))}${p.length > 2 ? ` و${p.length - 2} غيرهم` : ''} هنا الحين` : ''; };
-
-// ---------- نسخ الصفحة (35) ----------
-async function history() {
-  const page = S.page, wrap = h('div', { class: 'st-list' }, h('p', { class: 'st-why' }, 'لحظة…')); sheet({ title: `نسخ صفحة ${nameOf(page)}`, body: wrap });
-  let rows; try { rows = await api('history?page=' + encodeURIComponent(page)); } catch (e) { wrap.replaceChildren(h('p', { class: 'st-why' }, why(e))); return; }
-  if (!rows.length) { wrap.replaceChildren(h('p', { class: 'st-why' }, 'ما فيه نسخ قديمة للحين. أول ما تنشر تطلع هنا.')); return; }
-  const days = new Map(); for (const r of [...rows].sort((a, b) => (a.at < b.at ? 1 : -1))) { const k = dayKey(r.at); days.set(k, [...(days.get(k) ?? []), r]); }
-  wrap.replaceChildren(...[...days.values()].map((list, i) => h('section', { class: 'st-day' }, h('h3', {}, dayName(list[0].at)), list.map((r, j) => h('div', { class: 'st-day-r' }, h('p', {}, `${count(r.n, 'تغيير', 'تغييرين', 'تغييرات')} من ${who(r.by)}`, h('small', {}, ` ${clock(r.at)}`)), i || j ? btn('رجّعها هنا', () => sheet({ title: 'ترجع الصفحة؟', body: h('p', {}, `ترجع مثل ما كانت ${dayName(r.at)} الساعة ${clock(r.at)}. واللي بعدها يبقى في النسخ، وتقدر ترجع له.`), actions: [{ label: 'رجّعها', kind: 'main', run: async () => !!(await act('revert', { page, upto: r.batch }, 'رجعت الصفحة.')) }, { label: 'لا', run: () => {} }] })) : h('small', {}, 'الحين'))))));
-}
+const crowd = () => { const p = near1(); return p.length ? `${p.slice(0, 2).map((x) => x.name ?? who(x.by)).join(' و')}${p.length > 2 ? ` و${p.length - 2} غيرهم` : ''} هنا الحين` : ''; };
 
 // ---------- سؤال الصفحة (49)، وخلصت صفحتي (22)، وصنّاعها (36) ----------
 function askPage() {
@@ -146,13 +169,15 @@ export function start() {
   addButton('bar', { id: 'send', label: 'أرسلها لواحد', order: 30, run: sendTo });
   addButton('bar', { id: 'lock', label: (r) => (r.locked ? 'افتح القفل' : 'اعتمده واقفله'), order: 70, when: (r) => boss() && r.mine && r.t !== 'block', run: (r) => act('lock', { aid: r.locked?.aid ?? r.aid, on: !r.locked }, r.locked ? 'انفتح.' : 'انقفل. اللي يبي يغيّره يطلب منك.') });
   addButton('page', { id: 'crowd', label: crowd, order: 5, when: () => near1().length > 0, run: () => { const p = near1().find((x) => x.aid && find(x.aid)); if (p) show(p.aid); } });
+  addButton('page', { id: 'held', order: 1, when: () => !!held(), el: () => h('p', { class: 'st-held', role: 'status' }, held()) });
+  addButton('page', { id: 'inbox', order: 3, when: () => unread().length > 0, el: () => { const l = unread(), n = l.at(-1); return h('button', { type: 'button', class: 'st-chip on', onclick: () => openNote(n) }, l.length > 1 ? `لك ${count(l.length, 'ملاحظة', 'ملاحظتين', 'ملاحظات')}` : `لك ملاحظة في ${nameOf(n.page)}`); } });
+  addButton('more', { id: 'dots', group: 'help', order: 1, el: () => h('p', { class: 'st-legend' }, 'النقطة جنب اسم الصفحة:', h('span', { class: 'work' }, 'شغّالين عليها'), h('span', { class: 'done' }, 'خلصت')) });
   addButton('page', { id: 'q', label: (p) => (S.pages[p]?.q ? `سؤالها: ${S.pages[p].q}` : 'وش السؤال اللي تجاوبه هالصفحة؟'), order: 10, run: askPage });
   addButton('page', { id: 'done', label: (p) => (S.pages[p]?.state === 'done' ? 'خلصانة' : 'خلصت صفحتي'), order: 20, when: () => boss(), run: done });
   addButton('more', { id: 'with', group: 'team', label: () => (with1() ? 'وقّف «سوا» في هالصفحة' : 'نشتغل عليها سوا'), hint: 'قسمك يشوف تعديلك وأنت تكتب', order: 50, run: () => act('with', { page: S.page, on: !with1() }, with1() ? 'رجع شغلك لك بس.' : 'صار قسمك يشوفك وأنت تكتب.') });
-  addButton('more', { id: 'history', group: 'page', label: 'نسخ الصفحة', hint: 'ترجع لأي يوم', order: 60, run: history });
   addButton('more', { id: 'maker', group: 'team', label: () => (inMakers() ? 'شيل اسمي من صنّاع الصفحة' : 'حط اسمي مع صنّاع الصفحة'), hint: 'سطر شكر آخر الصفحة، للي يوافق', order: 80, run: () => { const on1 = !inMakers(); act('maker', { page: S.page, on: on1 }, on1 ? 'انضاف اسمك. يطلع مع أول نشر.' : 'انشال اسمك.'); } });
-  on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) { p.it?.remove(); p.it = null; } drawTeam(); hello(); setTimeout(() => near1().forEach(cursor), 300); });
-  on('open', since); on('locked', askOpen); on('place', () => near1().forEach(sit)); on('select', (r) => { if (near1().length) send('at', { page: S.page, aid: r.aid, x: .02, y: .9 }); });
+  on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); drawLocks(); arrived(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) { p.it?.remove(); p.it = null; } drawTeam(); drawLocks(); hello(); setTimeout(() => near1().forEach(cursor), 300); });
+  on('open', since); on('leave', () => document.querySelector('.st-since')?.remove()); on('locked', locked); on('place', () => { near1().forEach(sit); sitLocks(); }); on('select', (r) => { if (near1().length) send('at', { page: S.page, aid: r.aid, x: .02, y: .9 }); });
   on('typing', ({ aid, text }) => every('typing', { page: S.page, aid, ...(with1() && { text }) }));
   on('socket:hi', (m) => { for (const p of m.here ?? []) heard({ k: 'at', ...p }); hello(); }); on('socket:at', heard); on('socket:typing', heard); on('socket:bye', (m) => left(m.id)); on('socket:close', () => [...peers.keys()].forEach(left));
 }
