@@ -23,6 +23,10 @@ const blocksOf = (raw) => { // المكتوب داخل مربعات النسخ،
 };
 const trimQ = (s, was) => { const m = s.match(/^(?:«([^«»]*)»|"([^"]*)"|“([^“”]*)”|'([^']*)')[.،]?$/); return m && !/^[«"“']/.test(was) ? (m[1] ?? m[2] ?? m[3] ?? m[4]) : s; };
 const ECHO = /^(?:النص الجديد|الكلام الجديد|النص المقترح|الجديد|المقترح|بعد|النص|نص|new)\s*[:：]\s*/i;
+// «تبي أعدّل شي ثاني؟» بعد آخر جزء: تروح حتى لو لزقت في الكلام نفسه
+const CHAT = '(?:تبي(?:ني|ه|ها)?|تحب|تبغى|هل (?:تبي|تحب|تريد|ترغب|أعدل|أعدّل)|لو (?:تبي|حاب|حبيت|بغيت|عندك|فيه)|إذا (?:تبي|حاب|حبيت|كان|أردت)|اذا (?:تبي|حاب)|أقدر|اقدر|خبرني|قل لي|قول لي|بلغني|أي (?:تعديل|شي) ثاني|تمام كذا|let me know|would you|want me|do you want|feel free|if you)';
+const CHAT_LINE = new RegExp(`^[^\\p{L}]*${CHAT}(?![\\p{L}])`, 'iu'), CHAT_TAIL = new RegExp(`(?<=[.؟?!…»")\\]]|^.{12,}?)\\s+${CHAT}(?![\\p{L}])[^.؟?!]*[؟?]\\s*[\\p{Extended_Pictographic}]*\\s*$`, 'iu');
+function dropChat(lines, was) { const ls = [...lines]; while (ls.length > 1 && (!ls.at(-1).trim() || (CHAT_LINE.test(ls.at(-1)) && !CHAT_LINE.test(was.split('\n').at(-1))))) ls.pop(); if (ls.length && !CHAT_TAIL.test(was)) ls.push(ls.pop().replace(CHAT_TAIL, '')); return ls; }
 /** ينظف كلام جزء واحد من زيادات الـAI */
 function tidy(lines, part, whole) {
   let ls = lines.map((l) => l.replace(/\s*\|\s*$/, '').replace(/^\s*\|\s*/, '').trimEnd());
@@ -58,9 +62,10 @@ export function readReply(raw, parts, { marks = false } = {}) {
     if (!strict && !cur?.add && (m = l.match(LOOSE)) && by.has(west(m[1]))) { cur = { lines: [m[3]] }; got.set(west(m[1]) + (m[2] ? 'e' : ''), cur); continue; }
     cur?.lines.push(l);
   }
+  const tail = [...got.values()].findLast((x) => x.lines.length); // آخر جزء في الرد هو اللي تلزق فيه السوالف
   const whole = whole0 || ended, edits = [], left = [];
   for (const p of parts) {
-    const a = got.get(p.n), e = got.get(p.n + 'e'); if (!a && !e) continue;
+    const a = got.get(p.n), e = got.get(p.n + 'e'); if (!a && !e) continue; if (!whole) for (const x of [a, e]) if (x && x === tail) x.lines = dropChat(x.lines, x === a ? p.text : '');
     const now = a ? tidy(a.lines, p, whole) : '', en = e ? tidy(e.lines, { text: '' }, whole) : '';
     if (marks) { if (now) edits.push({ n: p.n, now }); continue; }
     if (p.lock) { left.push({ n: p.n, why: 'lock' }); continue; }
@@ -117,8 +122,8 @@ ${RULES}
 ${shape(here || parts.find((p) => !p.lock)?.n || '1')}`;
 
 /** «ألهمني»: يدوّر أمثلة لنفس النوع، وبعدها نفس الطريق */
-export const inspirePrompt = (o, sites) => `أنت تساعد طالب متطوع يبي فكرة لقسم «${o.place}» في صفحة «${o.page}» من موقع نادي طلابي للتمويل والاستثمار.
-ورّه أمثلة حلوة لنفس النوع من القسم في مواقع ثانية، وقل له في كل مثال وش الحلو فيه بسطر. ابدأ بهذي: ${sites.join('، ')}. لو ما تقدر تفتح موقع قل له، ولا تخمّن وش فيه.
+export const inspirePrompt = (o, sites) => `أنت تساعد طالب متطوع من «${o.dept}» يبي فكرة لقسم «${o.place}» في صفحة «${o.page}» من موقع نادي طلابي للتمويل والاستثمار.
+ورّه أمثلة حلوة لنفس النوع من القسم في مواقع ثانية، وركّز على: ${o.seek}. وقل له في كل مثال وش الحلو فيه بسطر. ابدأ بهذي: ${sites.join('، ')}. لو ما تقدر تفتح موقع قل له، ولا تخمّن وش فيه.
 بعدها اسأله: «أي فكرة عجبتك؟» واكتبها له بكلام ناديه هو، مو منقولة.
 
 الكلام الحين:
@@ -128,6 +133,29 @@ ${sectionsText(o.sections)}
 ${RULES}
 
 ${shape(o.parts.find((p) => !p.lock)?.n || '1')}`;
+
+/** عنوان الصفحة ووصفها في قوقل */
+export const googlePrompt = ({ page, q, parts, body }) => `اكتب عنوان ووصف صفحة «${page}» من موقع نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، مثل ما بيطلعون في قوقل.
+اللي يقراهم طالب يدوّر وما يعرف النادي.${q ? `\nالسؤال اللي تجاوبه الصفحة: ${q}` : ''}
+
+الحين:
+${numbered(parts)}
+
+كلام الصفحة:
+${body.map((t) => '- ' + t.replace(/\n+/g, ' / ')).join('\n')}
+
+- العنوان 50 حرف بالكثير، وبلا اسم النادي لأنه ينضاف لحاله.
+- الوصف بين 50 و150 حرف، ويقول وش يلقى في الصفحة.
+- من كلام الصفحة بس. لا تزيد اسم ولا رقم ولا وعد ما هو فيها.
+
+اكتب ردك داخل مربع نسخ واحد بهذا الشكل:
+\`\`\`
+[1] العنوان
+[1-en] Title in English
+[2] الوصف
+[2-en] Description in English
+[انتهى]
+\`\`\``;
 
 /** «انسخ السبب للـAI» على أي شي ما نزل */
 export const failPrompt = ({ page, why, parts }) => `طالب متطوع عدّل صفحة «${page}» في موقع النادي، والتعديل ما نزل. صلّحه له، ولا تشرح له شي تقني.
