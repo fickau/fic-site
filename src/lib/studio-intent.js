@@ -41,7 +41,8 @@ function pair(ask) {
   if ((m = t.match(new RegExp(`(?:^|[\\s،])${CHANGE}\\s+(?:\\p{L}+\\s+)?من\\s+(.+?)\\s+(?:الي|ل|لـ)\\s*(.+)$`, 'u')))) { const b = t.length - m[2].length, a = t.indexOf(m[1], m.index); return { from: two(a, a + m[1].length, b, t.length).left, to: two(a, a, b, t.length).right, by: 'from' }; }
   if ((m = t.match(/(?:^|[\s،])بدل\s+(?:ما\s+(?:يكون|تكون|هو|هي)\s+)?(.+?)\s+(?:حط|اكتب|خلها|خله|خليها|خليه|قل|نكتب)\s+(.+)$/u))) { const b = t.length - m[2].length, a = t.indexOf(m[1], m.index + 4); return { from: two(a, a + m[1].length, b, t.length).left, to: two(a, a, b, t.length).right, by: 'from' }; }
   if ((m = t.match(/^(.*?(?:حط|اكتب|خله|خلها|خل|قل|استخدم|ابي|نبي|نبغي|ابغي)\s.+?)\s(?:بدل|مكان|بدال)\s+(.+)$/u))) { const p = two(0, m[1].length, t.length - m[2].length, t.length); return { to: p.left, from: p.right, by: 'mo' }; }
-  if ((m = t.match(new RegExp(`(?:^|[\\s،])${CHANGE}\\s+(.+?)\\s+(?:الي|ب|بـ|لـ)\\s*(.+)$`, 'u')))) { const b = t.length - m[2].length, a = t.indexOf(m[1], m.index + 2); return { from: two(a, a + m[1].length, b, t.length).left, to: two(a, a, b, t.length).right, by: 'from' }; }
+  for (const by of ['الي\\s', 'بـ?|لـ']) if ((m = t.match(new RegExp(`(?:^|[\\s،])${CHANGE}\\s+(?:كلمه\\s+(?=.+\\s(?:الي|ب|ل)))?((?!كلمه\\s).+?)\\s+(?:${by})\\s*(?:(?<=كلمه\\s.+)كلمه\\s+)?(.+)$`, 'u')))) { // «إلى» قبل «بـ»: «بدّل كلمة برنامج إلى سلسلة» فيها باء برنامج
+    const b = t.length - m[2].length, a = t.indexOf(m[1], m.index + 2); return { from: two(a, a + m[1].length, b, t.length).left, to: two(a, a, b, t.length).right, by: 'from' }; }
   return null;
 }
 const NUM = /\d[\d.,٬:]*\d|\d/gu, FILE_DATE = (f) => f.type === 'date' && ofIso(f.v);
@@ -156,6 +157,7 @@ export function move(ask, sections = [], at) {
 
 // ---------- الصور، والشي الجديد ----------
 export const SAY = {
+  toDate: 'كمّلها بالتاريخ الجديد، مثل: غيّر التاريخ إلى 26 نوفمبر.', toWord: 'كمّلها بالكلمة والجديدة، مثل: بدّل كلمة ورشة إلى لقاء.',
   image: 'الصور ما أقدر أعدلها. اضغط الصورة ثم بدّلها.', put: 'الصور ما أقدر أحطها لك. اضغط الصورة ثم بدّلها، أو حط صورة جديدة من «+».',
   link: 'الروابط ما أقدر أغيّرها. اضغط على الزر ثم «الرابط».', join: 'رابط التسجيل تحطه أنت: اضغط على تاريخ اللقاء، وتطلع لك خانته.',
   faq: 'السؤال الجديد ينزاد من «+» بين الشرائح. اكتب السؤال وتحته جوابه.', news: 'الخبر الجديد ينزاد من «+». أول سطر عنوانه، وتحته الخبر.', events: 'اللقاء الجديد ينزاد من «+». أول سطر اسمه، ومتى ووين، وتحته عن وش.', photos: 'الصور الجديدة تنزاد من «+». حطها، واكتب سطر وش فيها.', section: 'القسم الجديد ينزاد من «+» بين الشرائح. اكتب عنوانه، وتحته كلامه.',
@@ -179,7 +181,9 @@ const KINDS = [['faq', 'سوال|سؤال|سوالين|سؤالين|اسئله|�
 export function addOf(ask) {
   const { t, at } = fold(ask), m = t.match(new RegExp(`(?:^|[\\s،.])(?:(زد|زيد|زود|ضيف|ضف|اضف|اضيف|نزيد|نضيف|ازيد)|(اكتب|سو|سوي|حط|ابي|نبي|ابغي|نبغي|انشر|نزل))(?:وا|لي|لنا|ي)?\\s+(?:لي\\s+|لنا\\s+|كم\\s+|كمان\\s+|بعد\\s+|هنا\\s+|\\d+\\s+|ثلاث\\p{L}*\\s+|اربع\\p{L}*\\s+)*(?:ال)?(${KINDS.map((k) => k[1]).join('|')})(?!\\p{L})`, 'u')); if (!m) return null;
   const tail = t.slice(m.index + m[0].length), isNew = tail.match(NEW); if (!m[1] && !isNew) return null; const kind = KINDS.find((k) => new RegExp(`^(?:${k[1]})$`).test(m[3]))[0]; if (m[1] && kind === 'events' && /^(?:لقاء|جلسه|دوره|ورشه)$/.test(m[3]) && /^\s*(?:في|داخل)\s/.test(tail)) return null;
-  const k = m.index + m[0].length + (isNew ? isNew[0].length : 0); if (kind === 'photos' && !/^\s*(?:عن|حول|بعنوان)\s/.test(t.slice(k))) return { kind, text: '' }; let text = ask.slice(at[k]).replace(/^[\s:،,.-]+/, '').replace(/^(?:عن|حول|بعنوان|اسمها?|عنوانها?|هنا|هي|هم|فيها?|يقول|تقول)\s+/, '').replace(/[\s.]+$/, '').trim(); text = text.replace(/^«(.*)»$/s, '$1');
+  const k = m.index + m[0].length + (isNew ? isNew[0].length : 0); if (kind === 'photos' && !/^\s*(?:عن|حول|بعنوان)\s/.test(t.slice(k))) return { kind, text: '' }; let text = ask.slice(at[k]).replace(/^[\s:،,.-]+/, '').replace(/^(?:عن|حول|بعنوان|اسمها?|عنوانها?|هنا|هي|هم|فيها?|يقول|تقول)(?:\s*[:：]\s*|\s+|$)/, '').replace(/[\s.]+$/, '').trim(); text = text.replace(/^«(.*)»$/s, '$1');
+  const ans = kind === 'faq' && text.match(/(?:^|[\s،,.؟?])(?:و(?:ال)?(?:جواب|إجابت|اجابت)(?:ه|ها)|(?:و?ال|و)?(?:جواب|إجابة|اجابة)\s*(?=[:：]))\s*[:：]?(?:\s+|$)/u); // «زد سؤال: … وجوابه: …»: «+» تقرا السؤال وتحته جوابه
+  if (ans) { const q1 = text.slice(0, ans.index + 1).replace(/[\s،,.؟?:]+$/, '').trim(), a1 = text.slice(ans.index + ans[0].length).trim(); return { kind, text: q1 && `${q1}؟${a1 && `\n${a1}`}` }; }
   if (kind === 'faq' && text) text = text.split(/\n|[؟?]|،|,|\s+و\s*(?=(?:كيف|وش|ايش|كم|متى|متي|وين|هل|ليش|لماذا|مين|من|ما)\s)/u).map((x) => x.replace(/^[\s:-]+|[\s.]+$/g, '').replace(/^و(?=(?:كيف|وش|كم|متى|وين|هل|ليش|مين)\s)/, '')).filter(Boolean).map((x) => x + '؟').join('\n\n'); return { kind, text };
 }
 
@@ -195,6 +199,7 @@ export const wantsEnglish = (ask) => { const t = F(ask); return /انجليز|ا
 export function intent(ask, { parts: every, facts = [], sections = [], spot, here, pics, cards, bg, bst }) {
   const parts = every.filter((p) => !p.st?.off); // المشيول يرجع بالشكل بس
   if (/\n(?:سألتني|ما عجبه هذا|جوابي):/.test(ask)) return null; // كلام من قبل: يحتاج الـAI
+  const half = F(ask).replace(/[\s:.،]+$/, ''); if (/^(?:غير|بدل|عدل|خل)\p{L}{0,2} (?:ال)?(?:تاريخ|موعد) (?:الي|ل)$/u.test(half)) return say(SAY.toDate); if (/^(?:غير|بدل|عدل)\p{L}{0,2} (?:ال)?كلمه$/u.test(half)) return say(SAY.toWord); // جملة جاهزة ضغطها وما كمّلها
   const add = addOf(ask); if (add) return say(SAY[add.kind], { go: { what: 'plus', ...add } });
   const text = literal(ask), two = text && /(?:«[^»]+»[^«]*|\sإلى\s*|\sالى\s*|\sبدل\s.*)[«"]/.test(ask) && swap(ask, { parts, facts, here }); if (two) return two; // «غيّر كذا إلى «كذا»»
   if (text) { const at = target(ask, parts, here) ?? (parts.length === 1 ? { n: parts[0].n } : null), p = at?.n && parts.find((x) => x.n === at.n); if (p?.lock) return { locked: [p.n] }; if (p) return F(p.text) === F(text) && p.text === text ? say('هذا المكتوب فيها الحين.') : { edits: [{ n: p.n, now: text }], facts: [] }; if (at?.many) return say('فيه أكثر من واحد هنا. اضغط على اللي تقصده، ثم قلها مرة ثانية.'); return { literal: text }; }
