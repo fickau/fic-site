@@ -80,21 +80,22 @@ export async function apply(batch, imgDir) {
   const save = (f, next) => { const old = born.has(f) ? [] : issues(f, parse(src(f)) ?? {}), now = issues(f, parse(next)); if (now.some((x) => !old.includes(x))) no('schema'); texts.set(f, next); content[f] = parse(next); };
 
   const pagePath = (v) => { const m = v.match(/^([a-z0-9][a-z0-9/-]*)(#[\w-]+)?$/); return m && pages.has(m[1]) && deptOfPage(m[1]) !== null; };
-  const url = (v) => { const s = line(v, 500); if (/[\u0000-\u0020\\<>"`]/.test(s)) no('link'); if (/^#[\w-]+$/.test(s) || pagePath(s)) return s; if (/^files\/[\w./-]+\.pdf$/.test(s) && !s.includes('..') && existsSync(join('public', s))) return s; if (/^mailto:[^\s@?]+@[^\s@?]+\.[a-z]{2,}(\?[\w%=&.+-]*)?$/i.test(s)) return s; try { const u = new URL(s); if (u.protocol === 'https:' && u.hostname.includes('.') && !u.username) return s; } catch { /* مو رابط */ } no('link'); };
-  /** صورة: مرفوعة في هالدفعة (رقمها)، أو ملف موجود في public/images */
+  const url = (v) => { const s = line(v, 1500); if (/[\u0000-\u0020\\<>"`]/.test(s)) no('link'); if (/^#[\w-]+$/.test(s) || pagePath(s)) return s; if (/^files\/[\w./-]+\.pdf$/.test(s) && !s.includes('..') && existsSync(join('public', s))) return s; if (/^mailto:[^\s@?]+@[^\s@?]+\.[a-z]{2,}(\?[\w%=&.+-]*)?$/i.test(s)) return s; try { const u = new URL(s); if (u.protocol === 'https:' && u.hostname.includes('.') && !u.username) return s; } catch { /* مو رابط */ } no('link'); };
+  /** صورة: مرفوعة في هالدفعة (رقمها)، أو ملف موجود في public/images، أو غلاف بحث (صور الأخبار الأصلية) */
   const picture = async (v) => {
     if (v && typeof v === 'object') {
       const id = v.img; if (typeof id !== 'string' || !/^[0-9a-f]{32}$/.test(id)) no('image'); const out = `images/studio/${id}.jpg`, to = join('public', out);
       if (!existsSync(to)) { const from = imgDir && join(imgDir, id); if (!from || !existsSync(from)) no('image'); let buf; try { const m = await sharp(from, { limitInputPixels: 6e7 }).metadata(); if (!['jpeg', 'png', 'webp'].includes(m.format)) no('image'); buf = await sharp(from, { limitInputPixels: 6e7 }).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).flatten({ background: '#fff' }).jpeg({ quality: 86, mozjpeg: true }).toBuffer(); } catch { no('image'); } mkdirSync(join('public', 'images/studio'), { recursive: true }); writeFileSync(to, buf); }
       used.add(out); return { path: out, alt: v.alt === undefined ? undefined : line(v.alt, 300) };
     }
-    const p = line(v, 200); if (!/^images\/[\w./-]+\.(jpe?g|png|webp)$/i.test(p) || p.includes('..') || !existsSync(join('public', p))) no('image'); return { path: p };
+    const p = line(v, 200); if (!/^(images|files\/articles\/[\w-]+\/pages)\/[\w./-]+\.(jpe?g|png|webp)$/i.test(p) || p.includes('..') || !existsSync(join('public', p))) no('image'); return { path: p };
   };
   // ——— الإنجليزي: ترجمته لو كتبها، وإلا القديمة معلّمة old، والصفحة الإنجليزية تبقى إنجليزية ———
+  const bare = new Map(dict.pairs.map((p) => [norm(p.ar), p])); // العناوين محفوظة بالكشيدة
   const english = (was, now, en) => {
     const n = enKey(now); if (!AR.test(n.key)) return; const mine = typeof en === 'string' && normEn(en);
     if (mine) { const t = enBack(clean(mine, 6000), n.vals), p = pairs.get(n.key); if (p) { if (p.en !== t || p.old) { p.en = t; delete p.old; enDirty = true; } } else { const q = { ar: n.key, en: t }; pairs.set(n.key, q); dict.pairs.push(q); enDirty = true; } return; }
-    const old = pairs.get(enKey(was ?? '').key); if (pairs.has(n.key) || !old || !enFits(old.en, n.vals)) return;
+    const w = enKey(was ?? '').key, old = pairs.get(w) ?? bare.get(norm(w)); if (pairs.has(n.key) || !old || !enFits(old.en, n.vals)) return;
     const q = { ar: n.key, en: old.en, old: true }; pairs.set(n.key, q); dict.pairs.push(q); enDirty = true;
   };
   const EN_OF = (o, k) => (o && Object.hasOwn(o, `${k}En`) ? `${k}En` : k === 'title' && o && Object.hasOwn(o, 'en') ? 'en' : null);
@@ -105,7 +106,7 @@ export async function apply(batch, imgDir) {
     const c = f.split('/')[0], rule = own(L[c] ?? {}, limitKey(path)); if (!rule) no('path');
     const cur = at(content[f], path); let now = e.now, was = e.was;
     if (e.t === 'image' || isImage(a.path)) { if (!isImage(a.path)) no('type'); now = now === null || now === '' ? '' : (await picture(now)).path; if (srcKey(cur ?? '') !== srcKey(typeof was === 'object' ? '' : was)) no('changed'); } else if (rule[2] === 'bool') { if (typeof now !== 'boolean') no('type'); if ((cur ?? false) !== (was ?? false)) no('changed'); } else if (rule[2] === 'number') { now = typeof now === 'number' ? now : now === '' || now === null ? '' : Number(line(String(now), 20)); if (now !== '' && !Number.isFinite(now)) no('type'); if (String(cur ?? '') !== String(was ?? '')) no('changed'); } else if (rule[2] === 'date') { now = now === null ? '' : line(now, 30); if (now && (!/^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?(\.\d+)?Z?)?$/.test(now) || isNaN(new Date(now)))) no('date'); if (String(cur ?? '').slice(0, 10) !== String(was ?? '').slice(0, 10)) no('changed'); } else {
-      now = now === null ? '' : clean(now); const isUrl = rule[2] === 'url' || e.t === 'link' || /(^|\.)(url|link|\w+Url)$|^social\./.test(a.path); if (isUrl && now) now = url(now);
+      now = now === null ? '' : clean(now); const isUrl = rule[2] === 'url' || e.t === 'link' || /(^|\.)(url|link|\w+Url)$|^social\./.test(a.path); if (isUrl && now) { now = url(now); if (now.startsWith('files/')) no('link'); if (now[0] === '#') now = (e.page === '*' ? 'index' : e.page) + now; if (rule[2] === 'url' && !/^https:/.test(now)) no('link'); } // القالب يفتح صفحة أو رابط كامل بس
       if (a.line !== undefined) { // سطر واحد من قيمة طويلة. «## » عنوان فرعي في نص البحث، وتبقى
         const ls = String(cur ?? '').split('\n'), real = ls.map((l, i) => [l, i]).filter(([l]) => l.trim()), hit = real[a.line]; if (!hit) no('changed');
         const pre = hit[0].match(/^## /)?.[0] ?? ''; if (norm(hit[0].slice(pre.length)) !== norm(was)) no('changed');
