@@ -85,7 +85,7 @@ function done(got, what, parts, here) {
 }
 function swap(ask, { parts, facts, here }) {
   const p = pair(ask), t = F(ask), day = facts.filter(FILE_DATE); let to, from;
-  if (p) {
+  old: if (p) {
     const ld = dates(p.to.t).at(-1), rd = dates(p.from.t)[0], ln = [...p.to.t.matchAll(NUM)], rn = [...p.from.t.matchAll(NUM)], first = (x) => { const s = x.t.replace(LEAD, ''); return /^\d/.test(s); };
     const lm = p.to.t.match(new RegExp(`${L0}(${MON})${L1}`, 'u')), rm = p.from.t.match(new RegExp(`${L0}(${MON})${L1}`, 'u'));
     const last = p.by === 'from' ? ln[0] : ln.at(-1), num = last && rn[0] && first(p.from);
@@ -107,12 +107,12 @@ function swap(ask, { parts, facts, here }) {
     const clean = (x) => { let s = x; for (let b = null; b !== s;) { b = s; s = s.replace(BYE, '').trim(); } return s; }, q = (x) => x.raw.match(/«([^»]+)»/)?.[1];
     const written = (w) => w.length > 1 && !/^(?:التاريخ|الموعد|العنوان|الزر|الوصف|النص|الكلام|السطر|الجواب|السؤال|الصوره|هذا|هذي)$/.test(w) && (() => { const g = wordSwap(w, '\u0000', parts, facts); return g.edits.length + g.facts.length > 0; })();
     let old = q(p.from) && F(q(p.from)); if (!old) { const ws = (p.by === 'from' ? p.from.t : p.from.t.split(/[،,.]/)[0]).replace(LEAD, '').split(/\s+/).filter(Boolean).slice(0, 8); for (let k = ws.length; k > 0 && !old; k--) { const w = clean(ws.slice(0, k).join(' ')); if (written(w)) old = w; if (p.by === 'from') break; } } else if (!written(old)) old = null;
-    if (!old) return null;
+    if (!old) break old; // «غيّر التاريخ إلى 20 يناير»: القديم ما انكتب، واللي تحت يعرفه
     let now = q(p.to) ?? null; if (!now) { const s = p.to, f = fold(s.raw), cutAt = p.by === 'mo' ? Math.max(0, ...[...f.t.matchAll(EDGE)].map((m) => m.index + m[0].length), ...[...f.t.matchAll(/[،,.:؛]\s*/g)].map((m) => m.index + m[0].length).filter((i) => f.t.slice(i).trim())) : 0, rest = f.t.slice(cutAt), keep = clean(rest); now = s.raw.slice(f.at[cutAt], f.at[cutAt + rest.indexOf(keep) + keep.length]).replace(/^[\s:«"]+|[\s»"،,.]+$/g, ''); }
     if (!now || now.split(/\s+/).length > 12 || F(now) === old) return null; return done(wordSwap(old, now, parts, facts), `«${old}»`, parts, here);
   }
   // «خل التاريخ 26 نوفمبر» بلا القديم
-  const ds = dates(t); if (ds.length === 1 && day.length && /(?:خل|غير|عدل|حط|اكتب|صار|يصير|الصح|المفروض|بدل|قدم|اخر)/.test(t) && /(?:التاريخ|الموعد|تاريخ|موعد)/.test(t)) { if (day.length > 1) return pressIt('تاريخ'); const cur = ofIso(day[0].v); const v = { y: ds[0].y || cur.y, m: ds[0].m, d: ds[0].d }; if (!real(v)) return say(`${dayOf(v)} تاريخ ما هو موجود. تأكد منه وقلها مرة ثانية.`); return hits(v, cur) ? say(`التاريخ المكتوب فيها ${dayOf(day[0].v)}، وهو اللي تبيه.`) : done(dateSwap(cur, v, parts, [day[0]]), 'التاريخ', parts, here); }
+  const ds = dates(t); if (ds.length === 1 && day.length && /(?:خل|غير|عدل|حط|اكتب|صار|يصير|الصح|المفروض|بدل|قدم|اخر)/.test(t) && /(?:التاريخ|الموعد|تاريخ|موعد)/.test(t)) { if (day.length > 1) return pressIt('تاريخ'); const cur = ofIso(day[0].v); const far = (y) => Math.abs(Date.UTC(y, ds[0].m - 1, ds[0].d) - Date.UTC(cur.y, cur.m - 1, cur.d)), v = { y: ds[0].y || [cur.y, cur.y + 1, cur.y - 1].sort((a, b) => far(a) - far(b))[0], m: ds[0].m, d: ds[0].d }; /* بلا سنة: أقرب وحدة للتاريخ المكتوب (نوفمبر 2026 ← يناير 2027) */ if (!real(v)) return say(`${dayOf(v)} تاريخ ما هو موجود. تأكد منه وقلها مرة ثانية.`); return hits(v, cur) ? say(`التاريخ المكتوب فيها ${dayOf(day[0].v)}، وهو اللي تبيه.`) : done(dateSwap(cur, v, parts, [day[0]]), 'التاريخ', parts, here); }
   return null;
 }
 

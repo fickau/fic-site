@@ -534,7 +534,7 @@ export class Studio extends DurableObject {
   get brain() { const u = this.env.STUDIO_DEMO === '1' && this.env.STUDIO_AI_API; return !u ? this.env.AI ?? null : u === 'off' ? null : { run: async (model, b) => { const r = await fetch(u, { method: 'POST', body: S({ model, ...b }) }); if (!r.ok) throw new Error(await r.text()); return r.json(); } }; }
   /** خانات البطاقات اللي في الشريحة بقيمتها الحين: التاريخ والضيف يطلعون منها، مو من كلام الصفحة. now: اللي غيّره وما انتشر {aid: القيمة} */
   factsOf(me, x) {
-    const files = (Array.isArray(x?.files) ? x.files.slice(0, 12) : []).filter((f) => typeof f === 'string' && this.map?.fields?.[f]?.length && this.reach(me.dept, `y:${f}#${this.map.fields[f][0].path}`)), now = x?.now && typeof x.now === 'object' ? x.now : {};
+    const files = (Array.isArray(x?.files) ? x.files.slice(0, 12) : []).filter((f) => typeof f === 'string' && Object.hasOwn(this.map?.fields ?? {}, f) && this.map.fields[f].length && this.reach(me.dept, `y:${f}#${this.map.fields[f][0].path}`)), now = x?.now && typeof x.now === 'object' ? x.now : {};
     return [...new Set(files)].map((file) => ({ file, fields: this.map.fields[file].filter((f) => f.type !== 'image').map((f) => { const aid = `y:${file}#${f.path}`, v = now[aid]; return { aid, path: f.path, label: f.label, type: f.type, v: typeof v === 'string' ? tidy(v, true).slice(0, 4000) : typeof v === 'boolean' ? v : f.value }; }) }));
   }
   /** «وش ناقصها؟» من البيانات، بلا ذكاء: المطلوب من الصفحة، وأسئلتها اللي بلا جواب، وخانات بطاقاتها، وإنجليزيها */
