@@ -558,7 +558,7 @@ export class Studio extends DurableObject {
     const plan = task === 'ask' ? intent(ask, { parts, facts: fields, sections, spot, here }) : null;
     if (plan?.say) return tell(plan.say, { go: plan.go }); if (plan?.locked) return reply({ left: plan.locked.map((n) => ({ n, why: 'lock' })) }); if (plan?.literal) return tell('اضغط على الكلام اللي تبيه يتغيّر، ثم قلها مرة ثانية.'); if (plan?.order) return reply({ order: plan.order }); if (plan?.edits) return reply(plan);
     const title = b.page === '*' ? 'القائمة وآخر الصفحة' : info?.title ?? b.page, q = this.one('SELECT q FROM pages WHERE page=?', b.page)?.q ?? '', english = task === 'en' || (!!ask && wantsEnglish(ask));
-    const one = task === 'ask' ? target(ask, parts.filter((p) => !p.lock), here)?.n ?? null : here ?? null; // ما يغيّر جزء ما طلبه
+    const one = ask ? target(ask, parts.filter((p) => !p.lock), here)?.n ?? null : here ?? null; // ما يغيّر جزء ما طلبه
     // طلب اختصار: له حد بالكلمات لكل جزء، وما نقبل نفس الكلام
     const kind = task === 'short' ? 'line' : task === 'ask' ? brevity(ask) : null, want = kind ? goals(kind, parts, one) : {}, goal = Object.keys(want).length ? want : null; if (task === 'short' && !goal) return reply({ none: true }); // كلها قصيرة: ما يحتاج نسأله
     const shown = fields.filter((f) => ['title', 'date', 'endDate', 'time', 'place', 'speaker'].includes(f.path) && f.v && !parts.some((p) => norm(p.text) === norm(f.v))).slice(0, 24).map((f) => `${f.label} ${f.type === 'date' ? dayOf(f.v) : f.v}`);

@@ -20,7 +20,7 @@ function swapAll(text, re, to) { const { t, at } = fold(text); let out = '', fro
 
 // ---------- التواريخ ----------
 const MON = `(?:${MONTHS.map(F).join('|')}|يونيه|يوليه)`, mon = (s) => (s === 'يونيه' ? 6 : s === 'يوليه' ? 7 : MONTHS.findIndex((m) => F(m) === s) + 1);
-const DATE = new RegExp(`${L0}(?:(\\d{1,2})\\s*(?:من\\s+)?(?:شهر\\s+)?(${MON})(?:\\s+(?:عام\\s+|سنه\\s+)?(\\d{4}))?|(\\d{4})-(\\d{1,2})-(\\d{1,2})|(\\d{1,2})\\s*[/-]\\s*(\\d{1,2})(?:\\s*[/-]\\s*(\\d{4}))?)${L1}`, 'gu');
+const DATE = new RegExp(`(?<![\\d.,/-])(?:(\\d{1,2})\\s*(?:من\\s+)?(?:شهر\\s+)?(${MON})(?:\\s+(?:عام\\s+|سنه\\s+)?(\\d{4}))?|(\\d{4})-(\\d{1,2})-(\\d{1,2})|(\\d{1,2})\\s*[/-]\\s*(\\d{1,2})(?:\\s*[/-]\\s*(\\d{4}))?)${L1}`, 'gu');
 const dates = (t) => [...t.matchAll(DATE)].map((m) => ({ ...(m[2] ? { d: +m[1], m: mon(m[2]), y: m[3] && +m[3] } : m[4] ? { d: +m[6], m: +m[5], y: +m[4] } : { d: +m[7], m: +m[8], y: m[9] && +m[9] }), i: m.index, end: m.index + m[0].length })).filter((x) => x.d && x.d < 32 && x.m < 13);
 const iso = ({ y, m, d }) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, real = ({ y, m, d }) => { const x = new Date(Date.UTC(y, m - 1, d)); return x.getUTCMonth() === m - 1 && x.getUTCDate() === d; };
 const ofIso = (v) => { const m = String(v ?? '').match(/^(\d{4})-(\d\d)-(\d\d)/); return m && { y: +m[1], m: +m[2], d: +m[3] }; };
@@ -60,6 +60,14 @@ function dateSwap(from, to, parts, facts) {
   }
   return out;
 }
+/** الأيام المكتوبة بترتيبها: «16 و17 نوفمبر» = [16, 17] */
+const daysIn = (t) => [...t.replace(/(?<!\d)\d{4}(?!\d)/g, '    ').replace(/(\d{1,2}\s*[/-]\s*)(\d{1,2})/g, (_, a, b) => a + ' '.repeat(b.length)).matchAll(/(?<![\d.,:])\d{1,2}(?![\d.,:]*\d)/g)].map((m) => +m[0]).filter((d) => d > 0 && d < 32);
+/** «17 و18 مو 16 و17»: اليومين سوا */
+function pairSwap([a, b], [x, y], m, parts, facts) {
+  const re = new RegExp(`(?<![\\d.,/-])0?${a}(\\s*(?:و|-|–|الي)\\s*)0?${b}(?!\\d)(?:(\\s*)(${MON}))?`, 'gu'), out = { edits: [], facts: [] };
+  for (const p of parts) { const now = swapAll(p.text, re, (k, was) => like(`${x}${was.match(/[\d٠-٩]+(\D+)/)[1]}${y}`, was) + (k[3] ? k[2] + (m ? MONTHS[m - 1] : was.match(/\p{L}+$/u)[0]) : '')); if (now && now !== p.text) out.edits.push({ n: p.n, now, lock: p.lock }); }
+  for (const f of facts) { const c = FILE_DATE(f), d = f.path === 'endDate' ? [b, y] : [a, x]; if (c && c.d === d[0]) { const v = { y: c.y, m: m ?? c.m, d: d[1] }; if (real(v)) out.facts.push({ f, now: iso(v) }); } } return out;
+}
 /** يبدّل كلمة أو رقم بالضبط. بلا شي = ما هو مكتوب */
 function wordSwap(from, to, parts, facts) {
   const num = /^\d/.test(from), re = new RegExp(num ? `(?<![\\d.,/-])${esc(from)}(?![\\d/-]|[.,]\\d)` : `(?<![\\p{L}\\p{N}])((?:[وفبلك]|ال|وال|بال)?)${esc(from)}${L1}`, 'gu'), put = (text) => swapAll(text, re, (m, was) => (num ? like(to, was) : (m[1] ? was.slice(0, m[1].length) : '') + to)), out = { edits: [], facts: [] };
@@ -82,6 +90,7 @@ function swap(ask, { parts, facts, here }) {
     const lm = p.to.t.match(new RegExp(`${L0}(${MON})${L1}`, 'u')), rm = p.from.t.match(new RegExp(`${L0}(${MON})${L1}`, 'u'));
     const last = p.by === 'from' ? ln[0] : ln.at(-1), num = last && rn[0] && first(p.from);
     // 1) تاريخ
+    const dl = daysIn(p.to.t), dr = daysIn(p.from.t); if ((ld || rd || askDay(t)) && !askTime(t) && (dl.length > 1 || dr.length > 1)) return dl.length === 2 && dr.length === 2 ? done(pairSwap(dr, dl, ld?.m, parts, facts), 'التاريخ', parts, here) : null;
     if ((ld || rd || (num && askDay(t) && !askTime(t)) || (lm && rm)) && (rd || num || (lm && rm && !rn.length))) {
       to = ld ?? (num || ln.length ? { d: +last?.[0] } : { m: mon(lm[1]) }); from = rd ?? (num ? { d: +rn[0][0] } : { m: mon(rm[1]) }); if (!(to.d === undefined || (to.d > 0 && to.d < 32))) return null; if (!ld && lm && to.d) to.m = mon(lm[1]);
       const year = new Date().getUTCFullYear(); if (to.d && to.m && !real({ y: to.y || ofIso(day[0]?.v)?.y || year, m: to.m, d: to.d })) return say(`${dayOf(to)} تاريخ ما هو موجود. تأكد منه وقلها مرة ثانية.`);
@@ -147,11 +156,23 @@ export function move(ask, sections = [], at) {
 // ---------- الصور، والشي الجديد ----------
 export const SAY = {
   image: 'الصور ما أقدر أعدلها. اضغط الصورة ثم بدّلها.',
+  link: 'الروابط ما أقدر أغيّرها. اضغط على الزر نفسه، ثم «الرابط».', font: 'الخط والألوان ثابتة على هوية النادي. أقدر أغيّر الكلام نفسه.',
   faq: 'السؤال الجديد ينزاد من «+» بين الشرائح. اكتب السؤال وتحته جوابه.', news: 'الخبر الجديد ينزاد من «+». أول سطر عنوانه، وتحته الخبر.', events: 'اللقاء الجديد ينزاد من «+». أول سطر اسمه، ومتى ووين، وتحته عن وش.', photos: 'الصور الجديدة تنزاد من «+». حطها، واكتب سطر وش فيها.', section: 'القسم الجديد ينزاد من «+» بين الشرائح. اكتب عنوانه، وتحته كلامه.',
 };
 const PIC = /(?<!\p{L})(?:و|ب|ل|ف|ال|بال|لل|وال|هال)*(?:صور|صوره|صورته|صورتها|بوستر|لوقو|لوجو|باركود|كيو ار|فيديو|مقطع|خلفيه|ايقونه)(?!\p{L})/u, TOUCH = /(?<!\p{L})(?:شيل|شل|احذف|امسح|غير|بدل|كبر|صغر|قص|قصها|لون|وضح|عدل|دور|لف|قرب|نظف|حسن|خل|ابي|نبي|ابغي|اقلب|ازل|استبدل|ركب|حط)\p{L}{0,3}(?!\p{L})/u, ABOUT = /(?<!\p{L})(?:ال|لل)?(?:كلام|وصف|عنوان|نص|تعليق|سطر|جمله|فقره|كلمه|اسم|رابط|زر)(?:\s|$)/u;
 /** طلب على صورة؟ «اكتب وصف للصورة» كلام، فيروح للـAI */
 export const wantsImage = (ask, parts) => { const t = F(ask).replace(/«[^»]*»/g, ' '), m = t.match(PIC); return !!m && TOUCH.test(t) && !ABOUT.test(t) && !(/باركود|مقطع|خلفيه/.test(m[0]) && !/صور/.test(t) && parts.some((p) => F(p.text).includes(m[0].trim()))); };
+const ABOUT1 = /(?<!\p{L})(?:ال|لل)?(?:كلام|وصف|نص|تعليق|سطر|جمله|فقره|كلمه|اسم)(?:\s|$)/u;
+const LINK = /(?<!\p{L})(?:حط|غير|عدل|ركب|بدل|صلح|زد|زيد|ضيف|اضف|حدث)\p{L}{0,2}\s+(?:لي\s+|هنا\s+)?(?:ال|لل)?(?:رابط|لينك|روابط)(?!\p{L})/u, FONT = /(?<!\p{L})(?:ال|بال|لل)?(?:خط|خطوط|فونت|لون|الوان|بولد)(?!\p{L})/u;
+/** الضيف والمكان والوقت: { path } لو يبي يغيّرها، وvalue لو قال الجديد */
+function field(ask, parts, facts) {
+  const { t, at } = fold(ask), m = t.match(/^\s*(?:لو سمحت\s+)?(غير|عدل|بدل|صلح|خل|حط|اكتب)(?:وا|ي|لي)?\s+(?:لي\s+)?(?:اسم\s+)?ال(ضيف|مكان|وقت|موعد|تاريخ|ساعه)(?!\p{L})\s*(?:(الي|يصير|يكون|هو|[:：])\s*)?(.*)$/su); if (!m) return null;
+  const path = { ضيف: 'speaker', مكان: 'place', وقت: 'time', ساعه: 'time', موعد: 'date', تاريخ: 'date' }[m[2]], l = facts.filter((f) => f.path === path), name = `ال${m[2].replace('ساعه', 'ساعة')}`; if (!l.length) return null;
+  const rest = m[4].trim(), put = /^[غعبص]/.test(m[1]) ? !!m[3] : !/^(?:او|اك|اول|فوق|تحت|قبل|بعد|بال|في\s|مو\s|عند|جنب|يبان|واضح)/.test(rest) || !!m[3]; if (!rest) return l.length > 1 ? pressIt(name) : say(`${name} المكتوب الحين: ${path === 'date' ? dayOf(l[0].v) : l[0].v || 'فاضي'}. قل لي الجديد، مثل: خل ${name} ${{ date: '26 نوفمبر', time: '7:00 مساءً', place: 'قاعة صالح كامل', speaker: 'واسمه ومنصبه' }[path].replace(/^واسمه/, '(اسمه')}${path === 'speaker' ? ')' : ''}.`);
+  if (path === 'date' || !put || rest.split(/\s+/).length > 14 || (path === 'time' && !/\d/.test(rest))) return null; if (l.length > 1) return pressIt(name);
+  const k = t.length - m[4].length, now = ask.slice(at[k]).replace(/^[\s«"]+|[\s»".،]+$/g, ''), [f] = l, own = parts.filter((p) => F(p.text) === F(f.v ?? '')); if (!now || F(now) === F(f.v ?? '')) return now ? say('هذا المكتوب فيها الحين.') : null;
+  return own.length ? (own[0].lock ? { locked: [own[0].n] } : { edits: [{ n: own[0].n, now }], facts: [] }) : { edits: [], facts: [{ aid: f.aid, t: 'text', label: f.label, was: f.v ?? null, now, show: [f.v || 'فاضي', now] }] };
+}
 const KINDS = [['faq', 'سوال|سؤال|سوالين|سؤالين|اسئله|سوالات'], ['news', 'خبر|خبرين|اخبار'], ['events', 'فعاليه|فعاليات|لقاء|لقائين|ورشه|دوره|جلسه'], ['photos', 'صور|صوره|صورتين|البوم'], ['section', 'قسم|شريحه|بطاقه|احصائيات|ارقام']], NEW = /^\s*(?:\p{L}+\s+)?(?:ثاني|ثانيه|جديد|جديده|اخر|اخري|زياده)(?!\p{L})/u;
 /** شي جديد ينزاد؟ { kind, text: كلامه جاهز لخانة «+» }. «زد سطر» و«اكتب الجواب» مو منها */
 export function addOf(ask) {
@@ -164,7 +185,7 @@ export function addOf(ask) {
 /** أوامر الأزرار لو كتبها بيده: «صحح الإملاء» */
 export function button(ask) {
   const t = F(ask).replace(/[.!؟?،]/g, ' ').replace(/\s+/g, ' ').trim(); if (/^(?:لو سمحت )?(?:صحح|صلح|عدل|دقق|راجع)(?:ي|لي)?(?: لي)? (?:ال)?(?:املاء|اخطاء|اغلاط|غلط|كتابه)(?: الاملائيه)?(?: فيها| هنا)?$/.test(t)) return 'fix';
-  if (/^(?:اكتب|حط|سو)?(?: لي)? ?(?:ال)?(?:انجليزي|انقليزي)$|^ترجم(?:ها|ه)(?: (?:للا|لل|بالا|بال)?(?:نجليزي|انجليزي|انقليزي))?$/.test(t)) return 'en'; if (/^(?:وش|ايش) (?:ناقص|ينقص|ناقصها|ينقصها|الناقص)(?:ها)?(?: فيها| هنا)?$/.test(t)) return 'check'; return null;
+  if (/^(?:اكتب|حط|سو)?(?: لي)? ?(?:ال)?(?:انجليزي|انقليزي)$|^ترجم(?:ها|ه)(?: (?:للا|لل|بالا|بال)?(?:نجليزي|انجليزي|انقليزي))?$/.test(t)) return 'en'; if (wantsEnglish(ask) && t.split(' ').length < 8 && /^(?:اكتب|حط|سو|ترجم|ابي|ابغي|زد|زيد|حدث|كمل|ناقص)/.test(t)) return 'en'; if (/^(?:وش|ايش) (?:ناقص|ينقص|ناقصها|ينقصها|الناقص)(?:ها)?(?: فيها| هنا)?$/.test(t)) return 'check'; return null;
 }
 /** طلب إنجليزي صريح */
 export const wantsEnglish = (ask) => { const t = F(ask); return /انجليز|انقليز|انجلش|انقلش|english|ترجم/.test(t) && !/(?:بلا|بدون|مو|لا)\s+(?:\p{L}+\s+)?(?:ال|بال)?(?:انجليز|انقليز)/u.test(t); };
@@ -176,6 +197,8 @@ export function intent(ask, { parts, facts = [], sections = [], spot, here }) {
   const text = literal(ask), two = text && /(?:«[^»]+»[^«]*|\sإلى\s*|\sالى\s*|\sبدل\s.*)[«"]/.test(ask) && swap(ask, { parts, facts, here }); if (two) return two; // «غيّر كذا إلى «كذا»»
   if (text) { const at = target(ask, parts, here) ?? (parts.length === 1 ? { n: parts[0].n } : null), p = at?.n && parts.find((x) => x.n === at.n); if (p?.lock) return { locked: [p.n] }; if (p) return F(p.text) === F(text) && p.text === text ? say('هذا المكتوب فيها الحين.') : { edits: [{ n: p.n, now: text }], facts: [] }; if (at?.many) return say('فيه أكثر من واحد هنا. اضغط على اللي تقصده، ثم قلها مرة ثانية.'); return { literal: text }; }
   const sw = swap(ask, { parts, facts, here }); if (sw) return sw;
+  const fd = field(ask, parts, facts); if (fd) return fd;
   const mv = move(ask, sections, spot); if (mv) return mv;
+  const t = F(ask).replace(/«[^»]*»/g, ' '); if (!ABOUT1.test(t)) { if (LINK.test(t)) return say(SAY.link); if (FONT.test(t) && (TOUCH.test(t) || /^\s*كيف/.test(t)) && !parts.some((p) => FONT.test(F(p.text)))) return say(SAY.font); }
   if (wantsImage(ask, parts)) return brevity(ask) ? { also: SAY.image } : say(SAY.image); return null;
 }

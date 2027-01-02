@@ -70,7 +70,7 @@ const human = (s, parts) => s.replace(LABEL, ' ').replace(PART, (_, a, b) => { c
  * ask سؤاله لو ناقصته معلومة، وnotes:[{n,text}] اللي شك فيه، وnone لو قال ما لقيت.
  * النموذج الصغير ممكن يخترع مهما قلنا له، فاللي ينعرف بالعد نمسكه هنا: رقم أو رابط ما هو في كلامه ولا طلبه، واختصار ما اختصر، وإنجليزي ما طلبه، وجزء ما يقصده (only)، وتصحيح بدّل كلمة بكلمة.
  */
-export function readAi(raw, parts, task, known, { english = task === 'en', only = null, sections = 0 } = {}) {
+export function readAi(raw, parts, task, known, { english = task === 'en', only = null, sections = 0 } = {}) { // sections: كم قسم يتحرك
   const out = { ask: null, notes: [], none: false }, rest = [], n = (x) => { const k = x && west(x); return k && parts.some((p) => p.n === k) ? k : null; };
   const note = (k, x) => { const s = human(x.replace(/`+|\*\*/g, ''), parts).slice(0, 400); if (s) out.notes.push({ n: k, text: s }); };
   for (const l of raw.split(/\n/)) {
@@ -84,7 +84,7 @@ export function readAi(raw, parts, task, known, { english = task === 'en', only 
   edits = edits.flatMap((e) => {
     const p = parts.find((x) => x.n === e.n), off = (why, v) => { left.push({ n: e.n, why, ...(v && { v }) }); return []; }; if (only && e.n !== only) return [];
     if (p.text.includes('\n') && !p.text.includes(' / ')) for (const k of ['now', 'en']) if (e[k]) e[k] = e[k].replace(/ ?\/ /g, '\n');
-    if (!english) delete e.en; for (const k of ['now', 'en']) if (e[k] && !p.text.match(LABEL)) e[k] = e[k].replace(LABEL, (x) => (/^\s/.test(x) ? ' ' : '')).trim(); // نوع الجزء مو من كلامه
+    if (!english) delete e.en; else if (/[\u0621-\u064a]/.test(p.text) && !/[\u0621-\u064a]/.test(e.now)) { e.en ??= e.now; e.now = p.text; } // كتب الإنجليزي مكان العربي for (const k of ['now', 'en']) if (e[k] && !p.text.match(LABEL)) e[k] = e[k].replace(LABEL, (x) => (/^\s/.test(x) ? ' ' : '')).trim(); // نوع الجزء مو من كلامه
     const v = strange(`${e.now} ${e.en ?? ''}`); if (task !== 'ask' && v.length) return off('number', v);
     if (task === 'fix') { if (kept(p.text, e.now) < 0.6) return off('much'); e.now = spellOnly(p.text, e.now); }
     if (task === 'short' && wordCount(e.now) >= wordCount(p.text)) return off('long'); if (!e.now || (e.now === p.text && !e.en)) return off('same');
