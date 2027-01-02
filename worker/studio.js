@@ -371,7 +371,7 @@ export class Studio extends DurableObject {
     const notes = this.all('SELECT * FROM notes WHERE re IS NULL AND (done=0 OR at>?) ORDER BY at', iso(Date.now() - 30 * DAY)).filter((n) => sees(n.page)), replies = this.all('SELECT * FROM notes WHERE re IS NOT NULL ORDER BY at');
     const answers = this.all('SELECT * FROM answers ORDER BY at');
     return {
-      me: { id: me.id, name: me.name, role: me.role, dept: me.dept }, dept: me.dept, demo: !!this.demo, canPublish: this.canPublish, ...(all && { key: this.demo || this.canPublish ? 'ok' : this.env.STUDIO_GH ? 'old' : 'none' }),
+      me: { id: me.id, name: me.name, role: me.role, dept: me.dept }, dept: me.dept, demo: !!this.demo, canPublish: this.canPublish, ...(me.role === 'owner' && { unsent: this.all("SELECT page, by, COUNT(*) n FROM edits WHERE state='draft' GROUP BY page, by ORDER BY page") }), ...(all && { key: this.demo || this.canPublish ? 'ok' : this.env.STUDIO_GH ? 'old' : 'none' }),
       members: this.all('SELECT id, name, role, dept, key IS NOT NULL live FROM members ORDER BY at').filter((m) => all || m.dept === me.dept || m.dept === 'all').map(({ live, ...m }) => ({ ...m, on: !!live })),
       rule: this.rule(me.dept), ...(all && { rules: Object.fromEntries(Object.keys(DEPTS).filter((d) => d !== 'all').map((d) => [d, this.rule(d)])) }), frozen: J(this.meta('frozen')) ?? false,
       pages: Object.fromEntries(names.filter((p) => sees(p)).map((p) => { const i = info.get(p); return [p, { state: i?.doneAt ? 'done' : busy.has(p) ? 'work' : 'new', q: i?.q ?? '', doneBy: i?.doneBy ?? null, doneAt: i?.doneAt ?? null, makers: J(i?.makers)?.map((m) => ({ id: m, name: nameOf.get(m) })) ?? [] }]; })),
@@ -473,11 +473,16 @@ export class Studio extends DurableObject {
   // ——— رابط الصديق ———
   /** POST friend {page} → {f}. الرابط /look#f=<f>، وينتهي بعد 14 يوم */
   $friend(me, { page }) { this.need(me, page); if (page === '*') bad('page'); if (this.one('SELECT COUNT(*) n FROM friends WHERE page=? AND at>?', page, iso(Date.now() - 14 * DAY)).n >= 50) no(413, 'full'); const f = (this.demo ? 'x' : '') + hex(16); this.sql.exec('INSERT INTO friends VALUES (?,?,?,?)', f, iso(), me.id, page); return { ok: true, f }; }
-  /** GET look?f= → {page, live}. POST look {f,answer,who,marks:[{aid,text}]} → {ok}. بلا رمز، فما يطلع منه غير اسم الصفحة والمنشور عليها */
+  /** GET look?f= → {page, live, mine}. POST look {f,answer,who,marks:[{aid,text}]} → {ok}. بلا رمز، فما يطلع منه غير اسم الصفحة والمنشور عليها */
   async look(demo, ip, f, b) {
     try {
       this.kind(demo); const r = this.one('SELECT * FROM friends WHERE f=? AND at>?', f, iso(Date.now() - 14 * DAY)); if (!r) no(this.allow('bad:' + ip, 30) ? 404 : 429, 'none');
-      if (!b) { if (!this.allow('see:' + ip, 120)) no(429, 'slow'); return { s: 200, j: { page: r.page, live: this.pending().filter((e) => e.page === r.page).map((e) => { const { by, why, ...o } = this.out(e); return o; }) } }; }
+      if (!b) {
+        if (!this.allow('see:' + ip, 120)) no(429, 'slow');
+        // الصديق يشوف مثل ما يشوف صاحب الرابط الحين: المنشور، ثم اللي أرسله لقائده، ثم مسوداته. لهالصفحة بس، وبلا اسم ولا وقت. ولو رابط صاحبه توقف ما يطلع إلا المنشور
+        const own = this.one('SELECT 1 x FROM members WHERE id=? AND key IS NOT NULL', r.by) ? this.all("SELECT * FROM edits WHERE by=? AND page=? AND state IN ('wait','draft') AND t!='makers' ORDER BY state='draft', at, rowid", r.by, r.page) : [], bare = (e) => { const { id, page, block, t, aid, at, was, now } = this.out(e); return { id, page, block, t, aid, at, was, now }; };
+        return { s: 200, j: { page: r.page, live: this.pending().filter((e) => e.page === r.page && e.t !== 'makers').map(bare), mine: own.map(bare) } };
+      }
       const answer = words(b.answer, 500, 'answer', true), who = words(b.who, 40, 'who'), marks = (Array.isArray(b.marks) ? b.marks : []).map((m) => { const a = where(m?.aid); if (!a || (a.k === 'yaml' ? !deptOfFile(a.file, a.path) : a.page !== r.page)) bad('aid'); return { aid: m.aid, text: words(m.text, 500, 'text', true) }; });
       if (marks.length > 20) bad('marks', 'many', { max: 20 }); if (!answer && !marks.length) bad('answer', 'empty');
       if (!this.allow('look:' + ip, 20, 3600000) || this.one('SELECT COUNT(*) n FROM answers WHERE f=?', f).n >= 200) no(429, 'slow');
