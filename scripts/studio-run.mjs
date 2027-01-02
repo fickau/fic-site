@@ -41,7 +41,7 @@ if (step === 'build') {
 if (step === 'push') {
   const { batch } = batchId(), ok = existsSync(F('ok')) && readFileSync(F('ok'), 'utf8').trim();
   const sha = ok || git('commit-tree', 'origin/main^{tree}', '-p', 'origin/main', '-m', existsSync(F('why')) ? readFileSync(F('why'), 'utf8') : 'صار عطل وما كمل النشر. انشرها مرة ثانية.');
-  const auth = process.env.GH_TOKEN ? ['-c', `http.extraheader=AUTHORIZATION: basic ${Buffer.from('x-access-token:' + process.env.GH_TOKEN).toString('base64')}`] : [];
+  const auth = process.env.GH_TOKEN ? ['-c', `http.extraheader=AUTHORIZATION: basic ${Buffer.from(['x-access-token', process.env.GH_TOKEN].join(':')).toString('base64')}`] : [];
   try { git(...auth, 'push', '-q', `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}`, `${sha}:refs/tags/${ok ? 'studio' : 'studio-fail'}/${batch}`); } catch { console.log('studio: الوسم ما ارتفع'); process.exit(1); } // رسالة الخطأ فيها أمر git كامل ومعه المفتاح
   console.log(`studio: ${ok ? 'وصلت' : 'رجعت'} ${batch}`);
 }
