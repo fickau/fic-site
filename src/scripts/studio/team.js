@@ -94,7 +94,7 @@ function drawTeam() { setMarks('team', [...changeMarks(), ...S.notes.filter((n) 
 
 // ---------- خلصت صفحة (22): يوصل أصحاب الموقع بالاسم ----------
 const doneSay = (p, v) => `خلصت صفحة ${nameOf(p)} · ${who(v.doneBy)}`, donePages = () => (S.dept === 'all' ? Object.entries(S.pages).filter(([, v]) => v.state === 'done' && v.doneBy !== S.me.id) : []);
-const doneNews = () => donePages().filter(([, v]) => v.doneAt > (S.since?.at ?? ''));
+const doneNews = () => donePages().filter(([, v]) => v.doneAt > (S.since?.at ?? '')).sort(([, a], [, b]) => (a.doneAt < b.doneAt ? 1 : -1)); // الأحدث أول
 let known = null; // اللي وصلني وأنا فاتح: تنبيه له زر يودّي للمكان، من أي صفحة
 function arrived() {
   const now = new Map([...unread().map((n) => ['n' + noteKey(n), { text: n.kind === 'open' ? `${who(n.by)}: افتح لي مكان في ${nameOf(n.page)}` : `ملاحظة من ${who(lastBy(n))}: ${n.replies?.at(-1)?.text ?? n.text}`, run: () => openNote(n) }]), ...donePages().map(([p, v]) => ['d' + p + v.doneAt, { text: doneSay(p, v), run: () => go(p) }])]);
