@@ -620,6 +620,7 @@ export class Studio extends DurableObject {
   }
   add(day, who, u, n) { this.sql.exec('INSERT INTO spend (day, who, n, units) VALUES (?,?,MAX(0,?),MAX(0,?)) ON CONFLICT (day, who) DO UPDATE SET n=MAX(0,n+?), units=MAX(0,units+?)', day, who, n, u, n, u); }
   async refund(day, who, u, n) { if (day === iso().slice(0, 10)) this.add(day, who, u, n); }
+  async tally() { return this.all('SELECT day, n, units FROM spend ORDER BY rowid').map((x) => ({ day: x.day, n: x.n, u: Math.round(x.units * 10) / 10 })); }
   async drain(day) { this.add(day, '*', LIMITS.day, 0); }
 
   // ——— الصور ———
@@ -815,7 +816,7 @@ export async function studio(req, env, url, ip, { json, foreign, gate }) {
   } else body = Object.fromEntries(url.searchParams);
 
   if (op === 'first' && post) return (await gate(env.STUDIO_KEY || env.ADMIN_KEY)) ?? send(await store('live').first(body.name));
-  if (op === 'demo' && !post) return json({ demo: trial }); // الصفحة تعرف منها تعرض باب التجربة أو لا
+  if (op === 'demo' && !post) return json({ demo: trial, ...(trial && { tally: await env.STUDIO.get(env.STUDIO.idFromName('ai')).tally() }) }); // الصفحة تعرف منها تعرض باب التجربة أو لا
   if (op === 'demo') return trial ? send(await store('x').trial(body, ip)) : json({ error: 'none' }, 404);
   if (op === 'look') { const f = String(body.f ?? ''); if (!TOKEN.test(f) || !store(f)) return json({ error: 'none' }, 404); return send(await store(f).look(f[0] === 'x', ip, f, post ? body : null)); }
   const k = (req.headers.get('authorization') ?? '').replace(/^Bearer /, ''); if (!TOKEN.test(k) || !store(k)) return json({ error: 'key' }, 401);
