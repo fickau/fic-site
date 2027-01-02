@@ -281,6 +281,7 @@ export default config({
           fields.object({
             ar: fields.text({ label: 'النص العربي كما يظهر في الموقع', description: 'مكان كل رقم أو تاريخ أو وقت يُكتب {}', multiline: true }),
             en: fields.text({ label: 'الترجمة الإنجليزية', description: 'الأرقام والتواريخ تُكتب {1} ثم {2} بترتيب ظهورها في النص العربي', multiline: true }),
+            old: fields.ignored(), // ترجمة نص تعدّل من صفحة الشغل وبقى إنجليزيه القديم
           }),
           { label: 'النصوص المترجمة', description: 'النسخة الإنجليزية من الموقع تُبنى تلقائيًا من العربية. أي نص عربي جديد بلا ترجمة هنا يظهر عربيًا في النسخة الإنجليزية.', itemLabel: (p) => p.fields.ar.value },
         ),
