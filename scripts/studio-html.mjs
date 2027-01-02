@@ -126,8 +126,8 @@ function resolve(list, page, root) {
 }
 
 // ——— الروابط والصور ———
-const pageOf = (href, page) => { const [p, h = ''] = href.split('#'), at = BASE && p.startsWith(BASE) ? p.slice(BASE.length) : posix.normalize(posix.join(posix.dirname(page), p)); const k = at.replace(/\.html$/, '').replace(/^\.?\/?$/, 'index') || 'index'; return links.has(k) ? k + (h ? '#' + h : '') : null; };
-const hrefOf = (v, page) => { if (/^(https:|mailto:|#)/.test(v)) return v; const [p, h] = v.split('#'), t = p === 'index' && BASE ? '' : p; return (BASE ? BASE + t : ('../'.repeat(page.split('/').length - 1) || './') + t + '.html') + (h ? '#' + h : ''); };
+const pageOf = (href, page) => { const [p, h = ''] = href.split('#'), at = BASE && p.startsWith(BASE) ? p.slice(BASE.length) : posix.normalize(posix.join(posix.dirname(page), p)); if (/^files\/.+\.pdf$/.test(at)) return at; const k = at.replace(/\.html$/, '').replace(/^\.?\/?$/, 'index') || 'index'; return links.has(k) ? k + (h ? '#' + h : '') : null; };
+const hrefOf = (v, page) => { if (/^(https:|mailto:|#)/.test(v)) return v; if (v.startsWith('files/')) return fileUrl(v, page); const [p, h] = v.split('#'), t = p === 'index' && BASE ? '' : p; return (BASE ? BASE + t : ('../'.repeat(page.split('/').length - 1) || './') + t + '.html') + (h ? '#' + h : ''); };
 const fileUrl = (f, page) => (BASE ?? ('../'.repeat(page.split('/').length - 1) || './')) + f;
 const cardsOf = (n) => { const out = []; for (let e = n; e; e = T.up(e)) { const key = T.attr(e, 'data-sc'); if (key) { let l = T.up(e); while (l && T.attr(l, 'data-sl') === null) l = T.up(l); out.push({ key, list: l ? T.attr(l, 'data-sl') : '' }); } } return out; };
 function anchorsOf(root, page) {
@@ -163,7 +163,7 @@ async function section(a, page, near, html) {
     const l = items.map((x) => `<details name="${k}"${id}><summary${id}>${esc(x.q)}</summary><p${id}>${esc(x.a)}</p></details>`).join('');
     return wrap(`<div class="fq"${id}><div class="fq-t"${id}><h2${id}>${esc(a.title)}</h2></div><div class="fq-l"${id}>${l}</div></div>`);
   }
-  if (a.kind === 'stats') body = `<ul class="stats">${items.map((x) => `<li><span class="v">${esc(x.n)}</span><span class="k">${esc(x.t)}</span></li>`).join('')}</ul>`;
+  if (a.kind === 'stats') body = `<ul class="stats" style="display:flex;flex-wrap:wrap">${items.map((x) => `<li style="flex:1 1 9rem"><span class="v">${esc(x.n)}</span><span class="k">${esc(x.t)}</span></li>`).join('')}</ul>`;
   if (a.kind === 'text') body = String(a.body ?? '').split(/\n+/).filter((x) => x.trim()).map((x) => `<p class="prose">${esc(x.trim())}</p>`).join('');
   if (a.kind === 'photos') for (const x of items) { const d = await sizeOf(x.img); if (!d) { gone.push(`${page}: صورة مضافة ما لقيت ملفها`); continue; } const u = esc(fileUrl(x.img, page)); body += `<a class="alb" href="${u}" data-lb="${k}" data-cap="${esc(x.alt ?? '')}"><img src="${u}" alt="${x.cap === false ? esc(x.alt ?? '') : ''}" width="${d[0]}" height="${d[1]}" loading="lazy"><span class="tx"><b>${esc(x.alt ?? '')}</b></span></a>`; }
   if (a.kind === 'photos') body = `<div class="albs pk-albs">${body}</div>`;
@@ -263,6 +263,7 @@ for (const [file, page] of files) {
     const rest = cards.filter((n) => !want.includes(sc(n))), first = rest.filter((n) => /^[a-z]+\/[^#]+$/.test(sc(n))), last = rest.filter((n) => !first.includes(n)); // ملف جديد ينزل أول، وبند جديد آخر القائمة
     const order = [...first, ...want.map((k) => cards.find((n) => sc(n) === k)), ...last].filter((n) => !off.includes(sc(n)));
     card.show = order.map(sc);
+    if (cards.some((n) => size[sc(n)] === 2)) sized = true;
     for (const n of cards) if (off.includes(sc(n))) all(n, (x) => T.attr(x, 'id') !== null).forEach((x) => offIds.add(`${page}#${T.attr(x, 'id')}`));
     const numbered = cards.every((c) => wordsIn(c).some(seatNo));
     // الرقم (01) ولون الخانة يبقون مكانهم، والبطاقة تمشي
@@ -271,7 +272,7 @@ for (const [file, page] of files) {
       let tag = s.slice(0, s.match(/<(?:[^>"]|"[^"]*")*>/)[0].length + s.indexOf('<')), body = s.slice(tag.length);
       const cls = (T.attr(n, 'class') ?? '').split(' ').filter((c) => c && !SLOT.test(c)), all2 = [...new Set([...cls, ...seatCls])].filter((c) => c !== 'big' || z !== 1); if (z === 2 && /(^|\s)nw(\s|$)/.test(T.attr(l, 'class') ?? '')) all2.push('big');
       if (T.attr(n, 'class') !== null) tag = tag.replace(/\sclass="[^"]*"/, ` class="${[...new Set(all2)].join(' ')}"`);
-      if (z) { tag = tag.replace(/^(\W*<[a-z0-9]+)/i, `$1 data-sz="${z}"`); sized = true; }
+      if (z) tag = tag.replace(/<[a-z0-9]+/i, `$& data-sz="${z}"`);
       tag = tag.replace(new RegExp(`(--i:)${was}(?=["; ])`), `$1${i}`);
       if (numbered && was !== i) body = body.replace(new RegExp(`(>\\s*)(0?)${was + 1}(\\s*</)`), (_, a, z, c) => a + (z || (was > 8 && /^0/.test(T.text(wordsIn(cards[0]).find(seatNo)).trim())) ? String(i + 1).padStart(2, '0') : i + 1) + c);
       return end < 0 ? s : tag + body;
