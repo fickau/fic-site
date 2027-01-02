@@ -25,9 +25,11 @@ export function places(root, T) {
     const sb = T.attr(n, 'data-sb'), sc = T.attr(n, 'data-sc'), sl = T.attr(n, 'data-sl');
     if (sb) c = { ...c, block: sb };
     if (sl !== null) c = { ...c, list: sl };
-    if (sc) c = { ...c, cards: [{ key: sc, list: c.list ?? '' }, ...c.cards] };
+    if (sc) c = { ...c, cards: [{ key: sc, list: c.list ?? '', node: n }, ...c.cards] };
     if (['data-o', 'data-t', 'data-sr', 'data-count', 'data-in', 'data-badge', 'data-ended', 'data-cta-date', 'data-lx-n', 'data-lx-t', 'data-lx-g', 'data-tc-say'].some((a) => T.attr(n, a) !== null) || ['board-n', 'ph-n', 'rd-n', 'rd-c'].some((x) => has(n, x, T))) c = { ...c, auto: 'calc' };
     if (T.attr(n, 'data-lx-band') !== null) c = { ...c, band: true };
+    // مجسم العضو: اسمه في خاصية، لا في نص
+    if (T.attr(n, 'data-n') !== null) { out.push({ node: n, attr: 'data-n', text: norm(T.attr(n, 'data-n')), ...c }); return; }
     const say = T.attr(n, 'aria-label');
     if (/^h[1-6]$/.test(T.tag(n)) && say && LETTER.test(say)) {
       const lines = T.kids(n).filter((k) => T.text(k) === null && has(k, 'l', T));
@@ -48,7 +50,8 @@ export function* climb(node, T, stop) { for (let e = T.up(node); e && e !== stop
 const DOM = { kids: (n) => [...n.childNodes].filter((k) => k.nodeType === 1 || k.nodeType === 3), text: (n) => (n.nodeType === 3 ? n.data : null), tag: (n) => n.localName ?? '', attr: (n, k) => n.getAttribute?.(k) ?? null, up: (n) => n.parentElement };
 /**
  * يربط الصفحة المفتوحة بالخريطة، مرة وحدة قبل أي طبقة. يرجع قائمة:
- * { kind:'text'|'link'|'image', row, page, aid, others, auto, node, el }. node نص أو عنصر (اللي يتبدّل كلامه)، وel عنصره اللي ينضغط.
+ * { kind:'text'|'link'|'image', row, page, aid, others, auto, node, el, head?, attr? }. node نص أو عنصر (اللي يتبدّل كلامه)، وel عنصره اللي ينضغط.
+ * head: عنوان، يتبدّل كل نسخه وaria-label. attr: الكلام في خاصية (اسم المجسم).
  */
 export function indexPage(doc, map, page) {
   const out = [];
@@ -61,8 +64,8 @@ export function indexPage(doc, map, page) {
     for (const u of places(root, DOM)) {
       if (done.has(u.node)) continue;
       let node = u.node, r = take(u.block, hash(u.text));
-      if (!r && !u.head) for (const e of climb(u.node, DOM, root)) if ((r = take(u.block, hash(textOf(e, DOM))))) { node = e; const w = doc.createTreeWalker(e, 4); while (w.nextNode()) done.add(w.currentNode); break; }
-      if (r) for (const n of [node, ...(u.copies ?? [])]) out.push({ kind: 'text', row: r, page: p, aid: r[2], others: r[3] || [], auto: r[4], node: n, el: n.nodeType === 3 ? n.parentElement : n, head: u.head });
+      if (!r && !u.head && !u.attr) for (const e of climb(u.node, DOM, root)) if ((r = take(u.block, hash(textOf(e, DOM))))) { node = e; const w = doc.createTreeWalker(e, 4); while (w.nextNode()) done.add(w.currentNode); break; }
+      if (r) for (const n of [node, ...(u.copies ?? [])]) out.push({ kind: 'text', row: r, page: p, aid: r[2], others: r[3] || [], auto: r[4], node: n, el: n.nodeType === 3 ? n.parentElement : n, head: u.head, attr: u.attr });
     }
     const box = (e) => e.closest('[data-sb]')?.getAttribute('data-sb') ?? '';
     const links = [...(rows.links ?? [])];

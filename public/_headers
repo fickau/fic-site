@@ -5,3 +5,14 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+# صفحة الشغل تكتب بالصوت، فالمايك مفتوح لها وحدها. «!» تشيل الرأس العام قبل ما ينكتب الجديد، وإلا يطلع مرتين
+/studio
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=()
+  X-Robots-Tag: noindex
+/look
+  X-Robots-Tag: noindex
+/studio-map.json
+  X-Robots-Tag: noindex
+/studio-en.json
+  X-Robots-Tag: noindex
