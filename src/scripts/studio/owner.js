@@ -1,6 +1,6 @@
 // القائد وأصحاب الموقع: خريطة الموقع بالألوان، والروابط الخاصة ورسالة البداية، وقاعدة النشر، وقفل الإطلاق وفحصه الأخير، وملف التسليم.
 // ومعها اللي للكل داخل «المزيد»: «خل أحد يشوفها» و«اسأل».
-import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet, few } from './core.js';
+import { S, api, on, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet, few } from './core.js';
 import { newCard, dropCard, hasCards } from './order.js';
 import { DEPTS, deptOfPage } from '../../lib/studio-depts.js';
 import { btn, kids, count, copy, ago, who, from, waButton, checks, screens, asked, probe, openMarks, openList, lookAgain, LAST } from './marks.js';
@@ -45,7 +45,7 @@ function team(d = dept ?? (S.dept === 'all' ? 'events' : S.dept)) {
     h('form', { class: 'st-set', onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) return name.focus(); newLink({ name: n, role, dept: d }, { name: n, role, dept: d }); } }, h('label', { class: 'st-f' }, 'رابط لواحد جديد', name),
       isOwner() && d !== 'all' && h('fieldset', { class: 'st-pick' }, h('legend', {}, 'هو'), pick('st-role', 'lead', 'القائد', role, () => { role = 'lead'; }), pick('st-role', 'member', 'عضو', role, () => { role = 'member'; })), h('button', { type: 'submit', class: 'st-btn main' }, 'سوّ رابطه')),
     h('ul', { class: 'st-list st-people' }, mine.map(row)),
-    d !== 'all' && h('fieldset', { class: 'st-pick st-rule' }, h('legend', {}, 'لما ينشر عضو'), pick('st-rule', 'direct', 'ينزل على طول', rule, () => act('rule', { v: 'direct', dept: d }, 'صار ينزل على طول.')), pick('st-rule', 'lead', 'يمر على القائد أول', rule, () => act('rule', { v: 'lead', dept: d }, 'صار يمر على القائد أول.'))),
+    d !== 'all' && h('fieldset', { class: 'st-pick st-rule' }, h('legend', {}, 'لما عضو يضغط «انشر»'), pick('st-rule', 'direct', 'يوصل للزوار مباشرة، بدون موافقة القائد', rule, () => act('rule', { v: 'direct', dept: d }, 'صار ينشر بدون موافقة القائد.')), pick('st-rule', 'lead', 'ما يوصل للزوار إلا بعد موافقة القائد', rule, () => act('rule', { v: 'lead', dept: d }, 'صار ما ينشر إلا بموافقة القائد.'))),
   ) });
 }
 
@@ -134,6 +134,7 @@ function askMe() {
 }
 
 export function start() {
+  on('someone', someone); // من «المعايير» (needs.js)
   addButton('more', { id: 'someone', group: 'page', label: 'خل أحد يشوفها', hint: 'صديق، أو الـAI كأنه زائر', order: 20, run: someone });
   addButton('more', { id: 'team', group: 'team', label: 'الفريق وروابطه', hint: 'رابط لكل واحد، ومتى ينزل شغلهم', order: 70, when: () => boss() && S.dept !== 'all', run: () => team() });
   addButton('more', { id: 'map', group: 'team', label: 'خريطة الموقع', hint: 'كل صفحة وين وصلت، والفريق، وقفل الإطلاق', order: 5, when: () => S.dept === 'all', run: siteMap });
