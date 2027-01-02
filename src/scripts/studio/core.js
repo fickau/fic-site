@@ -92,7 +92,7 @@ export function kept(key, v) { if (v !== undefined) return keep.set(formKey(key)
     over: يجي فوق اللوح المفتوح وما يقفله. key: اللي يكتبه يبقى له لو انقفل بلا حفظ (snap ترجّعه بشكل خاص، وإلا الخانات بترتيبها). onopen: كل مرة يبان */
 export function sheet({ title, body, actions = [], onclose, onopen, cls, over, key, snap }) {
   if (!over) for (const s of [...sheets].reverse()) s.close();
-  const id = newId('s'); let back = null, off = null, dirty = false;
+  const id = newId('s'), from = S.page; let back = null, off = null, dirty = false;
   const wrap = h('div', { class: 'st-sheet-b' });
   if (typeof body === 'string') wrap.innerHTML = body; else if (body) wrap.append(...[body].flat());
   const foot = h('div', { class: 'st-sheet-f' }, actions.map((a) => h('button', { type: 'button', class: `st-btn ${a.kind ?? 'quiet'}`, text: a.label, onclick: async (e) => {
@@ -113,7 +113,7 @@ export function sheet({ title, body, actions = [], onclose, onopen, cls, over, k
       el.close(); el.remove(); onclose?.(); if (last && back?.isConnected && back !== document.body) back.focus?.({ preventScroll: true });
     },
     /** قفله هو بلا حفظ (✕، أو برّا اللوح، أو زر الرجوع): اللي كتبه يبقى */
-    leave() { const had = dirty; me.close(); if (had && (!onclose || onopen)) toast('ما انحفظ للحين، وكلامك باقي.', { label: 'كمّله', run: () => { if (!sheets.includes(me)) { if (!over) for (const s of [...sheets].reverse()) s.close(); open(); } } }); },
+    leave() { const had = dirty; me.close(); if (had && (!onclose || onopen)) toast('ما انحفظ للحين، وكلامك باقي.', { label: 'كمّله', run: async () => { if (from && S.page !== from) await go(from); if (!sheets.includes(me)) { if (!over) for (const s of [...sheets].reverse()) s.close(); open(); } } }); },
   };
   for (const k of ['input', 'change']) el.addEventListener(k, (e) => { if (e.target.matches?.(WORDS) && !(box01(e.target) && !key)) note(); });
   el.addEventListener('close', () => { if (sheets.includes(me)) me.leave(); }); // المتصفح قفله بنفسه
