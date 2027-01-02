@@ -15,6 +15,7 @@ import Board from './Board.astro';
 import HeroGo from './HeroGo.astro';
 import Market from './Market.astro';
 import { iso, todayRiyadh } from '../lib/format';
+import { linkShown } from '../lib/studio-hidden.js';
 const path = Astro.url.pathname;
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
@@ -63,7 +64,7 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
               <h2>{x.title}</h2>
               {x.text && <p>{x.text}</p>}
             </div>
-            {x.link && <a class="go" href={href(x.link)} rel={/^https?:/.test(x.link) ? 'noopener' : undefined}>{x.linkLabel ?? 'التفاصيل'}</a>}
+            {x.link && linkShown(x.link) && <a class="go" href={href(x.link)} rel={/^https?:/.test(x.link) ? 'noopener' : undefined}>{x.linkLabel ?? 'التفاصيل'}</a>}
           </li>
         ))}
       </ul>

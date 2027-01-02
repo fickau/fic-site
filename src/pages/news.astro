@@ -4,8 +4,9 @@ import PageHead from '../components/PageHead.astro';
 import { getCollection } from 'astro:content';
 import { arDate } from '../lib/format';
 import { asset, page } from '../lib/url';
+import { linkShown } from '../lib/studio-hidden.js';
 const path = Astro.url.pathname;
-const news = (await getCollection('news')).map((e) => ({ ...e.data, id: e.id })).sort((a, b) => +b.date - +a.date);
+const news = (await getCollection('news')).map((e) => ({ ...e.data, link: linkShown(e.data.link) ? e.data.link : undefined, id: e.id })).sort((a, b) => +b.date - +a.date);
 // صفحة الخبر (خانة link): البحث أو الجلسة أو الهيكلة. والبطاقة كلها تنضغط
 const href = (l: string) => (/^https?:/.test(l) ? l : page(l, path));
 const label = (n: { link?: string | null; linkLabel?: string | null }) => n.linkLabel || (/^knowledge\//.test(n.link!) ? 'اقرأ البحث' : /^events\//.test(n.link!) ? 'صفحة الفعالية' : 'التفاصيل');
