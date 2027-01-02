@@ -1,6 +1,6 @@
 // الـAI داخل الصفحة: خانة وحدة تحت الشريحة المختارة، يكتب فيها وش يبي أو يقولها، والرد يبان على الشريحة نفسها قبل ما ياخذه.
 // ولو خلص رصيد اليوم أو ما فيه ذكاء: ينسخ المكان أو «ملف القسم» للذكاء حقه ويلصق الرد، مثل أول. كتابة المنسوخ وقراية الرد في parts.js.
-import { S, api, on, h, icon, keep, newId, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, draft, redraft, newGet, newSet, firstId, valueFor, emit, edits, select, selected, deselect, reveal, mineAid, currentLayer, mineDrafts, pageDoc, allMine, nameOf, lockOf, cut, wide } from './core.js';
+import { S, api, on, h, icon, keep, newId, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, draft, undraft, draftOf, redraft, newGet, newSet, firstId, valueFor, emit, edits, select, selected, deselect, reveal, mineAid, currentLayer, mineDrafts, pageDoc, allMine, nameOf, lockOf, cut, wide } from './core.js';
 import { DEPTS, canPage } from '../../lib/studio-depts.js';
 import { hash, norm } from '../../lib/studio-aid.js';
 import { unitsIn, copy, btn, kids, count, setMarks, lookAgain, LAST } from './marks.js';
@@ -150,8 +150,8 @@ async function take(it) {
 }
 async function decide(yes) { const v = rev, [it] = v.items.splice(v.i, 1); try { if (yes) await take(it); else bare(it); } catch (e) { toast(why(e)); } step2(); }
 async function takeAll() {
-  const v = rev, all = v.items; v.items = []; for (const it of all) { try { await take(it); } catch (e) { toast(why(e)); } } if (!v.whole) return step2();
-  const back1 = all.filter((x) => x.aid || x.item); stop(); lookAgain(); toast('انحط. لما يعجبك اضغط «انشر».', back1.length === all.length ? { label: 'رجّعه', run: async () => { for (const x of back1) await take({ ...x, now: x.text, en: undefined, kids: null }); } } : {});
+  const v = rev, all = v.items; v.items = []; for (const it of all) { if (it.aid) it.old = draftOf(it.aid, 'text'); try { await take(it); } catch (e) { toast(why(e)); } } if (!v.whole) return step2();
+  const back1 = all.filter((x) => x.aid || x.item); stop(); lookAgain(); toast('انحط. لما يعجبك اضغط «انشر».', back1.length === all.length ? { label: 'رجّعه', run: async () => { for (const x of back1) { const d = x.aid && !x.old && draftOf(x.aid, 'text'); if (d) await undraft(d.id); else await take({ ...x, now: x.text, en: x.old?.en, kids: null }); } } } : {});
 }
 function stop() { if (!rev) return; rev.items.forEach((x) => same(x) && bare(x)); rev.its.forEach((i) => i.remove()); rev.bar.remove(); document.querySelector('.st-app').classList.remove('reviewing'); rev = null; }
 
