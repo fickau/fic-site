@@ -69,9 +69,9 @@ function aiSheet(r, copied) {
   let hold = pasteBox(ctx);
   const row = (p) => { const own = !!lockOf(p.aid, p.block, r.page); return h('label', { class: 'st-pin' }, h('input', { type: 'checkbox', checked: p.lock, disabled: own, onchange: (e) => { keep.set('pins', e.target.checked ? [...pins(), p.aid] : pins().filter((x) => x !== p.aid)); again(); } }), h('span', {}, p.text)); };
   sheet({ title: 'للـAI', cls: 'st-ai', body: kids(
-    step(1, 'انسخ المكان', said, h('div', { class: 'st-acts' }, btn('انسخه مرة ثانية', again)), openAi()),
+    step(1, 'انسخ المكان', said, openAi()),
     step(2, 'الصق الرد', hold),
-    h('details', { class: 'st-more-d' }, h('summary', {}, 'أشياء ثانية'), h('div', { class: 'st-acts' }, btn('ألهمني', () => inspire(r))), h('p', { class: 'st-why' }, 'فيه شي عاجبك؟ علّم عليه وما يلمسه.'), ctx.parts.map(row)),
+    h('details', { class: 'st-more-d' }, h('summary', {}, 'أشياء ثانية'), h('div', { class: 'st-acts' }, btn('انسخه مرة ثانية', again), btn('ألهمني', () => inspire(r))), h('p', { class: 'st-why' }, 'فيه شي عاجبك؟ علّم عليه وما يلمسه.'), ctx.parts.map(row)),
   ) });
   if (!same || copied) copy(promptOf(ctx));
 }

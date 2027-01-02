@@ -77,12 +77,14 @@ const PLACE = /^(?:في\s+|ب)?((?:ال)?(?:قاعة|قاعه|مجمع|مركز|
 const KIND = [['workshop', /ورش[ةه]/], ['course', /دور[ةه]/], ['visit', /زيار[ةه]/], ['initiative', /مبادر[ةه]/], ['meeting', /لقاء|جلس[ةه]|محاضر[ةه]|ندو[ةه]/]];
 /** نوع الفعالية من كلامه، أو '' */
 export const eventKind = (text) => KIND.find(([, re]) => re.test(linesOf(text)[0] ?? ''))?.[0] ?? KIND.find(([, re]) => re.test(text))?.[0] ?? '';
-const personName = (l) => l.length <= 50 && /^[\u0621-\u064a\u064b-\u0652ـA-Za-z.'’ -]+$/.test(l) && l.trim().split(/\s+/).length >= 2 && l.trim().split(/\s+/).length <= 7;
+// كلمات ما تجي في اسم واحد: عنوان قسم أو جملة ما ينحسبون عضو جديد
+const NOTNAME = /(?:^|\s)(?:عن|في|من|على|إلى|الى|هذا|هذي|هذه|مع|كل|كيف|وش|ليش|اللي|قسم|لجنة|فريق|نبذة|عنوان|أعضاء|الأعضاء|النادي|نادي|برنامج|ورشة|لقاء|جديد|شروط|خطوات)(?=\s|$)|[\u0621-\u064a]{3,}\.$/;
+const personName = (l) => !NOTNAME.test(l) && l.length <= 50 && /^[\u0621-\u064a\u064b-\u0652ـA-Za-z.'’ -]+$/.test(l) && l.trim().split(/\s+/).length >= 2 && l.trim().split(/\s+/).length <= 7;
 const keysOf = (spec) => new Map(spec.map((f) => [f.k, f]));
 /** ينفع يصير من هالنوع؟ */
 export function fits(spec, text, pics = []) {
   const K = keysOf(spec), ls = linesOf(text); if (K.has('caption')) return pics.length > 0; if (K.has('value') && K.has('label')) return !!statsOf(ls); if (!ls.length) return false;
-  if (K.has('')) return spec[0].type === 'long' || ls.every((l) => personName(l.replace(/^\d{1,2}\s*[.)-]\s+/, ''))); if (K.has('name')) return personName(ls[0].split(/\s*(?:[،,|:]|\s[-–]\s)\s*/)[0].replace(new RegExp(`^(?:${LAB.name})$`), 'اسم الشخص')); return true;
+  if (K.has('')) return spec[0].type === 'long' || ls.every((l) => personName(l.replace(/^\d{1,2}\s*[.)-]\s+/, ''))); if (K.has('name') && !K.has('bio') && (ls.filter((l) => !URL1.test(l)).length > 2 || (ls[1] ?? '').length > 45 || /[\u0621-\u064a]{3,}\.$/.test(ls[1] ?? ''))) return false; if (K.has('name')) return personName(ls[0].split(/\s*(?:[،,|:]|\s[-–]\s)\s*/)[0].replace(new RegExp(`^(?:${LAB.name})$`), 'اسم الشخص')); return true;
 }
 /** { adds:[خانات كل بطاقة], miss:[الخانات الناقصة بترتيب سؤالها] } */
 export function cardsOf(spec, text, pics = [], { today, now = false, ask = [] } = {}) {

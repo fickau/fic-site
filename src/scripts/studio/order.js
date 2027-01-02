@@ -248,7 +248,7 @@ function holdHere() { const L = currentLayer(); if (!may()) return toast('هذا
 export const drawnIn = (k) => base(currentLayer()).lists.some((q) => q.block === k);
 
 // ---------- بطاقة جديدة في قائمة: خبر، فعالية، صورة… ----------
-function canAdd(b) { if (!b?.add?.length) return false; const [f, p] = (b.src ?? '').split('?')[0].split('#'); return p ? canFile(S.dept, f, p) : canFile(S.dept, f + '/x.yaml', ''); }
+export function canAdd(b) { if (!b?.add?.length) return false; const [f, p] = (b.src ?? '').split('?')[0].split('#'); return p ? canFile(S.dept, f, p) : canFile(S.dept, f + '/x.yaml', ''); }
 const cardOf = (r) => (r.item ? r.el.closest('[data-item]') : r.t === 'block' ? null : r.el.closest('#main [data-sl] > [data-sc]')), listOf = (c) => c.closest('[data-sl]').closest('[data-sb]')?.dataset.sb;
 export const addable = (r) => { const c = cardOf(r), b = info(c ? listOf(c) : r.t === 'block' ? r.block : null); return b && may() && canAdd(b) ? b : null; };
 /** لوح «خبر جديد». d: بطاقة انزادت قبل (مسودة أو منشورة)، فينفتح بكلامها */
