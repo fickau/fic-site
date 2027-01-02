@@ -239,7 +239,7 @@ for (const [file, page] of files) {
   (P.pos ?? []).forEach((t, i) => { const hit = im.filter((m) => [m.key, m.orig].includes(srcKey(t.src))); /* الاسم الأصلي يكفي حتى لو الصورة تبدّلت */ if (!hit.length) return miss('مكان صورة ما عاد موجود'); hit.forEach((m) => setAttr(m.node, 'data-pos', i)); css.push(`.site img[data-pos="${i}"]{object-position:${+t.x}% ${+t.y}%}@media(max-width:699px){.site img[data-pos="${i}"]{object-position:${+(t.mx ?? t.x)}% ${+(t.my ?? t.y)}%}}`); });
 
   // ——— الشكل: لون وخط وحجم، وخلفية القسم، وتعتيم الصورة (studio-style.js). أصناف ومتغيرات على العنصر نفسه، والكلام ما ينلمس ———
-  const worn = new Map(), styles = {}, gstyles = {}, everySb = sys ? [] : blocks(main), dead = new Set(), dropped = [], moving = new Map();
+  const worn = new Map(), styles = {}, gstyles = {}, everySb = sys ? [] : blocks(main), dead = new Map(), dropped = [], moving = new Map();
   const wear = (n, cls, vars = {}) => { const w = worn.get(n) ?? worn.set(n, { cls: [], vars: {} }).get(n); w.cls.push(...cls); Object.assign(w.vars, vars); };
   for (const [Q, list, pics2, into] of [[P, rows, im, styles], [G, grows, [], gstyles]]) for (const [a, raw] of Object.entries(Q.styles ?? {})) {
     const kind = kindOf(a), now = kind && cleanStyle(kind, raw), mine = (r) => r.aid === a || r.others?.includes(a.slice(2));
@@ -248,7 +248,7 @@ for (const [file, page] of files) {
     for (const el of new Set(els)) {
       const l = look(kind, now, baseOf(el, T, kind)); if (l.cls.length) wear(hostOf(el, T, kind), l.cls, l.vars); if (l.align) wear(hostOf(el, T, 'align'), [l.align]);
       if (!now.off && !now.o) continue; const z = pieceOf(el, T, kind); if (now.off && !z.off) miss('شي ما ينشال');
-      if (now.off && z.off) { dead.add(z.el); dropped.push({ aid: a, block: boxOf(z.el), label: norm(textOf(z.el, T)).slice(0, 60) || norm(T.attr(el, 'alt')) || 'صورة', ...(kind === 'image' && { img: srcKey(T.attr(el, 'src')) }) }); }
+      if (now.off && z.off && !dead.has(z.el)) { dead.set(z.el, dropped.length); dropped.push({ aid: a, block: boxOf(z.el), label: norm(textOf(z.el, T)).slice(0, 60) || norm(T.attr(el, 'alt')) || 'صورة', ...(kind === 'image' && { img: srcKey(T.attr(el, 'src')) }) }); }
       if (now.o && z.list.length) { const u = T.up(z.el), m = moving.get(u) ?? moving.set(u, { list: z.list, moves: [] }).get(u); m.moves.push([z.i, now.o]); }
     }
   }
@@ -261,7 +261,8 @@ for (const [file, page] of files) {
   /** جزء يطلع من الصفحة: ومعه سطره في شريط أقسامها ونتيجته في البحث */
   const cut = (n) => { const ids = new Set(all(n, (x) => T.attr(x, 'id') !== null).map((x) => T.attr(x, 'id'))); ids.forEach((i) => offIds.add(`${page}#${i}`)); op(...loc(n), ''); all(main, (x) => x.tagName === 'nav' && T.attr(x, 'data-sb') === 'jump').flatMap((x) => all(x, (y) => y.tagName === 'li')).filter((li) => all(li, (y) => y.tagName === 'a').some((y) => ids.has((T.attr(y, 'href') ?? '').replace(/^#/, '')))).forEach((li) => op(...loc(li), '')); };
   const within = (n, set) => { for (let e = n; e; e = T.up(e) ?? (T.text(e) !== null ? e.parentNode : null)) if (set.has(e)) return true; return false; };
-  for (const n of dead) if (!within(T.up(n), dead)) cut(n);
+  // المشيول: مكانه تعليق فاضي، وأصله في الخريطة بس (dropped.html)، فما يلقاه الزائر في مصدر الصفحة. و`sx` على العملية: الخريطة تنحسب بدونها، كأنه ما انشال ولا انتقل
+  for (const [n, i] of dead) { if (within(T.up(n), dead)) continue; const from = ops.length; cut(n); ops.slice(from).forEach((o) => { o.sx = true; }); Object.assign(ops[from], { deep: true, f: (go2) => { dropped[i].html = go2(...loc(n)).replace(/\uE000\d+\uE001/g, ''); return `<!--sx-off:${i}-->`; } }); }
 
   // ——— الترتيب: كل مجموعة إخوان تتبدّل داخل خاناتها. والسكربت اللي بينهم يروح بعد آخرهم، فما يشتغل قبل قسمه ———
   const shuffle = (kids, order, slot) => {
@@ -277,7 +278,7 @@ for (const [file, page] of files) {
     g.forEach((n, i) => { if (!order.includes(n)) { const prev = g.slice(0, i).reverse().find((x) => order.includes(x)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, n); } }); // قسم جديد ما كان وقت الترتيب: بعد جاره الأصلي
     if (order.some((n, i) => n !== g[i])) { shuffle(g, order); order.forEach((n, i) => seat.set(n, i)); }
   }
-  for (const { list, moves } of moving.values()) { const o = reorder(list.length, moves); if (o.some((x, i) => x !== i)) shuffle(list, o.map((x) => list[x])); } // قطعة انتقلت بين إخوانها داخل قسمها
+  for (const { list, moves } of moving.values()) { const o = reorder(list.length, moves); if (o.every((x, i) => x === i)) continue; const from = ops.length; shuffle(list, o.map((x) => list[x])); ops[from].sx = true; list.forEach((n, i) => setAttr(n, 'data-sx-i', i)); } // قطعة انتقلت بين إخوانها داخل قسمها
   // شريط أقسام الصفحة يمشي مع ترتيبها
   if (seat.size) { const home = (id) => { const t = all(main, (n) => T.attr(n, 'id') === id)[0]; for (let e = t; e; e = T.up(e)) if (seat.has(e)) return seat.get(e); return null; }; const li = all(main, (n) => n.tagName === 'nav' && T.attr(n, 'data-sb') === 'jump').flatMap((n) => all(n, (x) => x.tagName === 'li')).map((n) => [n, home(T.attr(all(n, (x) => x.tagName === 'a')[0], 'href').slice(1))]).filter(([, s]) => s !== null); const o = li.map((x) => x).sort((x, y) => x[1] - y[1]); if (o.some((x, i) => x !== li[i]) && li.length === T.kids(T.up(li[0][0])).filter((n) => n.tagName).length) shuffle(li.map((x) => x[0]), o.map((x) => x[0])); }
 
@@ -324,7 +325,7 @@ for (const [file, page] of files) {
   if (css.length) { const at = doc.childNodes.find((n) => n.tagName === 'html').childNodes.find((n) => n.tagName === 'head').sourceCodeLocation.endTag.startOffset; op(at, at, `<style>${css.join('')}</style>`); }
 
   // ——— الكتابة والخريطة ———
-  const drawn = draw(html, ops), seen = [...drawn.matchAll(/\uE000(\d+)\uE001/g)].map((m) => marks[+m[1]]).filter((r) => !dead.size || !within(r.node, dead)), done = drawn.replace(/\uE000\d+\uE001/g, '');
+  const drawn = draw(html, ops), seen = [...(ops.some((o) => o.sx) ? draw(html, ops.filter((o) => !o.sx)) : drawn).matchAll(/\uE000(\d+)\uE001/g)].map((m) => marks[+m[1]]), done = drawn.replace(/\uE000\d+\uE001/g, '');
   if (done !== before) { writeFileSync(file, done); changed++; }
   const row = (l) => { while (l.length && (l.at(-1) === undefined || (Array.isArray(l.at(-1)) && !l.at(-1).length))) l.pop(); return l.map((x) => (x === undefined ? '' : x)); };
   const tRow = (r) => row([hash(r.text), r.block, r.aid, r.others ?? [], r.auto]);
