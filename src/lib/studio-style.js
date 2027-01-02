@@ -26,13 +26,10 @@ export const FONTS = [
 ];
 export const WEIGHTS = [{ k: 'reg', name: 'عادي', v: 400, also: ['خفيف', 'رفيع', 'نحيف'] }, { k: 'med', name: 'متوسط', v: 500, also: ['وسط'] }, { k: 'bold', name: 'عريض', v: 700, also: ['ثقيل', 'بولد', 'سميك', 'bold'] }];
 export const ALIGNS = [{ k: 'start', name: 'أول السطر', also: ['البداية'] }, { k: 'center', name: 'الوسط', also: ['بالوسط', 'بالنص', 'المنتصف'] }, { k: 'end', name: 'آخر السطر', also: ['النهاية'] }];
-/** الحجم: كم ضعف حجمه الأصلي [لابتوب، جوال]. الكبير أقل على الجوال عشان ما يطلع عن الشاشة */
-export const SIZES = { '-2': [0.78, 0.84], '-1': [0.89, 0.92], 1: [1.13, 1.08], 2: [1.28, 1.16], 3: [1.45, 1.25] };
-/** البطاقة والقسم: كلهم مع كلامهم ومسافاتهم، درجات أخف */
-export const BOXES = { '-2': [0.86, 0.9], '-1': [0.93, 0.95], 1: [1.07, 1.04], 2: [1.15, 1.08], 3: [1.25, 1.12] };
-/** الصورة: تصغر كم من عرضها، وتكبر كم ضعف طولها (بقص نظيف، لأن أغلبها مالية عرض مكانها) */
-export const SHRINK = { '-2': 50, '-1': 75 }, GROW = { 1: 1.25, 2: 1.5 };
-export const RANGES = { dim: [0, 90], tint: [0, 100], lit: [60, 150] };
+/** الحجم s: نسبة حرة بالمية من حجمه الأصلي (100 = الأصل) مثل البوربوينت، ونفسها على كل جهاز. الطرفين حماية تقنية بس.
+    الكلام يلتف، والصورة توقف عند طرف الشاشة، وما يطلع عرض زايد */
+export const SCALE = { min: 10, max: 1000 };
+export const RANGES = { dim: [0, 100], tint: [0, 100], lit: [0, 300] };
 /** d: لون الكلام في الداكن (مفتاح أو لون)، تحسبه الصفحة من خلفيته بـdarkFor وترسله مع c. العضو ما يشوفه */
 export const KEYS = { text: ['c', 'd', 'bg', 'f', 's', 'w', 'a', 'o', 'off'], image: ['dim', 'tint', 'lit', 's', 'a', 'o', 'off'], card: ['bg', 's', 'a', 'o', 'off'], block: ['bg', 's', 'a'] }; // bg للزر بس. o: كم ينتقل بين إخوانه من مكانه الأصلي، وoff: انشال
 export const LABEL = { c: 'اللون', f: 'الخط', s: 'الحجم', w: 'العرض', a: 'المحاذاة', bg: 'لون الخلفية', dim: 'التعتيم', tint: 'الأخضر', lit: 'الإضاءة', o: 'المكان', off: 'انشال' };
@@ -45,7 +42,7 @@ export function kindOf(aid) {
   return /^b:/.test(s) ? 'block' : /^c:/.test(s) ? 'card' : /^i:/.test(s) ? 'image' : /^t:/.test(s) ? 'text' : /^y:/.test(s) ? (/[#.](image|wide|photo|logo)$/.test(s) ? 'image' : 'text') : null;
 }
 const color = (v) => (typeof v === 'string' ? (of(COLORS, v) ? v : HEX.test(v) ? v.toUpperCase() : undefined) : undefined), one = (list) => (v) => of(list, v)?.k;
-const OK = { c: color, d: color, bg: color, f: one(FONTS), w: one(WEIGHTS), a: one(ALIGNS), s: (v, kind) => (Number.isInteger(v) && Object.hasOwn(kind === 'image' ? { ...SHRINK, ...GROW } : SIZES, v) ? v : undefined), o: (v) => (Number.isInteger(v) && v && Math.abs(v) <= 6 ? v : undefined), off: (v) => (v === 1 ? 1 : undefined), ...Object.fromEntries(Object.entries(RANGES).map(([k, [lo, hi]]) => [k, (v) => (typeof v === 'number' && v >= lo && v <= hi ? Math.round(v) : undefined)])) };
+const OK = { c: color, d: color, bg: color, f: one(FONTS), w: one(WEIGHTS), a: one(ALIGNS), s: (v) => (Number.isInteger(v) && v >= SCALE.min && v <= SCALE.max ? (v === 100 ? null : v) : undefined), o: (v) => (Number.isInteger(v) && v && Math.abs(v) <= 99 ? v : undefined), off: (v) => (v === 1 ? 1 : undefined), ...Object.fromEntries(Object.entries(RANGES).map(([k, [lo, hi]]) => [k, (v) => (typeof v === 'number' && v >= lo && v <= hi ? Math.round(v) : undefined)])) };
 /** أول مفتاح غلط في القيمة، أو '' لو كلها سليمة */
 export function wrong(kind, now) { if (!Object.hasOwn(KEYS, kind) || !now || typeof now !== 'object' || Array.isArray(now)) return 'now'; return Object.keys(now).find((k) => !KEYS[kind].includes(k) || (now[k] !== null && OK[k](now[k], kind) === undefined)) ?? ''; }
 /** كائن نظيف بمفاتيح النوع وبترتيبها، أو null لو فيه غلط أو فاضي. null لمفتاح: يرجع لأصله */
@@ -81,7 +78,7 @@ const COLOR_SAID = said(COLORS), FONT_SAID = said(FONTS), find = (t, l) => { con
 export const findColor = (t) => String(t).match(/#[0-9a-f]{6}\b/i)?.[0].toUpperCase() ?? find(t, COLOR_SAID);
 export const findFont = (t) => find(t, FONT_SAID);
 /** للعضو: [{ k, label, value, dot? }] لكل مفتاح تغيّر. null = «مثل الأصل» */
-export const say = (now) => Object.entries(now ?? {}).filter(([k]) => k !== 'd').map(([k, v]) => ({ k, label: LABEL[k], value: v === null ? (k === 'off' ? 'رجع' : 'مثل الأصل') : k === 'off' ? 'من الصفحة' : k === 'o' ? `${v < 0 ? 'فوق' : 'تحت'} ${['', 'خطوة', 'خطوتين', 'ثلاث خطوات', 'أربع خطوات', 'خمس خطوات', 'ست خطوات'][Math.abs(v)]}` : k === 'c' || k === 'bg' ? nameOfColor(v) : k === 'f' ? of(FONTS, v).name : k === 'w' ? of(WEIGHTS, v).name : k === 'a' ? of(ALIGNS, v).name : k === 's' ? `${v > 0 ? 'أكبر' : 'أصغر'} ${['', 'بدرجة', 'بدرجتين', 'بثلاث درجات'][Math.abs(v)]}` : `${v}%`, ...((k === 'c' || k === 'bg') && v && { dot: hexOf(v, false, k === 'bg') }) }));
+export const say = (now) => Object.entries(now ?? {}).filter(([k]) => k !== 'd').map(([k, v]) => ({ k, label: LABEL[k], value: v === null ? (k === 'off' ? 'رجع' : 'مثل الأصل') : k === 'off' ? 'من الصفحة' : k === 'o' ? `${v < 0 ? 'فوق' : 'تحت'} ${v * v === 1 ? 'خطوة' : v * v === 4 ? 'خطوتين' : `${Math.abs(v)} خطوات`}` : k === 'c' || k === 'bg' ? nameOfColor(v) : k === 'f' ? of(FONTS, v).name : k === 'w' ? of(WEIGHTS, v).name : k === 'a' ? of(ALIGNS, v).name : k === 's' ? `${v}%` : `${v}%`, ...((k === 'c' || k === 'bg') && v && { dot: hexOf(v, false, k === 'bg') }) }));
 
 // ---------- وين ينحط الصنف ----------
 // T: نفس قارئ الشجرة في studio-walk.js { kids, tag, attr, up }
@@ -122,27 +119,32 @@ function* line(n, T) { for (let e = n; e; e = T.up(e)) yield e; }
  * why لو ما تنتقل: 'h1' عنوان الصفحة · 'fixed' مكان ثابت (ولي العهد، القائمة، التذييل، التبويبات، النماذج، الجداول) · 'list' بطاقة في قائمة: تنتقل وتنشال بطريقة البطاقات · 'alone' ما له إخوان
  */
 export function pieceOf(el, T, kind = 'text') {
-  const img = kind === 'image', btn = kind === 'text' ? buttonOf(el, T) : null, as = img ? frame(el, T)?.as : '', head = /^(veil|duo|head)$/.test(as), e0 = img ? hostOf(el, T, 'image') : hostOf(el, T, kind), b = img && boxOf(el, T);
-  const out = { el: e0, off: false, list: [], i: -1, why: 'fixed', btn: !!btn, size: !head, grow: img ? !head && !!(b.r || b.tall) : true }, mark = (n) => ['data-sb', 'data-sc'].some((a) => T.attr(n, a) !== null), h1 = (n) => T.tag(n) === 'h1' || !!deep(n, (k) => T.tag(k) === 'h1', T);
+  const img = kind === 'image', btn = kind === 'text' ? buttonOf(el, T) : null, as = img ? frame(el, T)?.as : '', e0 = img ? hostOf(el, T, 'image') : hostOf(el, T, kind), b = img && boxOf(el, T);
+  const out = { el: e0, off: false, list: [], i: -1, why: 'fixed', btn: !!btn, size: as !== 'veil', grow: !img || (as !== 'veil' && b.fit !== 'full') }, mark = (n) => ['data-sb', 'data-sc'].some((a) => T.attr(n, a) !== null), h1 = (n) => T.tag(n) === 'h1' || !!deep(n, (k) => T.tag(k) === 'h1', T);
   if ([...line(e0, T)].some((x) => T.tag(x) === 'h1') || h1(e0)) return { ...out, why: 'h1' };
   if (as === 'veil' || (btn && (T.attr(btn, 'role') === 'tab' || T.attr(btn, 'aria-controls') !== null)) || [...line(e0, T)].some((x) => /^(form|dialog|nav|table)$/.test(T.tag(x)) || SHUT.test(T.attr(x, 'data-sb') ?? ''))) return out;
   if (kind === 'card' && T.attr(T.up(e0), 'data-sl') !== null) return { ...out, why: 'list' };
-  let e = b && !as ? b.at : e0; const kids = (p) => T.kids(p).filter((k) => SHOW(k, T));
+  let e = b && !as && b.fit !== 'panel' ? b.at : e0; const kids = (p) => T.kids(p).filter((k) => SHOW(k, T));
   for (let p = T.up(e); p && !/^(main|body)$/.test(T.tag(p)) && !mark(p) && (e === e0 || !mark(e)); p = T.up(e)) { if (!(/^d[td]$/.test(T.tag(e)) && T.tag(p) === 'div') && (bare(p, T) || kids(p).length !== 1)) break; e = p; }
   out.el = e; if (/^(d[td]|summary)$/.test(T.tag(e)) || (mark(e) && kind !== 'card')) return out; out.off = true; out.why = 'alone';
   const p = T.up(e), all = p && T.tag(p) !== 'main' && !bare(p, T) ? kids(p) : []; if (all.some((k) => k !== e && mark(k))) return out;
   const l = all.filter((k) => !h1(k)), i = l.indexOf(e); if (l.length > 1 && i >= 0) Object.assign(out, { list: l, i, why: '' }); return out;
 }
-// صندوق الصورة للحجم والمحاذاة. r: مقاس الصندوق في التصميم (عرض على طول)، وtall: طولها من التصميم وعرضها مالي مكانه
-const RATIO = { ph: 4 / 5, im: 16 / 9, fr: 16 / 9, evreel: 16 / 9 };
+// صندوق الصورة للحجم والمحاذاة { at, fit, r? }. الحجم نسبة من عرضها، ولين طرف الشاشة. fit: وش يصير لو كبرت:
+//   crop وtall: مالية عرض بطاقتها، فتطول وينقص من جنبها (r مقاسها الحين) · flat: رأس الصفحة، عرضه الشاشة دايم · panel: عمودها جوّا اللوح يوسع والكلام جنبها يضيق
+//   wide: توسع لين طرف الشاشة · full: واصلة أقصى عرضها (صفحات الأبحاث، وصور الركن المتراصة)
+const RATIO = { ph: 4 / 5, im: 16 / 9, fr: 16 / 9, 'bk-cv': .707 };
 function boxOf(el, T) {
-  const u = T.up(el), c = u && Object.keys(RATIO).find((k) => is(u, k, T)), up = u && T.up(u); if (c) return { at: u, r: RATIO[c] }; if (u && is(u, 'alb', T)) return { at: el, r: 4 / 3 };
-  if (u && T.tag(u) === 'figure' && up && T.up(up) && is(T.up(up), 'photos', T)) return { at: el, r: 16 / 9 }; return { at: el, tall: !!u && is(u, 'nw-t', T) };
+  if (inIt(el, 'lx-ahero', T)) return { at: el, fit: 'flat', r: 2400 / 633 }; const u = T.up(el), c = u && Object.keys(RATIO).find((k) => is(u, k, T)), up = u && T.up(u); if (c) return { at: u, fit: 'crop', r: RATIO[c] };
+  if (u && is(u, 'alb', T)) return { at: el, fit: 'crop', r: 4 / 3 }; if (u && T.tag(u) === 'figure' && up && T.up(up) && is(T.up(up), 'photos', T)) return { at: el, fit: 'crop', r: 16 / 9 };
+  if (u && is(u, 'nw-t', T)) return { at: el, fit: 'tall' }; if (u && is(u, 'sp-i', T)) return { at: inIt(el, 'sp-p', T) ?? el, fit: 'panel' }; if (u && is(u, 'evzoom', T)) return { at: inIt(el, 'evpage', T) ?? el, fit: 'panel' };
+  if (u && (is(u, 'rd-p', T) || inIt(el, 'sp-g', T) || inIt(el, 'reel', T))) return { at: el, fit: 'full' }; if (u && is(u, 'evreel', T)) return { at: u, fit: 'wide' };
+  const w = +T.attr(el, 'width'), h = +T.attr(el, 'height'); return [...line(el, T)].some((e) => T.attr(e, 'data-sc') !== null) && w && h ? { at: el, fit: 'crop', r: w / h } : { at: el, fit: 'wide' };
 }
 /** الترتيب الجديد لإخوان عددهم n: moves = [[رقمه الأصلي, o], …]. يرجّع أرقامهم الأصلية بترتيبها الجديد. نفسه في البناء والمعاينة */
 export function reorder(n, moves) { const l = Array.from({ length: n }, (_, i) => i); for (const [i, o] of [...moves].sort((a, b) => a[0] - b[0])) { const at = l.indexOf(i); if (at < 0) continue; l.splice(at, 1); l.splice(Math.min(l.length, Math.max(0, at + o)), 0, i); } return l; }
-/** الأصل قبل أي تغيير، ويروح لـlook مثل ما هو. صورة: { dim, tint, lit, as, gray?, r?, tall? } ومنه تبدأ الشرايط. كلام: { btn } */
-export const baseOf = (el, T, kind = 'image') => { if (kind !== 'image') return { btn: !!buttonOf(el, T) }; const f = frame(el, T); const { r, tall } = boxOf(el, T); return { dim: 0, tint: 0, lit: 100, as: f?.as ?? '', ...f?.now, ...(r && { r }), ...(tall && { tall }) }; };
+/** الأصل قبل أي تغيير، ويروح لـlook مثل ما هو. صورة: { dim, tint, lit, as, gray?, fit, r? } ومنه تبدأ الشرايط. كلام: { btn } */
+export const baseOf = (el, T, kind = 'image') => { if (kind !== 'image') return { btn: !!buttonOf(el, T) }; const f = frame(el, T); const { r, fit } = boxOf(el, T); return { dim: 0, tint: 0, lit: 100, as: f?.as ?? '', ...f?.now, ...(r && { r }), fit }; };
 
 // ---------- الأصناف ومتغيراتها ----------
 /** ألوان القسم فوق خلفيته g: كلها تنقرا عليها */
@@ -152,20 +154,26 @@ function ground(g) {
 }
 /** now الكاملة (من merge) ← { cls, vars, align, box }. cls وvars على hostOf(el, T, kind)، وalign (لو فيه) صنف على hostOf(…, 'align')، وbox للصورة (حجمها ومحاذاتها) على hostOf(…, 'box'). base: من baseOf */
 export function look(kind, now, base = {}) {
-  const cls = [], vars = {}, box = { cls: [], vars: {} }; let align = ''; if (!now) return { cls, vars, align, box }; const sz = String(now.s).replace('-', 'm');
+  const cls = [], vars = {}, box = { cls: [], vars: {} }; let align = ''; if (!now) return { cls, vars, align, box };
+  const size = () => { cls.push('sx-s', now.s < 100 ? 'sx-sd' : 'sx-su'); vars['--sx-z'] = String(now.s / 100); };
   if (kind === 'text') {
     if (now.c) { cls.push('sx-c'); vars['--sx-c'] = hexOf(now.c); vars['--sx-cd'] = hexOf(now.d ?? now.c, true); }
     if (base.btn) cls.push('sx-bt');
     if (base.btn && now.bg) { cls.push('sx-bb'); if (!now.c) cls.push('sx-bq'); for (const d of [false, true]) { const g = hexOf(now.bg, d, true); vars[d ? '--sx-pd' : '--sx-p'] = g; if (!now.c) vars[d ? '--sx-qd' : '--sx-q'] = pull(isDark(g) ? '#FFFFFF' : '#03381F', g); } }
-    if (now.f) cls.push('sx-f-' + now.f); if (now.s) cls.push('sx-s' + sz); if (now.w) cls.push('sx-w-' + now.w); if (now.a) align = 'sx-a-' + now.a;
+    if (now.f) cls.push('sx-f-' + now.f); if (now.s) size(); if (now.w) cls.push('sx-w-' + now.w); if (now.a) align = 'sx-a-' + now.a;
   } else if (kind === 'block' || kind === 'card') {
-    if (now.s) cls.push('sx-x' + sz); if (now.a) cls.push('sx-a-' + now.a, 'sx-ab'); if (now.bg) { cls.push('sx-b'); if (kind === 'card') cls.push('sx-bk'); for (const [dark, pre] of [[false, '--sx-l-'], [true, '--sx-d-']]) for (const [k, v] of Object.entries(ground(hexOf(now.bg, dark, true)))) vars[pre + k] = v; }
+    if (now.s) { size(); cls.push('sx-x'); } if (now.a) cls.push('sx-a-' + now.a, 'sx-ab'); if (now.bg) { cls.push('sx-b'); if (kind === 'card') cls.push('sx-bk'); for (const [dark, pre] of [[false, '--sx-l-'], [true, '--sx-d-']]) for (const [k, v] of Object.entries(ground(hexOf(now.bg, dark, true)))) vars[pre + k] = v; }
   } else if (kind === 'image' && ['dim', 'tint', 'lit'].some((k) => now[k] !== undefined)) {
     const b = { dim: 0, tint: 0, lit: 100, as: '', ...base }, v = { ...b, ...now }, less = Math.min(1, b.dim ? v.dim / b.dim : 1), more = Math.max(0, (v.dim - b.dim) / (100 - b.dim)), num = (x) => String(+x.toFixed(3)), soft = b.as === 'gray' && b.dim; // الفيلم تعتيمه إضاءة أقل، مو طبقة
     cls.push('sx-i'); if (b.as) cls.push('sx-i-' + b.as); if (b.gray && now.tint === undefined) cls.push('sx-i-keep'); if (b.as && b.dim && !soft && v.dim < b.dim) cls.push('sx-i-low'); if (v.tint && b.as !== 'duo') cls.push('sx-i-tint');
     vars['--sx-br'] = num((soft ? (100 - v.dim) / 100 : b.as === 'veil' ? 1 : 1 - more) * (v.lit / 100)); vars['--sx-t'] = num(v.tint / 100); vars['--sx-v'] = num(less); vars['--sx-e'] = num(more);
   }
-  if (kind === 'image') { if (now.s < 0) box.cls.push('sx-z' + sz); if (now.s > 0 && base.r) { box.cls.push('sx-r'); box.vars['--sx-r'] = String(+(base.r / GROW[now.s]).toFixed(3)); } if (now.s > 0 && base.tall) box.cls.push('sx-t' + sz); if (now.a) box.cls.push('sx-g-' + now.a); }
+  if (kind === 'image') {
+    const f = now.s && now.s / 100, put = (c, v) => { box.cls.push(c); Object.assign(box.vars, v); }, ratio = () => ({ '--sx-r': String(+(base.r / f).toFixed(3)), '--sx-f': String(f) });
+    if (!f) { /* حجمها الأصلي */ } else if (base.fit === 'flat') put('sx-rh', ratio()); else if (base.fit === 'panel') put('sx-sp', { '--sx-f': String(f) });
+    else if (f < 1) put('sx-z', { '--sx-w': now.s + '%' }); else if (base.fit === 'crop') put('sx-r', ratio()); else if (base.fit === 'tall') put('sx-t', { '--sx-f': String(f) }); else if (base.fit === 'wide') put('sx-wd', { '--sx-f': String(f) });
+    if (now.a) box.cls.push('sx-g-' + now.a);
+  }
   return { cls, vars, align, box }; // o وoff على القطعة (pieceOf)، مو هنا: في الموقع تنتقل وتنشال من الصفحة نفسها، وفي المعاينة صنف sx-off
 }
 /** كل الأصناف اللي ممكن look يحطها: للتنظيف قبل ما يرجع لأصله */
@@ -180,15 +188,18 @@ const fade = (from) => { const g = `linear-gradient(to bottom,#000 ${from}%,rgba
 export const CSS = [
   `${inside('sx-c')}{${tone('--sx-c')}}${inside('sx-c', '.dm')}{${tone('--sx-cd')}}`,
   `${inside('sx-f-hand')}{font-weight:700!important}`, ...FONTS.map((f) => `${inside('sx-f-' + f.k)}{font-family:${f.family}!important}`), ...WEIGHTS.map((w) => `${inside('sx-w-' + w.k)}{font-weight:${w.v}!important}`),
-  ...Object.entries(SIZES).map(([k, [a]]) => `html ${X('sx-s' + k.replace('-', 'm'))}{zoom:${a}}`), `@media(max-width:699px){${Object.entries(SIZES).map(([k, [, b]]) => `html ${X('sx-s' + k.replace('-', 'm'))}{zoom:${b}}`).join('')}}`,
+  // الحجم: zoom يكبّر الكلام ومسافاته، والكلام يلتف داخل مكانه. والقسم والبطاقة ما يطلع منهم شي برّا
+  `html ${X('sx-s')}{zoom:var(--sx-z);max-width:100%;overflow-wrap:anywhere}html ${X('sx-s')}.sx-su{white-space:normal!important}html ${X('sx-x')}{min-width:0;overflow-x:clip}html ${X('sx-x')}.sx-su :is(div,ul,ol,li,p,h2,h3,h4,img,figure,table,dl,a,button,svg){min-width:0;max-width:100%}html ${X('sx-s')} :is(h1,h2,h3,h4,p,span,a,b,li,dd,dt){min-width:0;overflow-wrap:anywhere}`,
   ...ALIGNS.map((a) => `html ${X('sx-a-' + a.k)}{text-align:${a.k}!important;align-self:stretch;justify-self:stretch}`),
   // الزر: يكبر كله، وما ينزل عن 44 بكسل. ولون خلفيته ومعه كلام ينقرا
-  ...Object.entries(SIZES).filter(([k]) => k < 0).map(([k, [a]]) => `html ${X('sx-bt')}.sx-s${k.replace('-', 'm')}{min-height:${(44 / a).toFixed(1)}px;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}`),
+  `html ${X('sx-bt')}.sx-sd{min-height:calc(44px/var(--sx-z));display:inline-flex;align-items:center;justify-content:center;gap:.5rem}`,
   `html ${X('sx-bb')}{background:var(--sx-p)!important;border-color:var(--sx-p)!important}html.dm ${X('sx-bb')}{background:var(--sx-pd)!important;border-color:var(--sx-pd)!important}html ${X('sx-bb')}:is(${LINKS.map((c) => '.' + c).join(',')}){padding:.6rem 1.35rem;border-radius:99px;text-decoration:none}html ${X('sx-bb')}:hover{filter:brightness(1.08)}`, `${inside('sx-bq')}{${tone('--sx-q')}}${inside('sx-bq', '.dm')}{${tone('--sx-qd')}}`,
   ...ALIGNS.map((a) => { const f = a.k === 'center' ? 'center' : 'flex-' + a.k; return `html ${X('sx-a-' + a.k)}{justify-content:${f};justify-items:${a.k}}html ${X('sx-a-' + a.k)}>.sx-bt{align-self:${f}!important;justify-self:${a.k}!important}`; }),
-  ...[0, 1].map((m) => Object.entries(BOXES).map(([k, v]) => `html ${X('sx-x' + k.replace('-', 'm'))}{zoom:${v[m]}}`).join('')).map((t, m) => (m ? `@media(max-width:699px){${t}}` : t)), `html .sx-ab :is(h2,h3,h4,p,ul,.tx){text-align:inherit}`,
-  `html ${X('sx-r')}{aspect-ratio:var(--sx-r)!important;height:auto!important}`, ...Object.entries(GROW).map(([k, v]) => `html ${X('sx-t' + k)}{zoom:${v}}`),
-  ...Object.entries(SHRINK).map(([k, v]) => `html ${X('sx-z' + k.replace('-', 'm'))}{width:${v}%!important;height:auto!important;margin-inline:auto}`), ...ALIGNS.map((a) => `html ${X('sx-g-' + a.k)}{margin-inline:${{ start: '0 auto', center: 'auto', end: 'auto 0' }[a.k]}!important;justify-self:${a.k}}`), `html ${X('sx-off')}{display:none!important}`,
+  `html .sx-ab :is(h2,h3,h4,p,ul,.tx){text-align:inherit}`,
+  `html ${X('sx-r')}{aspect-ratio:var(--sx-r)!important;height:auto!important;object-fit:cover}html ${X('sx-r')}>img{width:100%;height:100%!important;object-fit:cover}html ${X('sx-t')}{zoom:var(--sx-f)}html ${X('sx-rh')}{aspect-ratio:var(--sx-r)!important;min-height:calc(15rem*var(--sx-f))!important;height:auto!important}`,
+  `html ${X('sx-wd')}{--sx-wide:min(calc(var(--sx-own,100%)*var(--sx-f)),calc(100vw - 2rem));width:var(--sx-wide)!important;max-width:none!important;height:auto;margin-inline:calc((100% - var(--sx-wide))/2)!important}html .evreel.sx-wd{--sx-own:min(100%,60rem)}`,
+  `html .sp-p${X('sx-sp')}{grid-template-columns:minmax(11rem,1fr) minmax(0,calc(25rem*var(--sx-f)))}html .evpage${X('sx-sp')}{grid-template-columns:minmax(0,calc(58.8%*var(--sx-f))) minmax(14rem,1fr)}@media(max-width:860px){html .sp-p${X('sx-sp')},html .evpage${X('sx-sp')}{grid-template-columns:minmax(0,1fr)}html .sp-p${X('sx-sp')} .sp-ad{width:min(100%,calc(24rem*var(--sx-f)))}html .evpage${X('sx-sp')} .evzoom{width:min(100%,calc(100%*var(--sx-f)));margin-inline:auto}}`,
+  `html ${X('sx-z')}{width:var(--sx-w)!important;height:auto!important;margin-inline:auto}`, ...ALIGNS.map((a) => `html ${X('sx-g-' + a.k)}{margin-inline:${{ start: '0 auto', center: 'auto', end: 'auto 0' }[a.k]};justify-self:${a.k}}`), `html ${X('sx-off')}{display:none!important}`,
   // القسم: خلفيته وكل ألوان الكلام اللي داخله. اللي مو بعرض الصفحة ياخذ مسافة حوله
   `html ${X('sx-b')}{${blockCss('--sx-l-')}}html.dm ${X('sx-b')}{${blockCss('--sx-d-')}}`, `html ${X('sx-b')}:not(.sx-bk):not(main > *):not(.lx-over > *):not(${PANELS.map((c) => '.' + c).join(',')}){padding:clamp(1rem,3vw,2rem);border-radius:16px}`,
   // الصورة العادية، والرمادية من التصميم لين يلمس «الأخضر»، واللي فوقها مقطع
