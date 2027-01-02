@@ -11,6 +11,7 @@ import Dated from './Dated.astro';
 import { loadEvents, type EventItem } from '../lib/events';
 import { asset, page } from '../lib/url';
 import { calFeed } from '../lib/cal';
+import { linkShown } from '../lib/studio-hidden.js';
 import { evDate, arDate, iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const all = await loadEvents();
@@ -60,7 +61,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
             <li data-lx-rv>
               {ad.image && <img src={asset(ad.image, path)} alt="" width="800" height="500" />}
               <div class="tx"><span class="tag">إعلان</span><h2>{ad.title}</h2>{ad.text && <p>{ad.text}</p>}</div>
-              {ad.link && <a class="go" href={href(ad.link)} rel={/^https?:/.test(ad.link) ? 'noopener' : undefined}>{ad.linkLabel ?? 'التفاصيل'}</a>}
+              {ad.link && linkShown(ad.link) && <a class="go" href={href(ad.link)} rel={/^https?:/.test(ad.link) ? 'noopener' : undefined}>{ad.linkLabel ?? 'التفاصيل'}</a>}
             </li>
           )}
         </ul>

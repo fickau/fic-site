@@ -72,7 +72,7 @@ export function sourceOf(page, b, content) {
 // ——— التطبيق ———
 export async function apply(batch, imgDir) {
   if (!batch || typeof batch !== 'object' || !Object.hasOwn(DEPTS, batch.dept) || !Array.isArray(batch.edits)) throw new Error('دفعة شكلها غلط');
-  const dept = batch.dept, P = readPages(), content = loadContent(), L = await limits(), S = await schemas(), pages = sitePages(content), skipped = [], why = {}, used = new Set(), texts = new Map(), born = new Map();
+  const dept = batch.dept, P = readPages(), content = loadContent(true), L = await limits(), S = await schemas(), pages = sitePages(), skipped = [], why = {}, used = new Set(), texts = new Map(), born = new Map();
   const dictFile = `${CONTENT}/i18n/en.json`, dict = JSON.parse(readFileSync(dictFile, 'utf8')), pairs = new Map(dict.pairs.map((p) => [normEn(p.ar), p])); let enDirty = false;
   const src = (f) => { if (!texts.has(f)) texts.set(f, readFileSync(join(CONTENT, f), 'utf8')); return texts.get(f); };
   const issues = (f, d) => { const r = S[f.split('/')[0]].schema.safeParse(d); return r.success ? [] : r.error.issues.map((i) => i.path.join('.') + i.code); };
@@ -167,7 +167,12 @@ export async function apply(batch, imgDir) {
       if (kind !== 'photos' && !t.title) no('empty'); if (i >= 0) list[i] = t; else list.push(t); return;
     }
     if (e.t === 'item') {
-      const b = blockOk(e.at?.cards ?? a.block), off = (k, on) => { p.off ??= {}; const l = new Set(p.off[b] ?? []); if (on) l.add(k); else l.delete(k); if (l.size) p.off[b] = [...l]; else delete p.off[b]; }, items = (P._items ??= {});
+      const b = blockOk(e.at?.cards ?? a.block), off = (k, on) => {
+        // بطاقة لها ملف (خبر، فعالية، صورة…) وصاحبها قسمه: تنشال من الموقع كله (_off). غيرها: من هالقائمة بس
+        const file = /^[a-z]+\/[\w.-]+$/.test(k) ? k + '.yaml' : null; if (file && !Object.hasOwn(content, file)) no('changed'); const mine = file && canFile(dept, file), all = new Set(P._off ?? []); if (!on && all.has(k) && !mine) no('perm');
+        if (mine) { if (on) all.add(k); else { all.delete(k); for (const q of Object.values(P)) if (q.off) for (const [x, l] of Object.entries(q.off)) q.off[x] = l.filter((y) => y !== k); } if (all.size) P._off = [...all]; else delete P._off; }
+        p.off ??= {}; const l = new Set(p.off[b] ?? []); if (on) l.add(k); else l.delete(k); p.off[b] = [...l]; for (const [pg, q] of Object.entries(P)) if (q.off) { for (const x of Object.keys(q.off)) if (!q.off[x].length) delete q.off[x]; if (pg !== e.page) tidy(pg); }
+      }, items = (P._items ??= {});
       if (e.now === null) { const m = own(items, e.at?.id); if (!m) no('changed'); off(m, true); delete items[e.at.id]; return; } // بند انضاف ثم تراجع عنه صاحبه: ينخفي، فأرقام البنود بعده ما تتغيّر
       if (e.now?.off) return off(keysOk([e.now.off])[0], true); if (e.now?.on) return off(keysOk([e.now.on])[0], false);
       if (!e.now?.add || typeof e.now.add !== 'object') no('item'); items[e.id] = await grow(e, page, b); return;

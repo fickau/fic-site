@@ -3,14 +3,15 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { fromPath } from '../src/lib/studio-aid.js';
+import { hiddenKeys } from '../src/lib/studio-hidden.js';
 
 export const CONTENT = 'src/content';
 export const PAGES_JSON = `${CONTENT}/studio/pages.json`;
 export const readPages = () => (existsSync(PAGES_JSON) ? JSON.parse(readFileSync(PAGES_JSON, 'utf8')) : {});
-/** كل ملفات المحتوى: { 'events/x.yaml': بياناته } */
-export function loadContent(dir = CONTENT) {
-  const out = {};
-  for (const d of readdirSync(dir, { withFileTypes: true })) if (d.isDirectory() && d.name !== 'studio') for (const f of readdirSync(join(dir, d.name))) if (/^[^_].*\.yaml$/.test(f)) out[`${d.name}/${f}`] = parse(readFileSync(join(dir, d.name, f), 'utf8')) ?? {};
+/** كل ملفات المحتوى الظاهرة: { 'events/x.yaml': بياناته }. all: ومعها المشال من صفحة الشغل */
+export function loadContent(all = false, dir = CONTENT) {
+  const out = {}, off = all ? new Set() : hiddenKeys();
+  for (const d of readdirSync(dir, { withFileTypes: true })) if (d.isDirectory() && d.name !== 'studio') for (const f of readdirSync(join(dir, d.name))) if (/^[^_].*\.yaml$/.test(f) && !off.has(`${d.name}/${f.slice(0, -5)}`)) out[`${d.name}/${f}`] = parse(readFileSync(join(dir, d.name, f), 'utf8')) ?? {};
   return out;
 }
 /** يمشي على كل قيمة: (المسار كمصفوفة، القيمة) */

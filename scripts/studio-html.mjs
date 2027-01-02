@@ -224,7 +224,8 @@ for (const [file, page] of files) {
   const h1 = rows.filter((r) => r.u.line); if (h1.some((r) => r.text !== r.u.text)) setAttr(T.up(h1[0].node), 'aria-label', h1.map((r) => r.text).join(' '));
   // قائمة آخر الصفحة لمن متصفحه بلا جافاسكربت: نفس كلام القائمة
   for (const t of G.texts ?? []) for (const n of all(doc, (x) => T.attr(x, 'id') === 'foot-links').flatMap(words)) if (hash(T.text(n)) === hash(t.was)) write(n, t.now);
-  const relink = (list, edits) => { for (const t of edits ?? []) { const hit = list.filter((l) => l.design && l.value === t.was && l.block === t.block && l.n === (t.n ?? 0)); if (!hit.length) { miss(`رابط في «${t.block}» ما عاد موجود`); lost.push(aid.text(list === glk ? '*' : page, t.block, 'href:' + t.was, t.n ?? 0)); } hit.forEach((l) => { const u = hrefOf(t.now, page); l.raw = u; l.value = t.now; setAttr(l.node, 'href', u); if (/^https:/.test(t.now) && T.attr(l.node, 'rel') === null) setAttr(l.node, 'rel', 'noopener'); }); } };
+  // صفحة انشالت بعد ما انحط رابطها: يبقى الرابط الأصلي
+  const relink = (list, edits) => { for (const t of edits ?? []) { const open = /^(https:|mailto:|#|files\/)/.test(t.now) || links.has(t.now.split('#')[0]), hit = list.filter((l) => open && l.design && l.value === t.was && l.block === t.block && l.n === (t.n ?? 0)); if (!hit.length) { miss(`رابط في «${t.block}» ما عاد موجود`); lost.push(aid.text(list === glk ? '*' : page, t.block, 'href:' + t.was, t.n ?? 0)); } hit.forEach((l) => { const u = hrefOf(t.now, page); l.raw = u; l.value = t.now; setAttr(l.node, 'href', u); if (/^https:/.test(t.now) && T.attr(l.node, 'rel') === null) setAttr(l.node, 'rel', 'noopener'); }); } };
   relink(lk, P.links); relink(glk, G.links);
 
   // ——— الصور ———

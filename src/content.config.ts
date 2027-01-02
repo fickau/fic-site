@@ -3,8 +3,11 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { KINDS, KIND_KEYS } from './lib/kinds';
 import { siteLoader } from './lib/site-loader';
+import { hiddenKeys } from './lib/studio-hidden.js';
 
-const yaml = (dir: string) => glob({ base: `./src/content/${dir}`, pattern: '**/[^_]*.yaml' });
+// المشال من صفحة الشغل ما ينقرأ، فما يظهر في أي مكان (src/lib/studio-hidden.js)
+const hidden = [...hiddenKeys()];
+const yaml = (dir: string) => glob({ base: `./src/content/${dir}`, pattern: ['**/[^_]*.yaml', ...hidden.filter((k) => k.startsWith(dir + '/')).map((k) => `!${k.slice(dir.length + 1)}.yaml`)] });
 
 const trend = z.enum(['up', 'down', 'flat']).default('flat');
 
