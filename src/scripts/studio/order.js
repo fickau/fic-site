@@ -112,6 +112,9 @@ html.st-quiet .st-o-plus{display:none}
 let mode = null, drag = null, controls = [];
 const ordBar = () => document.querySelector('.st-ord');
 const groupOf = (el) => { const k = el?.dataset.sb, B = base(currentLayer()); return B.groups.find((g) => g.keys.includes(k) || (el?.dataset.add && g.els[0].parentNode === el.parentNode)); };
+/** الشرائح: القسم وإخوانه اللي يتبدّل معهم بترتيبهم الحين، أو null لو ما يتحرك. وsortTo يحطهم بترتيب جديد ويحفظه */
+export const mates = (el) => { const g = may() && groupOf(el); return g ? inDom([...g.els, ...[...base(currentLayer()).adds.values()].filter((x) => x.parentNode === g.els[0].parentNode)]) : null; };
+export function sortTo(want) { seatAll(mates(want[0]), want); mode = { what: 'blocks', list: want, L: currentLayer() }; commit(); mode = null; }
 /** يدخل وضع الترتيب: بطاقات قائمة، أو أقسام */
 function enter(what, el, tip) {
   const L = currentLayer(); if (!may()) { toast('هذا مو من صفحات قسمك.'); return false; } leave(); deselect();
@@ -140,7 +143,7 @@ function commit() {
 const shownIn = (l) => [...l.children].filter((x) => x.dataset.sc && !x.hidden);
 const redo = () => { if (mode?.what !== 'cards') return; mode.list = shownIn(mode.el); mode.list.forEach((x) => x.classList.add('st-j')); draws(); };
 const gone = (src) => { const n = noun(src); return n ? `${n.f ? 'انشالت' : 'انشال'} ال${n.one}.` : 'انشالت من الصفحة.'; };
-const newOf = (el) => { const id = el?.closest('[data-item],[data-add]'), k = id?.dataset.item ?? id?.dataset.add; return k && edits().find((e) => firstId(e) === k); };
+export const newOf = (el) => { const id = el?.closest('[data-item],[data-add]'), k = id?.dataset.item ?? id?.dataset.add; return k && edits().find((e) => firstId(e) === k); };
 /** يشيل بطاقة من قائمتها، من الترتيب أو من سطر المكان */
 function drop(c, block = mode?.block) {
   const k = c.dataset.sc, page = S.page; if (c.dataset.item) { dropNew(newOf(c)); return redo(); }
@@ -151,7 +154,7 @@ function drop(c, block = mode?.block) {
 const bring = (k, block, page = S.page) => draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { on: k }, was: { off: k }, block, page });
 const isDraft = (d) => S.drafts.some((x) => x.id === d.id);
 /** يشيل شي انضاف: لو مسودة ينمسح وبس، ولو انتشر ينحفظ إنه انشال */
-function dropNew(d) { if (!d) return; if (isDraft(d) && firstId(d) === d.id) undraft(d.id); else again(d, null); toast(d.t === 'item' ? gone(info(d.at?.cards ?? d.block, d.page)?.src) : 'انشال القسم.'); }
+export function dropNew(d) { if (!d) return; if (isDraft(d) && firstId(d) === d.id) undraft(d.id); else again(d, null); toast(d.t === 'item' ? gone(info(d.at?.cards ?? d.block, d.page)?.src) : 'انشال القسم.'); }
 function resize(c, n) { const was = c.dataset.sz === '2' || c.classList.contains('big') ? 2 : 1; draft({ aid: `b:${S.page}:${mode.block}`, t: 'size', at: { key: c.dataset.sc, cards: mode.block }, now: n, was, block: mode.block }); draws(); if (frame().win.innerWidth < 700) toast(n === 2 ? 'تبان أكبر في الآيباد واللابتوب.' : 'رجعت بمقاسها العادي.'); }
 
 function startDrag(c, x, y) { const r = c.getBoundingClientRect(); drag = { c, x, y, ox: x - r.left, oy: y - r.top, raf: 0 }; c.classList.add('st-drag'); loop(); }
@@ -170,7 +173,7 @@ function endDrag() { if (!drag) return; const { c, moved, raf } = drag; mode.L.w
 function wire(L) {
   const d = L.doc; let t = 0, at = null; const stop = () => { clearTimeout(t); at = null; };
   d.addEventListener('pointerdown', (e) => {
-    if (L !== currentLayer() || e.button > 0 || e.target.closest?.('[contenteditable],.st-ov')) return; const el = e.target;
+    if (L !== currentLayer() || e.button > 0 || document.querySelector('.showing') || e.target.closest?.('[contenteditable],.st-ov')) return; const el = e.target;
     if (mode) { const c = mode.list.find((x) => x.contains(el)); if (c) { e.preventDefault(); if (c.dataset.item) toast('الجديدة يتحدد مكانها لحاله.'); else startDrag(c, e.clientX, e.clientY); } return; }
     at = { x: e.clientX, y: e.clientY }; clearTimeout(t);
     t = setTimeout(() => {
@@ -192,17 +195,20 @@ function listName(L, l, k) { const b = info(k, L.page), head = b?.label && [...s
 const wordsOf = (c) => (['h2', 'h3', 'h4', 'b', 'figcaption', 'p'].map((t) => c.querySelector(t)?.textContent.trim()).find(Boolean) || c.textContent.trim()).replace(/\u0640+(?=[\u0621-\u064a])/g, '');
 /** بطاقات انشالت من قائمة، وترجع من «رتّب»: [{ k, name, back }]، وback يعني راجعة بعد النشر */
 function removed(L, q) { const b = info(q.block, L.page), keys = q.cards.map((c) => c.dataset.sc), on = new Set(edits().filter((e) => e.t === 'item' && e.page === L.page && e.at?.cards === q.block && e.now?.on).map((e) => e.now.on)); return [...q.cards.filter((c) => c.hidden).map((c) => ({ k: c.dataset.sc, name: wordsOf(c) })), ...(b?.off ?? []).filter((k) => !keys.includes(k)).map((k) => ({ k, name: cardName(k, L.page, q.block) || 'بطاقة', back: on.has(k) }))]; }
-function arrows() {
-  const L = currentLayer(), B = base(L), sets = []; if (!may()) return toast('هذا مو من صفحات قسمك.');
-  B.groups.forEach((g, i) => sets.push({ name: B.groups.length > 1 && i ? `أقسام داخل «${info(g.els[0].parentElement.closest('[data-sb]')?.dataset.sb)?.label ?? 'القسم'}»` : 'أقسام الصفحة', what: 'blocks', el: g.els[0], get: () => inDom([...g.els, ...[...B.adds.values()].filter((a) => a.parentNode === g.els[0].parentNode)]), tell: (e) => info(e.dataset.sb)?.label || e.querySelector('h1,h2,h3')?.textContent || 'قسم' }));
+/** بطاقات داخل شريحة، تترتب أو ترجع */
+export const cardsIn = (k) => { const L = currentLayer(), el = may() && sb(L, k); return !!el && base(L).lists.some((q) => el.contains(q.l) && (q.cards.length > 1 || removed(L, q).length)); };
+/** «رتّب اللي داخلها»: بطاقات شريحة وحدة، بالسهمين أو بالسحب، واللي انشال منها يرجع من هنا */
+export function arrows(k) {
+  const L = currentLayer(), B = base(L), sets = [], top = sb(L, k); if (!may()) return toast('هذا مو من صفحات قسمك.');
+  B.groups.forEach((g, i) => top.contains(g.els[0]) && g.els[0] !== top && sets.push({ name: B.groups.length > 1 && i ? `أقسام داخل «${info(g.els[0].parentElement.closest('[data-sb]')?.dataset.sb)?.label ?? 'القسم'}»` : 'أقسام الصفحة', what: 'blocks', el: g.els[0], get: () => inDom([...g.els, ...[...B.adds.values()].filter((a) => a.parentNode === g.els[0].parentNode)]), tell: (e) => info(e.dataset.sb)?.label || e.querySelector('h1,h2,h3')?.textContent || 'قسم' }));
   const keys = (q) => q.block + q.cards.map((c) => c.dataset.sc).sort(); // نفس البطاقات مرتين في القسم (المسرح وشريطه): قائمة وحدة، والثانية تتبعها
-  B.lists.filter((q, i, a) => (q.cards.length > 1 || removed(L, q).length) && a.findIndex((x) => keys(x) === keys(q)) === i).forEach((q) => sets.push({ name: listName(L, q.l, q.block), what: 'cards', q, el: q.l, get: () => inDom(q.cards).filter((c) => !c.hidden), tell: wordsOf }));
+  B.lists.filter((q, i, a) => top.contains(q.l) && (q.cards.length > 1 || removed(L, q).length) && a.findIndex((x) => keys(x) === keys(q)) === i).forEach((q) => sets.push({ name: listName(L, q.l, q.block), what: 'cards', q, el: q.l, get: () => inDom(q.cards).filter((c) => !c.hidden), tell: wordsOf }));
   if (!sets.length) return toast('ما فيه شي يترتب في هذي الصفحة.'); let cur = sets[0]; const list = h('ol', { class: 'st-list' }), off = h('div', { class: 'st-gone' }), say = h('p', { class: 'vh', role: 'status' });
   const sel = h('select', { class: 'st-in', 'aria-label': 'وش ترتّب؟', onchange: () => { cur = sets[sel.value]; draw(); } }, sets.map((s, i) => h('option', { value: String(i), text: s.name })));
   const go = (e, d) => { const els = cur.get(), i = els.indexOf(e), j = i + d; if (j < 0 || j >= els.length) return; const want = [...els]; want.splice(i, 1); want.splice(j, 0, e); const all = cur.what === 'cards' ? inDom(cur.q.cards) : els, rest = all.filter((x) => !els.includes(x)); seatAll(all, [...want, ...rest]); mode = { what: cur.what, el: cur.el, block: cur.el.closest('[data-sb]').dataset.sb, list: want, L }; commit(); mode = null; draw(e, d); say.textContent = `${cut(cur.tell(e), 30)} صار رقم ${j + 1}`; };
   const draw = (focus, d) => { const els = cur.get(); list.replaceChildren(...els.map((e, i) => { const up = h('button', { type: 'button', 'aria-label': 'فوق', disabled: i === 0, onclick: () => go(e, -1) }, icon('up')), dn = h('button', { type: 'button', 'aria-label': 'تحت', disabled: i === els.length - 1, onclick: () => go(e, 1) }, icon('down')); const li = h('li', {}, h('span', { class: 'tx' }, h('b', { text: cut(cur.tell(e), 60) })), h('span', { class: 'st-arr' }, up, dn)); if (e === focus) setTimeout(() => (d < 0 && !up.disabled ? up : dn.disabled ? up : dn).focus(), 0); return li; }));
     const out = cur.q ? removed(L, cur.q) : []; off.hidden = !out.length; off.replaceChildren(h('small', { text: 'انشالت' }), h('ul', { class: 'st-list' }, out.map((x) => h('li', {}, h('span', { class: 'tx' }, h('b', { text: cut(x.name, 60) })), x.back ? h('small', { text: 'ترجع بعد النشر' }) : h('button', { type: 'button', class: 'st-chip', onclick: () => { bring(x.k, cur.q.block); draw(); say.textContent = 'رجعت.'; } }, h('span', { text: 'رجّعها' })))))); };
-  draw(); sheet({ title: 'رتّب', body: [sets.length > 1 ? sel : h('small', { text: cur.name }), list, off, say], actions: [{ label: 'تم', kind: 'main' }, { label: 'رتّبها بالسحب', run: () => { const e = cur.el, w = cur.what; setTimeout(() => { e.scrollIntoView({ block: 'center' }); enter(w, e); }, 50); } }] });
+  draw(); sheet({ title: 'رتّب اللي داخلها', body: [sets.length > 1 ? sel : h('small', { text: cur.name }), list, off, say], actions: [{ label: 'تم', kind: 'main' }, { label: 'رتّبها بالسحب', run: () => { const e = cur.el, w = cur.what; setTimeout(() => { e.scrollIntoView({ block: 'center' }); enter(w, e); }, 50); } }] });
 }
 
 // ---------- «+» بين الأقسام ----------
@@ -244,7 +250,7 @@ export const drawnIn = (k) => base(currentLayer()).lists.some((q) => q.block ===
 // ---------- بطاقة جديدة في قائمة: خبر، فعالية، صورة… ----------
 function canAdd(b) { if (!b?.add?.length) return false; const [f, p] = (b.src ?? '').split('?')[0].split('#'); return p ? canFile(S.dept, f, p) : canFile(S.dept, f + '/x.yaml', ''); }
 const cardOf = (r) => (r.item ? r.el.closest('[data-item]') : r.t === 'block' ? null : r.el.closest('#main [data-sl] > [data-sc]')), listOf = (c) => c.closest('[data-sl]').closest('[data-sb]')?.dataset.sb;
-const addable = (r) => { const c = cardOf(r), b = info(c ? listOf(c) : r.t === 'block' ? r.block : null); return b && may() && canAdd(b) ? b : null; };
+export const addable = (r) => { const c = cardOf(r), b = info(c ? listOf(c) : r.t === 'block' ? r.block : null); return b && may() && canAdd(b) ? b : null; };
 /** لوح «خبر جديد». d: بطاقة انزادت قبل (مسودة أو منشورة)، فينفتح بكلامها */
 function item(b, d) {
   const n = noun(b.src), page = S.page, key = d ? `item:${d.id}` : `item:${page}:${b.k}`, old = kept(key) ?? d?.now?.add ?? {}, ins = b.add.map((f) => {
@@ -276,7 +282,6 @@ export function start() {
   addCss(); painter(paint); on('listen', wire); on('page', () => { leave(); plus(); }); on('leave', leave); let sig = ''; on('drafts', () => { const s = edits().filter((e) => e.t === 'add' || e.t === 'move').map((e) => e.id + JSON.stringify(e.now)).join(); if (s !== sig) { sig = s; if (!mode) plus(); } });
   on('edit', () => currentLayer()?.doc.documentElement.classList.add('st-quiet')); on('deselect', () => { if (!mode) currentLayer()?.doc.documentElement.classList.remove('st-quiet'); });
   on('ordering', (v) => { if (!v) plus(); });
-  addButton('more', { id: 'order', group: 'page', label: 'رتّب', hint: 'الأقسام والبطاقات، بالسهمين أو بالسحب', order: 30, run: arrows });
   addButton('more', { id: 'hold', group: 'page', label: 'أحجز مكان', hint: 'لشي بيجي بعدين. يشوفه قسمك بس', order: 65, run: holdHere });
   addButton('bar', { id: 'add-edit', label: (r) => (addOf(r).now.kind === 'hold' ? 'عدّله' : 'كل خاناته'), order: 45, when: (r) => !!addOf(r), run: (r) => { const d = addOf(r); form(d.now.kind, d.at.after ?? d.block, d); } });
   addButton('bar', { id: 'drag', label: 'حرّكه', order: 14, when: (r) => may() && !!(r.t === 'block' ? groupOf(r.el) : addOf(r) && groupOf(r.el.closest('[data-add]'))), run: (r) => enter('blocks', r.el.closest('[data-sb]')) });

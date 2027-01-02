@@ -9,8 +9,8 @@ import qrJs from '../scripts/qr.js?raw';
 const f = (file: string) => asset(`fonts/${file}`, '/studio');
 const fontCss = [['DIN Next', 400, 'din-Regular'], ['DIN Next', 500, 'din-Medium'], ['DIN Next', 700, 'din-Bold'], ['Handicrafts', 700, 'handicrafts-bold'], ['Montserrat', '400 800', 'montserrat']]
   .map(([n, w, x]) => `@font-face{font-family:"${n}";font-weight:${w};font-display:swap;src:url("${f(`${x}.woff2`)}") format("woff2")}`).join('\n');
-// ملف تنسيق شغل الفريق، لو موجود
-import.meta.glob('../styles/studio-team.css', { eager: true });
+// تنسيق شغل الفريق والشرائح
+import.meta.glob('../styles/studio-*.css', { eager: true });
 ---
 <!doctype html>
 <html lang="ar" dir="rtl">
@@ -44,7 +44,7 @@ import.meta.glob('../styles/studio-team.css', { eager: true });
       </div>
       <div class="st-bar" role="toolbar" aria-label="صفحاتي">
         <button type="button" class="st-pub" data-do="publish" aria-disabled="true"><span>انشر</span></button>
-        <button type="button" data-do="devices"><Icon name="screen" /><span>الأجهزة</span></button>
+        <button type="button" data-do="show"><Icon name="screen" /><span>اعرضها</span></button>
         <button type="button" data-do="more"><Icon name="menu" /><span>المزيد</span></button>
       </div>
       <div class="st-ord"><p></p><button type="button">تم</button></div>
@@ -60,8 +60,8 @@ import.meta.glob('../styles/studio-team.css', { eager: true });
       import * as devices from '../scripts/studio/devices.js';
       import * as tips from '../scripts/studio/tips.js';
       import * as history from '../scripts/studio/history.js';
-      const more: Record<string, any> = import.meta.glob('../scripts/studio/{marks,ai,team,owner}.js', { eager: true });
-      const rest = ['marks', 'ai', 'team', 'owner'].map((n) => more[`../scripts/studio/${n}.js`]).filter(Boolean);
+      const more: Record<string, any> = import.meta.glob('../scripts/studio/{marks,ai,team,owner,slides}.js', { eager: true });
+      const rest = ['marks', 'ai', 'team', 'owner', 'slides'].map((n) => more[`../scripts/studio/${n}.js`]).filter(Boolean);
       start([edit, order, devices, tips, ...rest, history]); // history آخرها، فتحل محل أي زر بنفس الاسم
     </script>
   </body>

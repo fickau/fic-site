@@ -12,7 +12,7 @@ export const leadOf = () => { const on1 = others(); return on1.find((m) => m.rol
 export async function act(path, body, said) { try { const j = await api(path, body); await refresh(); if (said) toast(said); return j ?? true; } catch (e) { toast(why(e)); return false; } }
 
 // ---------- أرسلها لواحد (13، 24، 29، 32، 57) ----------
-function sendTo(r) {
+export function sendTo(r) {
   let to = null; const say = h('p', { class: 'st-err', role: 'alert' }), box = h('textarea', { class: 'st-in', rows: '3', 'aria-label': 'الملاحظة', placeholder: 'اكتب ملاحظتك' });
   const fill = () => { if (!/^كمّلها عني/.test(box.value)) box.value = `كمّلها عني${box.value.trim() ? '، ' + box.value.trim() : '، باقي فيها: '}`; box.focus(); };
   const pick = (v, label) => h('label', {}, h('input', { type: 'radio', name: 'st-to', value: v ?? '', checked: v === null, onchange: () => { to = v; } }), h('span', {}, label));
@@ -172,8 +172,10 @@ export function start() {
   addButton('page', { id: 'held', order: 1, when: () => !!held(), el: () => h('p', { class: 'st-held', role: 'status' }, held()) });
   addButton('page', { id: 'inbox', order: 3, when: () => unread().length > 0, el: () => { const l = unread(), n = l.at(-1); return h('button', { type: 'button', class: 'st-chip on', onclick: () => openNote(n) }, l.length > 1 ? `لك ${count(l.length, 'ملاحظة', 'ملاحظتين', 'ملاحظات')}` : `لك ملاحظة في ${nameOf(n.page)}`); } });
   addButton('more', { id: 'dots', group: 'help', order: 1, el: () => h('p', { class: 'st-legend' }, 'النقطة جنب اسم الصفحة:', h('span', { class: 'work' }, 'شغّالين عليها'), h('span', { class: 'done' }, 'خلصت')) });
-  addButton('page', { id: 'q', label: (p) => (S.pages[p]?.q ? `سؤالها: ${S.pages[p].q}` : 'وش السؤال اللي تجاوبه هالصفحة؟'), order: 10, run: askPage });
-  addButton('page', { id: 'done', label: (p) => (S.pages[p]?.state === 'done' ? 'خلصانة' : 'خلصت صفحتي'), order: 20, when: () => boss(), run: done });
+  // فوق الصفحة يبقى سؤالها بس، لو انكتب. والباقي في «المزيد»، فما تزحم أول الشاشة
+  addButton('page', { id: 'q', label: (p) => `سؤالها: ${S.pages[p].q}`, order: 10, when: (p) => !!S.pages[p]?.q, run: askPage });
+  addButton('more', { id: 'q', group: 'page', label: 'سؤال الصفحة', hint: 'سؤال واحد تجاوبه للزائر، ويبقى فوقها وأنتم تشتغلون', order: 25, when: () => !S.pages[S.page]?.q, run: askPage });
+  addButton('more', { id: 'done', group: 'page', label: () => (S.pages[S.page]?.state === 'done' ? 'خلصانة' : 'خلصت صفحتي'), hint: () => (S.pages[S.page]?.state === 'done' ? 'اضغطها لو رجعت تشتغل عليها' : 'يوصل لأصحاب الموقع إنها جاهزة'), order: 15, when: () => boss(), run: done });
   addButton('more', { id: 'with', group: 'team', label: () => (with1() ? 'وقّف «سوا» في هالصفحة' : 'نشتغل عليها سوا'), hint: 'قسمك يشوف تعديلك وأنت تكتب', order: 50, run: () => act('with', { page: S.page, on: !with1() }, with1() ? 'رجع شغلك لك بس.' : 'صار قسمك يشوفك وأنت تكتب.') });
   addButton('more', { id: 'maker', group: 'team', label: () => (inMakers() ? 'شيل اسمي من صنّاع الصفحة' : 'حط اسمي مع صنّاع الصفحة'), hint: 'سطر شكر آخر الصفحة، للي يوافق', order: 80, run: () => { const on1 = !inMakers(); act('maker', { page: S.page, on: on1 }, on1 ? 'انضاف اسمك. يطلع مع أول نشر.' : 'انشال اسمك.'); } });
   on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); drawLocks(); arrived(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) { p.it?.remove(); p.it = null; } drawTeam(); drawLocks(); hello(); setTimeout(() => near1().forEach(cursor), 300); });

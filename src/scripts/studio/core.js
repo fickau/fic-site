@@ -146,7 +146,7 @@ export function few(list, rest = [], say = 'أشياء ثانية') {
 }
 const GROUPS = [['page', 'هالصفحة'], ['team', 'قسمك'], ['help', 'مساعدة']];
 // اللي يستعمله أكثر، بالترتيب
-const TOP = { member: ['order', 'marks', 'history', 'someone', 'ask'], lead: ['team', 'order', 'marks', 'history', 'ask'], owner: ['map', 'order', 'marks', 'history', 'ask'] };
+const TOP = { member: ['devices', 'marks', 'history', 'someone', 'ask'], lead: ['done', 'team', 'devices', 'history', 'ask'], owner: ['map', 'devices', 'marks', 'history', 'ask'] };
 /** «المزيد»: خمسة بالكثير، والباقي بمجموعاته ورا «أشياء ثانية». group: 'page' | 'team' | 'help' */
 export function more() {
   const list = buttons.more.filter((b) => !b.when || b.when()), one = (b) => { const e = make({ ...b, run: () => { s.close(); b.run?.(); } }, 'st-more-i'), t = typeof b.hint === 'function' ? b.hint() : b.hint; if (t) e.append(h('small', { text: t })); return e; };
@@ -226,6 +226,8 @@ const fromUnit = (L, u) => {
   return { aid: u.aid, t, at: atOf(u.aid, t, u), value: valueOf(u), base: u.base, el: u.el, unit: u, others: u.others ?? [], block: u.block, page, file: p?.k === 'yaml' ? p.file : null, mine: mineAid(u.aid, L.page), ...(u.auto && { auto: u.auto }), ...(u.why && { why: u.why }), locked: lockOf(u.aid, u.block, L.page) ?? null, card: u.el.closest('[data-sc]')?.dataset.sc ?? null, list: u.el.closest('[data-sl]')?.dataset.sl ?? null };
 };
 const fromBlock = (L, el) => { const k = el.dataset.sb, aid = A.block(L.page, k); return { aid, t: 'block', at: {}, value: L.idx.label(k), el, block: k, page: L.page, file: null, mine: canPage(S.dept, L.page), locked: lockOf(aid, k, L.page) ?? null }; };
+/** القسم كامل كمكان مختار (الشريحة) */
+export const asBlock = (el) => fromBlock(layer, el);
 // شي انزاد (بطاقة أو قسم) وما وصل الموقع: كل كلمة وصورة فيه تنضغط لحالها (data-f)، وعنوانه رقم إضافته الأول
 const fromItem = (L, el, at) => {
   const first = el.dataset.item ?? el.dataset.add, e = edits().find((x) => firstId(x) === first), f = at?.closest('[data-f]'), key = f && el.contains(f) ? f.dataset.f : undefined, pic = f?.tagName === 'IMG'; if (!e) return null; const b = el.dataset.item ? el.closest('[data-sb]').dataset.sb : e.at?.after ?? e.block;
@@ -393,6 +395,8 @@ export async function settled() { await queue; return !waiting.size; }
 
 // ---------- الضغط والاختيار ----------
 let pass = false;
+/** «اعرضها»: الضغط يروح للصفحة نفسها، مثل الزائر */
+export const free = (on1) => { pass = on1; };
 /** ضغطة حقيقية على عنصر في الصفحة (تفتح نافذة أو تبويب) */
 export function press(el) { pass = true; try { el.click(); } finally { pass = false; } setTimeout(place, 350); }
 const hit = (rects, x, y, s = 5) => [...rects].some((r) => x >= r.left - s && x <= r.right + s && y >= r.top - s && y <= r.bottom + s);
@@ -429,7 +433,7 @@ function listen(L) {
 let swallow = false;
 /** الضغطة الجاية ما تنحسب (بعد السحب) */
 export const ignoreNext = () => { swallow = true; setTimeout(() => { swallow = false; }, 400); };
-const refreshed = (r) => { if (!layer || r.page !== layer.page) return null; if (r.item) { const box = layer.doc.querySelector(`[data-item="${r.item}"],[data-add="${r.item}"]`), f = box && r.field !== undefined ? box.querySelector(`[data-f="${CSS.escape(r.field)}"]`) : null, n = box && fromItem(layer, box, f); if (n && n.el !== r.el) n.el.classList.add('st-sel'); return n; } if (r.unit) return { ...fromUnit(layer, r.unit), card: r.card, list: r.list }; return r; };
+const refreshed = (r) => { if (!layer || r.page !== layer.page) return null; if (r.item) { const box = layer.doc.querySelector(`[data-item="${r.item}"],[data-add="${r.item}"]`), f = box && r.field !== undefined ? box.querySelector(`[data-f="${CSS.escape(r.field)}"]`) : null, n = box && fromItem(layer, box, f); if (n && n.el !== r.el) n.el.classList.add('st-sel'); return n; } if (r.unit) return { ...fromUnit(layer, r.unit), card: r.card, list: r.list }; if (r.t === 'block' && !r.el.isConnected) { const el = find(r.aid); el?.classList.add('st-sel'); return el && fromBlock(layer, el); } return r; };
 /** المكان المختار انرسم من جديد: يمسك الجديد */
 export const reselect = () => { const r = sel && refreshed(sel); if (r) { sel = r; drawLine(); } };
 /** select(aid أو عنصر أو ناتج resolve) يعلّم المكان ويطلّع سطره */
@@ -511,7 +515,7 @@ function wire() {
 let soon = 0; const refreshSoon = () => { clearTimeout(soon); soon = setTimeout(() => refresh().catch(() => {}), 500); };
 function take(j) {
   const keepMine = [...[...waiting].filter(([, d]) => d).map(([, d]) => d), ...stuck.values()], gone = new Set([...waiting].filter(([, d]) => !d).map(([id]) => id));
-  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key', 'unsent']) if (j[k] !== undefined) S[k] = j[k];
+  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key', 'unsent', 'ai']) if (j[k] !== undefined) S[k] = j[k];
   S.drafts = [...(S.drafts ?? []).filter((d) => !gone.has(d.id) && !keepMine.some((x) => x.id === d.id)), ...keepMine]; editsMemo = null;
 }
 /** يجيب آخر حالة من الخادم ويعيد الرسم */

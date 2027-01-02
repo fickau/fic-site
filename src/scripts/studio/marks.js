@@ -60,7 +60,7 @@ export function setMarks(name, list) { lists.set(name, list.filter((m) => m?.aid
 export const marks = () => [...lists.values()].flat();
 const keyOf = (m) => m.key ?? m.aid, at = (a) => marks().filter((m) => keyOf(m) === a), here = () => marks().filter((m) => pageOf(m.aid) === S.page);
 function draw() {
-  const now = new Map(); for (const m of here()) now.set(keyOf(m), [...(now.get(keyOf(m)) ?? []), m]);
+  emit('marks'); const now = new Map(); for (const m of here()) now.set(keyOf(m), [...(now.get(keyOf(m)) ?? []), m]);
   for (const [a, d] of drawn) if (!now.has(a)) { d.its.forEach((i) => i.remove()); drawn.delete(a); }
   for (const [a, list] of now) {
     const pill = list.find((m) => m.face?.length > 2)?.face, face = pill ?? (list.length > 1 ? String(list.length) : list[0].face ?? '؟'), key = list.map((m) => m.id).join() + face, old = drawn.get(a);

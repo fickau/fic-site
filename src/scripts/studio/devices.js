@@ -1,5 +1,5 @@
 // «الأجهزة»: الصفحة مصغّرة كأنها جوال أو آيباد أو لابتوب، فاتح وغامق جنب بعض، وطولها وأطول قسم، وباركود يفتحها بجواله.
-import { S, h, sheet, toast, attach, loaded, track, urlOf, nameOf, myLink, pick, show, closeSheet, currentLayer, wide, emit, keep } from './core.js';
+import { S, h, sheet, toast, attach, loaded, track, addButton, urlOf, nameOf, myLink, pick, show, closeSheet, currentLayer, wide, emit, keep } from './core.js';
 
 export const SIZE = { phone: ['جوال', 390, 844], pad: ['آيباد', 820, 1180], lap: ['لابتوب', 1440, 900] };
 const shade = (doc, dark) => { doc.documentElement.classList.toggle('dm', dark); doc.defaultView.dispatchEvent(new Event('lx:mode')); };
@@ -46,4 +46,4 @@ function qr() {
   const m = window.ficQR(myLink(S.page)), n = m.length, k = 8, q = 4, c = h('canvas', { role: 'img', 'aria-label': 'باركود يفتح صفحاتك في جوالك' }); c.width = c.height = (n + q * 2) * k; const x = c.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#03381F'; m.forEach((r, j) => r.forEach((on, i) => on && x.fillRect((i + q) * k, (j + q) * k, k, k)));
   sheet({ title: 'صوّره بجوالك', body: h('div', { class: 'st-qr' }, c, h('p', { text: `يفتح «${nameOf(S.page)}» برابطك الخاص.` }), h('p', { class: 'st-note warn', text: 'لا ترسله لأحد: اللي يصوّره يقدر يعدّل باسمك.' })) });
 }
-export function start() { document.querySelector('[data-do="devices"]').onclick = open; }
+export function start() { addButton('more', { id: 'devices', group: 'page', label: 'الأجهزة', hint: 'شكلها في الجوال والآيباد واللابتوب', order: 30, run: open }); }
