@@ -44,7 +44,7 @@ export function openAdd(after, { b: only } = {}) {
   function show(m) {
     if (!m) return []; if (m.b) { const { adds } = read(m), n = noun(m.b.src), L = (k) => m.b.add.find((f) => f.k === k)?.label;
       return [adds.length > 1 ? `${n?.all ?? 'بطاقات'}: ${adds.length} جديدة` : n ? fresh(n) : 'بطاقة جديدة', adds.slice(0, 4).map((a) => { const p = Object.values(a).find((v) => v?.img), head = a.title ?? a.name ?? a.caption ?? a.label; return h('div', { class: 'st-pv-c' }, p ? img(pics.find((x) => x.img === p.img) ?? p) : '', h('div', {}, P('d', a.date && [asDay(a.date), a.time, a.place].filter(Boolean).join('، ')), head ? h('b', { text: head }) : '', P('', a.role ?? a.value ?? a.summary ?? a.body ?? a.bio), a.speaker ? P('d', `${L('speaker')}: ${a.speaker}`) : '', a.registerUrl || a.link ? P('d', a.registrationOpen ? 'التسجيل مفتوح' : 'ومعه رابط') : '')); })]; }
-    return [m.adds.length > 1 && m.id !== 'ai' ? `${SAY[m.adds[0].kind]} وصور` : nameIt(m), m.adds.map((a) => h('div', { class: 'st-pv-s' }, a.title ? h('b', { text: a.title }) : '', a.kind === 'text' ? P('', a.body) : '', a.kind === 'faq' ? a.items.map((x) => h('p', {}, h('b', { text: x.q }), h('br'), x.a)) : '', a.kind === 'stats' ? h('div', { class: 'n' }, a.items.map((x) => h('p', {}, h('b', { text: x.value }), h('small', { text: x.label })))) : '', a.kind === 'photos' ? h('div', { class: 'g' }, a.items.map((x) => img(pics.find((p) => p.img === x.img) ?? x))) : ''))];
+    return [m.adds.length > 1 && m.id !== 'ai' ? `${SAY[m.adds[0].kind]} وصور` : nameIt(m), m.adds.map((a) => h('div', { class: 'st-pv-s' }, a.title ? h('b', { text: a.title }) : '', a.kind === 'text' ? P('', a.body) : '', a.kind === 'faq' ? a.items.map((x) => h('p', {}, h('b', { text: x.q }), h('br'), x.a || h('small', { text: 'نسألك عن جوابه' }))) : '', a.kind === 'stats' ? h('div', { class: 'n' }, a.items.map((x) => h('p', {}, h('b', { text: x.value }), h('small', { text: x.label })))) : '', a.kind === 'photos' ? h('div', { class: 'g' }, a.items.map((x) => img(pics.find((p) => p.img === x.img) ?? x))) : ''))];
   }
   function draw() {
     const { m, next } = pick(), [say, body] = show(m); add1.replaceChildren(icon('M4 7h3l2-2.5h6L17 7h3v12H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'), pics.length ? 'حط صورة ثانية' : 'حط صورة');
@@ -65,6 +65,7 @@ export function openAdd(after, { b: only } = {}) {
     }
     const bare = m.adds.find((a) => a.kind === 'photos' && a.items.some((x) => !x.alt)); // اللي ما يقدر يشوف الصورة يحتاج سطر عنها
     if (bare) { const v = await one(bare.items.length > 1 ? 'وش في الصور؟ سطر واحد يكفي.' : 'وش في الصورة؟', { skip: 'بعدين', max: 160 }); if (v === null) return false; bare.items.forEach((x) => { x.alt ||= v; }); }
+    for (const a of m.adds) if (a.kind === 'faq') for (const x of a.items) if (!x.a) { const v = await one(`وش جواب «${cut(x.q, 60)}»`, { type: 'long', max: 1500 }); if (!v) return false; x.a = v; }
     for (const a of [...m.adds].reverse()) { const id = newId(); ids.unshift(id); draft({ id, aid: `b:${page}:${after}`, t: 'add', at: { after }, now: a, was: null, block: after, page }); } // كل واحد ينحط بعد القسم على طول، فالأول آخر واحد ينكتب
     toast('انحط. اضغط أي كلمة فيه لو تبي تغيّرها.'); see(ids[0]);
   }
