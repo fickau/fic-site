@@ -6,10 +6,10 @@ let box = null;
 const near = (r) => { const W = innerWidth, H = innerHeight, w = Math.min(304, W - 32), up = r.bottom + 190 < H, x = Math.min(Math.max(16, r.left + r.width / 2 - w / 2), W - w - 16); box.style.left = x + 'px'; box.style.top = up ? r.bottom + 14 + 'px' : 'auto'; box.style.bottom = up ? 'auto' : H - r.top + 14 + 'px'; box.style.setProperty('--ax', Math.min(w - 24, Math.max(24, x + w - (r.left + r.width / 2))) + 'px'); box.classList.toggle('st-t-u', up); box.classList.toggle('st-t-d', !up); };
 function steps() {
   const f = frame(), L = currentLayer(), seen = (e) => { const r = e && f.rect(e); return r && r.width > 20 && r.top >= 40 && r.bottom < innerHeight * 0.75 ? r : null; };
-  const text = L.idx.units.find((u) => u.kind === 'text' && !u.auto && mineAid(u.aid) && seen(u.el)), card = [...f.doc.querySelectorAll('#main [data-sl] > [data-sc]')].find((c) => c.parentElement.querySelectorAll(':scope > [data-sc]').length > 1);
+  const text = L.idx.units.find((u) => u.kind === 'text' && !u.auto && mineAid(u.aid) && seen(u.el)), plus = () => [...f.doc.querySelectorAll('.st-ov .st-o-plus')].find((e) => !e.hidden);
   return [
     { t: 'اضغط أي كلام واكتب فوقه.', at: () => seen(text?.el) ?? new DOMRect(innerWidth / 2 - 60, innerHeight * 0.3, 120, 20) },
-    { t: 'اضغط مطوّل على بطاقة أو قسم، وحرّكه لمكانه.', at: () => { if (card) card.scrollIntoView({ block: 'center' }); const r = card && f.rect(card); return r ? new DOMRect(r.left, Math.max(80, r.top), r.width, Math.min(r.height, innerHeight * 0.35)) : new DOMRect(innerWidth / 2 - 60, innerHeight * 0.4, 120, 20); } },
+    { t: 'تبي تزيد شي؟ اضغط «+» واكتبه أو حط صورة، والصفحة ترتّبه لك.', at: () => { const p = plus(); if (p) p.scrollIntoView({ block: 'center' }); const r = p && f.rect(p); return r?.width ? r : new DOMRect(innerWidth / 2 - 60, innerHeight * 0.4, 120, 20); } },
     { t: 'خلصت؟ انشر من هنا. وقبلها ما يشوف شغلك أحد من الزوار.', at: () => document.querySelector('.st-pub').getBoundingClientRect() },
   ];
 }

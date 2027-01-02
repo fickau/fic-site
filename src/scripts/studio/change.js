@@ -17,7 +17,8 @@ function picSrc(v, aid) {
 const thumb = (label, v, aid, pos) => { const img = h('img', { alt: label, src: picSrc(v, aid) }); if (pos) img.style.objectPosition = wide() ? `${pos.x}% ${pos.y}%` : `${pos.mx}% ${pos.my}%`; return h('figure', { class: 'st-thumb' }, img, h('figcaption', {}, label)); };
 function picture(im, pos) {
   const aid = (im ?? pos).aid, u = currentLayer()?.idx.byAid.get(aid)?.[0], now = im ? im.now : valueFor(aid, u?.base ?? pos.at?.src ?? '', 'image'), was = im ? im.was ?? u?.base : now;
-  return h('div', { class: 'st-ch' }, h('p', {}, h('b', {}, im && pos ? 'تبدّلت الصورة، وتحرّكت داخل إطارها' : im ? 'تبدّلت الصورة' : 'نفس الصورة، وتحرّكت داخل إطارها')), h('div', { class: 'st-thumbs' }, was && thumb('كانت', was, aid, pos?.was), thumb('صارت', now, aid, pos?.now)));
+  const p = parseAid(aid), reel = im?.now?.img && p?.k === 'yaml' && S.map.clips?.includes(p.file);
+  return h('div', { class: 'st-ch' }, h('p', {}, h('b', {}, im && pos ? 'تبدّلت الصورة، وتحرّكت داخل إطارها' : im ? 'تبدّلت الصورة' : 'نفس الصورة، وتحرّكت داخل إطارها')), h('div', { class: 'st-thumbs' }, was && thumb('كانت', was, aid, pos?.was), thumb('صارت', now, aid, pos?.now)), reel && h('p', {}, h('small', {}, im.now.clip ? 'المقطع القديم باقي فوقها' : 'وانشال المقطع القديم اللي كان فوقها')));
 }
 
 // ---------- الكلام ----------
@@ -38,6 +39,7 @@ function section(v) {
 const line = (...t) => h('p', {}, ...t);
 function one(e) {
   const t = e.t ?? 'text', k = parseAid(e.aid)?.block ?? e.block, { was, now } = e;
+  if (t === 'item' && e.at?.blocks) return line(h('b', {}, now?.off ? 'انخفى قسم: ' : 'رجع قسم: '), `«${blockName(e.page, e.at.key ?? k)}»`);
   if (t === 'item') return now?.add ? h('div', { class: 'st-ch' }, line(h('b', {}, `${(n => (n ? fresh(n) : 'بطاقة جديدة'))(noun(block(k, e.page)?.src))} في «${blockName(e.page, k)}»`)), card(now.add, e.page, k)) : line(h('b', {}, now?.off ? 'انشالت من الصفحة: ' : now?.on ? 'رجعت للصفحة: ' : 'انشال بند جديد'), now ? `«${name(e.page, k, now.off ?? now.on)}»` : '');
   if (t === 'add') return now ? h('div', { class: 'st-ch' }, line(h('b', {}, `قسم جديد بعد «${blockName(e.page, k)}»`)), section(now)) : line(h('b', {}, 'انشال القسم اللي انضاف'));
   if (t === 'move') { const list = (now ?? []).filter((x) => x !== 'head' && !x.startsWith('add-')); return h('div', { class: 'st-ch' }, line(h('b', {}, e.at?.blocks ? 'ترتيب جديد للأقسام' : 'ترتيب جديد للبطاقات')), h('ol', { class: 'st-ol' }, list.slice(0, 8).map((x) => h('li', {}, e.at?.blocks ? blockName(e.page, x) : name(e.page, k, x)))), list.length > 8 && h('small', {}, `و${list.length - 8} بعدها`)); }

@@ -1,5 +1,5 @@
 // التعديل نفسه: يضغط الكلام ويكتب فوقه، والرابط، والتاريخ والمكان، والإنجليزي، والصورة ومكانها، والمايك، ورجّعه، ودوّر وبدّل، وانشر.
-import { S, api, on, emit, has, h, icon, sheet, toast, addButton, redraw, draft, undraft, go, show, select, deselect, selected, resolve, press, pageOf, nameOf, allMine, pageDoc, mineAid, ownerOf, draftOf, liveOf, lockOf, mineDrafts, valueFor, settled, refresh, paint, paintAll, keep, why, frame, currentLayer, place, linkAid, atOf, parseAid, cut, closeSheet, reveal, shutLock, sawLock } from './core.js';
+import { S, api, on, emit, has, h, icon, sheet, toast, addButton, redraw, draft, undraft, go, show, select, deselect, selected, resolve, press, pageOf, nameOf, allMine, pageDoc, mineAid, ownerOf, draftOf, liveOf, lockOf, mineDrafts, valueFor, settled, refresh, paint, paintAll, keep, why, frame, currentLayer, place, linkAid, atOf, parseAid, cut, closeSheet, reveal, shutLock, sawLock, firstId, newSet, redraft, edits, reselect, few } from './core.js';
 import { enKey, enFill } from '../../lib/en-key.js';
 import { peek } from './devices.js';
 import { tell } from './names.js';
@@ -52,23 +52,33 @@ function keys(e) {
 function typed() {
   const v = (ed.now = textNow()), { u, r } = ed;
   for (const x of currentLayer().idx.byAid.get(r.aid) ?? []) if (x !== u && x.kind === 'text') paintOther(x, v); // نفس الكلام في أماكن ثانية من الصفحة
-  if (ed.area) { u.busy = false; paint(r.aid, v); u.busy = true; } else if (u.h1) { u.el.setAttribute('aria-label', v); if (u.crumb) { u.crumb0 ??= u.crumb.textContent; u.crumb.textContent = v; } }
-  count(); redraw(); emit('typing', { aid: r.aid, text: v, page: r.page }); clearTimeout(ed.t); ed.t = setTimeout(save, 800); above(true);
+  if (ed.area) { if (r.item) u.el.textContent = v; else { u.busy = false; paint(r.aid, v); u.busy = true; } } else if (u.h1) { u.el.setAttribute('aria-label', v); if (u.crumb) { u.crumb0 ??= u.crumb.textContent; u.crumb.textContent = v; } }
+  count(); redraw(); if (!r.item) emit('typing', { aid: r.aid, text: v, page: r.page }); clearTimeout(ed.t); ed.t = setTimeout(save, 800); above(true);
 }
 const paintOther = (x, v) => { if (x.node) x.node.data = x.raw.match(/^\s*/)[0] + v + x.raw.match(/\s*$/)[0]; else if (!x.h1) x.el.textContent = v; };
 function count() {
   const l = limitOf(ed.r.aid), bad = ed.now && tooMuch(ed.r.aid, ed.now), left = l?.[1] ? l[1] - ed.now.length : 99; let p = lineX().querySelector('.cnt'); const t = bad || (left <= 25 ? `باقي ${left} حرف` : '');
   if (!t) return p?.remove(); if (!p) lineX().append((p = h('p', { class: 'cnt', role: 'status' }))); p.textContent = t; p.className = 'cnt' + (bad ? ' over' : '');
 }
-function save() { if (!ed) return; const v = ed.now; if (!v || tooMuch(ed.r.aid, v)) return; if (v !== (draftOf(ed.r.aid, 'text')?.now ?? ed.start)) draft({ aid: ed.r.aid, t: 'text', now: v, at: ed.r.at, block: ed.r.block, page: ed.r.page }); }
+// شي انزاد وما وصل الموقع: كل كلمة فيه تنكتب في مكانها مثل غيرها، وتنحفظ في إضافته نفسها
+export const typingNew = () => !!ed?.r.item;
+const newOf = (r) => edits().find((e) => (e.t === 'item' || e.t === 'add') && firstId(e) === r.item);
+function writeNew(r, v) { const e = newOf(r); if (e) redraft(e, newSet(e, r.field, v)); }
+/** التاريخ ومعه المكان والوقت لو هم في نفس السطر: لوح صغير */
+function newDay(r) {
+  const e = newOf(r), also = (r.el.dataset.also ?? '').split(',').filter(Boolean), spec = S.map.pages[r.page]?.blocks.find((b) => b.k === r.block)?.add ?? [], add = e.now.add, L = (k) => spec.find((f) => f.k === k)?.label ?? k;
+  const day = h('input', { class: 'st-in', type: 'date', value: String(add.date ?? '').slice(0, 10) }), rest = also.map((k) => [k, h('input', { class: 'st-in', value: add[k] ?? '' })]);
+  sheet({ title: also.length ? 'متى ووين؟' : 'متى؟', body: [h('label', { class: 'st-f' }, L('date'), day), ...rest.map(([k, i]) => h('label', { class: 'st-f' }, L(k), i))], actions: [{ label: 'حفظ', kind: 'main', run: () => { if (!day.value) { toast('اختر اليوم.'); return false; } const now = { ...newOf(r).now.add, date: day.value }; for (const [k, i] of rest) { const v = one(i.value); if (v) now[k] = v; else delete now[k]; } redraft(newOf(r), { add: now }); } }] });
+}
+function save() { if (!ed) return; const v = ed.now; if (!v || tooMuch(ed.r.aid, v)) return; if (ed.r.item) { if (v !== (ed.kept ?? ed.start)) { ed.kept = v; writeNew(ed.r, v); } return; } if (v !== (draftOf(ed.r.aid, 'text')?.now ?? ed.start)) draft({ aid: ed.r.aid, t: 'text', now: v, at: ed.r.at, block: ed.r.block, page: ed.r.page }); }
 /** يخلّص الكتابة ويحفظ. back: يرجع الكلام مثل ما كان قبل الضغطة */
 export function finish(back) {
   if (!ed) return; const { r, u, start, now: v, span, area } = ed, bad = v && tooMuch(r.aid, v); clearTimeout(ed.t); stopMic();
   if (!back && v && !bad) save(); ed = null; u.busy = false;
   if (span) { if (u.node) { if (span.isConnected) span.replaceWith(u.node); } else u.el.replaceChildren(...(u.h1 ? u.kids.map((k) => k[0]) : u.kids)); }
-  if (area) { paint(r.aid); area.remove(); } lineX().querySelector('.cnt')?.remove(); paintAll(); pad(0);
+  if (area) { if (r.item) u.el.replaceChildren(...u.kids); else paint(r.aid); area.remove(); } lineX().querySelector('.cnt')?.remove(); paintAll(); if (r.item) reselect(); pad(0);
   if (!v) toast('ما ينفع يبقى فاضي، فرجع مثل ما كان.'); else if (bad) toast(`ما انحفظ: ${bad}.`);
-  else if (!back && v !== start) { emit('edited', { r, was: start, now: v }); elsewhere(r.aid, start, v); }
+  else if (!back && v !== start && !r.item) { emit('edited', { r, was: start, now: v }); elsewhere(r.aid, start, v); }
 }
 const pad = (px) => currentLayer()?.doc.documentElement.style.setProperty('--st-pad', px ? px + 'px' : '');
 // المكان اللي يكتب فيه يبقى باين فوق السطر
@@ -82,9 +92,10 @@ on('sit', () => above(true));
 // ---------- الضغط ----------
 function picked(r) {
   lineX().replaceChildren();
-  if (r.t === 'block' || r.t === 'item') return;
+  if (r.t === 'block' || (r.t === 'item' && !S.frozen)) return;
   if (!r.mine) return toast(r.file || r.page !== S.page ? ownerOf(r.aid) === DEPTS.all.name ? 'هذا الكلام يعدّله مالك الموقع.' : `هذا الكلام عند ${ownerOf(r.aid)}.` : 'هذا مو من صفحات قسمك.');
   const d = draftOf(r.aid); if (d && (d.stuck || shutLock(d))) return stuckSheet([d]);
+  if (r.item && r.mine && !S.frozen && !r.locked) return r.t === 'text' ? (r.field === 'date' ? newDay(r) : begin(r)) : undefined;
   if (S.frozen) return toast(S.me.role === 'owner' ? 'التعديل موقوف. افتحه من «خريطة الموقع».' : 'التعديل موقوف الحين قبل الإطلاق.');
   if (r.locked) { if (!has('locked')) toast('هذا اعتمده قائدك ومقفول.'); return emit('locked', r); }
   if (r.auto === 'fields') return fields(r);
@@ -120,7 +131,8 @@ function rename(r) {
 
 // ---------- سطر المكان ----------
 const editable = (r) => r.mine && !r.locked && r.t !== 'block' && r.t !== 'item' && !S.frozen;
-const hasBack = (r) => S.drafts.some((d) => d.aid === r.aid && (!d.by || d.by === S.me.id)) || (ed?.r.aid === r.aid && ed.now !== ed.start) || !!liveOf(r.aid) || !!waiting(r.aid);
+const hasBack = (r) => (r.item ? ed?.r.item === r.item && ed.now !== ed.start : hadBack(r));
+const hadBack = (r) => S.drafts.some((d) => d.aid === r.aid && (!d.by || d.by === S.me.id)) || (ed?.r.aid === r.aid && ed.now !== ed.start) || !!liveOf(r.aid) || !!waiting(r.aid);
 /** أرسله لقائده وما اعتمده للحين */
 const waiting = (aid) => S.batches.find((b) => b.state === 'wait' && b.by === S.me.id && b.edits?.some((e) => e.aid === aid));
 export const toLead = () => S.rule === 'lead' && S.me.role === 'member';
@@ -135,7 +147,7 @@ export async function back(aid) {
 /** بعد أي رجوع لشي منشور: يقول وش صار فعلًا */
 export function reverted(j) { toast(j.batches?.some((b) => b.state === 'wait') ? 'وصلت لقائدك. إذا وافق يرجع، والحين ما تغيّر شي عند الزوار.' : j.batches?.length ? (S.demo ? 'رجع في نسخة التجربة.' : 'رجع. يبان للزوار خلال 10 دقايق.') : 'انسحب، وما نزل للزوار.'); }
 const linkEl = (r) => r.el.closest('a[href]');
-const opens = (r) => r.el.closest('a[href],button,summary,[role="tab"],[data-lx-open]') ?? (r.t === 'block' ? null : r.el.closest('li,figure,article')?.querySelector('a.open,a[href]'));
+const opens = (r) => r.item ? null : r.el.closest('a[href],button,summary,[role="tab"],[data-lx-open]') ?? (r.t === 'block' ? null : r.el.closest('li,figure,article')?.querySelector('a.open,a[href]'));
 /** «افتحها»: صفحة من صفحاتي تنفتح هنا، ونافذة أو تبويب ينفتح في مكانه، واللي برّا القسم ما يفتح */
 function open(r) {
   const e = opens(r), href = e?.getAttribute('href'); if (!e) return; finish();
@@ -167,7 +179,8 @@ const fieldsOf = (r) => { const f = fileOf(r); return f && S.map.fields?.[f]?.le
 function fields(r) {
   const file = fieldsOf(r); if (!file) return toast('هذا يتحدث لحاله من مكان ثاني.'); finish();
   const only = r.card?.includes('#') ? r.card.split('#')[1] : null; // بطاقة شخص داخل ملف فيه ناس غيره: خاناته بس
-  const rows = S.map.fields[file].filter((f) => f.type !== 'image' && (!only || f.path === only || f.path.startsWith(only + '.'))).map((f) => {
+  const FIRST = ['date', 'time', 'place', 'speaker', 'link', 'registerUrl'], rank = (f) => { const i = FIRST.indexOf(f.path); return i < 0 ? 99 : i; }; // العنوان والكلام يتعدلون في مكانهم، فاللي ما يبان في الصفحة أول
+  const rows = S.map.fields[file].filter((f) => f.type !== 'image' && (!only || f.path === only || f.path.startsWith(only + '.'))).sort((a, b) => rank(a) - rank(b)).map((f) => {
     const aid = `y:${file}#${f.path}`, words = f.type === 'text' || f.type === 'long', t = words ? 'text' : 'field', base = f.value ?? (f.type === 'bool' ? false : ''), now = valueFor(aid, base, t), lim = limitOf(aid);
     if (f.type === 'url') { const b = linkBox(now || '', f.label); return { f, aid, t, base, el: b.el, get: b.get, bad: (v) => (v ? badLink(v) : '') }; }
     const type = { date: 'date', bool: 'checkbox' }[f.type] ?? 'text', v = type === 'date' ? String(now).slice(0, 10) : now;
@@ -176,7 +189,7 @@ function fields(r) {
     const get = () => (type === 'checkbox' ? inp.checked : f.type === 'long' ? inp.value.replace(/[ \t]+/g, ' ').trim() : one(inp.value)); inp.addEventListener('input', () => { const b = bad(get()); note.textContent = b; note.className = b ? 'over' : ''; });
     return { f, aid, t, base, get, bad, same: v ?? '', el: h('label', { class: 'st-f' + (type === 'checkbox' ? ' sw' : '') }, f.label, inp, note) };
   });
-  sheet({ title: cut((r.card && S.map.fields[file].find((f) => f.path === (only ? only + '.name' : 'title'))?.value) || (rows.length === 1 ? rows[0].f.label : 'التاريخ والمكان والرابط'), 44), key: `fields:${file}:${only ?? ''}`, body: rows.map((x) => x.el), actions: [{ label: 'حفظ', kind: 'main', run: () => {
+  sheet({ title: cut((r.card && S.map.fields[file].find((f) => f.path === (only ? only + '.name' : 'title'))?.value) || (rows.length === 1 ? rows[0].f.label : 'التاريخ والمكان والرابط'), 44), key: `fields:${file}:${only ?? ''}`, body: few(rows.map((x) => x.el)), actions: [{ label: 'حفظ', kind: 'main', run: () => {
     const wrong = rows.find((x) => x.bad(x.get())); if (wrong) { toast(`${wrong.f.label}: ${wrong.bad(wrong.get())}`); return false; }
     let n = 0; for (const x of rows) { const v = x.get(), before = valueFor(x.aid, x.base, x.t); if (v === before || (x.same !== undefined && v === x.same && String(before).startsWith(String(v)))) continue; if (lockOf(x.aid)) continue; draft({ aid: x.aid, t: x.t, at: { file, path: x.f.path }, now: v, was: x.base, block: r.block }); n++; }
     toast(n ? 'محفوظ. وكل أماكنها تتغيّر بعد النشر.' : 'ما تغيّر شي.');
@@ -196,9 +209,10 @@ const count2 = () => { if (ed) count(); };
 
 // ---------- المايك ----------
 const Rec = window.SpeechRecognition ?? window.webkitSpeechRecognition; let rec = null;
+export const listening = () => !!rec;
 function stopMic() { if (rec) { const x = rec; rec = null; x.stop(); redraw(); } }
 function mic() {
-  if (rec) return stopMic(); if (!ed) return; const m = (rec = new Rec()); m.lang = 'ar-SA'; m.continuous = true; m.interimResults = false;
+  if (rec) return stopMic(); if (!ed) { const r = selected(); if (r?.t !== 'text') return; select(r.item ? r : r.aid); if (!ed) return; } /* من «أشياء ثانية»: يرجع للكتابة ثم يسمع */ const m = (rec = new Rec()); m.lang = 'ar-SA'; m.continuous = true; m.interimResults = false;
   m.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) put((ed?.now && !/\s$/.test(ed.now) ? ' ' : '') + e.results[i][0].transcript.trim()); };
   m.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('اسمح للمايك من إعدادات المتصفح، وجرّب مرة ثانية.'); else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('ما سمعتك. جرّب مرة ثانية.'); };
   m.onend = () => { if (rec === m) { rec = null; redraw(); } }; try { m.start(); } catch { rec = null; } redraw();
@@ -207,11 +221,19 @@ function mic() {
 // ---------- الصورة ----------
 let agreed = false; // سؤال الموافقة مرة لكل دفعة، ويرجع بعد النشر
 const isImg = (r) => r.t === 'image';
+/** يسأل عن الموافقة مرة وحدة، ثم يكمّل */
+export function okPhotos(run, off) {
+  if (agreed) return run();
+  sheet({ title: 'اللي في الصور موافقين تنزل في الموقع؟', over: true, body: h('p', { text: 'نسألك مرة وحدة عن كل الصور اللي بتحطها الحين. ولو ما فيها أحد، اختر إيه.' }), actions: [{ label: 'إيه', kind: 'main', run: () => { agreed = true; run(); } }, { label: 'لا', run: () => { off?.(); toast('خذ موافقتهم أول، وارجع حطها.'); } }] });
+}
+/** يرفع صورة كاملة بلا قص (المكان نفسه يقصّها، و«حرّكها» تختار اللي يبان). { img, alt, url, small, shaky } */
+export async function takePhoto(file) { let b; try { b = await decode(file); } catch { throw Object.assign(new Error('img'), { say: 'ما قدرت أفتح هذي الصورة. جرّب صورة ثانية.' }); } const [w, h0] = size(b); let id; try { id = await upload(b, w / h0); } catch (e) { throw Object.assign(e, { say: e.status === 413 ? 'الصورة كبيرة مرة. جرّب غيرها.' : why(e) }); } return { img: id, alt: '', url: URL.createObjectURL(file), small: Math.min(w, h0) < 600, shaky: sharpness(b) < 45 }; }
+/** صورة بطاقة انزادت: تتبدّل أو تنحط */
+function swapNew(r) { const e0 = newOf(r), k = r.t === 'image' ? r.field : S.map.pages[r.page]?.blocks.find((b) => b.k === r.block)?.add?.find((f) => f.type === 'image')?.k; if (!e0 || !k) return; pickPhotos(async ([f]) => { toast('ترفع…'); try { const p = await takePhoto(f), e = newOf(r), old = k.split('.').reduce((x, y) => x?.[y], e.t === 'item' ? e.now.add : e.now); redraft(e, newSet(e, k, { img: p.img, alt: old?.alt ?? '' })); reselect(); toast(old ? 'تبدّلت الصورة.' : 'انحطت الصورة.'); } catch (x) { toast(x.say ?? why(x)); } }); }
 /** يسأل عن الموافقة مرة، ثم يفتح الصور. fn(files) */
 export function pickPhotos(fn, multiple = false) {
   const inp = h('input', { type: 'file', accept: 'image/*', multiple, hidden: true, onchange: () => { const f = [...inp.files]; inp.remove(); if (f.length) fn(f); } }); $('.st-app').append(inp);
-  if (agreed) return inp.click();
-  sheet({ title: 'اللي في الصور موافقين تنزل في الموقع؟', over: true, body: h('p', { text: 'نسألك مرة وحدة عن كل الصور اللي بتحطها الحين. ولو ما فيها أحد، اختر إيه.' }), actions: [{ label: 'إيه، اختر الصورة', kind: 'main', run: () => { agreed = true; inp.click(); } }, { label: 'لا', run: () => { inp.remove(); toast('خذ موافقتهم أول، وارجع حطها.'); } }] });
+  okPhotos(() => inp.click(), () => inp.remove());
 }
 async function decode(file) { try { return await createImageBitmap(file); } catch { const i = new Image(); i.src = URL.createObjectURL(file); try { await i.decode(); return i; } catch { throw Object.assign(new Error('img'), { error: 'img' }); } } }
 const size = (b) => [b.naturalWidth ?? b.width, b.naturalHeight ?? b.height];
@@ -253,9 +275,13 @@ function swap(r) {
   const live = fills && { at: start, stop: () => paint(r.aid), show: (url, at) => paint(r.aid, { url, pos: quad(at) }, 'image'), async try(url, at) { this.show(url, at); try { await i.decode(); } catch {} return i.clientWidth && i.clientHeight ? i.clientWidth / i.clientHeight : 0; } };
   pickPhotos(([f]) => cropSheet(f, fills ? i.clientWidth / i.clientHeight : ratioOf(r), alt, (now, at) => {
     const p = draftOf(r.aid, 'pos'); if (p) undraft(p.id); draft({ aid: r.aid, t: 'image', at: r.at, now, was: r.base, block: r.block, page: r.page });
-    if (at) draft({ aid: r.aid, t: 'pos', now: quad(at), was: quad(start), block: r.block, page: r.page }); toast('تبدّلت الصورة.');
+    if (at) draft({ aid: r.aid, t: 'pos', now: quad(at), was: quad(start), block: r.block, page: r.page }); clipped(r) ? toast('تبدّلت الصورة. المقطع القديم انشال، تبي ترجّعه؟', { label: 'رجّع المقطع', ms: 12000, run: () => keepClip(r) }) : toast('تبدّلت الصورة.');
   }, live || undefined));
 }
+// بطاقة فوق صورتها مقطع قصير (clip): المقطع مصوّر للصورة القديمة، فينشال معها. وله يرجّعه، من التنبيه أو من زر المكان
+const clipped = (r) => { const p = parseAid(r.aid); return p?.k === 'yaml' && /^(image|wide)$/.test(p.path) && S.map.clips?.includes(p.file); };
+const swapped = (r) => isImg(r) && !r.item && clipped(r) && draftOf(r.aid, 'image')?.now?.img && draftOf(r.aid, 'image');
+function keepClip(r) { const d = draftOf(r.aid, 'image'); if (!d?.now?.img) return; const { clip, ...now } = d.now; draft({ aid: r.aid, t: 'image', at: r.at, now: clip ? now : { ...now, clip: true }, was: d.was, block: r.block, page: r.page }); toast(clip ? 'انشال المقطع.' : 'رجع المقطع فوق الصورة.'); }
 
 // مكان الصورة: إطار الجوال وإطار اللابتوب، كل واحد بمقاس مكانه الحقيقي
 const covers = (i) => { if (i.ownerDocument.defaultView.getComputedStyle(i).objectFit !== 'cover' || !i.naturalWidth) return false; const a = i.naturalWidth / i.naturalHeight, b = i.clientWidth / i.clientHeight; return Math.abs(a - b) / a > 0.03; };
@@ -307,7 +333,7 @@ function seo() {
 // ---------- انشر ----------
 const word = (n) => (n === 1 ? 'تعديل واحد' : n === 2 ? 'تعديلين' : n <= 10 ? `${n} تعديلات` : `${n} تعديل`);
 /** يوديه لمكان التعديل نفسه، والبطاقة المضافة لنفسها */
-async function visit(d) { const ok = await go(d.page, d.t === 'item' || d.t === 'add' ? null : d.aid); if (!ok || (d.t !== 'item' && d.t !== 'add')) return; const doc = currentLayer().doc, el = doc.querySelector(`[data-item="${d.id}"],[data-add="${d.id}"]`); el ? reveal(el) : show(d.aid); }
+async function visit(d) { const ok = await go(d.page, d.t === 'item' || d.t === 'add' ? null : d.aid); if (!ok || (d.t !== 'item' && d.t !== 'add')) return; const doc = currentLayer().doc, k = firstId(d), el = doc.querySelector(`[data-item="${k}"],[data-add="${k}"]`); el ? reveal(el) : show(d.aid); }
 export function publishSheet() {
   finish(); const every = mineDrafts(), shut = every.filter(shutLock), ds = every.filter((d) => !shutLock(d)); if (!every.length) return toast('ما فيه شي جديد تنشره.');
   const pages = [...new Set(ds.map((d) => d.page))], lead = toLead(), here = S.page, count = (p) => mineDrafts().filter((d) => !shutLock(d) && (!p || d.page === p)).length;
@@ -349,11 +375,13 @@ function watch() { for (const b of S.batches ?? []) { const old = states.get(b.i
 
 export function start() {
   addEventListener('pagehide', () => finish()); on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch); on('state', halt); on('stuck', jammed); on('seo', (p) => (p && p !== S.page ? go(p).then(seo) : seo()));
-  addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: editable, off: (r) => !hasBack(r), run: (r) => back(r.aid).catch((e) => toast(why(e))) });
-  addButton('bar', { id: 'swap', label: 'بدّلها', order: 11, when: (r) => isImg(r) && editable(r), run: swap });
-  addButton('bar', { id: 'pos', label: 'حرّكها', order: 11.5, when: (r) => isImg(r) && editable(r) && covers(r.el), run: move });
-  if (Rec) addButton('bar', { id: 'mic', label: () => (rec ? 'أسمعك…' : 'مايك'), order: 40, icon: 'mic', when: () => !!ed, run: mic });
-  addButton('bar', { id: 'en', label: 'الإنجليزي', order: 50, when: (r) => r.t === 'text' && editable(r) && !r.auto && S.map.pages[r.page]?.en !== false && ar(r.base ?? ''), run: (r) => { enOpen = !lineX().querySelector('.en'); if (enOpen) { english(r); lineX().querySelector('.en .st-in').focus(); } else lineX().querySelector('.en').remove(); } });
+  addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: (r) => editable(r) && (!isImg(r) || hasBack(r)), off: (r) => !hasBack(r), run: (r) => { if (!r.item) return back(r.aid).catch((e) => toast(why(e))); const { start, kept } = ed ?? {}; finish(true); if (kept !== undefined) writeNew(r, start); reselect(); } });
+  addButton('bar', { id: 'swap', label: 'بدّلها', order: 11, when: (r) => isImg(r) && editable(r), run: (r) => (r.item ? swapNew(r) : swap(r)) });
+  addButton('bar', { id: 'clip', label: (r) => (swapped(r)?.now.clip ? 'شيل المقطع' : 'رجّع المقطع'), order: 12, when: (r) => !!swapped(r) && editable(r), run: keepClip });
+  addButton('bar', { id: 'newpic', label: 'حط صورة', order: 14, when: (r) => { const e = r.item && r.t !== 'image' && r.mine && !S.frozen && newOf(r), f = e?.t === 'item' && S.map.pages[r.page]?.blocks.find((b) => b.k === r.block)?.add?.find((x) => x.type === 'image'); return !!f && !e.now?.add?.[f.k]; }, run: swapNew });
+  addButton('bar', { id: 'pos', label: 'حرّكها', order: 11.5, when: (r) => isImg(r) && !r.item && editable(r) && covers(r.el), run: move });
+  if (Rec) addButton('bar', { id: 'mic', label: () => (rec ? 'أسمعك…' : 'قلها بصوتك'), order: 25, must: () => !!rec, icon: 'mic', when: () => !!ed, run: mic });
+  addButton('bar', { id: 'en', label: 'الإنجليزي', order: 50, when: (r) => r.t === 'text' && !r.item && editable(r) && !r.auto && S.map.pages[r.page]?.en !== false && ar(r.base ?? ''), run: (r) => { enOpen = !lineX().querySelector('.en'); if (enOpen) { english(r); lineX().querySelector('.en .st-in').focus(); } else lineX().querySelector('.en').remove(); } });
   addButton('bar', { id: 'fields', label: (r) => ({ events: 'التاريخ والمكان', news: 'التاريخ والرابط' })[fieldsOf(r).split('/')[0]] ?? 'كل خاناتها', order: 45, when: (r) => !!fieldsOf(r), run: fields });
   addButton('bar', { id: 'link', label: 'الرابط', order: 55, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });
   addButton('bar', { id: 'open', label: 'افتحها', order: 60, when: (r) => !!opens(r), run: open });

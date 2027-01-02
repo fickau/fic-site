@@ -139,11 +139,19 @@ const make = (b, cls, r) => b.el ? (typeof b.el === 'function' ? b.el(r) : b.el)
 function drawPageRow() { const row = $('.st-row'), list = buttons.page.filter((b) => S.page && (!b.when || b.when(S.page))); row.hidden = !list.length; row.replaceChildren(...list.map((b) => make(b, 'st-chip', S.page))); }
 /** يعيد رسم أزرار فوق الصفحة وسطر المكان (لو تغيّر كلامها) */
 export function redraw() { drawPageRow(); if (sel) drawLine(); drawBar(); }
+/** خمس خيارات بالكثير قدامه، والباقي ورا «أشياء ثانية». rest: عناصر أو دالة ترجّعها */
+export function few(list, rest = [], say = 'أشياء ثانية') {
+  const more1 = h('div', { class: 'st-rest', hidden: true }), b = h('button', { type: 'button', class: 'st-more-b', 'aria-expanded': 'false', onclick: () => { more1.hidden = !more1.hidden; b.setAttribute('aria-expanded', String(!more1.hidden)); if (!more1.hidden) more1.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } }, h('span', { text: say }), icon('down'));
+  const all = [...list], tail = [all.splice(5), rest].flat(); more1.append(...tail); return tail.length ? [...all, b, more1] : all;
+}
 const GROUPS = [['page', 'هالصفحة'], ['team', 'قسمك'], ['help', 'مساعدة']];
-/** «المزيد»: مجموعات صغيرة بعنوانها. group: 'page' | 'team' | 'help' */
+// اللي يستعمله أكثر، بالترتيب
+const TOP = { member: ['aifile', 'devices', 'marks', 'someone', 'ask'], lead: ['aifile', 'done', 'team', 'devices', 'ask'], owner: ['map', 'aifile', 'devices', 'marks', 'ask'] };
+/** «المزيد»: خمسة بالكثير، والباقي بمجموعاته ورا «أشياء ثانية». group: 'page' | 'team' | 'help' */
 export function more() {
   const list = buttons.more.filter((b) => !b.when || b.when()), one = (b) => { const e = make({ ...b, run: () => { s.close(); b.run?.(); } }, 'st-more-i'), t = typeof b.hint === 'function' ? b.hint() : b.hint; if (t) e.append(h('small', { text: t })); return e; };
-  const s = sheet({ title: 'المزيد', body: GROUPS.map(([g, n]) => [n, list.filter((b) => (b.group ?? 'team') === g)]).filter(([, l]) => l.length).map(([n, l]) => h('section', { class: 'st-more' }, h('h3', { text: n }), l.map(one))) });
+  const top = (TOP[S.me.role] ?? TOP.member).map((id) => list.find((b) => b.id === id)).filter(Boolean), rest = list.filter((b) => !top.includes(b));
+  const s = sheet({ title: 'المزيد', body: h('div', { class: 'st-more' }, few(top.map(one), GROUPS.map(([g, n]) => [n, rest.filter((b) => (b.group ?? 'team') === g)]).filter(([, l]) => l.length).map(([n, l]) => h('section', { class: 'st-more' }, h('h3', { text: n }), l.map(one))))) });
 }
 
 // ---------- الصفحة داخل الإطار ----------
@@ -218,11 +226,16 @@ const fromUnit = (L, u) => {
   return { aid: u.aid, t, at: atOf(u.aid, t, u), value: valueOf(u), base: u.base, el: u.el, unit: u, others: u.others ?? [], block: u.block, page, file: p?.k === 'yaml' ? p.file : null, mine: mineAid(u.aid, L.page), ...(u.auto && { auto: u.auto }), ...(u.why && { why: u.why }), locked: lockOf(u.aid, u.block, L.page) ?? null, card: u.el.closest('[data-sc]')?.dataset.sc ?? null, list: u.el.closest('[data-sl]')?.dataset.sl ?? null };
 };
 const fromBlock = (L, el) => { const k = el.dataset.sb, aid = A.block(L.page, k); return { aid, t: 'block', at: {}, value: L.idx.label(k), el, block: k, page: L.page, file: null, mine: canPage(S.dept, L.page), locked: lockOf(aid, k, L.page) ?? null }; };
-// بطاقة انزادت وما وصلت الموقع: كلها مكان واحد، والضغط عليها يفتح كلامها (order.js)
-const fromItem = (L, el) => { const b = el.closest('[data-sb]').dataset.sb; return { aid: A.block(L.page, b), t: 'item', at: {}, value: '', el, item: el.dataset.item, block: b, page: L.page, file: null, mine: canPage(S.dept, L.page), locked: null, card: null }; };
+/** القسم كامل كمكان مختار (الشريحة) */
+export const asBlock = (el) => fromBlock(layer, el);
+// شي انزاد (بطاقة أو قسم) وما وصل الموقع: كل كلمة وصورة فيه تنضغط لحالها (data-f)، وعنوانه رقم إضافته الأول
+const fromItem = (L, el, at) => {
+  const first = el.dataset.item ?? el.dataset.add, e = edits().find((x) => firstId(x) === first), f = at?.closest('[data-f]'), key = f && el.contains(f) ? f.dataset.f : undefined, pic = f?.tagName === 'IMG'; if (!e) return null; const b = el.dataset.item ? el.closest('[data-sb]').dataset.sb : e.at?.after ?? e.block;
+  return { aid: A.block(L.page, b), t: key === undefined ? 'item' : pic ? 'image' : 'text', at: {}, value: key === undefined || pic ? '' : String(newGet(e, key) ?? ''), el: key === undefined ? el : f, ...(key !== undefined && !pic && { unit: { el: f, node: null, kids: [...f.childNodes], kind: 'text' } }), item: first, field: key, others: [], block: b, page: L.page, file: null, mine: canPage(S.dept, L.page), locked: lockOf(A.block(L.page, b), b, L.page) ?? null, card: null, list: null };
+};
 /** resolve(عنصر داخل الصفحة) ← { aid, at, t, value, el, block, mine, auto?, locked } أو null */
 export function resolve(el, L = layer) {
-  if (!L || !el) return null; const e = el.nodeType === 3 ? el.parentElement : el, fresh = e.closest?.('[data-item]'); if (fresh) return fromItem(L, fresh);
+  if (!L || !el) return null; const e = el.nodeType === 3 ? el.parentElement : el, fresh = e.closest?.('[data-item],[data-add]'); if (fresh && (fresh.dataset.item || e.closest('[data-f]'))) return fromItem(L, fresh, e);
   for (let x = el; x && x !== L.doc.body; x = x.parentNode) { const u = L.idx.of.get(x); if (u) return fromUnit(L, u); }
   const inside = L.idx.units.filter((u) => e.contains(u.el)); if (inside.length === 1) return fromUnit(L, inside[0]);
   const b = e.closest?.('[data-sb]'); return b ? fromBlock(L, b) : null;
@@ -262,6 +275,16 @@ function layerEdits() {
 }
 /** القيمة الحين لمكان: مسودتي، ثم المنشور اللي ما وصل الموقع، ثم base */
 export const valueFor = (aid, base, t = 'text') => { const e = layerEdits().get(slot({ aid, t })); return e && (e.t === t || (e.aid.startsWith('y:') && t !== 'pos' && e.t !== 'pos')) ? e.now : base; };
+// الشي اللي انزاد: رقمه الأول ثابت مهما تعدّل، وخاناته بعنوان (title، body~1، items.0.q)
+export const firstId = (d) => d.at?.id ?? d.id;
+const paras = (t) => String(t ?? '').split(/\n+/).filter((x) => x.trim());
+export function newGet(e, k) { const o = e.t === 'item' ? e.now?.add : e.now; if (!o) return undefined; if (e.t === 'item') return k === 'body' ? o.body ?? o[''] : o[k]; if (/^body~/.test(k)) return paras(o.body)[+k.slice(5)]; return k.split('.').reduce((x, p) => x?.[p], o); }
+export function newSet(e, k, v) {
+  if (e.t === 'item') { const { '': _, ...add } = e.now.add; return { add: { ...(_ !== undefined && { body: _ }), ...add, [k]: v } }; }
+  const o = structuredClone(e.now); if (/^body~/.test(k)) { const l = paras(o.body); l[+k.slice(5)] = v; o.body = l.join('\n'); return o; } const ps = k.split('.'), last = ps.pop(); ps.reduce((x, p) => x[p], o)[last] = v; return o;
+}
+/** تعديل شي انزاد: لو مسودة تتبدّل نفسها، ولو انتشر أو ينتظر القائد تنكتب فوقه برقمه الأول. now = null يشيله */
+export function redraft(d, now) { const mine = S.drafts.some((x) => x.id === d.id); return draft({ id: mine ? d.id : newId(), aid: d.aid, t: d.t, at: { ...d.at, ...((!mine || firstId(d) !== d.id) && { id: firstId(d) }) }, now, was: mine ? d.was ?? null : d.now, block: d.block, page: d.page }); }
 /** كل اللي يتغيّر الحين: المنشور اللي ما وصل، وفوقه المسودات */
 export const edits = () => [...layerEdits().values()];
 
@@ -372,13 +395,15 @@ export async function settled() { await queue; return !waiting.size; }
 
 // ---------- الضغط والاختيار ----------
 let pass = false;
+/** «اعرضها»: الضغط يروح للصفحة نفسها، مثل الزائر */
+export const free = (on1) => { pass = on1; };
 /** ضغطة حقيقية على عنصر في الصفحة (تفتح نافذة أو تبويب) */
 export function press(el) { pass = true; try { el.click(); } finally { pass = false; } setTimeout(place, 350); }
 const hit = (rects, x, y, s = 5) => [...rects].some((r) => x >= r.left - s && x <= r.right + s && y >= r.top - s && y <= r.bottom + s);
 function rectsOf(u) { if (u.kind === 'image' || !u.node) return u.el.getClientRects(); const r = u.el.ownerDocument.createRange(); r.selectNode(u.node); return r.getClientRects(); }
 /** أقرب مكان يتعدل تحت الإصبع: كلام أول، ثم صورة، ثم الزر أو البطاقة اللي حوله، ثم القسم */
 export function pick(x, y, L = layer) {
-  const els = L.doc.elementsFromPoint(x, y).filter((e) => !e.closest('[data-st]')), seen = new Set(), fresh = els.map((e) => e.closest('[data-item]')).find(Boolean); if (fresh) return fromItem(L, fresh);
+  const els = L.doc.elementsFromPoint(x, y).filter((e) => !e.closest('[data-st]')), seen = new Set(), fresh = els.map((e) => e.closest('[data-item],[data-add]')).find(Boolean), bit = fresh && els.find((e) => e.closest('[data-f]') && fresh.contains(e)); if (fresh && (bit || fresh.dataset.item)) return fromItem(L, fresh, bit);
   const units = els.flatMap((e) => (seen.has(e) ? [] : (seen.add(e), L.idx.at.get(e) ?? [])));
   const text = units.find((u) => u.kind === 'text' && hit(rectsOf(u), x, y)); if (text) return fromUnit(L, text);
   // مساحة الفقرة الفاضية للفقرة نفسها. ورابط البطاقة اللي يغطيها كلها (::after) ما ينحسب إلا على مكانه
@@ -408,7 +433,9 @@ function listen(L) {
 let swallow = false;
 /** الضغطة الجاية ما تنحسب (بعد السحب) */
 export const ignoreNext = () => { swallow = true; setTimeout(() => { swallow = false; }, 400); };
-const refreshed = (r) => { if (!layer || r.page !== layer.page) return null; if (r.unit) return { ...fromUnit(layer, r.unit), card: r.card, list: r.list }; return r; };
+const refreshed = (r) => { if (!layer || r.page !== layer.page) return null; if (r.item) { const box = layer.doc.querySelector(`[data-item="${r.item}"],[data-add="${r.item}"]`), f = box && r.field !== undefined ? box.querySelector(`[data-f="${CSS.escape(r.field)}"]`) : null, n = box && fromItem(layer, box, f); if (n && n.el !== r.el) n.el.classList.add('st-sel'); return n; } if (r.unit) return { ...fromUnit(layer, r.unit), card: r.card, list: r.list }; if (r.t === 'block' && !r.el.isConnected) { const el = find(r.aid); el?.classList.add('st-sel'); return el && fromBlock(layer, el); } return r; };
+/** المكان المختار انرسم من جديد: يمسك الجديد */
+export const reselect = () => { const r = sel && refreshed(sel); if (r) { sel = r; drawLine(); } };
 /** select(aid أو عنصر أو ناتج resolve) يعلّم المكان ويطلّع سطره */
 export function select(what, ev) {
   const r = typeof what === 'string' ? (layer?.idx.byAid.get(what) ? fromUnit(layer, layer.idx.byAid.get(what)[0]) : resolve(find(what))) : what?.aid ? what : resolve(what);
@@ -432,10 +459,17 @@ export function reveal(el, quiet) { el.scrollIntoView({ block: 'center', inline:
 const lineRow = () => $('.st-line-r');
 let sig = '';
 function drawLine() {
-  const r = sel; if (!r) return; const list = buttons.bar.filter((b) => !b.when || b.when(r)), text = (b) => (typeof b.label === 'function' ? b.label(r) : b.label), now = r.aid + list.map((b) => b.id + text(b) + !!b.off?.(r)).join('|'), line = $('.st-line');
+  const r = sel; if (!r) return; const list = buttons.bar.filter((b) => !b.when || b.when(r)), text = (b) => (typeof b.label === 'function' ? b.label(r) : b.label), now = innerWidth + r.aid + (r.field ?? '') + list.map((b) => b.id + text(b) + !!b.off?.(r)).join('|'), line = $('.st-line');
   if (now === sig && !line.hidden) return; sig = now; // ما يتبدل الزر تحت إصبعه وهو يضغطه
-  const row = lineRow(), x = row.scrollLeft; row.replaceChildren(...list.map((b) => make({ ...b, run: (_, e) => b.run?.(sel ?? r, e) }, 'st-chip', r))); line.hidden = false; row.scrollLeft = x; sit();
+  const row = lineRow(), chip = (b) => make({ ...b, run: (_, e) => b.run?.(sel ?? r, e) }, 'st-chip', r), main = [...list], rest = []; line.hidden = false;
+  // اللي يكفيه السطر بلا سحب (خمسة بالكثير)، والباقي ورا «أشياء ثانية». must يبقى قدامه دايم
+  const put = () => row.replaceChildren(...main.map(chip), ...(rest.length ? [h('button', { type: 'button', class: 'st-chip st-rest-b', 'data-id': 'rest', onclick: () => others(rest, r, text) }, h('span', { text: 'أشياء ثانية' }))] : []));
+  const last = () => main.findLastIndex((b, k) => k > 0 && !(typeof b.must === 'function' ? b.must(r) : b.must)), tuck = (i) => rest.push(...main.splice(i, 1)) && rest.sort((a, b) => list.indexOf(a) - list.indexOf(b));
+  if (main.length > 5) while (main.length > 4) tuck(last() > 0 ? last() : main.length - 1);
+  const over = () => row.scrollWidth > row.clientWidth + 1; row.classList.remove('tight'); put(); for (let i; over() && (i = last()) > 0;) { tuck(i); put(); }
+  if (over()) row.classList.add('tight'); if (over() && main.length > 2) { tuck(1); put(); } sit(); // ما ينقص زر من طرفه ولا في أصغر جوال
 }
+function others(rest, r, text) { const s = sheet({ title: 'أشياء ثانية', body: h('div', { class: 'st-more' }, few(rest.map((b) => h('button', { type: 'button', class: 'st-more-i', 'data-id': b.id, 'aria-disabled': b.off?.(r) ? 'true' : null, onclick: () => { s.close(); b.run?.(sel ?? r); } }, h('span', { text: text(b) }))), [], 'والباقي')) }); }
 /** السطر واللوح فوق الكيبورد: مكانهم من visualViewport، والإطار ما يتغير طوله فما تقفز الصفحة */
 export function sit() { const l = $('.st-line'), v = window.visualViewport, gap = v ? Math.max(0, Math.round(innerHeight - v.offsetTop - v.height)) : 0, kb = gap > 90 ? gap : 0; $('.st-app').style.setProperty('--kb', kb + 'px'); $('.st-app').style.setProperty('--vvh', Math.round(v?.height ?? innerHeight) + 'px'); l.classList.toggle('kb', kb > 0); emit('sit', kb); }
 
@@ -484,7 +518,7 @@ function wire() {
 let soon = 0; const refreshSoon = () => { clearTimeout(soon); soon = setTimeout(() => refresh().catch(() => {}), 500); };
 function take(j) {
   const keepMine = [...[...waiting].filter(([, d]) => d).map(([, d]) => d), ...stuck.values()], gone = new Set([...waiting].filter(([, d]) => !d).map(([id]) => id));
-  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key', 'unsent']) if (j[k] !== undefined) S[k] = j[k];
+  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key', 'unsent', 'ai']) if (j[k] !== undefined) S[k] = j[k];
   S.drafts = [...(S.drafts ?? []).filter((d) => !gone.has(d.id) && !keepMine.some((x) => x.id === d.id)), ...keepMine]; editsMemo = null;
 }
 /** يجيب آخر حالة من الخادم ويعيد الرسم */
