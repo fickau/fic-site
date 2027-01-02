@@ -39,7 +39,7 @@ function build() {
   const L = currentLayer(); if (!L || drag) return; const old = new Map(items.map((x) => [x.k, x])), old0 = new Set(old.keys()), had = items.length && items[0].el.ownerDocument === L.doc;
   items = slidesIn(L).map((el) => { const k = el.dataset.sb, it = old.get(k) ?? make(k); old.delete(k); if (it.el !== el) { it.el = el; it.dirty = true; } return it; });
   for (const it of old.values()) { eye.unobserve(it.b); it.li.remove(); it.slot?.remove(); }
-  items.forEach((it, i) => { if (strip.children[i] !== it.li) strip.insertBefore(it.li, strip.children[i] ?? null); }); app().classList.toggle('sl', items.length > 0); const fresh = had && items.find((x) => x.el.dataset.add && !old0.has(x.k)); tell(); follow(); layout();
+  items.forEach((it, i) => { if (strip.children[i] !== it.li) strip.insertBefore(it.li, strip.children[i] ?? null); }); app().classList.toggle('sl', items.length > 0); const fresh = had && items.find((x) => x.el.dataset.add && !old0.has(x.k) && newOf(x.el)?.now?.kind !== 'hold'); tell(); follow(); layout();
   if (fresh && !selected()) setTimeout(() => { if (fresh.el.isConnected && !selected()) select(asBlock(fresh.el)); }, 150); // الشريحة الجديدة هي المختارة، مثل بوربوينت
 }
 /** الأرقام والعلامات الصغيرة: قفل، ونقطة للي ما انتشر، و«؟» للي عليها سؤال */
