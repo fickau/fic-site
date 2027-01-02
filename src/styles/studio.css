@@ -168,4 +168,5 @@ html:has(.st-app), html:has(.st-app) body { height: 100%; overflow: hidden; over
 .st-more-b { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; min-height: 48px; margin-top: .25rem; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--muted); font-weight: 500; text-align: start; } .st-more-b .ico { width: 1rem; height: 1rem; } .st-more-b[aria-expanded="true"] .ico { transform: rotate(180deg); }
 .st-rest { display: grid; gap: .9rem; } .st-rest[hidden] { display: none; } .st-more .st-rest { gap: .1rem; } .st-rest-b { border-style: dashed; }
 @media (max-width: 899px) { .st-line-r .st-chip { padding-inline: .7rem; } .st-line-r .st-chip .ico { display: none; } .st-line-r { padding-inline-end: 2px; -webkit-mask-image: none; mask-image: none; } }
+@media (max-width: 899px) { .st-line-r.tight { gap: .2rem; } .st-line-r.tight .st-chip { padding-inline: .45rem; } .st-line:has(.tight) .st-done { padding-inline: .8rem; } }
 @media (max-width: 380px) { .st-line-r { gap: .2rem; } .st-line-r .st-chip { padding-inline: .4rem; } .st-done { padding-inline: .7rem; } }

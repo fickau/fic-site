@@ -232,7 +232,7 @@ export class Studio extends DurableObject {
   file(v) { const s = tidy(v).replace(/^(?:\.{0,2}\/)+/, ''); if (!/^(images\/[\w./-]{1,200}|files\/[\w./-]{1,200}\.(webp|jpe?g|png))$/.test(s) || /\/\/|\.\./.test(s)) bad('now', 'image'); return s; }
   photo(me, v) {
     if (!IMG.test(v?.img ?? '')) bad('now', 'image'); const p = this.one('SELECT dept FROM images WHERE id=?', v.img);
-    if (!p || (me.dept !== 'all' && p.dept !== me.dept)) bad('now', 'image'); return { img: v.img, alt: words(v.alt, 250, 'alt') };
+    if (!p || (me.dept !== 'all' && p.dept !== me.dept)) bad('now', 'image'); return { img: v.img, alt: words(v.alt, 250, 'alt'), ...(v.clip === true && { clip: true }) }; // clip: المقطع القديم يبقى فوق الصورة الجديدة
   }
   /** [أقل، أكثر، النوع، مطلوبة، الخيارات] من studio-map.json، وإلا حد عام آمن */
   limit(a) {

@@ -17,7 +17,8 @@ function picSrc(v, aid) {
 const thumb = (label, v, aid, pos) => { const img = h('img', { alt: label, src: picSrc(v, aid) }); if (pos) img.style.objectPosition = wide() ? `${pos.x}% ${pos.y}%` : `${pos.mx}% ${pos.my}%`; return h('figure', { class: 'st-thumb' }, img, h('figcaption', {}, label)); };
 function picture(im, pos) {
   const aid = (im ?? pos).aid, u = currentLayer()?.idx.byAid.get(aid)?.[0], now = im ? im.now : valueFor(aid, u?.base ?? pos.at?.src ?? '', 'image'), was = im ? im.was ?? u?.base : now;
-  return h('div', { class: 'st-ch' }, h('p', {}, h('b', {}, im && pos ? 'تبدّلت الصورة، وتحرّكت داخل إطارها' : im ? 'تبدّلت الصورة' : 'نفس الصورة، وتحرّكت داخل إطارها')), h('div', { class: 'st-thumbs' }, was && thumb('كانت', was, aid, pos?.was), thumb('صارت', now, aid, pos?.now)));
+  const p = parseAid(aid), reel = im?.now?.img && p?.k === 'yaml' && S.map.clips?.includes(p.file);
+  return h('div', { class: 'st-ch' }, h('p', {}, h('b', {}, im && pos ? 'تبدّلت الصورة، وتحرّكت داخل إطارها' : im ? 'تبدّلت الصورة' : 'نفس الصورة، وتحرّكت داخل إطارها')), h('div', { class: 'st-thumbs' }, was && thumb('كانت', was, aid, pos?.was), thumb('صارت', now, aid, pos?.now)), reel && h('p', {}, h('small', {}, im.now.clip ? 'المقطع القديم باقي فوقها' : 'وانشال المقطع القديم اللي كان فوقها')));
 }
 
 // ---------- الكلام ----------

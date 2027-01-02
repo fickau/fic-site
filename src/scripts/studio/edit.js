@@ -179,7 +179,8 @@ const fieldsOf = (r) => { const f = fileOf(r); return f && S.map.fields?.[f]?.le
 function fields(r) {
   const file = fieldsOf(r); if (!file) return toast('هذا يتحدث لحاله من مكان ثاني.'); finish();
   const only = r.card?.includes('#') ? r.card.split('#')[1] : null; // بطاقة شخص داخل ملف فيه ناس غيره: خاناته بس
-  const rows = S.map.fields[file].filter((f) => f.type !== 'image' && (!only || f.path === only || f.path.startsWith(only + '.'))).map((f) => {
+  const FIRST = ['date', 'time', 'place', 'speaker', 'link', 'registerUrl'], rank = (f) => { const i = FIRST.indexOf(f.path); return i < 0 ? 99 : i; }; // العنوان والكلام يتعدلون في مكانهم، فاللي ما يبان في الصفحة أول
+  const rows = S.map.fields[file].filter((f) => f.type !== 'image' && (!only || f.path === only || f.path.startsWith(only + '.'))).sort((a, b) => rank(a) - rank(b)).map((f) => {
     const aid = `y:${file}#${f.path}`, words = f.type === 'text' || f.type === 'long', t = words ? 'text' : 'field', base = f.value ?? (f.type === 'bool' ? false : ''), now = valueFor(aid, base, t), lim = limitOf(aid);
     if (f.type === 'url') { const b = linkBox(now || '', f.label); return { f, aid, t, base, el: b.el, get: b.get, bad: (v) => (v ? badLink(v) : '') }; }
     const type = { date: 'date', bool: 'checkbox' }[f.type] ?? 'text', v = type === 'date' ? String(now).slice(0, 10) : now;
@@ -208,6 +209,7 @@ const count2 = () => { if (ed) count(); };
 
 // ---------- المايك ----------
 const Rec = window.SpeechRecognition ?? window.webkitSpeechRecognition; let rec = null;
+export const listening = () => !!rec;
 function stopMic() { if (rec) { const x = rec; rec = null; x.stop(); redraw(); } }
 function mic() {
   if (rec) return stopMic(); if (!ed) { const r = selected(); if (r?.t !== 'text') return; select(r.item ? r : r.aid); if (!ed) return; } /* من «أشياء ثانية»: يرجع للكتابة ثم يسمع */ const m = (rec = new Rec()); m.lang = 'ar-SA'; m.continuous = true; m.interimResults = false;
@@ -273,9 +275,13 @@ function swap(r) {
   const live = fills && { at: start, stop: () => paint(r.aid), show: (url, at) => paint(r.aid, { url, pos: quad(at) }, 'image'), async try(url, at) { this.show(url, at); try { await i.decode(); } catch {} return i.clientWidth && i.clientHeight ? i.clientWidth / i.clientHeight : 0; } };
   pickPhotos(([f]) => cropSheet(f, fills ? i.clientWidth / i.clientHeight : ratioOf(r), alt, (now, at) => {
     const p = draftOf(r.aid, 'pos'); if (p) undraft(p.id); draft({ aid: r.aid, t: 'image', at: r.at, now, was: r.base, block: r.block, page: r.page });
-    if (at) draft({ aid: r.aid, t: 'pos', now: quad(at), was: quad(start), block: r.block, page: r.page }); toast('تبدّلت الصورة.');
+    if (at) draft({ aid: r.aid, t: 'pos', now: quad(at), was: quad(start), block: r.block, page: r.page }); clipped(r) ? toast('تبدّلت الصورة. المقطع القديم انشال، تبي ترجّعه؟', { label: 'رجّع المقطع', ms: 12000, run: () => keepClip(r) }) : toast('تبدّلت الصورة.');
   }, live || undefined));
 }
+// بطاقة فوق صورتها مقطع قصير (clip): المقطع مصوّر للصورة القديمة، فينشال معها. وله يرجّعه، من التنبيه أو من زر المكان
+const clipped = (r) => { const p = parseAid(r.aid); return p?.k === 'yaml' && /^(image|wide)$/.test(p.path) && S.map.clips?.includes(p.file); };
+const swapped = (r) => isImg(r) && !r.item && clipped(r) && draftOf(r.aid, 'image')?.now?.img && draftOf(r.aid, 'image');
+function keepClip(r) { const d = draftOf(r.aid, 'image'); if (!d?.now?.img) return; const { clip, ...now } = d.now; draft({ aid: r.aid, t: 'image', at: r.at, now: clip ? now : { ...now, clip: true }, was: d.was, block: r.block, page: r.page }); toast(clip ? 'انشال المقطع.' : 'رجع المقطع فوق الصورة.'); }
 
 // مكان الصورة: إطار الجوال وإطار اللابتوب، كل واحد بمقاس مكانه الحقيقي
 const covers = (i) => { if (i.ownerDocument.defaultView.getComputedStyle(i).objectFit !== 'cover' || !i.naturalWidth) return false; const a = i.naturalWidth / i.naturalHeight, b = i.clientWidth / i.clientHeight; return Math.abs(a - b) / a > 0.03; };
@@ -371,9 +377,10 @@ export function start() {
   addEventListener('pagehide', () => finish()); on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch); on('state', halt); on('stuck', jammed); on('seo', (p) => (p && p !== S.page ? go(p).then(seo) : seo()));
   addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: (r) => editable(r) && (!isImg(r) || hasBack(r)), off: (r) => !hasBack(r), run: (r) => { if (!r.item) return back(r.aid).catch((e) => toast(why(e))); const { start, kept } = ed ?? {}; finish(true); if (kept !== undefined) writeNew(r, start); reselect(); } });
   addButton('bar', { id: 'swap', label: 'بدّلها', order: 11, when: (r) => isImg(r) && editable(r), run: (r) => (r.item ? swapNew(r) : swap(r)) });
+  addButton('bar', { id: 'clip', label: (r) => (swapped(r)?.now.clip ? 'شيل المقطع' : 'رجّع المقطع'), order: 12, when: (r) => !!swapped(r) && editable(r), run: keepClip });
   addButton('bar', { id: 'newpic', label: 'حط صورة', order: 14, when: (r) => { const e = r.item && r.t !== 'image' && r.mine && !S.frozen && newOf(r), f = e?.t === 'item' && S.map.pages[r.page]?.blocks.find((b) => b.k === r.block)?.add?.find((x) => x.type === 'image'); return !!f && !e.now?.add?.[f.k]; }, run: swapNew });
   addButton('bar', { id: 'pos', label: 'حرّكها', order: 11.5, when: (r) => isImg(r) && !r.item && editable(r) && covers(r.el), run: move });
-  if (Rec) addButton('bar', { id: 'mic', label: () => (rec ? 'أسمعك…' : 'قلها بصوتك'), order: 25, icon: 'mic', when: () => !!ed, run: mic });
+  if (Rec) addButton('bar', { id: 'mic', label: () => (rec ? 'أسمعك…' : 'قلها بصوتك'), order: 25, must: () => !!rec, icon: 'mic', when: () => !!ed, run: mic });
   addButton('bar', { id: 'en', label: 'الإنجليزي', order: 50, when: (r) => r.t === 'text' && !r.item && editable(r) && !r.auto && S.map.pages[r.page]?.en !== false && ar(r.base ?? ''), run: (r) => { enOpen = !lineX().querySelector('.en'); if (enOpen) { english(r); lineX().querySelector('.en .st-in').focus(); } else lineX().querySelector('.en').remove(); } });
   addButton('bar', { id: 'fields', label: (r) => ({ events: 'التاريخ والمكان', news: 'التاريخ والرابط' })[fieldsOf(r).split('/')[0]] ?? 'كل خاناتها', order: 45, when: (r) => !!fieldsOf(r), run: fields });
   addButton('bar', { id: 'link', label: 'الرابط', order: 55, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });

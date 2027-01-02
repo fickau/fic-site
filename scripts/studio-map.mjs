@@ -66,6 +66,8 @@ const typeOf = (c, k, rule) => (isImage(k) ? 'image' : LINK.test(k) ? 'url' : ru
 const events = Object.entries(content).filter(([f]) => f.startsWith('events/')).map(([f, d]) => [f.slice(7, -5), d.title]);
 const choices = (c, k, rule, names) => (c === 'photos' && k === 'event' ? events : rule?.[4]?.map((v) => [v, names?.[v] ?? (k === 'trend' ? { up: 'طالع', down: 'نازل', flat: 'ثابت' }[v] : v)]));
 const get = (o, arr) => arr.reduce((x, k) => x?.[k], o);
+// بطاقات فوق صورتها مقطع قصير: اللي يبدّل صورتها ينقال له إن المقطع انشال
+map.clips = Object.entries(content).filter(([f, d]) => /^(events|photos)\//.test(f) && d.clip).map(([f]) => f);
 map.fields = {};
 for (const [f, d] of Object.entries(content)) {
   const c = f.split('/')[0], list = []; if (!FIELDS[c]) continue;
