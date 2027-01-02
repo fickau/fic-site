@@ -1,6 +1,6 @@
 // العلامات على الصفحة: شكل واحد لكل شي (سؤال، ملاحظة، تغيير، مكان ضاع فيه صديق). غيري يعطيني قائمته بـsetMarks وأنا أرسمها وأفتحها.
 // الموقع ما يصحّح كلام أحد: يسأل صاحب الصفحة «هل فيها مشكلة؟»، و«لا، خلها» تسكّر السؤال لين يتغيّر النص.
-import { S, api, on, emit, h, find, go, select, sheet, toast, why, addButton, addStyle, overlay, attach, loaded, currentLayer, mineAid, edits, linkTo, nameOf, cut, urlOf, parseAid } from './core.js';
+import { S, api, on, emit, h, find, go, select, sheet, show, quick, toast, why, addButton, addStyle, overlay, attach, loaded, currentLayer, mineAid, edits, linkTo, nameOf, cut, urlOf, parseAid } from './core.js';
 import { hash, norm, srcKey, aid as A } from '../../lib/studio-aid.js';
 
 // ---------- أدوات صغيرة يستعملها ai وteam وowner ----------
@@ -193,5 +193,7 @@ export function start() {
     if (!sized.has(page)) setTimeout(() => { if (S.page === page && !sized.has(page) && !document.hidden) { sized.set(page, []); probe(page, screens).then((x) => { sized.set(page, x); if (x.length) later(); }, () => sized.delete(page)); } }, 4000); // أول ما يهدأ الجوال
   });
   on('drafts', later); on('state', later);
+  // «عندي 5 دقايق»: أسئلة صفحاتي اللي ما انجاوبت
+  quick(() => (S.ask ?? []).filter((x) => !S.asks?.[x.id]).map((x) => ({ label: x.q, page: x.page, aid: x.aid ?? x.id, run: async () => { if (!await go(x.page)) return; await look(); const m = marks().find((y) => y.id === x.id); if (m) { show(m.aid); openMarks(m.aid); } } })));
   addButton('more', { id: 'marks', group: 'page', label: 'اللي لقيته في الصفحة', order: 10, run: openList });
 }

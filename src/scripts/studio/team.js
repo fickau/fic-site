@@ -1,10 +1,12 @@
 // الشغل سوا: ملاحظة على المكان ورد عليها وواتساب، ومين هنا الحين ومؤشره، واللي تغيّر وقديمه، واعتماد وقفل، ووش صار وأنت غايب، ورجوع لأي يوم.
 // الأسماء تجي بلا فعل («تغيير من فلان»)، لأننا ما نعرف نخاطب كل واحد كيف.
-import { S, api, on, h, keep, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, send, refresh, redraw, resolve, currentLayer, nameOf, quick, selected, calm } from './core.js';
+import { S, api, on, h, keep, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, send, refresh, redraw, resolve, currentLayer, nameOf, selected } from './core.js';
 import { setMarks, openMarks, btn, kids, who, count, ago, dayKey, dayName, clock, placeName, placeLink, pageOf, waButton } from './marks.js';
 
 export const boss = () => S.me?.role === 'lead' || S.me?.role === 'owner';
 const others = () => S.members.filter((m) => m.id !== S.me.id && m.on !== false);
+/** قائد قسمي، وإلا صاحب الموقع */
+export const leadOf = () => { const on1 = others(); return on1.find((m) => m.role === 'lead' && m.dept === S.dept) ?? on1.find((m) => m.role === 'owner'); };
 /** يرسل للخادم ثم يحدّث الصفحة. يرجّع false لو ما مشت، واللوح يبقى مفتوح */
 export async function act(path, body, said) { try { const j = await api(path, body); await refresh(); if (said) toast(said); return j ?? true; } catch (e) { toast(why(e)); return false; } }
 
@@ -65,7 +67,7 @@ function back(b, e) {
   sheet({ title: 'ردّه بملاحظة', body: kids(h('p', { class: 'st-why' }, `يرجع لـ${who(b.by)} مع ملاحظتك، والصفحة تبقى مثل ما هي.`), box), actions: [{ label: 'ردّه', kind: 'main', run: async () => { const note = box.value.trim(); if (!note) { box.focus(); return false; } if (await act('reject', { batch: b.id, note })) sentSheet(b.by, `${who(b.by)}، ${note}`, e.aid, 'رجع لصاحبه'); return false; } }] });
 }
 function askOpen(r) {
-  const box = h('textarea', { class: 'st-in', rows: '2', 'aria-label': 'السبب', placeholder: 'ليش تبيه ينفتح؟' }), lead = S.members.find((m) => m.role !== 'member' && m.on !== false);
+  const box = h('textarea', { class: 'st-in', rows: '2', 'aria-label': 'السبب', placeholder: 'ليش تبيه ينفتح؟' }), lead = leadOf();
   sheet({ title: 'هذا معتمد ومقفول', body: kids(h('p', { class: 'st-why' }, 'قائدك اعتمده. تبي تغيّره؟ اكتب له السبب.'), box), actions: [{ label: 'اطلب فتحه', kind: 'main', run: async () => { const text = box.value.trim(); if (!text) { box.focus(); return false; } if (await act('askopen', { page: r.page, aid: r.aid, why: text })) sentSheet(lead?.id, `افتح لي هذا المكان لو سمحت: ${text}`, r.aid, 'وصل طلبك'); return false; } }] });
 }
 function friendMarks() {
@@ -149,7 +151,6 @@ export function start() {
   addButton('more', { id: 'with', group: 'team', label: () => (with1() ? 'وقّف «سوا» في هالصفحة' : 'نشتغل عليها سوا'), hint: 'قسمك يشوف تعديلك وأنت تكتب', order: 50, run: () => act('with', { page: S.page, on: !with1() }, with1() ? 'رجع شغلك لك بس.' : 'صار قسمك يشوفك وأنت تكتب.') });
   addButton('more', { id: 'history', group: 'page', label: 'نسخ الصفحة', hint: 'ترجع لأي يوم', order: 60, run: history });
   addButton('more', { id: 'maker', group: 'team', label: () => (inMakers() ? 'شيل اسمي من صنّاع الصفحة' : 'حط اسمي مع صنّاع الصفحة'), hint: 'سطر شكر آخر الصفحة، للي يوافق', order: 80, run: () => { const on1 = !inMakers(); act('maker', { page: S.page, on: on1 }, on1 ? 'انضاف اسمك. يطلع مع أول نشر.' : 'انشال اسمك.'); } });
-  quick(() => S.notes.filter((n) => !n.done && n.by !== S.me.id && forMe(n)).map((n) => ({ label: `ملاحظة من ${who(n.by)}: ${n.text}`, page: n.page, aid: n.aid })));
   on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) { p.it?.remove(); p.it = null; } drawTeam(); hello(); setTimeout(() => near1().forEach(cursor), 300); });
   on('open', since); on('locked', askOpen); on('place', () => near1().forEach(sit)); on('select', (r) => { if (near1().length) send('at', { page: S.page, aid: r.aid, x: .02, y: .9 }); });
   on('typing', ({ aid, text }) => every('typing', { page: S.page, aid, ...(with1() && { text }) }));

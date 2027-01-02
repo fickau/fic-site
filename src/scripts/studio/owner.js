@@ -4,7 +4,7 @@ import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh }
 import { DEPTS, deptOfPage } from '../../lib/studio-depts.js';
 import { btn, kids, count, copy, ago, who, waButton, checks, screens, probe, openMarks, LAST } from './marks.js';
 import { visit, saveFile } from './ai.js';
-import { act, boss, sentSheet } from './team.js';
+import { act, boss, leadOf, sentSheet } from './team.js';
 
 const isOwner = () => S.me?.role === 'owner';
 const SAYS = { done: 'خلصوها', work: 'شغّالين عليها', new: 'ما بدأت' };
@@ -98,7 +98,7 @@ const FAQ = [
 ];
 const plain = (s) => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064b-\u0652«»؟،.]/g, '');
 function askMe() {
-  const box = h('input', { class: 'st-in', type: 'search', 'aria-label': 'سؤالك', placeholder: 'اكتب سؤالك', oninput: () => draw() }), list = h('div', { class: 'st-faq' }), lead = S.members.find((m) => m.role === 'lead' && m.on && m.id !== S.me.id) ?? S.members.find((m) => m.role === 'owner' && m.on && m.id !== S.me.id);
+  const box = h('input', { class: 'st-in', type: 'search', 'aria-label': 'سؤالك', placeholder: 'اكتب سؤالك', oninput: () => draw() }), list = h('div', { class: 'st-faq' }), lead = leadOf();
   const send = async () => { const text = box.value.trim(); if (!text) { box.focus(); return toast('اكتب سؤالك فوق أول.'); } const aid = `p:${S.page}`; if (await act('note', { page: S.page, aid, text, ...(lead && { to: lead.id }) })) sentSheet(lead?.id, text, aid, 'وصل سؤالك'); };
   const draw = () => { const words = plain(box.value).split(/\s+/).filter((w) => w.length > 2).map((w) => w.replace(/^(ال|كيف|وش|ابي|ليش)/, '')).filter((w) => w.length > 1), hit = FAQ.map((f) => [f, words.filter((w) => plain(f.join(' ')).includes(w)).length]).filter(([, n]) => !words.length || n).sort((a, b) => b[1] - a[1]);
     list.replaceChildren(...hit.map(([[q, a]], i) => h('details', { open: words.length > 0 && i === 0 }, h('summary', {}, q), h('p', {}, a))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
