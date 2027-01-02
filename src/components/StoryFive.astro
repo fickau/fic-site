@@ -1,0 +1,16 @@
+---
+// معاينة رئيس النادي (2 يناير 2027): خمسة أشكال لقصة التأسيس يبدّل بينها من شريط صغير، بلا ما يضيع مكانه.
+// النص نفسه في كل الأشكال، ولا ينحط في الصفحة إلا رسم الشكل المختار. بعد الاختيار يبقى شكل واحد وينحذف الباقي مع الشريط.
+// الرسم src/lib/five.ts، والحركة src/scripts/five.js، والتنسيق src/styles/five.css.
+import '../styles/five.css';
+import { ART } from '../lib/five';
+import js from '../scripts/five.js?raw';
+const NAMES = ['نهر يكبر', 'الصورة تبتعد', 'كوكب يدور', 'ورقة تنفتح', 'مدينة تنبني'];
+---
+{ART.map((h, i) => <template data-f5-t={i + 1} set:html={h} />)}
+<div class="f5-bar" data-f5-bar role="group" aria-label="أشكال قصة التأسيس" hidden>
+  <p class="nm" aria-live="polite"></p>
+  <button type="button" data-f5="0" aria-pressed="true" data-title="الشكل الحالي">الحالي</button>
+  {NAMES.map((n, i) => <button type="button" data-f5={i + 1} aria-pressed="false" data-title={n} aria-label={n}>{'١٢٣٤٥'[i]}</button>)}
+</div>
+<script is:inline set:html={js}></script>
