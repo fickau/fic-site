@@ -8,22 +8,23 @@ import Also from './Also.astro';
 import { arDate } from '../lib/format';
 interface Props { n: CollectionEntry<'newsletter'>['data'] }
 const { n } = Astro.props;
+const file = `newsletter/${n.issue}.yaml`;
 const isNum = (c: string) => /^[+\-−]?[\d.,$]+[%BKM]?$/.test(c.trim());
 const tone = (c: string) => (/^[-−]/.test(c.trim()) ? 'neg' : /^\+/.test(c.trim()) ? 'pos' : '');
 const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
 ---
 {/* القارئ أولًا: من يأتي من رابط في وسائل التواصل يرى النشرة نفسها مباشرة */}
 {n.pdf && (
-  <section class="band rd-band">
+  <section class="band rd-band" data-sb="reader">
     <div class="rd-layout"><Reader pdf={n.pdf} folder={`newsletter/${n.issue}/pages`} name={`النشرة الأسبوعية: ${n.title}`} /></div>
   </section>
 )}
 
-<section class="band">
+<section class="band" data-sb="stats">
   <div class="wrap stack light">
-    <ul class="stats" data-ar="note">
-      {n.stats.map((s) => (
-        <li>
+    <ul class="stats" data-ar="note" data-sl={`${file}#stats`}>
+      {n.stats.map((s, i) => (
+        <li data-sc={`stats[${i}]`}>
           <span class="k">{s.label}</span>
           <span class="v">{s.value}</span>
           {s.note && <span class={`n ${s.trend}`}>{arrow(s.trend)}{s.note}</span>}
@@ -42,16 +43,16 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
 
 {n.sections.map((s, i) => (
   <>
-    <section class="band">
+    <section class="band" data-sb={`part-${i + 1}`}>
       <div class="wrap stack" data-ar="note">
         <h2 class="h2"><span>{s.heading}</span></h2>
-        <ul class="items prose">
-          {s.items.map((it) => <li>{it.title && <strong>{it.title}</strong>}{it.body}</li>)}
+        <ul class="items prose" data-sl={`${file}#sections[${i}].items`}>
+          {s.items.map((it, k) => <li data-sc={`sections[${i}].items[${k}]`}>{it.title && <strong>{it.title}</strong>}{it.body}</li>)}
         </ul>
       </div>
     </section>
     {n.tables[i] && (
-      <section class="band">
+      <section class="band" data-sb={`table-${i + 1}`}>
         <div class="wrap stack" data-ar="note">
           <h2 class="h2"><span>{n.tables[i].heading}</span></h2>
           <div class="tablebox">
@@ -72,7 +73,7 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
   </>
 ))}
 
-<section class="band">
+<section class="band" data-sb="end">
   <div class="wrap stack">
     {n.question && (
       <div class="question" data-ar="note"><p class="k">سؤال الأسبوع</p><p class="q">{n.question}</p></div>

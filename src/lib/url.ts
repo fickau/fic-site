@@ -21,9 +21,10 @@ export function prefix(pathname: string): string {
 }
 /** رابط صفحة: page('', path) للرئيسية، page('about', path) لصفحة من نحن */
 export function page(target: string, pathname: string): string {
-  const t = target.replace(/^\/+|\/+$/g, '');
-  if (base) return base + t;
-  return prefix(pathname) + (t ? `${t}.html` : 'index.html');
+  // مكان داخل الصفحة (about#vision): الامتداد قبله لا بعده
+  const [p, h] = target.split('#'), t = p.replace(/^\/+|\/+$/g, ''), at = h ? '#' + h : '';
+  if (base) return base + t + at;
+  return prefix(pathname) + (t ? `${t}.html` : 'index.html') + at;
 }
 /** رابط ملف من مجلد public */
 export function asset(file: string, pathname: string): string {

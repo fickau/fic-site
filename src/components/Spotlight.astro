@@ -19,7 +19,7 @@ const items = await Promise.all(list.map(async (e) => {
 }));
 ---
 {items.map(({ e, own, full, topics }) => e.series ? (
-  <section class="sp sp-s" id={e.slug} aria-labelledby={`sp-${e.slug}`} data-lx-tone="white" data-date={iso(e.date)}>
+  <section class="sp sp-s" id={e.slug} data-sb={`sp-${e.slug}`} data-sc={`events/${e.slug}`} aria-labelledby={`sp-${e.slug}`} data-lx-tone="white" data-date={iso(e.date)}>
     <div class="wrap"><div class="sp-p">
       <div class="sp-t">
         <p class="sp-k">برنامج</p>
@@ -42,7 +42,7 @@ const items = await Promise.all(list.map(async (e) => {
     </div></div>
   </section>
 ) : (
-  <section class="sp sp-e" id={e.slug} aria-labelledby={`sp-${e.slug}`} data-lx-tone="white">
+  <section class="sp sp-e" id={e.slug} data-sb={`sp-${e.slug}`} data-sc={`events/${e.slug}`} aria-labelledby={`sp-${e.slug}`} data-lx-tone="white">
     <div class="wrap">
       <div class:list={['sp-g', `n${own.length}`]}>
         {own.map((p) => <a href={page(`events/${e.slug}`, path) + '#album'}><img src={asset(p.image, path)} alt={p.caption} width={p.d.width} height={p.d.height} loading="lazy" /></a>)}

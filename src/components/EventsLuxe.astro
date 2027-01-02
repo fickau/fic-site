@@ -11,6 +11,7 @@ import Dated from './Dated.astro';
 import { loadEvents, type EventItem } from '../lib/events';
 import { asset, page } from '../lib/url';
 import { calFeed } from '../lib/cal';
+import { linkShown } from '../lib/studio-hidden.js';
 import { evDate, arDate, iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const all = await loadEvents();
@@ -47,11 +48,11 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
   <JumpLuxe items={[...(early.length > 0 ? [{ id: 'early', t: 'التسجيل المبكر' }] : []), ...first.map((e) => ({ id: e.slug, t: e.series! })), ...groups.map((g) => ({ id: g.id, t: g.h })), ...last.map((e) => ({ id: e.slug, t: e.title }))]} />
 
   {(next || ad) && (
-    <section class="lx-near" aria-label="أقرب برنامج" data-lx-tone="deep">
+    <section class="lx-near" data-sb="near" aria-label="أقرب برنامج" data-lx-tone="deep">
       <div class="lx-wrap">
         <ul class="lx-ads">
           {next ? (
-            <li data-lx-rv data-date={iso(next.date)} data-next>
+            <li data-lx-rv data-date={iso(next.date)} data-next data-sc={`events/${next.slug}`}>
               {next.image && <img src={asset(next.image, path)} alt="" width="800" height="500" />}
               <div class="tx"><span class="tag">أقرب برنامج</span><h2>{next.title}</h2><p>{line(next).map((x, i) => <>{i > 0 && ' · '}<span>{x}</span></>)}</p></div>
               <a class="go" href={page(`events/${next.slug}`, path)}>التفاصيل</a>
@@ -60,7 +61,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
             <li data-lx-rv>
               {ad.image && <img src={asset(ad.image, path)} alt="" width="800" height="500" />}
               <div class="tx"><span class="tag">إعلان</span><h2>{ad.title}</h2>{ad.text && <p>{ad.text}</p>}</div>
-              {ad.link && <a class="go" href={href(ad.link)} rel={/^https?:/.test(ad.link) ? 'noopener' : undefined}>{ad.linkLabel ?? 'التفاصيل'}</a>}
+              {ad.link && linkShown(ad.link) && <a class="go" href={href(ad.link)} rel={/^https?:/.test(ad.link) ? 'noopener' : undefined}>{ad.linkLabel ?? 'التفاصيل'}</a>}
             </li>
           )}
         </ul>
@@ -70,13 +71,13 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
 
   {/* تذاكر «التسجيل المبكر» تظهر لما يُفتح تسجيل برنامج قادم. وبلا أي فعالية قادمة: سطر واحد آخر الصفحة، نفس باقي الأشكال */}
   {early.length > 0 && (
-  <section class="lx-sec lx-early" id="early" aria-labelledby="lx-early" data-lx-tone="deep">
+  <section class="lx-sec lx-early" id="early" data-sb="early" aria-labelledby="lx-early" data-lx-tone="deep">
     <div class="lx-wrap">
       <h2 class="lx-kc" id="lx-early">التسجيل المبكر</h2>
       {/* التذاكر تبدأ مرصوصة فوق بعض وتنفرد مع النزول، وتميل مع المؤشر، وكعب التذكرة ينفصل شوي عند التأشير */}
-      <ul class="lx-tix" data-lx-tix>
+      <ul class="lx-tix" data-sl="events" data-lx-tix>
         {early.map((e, i) => (
-          <li style={`--i:${i - (early.length - 1) / 2}`} data-date={iso(e.date)} data-next>
+          <li style={`--i:${i - (early.length - 1) / 2}`} data-date={iso(e.date)} data-next data-sc={`events/${e.slug}`}>
             <article class="tk" data-lx-tilt>
               <div class="b">
                 <img src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />
@@ -96,12 +97,12 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
   <Spotlight list={first} />
 
   {groups.map((g) => (
-    <section class="lx-sec lx-past" id={g.id} aria-labelledby={`lx-${g.id}`} data-lx-tone="dark">
+    <section class="lx-sec lx-past" id={g.id} data-sb={g.id} aria-labelledby={`lx-${g.id}`} data-lx-tone="dark">
       <div class="lx-wrap">
         <h2 class="lx-kc" id={`lx-${g.id}`}>{g.h}</h2>
-        {g.l.length > 0 && <ol class="lx-pl">
+        {g.l.length > 0 && <ol class="lx-pl" data-sl={['soon', 'programs'].includes(g.id) ? 'events' : `events?kind=${g.l[0].kind}`}>
           {g.l.map((e) => (
-            <li data-lx-rv data-clip-host data-date={+e.date >= t ? iso(e.date) : undefined}>
+            <li data-lx-rv data-clip-host data-date={+e.date >= t ? iso(e.date) : undefined} data-sc={`events/${e.slug}`}>
               <div class:list={['im', { no: !e.image }]}>
                 {e.image ? <img src={asset(e.image, path)} alt="" width="800" height="450" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}
                 {e.image && e.clip && <video class="clip" data-clip={asset(e.clipSm!, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
@@ -128,7 +129,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
   {/* مكان الألبوم (حازم، 31 ديسمبر): ركن النادي، وصفحة «كل الألبومات» رابطها تحته */}
   <Spotlight list={last} />
 
-  <section class="lx-feed" aria-label="تقويم النادي والأخبار" data-lx-tone="dark">
+  <section class="lx-feed" data-sb="feed" aria-label="تقويم النادي والأخبار" data-lx-tone="dark">
     <div class="lx-wrap">
       <p>{upcoming.length === 0 && <strong>لا توجد فعاليات قادمة معلنة حاليًا. </strong>}<span data-cal-sub>اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا. </span><span>ملف المواعيد يضيف الفعاليات المعلنة إلى تقويمك مرة واحدة، ولا يتحدّث تلقائيًا.</span></p>
       <p class="a"><a class="lx-more" href={feed} data-cal-sub>اشترك في تقويم النادي</a><a class="lx-more" href={asset('events.ics', path)}>حمّل المواعيد</a>{xUrl && <a class="lx-more" href={xUrl} rel="noopener">تابع النادي على X</a>}<a class="lx-more" href={page('news', path)}>أخبار النادي</a><a class="lx-more" href={page('albums', path)}>كل الألبومات</a></p>

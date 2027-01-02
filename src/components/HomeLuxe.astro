@@ -15,6 +15,7 @@ import Board from './Board.astro';
 import HeroGo from './HeroGo.astro';
 import Market from './Market.astro';
 import { iso, todayRiyadh } from '../lib/format';
+import { linkShown } from '../lib/studio-hidden.js';
 const path = Astro.url.pathname;
 const about = (await getEntry('about', 'index'))!.data;
 const settings = (await getEntry('site', 'index'))?.data;
@@ -25,10 +26,10 @@ const band = 'نفهم المال. نقرأ الفرص. نصنع أثرًا';
 const today = iso(todayRiyadh());
 // إعلان المثال (عنوانه بين أقواس أو عليه «(مثال)») لا يظهر: ما فيه محتوى حقيقي، وكان يجعل هذا الشكل يختلف عن الباقي
 const sample = (t: string) => /\(مثال\)/.test(t) || /^\s*\[/.test(t);
-const ads = (await getCollection('announcements')).map((e) => e.data).filter((x) => x.active && !sample(x.title) && (!x.from || iso(x.from) <= today) && (!x.until || iso(x.until) >= today)).sort((x, y) => x.order - y.order);
+const ads = (await getCollection('announcements')).map((e) => ({ ...e.data, id: e.id })).filter((x) => x.active && !sample(x.title) && (!x.from || iso(x.from) <= today) && (!x.until || iso(x.until) >= today)).sort((x, y) => x.order - y.order);
 const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, path);
 ---
-<section class="lx-hero" aria-labelledby="lx-title">
+<section class="lx-hero" data-sb="head" aria-labelledby="lx-title">
   <div class="lx-pin">
   <div class="lx-media" aria-hidden="true" data-lx-hmedia>
     <img src={asset('images/hero/luxe-poster.webp', path)} alt="" width="960" height="540" fetchpriority="high" />
@@ -49,21 +50,21 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
 
 {/* الواجهة ثابتة مكانها (طلب ربى، 27 ديسمبر): كل اللي تحت يطلع ويمشي فوق الفيديو، وأوله الإعلانات ثم كلمة ولي العهد */}
 <div class="lx-over">
-<div class="lx-fresh" data-lx-tone="dark"><div class="lx-wrap"><Board /><Market /></div></div>
+<div class="lx-fresh" data-sb="fresh" data-lx-tone="dark"><div class="lx-wrap"><Board /><Market /></div></div>
 
 {ads.length > 0 && (
-  <section class="lx-sec lx-adsec lx-topads" aria-label="إعلانات النادي" data-lx-tone="dark">
+  <section class="lx-sec lx-adsec lx-topads" data-sb="ads" aria-label="إعلانات النادي" data-lx-tone="dark">
     <div class="lx-wrap">
-      <ul class="lx-ads">
+      <ul class="lx-ads" data-sl="announcements">
         {ads.map((x) => (
-          <li data-lx-rv>
+          <li data-lx-rv data-sc={`announcements/${x.id}`}>
             {x.image && <img src={asset(x.image, path)} alt="" width="800" height="500" loading="lazy" />}
             <div class="tx">
               <span class="tag">إعلان</span>
               <h2>{x.title}</h2>
               {x.text && <p>{x.text}</p>}
             </div>
-            {x.link && <a class="go" href={href(x.link)} rel={/^https?:/.test(x.link) ? 'noopener' : undefined}>{x.linkLabel ?? 'التفاصيل'}</a>}
+            {x.link && linkShown(x.link) && <a class="go" href={href(x.link)} rel={/^https?:/.test(x.link) ? 'noopener' : undefined}>{x.linkLabel ?? 'التفاصيل'}</a>}
           </li>
         ))}
       </ul>
@@ -84,12 +85,12 @@ const href = (l?: string) => !l ? undefined : /^https?:/.test(l) ? l : page(l, p
 
 <HomeMore show={['quotes']} tone="dark" />
 
-<section class="lx-sec lx-adsec" aria-hidden="true" data-lx-tone="deep">
+<section class="lx-sec lx-adsec" data-sb="band" aria-hidden="true" data-lx-tone="deep">
   <div class="lx-band" aria-hidden="true"><div data-lx-band>{Array.from({ length: 5 }, () => <span>{band}<i></i></span>)}</div></div>
 </section>
 
 {/* الختام بنص المرجع: «للتعاون مع النادي» وجملته وزر «التواصل والشراكات». والبريد في بطاقة بحجم مقروء ومعه نسخ ومراسلة (ملاحظة حازم على عرض الإيميل، 29 ديسمبر) */}
-<section class="lx-sec lx-contact" aria-labelledby="lx-contact" data-lx-tone="dark">
+<section class="lx-sec lx-contact" data-sb="contact" aria-labelledby="lx-contact" data-lx-tone="dark">
   <div class="lx-wrap lx-ct">
     <div>
       <h2 id="lx-contact">للتعاون مع النادي</h2>

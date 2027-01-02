@@ -30,7 +30,7 @@ const spots = JSON.stringify(riseSpots.map(([x, y]) => [+x.toFixed(2), +y.toFixe
     {/* على الجوال السؤال تحت أول شاشة، فالزر ينزل له */}
     <p class="qz-start"><a class="btn" href="#quiz">ابدأ الاختبار</a></p>
   </PageHead>
-  <section class="band">
+  <section class="band" data-sb="quiz">
     <div class="wrap">
       <div class="quiz" id="quiz" data-quiz data-spots={spots} data-stops={JSON.stringify(stopIdx)}>
         <div class="qz-body">
@@ -73,7 +73,7 @@ const spots = JSON.stringify(riseSpots.map(([x, y]) => [+x.toFixed(2), +y.toFixe
       </div>
     </div>
   </section>
-  <section class="band">
+  <section class="band" data-sb="stops">
     <div class="wrap stack">
       <h2 class="h2"><span>محطات الخط الأربع</span></h2>
       <ol class="cols4 gap-s qz-four">

@@ -18,11 +18,11 @@ const past = (await loadEvents()).filter((e) => +e.date < t)
 ---
 <Base title="الألبومات" description="صور فعاليات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ألبوم لكل فعالية.">
   <PageHead text="الألبومات" stretched="الألبومات" lead="صور فعاليات النادي، ألبوم لكل فعالية." />
-  <section class="band">
+  <section class="band" data-sb="list">
     <div class="wrap">
-      <div class="albs pk-albs">
+      <div class="albs pk-albs" data-sl="events">
         {past.map((e) => (
-          <a class="alb" href={page(`events/${e.slug}`, path) + (count(e) ? '#album' : '')}>
+          <a class="alb" data-sc={`events/${e.slug}`} href={page(`events/${e.slug}`, path) + (count(e) ? '#album' : '')}>
             {cover(e) ? <img class={cover(e) === e.image && e.full !== e.image ? 'ad' : undefined} src={asset(cover(e)!, path)} alt="" width="800" height="600" loading="lazy" /> : <span class="ph" aria-hidden="true"><img src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" /></span>}
             <span class="tx"><b>{e.title}</b><small>{[evDate(e), e.place].filter(Boolean).join('، ')}</small><em>{count(e) ? 'افتح الألبوم' : 'صفحة الفعالية'}</em></span>
           </a>
