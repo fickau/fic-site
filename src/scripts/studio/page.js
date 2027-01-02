@@ -38,8 +38,15 @@ export function showText(u, v) {
   if (u.node) u.node.data = u.raw.match(/^\s*/)[0] + v + u.raw.match(/\s*$/)[0]; else u.el.replaceChildren(u.el.ownerDocument.createTextNode(v));
   u.label?.[0].setAttribute('aria-label', v);
 }
-/** now: { img: '<id>', alt } صورة مرفوعة، أو مسار صورة من الموقع */
+/** المقطع القصير فوق الصورة (clips.js): ينخفي مع الصورة الجديدة، ويرجع مع الأصلية */
+function reel(u, on) {
+  const host = u.el.closest('[data-clip-host]'); if (!host) return;
+  host.querySelectorAll('video.clip').forEach((v) => { v.style.display = on ? '' : 'none'; });
+  host.querySelectorAll('a[data-clip]:not([data-clip-of]),a[data-st-clip]').forEach((a) => { const [from, to] = on ? ['data-st-clip', 'data-clip'] : ['data-clip', 'data-st-clip']; if (a.hasAttribute(from)) { a.setAttribute(to, a.getAttribute(from)); a.removeAttribute(from); } });
+}
+/** now: { img: '<id>', alt, clip? } صورة مرفوعة (clip: المقطع القديم يبقى فوقها)، أو مسار صورة من الموقع */
 export function showImage(u, now) {
+  if (typeof now === 'object') reel(u, now?.clip === true);
   u.el.removeAttribute('srcset'); u.el.removeAttribute('sizes'); u.sources.forEach(([s]) => s.removeAttribute('srcset'));
   u.el.src = now?.url ?? (now?.img ? '/api/studio/image/' + now.img : '/' + String(now?.src ?? now).replace(/^\/+/, '')); if (now?.alt !== undefined) u.el.alt = now.alt;
   if (now?.pos) showPos(u, now.pos, u.el.ownerDocument.defaultView);
@@ -49,7 +56,7 @@ export function showLink(u, href) { u.el.setAttribute('href', /^[a-z]+:|^#|^\//i
 /** يرجّع المكان مثل ما هو في الموقع */
 export function restore(u) {
   if (u.kind === 'link') return u.el.setAttribute('href', u.href);
-  if (u.kind === 'image') { u.attrs.forEach(([k, v]) => { if (u.el.getAttribute(k) !== v) v === null ? u.el.removeAttribute(k) : u.el.setAttribute(k, v); }); u.sources.forEach(([s, v]) => v && s.setAttribute('srcset', v)); return; }
+  if (u.kind === 'image') { reel(u, true); u.attrs.forEach(([k, v]) => { if (u.el.getAttribute(k) !== v) v === null ? u.el.removeAttribute(k) : u.el.setAttribute(k, v); }); u.sources.forEach(([s, v]) => v && s.setAttribute('srcset', v)); return; }
   if (u.attr) return u.el.setAttribute(u.attr, u.raw);
   if (u.h1) { u.el.setAttribute('aria-label', u.base); u.kids.forEach(([c, t]) => { c.textContent = t; }); if (u.crumb0 !== undefined) u.crumb.textContent = u.crumb0; }
   else { if (u.node) u.node.data = u.raw; else if (u.el.firstChild !== u.kids[0] || u.el.childNodes.length !== u.kids.length) u.el.replaceChildren(...u.kids); if (u.label) u.label[0].setAttribute('aria-label', u.label[1]); }

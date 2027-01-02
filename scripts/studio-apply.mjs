@@ -100,6 +100,13 @@ export async function apply(batch, imgDir) {
   };
   const EN_OF = (o, k) => (o && Object.hasOwn(o, `${k}En`) ? `${k}En` : k === 'title' && o && Object.hasOwn(o, 'en') ? 'en' : null);
 
+  /** المقطع القصير مصوّر لصورته: تتبدّل فينشال معها (إلا لو قال يبقى)، وترجع صورتها الأصلية فيرجع معها.
+      في صور الألبوم يبقى '' مو محذوف، لأن Photos.astro ياخذ مقطع اللقاء لو الخانة مو موجودة */
+  const reel = (f, now, keep) => {
+    const m = f.match(/^(events|photos)\/([\w-]+)\.yaml$/), cur = content[f].clip; if (!m) return;
+    if (typeof now === 'string' && now.startsWith(`images/${m[1]}/${m[2]}/`)) { const old = [`images/${m[1]}/${m[2]}/clip.mp4`, `images/events/${m[2]}/clip.mp4`].find((p) => existsSync(join('public', p))); if (old && !cur) save(f, setValue(src(f), ['clip'], old)); return; }
+    if (cur && !keep) save(f, m[1] === 'photos' ? setValue(src(f), ['clip'], '') : dropValue(src(f), ['clip']));
+  };
   /** خانة في ملف محتوى */
   async function yaml(e, a) {
     const path = toPath(a.path), f = a.file; if (!path || !Object.hasOwn(content, f) || !canFile(dept, f, a.path) || FIXED(f, a.path)) no('perm');
@@ -139,7 +146,7 @@ export async function apply(batch, imgDir) {
     const a = parseAid(e.aid) ?? (typeof e.aid === 'string' && /^(b:\*:foot|p:\*)$/.test(e.aid) ? { k: e.aid[0] === 'b' ? 'block' : 'page', page: '*', block: 'foot' } : null), page = e.page; if (!a) no('aid');
     if (page === '*' ? dept !== 'all' && a.k !== 'yaml' : !canPage(dept, page) || !pages.has(page)) no('perm');
     if (a.page !== undefined && a.page !== page) no('perm');
-    if (a.k === 'yaml' && e.t !== 'pos') { if (!['text', 'link', 'image', 'field'].includes(e.t)) no('type'); return yaml(e, a); }
+    if (a.k === 'yaml' && e.t !== 'pos') { if (!['text', 'link', 'image', 'field'].includes(e.t)) no('type'); await yaml(e, a); if (/^(image|wide)$/.test(a.path)) reel(a.file, content[a.file][a.path], e.now?.clip === true); return; }
     if (page === 'index' && (a.block === 'leader' && ['text', 'link', 'image', 'size', 'item'].includes(e.t))) no('perm');
     const p = slot(page);
     if (e.t === 'text' || e.t === 'link') {
