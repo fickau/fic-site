@@ -31,7 +31,7 @@ function begin(r) {
     s.addEventListener('paste', (e) => { e.preventDefault(); put(one(e.clipboardData.getData('text/plain'))); });
     s.focus({ preventScroll: true }); caret(r.event);
   }
-  count(); emit('edit', r); setTimeout(above, 60); setTimeout(above, 380); // الكيبورد ياخذ وقته لين يطلع
+  count(); redraw(); emit('edit', r); setTimeout(above, 60); setTimeout(above, 380); // الكيبورد ياخذ وقته لين يطلع
 }
 // المؤشر مكان الإصبع بالضبط، وإلا آخر الكلام
 function caret(ev) {
