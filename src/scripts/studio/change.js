@@ -17,7 +17,7 @@ function picSrc(v, aid) {
 const thumb = (label, v, aid, pos) => { const img = h('img', { alt: label, src: picSrc(v, aid) }); if (pos) img.style.objectPosition = wide() ? `${pos.x}% ${pos.y}%` : `${pos.mx}% ${pos.my}%`; return h('figure', { class: 'st-thumb' }, img, h('figcaption', {}, label)); };
 function picture(im, pos) {
   const aid = (im ?? pos).aid, u = currentLayer()?.idx.byAid.get(aid)?.[0], now = im ? im.now : valueFor(aid, u?.base ?? pos.at?.src ?? '', 'image'), was = im ? im.was ?? u?.base : now;
-  return h('div', { class: 'st-pic' }, h('p', {}, h('b', {}, im && pos ? 'تبدّلت الصورة، وتحرّكت داخل إطارها' : im ? 'تبدّلت الصورة' : 'نفس الصورة، وتحرّكت داخل إطارها')), h('div', { class: 'st-thumbs' }, was && thumb('كانت', was, aid, pos?.was), thumb('صارت', now, aid, pos?.now)));
+  return h('div', { class: 'st-ch' }, h('p', {}, h('b', {}, im && pos ? 'تبدّلت الصورة، وتحرّكت داخل إطارها' : im ? 'تبدّلت الصورة' : 'نفس الصورة، وتحرّكت داخل إطارها')), h('div', { class: 'st-thumbs' }, was && thumb('كانت', was, aid, pos?.was), thumb('صارت', now, aid, pos?.now)));
 }
 
 // ---------- الكلام ----------
@@ -29,25 +29,25 @@ export const google = (v, page) => h('div', { class: 'st-goo', role: 'img', 'ari
 /** خبر أو بند جديد: صورته وعنوانه وكلامه، وكل خانة باسمها */
 function card(add, page, k) {
   const F = new Map((block(k, page)?.add ?? []).map((f) => [f.k, f])), pic = Object.values(add).find((v) => v?.img), texts = Object.entries(add).filter(([, v]) => typeof v === 'string' && v), head = ['title', 'name', 'q', 'caption', 'label'].find((n) => typeof add[n] === 'string' && add[n]) ?? texts[0]?.[0];
-  return h('div', { class: 'st-new' }, pic && h('img', { alt: pic.alt ?? '', src: picSrc(pic) }), h('b', {}, String(add[head] ?? '')), texts.filter(([n]) => n !== head).map(([n, v]) => h('p', {}, h('small', {}, F.get(n)?.label ?? ''), h('span', { dir: 'auto' }, say(v, F.get(n))))));
+  return h('div', { class: 'st-nc' }, pic && h('img', { alt: pic.alt ?? '', src: picSrc(pic) }), h('b', {}, String(add[head] ?? '')), texts.filter(([n]) => n !== head).map(([n, v]) => h('p', {}, h('small', {}, F.get(n)?.label ?? ''), h('span', { dir: 'auto' }, say(v, F.get(n))))));
 }
 const KIND = { faq: 'أسئلة وأجوبة', stats: 'أرقام', photos: 'صور', text: 'كلام', hold: 'مكان محجوز' };
 function section(v) {
-  return h('div', { class: 'st-new' }, h('small', {}, KIND[v.kind]), h('b', {}, v.title ?? ''), v.body && h('p', {}, v.body), v.kind === 'photos' ? h('div', { class: 'st-thumbs' }, v.items.slice(0, 4).map((x) => h('img', { alt: x.alt ?? '', src: picSrc(x) }))) : (v.items ?? []).map((x) => h('p', {}, h('small', {}, x.q ?? x.value), h('span', {}, x.a ?? x.label))));
+  return h('div', { class: 'st-nc' }, h('small', {}, KIND[v.kind]), h('b', {}, v.title ?? ''), v.body && h('p', {}, v.body), v.kind === 'photos' ? h('div', { class: 'st-thumbs' }, v.items.slice(0, 4).map((x) => h('img', { alt: x.alt ?? '', src: picSrc(x) }))) : (v.items ?? []).map((x) => h('p', {}, h('small', {}, x.q ?? x.value), h('span', {}, x.a ?? x.label))));
 }
 const line = (...t) => h('p', {}, ...t);
 function one(e) {
   const t = e.t ?? 'text', k = parseAid(e.aid)?.block ?? e.block, { was, now } = e;
-  if (t === 'item') return now?.add ? h('div', { class: 'st-pic' }, line(h('b', {}, `${(n => (n ? fresh(n) : 'بطاقة جديدة'))(noun(block(k, e.page)?.src))} في «${blockName(e.page, k)}»`)), card(now.add, e.page, k)) : line(h('b', {}, now?.off ? 'انشالت من الصفحة: ' : now?.on ? 'رجعت للصفحة: ' : 'انشال بند جديد'), now ? `«${name(e.page, k, now.off ?? now.on)}»` : '');
-  if (t === 'add') return now ? h('div', { class: 'st-pic' }, line(h('b', {}, `قسم جديد بعد «${blockName(e.page, k)}»`)), section(now)) : line(h('b', {}, 'انشال القسم اللي انضاف'));
-  if (t === 'move') { const list = (now ?? []).filter((x) => x !== 'head' && !x.startsWith('add-')); return h('div', { class: 'st-pic' }, line(h('b', {}, e.at?.blocks ? 'ترتيب جديد للأقسام' : 'ترتيب جديد للبطاقات')), h('ol', { class: 'st-ol' }, list.slice(0, 8).map((x) => h('li', {}, e.at?.blocks ? blockName(e.page, x) : name(e.page, k, x)))), list.length > 8 && h('small', {}, `و${list.length - 8} بعدها`)); }
+  if (t === 'item') return now?.add ? h('div', { class: 'st-ch' }, line(h('b', {}, `${(n => (n ? fresh(n) : 'بطاقة جديدة'))(noun(block(k, e.page)?.src))} في «${blockName(e.page, k)}»`)), card(now.add, e.page, k)) : line(h('b', {}, now?.off ? 'انشالت من الصفحة: ' : now?.on ? 'رجعت للصفحة: ' : 'انشال بند جديد'), now ? `«${name(e.page, k, now.off ?? now.on)}»` : '');
+  if (t === 'add') return now ? h('div', { class: 'st-ch' }, line(h('b', {}, `قسم جديد بعد «${blockName(e.page, k)}»`)), section(now)) : line(h('b', {}, 'انشال القسم اللي انضاف'));
+  if (t === 'move') { const list = (now ?? []).filter((x) => x !== 'head' && !x.startsWith('add-')); return h('div', { class: 'st-ch' }, line(h('b', {}, e.at?.blocks ? 'ترتيب جديد للأقسام' : 'ترتيب جديد للبطاقات')), h('ol', { class: 'st-ol' }, list.slice(0, 8).map((x) => h('li', {}, e.at?.blocks ? blockName(e.page, x) : name(e.page, k, x)))), list.length > 8 && h('small', {}, `و${list.length - 8} بعدها`)); }
   if (t === 'size') return line(h('b', {}, `«${name(e.page, k, e.at?.key ?? '')}» `), now === 2 ? 'صارت كبيرة' : 'رجعت لمقاسها العادي');
-  if (t === 'seo') return h('div', { class: 'st-pic' }, was && h('small', {}, 'كان'), was && google(was, e.page), h('small', {}, 'صار'), now ? google(now, e.page) : 'رجع لأصله');
+  if (t === 'seo') return h('div', { class: 'st-ch' }, was && h('small', {}, 'كان'), was && google(was, e.page), h('small', {}, 'صار'), now ? google(now, e.page) : 'رجع لأصله');
   const p = parseAid(e.aid), f = t === 'field' && p?.k === 'yaml' ? S.map.fields?.[p.file]?.find((x) => x.path === p.path) : null;
-  return h('div', { class: 'st-pic' }, f && line(h('b', {}, f.label)), t === 'link' && line(h('b', {}, 'تغيّر الرابط')), two(say(was, f), say(now, f)));
+  return h('div', { class: 'st-ch' }, f && line(h('b', {}, f.label)), t === 'link' && line(h('b', {}, 'تغيّر الرابط')), two(say(was, f), say(now, f)));
 }
 /** كل تعديلات المكان الواحد سوا. الصورة وتحريكها شي واحد عند اللي يعتمد */
 export function changed(list) {
   const im = list.findLast((e) => e.t === 'image'), pos = list.findLast((e) => e.t === 'pos' && e.now), rest = list.filter((e) => e.t !== 'image' && e.t !== 'pos');
-  return h('div', { class: 'st-pics' }, (im || pos) && picture(im, pos), rest.map(one));
+  return h('div', { class: 'st-chs' }, (im || pos) && picture(im, pos), rest.map(one));
 }
