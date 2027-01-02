@@ -51,6 +51,8 @@ export function faqOf(lines) {
   const items = []; for (const x of ls.slice(from)) if (x.q) items.push({ q: x.t, a: [] }); else items.at(-1).a.push(x.t);
   return items.some((x) => x.a.length) ? { title: from ? strip(ls[0].t) : '', items: items.map((x) => ({ q: x.q, a: x.a.join('\n') })) } : null;
 }
+/** أوله سؤال وتحته جوابه، أو أكثر من سؤال: أسئلة في أي صفحة، حتى صفحة الفعاليات والأخبار. ومعه صورة أو خانة باسمها (التاريخ:) ممكن يكون خبر عنوانه سؤال */
+export function isFaq(text, pics = []) { const ls = linesOf(text), f = faqOf(ls); return !!f && !pics.length && !ls.some((l) => /^(?:التاريخ|الموعد|الوقت|المكان|الضيف)\s*[:：]/.test(l)) && (!f.title || f.items.length > 1 || ls.some((l) => /^(?:س|سؤال|السؤال)\s*\d*\s*[:：]/.test(l))); }
 const NUM = '[+~≈]?\\s*\\d[\\d.,٫٬]*\\s*[%٪+]?(?:\\s*(?:ألف|الف|مليون|مليار)(?![\\u0621-\\u064a]))?';
 /** أرقام: كل سطر رقم وكم كلمة بعده («151 عضو») أو «عدد الأعضاء: 151». { title, items } أو null */
 export function statsOf(lines, today = '2027-01-01') {

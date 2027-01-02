@@ -2,7 +2,7 @@
 import { gapsIn } from '../../lib/studio-ai.js';
 import { S, api, on, emit, has, h, icon, sheet, toast, addButton, redraw, draft, undraft, go, show, select, deselect, selected, resolve, press, pageOf, nameOf, allMine, pageDoc, mineAid, ownerOf, draftOf, liveOf, lockOf, mineDrafts, valueFor, settled, refresh, paint, paintAll, keep, why, frame, currentLayer, place, linkAid, atOf, parseAid, cut, closeSheet, reveal, shutLock, sawLock, firstId, newSet, redraft, edits, reselect, few } from './core.js';
 import { enKey, enFill } from '../../lib/en-key.js';
-import { peek } from './devices.js';
+import { peek, open as openDevices, english as enUrl } from './devices.js';
 import { tell } from './names.js';
 import { copy } from './marks.js';
 export { tell };
@@ -92,6 +92,7 @@ on('sit', () => above(true));
 
 // ---------- الضغط ----------
 function picked(r) {
+  if (r.el.closest?.('a.lang')) return setTimeout(() => { deselect(); enUrl() ? openDevices({ en: true }) : toast('هذي الصفحة بالعربي بس.'); }, 0); // زر EN: نسختها الإنجليزية
   lineX().replaceChildren();
   if (r.t === 'block' || (r.t === 'item' && !S.frozen)) return;
   if (!r.mine) return toast(r.file || r.page !== S.page ? ownerOf(r.aid) === DEPTS.all.name ? 'هذا الكلام يعدّله مالك الموقع.' : `هذا الكلام عند ${ownerOf(r.aid)}.` : 'هذا مو من صفحات قسمك.');

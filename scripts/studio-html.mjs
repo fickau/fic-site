@@ -192,7 +192,7 @@ for (const [file, page] of files) {
   const blocks = (r) => all(r, (n) => T.attr(n, 'data-sb') !== null), block = (k) => blocks(main).find((n) => T.attr(n, 'data-sb') === k);
   for (const a of P.add ?? []) {
     const spot = block(a.after) ?? blocks(main).filter((n) => T.up(n) === main).at(-1); if (!spot) { miss('قسم مضاف بلا مكان'); continue; }
-    const at = loc(spot)[1]; html = html.slice(0, at) + (await section(a, page, spot, html)) + html.slice(at); ({ doc, main } = load());
+    const kin = T.kids(T.up(spot)).filter((n) => n.tagName), nav = kin[kin.indexOf(spot) + 1], at = loc(nav && T.attr(nav, 'data-sb') === 'jump' ? nav : spot)[1]; html = html.slice(0, at) + (await section(a, page, spot, html)) + html.slice(at); ({ doc, main } = load());
   }
   const ops = [], op = (s, e, f) => ops.push({ s, e, f: typeof f === 'string' ? () => f : f, deep: typeof f !== 'string', i: ops.length });
   const setAttr = (n, k, v) => { const l = n.sourceCodeLocation.startTag ?? n.sourceCodeLocation, at = (n.sourceCodeLocation.attrs ?? l.attrs)?.[k]; if (v === null) { if (at) op(at.startOffset - 1, at.endOffset, ''); } else if (at) op(at.startOffset, at.endOffset, `${k}="${esc(v)}"`); else op(l.startOffset + 1 + n.tagName.length, l.startOffset + 1 + n.tagName.length, ` ${k}="${esc(v)}"`); };
