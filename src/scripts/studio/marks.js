@@ -1,7 +1,7 @@
 // العلامات على الصفحة: شكل واحد لكل شي (سؤال، ملاحظة، تغيير، مكان ضاع فيه صديق). غيري يعطيني قائمته بـsetMarks وأنا أرسمها وأفتحها.
 // الموقع ما يصحّح كلام أحد: يسأل صاحب الصفحة «هل فيها مشكلة؟»، و«لا، خلها» تسكّر السؤال لين يتغيّر النص.
 import { S, api, on, emit, h, find, go, select, sheet, show, quick, toast, why, addButton, addStyle, overlay, attach, loaded, currentLayer, mineAid, edits, linkTo, nameOf, cut, urlOf, parseAid } from './core.js';
-import { blockName } from './change.js';
+import { blockName, cardName } from './change.js';
 import { hash, norm, srcKey, aid as A } from '../../lib/studio-aid.js';
 
 // ---------- أدوات صغيرة يستعملها ai وteam وowner ----------
@@ -9,6 +9,8 @@ export const btn = (label, run, kind = 'quiet') => h('button', { type: 'button',
 /** أبناء لوح بلا الفاضي: body: kids(a, شرط && b) */
 export const kids = (...x) => x.flat().filter(Boolean);
 export const who = (id) => (id === S.me?.id ? 'أنت' : S.members?.find((m) => m.id === id)?.name ?? 'واحد من القسم');
+/** «منك» أو «من فلان» */
+export const from = (id) => (id === S.me?.id ? 'منك' : `من ${who(id)}`);
 /** عدد مع كلمته: count(3, 'مكان', 'مكانين', 'أماكن') */
 export const count = (n, one, two, few) => (n === 1 ? `${one} ${/ة$/.test(one) ? 'وحدة' : 'واحد'}` : n === 2 ? two : n < 11 ? `${n} ${few}` : `${n} ${one}`);
 const RIY = { timeZone: 'Asia/Riyadh' }, AR = 'ar-SA-u-ca-gregory-nu-latn';
@@ -24,7 +26,8 @@ export function placeName(a) {
   const p = parseAid(a); if (!p) return 'الصفحة';
   if (p.k === 'page') return nameOf(p.page);
   if (p.k === 'block') return blockName(p.page, p.block);
-  const u = currentLayer()?.idx.byAid.get(a)?.[0]; if (p.k === 'image' || u?.kind === 'image') return 'صورة';
+  const u = currentLayer()?.idx.byAid.get(a)?.[0]; if (p.k === 'yaml' && u?.kind === 'image') { const n = cardName(S.page, '', p.file.replace(/\.yaml$/, '')); return n === 'بطاقة' ? 'صورة' : `صورة «${cut(n, 30)}»`; }
+  if (p.k === 'image' || u?.kind === 'image') return 'صورة';
   return cut(norm(textNow(a) ?? S.map.strings?.find(([f, path]) => f === p.file && path === p.path)?.[2]), 44) || nameOf(pageOf(a));
 }
 /** آخر كلام في المكان: المسودة، ثم المنشور، ثم اللي في الصفحة */
@@ -51,25 +54,25 @@ const mine = (u, L) => mineAid(u.aid, L.page);
 
 // ---------- الرسم ----------
 const lists = new Map(), drawn = new Map(); let timer = 0;
-/** علامة: { aid, id, q:'السطر', why, src, body:عنصر أو دالة, acts:[{label,kind,run(close)}], site:true لو الموقع لقاها, box:true لو يبي إطار حول المكان, face:الحرف داخلها } */
+/** علامة: { aid, id, q:'السطر', why, src, body:عنصر أو دالة, acts:[{label,kind,run(close)}], site:true لو الموقع لقاها, box:true لو يبي إطار حول المكان, face:الحرف داخلها، key وfind لو هي على بطاقة بعينها داخل قائمة } */
 export function setMarks(name, list) { lists.set(name, list.filter((m) => m?.aid)); clearTimeout(timer); timer = setTimeout(draw, 60); }
 export const marks = () => [...lists.values()].flat();
-const at = (a) => marks().filter((m) => m.aid === a), here = () => marks().filter((m) => pageOf(m.aid) === S.page);
+const keyOf = (m) => m.key ?? m.aid, at = (a) => marks().filter((m) => keyOf(m) === a), here = () => marks().filter((m) => pageOf(m.aid) === S.page);
 function draw() {
-  const now = new Map(); for (const m of here()) now.set(m.aid, [...(now.get(m.aid) ?? []), m]);
+  const now = new Map(); for (const m of here()) now.set(keyOf(m), [...(now.get(keyOf(m)) ?? []), m]);
   for (const [a, d] of drawn) if (!now.has(a)) { d.its.forEach((i) => i.remove()); drawn.delete(a); }
   for (const [a, list] of now) {
     const pill = list.find((m) => m.face?.length > 2)?.face, face = pill ?? (list.length > 1 ? String(list.length) : list[0].face ?? '؟'), key = list.map((m) => m.id).join() + face, old = drawn.get(a);
     if (old?.key === key) continue; old?.its.forEach((i) => i.remove());
-    const label = list.length > 1 ? `${count(list.length, 'علامة', 'علامتين', 'علامات')}: ${placeName(a)}` : list[0].q;
+    const label = list.length > 1 ? `${count(list.length, 'علامة', 'علامتين', 'علامات')}: ${placeName(list[0].aid)}` : list[0].q;
     const el = h('button', { type: 'button', class: pill ? 'st-mk w' : 'st-mk', 'aria-label': label, 'data-mk': a, onclick: (e) => { e.stopPropagation(); openMarks(a); } }, h('span', {}, face));
-    drawn.set(a, { key, its: [list.some((m) => m.box) && overlay(a, { kind: 'changed', box: true }), overlay(a, { el })].filter(Boolean) });
+    const aid = list[0].aid, find1 = list[0].find; drawn.set(a, { key, its: [list.some((m) => m.box) && overlay(aid, { kind: 'changed', box: true, find: find1 }), overlay(aid, { el, find: find1 })].filter(Boolean) });
   }
 }
 addStyle(`.st-ov .st-mk{all:unset;box-sizing:border-box;position:absolute;width:44px;height:44px;display:grid;place-items:center;transform:translate(-72%,-62%);cursor:pointer;pointer-events:auto;z-index:2}
 .st-ov .st-mk[hidden]{display:none}
 .st-ov .st-mk span{min-width:26px;height:26px;box-sizing:border-box;padding:0 6px;display:grid;place-items:center;border-radius:13px 13px 13px 3px;background:#86C242;color:#03381F;border:2px solid #fff;font:700 14px/1 "DIN Next",Tahoma,sans-serif;box-shadow:0 1px 5px rgba(3,56,31,.35)}
-.st-ov .st-mk.w{width:auto;transform:translate(-100%,-66%)}.st-ov .st-mk.w span{padding:0 10px;font-size:13px;white-space:nowrap}
+.st-ov .st-mk.w{width:max-content;transform:translate(-100%,-66%)}.st-ov .st-mk.w span{padding:0 10px;font-size:13px;white-space:nowrap}
 .st-ov .st-mk:focus-visible span{outline:3px solid #055934;outline-offset:2px}
 .st-ov .st-o-changed.box{border:2px dashed #86C242;border-radius:8px;box-shadow:0 0 0 2px #055934;pointer-events:none}`);
 export const LAST = 'هذا اللي لقيته، والباقي مرّ عليه بنفسك.';
@@ -78,11 +81,11 @@ const card = (m, close) => h('article', { class: 'st-card', 'data-card': m.id },
   typeof m.body === 'function' ? m.body(close) : m.body, !!m.acts?.length && h('div', { class: 'st-acts' }, m.acts.map((x) => btn(x.label, () => x.run(close), x.kind))));
 export function openMarks(a) {
   const list = at(a); if (!list.length) return null; let s; const close = () => s.close();
-  return (s = sheet({ title: placeName(a), body: h('div', { class: 'st-cards' }, list.map((m) => card(m, close)), list.some((m) => m.site) && last()) }));
+  return (s = sheet({ title: placeName(list[0].aid), body: h('div', { class: 'st-cards' }, list.map((m) => card(m, close)), list.some((m) => m.site) && last()) }));
 }
 /** كل علامات الصفحة في لوح واحد: من «المزيد» */
 export function openList() {
-  const list = here(), row = (m) => h('button', { type: 'button', class: 'st-item', onclick: async () => { s.close(); await go(S.page, m.aid); openMarks(m.aid); } }, h('b', {}, m.q), h('small', {}, placeName(m.aid)));
+  const list = here(), row = (m) => h('button', { type: 'button', class: 'st-item', onclick: async () => { s.close(); await go(S.page, m.aid); openMarks(keyOf(m)); } }, h('b', {}, m.q), h('small', {}, placeName(m.aid)));
   const s = sheet({ title: 'اللي لقيته في الصفحة', body: h('div', { class: 'st-list' }, list.length ? list.map(row) : h('p', { class: 'st-why' }, 'ما عندي سؤال عنها الحين.'), last()) });
 }
 

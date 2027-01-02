@@ -252,7 +252,7 @@ const own = (e) => (e.t === 'link' ? ['link|' + e.aid] : e.t === 'field' ? ['lin
 // سطر فيه تاريخ ومكان سوا («19 نوفمبر 2026، مجمع وادي جدة»): يتبدل الجزء اللي تغيّر بس
 const MON = Object.keys(MONTHS), asDay = (v) => String(v ?? '').replace(/^(\d{4})-(\d\d)-(\d\d).*$/, (_, y, m, d) => `${+d} ${MON[m - 1]} ${y}`);
 function oneField(u, e) { const a = asDay(e.was), b = asDay(e.now), cur = (u.node ?? u.el).textContent; if (!a || !cur.includes(a)) return; showText(u, norm(cur).replace(a, b)); }
-function one(L, u, t, now, e) { if (u.auto === 'fields') return e && oneField(u, e); if (u.kind === 'link') showLink(u, now); else if (t === 'pos') showPos(u, now, L.win); else if (u.kind === 'image') showImage(u, now); else showText(u, String(now ?? '')); }
+function one(L, u, t, now, e) { if (now === null || now === undefined) return; /* رجع لأصله، وrestore سوّاها */ if (u.auto === 'fields') return e && oneField(u, e); if (u.kind === 'link') showLink(u, now); else if (t === 'pos') showPos(u, now, L.win); else if (u.kind === 'image') showImage(u, now); else showText(u, String(now ?? '')); }
 /** paint(aid, now) يرسم قيمة في مكانها بلا حفظ. paint(aid) يرجّع اللي كان */
 export function paint(aid, now, t) {
   for (const L of [layer, ...layers].filter(Boolean)) {

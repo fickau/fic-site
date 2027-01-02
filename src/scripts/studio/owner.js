@@ -2,7 +2,7 @@
 // ومعها اللي للكل داخل «المزيد»: «خل أحد يشوفها» و«اسأل».
 import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh } from './core.js';
 import { DEPTS, deptOfPage } from '../../lib/studio-depts.js';
-import { btn, kids, count, copy, ago, who, waButton, checks, screens, asked, probe, openMarks, openList, lookAgain, LAST } from './marks.js';
+import { btn, kids, count, copy, ago, who, from, waButton, checks, screens, asked, probe, openMarks, openList, lookAgain, LAST } from './marks.js';
 import { visit, saveFile } from './ai.js';
 import { act, boss, leadOf, sentSheet } from './team.js';
 
@@ -68,7 +68,7 @@ function left() {
   const name = (p) => (p === '*' ? 'القائمة وآخر الصفحة' : nameOf(p)), jump = (p) => go(p === '*' ? 'index' : p), edits = (n) => count(n, 'تغيير', 'تغييرين', 'تغييرات');
   return [
     { id: 'asks', title: 'أسئلة بلا جواب', n: [...open.values()].reduce((a, b) => a + b, 0), say: (n) => count(n, 'سؤال بلا جواب', 'سؤالين بلا جواب', 'أسئلة بلا جواب').replace('جواب واحد', 'جواب'), rows: [...open].map(([p, n]) => [name(p), count(n, 'سؤال', 'سؤالين', 'أسئلة'), async () => { if (await go(p)) { await lookAgain(); openList(); } }]) },
-    { id: 'waits', title: 'إرسال ينتظر اعتماد', rows: S.batches.filter((x) => x.state === 'wait').map((x) => [name(x.page), `${edits(x.n)} من ${who(x.by)}`, async () => { const a = x.edits?.[0]?.aid; if (await go(x.page, a) && a) openMarks(a); }]), say: (n) => `${count(n, 'إرسال', 'إرسالين', 'إرسالات')} بانتظار اعتماد` },
+    { id: 'waits', title: 'إرسال ينتظر اعتماد', rows: S.batches.filter((x) => x.state === 'wait').map((x) => [name(x.page), `${edits(x.n)} ${from(x.by)}`, async () => { const a = x.edits?.[0]?.aid; if (await go(x.page, a) && a) openMarks(a); }]), say: (n) => `${count(n, 'إرسال', 'إرسالين', 'إرسالات')} بانتظار اعتماد` },
     { id: 'unsent', title: 'شغل ما انتشر', rows: (S.unsent ?? []).map((x) => [name(x.page), `${edits(x.n)} ${x.by === S.me.id ? 'عندك' : `عند ${who(x.by)}`}`, () => jump(x.page)]), n: (S.unsent ?? []).reduce((a, x) => a + x.n, 0), say: (n) => `${edits(n)} ما انتشرت` },
     { id: 'open', title: 'صفحات ما انقال عنها «خلصت»', rows: Object.keys(DEPTS).flatMap(mainPages).filter((p) => S.pages[p]?.state !== 'done').map((p) => [name(p), SAYS[S.pages[p]?.state ?? 'new'], () => jump(p)]), say: (n) => `${count(n, 'صفحة', 'صفحتين', 'صفحات')} ما خلصت` },
   ].map((x) => ({ ...x, n: x.n ?? x.rows.length })).filter((x) => x.n);
@@ -111,6 +111,7 @@ function someone() {
 const FAQ = [
   ['كيف أغيّر كلام؟', 'اضغط عليه واكتب. ينحفظ لحاله.'], ['وين راح تعديلي؟', 'محفوظ لك. يبان للزوار بعد ما تضغط «انشر».'], ['كيف أرجّع تعديل؟', 'اضغط على المكان، ثم «رجّعه».'], ['كيف أرجّع الصفحة مثل أمس؟', '«المزيد»، ثم «نسخ الصفحة»، واختر اليوم.'],
   ['متى يبان اللي نشرته؟', 'لك على طول، وللزوار خلال 10 دقايق تقريبًا.'], ['المكان مقفول، وش أسوي؟', 'قائدك اعتمده. اضغط عليه واختر «اطلب فتحه».'], ['كيف أبدّل صورة؟', 'اضغط على الصورة واختر وحدة من جوالك.'], ['كيف أرتّب الصفحة؟', 'اضغط مطوّل على القسم واسحبه، أو «المزيد» ثم «رتّب».'],
+  ['كيف أضيف خبر أو بطاقة؟', 'اضغط على أي خبر، ثم «زد مثلها» من السطر تحت، وعبّ الخانات.'], ['كيف أشيل خبر أو بطاقة؟', 'اضغط عليها مطوّل، ثم «شيلها». أو «المزيد»، ثم «رتّب». وترجع من نفس المكان.'],
   ['أبي قسم جديد', 'اضغط «+» بين قسمين واختر نوعه.'], ['ما عندي وقت أكمّل', 'اضغط على المكان، ثم «أرسلها لواحد»، واختر «كمّلها عني».'], ['كيف يساعدني الـAI؟', 'اضغط على المكان، ثم «للـAI». الصقه في الـAI حقك، والصق رده هنا.'], ['أحد ثاني يشوف شغلي؟', 'لا، لين تنشر. ولو تبي قسمك يشوفه وأنت تكتب: «المزيد»، ثم «نشتغل عليها سوا».'],
   ['العلامة الخضراء على الصفحة وش هي؟', 'سؤال أو ملاحظة أو تغيير. اضغطها. ولو هي سؤال وما فيها مشكلة اختر «لا، خلها».'], ['رابطي ضاع', 'افتحه من الواتساب. ولو ما لقيته قائدك يسوي لك واحد جديد.'],
 ];
