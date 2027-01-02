@@ -21,7 +21,7 @@ async function history() {
 async function sure(page, upto, title) {
   let dry; try { dry = await api('revert', { page, upto, dry: true }); } catch (e) { return toast(e.status === 404 ? 'هي كذا الحين، ما فيه شي يرجع.' : why(e)); }
   if (!dry.edits.length) return toast('هي كذا الحين، ما فيه شي يرجع.'); const left = mineDrafts().filter((d) => d.page === page).length;
-  sheet({ title, over: true, body: [h('p', { text: toLead() ? 'طلبك يروح لقائدك، وإذا وافق ترجع.' : 'ترجع عند الزوار على طول. ولو ندمت تلقى اللي قبلها هنا.' }), h('div', { class: 'st-note' }, h('small', { text: 'اللي بيتغيّر' }), lines(dry.edits, 8)), left ? h('small', { text: 'شغلك اللي ما نشرته يبقى معك.' }) : ''], actions: [
+  sheet({ title, over: true, body: [h('p', { text: toLead() ? 'طلبك يروح لقائدك، وإذا وافق ترجع.' : 'ترجع عند الزوار خلال 10 دقايق تقريبًا. ولو ندمت تلقى اللي قبلها هنا.' }), h('div', { class: 'st-note' }, h('small', { text: 'اللي بيتغيّر' }), lines(dry.edits, 8)), left ? h('small', { text: 'شغلك اللي ما نشرته يبقى معك.' }) : ''], actions: [
     { label: toLead() ? 'اطلبها من قائدك' : 'رجّعها', kind: 'main', run: async () => { const j = await api('revert', { page, upto }); await refresh(); closeSheet(); reverted(j); } }, { label: 'خلها' }] });
 }
 

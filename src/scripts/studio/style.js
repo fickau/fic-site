@@ -1,6 +1,8 @@
 // «الشكل» و«مكانه» و«شيله»: لون الكلام وخطه وحجمه، ولون الزر، ولون خلفية الشريحة، وتعتيم الصورة، ونقل أي شي فوق أو تحت أو شيله.
 // لوح صغير جنب المكان (تحته على الجوال) وما يغطيه، وكل شي يتغيّر قدامه وهو يحرّك. الرسم نفسه في wear.js، والقيم وأسماؤها في src/lib/studio-style.js.
-import { S, h, icon, on, emit, keep, addButton, draft, undraft, selected, deselect, currentLayer, backable, wide, calm, newId, toast, sheet, closeSheet, show, valueFor, cut, asBlock } from './core.js';
+import { S, h, icon, on, emit, keep, addButton, draft, undraft, selected, deselect, currentLayer, backable, wide, calm, newId, toast, sheet, closeSheet, show, valueFor, cut, asBlock, nameOf } from './core.js';
+import { count } from './marks.js';
+import { srcKey } from '../../lib/studio-aid.js';
 import { KEYS, COLORS, FONTS, WEIGHTS, ALIGNS, SCALE, RANGES, kindOf, merge, hexOf, contrast, readable, darkFor, baseOf, hostOf, reorder } from '../../lib/studio-style.js';
 import { DOM } from './page.js';
 import { start as wearOn, tmp, hold, under, mine, styleOf, pieceFor, movesIn, repaint, dropped } from './wear.js';
@@ -77,7 +79,12 @@ export function levels(r) {
   if (aid && kindOf(aid) === 'card' && pieceFor(c, 'card').why !== 'block') out.push({ k: 'card', name: 'البطاقة', r: { aid, t: 'card', el: c, block: r.block, page: r.page, mine: r.mine, locked: r.locked } }); if (br && canStyle(br)) out.push({ k: 'block', name: 'القسم', r: br }); return out;
 }
 /** «شيله»: يختفي، ويرجع بضغطة */
-export function dropIt(r) { const at = { aid: r.aid, page: r.page, block: r.block }; close(); deselect(); restyle(at, { off: 1 }); hush(r.aid); toast(r.t === 'image' ? 'انشالت الصورة.' : 'انشال.', { label: r.t === 'image' ? 'رجّعها' : 'رجّعه', ms: HUSH, run: () => { restyle(at, { off: null }); show(r.aid); } }); }
+/** الصورة نفسها في أماكن ثانية؟ «شيلها» من هنا بس، فينقال له وين باقية */
+function alsoIn(r) {
+  const key = srcKey(r.base?.src ?? r.base ?? r.el?.getAttribute('src')), on = Object.entries(S.map.pages).filter(([p, d]) => p !== r.page && d.images?.some((x) => x[0] === key)).map(([p]) => nameOf(p));
+  return on.length ? `انشالت من هالصفحة بس. باقية في ${on.length > 3 ? `${on.slice(0, 2).join('، ')}، و${count(on.length - 2, 'صفحة', 'صفحتين', 'صفحات')} غيرها` : on.join('، ')}. صاحبها ما وافق؟ كلّم المالك يمسحها من الموقع.` : 'انشالت الصورة.';
+}
+export function dropIt(r) { const at = { aid: r.aid, page: r.page, block: r.block }; close(); deselect(); restyle(at, { off: 1 }); hush(r.aid); toast(r.t === 'image' ? alsoIn(r) : 'انشال.', { label: r.t === 'image' ? 'رجّعها' : 'رجّعه', ms: HUSH, run: () => { restyle(at, { off: null }); show(r.aid); } }); }
 const kin = (el, b) => el.closest('[data-sb]')?.dataset.sb === b;
 /** اللي انشال من هالشريحة، عشان يرجع من قائمتها */
 export const goneIn = (b) => dropped().filter((x) => kin(x.el, b));
@@ -200,6 +207,10 @@ function troubles(v) {
     if (words.length && fails(now) > fails(o)) { let d = now.dim; while (d < 90 && fails({ ...now, dim: d }) > fails(o)) d += 5; const ok = d < 90; add(`over:${Math.round(now.dim / 10)}:${Math.round(now.tint / 10)}:${Math.round(now.lit / 10)}`, 'الكلام اللي فوقها صار ما ينقرا.', ok ? 'زد التعتيم لين ينقرا' : 'رجّعها لأصلها', () => (ok ? set({ dim: d }) : reset())); }
   }
   return out;
+}
+/** نفس تنبيه اللوح لشكل جاء بالكتابة، قبل «خذه»: [«ما ينقرا على هالخلفية.»، …] */
+export function looksBad(x) {
+  if (!x.el?.isConnected || !KEYS[kindOf(x.aid)]) return []; const old = pane, held = tmp; try { const t = target(x), v = merge(styleOf(x.aid, x.page), x.now) ?? {}; pane = { ...t, base: null }; pane.base = origin(pane); hold({ aid: x.aid, now: v }); return troubles(v).map((y) => y.text); } catch { return []; } finally { pane = old; hold(held); repaint(); }
 }
 function warn(v) {
   const t = troubles(v)[0], n = pane.box.querySelector('.st-fmt-n'), key = t ? t.k + t.label : ''; if (n.dataset.k === key) return; n.dataset.k = key; n.hidden = !t;

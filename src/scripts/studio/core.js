@@ -244,7 +244,7 @@ export function resolve(el, L = layer) {
 }
 /** find(aid) ← العنصر في الصفحة الحالية أو null */
 export function find(aid, L = layer) {
-  if (!L) return null; const u = L.idx.byAid.get(aid); if (u) return (u.find((x) => x.el.getClientRects().length) ?? u[0]).el;
+  if (!L) return null; const u = L.idx.byAid.get(aid); if (u) { const out = (x) => !x.el.closest('[data-sb="jump"]'), seen = (x) => x.el.getClientRects().length; return (u.find((x) => out(x) && seen(x)) ?? u.find(seen) ?? u.find(out) ?? u[0]).el; } // العنوان نفسه قبل اسمه في شريط الأقسام
   const p = parseAid(aid); if (!p) return null;
   if (p.k === 'block') return L.doc.querySelector(`[data-sb="${CSS.escape(p.block)}"]`);
   if (p.k === 'page') return L.doc.querySelector('#main h1');

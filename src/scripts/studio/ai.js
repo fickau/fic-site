@@ -7,7 +7,7 @@ import { unitsIn, copy, copyWhen, btn, kids, count, setMarks, lookAgain, LAST } 
 import { google } from './change.js';
 import { newOf, newCard, hasCards, putIn, cardSpot, shiftCard, dropCard1 } from './order.js';
 import { openAdd } from './add.js';
-import { canStyle, target, spots, restyle, withDark, goneIn, nowOf } from './style.js';
+import { canStyle, target, spots, restyle, withDark, goneIn, nowOf, looksBad } from './style.js';
 import { cardName } from './names.js';
 import { styleOf, mine as styleDraft, targets, tryAll } from './wear.js';
 import { baseOf, hostOf } from '../../lib/studio-style.js';
@@ -147,7 +147,7 @@ async function step2() {
 }
 const factSay = (f) => `${f.label}: كان ${f.show[0]}، وبيصير ${f.show[1]}`;
 /** رقم أو رابط كتبه الـAI من عنده */
-const doubts = (x) => (x.doubt ?? x.add?.doubt ?? []).map((d) => `«${d}»: هذي معلومة ما كانت مكتوبة، تأكد منها.`);
+const doubts = (x) => [...(x.doubt ?? x.add?.doubt ?? []).map((d) => `«${d}»: هذي معلومة ما كانت مكتوبة، تأكد منها.`), ...(x.look ? looksBad({ ...x.look, page: x.page }) : [])];
 /** اللي شك فيه الـAI: وين، وليش بكلامه. ولو ما قال ليش نقولها نحن */
 const because = ({ p, text }) => { const at1 = p && `«${cut(p.text, 36)}»`, bare1 = text.replace(/^(?:تأكد|راجع)\s+(?:من\s+)?(?:هال|هذي|هذا|ال)?\s*(?:الجملة|جملة|المعلومة|معلومة|الكلام|كلام|الجزء|جزء)?[\s.،!]*/, ''); return bare1.length > 3 ? (p ? `عند ${at1}: ${text}` : text) : `الـAI مو متأكد إن ${at1 ?? 'هالكلام'} صحيح. راجعه أنت.`; };
 /** الرد كله مرة وحدة: خذه، لا، غيرها */

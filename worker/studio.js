@@ -266,6 +266,7 @@ export class Studio extends DurableObject {
   locked(me, e) {
     if (me.role !== 'member') return null; const locks = this.all('SELECT * FROM locks'); if (!locks.length) return null;
     const base = e.aid.replace(/~\d+$/, ''), on = new Set(['p:' + e.page]); if (e.t !== 'add') { on.add(e.aid).add(base); if (e.block) on.add(`b:${e.page}:${e.block}`); }
+    if (e.aid.startsWith('c:')) { const k = e.aid.split(':').slice(2).join(':'); for (const b of this.map?.pages?.[e.page]?.blocks ?? []) if (b.cards?.includes(k)) on.add(`b:${e.page}:${b.k}`); }
     for (const { p, block, ids } of this.spots(e.aid, base)) { if (e.t === 'style' && p !== e.page) continue; // شكله هنا ما يلمس صفحة ثانية
       on.add('p:' + p).add(`b:${p}:${block}`); ids.forEach((i) => on.add(i)); }
     // شيل بطاقة فيها كلام معتمد = تعديل عليه. المفتاح: news/x أو team/hr#members[0] أو goals[2]
@@ -546,7 +547,7 @@ export class Studio extends DurableObject {
   ['$member-off'](me, { id }) { const m = this.manage(me, id); if (m.id === me.id) bad('id', 'self'); this.sql.exec('UPDATE members SET key=NULL WHERE id=?', m.id); this.sql.exec('DELETE FROM withs WHERE member=?', m.id); this.kick(m.id); this.tell('member'); return { ok: true }; }
   /** POST member-link {id} → {id, k}. رابط جديد، والقديم يوقف */
   async ['$member-link'](me, { id }) { const m = this.manage(me, id), k = (this.demo ? 'x' : '') + hex(16), h = await sha(k); this.sql.exec('UPDATE members SET key=? WHERE id=?', h, m.id); this.kick(m.id); this.tell('member'); return { ok: true, id: m.id, k }; }
-  /** POST rule {v:'direct'|'lead', dept?} → {ok}. النشر على طول، أو يمر على القائد */
+  /** POST rule {v:'direct'|'lead', dept?} → {ok}. ينشر بدون موافقة قائده، أو بعد موافقته */
   $rule(me, { v, dept }) { this.boss(me); const d = me.role === 'owner' ? dept : me.dept; if (!['direct', 'lead'].includes(v)) bad('v'); if (d === 'all' || !Object.hasOwn(DEPTS, d ?? '')) bad('dept'); if (dept && dept !== d) no(403, 'perm'); this.meta('rule:' + d, v); this.tell('rule'); return { ok: true }; }
   /** POST freeze {on} → {ok}. قفل الإطلاق: يوقف التعديل على الكل، واللي انرسل يكمّل */
   $freeze(me, { on }) { this.owner(me); this.meta('frozen', on ? S({ by: me.id, at: iso() }) : null); this.tell('freeze'); return { ok: true }; }
@@ -789,7 +790,7 @@ export class Studio extends DurableObject {
     this.owner(me); const day = (s) => (s ? iso(Date.parse(s) + 3 * 3600000).slice(0, 10) : ''), /* بتوقيت جدة */ who = new Map(this.all('SELECT * FROM members ORDER BY at').map((m) => [m.id, m])), n = (i) => who.get(i)?.name ?? '', L = ['# ملف تسليم موقع نادي التمويل والاستثمار', `كُتب لحاله من صفحة الشغل يوم ${day(iso())}.`, ''];
     const info = new Map(this.all('SELECT * FROM pages').map((p) => [p.page, p])), pub = new Map(this.all(`SELECT page, COUNT(*) n, MAX(pubAt) at FROM edits WHERE state IN ${PUT} GROUP BY page`).map((p) => [p.page, p])), names = this.map?.pages ? Object.keys(this.map.pages) : Object.values(DEPTS).flatMap((d) => d.pages);
     for (const [d, { name }] of Object.entries(DEPTS)) {
-      const team = [...who.values()].filter((m) => m.dept === d); L.push(`## ${name}`, `- الفريق: ${team.map((m) => m.name + (m.role === 'lead' ? ' (القائد)' : '') + (m.key ? '' : ' (رابطه موقوف)')).join('، ') || 'ما انضاف أحد'}`); if (d !== 'all') L.push(`- النشر: ${this.rule(d) === 'lead' ? 'يمر على القائد' : 'على طول'}`);
+      const team = [...who.values()].filter((m) => m.dept === d); L.push(`## ${name}`, `- الفريق: ${team.map((m) => m.name + (m.role === 'lead' ? ' (القائد)' : '') + (m.key ? '' : ' (رابطه موقوف)')).join('، ') || 'ما انضاف أحد'}`); if (d !== 'all') L.push(`- النشر: ${this.rule(d) === 'lead' ? 'ما يوصل للزوار إلا بعد موافقة القائد' : 'يوصل للزوار بدون موافقة القائد'}`);
       for (const p of names.filter((x) => deptOfPage(x) === d)) { const i = info.get(p), e = pub.get(p); L.push(`- ${this.map?.pages?.[p]?.title ?? p} (/${p === 'index' ? '' : p}): ${i?.doneAt ? `خلصت، قالها ${n(i.doneBy)} يوم ${day(i.doneAt)}` : e ? 'باقي فيها شغل' : 'ما انلمست'}${e ? `، ${e.n} تعديل وآخرها ${day(e.at)}` : ''}${i?.q ? `. سؤالها: ${i.q}` : ''}`); } L.push('');
     }
     const qs = new Map(this.all('SELECT * FROM questions').map((q) => [q.id, J(q.data).q])), asks = this.all('SELECT * FROM asks ORDER BY at').filter((a) => qs.has(a.id)), open = this.all("SELECT * FROM notes WHERE re IS NULL AND done=0 ORDER BY at"), locks = this.all('SELECT * FROM locks ORDER BY at');

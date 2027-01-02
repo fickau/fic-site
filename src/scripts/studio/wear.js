@@ -20,7 +20,7 @@ const trial = new Map(); export function tryAll(list) { trial.clear(); for (cons
 const groups = new WeakMap(); // لكل طبقة: الأب ← إخوانه بترتيبهم الأصلي قبل أي نقل
 /** القطعة اللي تنشال وتنتقل لما يضغط على el، ورقمها بين إخوانها الأصليين */
 export function pieceFor(el, kind, L = currentLayer()) { const p = pieceOf(el, DOM, kind); if (!p.list.length) return p; const g = groups.get(L), up = p.el.parentElement, o = g.get(up); if (!o) { g.set(up, p.list); return p; } return { ...p, list: o, i: o.indexOf(p.el) }; }
-export const targets = (L, aid) => (kindOf(aid) === 'card' ? [...L.doc.querySelectorAll(`#main [data-sc="${CSS1.escape(aid.split(':').slice(2).join(':'))}"]`)] : kindOf(aid) === 'block' ? [...L.doc.querySelectorAll(`[data-sb="${CSS1.escape(aid.split(':').slice(2).join(':'))}"]`)] : (L.idx.byAid.get(aid) ?? []).filter((u) => !u.attr && u.kind !== 'link').map((u) => u.el)), CSS1 = window.CSS;
+export const targets = (L, aid) => (kindOf(aid) === 'card' ? [...L.doc.querySelectorAll(`#main [data-sc="${CSS1.escape(aid.split(':').slice(2).join(':'))}"]`)] : kindOf(aid) === 'block' ? [...L.doc.querySelectorAll(`[data-sb="${CSS1.escape(aid.split(':').slice(2).join(':'))}"]`)] : (L.idx.byAid.get(aid) ?? []).filter((u) => !u.attr && u.kind !== 'link' && !u.el.closest('[data-sb="jump"]')).map((u) => u.el)), CSS1 = window.CSS;
 /** كل الأشكال اللي على الصفحة الحين: aid ← القيمة كاملة */
 function wanted(L, es) {
   const m = new Map(Object.entries({ ...S.map.pages['*']?.styles, ...S.map.pages[L.page]?.styles })); for (const e of es) if (e.t === 'style') m.set(e.aid, merge(built(e.aid, L.page), e.now));

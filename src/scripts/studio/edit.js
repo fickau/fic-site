@@ -146,7 +146,7 @@ export async function back(aid) {
   const typing = ed?.r.aid === aid && ed.now !== ed.start; if (ed?.r.aid === aid) finish(true);
   const mine = mineDrafts().filter((d) => d.aid === aid); if (mine.length) { mine.forEach((d) => undraft(d.id)); return toast('رجع مثل ما كان.'); }
   if (typing) return; const w = waiting(aid), l = liveOf(aid); if (!l && !w) return; const t = l && !w ? tell({ ...l, now: l.was, was: l.now }) : null;
-  sheet({ title: w ? 'تسحبه من عند قائدك؟' : 'ترجّعه مثل ما كان؟', body: [h('p', { text: w ? 'للحين ما نزل. لو سحبته ما يوصل للزوار.' : toLead() ? 'هذا منشور. طلبك يروح لقائدك، وإذا وافق يرجع.' : 'هذا منشور، فيرجع عند الزوار على طول.' }), t && l.t === 'text' ? h('p', { class: 'st-note', text: t.now }) : ''], actions: [
+  sheet({ title: w ? 'تسحبه من عند قائدك؟' : 'ترجّعه مثل ما كان؟', body: [h('p', { text: w ? 'للحين ما نزل. لو سحبته ما يوصل للزوار.' : toLead() ? 'هذا منشور. طلبك يروح لقائدك، وإذا وافق يرجع.' : 'هذا منشور، فيرجع عند الزوار خلال 10 دقايق تقريبًا.' }), t && l.t === 'text' ? h('p', { class: 'st-note', text: t.now }) : ''], actions: [
     { label: w ? 'اسحبه' : toLead() ? 'اطلبها من قائدك' : 'رجّعه', kind: 'main', run: async () => { const j = await api('revert', { aid, ...(l?.t === 'style' && !w && { t: 'style', page: l.page }) }); await refresh(); reverted(j); } }, { label: 'خله' }] });
 }
 /** بعد أي رجوع لشي منشور: يقول وش صار فعلًا */
