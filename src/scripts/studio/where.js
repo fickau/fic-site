@@ -1,7 +1,8 @@
 // «ورّني وين»: emit('where', id) يسكّر اللي مفتوح، ويفتح اللي يحتاجه المكان، ويضوّي الزر نفسه وجنبه سطر. يستعملها «اسأل» والمراحل.
-// id: text plus style place drop undo swap dim bg slides ask link english send show publish more، وأي زر في «المزيد» باسمه (devices aifile history std hold with…).
+// id: text plus style size move place drop undo swap dim bg slides ask link english send show publish more، وأي زر في «المزيد» باسمه (devices aifile history std hold with…).
 import { S, h, on, select, deselect, selected, closeSheet, currentLayer, frame, find, mineAid, lockOf, linkAid, edits, toast, calm, more, resolve } from './core.js';
-import { canStyle, canDrop, canMove } from './style.js';
+import { canStyle, canDrop, canMove, target, spots } from './style.js';
+import { handles } from './grip.js';
 
 const $ = (q, r = document) => r.querySelector(q), app = () => $('.st-app'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const ar = (s) => /[\u0621-\u064a]/.test(s ?? '');
@@ -28,6 +29,8 @@ const AT = {
   text: ['اضغط أي كلام واكتب فوقه. ينحفظ لحاله.', () => { const r = sample('text', spoken); if (r) r.el.scrollIntoView({ block: 'center', behavior: 'auto' }); return inPage(r?.el); }],
   plus: ['اضغط «+» واكتب اللي تبي تزيده، أو حط صورة.', () => { const l = [...currentLayer().doc.querySelectorAll('.st-ov .st-o-plus')].filter((e) => !e.hidden), e = l.find((x) => x.getBoundingClientRect().top > 60) ?? l[0]; e?.scrollIntoView({ block: 'center', behavior: 'auto' }); return inPage(e); }],
   style: ['اضغط الكلام، ثم «الشكل»: لونه وخطه وحجمه.', on1('text', 'look', (r) => canStyle(r) && spoken(r))],
+  size: ['اضغط أي شي، واسحب الزاوية: لبرّا يكبر، ولداخل يصغر.', async () => { if (!hold(sample('text', (r) => canStyle(r) && spoken(r)))) return null; await wait(80); return inPage(handles()?.size); }],
+  move: ['اسحبه من هنا، والخط يقول وين بينزل.', async () => { if (!hold(sample('text', (r) => canStyle(r) && spoken(r) && spots(target(r)).n > 1))) return null; await wait(80); return inPage(handles()?.move); }],
   dim: ['اضغط الصورة، ثم «الشكل»: التعتيم والأخضر والإضاءة.', on1('image', 'look', canStyle)],
   place: ['اضغط الشي، ثم «مكانه»: فوق أو تحت، يمين أو يسار.', on1('text', 'place', (r) => canMove(r) && spoken(r))],
   drop: ['اضغط الشي، ثم «شيله». ويرجع لو ندمت.', on1('text', 'off', (r) => canDrop(r) && spoken(r))],

@@ -1,7 +1,7 @@
 // «الشكل» و«مكانه» و«شيله»: لون الكلام وخطه وحجمه، ولون الزر، ولون خلفية الشريحة، وتعتيم الصورة، ونقل أي شي فوق أو تحت أو شيله.
 // لوح صغير جنب المكان (تحته على الجوال) وما يغطيه، وكل شي يتغيّر قدامه وهو يحرّك. الرسم نفسه في wear.js، والقيم وأسماؤها في src/lib/studio-style.js.
 import { S, h, icon, on, emit, keep, addButton, draft, undraft, selected, deselect, currentLayer, backable, wide, calm, newId, toast, sheet, show, valueFor, cut, asBlock } from './core.js';
-import { KEYS, COLORS, FONTS, WEIGHTS, ALIGNS, SIZES, SHRINK, GROW, RANGES, kindOf, merge, hexOf, contrast, readable, darkFor, baseOf, reorder } from '../../lib/studio-style.js';
+import { KEYS, COLORS, FONTS, WEIGHTS, ALIGNS, SCALE, RANGES, kindOf, merge, hexOf, contrast, readable, darkFor, baseOf, hostOf, reorder } from '../../lib/studio-style.js';
 import { DOM } from './page.js';
 import { start as wearOn, tmp, hold, under, mine, styleOf, pieceFor, movesIn, repaint, dropped } from './wear.js';
 import { finish } from './edit.js';
@@ -50,7 +50,7 @@ function origin(p) {
     if (p.kind === 'image') return baseOf(p.el, DOM, 'image');
     if (FILL.has(p.kind)) return { bg: inMode(L.doc, false, () => behind(p.el))?.hex ?? null, now: behind(p.el)?.hex ?? null, bad: unread(p.el) };
     const s = cs(p.el), fam = s.fontFamily.toLowerCase(), w = +s.fontWeight, rtl = s.direction === 'rtl', al = s.textAlign, light = inMode(L.doc, false, () => ({ c: hex(nums(cs(p.el).color)), g: behind(p.el) })), fill = p.btn && behind(p.el)?.hex;
-    return { c: light.c, now: hex(nums(s.color)), light: light.g, fill, big: large(p.el), f: /^"?handicrafts/.test(fam) ? 'hand' : /^"?montserrat/.test(fam) ? 'mont' : 'din', w: w < 450 ? 'reg' : w < 600 ? 'med' : 'bold', a: al === 'center' ? 'center' : al === 'end' || al === (rtl ? 'left' : 'right') ? 'end' : 'start' };
+    return { px: parseFloat(cs(hostOf(p.el, DOM, 'text')).fontSize), c: light.c, now: hex(nums(s.color)), light: light.g, fill, big: large(p.el), f: /^"?handicrafts/.test(fam) ? 'hand' : /^"?montserrat/.test(fam) ? 'mont' : 'din', w: w < 450 ? 'reg' : w < 600 ? 'med' : 'bold', a: al === 'center' ? 'center' : al === 'end' || al === (rtl ? 'left' : 'right') ? 'end' : 'start' };
   } finally { hold(old); repaint(); }
 }
 
@@ -87,20 +87,38 @@ export function goneSheet(b) {
   const s = sheet({ title: 'اللي انشال من هنا', body: h('ul', { class: 'st-list' }, list.map((x) => h('li', {}, h('span', { class: 'tx' }, h('b', { text: name(x) })), h('button', { type: 'button', class: 'st-chip', onclick: (e) => { restyle({ aid: x.aid, block: b }, { off: null }); e.currentTarget.closest('li').remove(); if (!goneIn(b).length) s.close(); show(x.aid); } }, 'رجّعه')))) });
 }
 
+// ---------- الهدف: وش اللي يتغيّر ----------
+/** من ناتج resolve أو levels: { aid, at, page, block, el, kind, piece, btn } */
+export function target(r) { const kind = kindOf(r.aid), own = FILL.has(kind), p = kind === 'block' ? null : pieceFor(r.el, kind); return { aid: r.aid, at: own ? {} : undefined, page: r.page, block: r.block, el: r.el, kind, piece: p, btn: !!p?.btn }; }
+export const nowOf = (t) => (tmp?.aid === t.aid ? tmp.now : styleOf(t.aid, t.page)) ?? {};
+/** يرسم بلا حفظ، ويحفظ */
+export const tryOn = (t, patch) => { hold({ aid: t.aid, now: merge(styleOf(t.aid, t.page), patch) }); repaint(); };
+export const keepOn = (t, patch) => { hold(null); restyle(t, patch); repaint(); };
+export const canSize = (t) => KEYS[t.kind].includes('s') && t.piece?.size !== false;
+/** s صحيح بين الحدين، وقريب من أصله يمسك فيه. 100 = أصله */
+export const scale = (v) => { const n = Math.round(Math.min(SCALE.max, Math.max(SCALE.min, v))); return Math.abs(n - 100) < 3 ? 100 : n; };
+/** مكانه بين إخوانه: { n, i, list, why, move(إلى رقم) }. قسم بين الأقسام، وبطاقة بين أخواتها (نفس تعديل «رتّب»)، وأي شي ثاني بين اللي حوله */
+export function spots(t) {
+  const { kind, el, piece: p } = t; let list = [], i = -1, move = () => {};
+  if (kind === 'block') { list = mates(el) ?? []; i = list.indexOf(el); move = (to) => { const w = list.filter((x) => x !== el); w.splice(to, 0, el); sortTo(w); }; }
+  else if (kind === 'card' && cardSpot(el)) { const c = cardSpot(el); list = c.els; i = c.i; move = (to) => shiftCard(el, to - i); }
+  else if (p?.list.length > 1) { const n = p.list.length, rest = movesIn(p, t.aid), at = (o) => reorder(n, [...rest, ...(o ? [[p.i, o]] : [])]), now = at(nowOf(t).o ?? 0); list = now.map((k) => p.list[k]); i = now.indexOf(p.i); move = (to) => { const o = Array.from({ length: n * 2 + 1 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2)).find((x) => at(x).indexOf(p.i) === to); if (o !== undefined) keepOn(t, { o: o || null }); }; }
+  const n = list.length, her = HER.has(kind), why = n < 2 ? (p?.why === 'h1' ? 'عنوان الصفحة ما يتغيّر مكانه.' : `${her ? 'لحالها' : 'لحاله'} هنا، فما فيه شي ${her ? 'تنتقل' : 'ينتقل'} فوقه أو تحته.`) : i === 0 ? `${her ? 'هي' : 'هو'} أول شي هنا، فما فيه فوق.` : i === n - 1 ? `${her ? 'هي' : 'هو'} آخر شي هنا، فما فيه تحت.` : '';
+  return { n, i, list, why, move };
+}
+/** إخوانه جنب بعض في سطر، مو تحت بعض */
+export function beside(l) { const [a, b] = l.filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return !!b && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.height, b.height) * 0.5; }
+
 // ---------- اللوح ----------
 let pane = null; const last = {}; // آخر تبويب فتحه لكل نوع
 const TITLE = { text: 'شكل الكلام', btn: 'شكل الزر', image: 'شكل الصورة', card: 'شكل البطاقة', block: 'شكل القسم' }, HER = new Set(['image', 'card']), FILL = new Set(['block', 'card']), PIC = { dim: 'التعتيم', tint: 'الأخضر', lit: 'الإضاءة' }, CLEAR = { dim: 0, tint: 0, lit: 100 };
 const AL = { start: ['يمين', 'M20 6H4M20 12h-9M20 18H7'], center: ['وسط', 'M20 6H4M16.5 12h-9M18 18H6'], end: ['يسار', 'M20 6H4M13 12H4M17 18H4'] };
-const STEP = (s, kind) => (!s ? (HER.has(kind) ? 'حجمها الأصلي' : 'حجمه الأصلي') : `${s > 0 ? 'أكبر' : 'أصغر'} ${['', 'بدرجة', 'بدرجتين', 'بثلاث درجات'][Math.abs(s)]}`);
 /** مجموعة أزرار يختار منها واحد: بالضغط، أو بالأسهم */
 function group(label, cls, ...kids) {
   return h('div', { class: cls, role: 'group', 'aria-label': label, onkeydown: (e) => { const l = [...e.currentTarget.querySelectorAll('button:not(:disabled),input')], i = l.indexOf(document.activeElement), d = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[e.key]; if (!d || i < 0) return; e.preventDefault(); const n = l[(i + d + l.length) % l.length]; n.focus(); n.scrollIntoView({ block: 'nearest', inline: 'center' }); } }, ...kids);
 }
-const full = () => (tmp ? tmp.now : styleOf(pane.aid, pane.page)) ?? {};
-/** live يرسم بلا حفظ، وset يحفظ */
-const live = (patch) => { hold({ aid: pane.aid, now: merge(styleOf(pane.aid, pane.page), patch) }); repaint(); sync(); };
-const set = (patch) => { hold(null); const p = pane; restyle({ aid: p.aid, page: p.page, block: p.block, at: p.at }, patch); repaint(); sync(); };
-const paintBg = (v) => { const c = full().c; hold({ aid: pane.aid, now: merge(styleOf(pane.aid, pane.page), { bg: v }) }); repaint(); const more = c ? withDark(pane.el, c) : {}; set({ bg: v, ...more }); }; // لون الزر تغيّر: درجة كلامه في الداكن تنحسب من جديد
+const full = () => nowOf(pane), live = (patch) => { tryOn(pane, patch); sync(); }, set = (patch) => { const p = pane; keepOn(p, patch); sync(); };
+const paintBg = (v) => { const c = full().c; tryOn(pane, { bg: v }); const more = c ? withDark(pane.el, c) : {}; set({ bg: v, ...more }); }; // لون الزر تغيّر: درجة كلامه في الداكن تنحسب من جديد
 const reset = () => set(Object.fromEntries(KEYS[pane.kind].map((k) => [k, null])));
 
 function swatches(key) {
@@ -112,25 +130,19 @@ function swatches(key) {
 }
 const pick = (k, v) => set({ [k]: v === pane.base[k] ? null : v });
 const seg = (label, list, k) => group(label, 'st-seg', list.map(([v, name, path, style]) => h('button', { type: 'button', [`data-${k}`]: v, style, onclick: () => pick(k, v) }, path ? icon(path) : '', h('span', { text: name }))));
-const steps = () => { const l = [0, ...Object.keys(pane.kind === 'image' ? { ...SHRINK, ...GROW } : SIZES).map(Number)].sort((a, b) => a - b); return { l, bump: (d) => { const v = l[l.indexOf(full().s ?? 0) + d]; if (v !== undefined) set({ s: v || null }); } }; };
-const sizeBox = () => { const { bump } = steps(); return h('div', { class: 'st-size', role: 'group', 'aria-label': 'الحجم' }, h('button', { type: 'button', 'data-s': '-', 'aria-label': 'أصغر', onclick: () => bump(-1) }, icon('M5 12h14')), h('output', { class: 'st-size-v' }), h('button', { type: 'button', 'data-s': '+', 'aria-label': 'أكبر', onclick: () => bump(1) }, icon('plus')), h('p', { class: 'st-size-w' })); };
+/** رقم الحجم: الكلام بحجم خطه على هالشاشة، وغيره بالمية من أصله */
+const shown = (v = full().s ?? 100) => (pane.base.px ? Math.round((pane.base.px * v) / 100) : v), setSize = (n) => { const v = scale(pane.base.px ? (n / pane.base.px) * 100 : n); set({ s: v === 100 ? null : v }); };
+function sizeBox() {
+  const text = !!pane.base.px, bump = (d) => { const n = shown(), by = text ? Math.max(1, Math.round(n * 0.08)) : 10; setSize(n + d * by); }, i = h('input', { class: 'st-in', type: 'number', inputmode: 'numeric', dir: 'ltr', min: '1', 'aria-label': text ? 'حجم الخط' : 'الحجم بالمية', onchange: () => { const n = parseFloat(i.value); n > 0 ? setSize(n) : sync(); }, onkeydown: (e) => { if (e.key === 'Enter') i.blur(); } });
+  return [h('div', { class: 'st-size', role: 'group', 'aria-label': 'الحجم' }, h('button', { type: 'button', 'data-s': '-', 'aria-label': 'أصغر', onclick: () => bump(-1) }, icon('M5 12h14')), h('label', { class: 'st-size-v' }, i, text ? '' : h('span', { text: '%' })), h('button', { type: 'button', 'data-s': '+', 'aria-label': 'أكبر', onclick: () => bump(1) }, icon('plus'))), h('p', { class: 'st-size-w' })];
+}
 function fonts() {
   const word = pane.el.textContent.replace(/\s+/g, ' ').trim(), [a = '', b = ''] = word.split(' '), taste = (a + ' ' + b).length > 13 ? a.slice(0, 12) : `${a} ${b}`.trim(), latin = word.match(/[A-Za-z0-9][\w.-]*/)?.[0];
   return [group('الخط', 'st-fonts', FONTS.filter((f) => f.k !== 'mont' || latin).map((f) => h('button', { type: 'button', 'data-f': f.k, onclick: () => pick('f', f.k) }, h('b', { style: `font-family:${f.family}`, text: f.k === 'mont' ? latin.slice(0, 10) : taste }), h('span', { text: f.k === 'mont' ? 'للأرقام والإنجليزي' : f.name })))),
     seg('عرض الخط', WEIGHTS.map((w) => [w.k, w.name, '', `font-weight:${w.v}`]), 'w')];
 }
-// فوق وتحت بين إخوانه: قسم بين الأقسام، وبطاقة بين أخواتها (نفس تعديل «رتّب»)، وأي شي ثاني بين اللي حوله
-function spots() {
-  const { kind, el, piece: p } = pane; let n = 0, i = -1, go = () => {};
-  if (kind === 'block') { const l = mates(el) ?? []; n = l.length; i = l.indexOf(el); go = (d) => { const w = [...l]; w.splice(i, 1); w.splice(i + d, 0, el); sortTo(w); }; }
-  else if (kind === 'card' && cardSpot(el)) { const c = cardSpot(el); n = c.els.length; i = c.i; go = (d) => shiftCard(el, d); }
-  else if (p?.list.length > 1) { const at = (o) => reorder(p.list.length, [...movesIn(p, pane.aid), ...(o ? [[p.i, o]] : [])]).indexOf(p.i), find = (d) => [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6].find((o) => at(o) === i + d); n = p.list.length; i = at(full().o ?? 0); go = (d) => { const o = find(d); if (o !== undefined) set({ o: o || null }); }; }
-  const her = HER.has(kind), why = n < 2 ? (p?.why === 'h1' ? 'عنوان الصفحة ما يتغيّر مكانه.' : `${her ? 'لحالها' : 'لحاله'} هنا، فما فيه شي ${her ? 'تنتقل' : 'ينتقل'} فوقه أو تحته.`) : i === 0 ? `${her ? 'هي' : 'هو'} أول شي هنا، فما فيه فوق.` : i === n - 1 ? `${her ? 'هي' : 'هو'} آخر شي هنا، فما فيه تحت.` : '';
-  return { up: n > 1 && i > 0, down: n > 1 && i < n - 1, why, go };
-}
-function beside(l) { const [a, b] = (l ?? []).filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return !!b && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.height, b.height) * 0.5; }
 function placeBox() {
-  const { kind, el, piece: p } = pane, her = HER.has(kind), row = kind !== 'block' && beside(kind === 'card' ? cardSpot(el)?.els ?? p?.list : p?.list), go = (d) => { spots().go(d); repaint(); sync(); sit(); };
+  const { kind } = pane, her = HER.has(kind), row = kind !== 'block' && beside(spots(pane).list), go = (d) => { const x = spots(pane); x.move(x.i + d); repaint(); sync(); sit(); };
   return [group('فوق أو تحت', 'st-seg st-go', h('button', { type: 'button', 'data-go': 'up', onclick: () => go(-1) }, icon(row ? 'M9 6l6 6-6 6' : 'up'), h('span', { text: row ? (her ? 'قدّمها' : 'قدّمه') : 'فوق' })), h('button', { type: 'button', 'data-go': 'down', onclick: () => go(1) }, icon(row ? 'M15 6l-6 6 6 6' : 'down'), h('span', { text: row ? (her ? 'أخّرها' : 'أخّره') : 'تحت' }))),
     KEYS[kind].includes('a') && seg('يمين أو يسار', ALIGNS.map((a) => [a.k, AL[a.k][0], AL[a.k][1]]), 'a'), h('p', { class: 'st-go-w' })].filter(Boolean);
 }
@@ -140,7 +152,7 @@ function picBox() {
 }
 /** تبويبات كل نوع: [المعرّف, اسمه, وش داخله] */
 function parts() {
-  const { kind, btn, piece: p } = pane, size = KEYS[kind].includes('s') && (!p || p.size !== false) && ['s', 'الحجم', sizeBox], at = ['p', HER.has(kind) ? 'مكانها' : 'مكانه', placeBox], fill = KEYS[kind].includes('bg') && ['c', 'لون الخلفية', () => swatches('bg')];
+  const { kind, btn } = pane, size = canSize(pane) && ['s', 'الحجم', sizeBox], at = ['p', HER.has(kind) ? 'مكانها' : 'مكانه', placeBox], fill = KEYS[kind].includes('bg') && ['c', 'لون الخلفية', () => swatches('bg')];
   return ({ block: [fill, size, at], card: [fill, size, at], image: [['i', 'التعتيم', picBox], size, at] }[kind] ?? [['c', btn ? 'لون الكلام' : 'اللون', () => swatches('c')], btn ? ['b', 'لون الزر', () => swatches('bg')] : ['f', 'الخط', fonts], size, at]).filter(Boolean);
 }
 /** الأزرار تلحق القيمة، بلا ما تنرسم من جديد تحت إصبعه */
@@ -149,9 +161,9 @@ function sync() {
   b.querySelector('.st-fmt-0').setAttribute('aria-disabled', String(!Object.keys(v).length));
   for (const i of all('[data-r]')) { const k = i.dataset.r, n = v[k] ?? o[k], [lo, hi] = RANGES[k]; if (+i.value !== n) i.value = n; i.style.setProperty('--p', ((n - lo) / (hi - lo)) * 100 + '%'); i.nextElementSibling.value = String(n); b.querySelector('.st-clear').setAttribute('aria-pressed', String(Object.entries(CLEAR).every(([q, x]) => (v[q] ?? o[q]) === x))); }
   for (const box of all('.st-cols')) { const c = v[box.closest('[data-t]').dataset.t === 'b' || FILL.has(pane.kind) ? 'bg' : 'c'], own = c?.startsWith('#'), any = box.querySelector('.any'); box.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === (own ? '-' : c ?? '')))); any.classList.toggle('on', !!own); any.querySelector('i').style.setProperty('--c', own ? c : 'transparent'); if (own) any.querySelector('input').value = c.toLowerCase(); }
-  on1('[data-f]', 'f', v.f ?? o.f); on1('[data-w]', 'w', v.w ?? (v.f === 'hand' ? 'bold' : o.w)); on1('[data-a]', 'a', v.a ?? (pane.kind === 'image' ? (v.s < 0 ? 'center' : '') : o.a ?? 'start'));
-  const size = b.querySelector('.st-size-v'); if (size) { const s = v.s ?? 0, { l } = steps(); size.value = STEP(s, pane.kind); const big = pane.piece?.grow === false; b.querySelector('.st-size-w').textContent = big && s >= 0 ? 'مالية مكانها، فما تكبر أكثر. تقدر تصغّرها.' : ''; b.querySelector('[data-s="-"]').disabled = s <= l[0]; b.querySelector('[data-s="+"]').disabled = s >= (big ? 0 : l.at(-1)); }
-  const mv = all('[data-go]'); if (mv.length) { const s = spots(), few = pane.kind === 'image' && !(v.s < 0); mv[0].disabled = !s.up; mv[1].disabled = !s.down; all('[data-a]').forEach((x) => { x.disabled = few; }); b.querySelector('.st-go-w').textContent = [s.why, few && 'صغّرها أول عشان تحرّكها يمين أو يسار.'].filter(Boolean).join(' '); }
+  on1('[data-f]', 'f', v.f ?? o.f); on1('[data-w]', 'w', v.w ?? (v.f === 'hand' ? 'bold' : o.w)); on1('[data-a]', 'a', v.a ?? (pane.kind === 'image' ? (v.s < 100 ? 'center' : '') : o.a ?? 'start'));
+  const size = b.querySelector('.st-size-v input'); if (size) { const n = v.s ?? 100, full1 = pane.piece?.grow === false; if (document.activeElement !== size || !size.matches(':focus')) size.value = shown(n); b.querySelector('[data-s="-"]').disabled = n <= SCALE.min; b.querySelector('[data-s="+"]').disabled = n >= (full1 ? 100 : SCALE.max); b.querySelector('.st-size-w').textContent = full1 && n >= 100 ? 'مالية مكانها، فما تكبر أكثر. تقدر تصغّرها.' : ''; }
+  const mv = all('[data-go]'); if (mv.length) { const s = spots(pane), few = pane.kind === 'image' && !(v.s < 100); mv[0].disabled = s.n < 2 || s.i < 1; mv[1].disabled = s.n < 2 || s.i >= s.n - 1; all('[data-a]').forEach((x) => { x.disabled = few; }); b.querySelector('.st-go-w').textContent = [s.why, few && 'صغّرها أول عشان تحرّكها يمين أو يسار.'].filter(Boolean).join(' '); }
   warn(v); sit(true);
 }
 
@@ -166,6 +178,7 @@ function troubles(v) {
   if (FILL.has(pane.kind) && v.bg && unread(pane.el) > o.bad) add(`read:${v.bg}`, 'فيها كلام ما ينقرا على هاللون.', 'رجّع لونها', () => set({ bg: null }));
   for (const k of ['c', 'bg']) if (v[k]?.startsWith('#')) { const p = nearest(v[k]); add(`own:${v[k]}`, 'برّا ألوان النادي، متأكد؟', `حط ${p.name}`, () => (k === 'c' ? set(withDark(pane.el, p.k)) : pane.btn ? paintBg(p.k) : set({ bg: p.k }))); }
   if (v.f === 'hand' && o.f !== 'hand' && pane.el.tagName !== 'H1') add('hand', 'هذا الخط للعنوان الكبير بس، متأكد؟', 'رجّع خطه', () => set({ f: null }));
+  if (o.px && v.s && (o.px * v.s) / 100 < 12) add(`tiny:${v.s}`, 'صار صغير، وما ينقرا على الجوال. متأكد؟', 'رجّع حجمه', () => set({ s: null }));
   if (pane.kind === 'image' && ['dim', 'tint', 'lit'].some((k) => k in v)) {
     const words = L.idx.units.filter((u) => u.kind === 'text' && !u.el.contains(pane.el) && u.el.getClientRects().length).map((u) => [u, behind(u.el)]).filter(([, b]) => b?.pic === pane.el), now = { ...o, ...v }, fails = (x) => words.filter(([u, b]) => { const g = shades(b, x), c = hex(nums(cs(u.el).color)); return g && g.some((y) => contrast(c, y) < (large(u.el) ? 3 : 4.5)); }).length;
     if (words.length && fails(now) > fails(o)) { let d = now.dim; while (d < 90 && fails({ ...now, dim: d }) > fails(o)) d += 5; const ok = d < 90; add(`over:${Math.round(now.dim / 10)}:${Math.round(now.tint / 10)}:${Math.round(now.lit / 10)}`, 'الكلام اللي فوقها صار ما ينقرا.', ok ? 'زد التعتيم لين ينقرا' : 'رجّعها لأصلها', () => (ok ? set({ dim: d }) : reset())); }
@@ -182,16 +195,16 @@ const ring = (el) => { const d = currentLayer()?.doc; d?.querySelectorAll('.st-s
 /** r0: المختار. tab: يفتح على تبويب. lv: self أو card أو block، أيهم يقصد */
 export function openStyle(r0 = selected(), tab, lv) {
   if (!canStyle(r0)) return close(); finish(); hold(null); const all = levels(r0), lev = all.find((x) => x.k === lv) ?? all[0], r = lev.r, kind = kindOf(r.aid); if (pane?.aid === r.aid && !tab) return sync();
-  const fresh = !pane, old = pane, own = FILL.has(kind), p = kind === 'block' ? null : pieceFor(r.el, kind); pane = { aid: r.aid, at: own ? {} : undefined, page: r.page, block: r.block, el: r.el, kind, piece: p, btn: !!p?.btn, box: old?.box ?? h('section', { class: 'st-fmt' }), back: old?.back ?? document.activeElement, off: old?.off ?? backable(() => close()) };
+  const fresh = !pane, old = pane, own = FILL.has(kind); pane = { ...target(r), box: old?.box ?? h('section', { class: 'st-fmt' }), back: old?.back ?? document.activeElement, off: old?.off ?? backable(() => close()) };
   pane.base = origin(pane); if (kind !== 'image') remember(r.aid, own ? pane.base.bg : pane.base.c); ring(r.el);
   const b = pane.box, type = pane.btn ? 'btn' : kind, list = parts(), now = list.find(([k]) => k === (tab ?? last[type]))?.[0] ?? list[0][0], turn = (k) => { b.dataset.tab = last[type] = k; b.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tab === k))); };
-  const title = all.length > 1 ? h('div', { class: 'st-seg st-lv', role: 'group', 'aria-label': 'وش تقصد؟', tabindex: '-1' }, all.map((x) => h('button', { type: 'button', 'data-lv': x.k, 'aria-pressed': String(x === lev), text: x.name, onclick: () => { openStyle(r0, b.dataset.tab, x.k); b.querySelector(`[data-lv="${x.k}"]`).focus({ preventScroll: true }); } }))) : h('h2', { text: TITLE[type], tabindex: '-1' });
+  const head = h('h2', { text: TITLE[type], tabindex: '-1' }), pickLv = all.length > 1 && h('div', { class: 'st-seg st-lv', role: 'group', 'aria-label': 'وش تقصد؟' }, all.map((x) => h('button', { type: 'button', 'data-lv': x.k, 'aria-pressed': String(x === lev), text: x.name, onclick: () => { openStyle(r0, b.dataset.tab, x.k); b.querySelector(`[data-lv="${x.k}"]`).focus({ preventScroll: true }); } })));
   b.setAttribute('aria-label', TITLE[type]); b.dataset.kind = kind;
-  b.replaceChildren(h('header', {}, title, h('button', { type: 'button', class: 'st-fmt-0', onclick: (e) => { if (e.currentTarget.getAttribute('aria-disabled') !== 'true') reset(); } }, HER.has(kind) ? 'رجّعها لأصلها' : 'رجّعه لأصله'), h('button', { type: 'button', class: 'st-done', onclick: () => close() }, 'تم')),
+  b.replaceChildren(h('header', {}, head, pickLv, h('button', { type: 'button', class: 'st-fmt-0', onclick: (e) => { if (e.currentTarget.getAttribute('aria-disabled') !== 'true') reset(); } }, HER.has(kind) ? 'رجّعها لأصلها' : 'رجّعه لأصله'), h('button', { type: 'button', class: 'st-done', onclick: () => close() }, 'تم')),
     list.length > 1 ? h('div', { class: 'st-seg st-fmt-t', role: 'group', 'aria-label': 'وش تغيّر' }, list.map(([k, n]) => h('button', { type: 'button', 'data-tab': k, text: n, onclick: () => { turn(k); sit(); } }))) : '',
     h('div', { class: 'st-fmt-b' }, list.map(([k, n, f]) => h('section', { 'data-t': k }, h('h3', { text: n }), f()))), h('div', { class: 'st-fmt-n', role: 'status', hidden: true }));
-  turn(now); if (fresh) { app().append(b); app().classList.add('fmt'); b.onkeydown = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }; if (!calm()) b.animate([{ opacity: 0, transform: wide() ? 'translateX(-14px)' : 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }); title.focus({ preventScroll: true }); }
-  sync(); sit(); if (tab && wide()) b.querySelector(`[data-t="${now}"]`)?.scrollIntoView({ block: 'nearest' });
+  turn(now); if (fresh) { app().append(b); app().classList.add('fmt'); b.onkeydown = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }; if (!calm()) b.animate([{ opacity: 0, transform: wide() ? 'translateX(-14px)' : 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }); head.focus({ preventScroll: true }); }
+  sync(); sit(); emit('fmt:at', r); if (tab && wide()) b.querySelector(`[data-t="${now}"]`)?.scrollIntoView({ block: 'nearest' });
 }
 export function close() { if (!pane) return; const p = pane; pane = null; hold(null); p.off(); p.box.remove(); app().classList.remove('fmt'); pad(''); ring(selected()?.el); repaint(); if (p.back?.isConnected) p.back.focus?.({ preventScroll: true }); emit('fmt:shut'); }
 const pad = (v) => currentLayer()?.doc.documentElement.style.setProperty('--st-pad', v);

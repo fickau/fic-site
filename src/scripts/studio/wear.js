@@ -13,6 +13,8 @@ export const mine = (aid, page) => S.drafts.find((d) => d.t === 'style' && d.aid
 export const styleOf = (aid, page = S.page) => { const d = mine(aid, page); return d ? merge(under(aid, page), d.now) : under(aid, page); };
 /** اللي تحت إصبعه وما انحفظ: { aid, now } */
 export let tmp = null; export const hold = (x) => { tmp = x; };
+/** رد الـAI قبل ما ياخذه: aid ← رقعة فوق شكله الحين */
+const trial = new Map(); export function tryAll(list) { trial.clear(); for (const [aid, now] of list ?? []) trial.set(aid, { ...trial.get(aid), ...now }); repaint(); }
 
 // ---------- القطعة وإخوانها ----------
 const groups = new WeakMap(); // لكل طبقة: الأب ← إخوانه بترتيبهم الأصلي قبل أي نقل
@@ -22,7 +24,7 @@ export const targets = (L, aid) => (kindOf(aid) === 'card' ? [...L.doc.querySele
 /** كل الأشكال اللي على الصفحة الحين: aid ← القيمة كاملة */
 function wanted(L, es) {
   const m = new Map(Object.entries({ ...S.map.pages['*']?.styles, ...S.map.pages[L.page]?.styles })); for (const e of es) if (e.t === 'style') m.set(e.aid, merge(built(e.aid, L.page), e.now));
-  if (tmp && L === currentLayer()) m.set(tmp.aid, tmp.now); for (const [a, v] of m) if (!v) m.delete(a); return m;
+  if (L === currentLayer()) { for (const [aid, now] of trial) m.set(aid, merge(m.get(aid), now)); if (tmp) m.set(tmp.aid, tmp.now); } for (const [a, v] of m) if (!v) m.delete(a); return m;
 }
 const here = (L) => wanted(L, edits().filter((e) => e.page === L.page));
 /** نقلات إخوان p: [[رقمه, كم], …]، بلا واحد (but) */

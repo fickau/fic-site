@@ -253,7 +253,7 @@ export function find(aid, L = layer) {
 const shown = (aid, u) => { const v = valueFor(aid, null, 'image'); return v?.img ? 'images/studio/' + v.img : v ? srcKey(v) : u?.key ?? ''; };
 export function atOf(aid, t, u) {
   const p = parseAid(aid); if (!p) return {};
-  if (p.k === 'yaml') return { file: p.file, path: p.path, ...(p.line !== undefined && { line: p.line }), ...(t === 'pos' && { src: shown(aid, u) }) };
+  if (p.k === 'yaml') return { file: p.file, path: p.path, ...(p.line !== undefined && { line: p.line }), ...((t === 'pos' || (t === 'style' && u?.kind === 'image')) && { src: shown(aid, u) }) };
   if (t === 'image') return { src: p.src ?? u?.key }; if (t === 'pos') return { src: shown(aid, u) };
   return p.k === 'text' ? { text: u?.base ?? '', n: p.n ?? 0 } : {};
 }
