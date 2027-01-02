@@ -166,6 +166,9 @@ export async function apply(batch, imgDir) {
       if (kind === 'text') { t.body = clean(e.now.body ?? '', 6000).trim(); if (!t.body) no('empty'); } else { if (!Array.isArray(e.now.items) || !e.now.items.length || e.now.items.length > 40) no('add'); t.items = []; for (const x of e.now.items) { if (!x || typeof x !== 'object') no('add'); if (kind === 'photos') { const g = await picture(typeof x.img === 'string' && /^[0-9a-f]{32}$/.test(x.img) ? { img: x.img, alt: x.alt ?? '' } : x.img ?? x.now); t.items.push({ img: g.path, alt: line(x.alt ?? '', 300) }); } else { const y = KINDS[kind](x); if (Object.values(y).some((v) => !v)) no('empty'); t.items.push(y); } } }
       if (i >= 0) list[i] = t; else list.push(t); return;
     }
+    if (e.t === 'item' && e.at?.blocks) { // القسم كامل: ينخفي من الصفحة ويرجع، وكلامه ما ينلمس
+      const k = e.now?.off ?? e.now?.on; if (k !== a.block || ['head', 'jump', 'people', 'nav', 'dock', 'foot'].includes(k)) no('item'); const l = new Set(p.hide ?? []); if (e.now.off) l.add(blockOk(k)); else l.delete(k); p.hide = [...l]; return;
+    }
     if (e.t === 'item') {
       const b = blockOk(e.at?.cards ?? a.block), off = (k, on) => {
         // بطاقة لها ملف (خبر، فعالية، صورة…) وصاحبها قسمه: تنشال من الموقع كله (_off). غيرها: من هالقائمة بس

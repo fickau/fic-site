@@ -103,13 +103,13 @@ addStyle(`.st-tk{position:absolute;display:flex;gap:6px;direction:rtl;transform:
 .st-ov .st-o-new.box{border:2px solid #86C242;background:rgba(134,194,66,.12)}`);
 /** again: رد الـAI اللي داخل الصفحة. كله يبان مرة وحدة، و«غيرها» تطلب غيره */
 export function review(ctx, r, again) {
-  closeSheet(); stop();
+  closeSheet(); stop(); document.querySelector('.st-toast').classList.remove('on');
   const items = r.edits.map((e) => ({ ...ctx.parts.find((p) => p.n === e.n), now: e.now, en: e.en, doubt: e.doubt })), keys = ctx.sections?.map((s) => s.k) ?? [];
   const ord = r.order?.filter((n, i, a) => keys[n - 1] && a.indexOf(n) === i).map((n) => keys[n - 1]);
   if (ord?.length > 1) items.push({ order: [...ord, ...keys.filter((k) => !ord.includes(k))], page: ctx.page, text: 'ترتيب الأقسام' });
   for (const a of r.add) items.push({ add: a, page: ctx.page, after: ctx.block, text: a.title });
   if (r.left.some((x) => x.why === 'lock')) toast('الرد غيّر شي قلت «لا تلمسه»، فخليته مثل ما هو.');
-  rev = { items, i: 0, took: 0, all: items.length, its: [], again, whole: !!again, notes: r.notes ?? [] };
+  rev = { items, i: 0, took: 0, all: items.length, its: [], again, whole: !!again, notes: (r.notes ?? []).map((x) => ({ ...x, p: ctx.parts.find((p) => p.n === x.n) })) };
   rev.bar = h('div', { class: 'st-rev', role: 'region', 'aria-label': 'رد الـAI' }); document.querySelector('.st-app').append(rev.bar); document.querySelector('.st-app').classList.add('reviewing'); step2();
 }
 const same = (i) => i.page === S.page;
@@ -127,14 +127,16 @@ async function step2() {
   if (v.whole) return wholeBar(v);
   if (it.item ? (spot(it) && (reveal(spot(it), true), true)) : it.aid && show(it.aid, true)) { const el = h('div', { class: 'st-tk', role: 'group', 'aria-label': 'هذا الجزء' }, h('button', { type: 'button', onclick: () => decide(true) }, 'خذه'), h('button', { type: 'button', onclick: () => decide(false) }, 'لا')); v.its.push(v.tk = overlay('', { el, at: 'free', find: () => spot(it) })); sit(); } else v.tk = null;
   const big = it.add ? [h('b', {}, `قسم جديد: ${it.add.title || 'بلا عنوان'}`), h('p', {}, (it.add.items ?? []).map((x) => x.q ?? `${x.value} ${x.label}`).join('، ') || it.add.body || '')] : it.order ? [h('b', {}, 'ترتيب جديد للأقسام'), h('p', {}, it.order.map((k) => S.map.pages[it.page].blocks.find((b) => b.k === k)?.label).join('، '))] : [h('small', {}, 'كان'), h('p', {}, it.text)];
-  v.bar.replaceChildren(...kids(h('div', { class: 'st-rev-t' }, big), !spot(it) && h('div', { class: 'st-acts' }, btn('خذه', () => decide(true), 'main'), btn('لا', () => decide(false))),
+  v.bar.replaceChildren(...kids(h('div', { class: 'st-rev-t' }, big), doubts(it).map((t) => h('p', { class: 'st-rev-d' }, t)), !spot(it) && h('div', { class: 'st-acts' }, btn('خذه', () => decide(true), 'main'), btn('لا', () => decide(false))),
     h('div', { class: 'st-rev-f' }, btn(v.items.length > 1 ? `خذ الكل (${v.items.length})` : 'خذه', takeAll, 'main'), v.items.length > 1 && btn('اللي بعده', () => { v.i = (v.i + 1) % v.items.length; step2(); }), btn(v.items.length > 1 ? 'ولا شي' : 'لا', () => { rev.items.forEach(bare); rev.items = []; step2(); }))));
 }
+/** رقم أو رابط كتبه الـAI من عنده */
+const doubts = (x) => (x.doubt ?? x.add?.doubt ?? []).map((d) => `تأكد من «${d}»، ما كان مكتوب.`);
 /** الرد كله مرة وحدة: خذه، لا، غيرها */
 function wholeBar(v) {
   const n = v.items.length, [it] = v.items, words1 = v.items.filter((x) => x.aid || x.item), moved = words1.filter((x) => x.now !== x.text), en = words1.filter((x) => x.en && x.now === x.text), sec = (k) => S.map.pages[it.page].blocks.find((b) => b.k === k)?.label;
   const say = moved.length === 1 && n === 1 ? [h('small', {}, 'كان'), h('p', {}, moved[0].text)] : moved.length ? [h('b', {}, `تغيّر ${count(moved.length, 'مكان', 'مكانين', 'أماكن')}`)] : [], extra = v.items.flatMap((x) => (x.add ? [`قسم جديد: ${x.add.title || 'بلا عنوان'}. ${(x.add.items ?? []).map((y) => y.q ?? `${y.value} ${y.label}`).join('، ') || x.add.body || ''}`] : x.order ? [`ترتيب جديد: ${x.order.map(sec).join('، ')}`] : []));
-  const odd = [...v.items.flatMap((x) => (x.doubt ?? x.add?.doubt ?? []).map((d) => `«${d}» ما كان مكتوب عندك. تأكد منه.`)), ...v.notes.map((x) => x.text)].slice(0, 3);
+  const odd = [...v.items.flatMap(doubts), ...v.notes.map((x) => x.text + (x.p ? ` («${cut(x.p.text, 36)}»)` : ''))].slice(0, 3);
   v.bar.replaceChildren(...kids(!!say.length && h('div', { class: 'st-rev-t' }, say), extra.map((t) => h('p', { class: 'st-rev-p' }, t)), !!en.length && h('ul', { class: 'st-rev-en', dir: 'ltr', lang: 'en' }, en.map((x) => h('li', {}, x.en))), odd.map((t) => h('p', { class: 'st-rev-d' }, t)),
     h('div', { class: 'st-rev-f' }, btn('خذه', takeAll, 'main'), btn('لا', () => { v.items.forEach(bare); v.items = []; step2(); }), btn('غيرها', () => { const f = v.again; v.items.forEach(bare); v.items = []; stop(); f(); })), n > 1 && h('button', { type: 'button', class: 'st-alt', onclick: () => { v.whole = false; step2(); } }, 'وحدة وحدة')));
   const el = moved.concat(en).map(spot).find(Boolean), L = currentLayer(); if (el) { const r = el.getBoundingClientRect(), low = L.win.innerHeight - v.bar.offsetHeight - 24; if (r.top < 60 || r.top > low - 40) L.win.scrollBy(0, r.top - Math.max(70, low * 0.35)); }
@@ -174,25 +176,26 @@ function shut() { stopHear(); talk = null; ask.hidden = true; document.querySele
 /** الخانة للمكان r. focus: جا من زر «للـAI» على كلمة */
 function openAsk(r, focus) {
   if (!S.ai || S.frozen || r.locked || !r.mine) return false; const c = partsFor(r); if (!c.parts.some((p) => !p.lock)) return false; const line = document.querySelector('.st-line'); if (ask.parentNode !== line) line.prepend(ask);
-  talk = { r, said: [] }; quiet.replaceChildren(); ask.hidden = false; line.classList.add('asking'); field.value = ''; field.placeholder = r.t === 'text' ? 'وش تبي في هالكلام؟' : 'قل وش تبي…'; busy1(false); if (full()) spent(); if (focus) field.focus({ preventScroll: true }); return true;
+  talk = { r, said: '' }; quiet.replaceChildren(); ask.hidden = false; line.classList.add('asking'); field.value = ''; field.placeholder = r.t === 'text' ? 'وش تبي في هالكلام؟' : 'قل وش تبي…'; ask.classList.remove('full'); busy1(false, c); if (full()) spent(); if (focus) field.focus({ preventScroll: true }); return true;
 }
 /** ثلاثة بالكثير، حسب كلام الشريحة */
-function ready() {
-  const c = partsFor(talk.r), only = c.here && c.parts.find((p) => p.n === c.here), long = only ? only.text.length > 60 : c.parts.some((p) => p.text.length > 140);
+function ready(c = partsFor(talk.r)) {
+  const only = c.here && c.parts.find((p) => p.n === c.here), long = only ? only.text.length > 60 : c.parts.some((p) => p.text.length > 90);
   const list = [['fix', 'صحّح الإملاء'], bald(c) ? ['en', 'اكتب الإنجليزي'] : long ? ['short', 'اختصرها'] : null, ['check', 'وش ناقصها؟']].filter(Boolean); chips.replaceChildren(...list.map(([t, l]) => h('button', { type: 'button', class: 'st-chip', 'data-ai': t, onclick: () => run(t) }, l)));
 }
-function busy1(v) { if (!talk) return; talk.busy = v; ask.classList.toggle('busy', v); field.disabled = v; go1.disabled = v; if (v) { chips.replaceChildren(h('p', { class: 'st-ask-w', role: 'status' }, h('i', { 'aria-hidden': 'true' }), 'يشتغل عليها…')); } else ready(); tidy1(); }
+function busy1(v, c) { if (!talk) return; talk.busy = v; ask.classList.toggle('busy', v); field.disabled = v; go1.disabled = v; if (v) { chips.replaceChildren(h('p', { class: 'st-ask-w', role: 'status' }, h('i', { 'aria-hidden': 'true' }), 'يشتغل عليها…')); } else ready(c); tidy1(); }
 const mine1 = (r) => h('button', { type: 'button', class: 'st-alt', onclick: () => aiSheet(r) }, 'انسخها للذكاء حقك');
 function spent(w) { const r = talk.r; quiet.replaceChildren(w === 'me' ? 'خلصت طلباتك من الـAI اليوم، وترجع بكرة. ' : 'خلص رصيد الـAI اليوم، ويرجع بكرة. ', r.item ? '' : mine1(r)); ask.classList.add('full'); }
-const NONE = { fix: 'ما لقيت غلط إملائي. اقراها مرة بعينك.', short: 'كلامها قصير من أول.', en: 'إنجليزيها موجود. راجعه من «الإنجليزي».', ask: 'ما فهمت وش تبي. قلها بكلام ثاني.' };
+const NONE = { fix: 'ما لقيت غلط إملائي. هذا اللي أقدر أشوفه، واقراها أنت مرة.', short: 'ما لقيت شي ينختصر.', ask: 'ما ضبطت. قلها بطريقة ثانية.' };
+const LEFT = { number: 'الـAI زاد رقم ما كتبته أنت، فما أخذته. جرّب مرة ثانية.', much: 'غيّر كلامك أكثر من الإملاء، فما أخذته. جرّب مرة ثانية.', long: 'ما قدر يختصرها أكثر.', lock: 'هذا قلت «لا تلمسه»، فخليته.' }; // اللي الخادم ما أخذه
 async function run(task, text, back) {
-  const t = talk; if (!t || t.busy) return; stopHear(); const r = selected() ?? t.r, c = partsFor(r), now = back ?? [...t.said, text].filter(Boolean).join('\n'), from = S.page; quiet.replaceChildren(); busy1(true);
-  const body = { page: c.page, task, parts: c.parts.map(({ n, label, text: x, lock }) => ({ n, label, text: x, lock: !!lock })), ...(c.here && r.t !== 'block' && { here: c.here }), ...(task === 'ask' && { ask: now.slice(-600), sections: c.sections.map((s) => s.label) }) };
+  const t = talk; if (!t || t.busy) return; stopHear(); const r = selected() ?? t.r, c = partsFor(r), now = back ?? (t.said ? `${t.said}\nجوابي: ${text}` : text ?? ''), from = S.page; quiet.replaceChildren(); busy1(true);
+  const body = { page: c.page, task, parts: c.parts.map(({ n, label, text: x, lock }) => ({ n, label, text: x, lock: !!lock })), ...(c.here && r.t !== 'block' && { here: c.here }), ...(task === 'ask' && { ask: now.slice(-590), sections: c.sections.map((s) => s.label) }) };
   let j; try { j = await api('ai', body); } catch (e) { if (talk !== t) return; busy1(false); if (e.error === 'ai-off') { S.ai = false; shut(); emit('select', selected() ?? r); return aiSheet(r); } if (e.error === 'ai-full') { keep.set('ai-full', e.at ? +new Date(e.at) : Date.now() + 36e5); return spent(e.why); } quiet.replaceChildren(...(['ai-busy', 'slow'].includes(e.error) ? ['لحظة، باقي يخلص اللي قبله.'] : ['net', 'frozen', 'perm'].includes(e.error) ? [why(e)] : ['الـAI ما رد. جرّب مرة ثانية، أو ', r.item ? 'بعد شوي.' : mine1(r)])); field.value ||= text ?? ''; return tidy1(); }
   if (talk !== t || S.page !== from) return; busy1(false); field.value = '';
   if (task === 'check') return lacks(c, j);
-  if (j.ask) { t.said = [now, `سألته: ${j.ask}`, 'جوابه:']; quiet.replaceChildren(j.ask); field.placeholder = 'اكتب جوابك…'; return field.focus({ preventScroll: true }); }
-  if (!j.edits.length && !j.order && !j.add?.length) { const odd = j.left?.some((x) => x.why === 'number'), lock = j.left?.some((x) => x.why === 'lock'); quiet.replaceChildren(odd ? 'الـAI زاد رقم ما كتبته أنت، فما أخذته. جرّب «قل وش تبي».' : lock ? 'هذا قلت «لا تلمسه»، فخليته.' : j.notes?.[0]?.text ?? NONE[task]); return; }
+  if (j.ask) { t.said = `${t.said ? now : `طلبي: ${now}`}\nسألتني: ${j.ask}`; quiet.replaceChildren(j.ask); field.placeholder = 'اكتب جوابك…'; return field.focus({ preventScroll: true }); }
+  if (!j.edits.length && !j.order && !j.add?.length) { const w = Object.keys(LEFT).find((k) => j.left?.some((x) => x.why === k)); quiet.replaceChildren(j.notes?.map((x) => x.text).join(' ') || LEFT[w] || (j.none || j.left?.some((x) => x.why === 'same') ? NONE[task] ?? NONE.ask : 'ما ضبطت. قلها بطريقة ثانية.')); t.said = ''; return; }
   const was = j.edits.map((e) => e.en && e.now === c.parts.find((p) => p.n === e.n)?.text ? e.en : e.now).join(' / ').slice(0, 220), want = { ask: now, short: 'اختصرها', en: 'اكتب إنجليزي هالأجزاء، والعربي خله مثل ما هو', fix: 'صحّح الإملاء' }[task].slice(0, 330);
   review({ ...c, kind: 'in' }, j, async () => { await open2(r); run('ask', null, `${want}\nما عجبه هذا: «${was}». أعطه صياغة ثانية.`); });
 }
@@ -200,7 +203,7 @@ async function run(task, text, back) {
 async function open2(r) { const el = r.item ? newEl({ item: r.item, f: r.field }) ?? currentLayer().doc.querySelector(`[data-item="${r.item}"],[data-add="${r.item}"]`) : r.el.isConnected ? r.el : find(r.aid); const now = selected(); if (now?.el !== el) select(r.t === 'block' ? { ...r, el } : r.item ? el : r.aid); openAsk(selected() ?? r); }
 /** «وش ناقصها؟»: الناقص بس، وكل سطر يودّي لمكانه. وما نقول عن شي إنه خلص */
 function lacks(c, j) {
-  const list = [...j.edits.map((e) => ({ p: c.parts.find((p) => p.n === e.n), text: e.now })), ...(j.notes ?? []).map((x) => ({ p: c.parts.find((p) => p.n === x.n), text: x.text }))].slice(0, 5); if (!list.length) { quiet.replaceChildren('ما لقيت شي ناقص من اللي أقدر أشوفه. مرّ عليها بعينك.'); return; }
+  const list = [...j.edits.map((e) => ({ p: c.parts.find((p) => p.n === e.n), text: e.now })), ...(j.notes ?? []).map((x) => ({ p: c.parts.find((p) => p.n === x.n), text: x.text }))].slice(0, 5); if (!list.length) { quiet.replaceChildren('هذا اللي أقدر أشوفه من الكلام، والباقي مرّ عليه بنفسك.'); return; }
   const s = sheet({ title: 'وش ناقصها؟', body: h('div', { class: 'st-cards' }, h('div', { class: 'st-list' }, list.map(({ p, text }) => { const m = text.match(/^([^:]{3,18}):\s*(.+)$/s), body = [m && h('small', {}, m[1]), h('b', {}, m ? m[2] : text), p && h('small', {}, `«${cut(p.text, 50)}»`)].filter(Boolean); return p ? h('button', { type: 'button', class: 'st-item', onclick: () => { s.close(); const el = spot(p); if (el) { reveal(el); select(p.item ? el : p.aid); } } }, body) : h('div', { class: 'st-item' }, body); })), h('p', { class: 'st-last' }, LAST)) });
 }
 // المايك

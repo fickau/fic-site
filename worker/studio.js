@@ -157,8 +157,9 @@ export class Studio extends DurableObject {
     const first = EID.test(at.id ?? '') && at.id !== x.id ? at.id : x.id; // تعديل على شي انضاف قبل: رقمه الأول يبقى، فينحط مكانه
     if (t === 'add') { loc = { after: a.block ?? (BLOCK.test(at.after ?? '') ? at.after : 'head'), id: first }; was = null; }
     if (t === 'item') {
-      const k = ['off', 'on'].find((v) => CARD.test(now?.[v] ?? '')); if (k) { now = { [k]: now[k] }; was = { [k === 'off' ? 'on' : 'off']: now[k] }; }
-      loc = { cards: a.block, ...(k ? { key: now[k] } : { id: first }) }; if (!k) was = null;
+      const k = ['off', 'on'].find((v) => CARD.test(now?.[v] ?? '')); if (at.blocks && (!k || now[k] !== a.block || ['head', 'jump', 'people', 'nav', 'dock', 'foot'].includes(a.block) || a.block.startsWith('add-'))) bad('now', 'item'); // at.blocks: القسم كامل ينخفي أو يرجع
+      if (k) { now = { [k]: now[k] }; was = { [k === 'off' ? 'on' : 'off']: now[k] }; }
+      loc = at.blocks ? { blocks: true, key: a.block } : { cards: a.block, ...(k ? { key: now[k] } : { id: first }) }; if (!k) was = null;
     }
     if (S(was).length > 15000) bad('was', 'long');
     if (t !== 'text' && t !== 'field' && typeof was === 'string') was = tidy(was);

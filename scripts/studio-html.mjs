@@ -254,6 +254,13 @@ for (const [file, page] of files) {
   // شريط أقسام الصفحة يمشي مع ترتيبها
   if (seat.size) { const home = (id) => { const t = all(main, (n) => T.attr(n, 'id') === id)[0]; for (let e = t; e; e = T.up(e)) if (seat.has(e)) return seat.get(e); return null; }; const li = all(main, (n) => n.tagName === 'nav' && T.attr(n, 'data-sb') === 'jump').flatMap((n) => all(n, (x) => x.tagName === 'li')).map((n) => [n, home(T.attr(all(n, (x) => x.tagName === 'a')[0], 'href').slice(1))]).filter(([, s]) => s !== null); const o = li.map((x) => x).sort((x, y) => x[1] - y[1]); if (o.some((x, i) => x !== li[i]) && li.length === T.kids(T.up(li[0][0])).filter((n) => n.tagName).length) shuffle(li.map((x) => x[0]), o.map((x) => x[0])); }
 
+  // ——— قسم انخفى: يطلع من الصفحة ومن شريط أقسامها ومن البحث، ويبقى في الخريطة عشان يرجع. كلمة ولي العهد ما تنخفي ———
+  const hid = everyBlock.filter((n) => P.hide?.includes(key(n)) && ![...FIXED_BLOCKS, 'leader'].includes(key(n)));
+  for (const n of hid) {
+    const ids = new Set(all(n, (x) => T.attr(x, 'id') !== null).map((x) => T.attr(x, 'id'))); ids.forEach((i) => offIds.add(`${page}#${i}`)); op(...loc(n), '');
+    all(main, (x) => x.tagName === 'nav' && T.attr(x, 'data-sb') === 'jump').flatMap((x) => all(x, (y) => y.tagName === 'li')).filter((li) => all(li, (y) => y.tagName === 'a').some((y) => ids.has((T.attr(y, 'href') ?? '').replace(/^#/, '')))).forEach((li) => op(...loc(li), ''));
+  }
+
   // ——— البطاقات: ترتيب، ومقاس، وإخفاء ———
   const lists = [...(sys ? [] : all(main, (n) => T.attr(n, 'data-sl') !== null)).map((n) => [n, P]), ...zones.flatMap((z) => all(z, (n) => T.attr(n, 'data-sl') !== null)).map((n) => [n, G])], info = [];
   let sized = false;
@@ -303,10 +310,10 @@ for (const [file, page] of files) {
   const upKey = (n) => boxOf(T.up(n)) || undefined;
   map.pages[page] = {
     file: `${page}.html`,
-    blocks: everyBlock.map((n) => { const ls = info.find((x) => x.b === key(n)), g = groups.find((x) => x.includes(n)); return { k: key(n), label: label(n), ...(upKey(n) && { in: upKey(n) }), ...(g && { move: groups.indexOf(g) + 1 }), ...(ls && { cards: ls.show, src: T.attr(ls.l, 'data-sl'), ...(GRID.test(T.attr(ls.l, 'class') ?? '') && !/ab-strip/.test(T.attr(T.up(ls.l), 'class') ?? '') && { sizes: true }) }), ...(P.off?.[key(n)]?.length && { off: P.off[key(n)] }) }; }),
+    blocks: everyBlock.map((n) => { const ls = info.find((x) => x.b === key(n)), g = groups.find((x) => x.includes(n)); return { k: key(n), label: label(n), ...(hid.includes(n) && { hid: true }), ...(upKey(n) && { in: upKey(n) }), ...(g && { move: groups.indexOf(g) + 1 }), ...(ls && { cards: ls.show, src: T.attr(ls.l, 'data-sl'), ...(GRID.test(T.attr(ls.l, 'class') ?? '') && !/ab-strip/.test(T.attr(T.up(ls.l), 'class') ?? '') && { sizes: true }) }), ...(P.off?.[key(n)]?.length && { off: P.off[key(n)] }) }; }),
     anchors: seen.filter((r) => r.u).map(tRow), links: seen.filter((r) => r.raw).map((l) => row([l.raw, l.txt, l.block, l.aid, l.value, l.others ?? []])), images: seen.filter((r) => r.key).map((m) => row([m.key, m.block, m.aid, m.others ?? []])),
   };
-  const order = (P.order ?? []); if (order.length) { const at = (b) => { const i = [...done.matchAll(/data-sb="([^"]+)"/g)].findIndex((m) => m[1] === b.k); return i; }; map.pages[page].blocks.sort((a, b) => at(a) - at(b)); }
+  const order = (P.order ?? []); if (order.length) { const at = (b) => { const i = [...done.matchAll(/data-sb="([^"]+)"/g)].findIndex((m) => m[1] === b.k); return i; }; const put = P.hide?.length ? new Map(map.pages[page].blocks.map((b, i, l) => [b, at(b) >= 0 ? at(b) : Math.max(0, ...l.slice(0, i).map(at)) + 0.5])) : null; map.pages[page].blocks.sort((a, b) => (put ? put.get(a) - put.get(b) : at(a) - at(b))); } // المخفي ما له مكان في الصفحة: بعد اللي كان قبله
 }
 function textOf2(n) { return T.kids(n).map((k) => T.text(k) ?? '').join(''); }
 // نتيجة بحث توصل لبطاقة انشالت: تطلع من الفهرس معها

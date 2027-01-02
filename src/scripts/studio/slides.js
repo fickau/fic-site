@@ -1,7 +1,7 @@
 // «الشرائح»: الصفحة مثل العرض، وكل قسم فيها شريحة. لابتوب: عمود يمين. جوال: صف مصغّرات فوق الشريط.
 // المصغّرة هي القسم نفسه مصغّر، مو رسمة: كلها في إطار واحد بلا سكربتات ولا مقاطع، والصور نفسها اللي انفتحت. ما ينرسم إلا اللي باين، وواحد واحد وقت ما يهدأ المتصفح.
 // وهنا «اعرضها»: الصفحة ملو الشاشة مثل ما يشوفها الزائر.
-import { S, h, icon, on, sheet, closeSheet, toast, select, selected, deselect, asBlock, currentLayer, mineDrafts, lockOf, find, parseAid, firstId, nameOf, calm, wide, keep, backable, place, addStyle, painter, free, draft, newId, canPage, few } from './core.js';
+import { S, h, icon, on, sheet, closeSheet, toast, select, selected, deselect, asBlock, currentLayer, mineDrafts, lockOf, find, parseAid, firstId, nameOf, calm, wide, keep, backable, place, addStyle, free, draft, newId, canPage, few } from './core.js';
 import { mates, sortTo, arrows, cardsIn, dropNew, newOf, addable } from './order.js';
 import { openAdd } from './add.js';
 import { noun } from './names.js';
@@ -48,8 +48,8 @@ function tell() {
   for (const d of mineDrafts()) if (d.page === S.page && !(d.t === 'move' && d.at?.blocks)) { const el = d.t === 'add' ? $(`[data-add="${firstId(d)}"]`, currentLayer().doc) : find(d.aid)?.closest('#main') ? find(d.aid) : sb(d.block ?? parseAid(d.aid)?.block), it = on1(el); if (it) dot.add(it); }
   for (const m of marks()) { const el = m.find?.() ?? find(m.aid), it = el?.nodeType === 1 && !/^p:/.test(m.aid) ? on1(el) : null; if (it) ask.add(it); }
   items.forEach((it, i) => {
-    const off = !!it.el.dataset.stOff, lock = !!lockOf(`b:${S.page}:${it.k}`, it.k), list = [off && [EYE, 'مخفية', 'off'], lock && [LOCK, 'مقفولة', 'lock'], ask.has(it) && ['؟', 'عليها سؤال', 'ask'], dot.has(it) && ['', 'فيها تعديل ما انتشر', 'dot']].filter(Boolean), name = nameIt(it);
-    it.n.textContent = i + 1; it.li.classList.toggle('off', off); it.name = name; const key = list.map((x) => x[2]).join(); if (it.key !== key) { it.key = key; it.tags.replaceChildren(...list.map(([a, , c]) => h('i', { class: c }, a.length > 2 ? icon(a) : a))); }
+    const off = !!it.el.dataset.stOff, lock = !!lockOf(`b:${S.page}:${it.k}`, it.k), back = it.el.dataset.stOff === 'back', ghost = back || it.el.dataset.stOff === 'old', list = [off && !back && [EYE, 'مخفية', 'off'], back && ['', 'ترجع بعد النشر', 'dot'], lock && [LOCK, 'مقفولة', 'lock'], ask.has(it) && ['؟', 'عليها سؤال', 'ask'], dot.has(it) && !back && ['', 'فيها تعديل ما انتشر', 'dot']].filter(Boolean), name = nameIt(it); it.li.classList.toggle('ghost', ghost); it.fr.textContent = ghost ? name : '';
+    it.n.textContent = i + 1; it.li.classList.toggle('off', off && it.el.dataset.stOff !== 'back'); it.name = name; const key = list.map((x) => x[2]).join(); if (it.key !== key) { it.key = key; it.tags.replaceChildren(...list.map(([a, , c]) => h('i', { class: c }, a.length > 2 ? icon(a) : a))); }
     it.b.title = wide() ? name : ''; it.b.setAttribute('aria-label', [`الشريحة ${i + 1}: ${name}`, ...list.map((x) => x[1])].join('، ')); it.m.setAttribute('aria-label', `خيارات الشريحة ${i + 1}`); it.p.setAttribute('aria-label', `شريحة جديدة بعد ${i + 1}`); it.p.hidden = !may(); it.m.hidden = !acts(it).length;
   });
   $('.st-sl-n', box).hidden = !may(); mark();
@@ -60,17 +60,18 @@ function follow() {
   const it = own && seen.bottom > 0 && seen.top < H ? own : items.findLast((x) => x.el.offsetHeight && x.el.getBoundingClientRect().top <= H * 0.4) ?? items[0]; if (it.k !== cur) { cur = it.k; mark(); near(it); }
 }
 function mark() { const i = items.findIndex((x) => x.k === cur); items.forEach((it, j) => { j === i ? it.b.setAttribute('aria-current', 'true') : it.b.removeAttribute('aria-current'); it.li.classList.toggle('on', j === i); it.b.tabIndex = j === Math.max(0, i) ? 0 : -1; it.m.tabIndex = it.p.tabIndex = j === i ? 0 : -1; }); fold.firstChild.textContent = `${i + 1} من ${items.length}`; fold.setAttribute('aria-label', `الشرائح، ${i + 1} من ${items.length}`); }
+let rolling = 0, next = 0; const scrolled = () => { rolling = Date.now(); next ||= setTimeout(() => { next = 0; follow(); }, 140); };
 let hands = 0; // وهو يقلّب الشريط بنفسه ما نسحبه من يده
 function near(it) { if (Date.now() - hands < 1500) return; const a = view.getBoundingClientRect(), b = it.li.getBoundingClientRect(); view.scrollBy({ left: b.left < a.left + 8 || b.right > a.right - 8 ? b.left + b.width / 2 - a.left - a.width / 2 : 0, top: b.top < a.top + 8 || b.bottom > a.bottom - 8 ? b.top + b.height / 2 - a.top - a.height / 2 : 0, behavior: calm() ? 'auto' : 'smooth' }); }
 
 function tap(it) { const r = selected(); if (r?.el === it.el) return menu(it); goTo(it); }
 function goTo(it, focus) { const L = currentLayer(); cur = it.k; if (!it.el.dataset.stOff) { L.win.scrollTo(0, Math.max(0, it.el.getBoundingClientRect().top + L.win.scrollY - 12)); select(asBlock(it.el)); } else deselect(); cur = it.k; mark(); near(it); if (focus) it.b.focus({ preventScroll: true }); }
-function addAfter(it) { if (!may() || !it) return; deselect(); openAdd(it.el.dataset.stOff ? items[Math.max(0, items.indexOf(it) - 1)].k : it.k); }
+function addAfter(it) { if (!may() || !it) return; deselect(); const at = it.el.dataset.stOff ? items[Math.max(0, items.indexOf(it) - 1)] : it, nav = at.el.nextElementSibling; openAdd(nav?.dataset.sb === 'jump' ? 'jump' : at.k); } // بعد العنوان: تحت شريط أقسام الصفحة، مو بينهم
 
 // ---------- وش يسوي فيها ----------
 function acts(it) {
   const list = may() && !it.el.dataset.stOff ? mates(it.el) : null, i = list?.indexOf(it.el) ?? -1, r = asBlock(it.el), e = newOf(it.el), b = addable(r), one = b && noun(b.src)?.one, go = (d) => { const want = [...list]; want.splice(i, 1); want.splice(i + d, 0, it.el); put(it, want); };
-  if (it.el.dataset.stOff) return [['ارجعها', () => hide(it, false)]];
+  if (it.el.dataset.stOff) return !may() ? [] : it.el.dataset.stOff === 'back' ? [['خلها مخفية', () => hide(it, true)]] : [['ارجعها', () => hide(it, false)]];
   return [i > 0 && ['انقلها فوق', () => go(-1)], i >= 0 && i < list.length - 1 && ['انقلها تحت', () => go(1)], b && [`زد ${one ?? 'بطاقة'}`, () => { deselect(); openAdd(b.k, { b }); }], cardsIn(it.k) && ['رتّب اللي داخلها', () => arrows(it.k)], e?.t === 'add' ? may() && ['شيلها', () => { deselect(); dropNew(e); }] : canHide(it) && ['اخفها', () => hide(it, true)], !e && !S.frozen && ['أرسلها لواحد', () => sendTo(r)]].filter(Boolean);
 }
 function menu(it) {
@@ -83,12 +84,11 @@ function put(it, want) { sortTo(want); build(); goTo(items.find((x) => x.k === i
 // الإخفاء: القسم يبقى في الشريط باهت، وما يبان للزوار. كلمة ولي العهد والعنوان ما ينخفون
 const canHide = (it) => may() && it.k !== 'head' && it.k !== 'leader' && !it.el.dataset.add && items.filter((x) => !x.el.dataset.stOff).length > 2;
 function hide(it, off) {
-  deselect(); const k = it.k; draft({ id: newId(), aid: `b:${S.page}:${k}`, t: 'item', at: { blocks: true, key: k }, now: { [off ? 'off' : 'on']: k }, was: { [off ? 'on' : 'off']: k }, block: k, page: S.page });
-  if (off) toast('انخفت، وباقية في الشرائح.', { label: 'ارجعها', run: () => hide(it, false) }); else { build(); goTo(items.find((x) => x.k === k) ?? it); }
+  const old = /old|back/.test(it.el.dataset.stOff ?? ''); deselect(); const k = it.k; draft({ id: newId(), aid: `b:${S.page}:${k}`, t: 'item', at: { blocks: true, key: k }, now: { [off ? 'off' : 'on']: k }, was: { [off ? 'on' : 'off']: k }, block: k, page: S.page });
+  if (old) toast(off ? 'باقية مخفية.' : 'ترجع للصفحة بعد ما تنشر.'); else if (off) toast('انخفت، وباقية في الشرائح.', { label: 'ارجعها', run: () => hide(it, false) }); else { build(); goTo(items.find((x) => x.k === k) ?? it); }
 }
 function askHide(it) { const e = newOf(it.el), ok = e?.t === 'add' ? may() : canHide(it); if (!ok || it.el.dataset.stOff) return; sheet({ title: e ? 'تشيل هذي الشريحة؟' : 'تخفي هذي الشريحة؟', body: h('p', { text: it.name }), actions: [{ label: e ? 'شيلها' : 'اخفها', kind: 'main', run: () => { if (e) { deselect(); dropNew(e); } else hide(it, true); } }, { label: 'لا' }] }); }
-painter((L, es) => { for (const e of L.doc.querySelectorAll('[data-st-off]')) { delete e.dataset.stOff; e.hidden = false; } for (const e of es) if (e.t === 'item' && e.at?.blocks && e.now?.off) { const el = $(`#main [data-sb="${CSS.escape(e.now.off)}"]`, L.doc); if (el) { el.hidden = true; el.dataset.stOff = '1'; } } });
-addStyle('#main [data-st-off]{display:none!important}@media(max-width:899px){body{padding-bottom:calc(var(--st-pad,6.5rem) + 6.35rem)}}'); // آخر الصفحة يبقى باين فوق المصغّرات
+addStyle('@media(max-width:899px){body{padding-bottom:calc(var(--st-pad,6.5rem) + 6.35rem)}}'); // آخر الصفحة يبقى باين فوق المصغّرات
 
 // ---------- السحب: يمسكها وينقلها ----------
 let moved = false;
@@ -140,23 +140,23 @@ function layout() {
   pump();
 }
 const calmly = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 700 }) : setTimeout(f, 50));
-function pump() { if (idle || drag || !box.offsetParent || app().classList.contains('loading')) return; if (!items.some((x) => x.dirty && x.seen)) return; idle = calmly(() => { idle = 0; const it = items.find((x) => x.dirty && x.seen); if (!it || !currentLayer() || !dress()) return; it.dirty = false; if (seen) dirty(seen.takeRecords()); try { shoot(it); } catch (e) { console.error(e); } seen?.takeRecords(); pump(); }); }
+function pump() { if (idle || drag || !box.offsetParent || app().classList.contains('loading')) return; if (!items.some((x) => x.dirty && x.seen)) return; idle = calmly(() => { idle = 0; const wait = 350 - (Date.now() - rolling); if (wait > 0) { clearTimeout(late); late = setTimeout(pump, wait); return; } /* ما نرسم وهو ينزل في الصفحة */ const it = items.find((x) => x.dirty && x.seen); if (!it || !currentLayer() || !dress()) return; it.dirty = false; if (seen) dirty(seen.takeRecords()); try { shoot(it); } catch (e) { console.error(e); } seen?.takeRecords(); pump(); }); }
 const DROP = /^(script|noscript|template|iframe|audio|source|track|dialog|link)$/;
 /** نسخة من القسم بلا سكربت ولا مقطع. اللي تحت الجزء الباين يبقى مكانه فاضي، فما ننسخ ولا ننزّل شي ما ينشاف */
 function copy(n, d, low) {
   if (n.nodeType === 3) return d.createTextNode(n.data); if (n.nodeType !== 1 || DROP.test(n.localName) || n.hasAttribute('data-st')) return null; if (n.localName === 'svg') return d.importNode(n, true);
-  const r = n.getBoundingClientRect(), pic = /^(img|video|canvas)$/.test(n.localName), c = pic ? d.createElement(n.localName === 'canvas' ? 'canvas' : 'img') : d.importNode(n, false), gone = r.height > 0 && r.top > low;
+  const r = n.getBoundingClientRect(), pic = /^(img|video|canvas)$/.test(n.localName), film = n.localName === 'video' && n.readyState > 1 && n.videoWidth, c = pic ? d.createElement(film || n.localName === 'canvas' ? 'canvas' : 'img') : d.importNode(n, false), gone = r.height > 0 && r.top > low;
   if (pic) for (const a of n.attributes) if (!/^(src|srcset|sizes|loading|poster|autoplay|data-src|onerror|onload)$/.test(a.name)) c.setAttribute(a.name, a.value);
   c.classList.remove('st-sel', 'st-flash', 'st-j', 'st-b'); c.removeAttribute('contenteditable'); for (const v of ['--lx-bg', '--lx-fg', '--lx-fg2', '--lx-ac']) c.style.removeProperty(v);
   if (gone) { Object.assign(c.style, { height: r.height + 'px', boxSizing: 'border-box', visibility: 'hidden' }); return c; }
   if (n.localName === 'img') { const s = n.currentSrc || n.src; if (n.currentSrc || !n.srcset) c.src = s; else { c.sizes = units(fixed(n.sizes || '100vw', W, H), W, H); c.srcset = n.srcset; c.src = n.src; } }
-  else if (n.localName === 'video') { if (n.poster) c.src = n.poster; Object.assign(c.style, { width: r.width + 'px', height: r.height + 'px', objectFit: 'cover' }); }
+  else if (n.localName === 'video') { if (film) { c.width = 480; c.height = Math.round((480 * n.videoHeight) / n.videoWidth); try { c.getContext('2d').drawImage(n, 0, 0, c.width, c.height); } catch {} } /* نفس اللقطة اللي قدامه */ else if (n.poster) c.src = n.poster; Object.assign(c.style, { width: r.width + 'px', height: r.height + 'px', objectFit: 'cover' }); }
   else if (n.localName === 'canvas') { c.width = n.width; c.height = n.height; try { c.getContext('2d').drawImage(n, 0, 0); } catch {} }
   else for (const k of n.childNodes) { const x = copy(k, d, low); if (x) c.append(x); }
   return c;
 }
 function shoot(it) {
-  const L = currentLayer(), d = paper(), src = it.el, off = src.dataset.stOff; if (!d || !src.isConnected) return; if (off) { src.hidden = false; src.style.setProperty('display', 'block', 'important'); }
+  const L = currentLayer(), d = paper(), src = it.el, off = src.dataset.stOff; if (!d || !src.isConnected) return; if (/old|back/.test(off ?? '')) { it.slot?.remove(); it.slot = null; return; } if (off) { src.hidden = false; src.style.setProperty('display', 'block', 'important'); }
   if (!it.slot) { it.slot = d.createElement('div'); it.slot.className = 'sl'; it.slot.append(d.createElement('div')); d.body.append(it.slot); layout(); }
   const r = src.getBoundingClientRect(), tall = SH || r.height, top = copy(src, d, r.top + tall * 1.15); if (off) { src.hidden = true; src.style.removeProperty('display'); }
   const tone = src.dataset.lxTone || src.dataset.lxAuto || $('[data-lx-tone]', src)?.dataset.lxTone || 'dark'; let node = top, site = null; top.hidden = false; delete top.dataset.stOff;
@@ -169,6 +169,7 @@ let late = 0, seen = null; function dirty(rs) { if (!rs.length) return; for (con
 
 // ---------- «اعرضها» ----------
 let on1 = null;
+const sideways = (e) => { for (; e?.nodeType === 1; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 8 && /auto|scroll/.test(e.ownerDocument.defaultView.getComputedStyle(e).overflowX)) return true; return false; }; // صف ينسحب يمين ويسار: سحبته له
 const SHOW = `${LOOK_CSS}.st-ov{display:none!important}.st-sel{outline:0!important}@media(pointer:coarse){html{scroll-snap-type:y mandatory;scroll-padding-top:var(--st-hd,0px)}[data-st-s]{scroll-snap-align:start}}`;
 export function present() {
   const L = currentLayer(); if (!L || on1) return; const i = Math.max(0, items.findIndex((x) => x.k === cur)), list = items.filter((x) => !x.el.dataset.stOff).map((x) => x.el), first = items[i]?.el.dataset.stOff ? list[0] : items[i]?.el ?? list[0]; deselect(); closeSheet();
@@ -184,7 +185,7 @@ export function present() {
   };
   const keys = (e) => { const d = { ArrowLeft: 1, ArrowDown: 1, PageDown: 1, ' ': 1, Enter: 1, ArrowRight: -1, ArrowUp: -1, PageUp: -1 }[e.key]; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return leave(); } if (!d || e.target.closest?.('input,textarea,select,.st-exit,.st-toast')) return; e.preventDefault(); e.stopImmediatePropagation(); step(d); };
   addEventListener('keydown', keys, sig); L.win.addEventListener('keydown', keys, sig); L.win.addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (a && !/^#/.test(a.getAttribute('href'))) e.preventDefault(); }, sig);
-  let p = null; L.win.addEventListener('touchstart', (e) => { const t = e.touches; p = t.length === 1 ? { x: t[0].clientX, y: t[0].clientY } : null; }, { ...sig, passive: true }); L.win.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (!p) return; const dx = t.clientX - p.x, dy = t.clientY - p.y; p = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest?.('[data-sl]')) step(dx > 0 ? 1 : -1); }, { ...sig, passive: true }); // عربي: الجاية تجي من اليسار
+  let p = null; L.win.addEventListener('touchstart', (e) => { const t = e.touches; p = t.length === 1 ? { x: t[0].clientX, y: t[0].clientY } : null; }, { ...sig, passive: true }); L.win.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (!p) return; const dx = t.clientX - p.x, dy = t.clientY - p.y; p = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && !sideways(e.target)) step(dx > 0 ? 1 : -1); }, { ...sig, passive: true }); // عربي: الجاية تجي من اليسار
   const off = backable(() => leave()); let was = false; document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) was = true; else if (was) leave(); }, sig);
   on1 = () => { ab.abort(); off(); old.forEach((s) => { s.media = ''; }); look.remove(); [...list, last].forEach((e) => e?.removeAttribute('data-st-s')); out.remove(); app().classList.remove('showing'); free(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
   const sit = () => requestAnimationFrame(() => first && L.win.scrollTo(0, topOf(first, room()))); sit(); Promise.resolve(full.requestFullscreen?.({ navigationUI: 'hide' })).catch(() => {}).then(() => setTimeout(() => on1 && sit(), 120)); L.win.focus();
@@ -198,7 +199,7 @@ export function start() {
   let t = 0; const soon = (ms = 60) => { clearTimeout(t); t = setTimeout(build, ms); };
   shot.addEventListener('load', () => { styled = ''; layout(); }); for (const k of ['pointerdown', 'wheel', 'touchmove']) view.addEventListener(k, () => { hands = Date.now(); }, { passive: true });
   on('page', ({ doc }) => { cur = null; seen?.disconnect(); seen = new MutationObserver(dirty); seen.observe(doc.getElementById('main'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src', 'data-sz', 'open', 'hidden'] }); new MutationObserver(() => { const was = paper()?.documentElement.className; if (dress() && paper().documentElement.className !== was) { items.forEach((x) => { x.dirty = true; }); pump(); } }).observe(doc.documentElement, { attributeFilter: ['class'] }); view.scrollTo(0, 0); build(); soon(900); });
-  on('leave', () => { if (on1) { on1(); on1 = null; } }); on('drafts', () => soon()); on('state', () => soon()); on('marks', () => items.length && currentLayer() && tell()); on('scroll', follow);
+  on('leave', () => { if (on1) { on1(); on1 = null; } }); on('drafts', () => soon()); on('state', () => soon()); on('marks', () => items.length && currentLayer() && tell()); on('scroll', scrolled);
   on('select', (r) => { app().classList.toggle('word', r.t !== 'block'); follow(); }); on('deselect', () => app().classList.remove('word'));
   let w = 0; new ResizeObserver(() => { clearTimeout(w); w = setTimeout(() => { if (!drag) layout(); }, 120); }).observe(inner); addEventListener('resize', () => { clearTimeout(w); w = setTimeout(() => { if (!on1 && styled && currentLayer() && currentLayer().win.innerWidth !== W) { dress(); } layout(); }, 300); });
 }

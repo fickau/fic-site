@@ -45,6 +45,13 @@ function paint(L, es) {
     }
   }
 }
+// ---------- قسم انخفى (من الشرائح) ----------
+// انخفى ونزل للزوار (hid في الخريطة): ما عاد في الصفحة، فنحط مكانه لوح باسمه عشان يبقى في الشرائح ويرجع
+function ghosts(L) { if (L.ghosts) return; L.ghosts = true; let last = null; for (const b of S.map.pages[L.page]?.blocks ?? []) { if (b.in) continue; let el = sb(L, b.k); if (!el && b.hid) { el = L.doc.createElement('section'); el.dataset.sb = b.k; el.dataset.stOff = 'old'; el.hidden = true; last ? last.after(el) : L.doc.getElementById('main').prepend(el); } last = el ?? last; } }
+function veil(L, es) {
+  ghosts(L); for (const e of L.doc.querySelectorAll('[data-st-off]')) { if (/old|back/.test(e.dataset.stOff)) { e.dataset.stOff = 'old'; continue; } delete e.dataset.stOff; e.hidden = false; }
+  for (const e of es) { const k = e.t === 'item' && e.at?.blocks && (e.now?.off ?? e.now?.on), el = k && sb(L, k); if (!el) continue; if (el.dataset.stOff === 'old') { if (e.now.on) el.dataset.stOff = 'back'; } else if (e.now.off) { el.hidden = true; el.dataset.stOff = '1'; } }
+}
 const mk = (doc, tag, cls, text, ...kids) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; e.append(...kids); return e; };
 export const imgUrl = (i) => (i?.img ? '/api/studio/image/' + i.img : '/' + String(i ?? '').replace(/^\//, ''));
 /** قسم مضاف بأصناف الموقع نفسها، مثل section() في studio-html.mjs */
@@ -93,6 +100,7 @@ function drawItem(L, q, e) {
 
 // ---------- الاهتزاز والسحب ----------
 function addCss() { addStyle(`
+#main [data-st-off]{display:none!important}
 @media(min-width:700px){.site [data-sz="2"]{grid-column:span 2}}
 .st-j{cursor:grab!important;touch-action:none;position:relative}
 .st-jig .st-j *{pointer-events:none!important}
@@ -279,7 +287,7 @@ export async function newCard(kind) { const x = of(kind); if (!x || !(await go(x
 export async function dropCard(kind) { const x = of(kind); if (!x || !(await go(x.page))) return false; const q = base(currentLayer()).lists.find((y) => y.block === x.b.k); if (!q) return false; q.l.scrollIntoView({ block: 'start' }); currentLayer().win.scrollBy(0, -90); const n = noun(x.b.src); return enter('cards', q.l, `اضغط «شيلها» على ${n?.f ? 'اللي ما تبيها' : 'اللي ما تبيه'}.`); }
 
 export function start() {
-  addCss(); painter(paint); on('listen', wire); on('page', () => { leave(); plus(); }); on('leave', leave); let sig = ''; on('drafts', () => { const s = edits().filter((e) => e.t === 'add' || e.t === 'move').map((e) => e.id + JSON.stringify(e.now)).join(); if (s !== sig) { sig = s; if (!mode) plus(); } });
+  addCss(); painter(veil); painter(paint); on('listen', wire); on('page', () => { leave(); plus(); }); on('leave', leave); let sig = ''; on('drafts', () => { const s = edits().filter((e) => e.t === 'add' || e.t === 'move').map((e) => e.id + JSON.stringify(e.now)).join(); if (s !== sig) { sig = s; if (!mode) plus(); } });
   on('edit', () => currentLayer()?.doc.documentElement.classList.add('st-quiet')); on('deselect', () => { if (!mode) currentLayer()?.doc.documentElement.classList.remove('st-quiet'); });
   on('ordering', (v) => { if (!v) plus(); });
   addButton('more', { id: 'hold', group: 'page', label: 'أحجز مكان', hint: 'لشي بيجي بعدين. يشوفه قسمك بس', order: 65, run: holdHere });
