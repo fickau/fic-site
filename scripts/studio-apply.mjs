@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { isDeepStrictEqual as eq } from 'node:util';
 import { parse, parseDocument, stringify, Document, Scalar, isMap, isSeq, isScalar } from 'yaml';
 import sharp from 'sharp';
+import { ADD } from '../src/lib/studio-limits.js';
 import { norm, words, unstretch, hash, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
 import { DEPTS, canPage, canFile, deptOfPage } from '../src/lib/studio-depts.js';
 import { kindOf, wrong, clean as cleanStyle, merge } from '../src/lib/studio-style.js';
@@ -140,7 +141,7 @@ export async function apply(batch, imgDir) {
   const tidy = (page) => { const p = P[page]; if (!p) return; for (const [k, v] of Object.entries(p)) if (v === undefined || v === '' || (Array.isArray(v) && !v.length) || (v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)) delete p[k]; if (!Object.keys(p).length) delete P[page]; };
   const keysOk = (l, max = 200) => { if (!Array.isArray(l) || l.length > max || l.some((k) => typeof k !== 'string' || !SAFE.test(k) || BAD_KEY.test(k)) || new Set(l).size !== l.length) no('move'); return [...l]; };
   const blockOk = (b) => { if (typeof b !== 'string' || !/^[\w.-]{1,60}$/.test(b) || BAD_KEY.test(b)) no('block'); return b; };
-  const KINDS = { faq: (x) => ({ q: line(x.q ?? '', 300), a: line(x.a ?? '', 1500) }), stats: (x) => ({ n: line(String(x.value ?? x.n ?? ''), 24), t: line(x.label ?? x.t ?? '', 80) }) };
+  const KINDS = { faq: (x) => ({ q: line(x.q ?? '', ADD.q), a: line(x.a ?? '', ADD.a) }), stats: (x) => ({ n: line(String(x.value ?? x.n ?? ''), ADD.value), t: line(x.label ?? x.t ?? '', ADD.label) }) };
 
   async function one(e) {
     if (!e || typeof e !== 'object' || typeof e.id !== 'string' || !/^e[0-9a-f]{16}$/.test(e.id)) no('id');
@@ -176,8 +177,8 @@ export async function apply(batch, imgDir) {
     if (e.t === 'add') {
       const list = (p.add ??= []), id = (String(e.at?.id ?? e.id).match(/^e([0-9a-f]{16})$/) ?? no('id'))[1].slice(0, 8), i = list.findIndex((t) => t.id === id);
       if (e.now === null) { if (i >= 0) list.splice(i, 1); p.texts = p.texts?.filter((t) => t.block !== `add-${id}`); p.order = p.order?.filter((k) => k !== `add-${id}`); return; }
-      const { kind } = e.now, t = { id, after: blockOk(e.at?.after ?? a.block), kind, title: line(e.now.title ?? '', 120) }; if (!['faq', 'photos', 'stats', 'text'].includes(kind)) no('add');
-      if (kind === 'text') { t.body = clean(e.now.body ?? '', 6000).trim(); if (!t.body) no('empty'); } else { if (!Array.isArray(e.now.items) || !e.now.items.length || e.now.items.length > 40) no('add'); t.items = []; for (const x of e.now.items) { if (!x || typeof x !== 'object') no('add'); if (kind === 'photos') { const g = await picture(typeof x.img === 'string' && /^[0-9a-f]{32}$/.test(x.img) ? { img: x.img, alt: x.alt ?? '' } : x.img ?? x.now); t.items.push({ img: g.path, alt: line(x.alt ?? '', 300) }); } else { const y = KINDS[kind](x); if (Object.values(y).some((v) => !v)) no('empty'); t.items.push(y); } } }
+      const { kind } = e.now, t = { id, after: blockOk(e.at?.after ?? a.block), kind, title: line(e.now.title ?? '', ADD.title) }; if (!['faq', 'photos', 'stats', 'text'].includes(kind)) no('add');
+      if (kind === 'text') { t.body = clean(e.now.body ?? '', ADD.body).trim(); if (!t.body) no('empty'); } else { if (!Array.isArray(e.now.items) || !e.now.items.length || e.now.items.length > ADD[kind]) no('add'); t.items = []; for (const x of e.now.items) { if (!x || typeof x !== 'object') no('add'); if (kind === 'photos') { const g = await picture(typeof x.img === 'string' && /^[0-9a-f]{32}$/.test(x.img) ? { img: x.img, alt: x.alt ?? '' } : x.img ?? x.now); t.items.push({ img: g.path, alt: line(x.alt ?? '', 300) }); } else { const y = KINDS[kind](x); if (Object.values(y).some((v) => !v)) no('empty'); t.items.push(y); } } }
       if (i >= 0) list[i] = t; else list.push(t); return;
     }
     if (e.t === 'item' && e.at?.blocks) { // القسم كامل: ينخفي من الصفحة ويرجع، وكلامه ما ينلمس
