@@ -18,7 +18,7 @@ export let tmp = null; export const hold = (x) => { tmp = x; };
 const groups = new WeakMap(); // لكل طبقة: الأب ← إخوانه بترتيبهم الأصلي قبل أي نقل
 /** القطعة اللي تنشال وتنتقل لما يضغط على el، ورقمها بين إخوانها الأصليين */
 export function pieceFor(el, kind, L = currentLayer()) { const p = pieceOf(el, DOM, kind); if (!p.list.length) return p; const g = groups.get(L), up = p.el.parentElement, o = g.get(up); if (!o) { g.set(up, p.list); return p; } return { ...p, list: o, i: o.indexOf(p.el) }; }
-export const targets = (L, aid) => (kindOf(aid) === 'block' ? [...L.doc.querySelectorAll(`[data-sb="${CSS1.escape(aid.split(':').slice(2).join(':'))}"]`)] : (L.idx.byAid.get(aid) ?? []).filter((u) => !u.attr && u.kind !== 'link').map((u) => u.el)), CSS1 = window.CSS;
+export const targets = (L, aid) => (kindOf(aid) === 'card' ? [...L.doc.querySelectorAll(`#main [data-sc="${CSS1.escape(aid.split(':').slice(2).join(':'))}"]`)] : kindOf(aid) === 'block' ? [...L.doc.querySelectorAll(`[data-sb="${CSS1.escape(aid.split(':').slice(2).join(':'))}"]`)] : (L.idx.byAid.get(aid) ?? []).filter((u) => !u.attr && u.kind !== 'link').map((u) => u.el)), CSS1 = window.CSS;
 /** كل الأشكال اللي على الصفحة الحين: aid ← القيمة كاملة */
 function wanted(L, es) {
   const m = new Map(Object.entries({ ...S.map.pages['*']?.styles, ...S.map.pages[L.page]?.styles })); for (const e of es) if (e.t === 'style') m.set(e.aid, merge(built(e.aid, L.page), e.now));
@@ -37,7 +37,7 @@ function paint(L, es) {
   for (const [el, cls, vars] of worn.get(L)) { el.classList.remove(...cls); vars.forEach((v) => el.style.removeProperty(v)); }
   const list = [], put = (el, cls, vars = {}) => { if (!cls.length) return; el.classList.add(...cls); for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v); list.push([el, cls, Object.keys(vars)]); }, want = wanted(L, es), moves = new Map(); worn.set(L, list);
   for (const [aid, now] of want) for (const el of targets(L, aid)) {
-    const kind = kindOf(aid), l = look(kind, now, baseOf(el, DOM, kind)); put(hostOf(el, DOM, kind), l.cls, l.vars); if (l.align) put(hostOf(el, DOM, 'align'), [l.align]);
+    const kind = kindOf(aid), l = look(kind, now, baseOf(el, DOM, kind)); put(hostOf(el, DOM, kind), l.cls, l.vars); if (l.box) put(hostOf(el, DOM, 'box'), l.box.cls, l.box.vars); if (l.align) put(hostOf(el, DOM, 'align'), [l.align]);
     if (!now.o && !now.off) continue; const p = pieceFor(el, kind, L); if (now.off && p.off) put(p.el, ['sx-off']); if (now.o && p.i >= 0) { const up = p.el.parentElement; if (!moves.get(up)?.some(([i]) => i === p.i)) moves.set(up, [...(moves.get(up) ?? []), [p.i, now.o]]); }
   }
   for (const [up, l] of groups.get(L)) if (l.every((x) => x.parentElement === up)) seat(reorder(l.length, moves.get(up) ?? []).map((i) => l[i]));

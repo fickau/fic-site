@@ -220,6 +220,10 @@ export function arrows(k) {
   draw(); sheet({ title: 'رتّب اللي داخلها', body: [sets.length > 1 ? sel : h('small', { text: cur.name }), list, off, say], actions: [{ label: 'تم', kind: 'main' }, { label: 'رتّبها بالسحب', run: () => { const e = cur.el, w = cur.what; setTimeout(() => { e.scrollIntoView({ block: 'center' }); enter(w, e); }, 50); } }] });
 }
 
+/** البطاقة اللي فيها el ومكانها بين أخواتها الظاهرة: { c, els, i } أو null. وshiftCard تنقلها (d: -1 فوق، 1 تحت) بنفس تعديل «رتّب» */
+export function cardSpot(el) { const L = currentLayer(), c = el?.closest?.('#main [data-sl] > [data-sc]'), q = c && may() && base(L).lists.find((x) => x.cards.includes(c)); if (!q) return null; const els = inDom(q.cards).filter((x) => !x.hidden); return { c, q, els, i: els.indexOf(c) }; }
+export function shiftCard(el, d) { const s = cardSpot(el), L = currentLayer(); if (!s || !s.els[s.i + d]) return; const want = [...s.els]; want.splice(s.i, 1); want.splice(s.i + d, 0, s.c); const all = inDom(s.q.cards); seatAll(all, [...want, ...all.filter((x) => !want.includes(x))]); mode = { what: 'cards', el: s.q.l, block: s.q.l.closest('[data-sb]').dataset.sb, list: want, L }; commit(); mode = null; }
+
 // ---------- «+» بين الأقسام ----------
 const KINDS = { faq: ['أسئلة وأجوبة', 'سؤال وجوابه'], photos: ['صور', 'معرض صغير'], stats: ['أرقام', 'رقم ووصفه'], text: ['كلام', 'عنوان وفقرة'], hold: ['أحجز المكان', 'يشوفه قسمك بس'] };
 let pluses = [];
