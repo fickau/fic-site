@@ -18,7 +18,7 @@ export function lengths(L, tall) {
 }
 
 let cur = null;
-function open() {
+export function open() {
   const page = S.page; if (!page) return; let dev = cur ?? 'phone', off = [], run = 0;
   const seg = h('div', { class: 'st-seg', role: 'group', 'aria-label': 'الجهاز' }, Object.entries(SIZE).map(([k, [n]]) => h('button', { type: 'button', 'data-dev': k, text: n, onclick: () => { dev = cur = k; draw(); } })));
   const info = h('p', { class: 'st-dv-i', role: 'status' }), stage = h('div', { class: 'st-dv-s' }), dark = h('button', { type: 'button', class: 'st-chip', onclick: () => { mode(!document.documentElement.classList.contains('dm')); name(); } }), name = () => { dark.textContent = document.documentElement.classList.contains('dm') ? 'أبي أشتغل بالفاتح' : 'أبي أشتغل بالغامق'; }; name();

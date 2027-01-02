@@ -146,7 +146,7 @@ export function few(list, rest = [], say = 'أشياء ثانية') {
 }
 const GROUPS = [['page', 'هالصفحة'], ['team', 'قسمك'], ['help', 'مساعدة']];
 // اللي يستعمله أكثر، بالترتيب
-const TOP = { member: ['aifile', 'devices', 'marks', 'someone', 'ask'], lead: ['aifile', 'done', 'team', 'devices', 'ask'], owner: ['map', 'aifile', 'devices', 'marks', 'ask'] };
+const TOP = { member: ['aifile', 'std', 'devices', 'someone', 'ask'], lead: ['aifile', 'std', 'done', 'team', 'ask'], owner: ['map', 'aifile', 'std', 'devices', 'ask'] };
 /** «المزيد»: خمسة بالكثير، والباقي بمجموعاته ورا «أشياء ثانية». group: 'page' | 'team' | 'help' */
 export function more() {
   const list = buttons.more.filter((b) => !b.when || b.when()), one = (b) => { const e = make({ ...b, run: () => { s.close(); b.run?.(); } }, 'st-more-i'), t = typeof b.hint === 'function' ? b.hint() : b.hint; if (t) e.append(h('small', { text: t })); return e; };
@@ -195,7 +195,7 @@ export async function go(page, aid, { y, quiet } = {}) {
   if (my !== turn) return false;
   layer = attach(doc, page); listen(layer); ovBox(layer);
   if (y) layer.win.scrollTo(0, y);
-  st.classList.remove('loading'); f.title = 'صفحة ' + nameOf(page); emit('page', { page, doc });
+  st.classList.remove('loading'); f.title = 'صفحة ' + nameOf(page); emit('page', { page, doc, aid });
   place(); if (aid) show(aid, quiet); return true;
 }
 /** frame() ← { doc, win, scale, rect(el) }: مكان العنصر على شاشة صفحة الشغل */
@@ -518,7 +518,7 @@ function wire() {
 let soon = 0; const refreshSoon = () => { clearTimeout(soon); soon = setTimeout(() => refresh().catch(() => {}), 500); };
 function take(j) {
   const keepMine = [...[...waiting].filter(([, d]) => d).map(([, d]) => d), ...stuck.values()], gone = new Set([...waiting].filter(([, d]) => !d).map(([id]) => id));
-  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key', 'unsent', 'ai']) if (j[k] !== undefined) S[k] = j[k];
+  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key', 'unsent', 'ai', 'needs']) if (j[k] !== undefined) S[k] = j[k];
   S.drafts = [...(S.drafts ?? []).filter((d) => !gone.has(d.id) && !keepMine.some((x) => x.id === d.id)), ...keepMine]; editsMemo = null;
 }
 /** يجيب آخر حالة من الخادم ويعيد الرسم */

@@ -37,7 +37,7 @@ function placeCtx(r) {
   const parts = around(r), secs = sections(r.page, r.block), block = r.block ?? parts[0]?.block;
   return { kind: 'edit', page: r.page, aid: r.aid, block, here: parts.find((p) => p.aid === r.aid)?.n, place: `قسم «${S.map.pages[r.page]?.blocks?.find((b) => b.k === block)?.label ?? nameOf(r.page)}»`, parts, sections: secs, at: Date.now() };
 }
-const promptOf = (c) => placePrompt({ page: nameOf(c.page), place: c.place, q: S.pages[c.page]?.q, here: c.here, parts: c.parts, sections: c.sections.map((s) => s.label) });
+const promptOf = (c) => placePrompt({ page: nameOf(c.page), place: c.place, q: S.pages[c.page]?.q, here: c.here, parts: c.parts, sections: c.sections.map((s) => s.label), want: c.want });
 // آخر شي راح للـAI ينحفظ في الجهاز: الجوال ممكن يقفل صفحتنا وهو فاتح الـAI
 const sent = () => { const c = keep.get('ai'); return c && c.who === S.me.id && Date.now() - c.at < 864e5 ? c : null; };
 const remember = (c) => { keep.set('ai', { ...c, who: S.me.id, at: Date.now() }); return c; };
@@ -61,11 +61,11 @@ export function pasteBox(ctx, { onmarks } = {}) {
   box.addEventListener('paste', () => setTimeout(read, 30));
   return h('div', { class: 'st-paste' }, box, say, btn('شوفه على الصفحة', read, 'main'));
 }
-function aiSheet(r, copied) {
-  const old = sent(), same = old?.kind === 'edit' && old.page === r.page && old.block === (r.block ?? null); // رجع من الـAI والرد في الحافظة: ما ننسخ فوقه
-  let ctx = same && !copied ? old : remember(placeCtx(r)); if (!ctx.parts.length) { toast('هنا ما فيه كلام يتغيّر. اضغط على كلام في نفس القسم.'); return; }
-  const said = h('p', { class: 'st-why' }, same && !copied ? 'نسخته قبل. لو معك الرد، الصقه تحت على طول.' : 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».');
-  const again = () => { ctx = remember(placeCtx(r)); copy(promptOf(ctx)); said.textContent = 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».'; hold.replaceWith(hold = pasteBox(ctx)); };
+function aiSheet(r, copied, want) {
+  const old = sent(), same = !want && old?.kind === 'edit' && old.page === r.page && old.block === (r.block ?? null); // رجع من الـAI والرد في الحافظة: ما ننسخ فوقه
+  let ctx = same && !copied ? old : remember({ ...placeCtx(r), want }); if (!ctx.parts.length) { toast('هنا ما فيه كلام يتغيّر. اضغط على كلام في نفس القسم.'); return; }
+  const said = h('p', { class: 'st-why' }, same && !copied ? 'نسخته قبل. لو معك الرد، الصقه تحت على طول.' : want ? `انتسخ ومعه المطلوب: «${want}». افتح الـAI حقك والصقه.` : 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».');
+  const again = () => { ctx = remember({ ...placeCtx(r), want }); copy(promptOf(ctx)); said.textContent = 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».'; hold.replaceWith(hold = pasteBox(ctx)); };
   let hold = pasteBox(ctx);
   const row = (p) => { const own = !!lockOf(p.aid, p.block, r.page); return h('label', { class: 'st-pin' }, h('input', { type: 'checkbox', checked: p.lock, disabled: own, onchange: (e) => { keep.set('pins', e.target.checked ? [...pins(), p.aid] : pins().filter((x) => x !== p.aid)); again(); } }), h('span', {}, p.text)); };
   sheet({ title: 'للـAI', cls: 'st-ai', body: kids(
@@ -131,12 +131,14 @@ async function step2() {
     h('div', { class: 'st-rev-f' }, btn(v.items.length > 1 ? `خذ الكل (${v.items.length})` : 'خذه', takeAll, 'main'), v.items.length > 1 && btn('اللي بعده', () => { v.i = (v.i + 1) % v.items.length; step2(); }), btn(v.items.length > 1 ? 'ولا شي' : 'لا', () => { rev.items.forEach(bare); rev.items = []; step2(); }))));
 }
 /** رقم أو رابط كتبه الـAI من عنده */
-const doubts = (x) => (x.doubt ?? x.add?.doubt ?? []).map((d) => `تأكد من «${d}»، ما كان مكتوب.`);
+const doubts = (x) => (x.doubt ?? x.add?.doubt ?? []).map((d) => `«${d}»: هذي معلومة ما كانت مكتوبة، تأكد منها.`);
+/** اللي شك فيه الـAI: وين، وليش بكلامه. ولو ما قال ليش نقولها نحن */
+const because = ({ p, text }) => { const at1 = p && `«${cut(p.text, 36)}»`, bare1 = text.replace(/^(?:تأكد|راجع)\s+(?:من\s+)?(?:هال|هذي|هذا|ال)?\s*(?:الجملة|جملة|المعلومة|معلومة|الكلام|كلام|الجزء|جزء)?[\s.،!]*/, ''); return bare1.length > 3 ? (p ? `عند ${at1}: ${text}` : text) : `الـAI مو متأكد إن ${at1 ?? 'هالكلام'} صحيح. راجعه أنت.`; };
 /** الرد كله مرة وحدة: خذه، لا، غيرها */
 function wholeBar(v) {
   const n = v.items.length, [it] = v.items, words1 = v.items.filter((x) => x.aid || x.item), moved = words1.filter((x) => x.now !== x.text), en = words1.filter((x) => x.en && x.now === x.text), sec = (k) => S.map.pages[it.page].blocks.find((b) => b.k === k)?.label;
   const say = moved.length === 1 && n === 1 ? [h('small', {}, 'كان'), h('p', {}, moved[0].text)] : moved.length ? [h('b', {}, `تغيّر ${count(moved.length, 'مكان', 'مكانين', 'أماكن')}`)] : [], extra = v.items.flatMap((x) => (x.add ? [`قسم جديد: ${x.add.title || 'بلا عنوان'}. ${(x.add.items ?? []).map((y) => y.q ?? `${y.value} ${y.label}`).join('، ') || x.add.body || ''}`] : x.order ? [`ترتيب جديد: ${x.order.map(sec).join('، ')}`] : []));
-  const odd = [...v.items.flatMap(doubts), ...v.notes.map((x) => x.text + (x.p ? ` («${cut(x.p.text, 36)}»)` : ''))].slice(0, 3);
+  const odd = [...v.items.flatMap(doubts), ...v.notes.map(because)].slice(0, 3);
   v.bar.replaceChildren(...kids(!!say.length && h('div', { class: 'st-rev-t' }, say), extra.map((t) => h('p', { class: 'st-rev-p' }, t)), !!en.length && h('ul', { class: 'st-rev-en', dir: 'ltr', lang: 'en' }, en.map((x) => h('li', {}, x.en))), odd.map((t) => h('p', { class: 'st-rev-d' }, t)),
     h('div', { class: 'st-rev-f' }, btn('خذه', takeAll, 'main'), btn('لا', () => { v.items.forEach(bare); v.items = []; step2(); }), btn('غيرها', () => { const f = v.again; v.items.forEach(bare); v.items = []; stop(); f(); })), n > 1 && h('button', { type: 'button', class: 'st-alt', onclick: () => { v.whole = false; step2(); } }, 'وحدة وحدة')));
   const el = moved.concat(en).map(spot).find(Boolean), L = currentLayer(); if (el) { const r = el.getBoundingClientRect(), low = L.win.innerHeight - v.bar.offsetHeight - 24; if (r.top < 60 || r.top > low - 40) L.win.scrollBy(0, r.top - Math.max(70, low * 0.35)); }
@@ -272,6 +274,7 @@ export function start() {
   on('select', (r) => { shut(); if (r.t === 'block') openAsk(r); }); on('deselect', shut);
   addButton('more', { id: 'seo', group: 'page', label: 'شكل الصفحة في قوقل', hint: 'العنوان والوصف اللي يشوفهم اللي يدوّر', order: 70, run: () => googleSheet() });
   addButton('more', { id: 'aifile', group: 'page', label: 'ملف القسم', hint: 'كل كلام صفحاتك، تنسخه للذكاء حقك', order: 30, run: bigWork });
+  on('ai:want', ({ r, want }) => aiSheet(r, false, want)); // سطر من «المطلوب منكم» ما له مكان معروف (needs.js)
   on('ai:english', english); on('ai:google', (p) => (p && p !== S.page ? go(p).then(() => googleSheet(p)) : googleSheet())); on('place', sit); on('page', () => { drawFound(); }); on('drafts', () => drawFound());
   on('leave', () => { if (rev && !rev.moving) stop(); });
   on('open', () => { const c = sent(); if (c && c.kind !== 'check' && c.kind !== 'visit') toast('عندك رد من الـAI؟', { label: 'الصقه', run: () => sheet({ title: 'الصق رد الـAI', body: pasteBox(c) }) }); });

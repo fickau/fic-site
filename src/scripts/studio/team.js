@@ -2,6 +2,7 @@
 // الأسماء تجي بلا فعل («تغيير من فلان»)، لأننا ما نعرف نخاطب كل واحد كيف.
 import { S, api, on, h, keep, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, send, refresh, redraw, resolve, currentLayer, nameOf, icon, select, selected, mineDrafts } from './core.js';
 import { changed } from './change.js';
+import { stillOpen, fold, tally } from './needs.js';
 import { setMarks, openMarks, btn, kids, who, from, count, ago, placeName, placeLink, pageOf, waButton } from './marks.js';
 
 export const boss = () => S.me?.role === 'lead' || S.me?.role === 'owner';
@@ -162,7 +163,7 @@ function askPage() {
 async function done() {
   const p = S.page, on1 = S.pages[p]?.state !== 'done';
   if (!on1) { if (await act('done', { page: p, on: false }, 'رجعت مفتوحة.')) redraw(); return; }
-  sheet({ title: `خلصت ${nameOf(p)}؟`, body: h('p', {}, 'يوصل لأصحاب الموقع إنها جاهزة. وتقدر تكمّل عليها بعدها عادي.'), actions: [{ label: 'خلصت', kind: 'main', run: async () => !!(await act('done', { page: p, on: true }, 'وصلهم إنك خلصت. يعطيك العافية')) }, { label: 'باقي لي', run: () => {} }] });
+  sheet({ title: `خلصت ${nameOf(p)}؟`, body: kids(stillOpen(p), h('p', {}, 'يوصل لأصحاب الموقع إنها جاهزة. وتقدر تكمّل عليها بعدها عادي.')), actions: [{ label: 'خلصت', kind: 'main', run: async () => !!(await act('done', { page: p, on: true }, 'وصلهم إنك خلصت. يعطيك العافية')) }, { label: 'باقي لي', run: () => { if (tally(p)) setTimeout(() => fold(true), 200); } }] });
 }
 
 export function start() {

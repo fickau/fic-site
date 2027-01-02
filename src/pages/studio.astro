@@ -9,7 +9,7 @@ import qrJs from '../scripts/qr.js?raw';
 const f = (file: string) => asset(`fonts/${file}`, '/studio');
 const fontCss = [['DIN Next', 400, 'din-Regular'], ['DIN Next', 500, 'din-Medium'], ['DIN Next', 700, 'din-Bold'], ['Handicrafts', 700, 'handicrafts-bold'], ['Montserrat', '400 800', 'montserrat']]
   .map(([n, w, x]) => `@font-face{font-family:"${n}";font-weight:${w};font-display:swap;src:url("${f(`${x}.woff2`)}") format("woff2")}`).join('\n');
-// تنسيق شغل الفريق والشرائح
+// تنسيق شغل الفريق والشرائح والمطلوب
 import.meta.glob('../styles/studio-*.css', { eager: true });
 ---
 <!doctype html>
@@ -59,10 +59,11 @@ import.meta.glob('../styles/studio-*.css', { eager: true });
       import * as order from '../scripts/studio/order.js';
       import * as devices from '../scripts/studio/devices.js';
       import * as tips from '../scripts/studio/tips.js';
+      import * as needs from '../scripts/studio/needs.js';
       import * as history from '../scripts/studio/history.js';
       const more: Record<string, any> = import.meta.glob('../scripts/studio/{marks,ai,team,owner,slides}.js', { eager: true });
       const rest = ['marks', 'ai', 'team', 'owner', 'slides'].map((n) => more[`../scripts/studio/${n}.js`]).filter(Boolean);
-      start([edit, order, devices, tips, ...rest, history]); // history آخرها، فتحل محل أي زر بنفس الاسم
+      start([edit, order, devices, tips, needs, ...rest, history]); // history آخرها، فتحل محل أي زر بنفس الاسم
     </script>
   </body>
 </html>
