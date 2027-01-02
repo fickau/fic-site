@@ -52,8 +52,8 @@ html.look-luxe:not(.dm) .lx-bar a { color: var(--lx-ink); }
 html.look-luxe:not(.dm) .lx-bar a:is(:hover, :focus-visible, [aria-current="page"]) { color: var(--green-lo); }
 html.look-luxe:not(.dm) .lx-bar .dd { background: var(--white); border-color: var(--line); }
 html.look-luxe:not(.dm) .lx-head .lang, html.look-luxe:not(.dm) .lx-head .lang:hover, html.look-luxe:not(.dm) .lx-menu { color: var(--lx-ink); }
-html.look-luxe:not(.dm) .lx-head .lx-mode { color: var(--emerald); border-color: rgba(5, 89, 52, .3); }
-html.look-luxe:not(.dm) .lx-head .lx-mode:hover { color: var(--green-lo); border-color: var(--green-lo); }
+html.look-luxe:not(.dm) .lx-head :is(.lx-mode, .srch-b) { color: var(--emerald); border-color: rgba(5, 89, 52, .3); }
+html.look-luxe:not(.dm) .lx-head :is(.lx-mode, .srch-b):hover { color: var(--green-lo); border-color: var(--green-lo); }
 html.look-luxe:not(.dm) .lx-cta:hover { background: var(--emerald); color: var(--white); }
 
 /* القائمة الكاملة: لوح بأخضر النادي وكلام أبيض (الأساس في luxe.css) */
@@ -63,6 +63,8 @@ html.look-luxe:not(.dm) .lx-nav .lx-sub a { color: rgba(255, 255, 255, .88); } h
 /* الواجهة: الفيديو على حاله، وستارته أخف وأخضر بدل الأسود */
 html.look-luxe:not(.dm) .lx-over { background: var(--lx-bg, var(--white)); box-shadow: 0 -24px 48px -18px rgba(4, 19, 12, .35); }
 html.look-luxe:not(.dm) .lx-veil { background: linear-gradient(to top, rgba(4, 19, 12, .86) 0%, rgba(4, 26, 16, .6) 36%, rgba(5, 40, 24, .22) 70%, rgba(5, 40, 24, .28) 100%); }
+/* الإنجليزي: العنوان أطول وعلى اليسار، فيطلع أوله فوق سماء الكورنيش الفاتحة (تباينه كان 1.8). ظل أخضر من جهته فقط، والعربي كما هو */
+html.look-luxe:not(.dm) .site.en .lx-veil { background: linear-gradient(to right, rgba(4, 26, 16, .46) 55%, transparent 140%), linear-gradient(to top, rgba(4, 19, 12, .86) 0%, rgba(4, 26, 16, .6) 36%, rgba(5, 40, 24, .22) 70%, rgba(5, 40, 24, .28) 100%); }
 
 /* شريط أقسام الصفحة */
 html.look-luxe:not(.dm) .lx-jump { background: var(--lx-glass); border-color: rgba(5, 89, 52, .2); }
@@ -70,8 +72,10 @@ html.look-luxe:not(.dm) .lx-jump a { color: var(--emerald); } html.look-luxe:not
 
 /* رأس كل صفحة لوح بأخضر النادي: الصورة تذوب في الأخضر بدل الأبيض (كان يطلع بينهما رمادي)، والعنوان أبيض. الطباعة تبقى على ورق أبيض */
 @media screen {
-  html.look-luxe:not(.dm) .site :is(.lx-ahero, .pagehead) { --lx-fg: var(--white); --lx-fg2: color-mix(in srgb, var(--pastel) 35%, var(--white)); --lx-ac: var(--citrus); --lx-ln: rgba(255, 255, 255, .28); background: var(--lx-hero); color: var(--white); }
+  /* !important: في الصفحات التي فيها حشد الأعضاء (من نحن، الفريق) يكتب luxe.js ألوان الكلام على القسم نفسه، فكان العنوان يطلع أخضر غامقًا على الأخضر */
+  html.look-luxe:not(.dm) .site :is(.lx-ahero, .pagehead) { --lx-fg: var(--white) !important; --lx-fg2: color-mix(in srgb, var(--pastel) 35%, var(--white)) !important; --lx-ac: var(--citrus) !important; --lx-ln: rgba(255, 255, 255, .28); background: var(--lx-hero); color: var(--white); }
   html.look-luxe:not(.dm) .site .pagehead .rise { opacity: .6; }
+  html.look-luxe:not(.dm) .site .pagehead .crumbs .here { color: var(--pastel); } /* اسم الصفحة في مسار التنقل: الفستقي الصريح على أخضر الرأس تباينه 3.1 فقط */
 }
 
 /* كلمة ولي العهد: بعرض الشاشة كاملًا في الوضعين، وفي الفاتح خلفيتها أخضر النادي، والصورة تذوب فيه */
@@ -82,7 +86,7 @@ html.look-luxe:not(.dm) .lx-jump a { color: var(--emerald); } html.look-luxe:not
 
 /* الألواح: أبيض بحد أخضر واضح وظل خفيف، فتبان على الأبيض وعلى النعناعي */
 html.look-luxe:not(.dm) .site main :is(.grow, .hm .panel:not(.hm-card), .mc:not(.solid), .mt, .whyj li, .tiles li, .kc, .ev, .evside, .alb, .nextstep:not(.hm-nx), .jn-ok, .logo-idea, .types li, .leaders li, .tablebox, .qz, .empty) { --mint: var(--card); --line: var(--lx-line); background-color: var(--card); box-shadow: 0 1.1rem 2.2rem -1.6rem rgba(5, 89, 52, .5); }
-html.look-luxe:not(.dm) .site main .hm-card { background: var(--bandc); }
+html.look-luxe:not(.dm) .site main .hm-card { background: var(--bandc); } html.look-luxe:not(.dm) .site .hm .hm-card .hm-go { color: var(--emerald); }
 html.look-luxe:not(.dm) .site main .qz-opts button { background: var(--mint); }
 html.look-luxe:not(.dm) .site .lx-band span { -webkit-text-stroke-color: var(--green); }
 

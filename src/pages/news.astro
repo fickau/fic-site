@@ -3,9 +3,12 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { getCollection } from 'astro:content';
 import { arDate } from '../lib/format';
-import { asset } from '../lib/url';
+import { asset, page } from '../lib/url';
 const path = Astro.url.pathname;
-const news = (await getCollection('news')).map((e) => e.data).sort((a, b) => +b.date - +a.date);
+const news = (await getCollection('news')).map((e) => ({ ...e.data, id: e.id })).sort((a, b) => +b.date - +a.date);
+// صفحة الخبر (خانة link): البحث أو الجلسة أو الهيكلة. والبطاقة كلها تنضغط
+const href = (l: string) => (/^https?:/.test(l) ? l : page(l, path));
+const label = (n: { link?: string | null; linkLabel?: string | null }) => n.linkLabel || (/^knowledge\//.test(n.link!) ? 'اقرأ البحث' : /^events\//.test(n.link!) ? 'صفحة الفعالية' : 'التفاصيل');
 ---
 <Base title="الأخبار" description="أخبار نادي التمويل والاستثمار بجامعة الملك عبدالعزيز وإعلاناته.">
   <PageHead text="أخبار النادي" stretched="أخبـــار النـــادي" lead="إعلانات النادي وما يستجد من أنشطته." />
@@ -15,12 +18,13 @@ const news = (await getCollection('news')).map((e) => e.data).sort((a, b) => +b.
       {/* لوحة بلاطات: الأحدث كبير، والباقي صورة أو لون من الهوية (طلب ربى 27 ديسمبر: بلا شكل الجريدة) */}
       <ul class="nw">
         {news.map((n, i) => (
-          <li class={`nw-t c${i % 4}${i === 0 ? ' big' : ''}${n.image ? ' pic' : ''}`}>
+          <li id={`n-${n.id}`} class={`nw-t c${i % 4}${i === 0 ? ' big' : ''}${n.image ? ' pic' : ''}`}>
             {n.image && <img src={asset(n.image, path)} alt="" loading="lazy" width="800" height="600" />}
             <div class="nw-in">
               <p class="nw-d">{arDate(n.date)}</p>
-              <h2>{n.title}</h2>
+              <h2 id={`h-${n.id}`}>{n.title}</h2>
               <p class="nw-s">{n.summary}</p>
+              {n.link && <a class="nw-go evlink" id={`go-${n.id}`} href={href(n.link)} rel={/^https?:/.test(n.link) ? 'noopener' : undefined} aria-labelledby={`go-${n.id} h-${n.id}`}>{label(n)}</a>}
             </div>
           </li>
         ))}
@@ -40,6 +44,7 @@ const news = (await getCollection('news')).map((e) => e.data).sort((a, b) => +b.
   .site .nw-t h2, .site .nw-t p { margin: 0; color: inherit; font-family: var(--text); }
   .site .nw-t h2 { font-size: 1.3rem; line-height: 1.5; }
   .nw-d { font-weight: 700; }
+  .site .nw-t { position: relative; } .site a.nw-go { justify-self: start; color: inherit; font-weight: 700; } .nw-go::after { content: ""; position: absolute; inset: 0; }
   @media (min-width: 700px) {
     .site .nw-t.big { grid-column: span 2; grid-row: span 2; }
     .site .nw-t.big img { height: auto; flex: 1; min-height: 16rem; max-height: 28rem; }

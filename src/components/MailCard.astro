@@ -4,7 +4,7 @@ import { CLUB_EMAIL } from '../lib/club';
 ---
 <div class="ml" data-ml>
   <svg viewBox="0 0 48 36" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="33" rx="4" /><path d="M3 5l21 16L45 5" /></svg>
-  <div>
+  <div class="ml-t">
     <p>بريد النادي</p>
     <a class="ml-e" href={`mailto:${CLUB_EMAIL}`} dir="ltr">{CLUB_EMAIL}</a>
   </div>
@@ -14,7 +14,11 @@ import { CLUB_EMAIL } from '../lib/club';
   .ml { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.25rem 1.25rem; padding: clamp(1.4rem, 1rem + 1.5vw, 2.25rem); background: var(--emerald); color: var(--white); border-radius: 12px; }
   .ml svg { width: 3rem; height: auto; fill: none; stroke: var(--citrus); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
   .ml p { margin: 0; font-size: .95rem; color: inherit; }
-  :global(.site) .ml a.ml-e { display: inline-block; max-width: 100%; color: inherit; font-family: var(--latin); font-weight: 600; font-size: clamp(1.02rem, .85rem + .75vw, 1.45rem); line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+  :global(.site) .ml a.ml-e { display: inline-block; max-width: 100%; color: inherit; font-family: var(--latin); font-weight: 600; font-size: clamp(1.02rem, .85rem + .75vw, 1.45rem); line-height: 1.5; text-decoration: none; white-space: nowrap; }
+  /* العنوان سطر واحد دائمًا: لو ضاقت البطاقة (الآيباد بعمودين) يصغر الخط بقدرها بدل ما ينكسر العنوان. طوله 13.95 من مقاس الخط */
+  .ml-t { min-width: 0; container-type: inline-size; }
+  @supports (width: 1cqi) { :global(.site) .ml a.ml-e { font-size: min(clamp(1.02rem, .85rem + .75vw, 1.45rem), 7.1cqi); } }
+  @media (max-width: 359px) { .ml-t { grid-column: 1 / -1; } }
   :global(.site) .ml a.ml-e:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-color: var(--citrus); text-underline-offset: .3em; }
   .ml-b { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .6rem; }
   :global(.site) .ml-b :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: 0 1.4rem; font: inherit; font-weight: 700; border-radius: 99px; border: 1.5px solid var(--citrus); background: transparent; color: var(--white); text-decoration: none; cursor: pointer; }

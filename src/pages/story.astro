@@ -6,7 +6,9 @@
 // «صنّاع الموقع» مؤجل بطلب مسؤول المشروع (12 ديسمبر).
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import Also from '../components/Also.astro';
 import { asset } from '../lib/url';
+import { markText } from '../lib/mark';
 import { getEntry } from 'astro:content';
 const path = Astro.url.pathname;
 const a = (await getEntry('about', 'index'))!.data;
@@ -20,9 +22,7 @@ const motto = rest.length > 1 ? rest[rest.length - 1] : undefined;
 const close = rest.length > 2 ? rest[rest.length - 2] : undefined;
 const body = rest.slice(0, Math.max(0, rest.length - 2));
 const labels = (a.storyLabels ?? []).slice(1);
-const marks = a.storyMarks ?? [];
-const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const mark = (t: string) => marks.reduce((h, m) => h.split(esc(m)).join(`<mark>${esc(m)}</mark>`), esc(t));
+const mark = (t: string) => markText(t, a.storyMarks);
 const q = first ? first.split(/[:：]\s*/) : [];
 const parts = [
   { img: 'brand/logo-idea/support.png', w: 497, h: 263, t: 'الدعم' },
@@ -67,6 +67,7 @@ const founders = [
       <ul class="founders">
         {founders.map((f) => <li data-rv><p class="fn">{f.n}</p><p class="fr">{f.r}</p></li>)}
       </ul>
+      <Also links={[{ t: 'team', l: 'الفريق' }, { t: 'membership', l: 'العضويات' }]} />
     </div>
   </section>
 </Base>
@@ -94,6 +95,7 @@ const founders = [
   .eq i { flex: 1; height: 1px; background: #D3E6BE; }
   .eq span { font-family: "Montserrat", var(--text); font-size: 1.75rem; color: var(--muted); }
   .whole { width: clamp(120px, 18vw, 180px); height: auto; }
+  .story > :global(.also) { margin-top: 2.5rem; text-align: center; }
   .founders { list-style: none; margin: 1rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
   .yr { margin: 0; font-size: 1.0625rem; color: var(--head); } .yr b { font-family: var(--latin); font-weight: 500; font-variant-numeric: tabular-nums; }
   .founders li { background: var(--card); border: 1px solid var(--line); border-top: 4px solid #86C242; padding: 1rem 1.25rem; }

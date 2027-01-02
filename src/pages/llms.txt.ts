@@ -7,6 +7,7 @@ import { KINDS } from '../lib/kinds';
 export const GET: APIRoute = async ({ site }) => {
   const abs = (p: string) => new URL(p, site).href;
   const about = (await getEntry('about', 'index'))!.data;
+  const certificates = !!(await getEntry('site', 'index'))?.data.certificatesOpen; // مثل التذييل والبحث: لين تتفعّل الشهادات ما ينذكر رابطها
   const issues = (await getCollection('newsletter')).sort((a, b) => b.data.issue - a.data.issue).slice(0, 12);
   const articles = (await getCollection('articles')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 20);
   const events = (await loadEvents()).sort((a, b) => +b.date - +a.date).slice(0, 20);
@@ -27,6 +28,7 @@ export const GET: APIRoute = async ({ site }) => {
     line('العضويات', abs('membership'), 'مسارات العضوية للطلبة والخريجين والخبراء وطريقة التقديم.'),
     line('التواصل والشراكات', abs('contact'), 'للجهات الراغبة في التعاون مع النادي.'),
     line('اختبار: أين أنت على الخط؟', abs('quiz'), 'خمسة أسئلة تحدد محطة الزائر بين الوعي والازدهار.'),
+    ...(certificates ? [line('التحقق من الشهادة', abs('verify'), 'يتأكد الزائر برمز الشهادة أنها صادرة عن النادي.')] : []),
     line('English', abs('en'), 'English version of the website.'),
     ...(issues.length ? ['', '## النشرة الأسبوعية', ...issues.map((e) => line(e.data.title, abs(`newsletter/${e.data.issue}`), e.data.summary))] : []),
     ...(articles.length ? ['', '## الأبحاث والمقالات', ...articles.map((e) => line(e.data.title, abs(`knowledge/${e.id}`), e.data.summary))] : []),

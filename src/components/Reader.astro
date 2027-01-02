@@ -2,6 +2,7 @@
 // قارئ ملفات PDF: صفحات الملف صورًا تحت العنوان مباشرة (قرار الاجتماع: رابط التواصل يفتح المحتوى نفسه فورًا).
 // الصور يصنعها scripts/make-pdf-pages.py. إن لم تُصنع بعد، أو تغيّر الملف بعدها، يظهر ملف PDF مضمّنًا بدلها.
 // فوق كل صورة نص الصفحة نفسه بمكانه (text.json من scripts/make-pdf-text.py): يتحدد ويُنسخ ويُبحث فيه كأنه مكتوب في الموقع، ويقرؤه قارئ الشاشة (ملاحظة عبدالرحمن، 31 ديسمبر).
+// على الجوال الضغط على الصفحة يكبّرها، وعلى الكمبيوتر والآيباد من زرها فقط (النص يتحدد).
 // بدون جافاسكربت: صفحات متتالية، وزر التكبير يفتح صورتها. الأصناف كلها rd- والألوان من global.css.
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -130,6 +131,13 @@ const href = asset(file, path);
         dlg.showModal();
       });
     });
+    // الجوال: الضغط على الصفحة نفسها يكبّرها مثل زرها. ولا يتعطل تحديد النص: الضغطة المطوّلة، والضغطة وفيه نص محدد، ما تفتح شيئًا
+    var phone = window.matchMedia('(max-width: 720px) and (pointer: coarse)'), had = false, t0 = 0;
+    var picked = function () { var s = window.getSelection(); return Boolean(s && !s.isCollapsed); };
+    sheets.forEach(function (li, i) {
+      li.addEventListener('pointerdown', function (e) { had = picked(); t0 = e.timeStamp; });
+      li.addEventListener('click', function (e) { if (phone.matches && !had && !picked() && e.timeStamp - t0 < 400 && !e.target.closest('a')) links[i].click(); });
+    });
     dlg.querySelector('[data-rd="close"]').addEventListener('click', function () { dlg.close(); });
     zoomBtn.addEventListener('click', function () { zoom(!stage.classList.contains('on')); });
     img.addEventListener('click', function (e) { zoom(!stage.classList.contains('on'), e.clientX, e.clientY); });
@@ -168,7 +176,7 @@ const href = asset(file, path);
 
   /* الصفحات ورقة واحدة متصلة: الغلاف أولها وما بعده تحته بلا فراغ (ملاحظة حازم: «الغلاف نفسه يكون مدموج مع المحتوى») */
   .site .rd-pages { list-style: none; margin: 0; padding: 0; display: grid; border-radius: 8px; overflow: hidden; background: var(--white); border: 1px solid var(--line); box-shadow: 0 10px 30px -18px rgba(3, 40, 23, .45); }
-  .site .rd-p { position: relative; container-type: inline-size; margin: 0; padding: 0; border: 0; } .site .rd-p + .rd-p { border-top: 1px solid var(--strip); }
+  .site .rd-p { position: relative; container-type: inline-size; margin: 0; padding: 0; border: 0; -webkit-tap-highlight-color: transparent; } .site .rd-p + .rd-p { border-top: 1px solid var(--strip); }
   .site .rd-p > img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
   /* النص الحقيقي فوق الصورة: شفاف لأن الصورة تعرضه بخطه وتصميمه، ولونه يظهر لما يتحدد */
   .rd-t { position: absolute; inset: 0; overflow: hidden; direction: rtl; cursor: text; }

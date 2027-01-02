@@ -1,0 +1,7 @@
+# رؤوس أمان أساسية لكل الصفحات والملفات (Cloudflare يقرأ هذا الملف مع الملفات الثابتة، ولا ينطبق على /api في worker/index.js).
+# الفيديو والخطوط والسكربتات كلها من الموقع نفسه، فما يمنعها شيء هنا. ونماذج Google تنفتح كصفحات مستقلة، مو داخل الموقع.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

@@ -9,6 +9,7 @@ import { page, asset, isCurrent } from '../lib/url';
 import { inGroup } from '../lib/nav';
 import Icon from '../components/Icon.astro';
 import Faq from '../components/Faq.astro';
+import Search from '../components/Search.astro';
 import { CLUB_EMAIL } from '../lib/club';
 import motionJs from '../scripts/motion.js?raw';
 import lightboxJs from '../scripts/lightbox.js?raw';
@@ -34,7 +35,8 @@ const cta = await mainCta();
 const joinOpen = (await getCollection('membership')).some((t) => t.data.code === 'STD' && t.data.open);
 const path = Astro.url.pathname;
 const siteName = 'نادي التمويل والاستثمار';
-const fullTitle = title ? `${title} | ${siteName}` : siteName;
+// الرئيسية بلا title: اسم النادي ومعه الجامعة، لأن العنوان هو الظاهر في نتيجة البحث وعند مشاركة الرابط
+const fullTitle = title ? `${title} | ${siteName}` : `${siteName} بجامعة الملك عبدالعزيز`;
 
 // الأقسام اللي ما فيها محتوى ما تظهر في القائمة. أول ما ينضاف خبر أو فعالية يظهر قسمها تلقائيًا.
 const [news, events, articles] = await Promise.all([getCollection('news'), getCollection('events'), getCollection('articles')]);
@@ -48,10 +50,12 @@ const social = [
   { l: 'لينكدإن', u: settings?.social.linkedin },
 ].filter((s) => s.u);
 // نصوص القالب. النسخة الإنجليزية تتولد منها بعد البناء (scripts/make-en.mjs)
-const T = { aff: 'جامعة الملك عبدالعزيز، عمادة شؤون الطلاب', dark: 'الوضع الداكن', light: 'الوضع الفاتح', join: 'انضم للنادي', menu: 'القائمة', skip: 'انتقل إلى المحتوى', navLabel: 'أقسام الموقع', home: 'نادي التمويل والاستثمار، الصفحة الرئيسية' };
+const T = { aff: 'جامعة الملك عبدالعزيز، عمادة شؤون الطلاب', dark: 'الوضع الداكن', light: 'الوضع الفاتح', join: 'انضم للنادي', menu: 'القائمة', search: 'ابحث في الموقع', skip: 'انتقل إلى المحتوى', navLabel: 'أقسام الموقع', home: 'نادي التمويل والاستثمار، الصفحة الرئيسية' };
 // الفاتح والداكن: زر في الرأس وزر في القائمة (luxe.css وluxe-ideas.js). الفاتح هو تصميم ربى الأصلي، والداكن نفس المشاهد بألوان داكنة.
 // قائمة «فخم» مختصرة بطلب ربى: الفريق داخل «من نحن»، والأخبار مع الفعاليات، و«المعرفة» اسمها «الأبحاث». نفس القائمة في التذييل.
 // «مجلس الخبراء» و«شبكة الخريجين» تحت «الفريق» (عبدالرحمن، 31 ديسمبر)، ولمن يتابع الصفحتين أن يشيلهما.
+// محتوى القسمين بالعربي، فالقائمة الإنجليزية تقولها قبل الضغط: Research (Arabic) (حازم، 31 ديسمبر). الخانة فاضية في العربية، ونصها يضيفه make-en من data-en
+const inArabic = (t: string) => t === 'knowledge' || t === 'newsletter';
 const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   { t: '', l: 'الرئيسية' },
   { t: 'about', l: 'من نحن', sub: [{ t: 'team', l: 'الفريق' }, { t: 'experts', l: 'مجلس الخبراء' }, { t: 'alumni', l: 'شبكة الخريجين' }] },
@@ -69,11 +73,12 @@ const clean = path.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').replace(/^in
 const abs = (file: string) => new URL(file.replace(/^\/+/, ''), Astro.site).href;
 const canonical = live && !noindex ? abs(clean) : null;
 // الصفحات التي لها نسخة إنجليزية. نفس القاعدة في scripts/make-en.mjs.
-const enUrl = canonical && !/^(behind|requests)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
+const enUrl = canonical && !/^(behind|requests|certificates)(\/|$)/.test(clean) ? abs(clean ? `en/${clean}` : 'en') : null;
 // صورة المشاركة في واتساب وغيره: صورة يرفعها المحرر للعدد أو الفعالية إن وُجدت، وإلا صورة تُولَّد لكل صفحة وقت البناء
 // (scripts/make-share.mjs) فيها عنوان الصفحة وخط النادي الصاعد.
 const shareFile = image || `images/share/${(clean || 'index').replace(/\//g, '-')}.jpg`;
-const shareUrl = live ? abs(shareFile) : asset(shareFile, path);
+// رابطها كامل دائمًا (بعنوان الموقع الحالي من astro.config.mjs قبل الدومين)، لأن واتساب وX لا يقرآن الرابط النسبي. والفهرسة لا تتأثر: تتبع SITE_URL وحده.
+const shareUrl = abs(shareFile);
 // بيانات منظّمة لقوقل (بعد ربط الدومين فقط): النادي، الموقع، هذه الصفحة ومسارها، وما تضيفه الصفحة نفسها (فعالية أو مقال).
 const root = abs(''), orgId = `${root}#org`, siteId = `${root}#website`;
 const sections: Record<string, string> = { events: 'البرامج والأخبار', knowledge: 'الأبحاث', newsletter: 'النشرة الأسبوعية' };
@@ -155,13 +160,14 @@ const fontCss = `
             <ul>
               {luxeNav.map((n) => (
                 <li class:list={[n.sub && n.sub.length > 0 && 'has']}>
-                  <a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}>{n.l}</a>
+                  <a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}>{n.l}{inArabic(n.t) && <small class="in-ar" data-en=" (Arabic)"></small>}</a>
                   {n.sub && n.sub.length > 0 && <ul class="dd">{n.sub.map((x) => <li><a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a></li>)}</ul>}
                 </li>
               ))}
             </ul>
           </nav>
           <div class="lx-act">
+            <button class="srch-b" type="button" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" data-srch-open hidden><Icon name="search" /><span class="vh">{T.search}</span></button>
             <button class="lx-mode" type="button" data-dark={T.dark} data-light={T.light} hidden><Icon name="moon" class="i-moon" /><Icon name="sun" class="i-sun" /><span class="mode-l">{T.dark}</span></button>
             <a class="lang" href={page('en', path)} lang="en" hreflang="en" data-short aria-label="English">EN</a>
             {cta
@@ -171,9 +177,11 @@ const fontCss = `
           </div>
         </header>
         <div class="lx-nav" id="lx-nav" role="dialog" aria-modal="true" aria-label={T.navLabel} hidden>
+          {/* الجوال: البحث أول القائمة، لأن الرأس بلا زر بحث تحت 720 */}
+          <button class="srch-m" type="button" aria-haspopup="dialog" data-srch-open hidden><Icon name="search" /><span>{T.search}</span></button>
           <nav aria-label={T.navLabel}>
             <ol>
-              {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
+              {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}{inArabic(n.t) && <small class="in-ar" data-en=" (Arabic)"></small>}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
             </ol>
           </nav>
           <div class="lx-nav-foot">
@@ -208,6 +216,8 @@ const fontCss = `
           <div class="foot-end">
             <img class="lg-c" src={asset('brand/club_stacked_color.png', path)} alt="" width="560" height="363" sizes="130px" loading="lazy" />
             <img class="alt" src={asset('brand/club_stacked_white.png', path)} alt="" width="560" height="365" sizes="130px" loading="lazy" />
+            {/* رابط واحد صغير، خارج القائمة: من وصلته شهادة يتحقق منها من أي صفحة (حازم، 1 يناير). يظهر لما تتفعّل certificatesOpen في إعدادات الموقع */}
+            {settings?.certificatesOpen && <a class="foot-v" href={page('verify', path)} aria-current={isCurrent('verify', path) ? 'page' : undefined}>التحقق من الشهادة</a>}
           </div>
         </div>
       </footer>
@@ -235,9 +245,11 @@ const fontCss = `
           requestAnimationFrame(function () { t.textContent = msg; t.classList.add('on'); });
           window.ficToast._t = setTimeout(function () { t.classList.remove('on'); }, 3200);
         };
+        // أندرويد ما يفتح رابط الاشتراك في التقويم (webcal)، فيظهر له «حمّل المواعيد» وحده بجملته، بلا وعد بالتحديث التلقائي
+        if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('[data-cal-sub]').forEach(function (e) { e.style.display = 'none'; });
         // ملف التقويم (.ics): نقول للزائر وش يسوي فيه بعد ما ينزل
         document.addEventListener('click', function (e) {
-          var a = e.target.closest && e.target.closest('a[href$=".ics"]');
+          var a = e.target.closest && e.target.closest('a[href$=".ics"]:not([href^="webcal:"])');
           if (a) window.ficToast(document.documentElement.lang === 'en' ? 'Calendar file downloaded. Open it to add the event.' : 'تم تنزيل ملف التقويم. افتحه لإضافة الموعد إلى تقويمك');
         });
       </script>
@@ -251,6 +263,7 @@ const fontCss = `
           <a href={page('newsletter', path)} aria-current={isCurrent('newsletter', path) ? 'page' : undefined}><Icon name="doc" /><span>النشرة</span></a>
           <a href={page('membership', path)} aria-current={isCurrent('membership', path) ? 'page' : undefined}><Icon name="users" /><span>العضويات</span></a>
         </nav>
+      <Search />
       {/* هيكل التحميل: يظهر لو ضغط الزائر رابطًا وتأخرت الصفحة (src/scripts/shell.js) */}
       <div class="skel" aria-hidden="true" hidden><div class="skel-in"><i class="s-h"></i><i class="s-l"></i>{[0, 1, 2].map(() => <div class="s-c"><i class="s-o"></i><i class="s-a"></i><i class="s-b"></i><i class="s-b w"></i></div>)}</div></div>
       <script is:inline set:html={fromJs}></script>

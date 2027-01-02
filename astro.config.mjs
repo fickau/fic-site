@@ -10,13 +10,14 @@ import sitemap from '@astrojs/sitemap';
 const withCms = process.env.ASTRO_ENABLE_KEYSTATIC === 'true';
 
 export default defineConfig({
-  // يتغيّر بعد شراء الدومين. منه تُحسب الروابط الأساسية وخريطة الموقع.
-  site: process.env.SITE_URL || 'https://fic.example',
+  // عنوان الموقع الحالي، ويتبدّل لحاله بالدومين بعد ضبط SITE_URL. منه تُحسب الروابط الكاملة: rss.xml وllms.txt والاشتراك في التقويم.
+  // هذا العنوان وحده ما يفتح الموقع لقوقل: الفهرسة (noindex وrobots.txt وخريطة الموقع) تتبع SITE_URL فقط.
+  site: process.env.SITE_URL || 'https://fic-kau.fin-inv-clubkau.workers.dev',
   output: 'static',
   outDir: process.env.DIST_DIR || 'dist',
   build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [
     ...(withCms ? [react(), markdoc(), keystatic()] : []),
-    ...(process.env.SITE_URL ? [sitemap({ filter: (page) => !/\/(404|requests)(\.html)?\/?$/.test(page) })] : []),
+    ...(process.env.SITE_URL ? [sitemap({ filter: (page) => !/\/(404|requests|certificates)(\.html)?\/?$/.test(page) })] : []),
   ],
 });

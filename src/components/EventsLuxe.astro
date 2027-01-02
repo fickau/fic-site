@@ -10,6 +10,7 @@ import Spotlight from './Spotlight.astro';
 import Dated from './Dated.astro';
 import { loadEvents, type EventItem } from '../lib/events';
 import { asset, page } from '../lib/url';
+import { calFeed } from '../lib/cal';
 import { evDate, arDate, iso, todayRiyadh } from '../lib/format';
 const path = Astro.url.pathname;
 const all = await loadEvents();
@@ -36,8 +37,7 @@ const groups = [
   { id: 'initiatives', h: 'المبادرات', l: past.filter((e) => !e.feature && e.kind === 'initiative') },
   { id: 'visits', h: 'الزيارات', l: past.filter((e) => !e.feature && e.kind === 'visit') },
 ].filter((g) => g.l.length > 0);
-const live = Boolean(process.env.SITE_URL);
-const feed = live ? new URL('events.ics', Astro.site).href.replace(/^https?:/, 'webcal:') : asset('events.ics', path);
+const feed = calFeed(Astro.site);
 const day = (d: Date) => String(d.getUTCDate());
 const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
 ---
@@ -104,7 +104,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
             <li data-lx-rv data-clip-host data-date={+e.date >= t ? iso(e.date) : undefined}>
               <div class:list={['im', { no: !e.image }]}>
                 {e.image ? <img src={asset(e.image, path)} alt="" width="800" height="450" loading="lazy" /> : <img class="mk" src={asset('brand/arrow_mark_color.png', path)} alt="" width="256" height="147" loading="lazy" />}
-                {e.image && e.clip && <video class="clip" data-clip={asset(e.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
+                {e.image && e.clip && <video class="clip" data-clip={asset(e.clipSm!, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
               </div>
               <div class="tx">
                 {/* نفس حقول بطاقة الفعالية في باقي الأشكال: الحالة، التاريخ مع الوقت، المكان، الضيف، الحضور */}
@@ -130,8 +130,8 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
 
   <section class="lx-feed" aria-label="تقويم النادي والأخبار" data-lx-tone="dark">
     <div class="lx-wrap">
-      <p>{upcoming.length === 0 && <strong>لا توجد فعاليات قادمة معلنة حاليًا. </strong>}اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا.</p>
-      <p class="a"><a class="lx-more" href={feed}>اشترك في تقويم النادي</a>{xUrl && <a class="lx-more" href={xUrl} rel="noopener">تابع النادي على X</a>}<a class="lx-more" href={page('news', path)}>أخبار النادي</a><a class="lx-more" href={page('albums', path)}>كل الألبومات</a></p>
+      <p>{upcoming.length === 0 && <strong>لا توجد فعاليات قادمة معلنة حاليًا. </strong>}<span data-cal-sub>اشترك في تقويم النادي مرة واحدة، وستظهر كل فعالية جديدة في تقويم جوالك تلقائيًا. </span><span>ملف المواعيد يضيف الفعاليات المعلنة إلى تقويمك مرة واحدة، ولا يتحدّث تلقائيًا.</span></p>
+      <p class="a"><a class="lx-more" href={feed} data-cal-sub>اشترك في تقويم النادي</a><a class="lx-more" href={asset('events.ics', path)}>حمّل المواعيد</a>{xUrl && <a class="lx-more" href={xUrl} rel="noopener">تابع النادي على X</a>}<a class="lx-more" href={page('news', path)}>أخبار النادي</a><a class="lx-more" href={page('albums', path)}>كل الألبومات</a></p>
     </div>
   </section>
   <Dated />

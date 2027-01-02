@@ -4,6 +4,7 @@
 import type { CollectionEntry } from 'astro:content';
 import ShareBar from './ShareBar.astro';
 import Reader from './Reader.astro';
+import Also from './Also.astro';
 import { arDate } from '../lib/format';
 interface Props { n: CollectionEntry<'newsletter'>['data'] }
 const { n } = Astro.props;
@@ -78,5 +79,6 @@ const arrow = (t: string) => (t === 'up' ? '▲ ' : t === 'down' ? '▼ ' : '');
     )}
     <ShareBar noun="النشرة" title={n.title} to={`newsletter/${n.issue}`} />
     <p class="note">النشرة محتوى تعليمي وتوعوي من نادٍ طلابي، وليست توصية أو مشورة استثمارية. الأرقام كما وردت فيها بتاريخ {arDate(n.date)}.</p>
+    <Also links={[{ t: 'knowledge', l: 'الأبحاث' }, { t: 'quiz', l: 'أين أنت على الخط؟' }]} />
   </div>
 </section>

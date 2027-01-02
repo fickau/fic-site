@@ -1,37 +1,55 @@
-// فهرس البحث داخل الموقع (من مكوّن Command في shadcn/ui، اقتراح رسيل). يُبنى وقت البناء من محتوى النادي نفسه،
-// فأي فعالية أو عدد أو مقال جديد يدخل البحث تلقائيًا. الرابط (u) مسار من جذر الموقع بلا امتداد، والصفحة تكمّله.
+// فهرس البحث (src/pages/search.json.ts): يُحسب وقت البناء من محتوى الموقع نفسه، فأي لقاء أو خبر أو بحث أو عدد أو اسم جديد يدخل البحث وحده.
+// هنا المحتوى فقط. الصفحات والنسخة الإنجليزية (search-en.json) يضيفها scripts/make-en.mjs بعد البناء.
 import { getCollection, getEntry } from 'astro:content';
-import { evDate } from './format';
+import { anchor } from './anchor';
+import { arDate, evDate } from './format';
+import { KINDS } from './kinds';
+import { roster } from './members';
+import { page } from './url';
 
-export type Hit = { k: string; t: string; d: string; u: string };
-const cut = (s = '', n = 110) => (s.length > n ? s.slice(0, n - 1).trim() + '…' : s);
+/** k رقم النوع في kinds. d أجزاء السطر الموضّح. u الرابط من مكان ملف الفهرس (ويبدأ بـ# لمكان في نفس الصفحة). x كلمات يُبحث فيها ولا تظهر. h اسم شخص. s صفحة مقترحة */
+export interface Hit { k: number; t: string; d?: string[]; u: string; x?: string[]; h?: 1; s?: 1 }
+/** كل نوع: اسمه، وسطر موضّح لمن ليس له سطر */
+export interface SearchIndex { kinds: [string, string?][]; items: Hit[] }
 
-export async function searchIndex(): Promise<Hit[]> {
-  const out: Hit[] = [
-    { k: 'صفحة', t: 'الرئيسية', d: 'نادي التمويل والاستثمار بجامعة الملك عبدالعزيز', u: '' },
-    { k: 'صفحة', t: 'من نحن', d: 'الرؤية والرسالة والقيم والأهداف', u: 'about' },
-    { k: 'صفحة', t: 'العضويات', d: 'مسارات العضوية، وطريقة التقديم في كل مسار', u: 'membership' },
-    { k: 'صفحة', t: 'البرامج والأخبار', d: 'الفعاليات القادمة والسابقة، وإضافتها إلى تقويمك', u: 'events' },
-    { k: 'صفحة', t: 'فريق النادي', d: 'الهيكلة الإدارية وأسماء الفريق', u: 'team' },
-    { k: 'صفحة', t: 'الأبحاث', d: 'أبحاث وتقارير ومقالات النادي', u: 'knowledge' },
-    { k: 'صفحة', t: 'النشرة', d: 'قراءة أسبوعية للأسواق', u: 'newsletter' },
-    { k: 'صفحة', t: 'التواصل والشراكات', d: 'حسابات النادي، وأنواع الشراكة وخطواتها', u: 'contact' },
-    { k: 'صفحة', t: 'اختبار المستثمر', d: 'أسئلة قصيرة تعرف منها أين أنت في رحلة الاستثمار', u: 'quiz' },
-    { k: 'صفحة', t: 'كم ينمو ريالك؟', d: 'حاسبة الادخار والنمو في الرئيسية', u: '#calc' },
-  ];
-  const a = (await getEntry('about', 'index'))?.data;
-  if (a) {
-    out.push({ k: 'من نحن', t: 'رؤية النادي', d: cut(a.vision), u: 'about#vision' }, { k: 'من نحن', t: 'رسالة النادي', d: cut(a.mission), u: 'about#mission' });
-    if (a.goals.length) out.push({ k: 'من نحن', t: 'أهداف النادي', d: cut(a.goals.join('، ')), u: 'about#goals' });
-    if (a.strategy?.pillars?.length) out.push({ k: 'من نحن', t: `استراتيجية ${a.strategy.period}`, d: cut(a.strategy.intro || ''), u: 'about#strategy' });
-    a.fields.forEach((x) => out.push({ k: 'مجال', t: x.title, d: cut(x.body), u: 'about#fields' }));
-    a.channels.forEach((x) => out.push({ k: 'قناة تنفيذ', t: x.title, d: cut(x.body), u: 'about#channels' }));
-    a.faq.forEach((x) => out.push({ k: 'سؤال شائع', t: x.q, d: cut(x.a), u: '#faq' }));
-  }
-  (await getCollection('membership')).sort((x, y) => x.data.order - y.data.order).forEach((e) => out.push({ k: 'عضوية', t: e.data.name, d: cut(e.data.audience), u: `membership#track-${e.data.code}` }));
-  (await getCollection('events')).sort((x, y) => +y.data.date - +x.data.date).forEach((e) => out.push({ k: 'فعالية', t: e.data.title, d: cut(`${evDate(e.data)}${e.data.speaker ? '، ' + e.data.speaker : ''}. ${e.data.summary}`), u: `events/${e.id}` }));
-  (await getCollection('articles')).forEach((e) => out.push({ k: e.data.kind, t: e.data.title, d: cut(e.data.summary), u: `knowledge/${e.id}` }));
-  (await getCollection('newsletter')).forEach((e) => out.push({ k: 'النشرة', t: e.data.title, d: cut(e.data.summary), u: `newsletter/${e.id}` }));
-  (await getCollection('team')).forEach((e) => e.data.members.forEach((m) => out.push({ k: 'الفريق', t: m.name, d: `${m.role}، ${e.data.unit}`, u: 'team' })));
-  return out;
+const plain = (md = '') => md.replace(/[#*_>`|\[\]()]/g, ' ').replace(/\s+/g, ' ').trim();
+const words = (...s: (string | null | undefined)[]) => { const l = s.filter((x): x is string => !!x); return l.length ? l : undefined; };
+
+export async function searchIndex(): Promise<SearchIndex> {
+  const kinds: SearchIndex['kinds'] = [['صفحة']], items: Hit[] = [];
+  const kind = (label: string, line?: string) => { let i = kinds.findIndex((x) => x[0] === label); if (i < 0) i = kinds.push(line ? [label, line] : [label]) - 1; return i; };
+  const add = (label: string, t: string, d: (string | undefined)[], u: string, x?: string[]) => items.push({ k: kind(label), t, d: d.filter(Boolean) as string[], u: u[0] === '#' ? u : page(u.split('#')[0], '/') + (u.includes('#') ? '#' + u.split('#')[1] : ''), x });
+  const newest = (a: { data: { date: Date } }, b: { data: { date: Date } }) => +b.data.date - +a.data.date;
+
+  for (const { id, data: e } of (await getCollection('events')).sort(newest))
+    add(e.feature && !e.series ? 'فعالية' : KINDS.find((k) => k.key === e.kind)!.one, e.title, [evDate(e), e.summary], `events/${id}`, words(e.speaker, e.place, e.series, e.seriesAbout));
+  for (const { id, data: n } of (await getCollection('news')).sort(newest)) add('خبر', n.title, [arDate(n.date), n.summary], `news#n-${id}`);
+  for (const { id, data: a } of (await getCollection('articles')).sort(newest))
+    add(a.kind, a.title, [a.summary], `knowledge/${id}`, words(a.author, ...[...a.authors, ...a.supervisors].map((p) => p.name), a.typeLine, plain(a.body).slice(0, 500)));
+  for (const { data: n } of (await getCollection('newsletter')).sort(newest))
+    add('النشرة', n.title, [arDate(n.date), n.summary], `newsletter/${n.issue}`, words(...n.sections.flatMap((s) => [s.heading, ...s.items.map((i) => i.title)]), ...n.tables.map((t) => t.heading)));
+
+  const a = (await getEntry('about', 'index'))!.data;
+  a.faq.forEach((x, i) => add('سؤال شائع', x.q, [x.a], `#faq-${i + 1}`));
+  for (const { data: m } of (await getCollection('membership')).sort((x, y) => x.data.order - y.data.order)) add('عضوية', m.name, [m.audience], `membership#track-${m.code}`);
+  add('من نحن', 'الرؤية', [a.vision], 'about#vision');
+  add('من نحن', 'الرسالة', [a.mission], 'about#vision');
+  if (a.goals.length) add('من نحن', 'الأهداف', a.goals.slice(0, 2), 'about#goals', words(...a.goals.slice(2)));
+  if (a.values.length) add('من نحن', 'القيم', a.values.map((v) => v.title), 'about#values', words(...a.values.map((v) => v.body)));
+  if (a.story && a.storyTitle) add('من نحن', a.storyTitle, [a.storySub], 'about#intro', words(a.storyBy));
+
+  // كلمة ولي العهد في الرئيسية. نصها يُبحث فيه بأجزائه حول العبارة المميزة (كما تُعرض وتُترجم في Leader.astro)
+  const l = a.leader;
+  if (l) items.push({ k: kind('الرئيسية'), t: 'كلمة ولي العهد', d: [l.name], u: `${page('', '/')}#leader`, x: words(l.role, ...(l.mark ? [...l.quote.split(l.mark), l.mark] : [l.quote]).map((s) => s.trim())) });
+
+  // الأشخاص: نفس قائمة صفحة الفريق (src/lib/members.ts)، الأسماء والمناصب المنشورة فيها فقط
+  const person = (k: number, t: string, d: (string | undefined)[], u: string) => items.push({ k, t, d: d.some(Boolean) ? (d.filter(Boolean) as string[]) : undefined, u, h: 1 });
+  const { lead, heads, rest } = await roster(), team = page('team', '/');
+  for (const p of lead) person(kind('قيادة النادي'), p.name, [p.role], `${team}#${anchor('p', p.name)}`);
+  for (const p of heads) person(kind('قادة الأقسام واللجان'), p.name, (p.role ?? '').split('، '), `${team}#${anchor('p', p.name)}`);
+  for (const { data: b } of (await getCollection('boards')).sort((x, y) => x.data.order - y.data.order))
+    for (const p of b.members) person(kind(b.title), p.name, [p.role, p.bio], `${page(b.code === 'EXP' ? 'experts' : 'alumni', '/')}#${anchor('p', p.name)}`);
+  const member = kind('أعضاء النادي', 'الاسم بين أعضاء النادي في صفحة الفريق');
+  for (const p of rest) if (!p.kind) person(member, p.name, [], `${team}#${anchor('m', p.name)}`);
+  return { kinds, items };
 }

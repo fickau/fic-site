@@ -61,6 +61,7 @@ const apply = (t: (typeof tracks)[number]) => t.open ? (t.formUrl ?? (t.code ===
     <div class="lx-wrap">
       <h2 class="lx-kc" id="lx-m2">للخريجين والخبراء</h2>
       <p class="lx-blead">مساران منفصلان عن العضوية الأساسية.</p>
+      <p class="lx-tap">اضغط على البطاقة لقراءة تفاصيل العضوية.</p>
       <ul class="lx-mcs pair">
         {others.map((t) => (
           <li id={`track-${t.code}`} data-lx-rv>
@@ -80,10 +81,11 @@ const apply = (t: (typeof tracks)[number]) => t.open ? (t.formUrl ?? (t.code ===
               {apply(t) && <p class="lks"><a href={apply(t)} rel="noopener">قدّم على {t.name}</a></p>}
             </div>
             </div>
+            {/* زر التقديم ظاهر تحت البطاقة: كان داخلها فقط، فالزائر ما يعرف إن التقديم مفتوح. شكل البطاقة ما يتغيّر */}
+            {apply(t) && <p class="lx-ap"><a class="btn dark" href={apply(t)} rel="noopener">قدّم على {t.name}</a></p>}
           </li>
         ))}
       </ul>
-      <p class="lx-tap">اضغط على البطاقة لقراءة تفاصيل العضوية.</p>
     </div>
   </section>
   <FlipLuxe label="تعريف العضوية" />

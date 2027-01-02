@@ -4,6 +4,8 @@
 // feature: أول صورة بحجم أكبر ومعها أربع صور (للرئيسية). بدونها: شبكة متساوية بكل الصور.
 // لو للصورة مقطع قصير (clip) يشتغل لما يأشّر الزائر عليها (src/scripts/clips.js).
 // الضغط على الصورة يكبّرها (src/scripts/lightbox.js)، ولو الصورة مربوطة بفعالية يظهر زر «صفحة الفعالية».
+// طلب حازم (31 ديسمبر، 12:12): في «من نحن» الضغط على لقاء له مقطع يشغّل مقطعه، واللقاء بلا مقطع تنفتح صورته.
+// في ألبوم الفعالية (event) المقطع شغّال فوق الألبوم، فالضغط هناك يكبّر الصورة.
 // طلب عبدالرحمن (26 ديسمبر): لكل صورة إطار يفصلها عن جاراتها، وشريط عليه اسم اللقاء فقط بلا تاريخ ولا تفاصيل.
 // الإطار خط رفيع داخل الصورة، واللوحة التي عليها الاسم تقطع ضلعه السفلي. الوصف الكامل يبقى في التكبير وللقارئ الآلي.
 // في ألبوم الفعالية (event) الاسم واحد لكل الصور، فتبقى اللوحة بوصف الصورة نفسه.
@@ -17,6 +19,8 @@ const list = feature ? all.slice(0, 5) : all;
 const events = await getCollection('events');
 const eventIds = new Set(events.map((e) => e.id));
 const titles = new Map(events.map((e) => [e.id, e.data.title]));
+const clips = new Map(events.map((e) => [e.id, e.data.clip]));
+const clipOf = (p: (typeof all)[number]) => (event ? undefined : p.clip ?? (p.event && clips.get(p.event)));
 const nameOf = (p: (typeof all)[number]) => (!event && p.event && titles.get(p.event)) || p.caption;
 ---
 {list.length > 0 && (<>
@@ -27,7 +31,7 @@ const nameOf = (p: (typeof all)[number]) => (!event && p.event && titles.get(p.e
           <img src={asset(p.image, path)} alt="" width="800" height="450" loading="lazy" />
           {p.clip && <video class="clip" data-clip={asset(p.clip, path)} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>}
           <figcaption><span>{nameOf(p)}</span></figcaption>
-          <a class="open" href={asset(p.image, path)} data-lb="photos" data-cap={p.caption} data-more={p.event && eventIds.has(p.event) ? page(`events/${p.event}`, path) : undefined} aria-label={`كبّر الصورة: ${p.caption}`}>
+          <a class="open" href={asset(p.image, path)} data-lb="photos" data-cap={p.caption} data-clip={clipOf(p) ? asset(clipOf(p)!, path) : undefined} data-clip-of={clipOf(p) && !p.clip ? '' : undefined} data-more={p.event && eventIds.has(p.event) ? page(`events/${p.event}`, path) : undefined} aria-label={`${clipOf(p) ? 'شاهد مقطع اللقاء' : 'كبّر الصورة'}: ${p.caption}`}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
           </a>
         </figure>

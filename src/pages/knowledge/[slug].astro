@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import ShareBar from '../../components/ShareBar.astro';
 import Reader from '../../components/Reader.astro';
+import Also from '../../components/Also.astro';
 import { getCollection } from 'astro:content';
 import { arDate, minutesRead } from '../../lib/format';
 import { articleLd } from '../../lib/seo';
@@ -12,12 +13,16 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const { a } = Astro.props;
 const path = Astro.url.pathname;
+// الخطوة التالية: أحدث بحث غير هذا، ثم القائمة
+const next = (await getCollection('articles')).filter((e) => e.id !== slug).sort((x, y) => +y.data.date - +x.data.date)[0];
 // نص المقال: كل سطر فاضي يفصل فقرة، والسطر اللي يبدأ بـ ## عنوان فرعي.
 const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filter(Boolean);
 ---
 <Base progress title={a.title} description={a.summary} type="article" kicker={a.kind} shareLine={`${a.author ? a.author + '، ' : ''}${arDate(a.date)}`} ld={[articleLd(a)]}>
   <PageHead text={a.title} stretched={a.title} parent={{ l: 'الأبحاث', t: 'knowledge' }}>
     <p>{a.kind}{a.author ? `، ${a.author}` : ''}، {arDate(a.date)}{a.readingMinutes ? `، ${minutesRead(a.readingMinutes)}` : ''}</p>
+    {/* خلاصة البحث بسطر واحد، وكاملة تحت الصفحات. على الشاشات العريضة الخلاصة بجنب أول صفحة فلا تتكرر هنا */}
+    <p class="kn-sum">{a.summary}</p>
   </PageHead>
   {/* القارئ أولًا: من يأتي من رابط في وسائل التواصل يرى الصفحة الأولى مباشرة، والملخص وما بعده تحته (وبجنبه على الشاشات العريضة) */}
   <section class="band rd-band">
@@ -25,7 +30,7 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
       {a.pdf && <Reader pdf={a.pdf} folder={`files/articles/${slug}/pages`} name={`${a.kind} ${a.title}`} vt={`rd-${slug}`} />}
       <div class="rd-aside">
       <p class="lead">{a.summary}</p>
-      <div class="article" data-ar="note">
+      <div class="article">
         {blocks.map((b: string) => b.startsWith('## ') ? <h2 class="h3">{b.slice(3)}</h2> : <p>{b}</p>)}
       </div>
       {(a.authors.length > 0 || a.supervisors.length > 0) && (
@@ -50,7 +55,14 @@ const blocks = (a.body ?? '').split(/\n\s*\n/).map((b: string) => b.trim()).filt
       )}
       <ShareBar noun="الصفحة" title={a.title} />
       <p class="note">هذا المحتوى تعليمي وتوعوي من نادٍ طلابي، وليس توصية أو مشورة استثمارية.</p>
+      <Also links={[...(next ? [{ t: `knowledge/${next.id}`, l: next.data.title }] : []), { t: 'knowledge', l: 'كل الأبحاث' }]} />
       </div>
     </div>
   </section>
 </Base>
+<style>
+  /* سطر واحد فقط، حتى تبقى أول صفحة من البحث في أول شاشة على الجوال */
+  .kn-sum { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  @media (max-width: 600px) { :global(html[lang] main:has(.rd) .pagehead) .kn-sum { font-size: .85rem; } }
+  @media (min-width: 1100px) { .kn-sum { display: none; } }
+</style>
