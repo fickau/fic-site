@@ -178,10 +178,13 @@ export function present() {
   // رأس الموقع ثابت فوق: الشريحة تبدأ تحته
   const room = () => Math.max(0, ...[...L.doc.querySelectorAll('.lx-head,.lx-jump')].filter((e) => /fixed|sticky/.test(L.win.getComputedStyle(e).position)).map((e) => e.offsetHeight + (parseFloat(L.win.getComputedStyle(e).top) || 0)));
   const topOf = (e, p) => Math.max(0, Math.round(e.getBoundingClientRect().top + L.win.scrollY - p));
+  // النزول الناعم حق المتصفح يوقف لو انفتحت صورة في نصه، فنحرّكه بأنفسنا. ولمسته هو توقفه
+  let run = 0; const glide = (to) => { const my = ++run, from = L.win.scrollY, t0 = performance.now(), f = () => { if (my !== run || !on1) return; const k = calm() ? 1 : Math.min(1, (performance.now() - t0) / 420); L.win.scrollTo(0, from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); }; f(); };
+  for (const k of ['wheel', 'touchstart']) L.win.addEventListener(k, () => { run++; }, { ...sig, passive: true });
   // شريحة أطول من الشاشة: ينزل فيها لين آخرها، وبعدها الجاية. فما يفوته شي
   const step = (d) => {
     const P = room(), y = L.win.scrollY, V = L.win.innerHeight, all = [...list, last].filter((e) => e?.offsetHeight).map((e) => topOf(e, P)), end = L.doc.documentElement.scrollHeight - V; if (d > 0 && y >= end - 4) return toast('خلصت الشرائح.', { label: 'خروج', run: () => leave() });
-    const next = d > 0 ? all.find((t) => t > y + 8) ?? end : all.findLast((t) => t < y - 8) ?? 0, far = d > 0 ? next + P - V : y - (V - P) * 0.85; L.win.scrollTo({ top: d > 0 ? Math.min(end, far > y + 60 ? Math.min(far, y + (V - P) * 0.85) : next) : Math.max(next, far), behavior: calm() ? 'auto' : 'smooth' });
+    const next = d > 0 ? all.find((t) => t > y + 8) ?? end : all.findLast((t) => t < y - 8) ?? 0, far = d > 0 ? next + P - V : y - (V - P) * 0.85; glide(d > 0 ? Math.min(end, far > y + 60 ? Math.min(far, y + (V - P) * 0.85) : next) : Math.max(next, far));
   };
   const keys = (e) => { const d = { ArrowLeft: 1, ArrowDown: 1, PageDown: 1, ' ': 1, Enter: 1, ArrowRight: -1, ArrowUp: -1, PageUp: -1 }[e.key]; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return leave(); } if (!d || e.target.closest?.('input,textarea,select,.st-exit,.st-toast')) return; e.preventDefault(); e.stopImmediatePropagation(); step(d); };
   addEventListener('keydown', keys, sig); L.win.addEventListener('keydown', keys, sig); L.win.addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (a && !/^#/.test(a.getAttribute('href'))) e.preventDefault(); }, sig);
