@@ -9,6 +9,7 @@ import { parse, parseDocument, stringify, Document, Scalar, isMap, isSeq, isScal
 import sharp from 'sharp';
 import { norm, words, unstretch, hash, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
 import { DEPTS, canPage, canFile, deptOfPage } from '../src/lib/studio-depts.js';
+import { kindOf, wrong, clean as cleanStyle, merge } from '../src/lib/studio-style.js';
 import { enKey, enBack, enFits, normEn, AR } from '../src/lib/en-key.js';
 import { CONTENT, PAGES_JSON, loadContent, readPages, FIXED, isImage, schemas, limits, limitKey, sitePages } from './studio-lib.mjs';
 
@@ -146,6 +147,12 @@ export async function apply(batch, imgDir) {
     const a = parseAid(e.aid) ?? (typeof e.aid === 'string' && /^(b:\*:foot|p:\*)$/.test(e.aid) ? { k: e.aid[0] === 'b' ? 'block' : 'page', page: '*', block: 'foot' } : null), page = e.page; if (!a) no('aid');
     if (page === '*' ? dept !== 'all' && a.k !== 'yaml' : !canPage(dept, page) || !pages.has(page)) no('perm');
     if (a.page !== undefined && a.page !== page) no('perm');
+    if (e.t === 'style') { // شكل المكان في هالصفحة: رقعة مفتاح مفتاح، مستقلة عن كلامه
+      const kind = kindOf(e.aid); if (!kind || (page === '*' && kind !== 'text') || (a.k === 'yaml' && !canFile(dept, a.file, a.path))) no('perm'); if (a.k === 'yaml' && at(content[a.file], toPath(a.path) ?? ['']) === undefined) no('path');
+      if (e.now !== null && !cleanStyle(kind, e.now)) no('style'); const p = slot(page), cur = p.styles?.[e.aid], keys = e.now === null ? [] : Object.keys(e.now);
+      if (e.was && typeof e.was === 'object' && !wrong(kind, e.was)) for (const k of keys) if (k !== 'd' && !eq(cur?.[k] ?? null, e.was[k] ?? null)) no('changed');
+      const now = merge(cur, e.now === null ? null : cleanStyle(kind, e.now)); p.styles ??= {}; if (now) p.styles[e.aid] = now; else delete p.styles[e.aid]; if (Object.keys(p.styles).length > 3000) no('style'); return;
+    }
     if (a.k === 'yaml' && e.t !== 'pos') { if (!['text', 'link', 'image', 'field'].includes(e.t)) no('type'); await yaml(e, a); if (/^(image|wide)$/.test(a.path)) reel(a.file, content[a.file][a.path], e.now?.clip === true); return; }
     if (page === 'index' && (a.block === 'leader' && ['text', 'link', 'image', 'size', 'item'].includes(e.t))) no('perm');
     const p = slot(page);
