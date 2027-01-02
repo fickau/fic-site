@@ -297,7 +297,7 @@ export function publishSheet() {
 }
 // سؤال داخل اللوح المفتوح، وكل جواب له زر: [[النص, القيمة, رئيسي؟]]
 const ask = (s, body, opts) => new Promise((ok) => { const b = s.el.querySelector('.st-sheet-b'), foot = s.el.querySelector('.st-sheet-f'); foot.hidden = true; const end = (v) => { box.remove(); foot.hidden = false; ok(v); }, box = h('div', { class: 'st-note', role: 'group' }, body, h('div', { class: 'st-two-b' }, opts.map(([t, v, main]) => h('button', { type: 'button', class: 'st-btn' + (main ? ' main' : ''), text: t, onclick: () => end(v) })))); b.append(box); box.scrollIntoView({ block: 'nearest' }); box.querySelector('button').focus({ preventScroll: true }); });
-const hasPic = (d) => JSON.stringify(d.now ?? null).includes('"img"');
+const imgs = (v) => [...JSON.stringify(v ?? null).matchAll(/"img":"(x?[0-9a-f]{32})"/g)].map((m) => m[1]), hasPic = (d) => { const old = imgs(d.was); return imgs(d.now).some((i) => !old.includes(i)); }; // صورة جديدة، مو اللي انتشرت قبل ووافقوا عليها
 /** يشيل الصور من مسوداته ويخلي الباقي: الخبر ينزل بلا صورته، والصور اللي ما لها معنى بلا صورة تنشال */
 function noPics(ds) {
   for (const d of ds.filter(hasPic)) {
@@ -316,7 +316,7 @@ async function publish(s, page) {
       if (!go1) return true; noPics(ds); if (!(await safe())) return false; ds = mine(); pics = []; if (!ds.length) { toast('انشالت، وما باقي شي تنشره.'); return true; }
     }
   }
-  try { j = await api('publish', { ids: ds.map((d) => d.id), ...(pics.length && { consent: true }) }); } catch (e) { const d = e.status === 409 && S.drafts.find((x) => x.id === e.id); if (d) { s.close(); conflictOf(d, e); return true; } throw e; }
+  try { j = await api('publish', { ids: ds.map((d) => d.id), ...(ds.some((d) => imgs(d.now).length) && { consent: true }) }); } catch (e) { const d = e.status === 409 && S.drafts.find((x) => x.id === e.id); if (d) { s.close(); conflictOf(d, e); return true; } throw e; }
   agreed = false; await refresh(); emit('published', j); const st = j.batches?.[0]?.state, left = mineDrafts().length;
   toast((st === 'wait' ? 'وصلت لقائدك. إذا اعتمدها تنزل لحالها.' : S.demo ? 'نزل في نسخة التجربة.' : !S.canPublish ? 'انحفظت. تنزل لحالها أول ما يرجع النشر.' : 'وصل. يبان للزوار خلال 10 دقايق.') + (left ? ` وباقي ${word(left)}.` : ''));
 }
@@ -327,8 +327,8 @@ function watch() { for (const b of S.batches ?? []) { const old = states.get(b.i
 export function start() {
   addEventListener('pagehide', () => finish()); on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch); on('seo', (p) => (p && p !== S.page ? go(p).then(seo) : seo()));
   addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: editable, off: (r) => !hasBack(r), run: (r) => back(r.aid).catch((e) => toast(why(e))) });
-  addButton('bar', { id: 'swap', label: 'بدّلها', order: 21, when: (r) => isImg(r) && editable(r), run: swap });
-  addButton('bar', { id: 'pos', label: 'حرّكها', order: 22, when: (r) => isImg(r) && editable(r) && covers(r.el), run: move });
+  addButton('bar', { id: 'swap', label: 'بدّلها', order: 11, when: (r) => isImg(r) && editable(r), run: swap });
+  addButton('bar', { id: 'pos', label: 'حرّكها', order: 11.5, when: (r) => isImg(r) && editable(r) && covers(r.el), run: move });
   if (Rec) addButton('bar', { id: 'mic', label: () => (rec ? 'أسمعك…' : 'مايك'), order: 40, icon: 'mic', when: () => !!ed, run: mic });
   addButton('bar', { id: 'en', label: 'الإنجليزي', order: 50, when: (r) => r.t === 'text' && editable(r) && !r.auto && S.map.pages[r.page]?.en !== false && ar(r.base ?? ''), run: (r) => { enOpen = !lineX().querySelector('.en'); if (enOpen) { english(r); lineX().querySelector('.en .st-in').focus(); } else lineX().querySelector('.en').remove(); } });
   addButton('bar', { id: 'fields', label: (r) => ({ events: 'التاريخ والمكان', news: 'التاريخ والرابط' })[fieldsOf(r).split('/')[0]] ?? 'كل خاناتها', order: 45, when: (r) => !!fieldsOf(r), run: fields });
