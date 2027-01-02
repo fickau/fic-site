@@ -19,6 +19,9 @@ export function tips() {
   addEventListener('keydown', esc, true); draw();
 }
 
+// فوق الصفحة «المطلوب منكم»؟ يقراها أول، والتلميحات تجي لما تنطوي ويصير على الصفحة
+let later = false; const first = () => { if (document.querySelector('.st-app.needs')) later = true; else tips(); }, now = () => { if (later && !selected()) { later = false; first(); } };
+
 // ---------- كمّل من وين وقفت ----------
 function stop() { const L = currentLayer(); if (!L || !S.me) return; const r = selected(); keep.set('at', { who: S.me.id, page: S.page, y: Math.round(L.win.scrollY), aid: r?.aid ?? null, when: Date.now() }); }
 
@@ -37,9 +40,9 @@ async function five() {
 }
 
 export function start() {
-  quick(mine); quick(holes);
+  quick(mine); quick(holes); on('needs:shut', () => setTimeout(now, 500)); on('deselect', () => setTimeout(now, 500));
   addButton('more', { id: 'five', group: 'page', label: 'عندي 5 دقايق', hint: 'شي صغير واحد تخلصه الحين', order: 10, run: five });
   addButton('more', { id: 'tips', group: 'help', label: 'ورّني كيف أشتغل', hint: 'ثلاث تلميحات بس', order: 90, run: tips });
   let t = 0; on('scroll', () => { clearTimeout(t); t = setTimeout(stop, 400); }); on('page', stop); on('edited', stop); addEventListener('pagehide', stop);
-  on('open', ({ resumed, linked }) => { if (!keep.get('tips')) { if (!linked) setTimeout(tips, 500); return; } if (!resumed) return; const n = mineDrafts().length; if (resumed.y > 200 || n) toast(n ? `كمّل من وين وقفت. عندك ${n === 1 ? 'تعديل' : n === 2 ? 'تعديلين' : n <= 10 ? n + ' تعديلات' : n + ' تعديل'} ما انتشر.` : 'كمّل من وين وقفت.', resumed.aid && find(resumed.aid) ? { label: 'آخر مكان', run: () => show(resumed.aid) } : {}); });
+  on('open', ({ resumed, linked }) => { if (!keep.get('tips')) { if (!linked) setTimeout(first, 500); return; } if (!resumed) return; const n = mineDrafts().length; if (resumed.y > 200 || n) toast(n ? `كمّل من وين وقفت. عندك ${n === 1 ? 'تعديل' : n === 2 ? 'تعديلين' : n <= 10 ? n + ' تعديلات' : n + ' تعديل'} ما انتشر.` : 'كمّل من وين وقفت.', resumed.aid && find(resumed.aid) ? { label: 'آخر مكان', run: () => show(resumed.aid) } : {}); });
 }

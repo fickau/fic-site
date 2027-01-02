@@ -36,7 +36,7 @@ function placeCtx(r) {
   const parts = around(r), secs = sections(r.page, r.block), block = r.block ?? parts[0]?.block;
   return { kind: 'edit', page: r.page, aid: r.aid, block, here: parts.find((p) => p.aid === r.aid)?.n, place: `قسم «${S.map.pages[r.page]?.blocks?.find((b) => b.k === block)?.label ?? nameOf(r.page)}»`, parts, sections: secs, at: Date.now() };
 }
-const promptOf = (c) => placePrompt({ page: nameOf(c.page), place: c.place, q: S.pages[c.page]?.q, here: c.here, parts: c.parts, sections: c.sections.map((s) => s.label) });
+const promptOf = (c) => placePrompt({ page: nameOf(c.page), place: c.place, q: S.pages[c.page]?.q, here: c.here, parts: c.parts, sections: c.sections.map((s) => s.label), want: c.want });
 // آخر شي راح للـAI ينحفظ في الجهاز: الجوال ممكن يقفل صفحتنا وهو فاتح الـAI
 const sent = () => { const c = keep.get('ai'); return c && c.who === S.me.id && Date.now() - c.at < 864e5 ? c : null; };
 const remember = (c) => { keep.set('ai', { ...c, who: S.me.id, at: Date.now() }); return c; };
@@ -60,11 +60,11 @@ export function pasteBox(ctx, { onmarks } = {}) {
   box.addEventListener('paste', () => setTimeout(read, 30));
   return h('div', { class: 'st-paste' }, box, say, btn('شوفه على الصفحة', read, 'main'));
 }
-function aiSheet(r, copied) {
-  const old = sent(), same = old?.kind === 'edit' && old.page === r.page && old.block === (r.block ?? null); // رجع من الـAI والرد في الحافظة: ما ننسخ فوقه
-  let ctx = same && !copied ? old : remember(placeCtx(r)); if (!ctx.parts.length) { toast('هنا ما فيه كلام يتغيّر. اضغط على كلام في نفس القسم.'); return; }
-  const said = h('p', { class: 'st-why' }, same && !copied ? 'نسخته قبل. لو معك الرد، الصقه تحت على طول.' : 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».');
-  const again = () => { ctx = remember(placeCtx(r)); copy(promptOf(ctx)); said.textContent = 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».'; hold.replaceWith(hold = pasteBox(ctx)); };
+function aiSheet(r, copied, want) {
+  const old = sent(), same = !want && old?.kind === 'edit' && old.page === r.page && old.block === (r.block ?? null); // رجع من الـAI والرد في الحافظة: ما ننسخ فوقه
+  let ctx = same && !copied ? old : remember({ ...placeCtx(r), want }); if (!ctx.parts.length) { toast('هنا ما فيه كلام يتغيّر. اضغط على كلام في نفس القسم.'); return; }
+  const said = h('p', { class: 'st-why' }, same && !copied ? 'نسخته قبل. لو معك الرد، الصقه تحت على طول.' : want ? `انتسخ ومعه المطلوب: «${want}». افتح الـAI حقك والصقه.` : 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».');
+  const again = () => { ctx = remember({ ...placeCtx(r), want }); copy(promptOf(ctx)); said.textContent = 'انتسخ. افتح الـAI حقك والصقه، وبيسألك «وش تبي تسوي؟».'; hold.replaceWith(hold = pasteBox(ctx)); };
   let hold = pasteBox(ctx);
   const row = (p) => { const own = !!lockOf(p.aid, p.block, r.page); return h('label', { class: 'st-pin' }, h('input', { type: 'checkbox', checked: p.lock, disabled: own, onchange: (e) => { keep.set('pins', e.target.checked ? [...pins(), p.aid] : pins().filter((x) => x !== p.aid)); again(); } }), h('span', {}, p.text)); };
   sheet({ title: 'للـAI', cls: 'st-ai', body: kids(
@@ -189,6 +189,7 @@ export function start() {
   addButton('bar', { id: 'ai', label: 'للـAI', order: 20, when: (r) => r.mine && !r.item && !r.locked && r.t !== 'image' && !r.auto, run: (r) => aiSheet(r) });
   addButton('more', { id: 'seo', group: 'page', label: 'شكل الصفحة في قوقل', hint: 'العنوان والوصف اللي يشوفهم اللي يدوّر', order: 70, run: () => googleSheet() });
   addButton('more', { id: 'aifile', group: 'page', label: 'شغل كبير مع الـAI', order: 30, run: bigWork });
+  on('ai:want', ({ r, want }) => aiSheet(r, false, want)); // سطر من «المطلوب منكم» ما له مكان معروف (needs.js)
   on('ai:english', english); on('ai:google', (p) => (p && p !== S.page ? go(p).then(() => googleSheet(p)) : googleSheet())); on('place', sit); on('page', () => { drawFound(); }); on('drafts', () => drawFound());
   on('leave', () => { if (rev && !rev.moving) stop(); });
   on('open', () => { const c = sent(); if (c && c.kind !== 'check' && c.kind !== 'visit') toast('عندك رد من الـAI؟', { label: 'الصقه', run: () => sheet({ title: 'الصق رد الـAI', body: pasteBox(c) }) }); });

@@ -56,7 +56,7 @@ const mine = (u, L) => mineAid(u.aid, L.page);
 // ---------- الرسم ----------
 const lists = new Map(), drawn = new Map(); let timer = 0;
 /** علامة: { aid, id, q:'السطر', why, src, body:عنصر أو دالة, acts:[{label,kind,run(close)}], site:true لو الموقع لقاها, box:true لو يبي إطار حول المكان, face:الحرف داخلها، key وfind لو هي على بطاقة بعينها داخل قائمة } */
-export function setMarks(name, list) { lists.set(name, list.filter((m) => m?.aid)); clearTimeout(timer); timer = setTimeout(draw, 60); }
+export function setMarks(name, list) { lists.set(name, list.filter((m) => m?.aid)); clearTimeout(timer); timer = setTimeout(draw, 60); emit('marks'); }
 export const marks = () => [...lists.values()].flat();
 const keyOf = (m) => m.key ?? m.aid, at = (a) => marks().filter((m) => keyOf(m) === a), here = () => marks().filter((m) => pageOf(m.aid) === S.page);
 function draw() {
