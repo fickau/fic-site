@@ -216,7 +216,7 @@ export async function cropSheet(file, ratio, alt, done) {
     actions: [{ label: 'حطها', kind: 'main', run: async () => { let id; try { id = await upload(b, ratio, ...at); } catch (e) { toast(e.status === 413 ? 'الصورة كبيرة مرة. جرّب غيرها.' : why(e)); return false; } await done({ img: id, alt: one(inp.value) }); } }, { label: 'غيرها', run: () => { pickPhotos(([f]) => cropSheet(f, ratio, inp.value, done)); } }] });
 }
 const ratioOf = (r) => { const i = r.el, a = i.naturalWidth && i.naturalHeight ? i.naturalWidth / i.naturalHeight : i.clientWidth / i.clientHeight; return Math.min(3.8, Math.max(0.5, a || 16 / 9)); };
-function swap(r) { const ratio = ratioOf(r), alt = draftOf(r.aid, 'image')?.now?.alt ?? r.el.getAttribute('alt') ?? ''; pickPhotos(([f]) => cropSheet(f, ratio, alt, (now) => { draft({ aid: r.aid, t: 'image', at: r.at, now, was: r.base, block: r.block, page: r.page }); toast('تبدّلت الصورة.'); })); }
+function swap(r) { const ratio = ratioOf(r), alt = draftOf(r.aid, 'image')?.now?.alt ?? r.el.getAttribute('alt') ?? ''; pickPhotos(([f]) => cropSheet(f, ratio, alt, (now) => { const p = draftOf(r.aid, 'pos'); if (p) undraft(p.id); draft({ aid: r.aid, t: 'image', at: r.at, now, was: r.base, block: r.block, page: r.page }); toast('تبدّلت الصورة.'); })); }
 
 // مكان الصورة: إطار الجوال وإطار اللابتوب، كل واحد بمقاس مكانه الحقيقي
 const covers = (i) => { if (i.ownerDocument.defaultView.getComputedStyle(i).objectFit !== 'cover' || !i.naturalWidth) return false; const a = i.naturalWidth / i.naturalHeight, b = i.clientWidth / i.clientHeight; return Math.abs(a - b) / a > 0.03; };

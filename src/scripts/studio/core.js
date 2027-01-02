@@ -1,7 +1,7 @@
 // قلب صفحة الشغل («صفحاتي»): الحالة، والاتصال بالخادم، والصفحة الحقيقية داخل الإطار، ورسم المسودات فوقها، واختيار المكان.
 // ما يشتغل شي هنا وقت الاستيراد: studio.astro ينادي start(). الواجهة لباقي الملفات مشروحة في آخر تعليق كل دالة.
 import { DEPTS, SYSTEM, deptOfPage, canPage, canFile } from '../../lib/studio-depts.js';
-import { aid as A, norm, parseAid } from '../../lib/studio-aid.js';
+import { aid as A, norm, parseAid, srcKey } from '../../lib/studio-aid.js';
 import { MONTHS } from '../../lib/en-key.js';
 import { index as scan, FRAME_CSS, LOOK_CSS, showText, showImage, showPos, showLink, restore } from './page.js';
 
@@ -200,16 +200,18 @@ export function find(aid, L = layer) {
   if (p.k === 'yaml') { const up = [...L.idx.byAid.keys()].find((k) => k.startsWith(aid + '~') || k.startsWith(aid + '.') || k.startsWith(aid + '[')); if (up) return L.idx.byAid.get(up)[0].el; const card = L.doc.querySelector(`[data-sc="${CSS.escape(p.file.replace(/\.yaml$/, ''))}"]`); return card; }
   return null;
 }
+// مكان الصورة ينحفظ باسم الصورة الظاهرة، فلو تبدّلت ينحسب على الجديدة
+const shown = (aid, u) => { const v = valueFor(aid, null, 'image'); return v?.img ? 'images/studio/' + v.img : v ? srcKey(v) : u?.key ?? ''; };
 export function atOf(aid, t, u) {
   const p = parseAid(aid); if (!p) return {};
-  if (p.k === 'yaml') return { file: p.file, path: p.path, ...(p.line !== undefined && { line: p.line }), ...(t === 'pos' && { src: u?.key ?? '' }) };
-  if (t === 'image' || t === 'pos') return { src: p.src ?? u?.key };
+  if (p.k === 'yaml') return { file: p.file, path: p.path, ...(p.line !== undefined && { line: p.line }), ...(t === 'pos' && { src: shown(aid, u) }) };
+  if (t === 'image') return { src: p.src ?? u?.key }; if (t === 'pos') return { src: shown(aid, u) };
   return p.k === 'text' ? { text: u?.base ?? '', n: p.n ?? 0 } : {};
 }
 /** رابط المكان: { aid, at, value, base } أو null */
 export function linkAid(r) {
-  const a = r.el.closest('a[href]'), l = a && layer?.idx.linkOf.get(a); if (!l) return null; const p = parseAid(l.aid), base = p?.k === 'yaml' ? l.base : l.href.replace(/^(\.{0,2}\/)+/, '').replace(/\.html(?=$|#)/, '') || 'index';
-  return { aid: l.aid, at: p?.k === 'yaml' ? { file: p.file, path: p.path } : { href: l.href, text: l.text }, base, value: valueFor(l.aid, base, 'link'), mine: mineAid(l.aid) };
+  const a = r.el.closest('a[href]'), l = a && layer?.idx.linkOf.get(a); if (!l) return null; const p = parseAid(l.aid); // base قيمته في الخريطة (contact)، مو اللي مكتوب في الصفحة (./contact.html)
+  return { aid: l.aid, at: p?.k === 'yaml' ? { file: p.file, path: p.path } : { href: l.base, text: l.text }, base: l.base, value: valueFor(l.aid, l.base, 'link'), mine: mineAid(l.aid) };
 }
 const valueOf = (u) => valueFor(u.aid, u.base, u.kind === 'image' ? 'image' : 'text');
 // خانة التعديل، نفس قاعدة الخادم: مكان واحد ونوع واحد = تعديل واحد، إلا الإضافات فكل وحدة لحالها
