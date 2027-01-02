@@ -116,14 +116,14 @@ function* line(n, T) { for (let e = n; e; e = T.up(e)) yield e; }
 /**
  * القطعة اللي تنشال أو تنتقل لما يضغط على كلام أو زر أو صورة أو بطاقة. لو هي لحالها داخل صندوق، نطلع للصندوق اللي له إخوان، داخل نفس القسم ونفس البطاقة:
  * { el, off: ينشال؟, list: إخوانها اللي تتبدل معهم بترتيبهم (وهي منهم، وفاضية لو ما تنتقل), i: رقمها بينهم, why, btn: زر؟, size: يتغيّر حجمه؟, grow: يكبر؟ }
- * why لو ما تنتقل: 'h1' عنوان الصفحة · 'fixed' مكان ثابت (ولي العهد، القائمة، التذييل، التبويبات، النماذج، الجداول) · 'list' بطاقة في قائمة: تنتقل وتنشال بطريقة البطاقات · 'alone' ما له إخوان
+ * why لو ما تنتقل: 'h1' عنوان الصفحة · 'fixed' مكان ثابت (ولي العهد، القائمة، التذييل، التبويبات، النماذج، الجداول) · 'list' بطاقة في قائمة: تنتقل وتنشال بطريقة البطاقات · 'block' بطاقة هي نفسها قسم: بطريقة الأقسام · 'alone' ما له إخوان
  */
 export function pieceOf(el, T, kind = 'text') {
   const img = kind === 'image', btn = kind === 'text' ? buttonOf(el, T) : null, as = img ? frame(el, T)?.as : '', e0 = img ? hostOf(el, T, 'image') : hostOf(el, T, kind), b = img && boxOf(el, T);
   const out = { el: e0, off: false, list: [], i: -1, why: 'fixed', btn: !!btn, size: as !== 'veil', grow: !img || (as !== 'veil' && b.fit !== 'full') }, mark = (n) => ['data-sb', 'data-sc'].some((a) => T.attr(n, a) !== null), h1 = (n) => T.tag(n) === 'h1' || !!deep(n, (k) => T.tag(k) === 'h1', T);
   if ([...line(e0, T)].some((x) => T.tag(x) === 'h1') || h1(e0)) return { ...out, why: 'h1' };
   if (as === 'veil' || (btn && (T.attr(btn, 'role') === 'tab' || T.attr(btn, 'aria-controls') !== null)) || [...line(e0, T)].some((x) => /^(form|dialog|nav|table)$/.test(T.tag(x)) || SHUT.test(T.attr(x, 'data-sb') ?? ''))) return out;
-  if (kind === 'card' && T.attr(T.up(e0), 'data-sl') !== null) return { ...out, why: 'list' };
+  if (kind === 'card' && T.attr(e0, 'data-sb') !== null) return { ...out, why: 'block' }; if (kind === 'card' && T.attr(T.up(e0), 'data-sl') !== null) return { ...out, why: 'list' };
   let e = b && !as && b.fit !== 'panel' ? b.at : e0; const kids = (p) => T.kids(p).filter((k) => SHOW(k, T));
   for (let p = T.up(e); p && !/^(main|body)$/.test(T.tag(p)) && !mark(p) && (e === e0 || !mark(e)); p = T.up(e)) { if (!(/^d[td]$/.test(T.tag(e)) && T.tag(p) === 'div') && (bare(p, T) || kids(p).length !== 1)) break; e = p; }
   out.el = e; if (/^(d[td]|summary)$/.test(T.tag(e)) || (mark(e) && kind !== 'card')) return out; out.off = true; out.why = 'alone';
@@ -178,6 +178,8 @@ export function look(kind, now, base = {}) {
 }
 /** كل الأصناف اللي ممكن look يحطها: للتنظيف قبل ما يرجع لأصله */
 export const ALL = /^sx-/;
+// له خلفيته هو داخل القسم، وكلامه مكتوب لها
+const OWN = ['.btn', '.sx-bb', '.sp-b', '.nw-t', '.tag', '[role=tab]', '.sx-b', '.sp-p', '.sp-k', '.ml', '.mc.solid', '.cmp-panel', '.cmp-w', '.callout', '.st-motto', '.ph-n', 'figcaption', '.badge:not(.done)', '.g-r span', '.g-try button'].map((c) => '.sx-b ' + c);
 const TOK = { '--lx-bg': 'b', '--ink': 'i', '--muted': 'm', '--head': 'h', '--link': 'l', '--vivid': 'l', '--up-text': 'l', '--down': 'r', '--card': 'k', '--mint': 'p', '--paper': 'k', '--info': 'p', '--bandc': 'p', '--strip': 'n', '--line': 'n', '--lx-line': 'n', '--lx-ln': 'n', '--lx-fg': 'i', '--lx-fg2': 'm', '--lx-ac': 'x' };
 const blockCss = (pre) => `background:var(${pre}b)!important;color:var(${pre}i)!important;${Object.entries(TOK).map(([k, v]) => `${k}:var(${pre}${v})!important`).join(';')}`;
 const X = (c) => `.${c}`.repeat(6), inside = (c, m = '') => `html${m} ${X(c)},html${m} ${X(c)} :is(span,b,strong,em,i,mark,small,bdi,time,a):not([class*="sx-"])`, tone = (v) => `color:var(${v})!important;-webkit-text-fill-color:var(${v})!important`;
@@ -194,14 +196,17 @@ export const CSS = [
   // الزر: يكبر كله، وما ينزل عن 44 بكسل. ولون خلفيته ومعه كلام ينقرا
   `html ${X('sx-bt')}.sx-sd{min-height:calc(44px/var(--sx-z));display:inline-flex;align-items:center;justify-content:center;gap:.5rem}`,
   `html ${X('sx-bb')}{background:var(--sx-p)!important;border-color:var(--sx-p)!important}html.dm ${X('sx-bb')}{background:var(--sx-pd)!important;border-color:var(--sx-pd)!important}html ${X('sx-bb')}:is(${LINKS.map((c) => '.' + c).join(',')}){padding:.6rem 1.35rem;border-radius:99px;text-decoration:none}html ${X('sx-bb')}:hover{filter:brightness(1.08)}`, `${inside('sx-bq')}{${tone('--sx-q')}}${inside('sx-bq', '.dm')}{${tone('--sx-qd')}}`,
-  ...ALIGNS.map((a) => { const f = a.k === 'center' ? 'center' : 'flex-' + a.k; return `html ${X('sx-a-' + a.k)}{justify-content:${f};justify-items:${a.k}}html ${X('sx-a-' + a.k)}>.sx-bt{align-self:${f}!important;justify-self:${a.k}!important}`; }),
+  ...ALIGNS.map((a) => { const f = a.k === 'center' ? 'center' : 'flex-' + a.k; return `html ${X('sx-a-' + a.k)}:not(.sx-ab){justify-content:${f};justify-items:${a.k}}html ${X('sx-a-' + a.k)}>.sx-bt{align-self:${f}!important;justify-self:${a.k}!important}`; }),
   `html .sx-ab :is(h2,h3,h4,p,ul,.tx){text-align:inherit}`,
+  'html .sx-r,html :is(.ph,.im,.fr,.bk-cv)[class*="sx-g-"]{width:100%}',
   `html ${X('sx-r')}{aspect-ratio:var(--sx-r)!important;height:auto!important;object-fit:cover}html ${X('sx-r')}>img{width:100%;height:100%!important;object-fit:cover}html ${X('sx-t')}{zoom:var(--sx-f)}html ${X('sx-rh')}{aspect-ratio:var(--sx-r)!important;min-height:calc(15rem*var(--sx-f))!important;height:auto!important}`,
   `html ${X('sx-wd')}{--sx-wide:min(calc(var(--sx-own,100%)*var(--sx-f)),calc(100vw - 2rem));width:var(--sx-wide)!important;max-width:none!important;height:auto;margin-inline:calc((100% - var(--sx-wide))/2)!important}html .evreel.sx-wd{--sx-own:min(100%,60rem)}`,
   `html .sp-p${X('sx-sp')}{grid-template-columns:minmax(11rem,1fr) minmax(0,calc(25rem*var(--sx-f)))}html .evpage${X('sx-sp')}{grid-template-columns:minmax(0,calc(58.8%*var(--sx-f))) minmax(14rem,1fr)}@media(max-width:860px){html .sp-p${X('sx-sp')},html .evpage${X('sx-sp')}{grid-template-columns:minmax(0,1fr)}html .sp-p${X('sx-sp')} .sp-ad{width:min(100%,calc(24rem*var(--sx-f)))}html .evpage${X('sx-sp')} .evzoom{width:min(100%,calc(100%*var(--sx-f)));margin-inline:auto}}`,
   `html ${X('sx-z')}{width:var(--sx-w)!important;height:auto!important;margin-inline:auto}`, ...ALIGNS.map((a) => `html ${X('sx-g-' + a.k)}{margin-inline:${{ start: '0 auto', center: 'auto', end: 'auto 0' }[a.k]};justify-self:${a.k}}`), `html ${X('sx-off')}{display:none!important}`,
   // القسم: خلفيته وكل ألوان الكلام اللي داخله. اللي مو بعرض الصفحة ياخذ مسافة حوله
-  `html ${X('sx-b')}{${blockCss('--sx-l-')}}html.dm ${X('sx-b')}{${blockCss('--sx-d-')}}`, `html ${X('sx-b')}:not(.sx-bk):not(main > *):not(.lx-over > *):not(${PANELS.map((c) => '.' + c).join(',')}){padding:clamp(1rem,3vw,2rem);border-radius:16px}`,
+  `html ${X('sx-b')}{${blockCss('--sx-l-')}}html.dm ${X('sx-b')}{${blockCss('--sx-d-')}}`,
+  // كلام لونه مكتوب في التصميم (أخضر غامق على أخضر غامق): ياخذ لون القسم، إلا اللي داخل شي له خلفيته هو
+  ...[['', 'l'], ['.dm', 'd']].map(([m, p]) => `html${m} ${X('sx-b')} :is(h1,h2,h3,h4,p,li,td,th,caption,dt,dd,small,em,b,strong,span,time,a,summary,figcaption,i,mark,button):not(${OWN.map((c) => `${c},${c} *`).join(',')}):not([class*="sx-"]){color:var(--sx-${p}-i)!important}`), `html ${X('sx-b')} :is(.mt,.lx-gl li){background:var(--card)!important}`, `html ${X('sx-b')}:not(.sx-bk):not(main > *):not(.lx-over > *):not(${PANELS.map((c) => '.' + c).join(',')}){padding:clamp(1rem,3vw,2rem);border-radius:16px}`,
   // الصورة العادية، والرمادية من التصميم لين يلمس «الأخضر»، واللي فوقها مقطع
   `html ${I}${filter(BR)}html ${I}.sx-i-tint${filter(`${GREEN} ${BR}`)}html ${I}.sx-i-keep${filter(`grayscale(1) contrast(1.05) ${BR}`)}html.dm .lx-people ${I}.sx-i-keep${filter(`grayscale(1) contrast(1.05) ${BR} brightness(.85)`)}html .reel a:is([aria-selected="true"],:hover,:focus-visible) ${I}.sx-i-keep${filter('none')}`,
   `html ${I}.sx-i-clip{filter:none!important}html ${I}.sx-i-clip>:is(img,video)${filter(BR)}html ${I}.sx-i-clip.sx-i-tint>:is(img,video)${filter(`${GREEN} ${BR}`)}`,
