@@ -200,7 +200,15 @@ export const HOW = 'اكتب لي اللي تبيه، مثل: «خل العنو�
  * { styles:[{n,now,was,say}], notes, ask?, choose?:[{label,styles}] } أو { say } أو { locked:[n] } أو null (مو شكل).
  * ctx: { parts, pics, bg, here, block: اسم الشريحة }. pics مو موجودة = الصفحة ما أرسلتها.
  */
+/** «أحسها مزحومة»: النموذج يصغّر كل الكلام، فنسأله وش يخف. null لو في طلبه شي محدد */
+const JAM = /مزحوم|زحمه/, FEEL = /^(?:و?(?:احس|حاس|حسيت|اشوف|شايف)(?:ها|ه|ني)?|(?:رتب|نسق)(?:ه|ها|وها)?|كان(?:ها|ه)|صار(?:ت)?|صاير(?:ه)?|طالع(?:ه)?)$/;
+function jam(ask, ctx) {
+  const ws = plain(ask).trim().split(' '); if (!ws.some((w) => JAM.test(w)) || !ws.every((w) => JAM.test(w) || FEEL.test(w) || ['fill', 'nLook', 'block', 'para', 'this', 'amt', 'wish', 'more', 'off'].includes(word(w)?.t))) return null;
+  const pics = ctx.pics?.filter((p) => !p.st?.off) ?? [], can = [...(pics.length ? [[pics.length > 1 ? 'صغّر الصور' : 'صغّر الصورة', pics.length > 1 ? 'صغر كل الصور' : 'صغر الصورة']] : []), ...(ctx.parts ?? []).filter((p) => !p.lock && !p.st?.off && !isHead(p) && p.text.split(/\s+/).length < 5).map((p) => [`شيل ${cut(p.text)}`, `شيل «${p.text}»`])];
+  const choose = can.flatMap(([label, say]) => { const l = lookOf(say, ctx)?.styles; return l?.length ? [{ label, styles: l }] : []; }).slice(0, 12); return choose.length ? { styles: [], notes: [], ask: 'وش نخفف منها؟ ولو الكلام هو الطويل، اكتب: اختصر الفقرة.', choose } : null;
+}
 export function lookOf(ask, { parts: every = [], pics: shots, cards, bg = null, bst = {}, here, block } = {}) {
+  const busy = jam(ask, { parts: every, pics: shots, cards, bg, bst, block }); if (busy) return busy;
   const names = new Map(), label = block ? `«${block}»` : 'القسم'; if (block) names.set(key(block), 'b'); for (const p of [...every].reverse()) { const k = key(p.text); if (k.length > 2 && k.split(' ').length < 5) names.set(k, p.n); }
   const toks = read(ask, names); if (!toks?.some((x) => VALUE.includes(x.t) || PROP.includes(x.t) || x.t === 'none')) return null; if (toks.some((x) => x.t === 'none')) return { say: NOT }; if (toks.some((x) => x.t === 'how')) return { say: HOW };
   const on = (e) => !e.st?.off, parts = every.filter(on), pics = shots?.filter(on), onPic = pics?.some((p) => p.n === here), open = parts.filter((p) => !p.lock), got = [], locked = new Set(), notes = []; let last = null, prev = null, q = null;
