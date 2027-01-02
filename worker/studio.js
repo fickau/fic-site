@@ -10,7 +10,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/studio-depts.js';
 import { norm, words as letters, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
 import { aiMessages, TASKS } from '../src/lib/studio-ai.js';
-import { MODEL, MODELS, LIMITS, units, guess, room, run, spent, readAi } from './ai.js';
+import { LIMITS, units, guess, room, run, spent, readAi } from './ai.js';
 
 const REPO = 'fickau/fic-site';
 const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./#[\]-]{1,140}$/;
@@ -532,23 +532,22 @@ export class Studio extends DurableObject {
   /** POST ai {page, task:'ask'|'fix'|'short'|'en'|'check', ask?, parts:[{n,label,text,lock}], here?, sections?} → {edits, order, add, left, ask, notes, none, today}. ما يحفظ شي: اللي ياخذه العضو يمر على draft مثل أي تعديل */
   async $ai(me, b) {
     const ai = this.brain; if (!ai) no(503, 'ai-off'); this.need(me, b.page); if (!TASKS.includes(b.task)) bad('task'); if (this.meta('frozen') && b.task !== 'check') no(423, 'frozen');
-    const pick = b.model !== undefined, model = b.model ?? MODEL; if (pick && (this.env.STUDIO_DEMO !== '1' || !Object.hasOwn(MODELS, model))) bad('model'); // المقارنة في المعاينة بس
     const info = this.map?.pages?.[b.page], bald = new Set(b.task === 'check' ? info?.noEn ?? [] : []), seen = new Set(); if (!Array.isArray(b.parts) || !b.parts.length || b.parts.length > LIMITS.parts) bad('parts', b.parts?.length ? 'many' : 'empty', { max: LIMITS.parts });
     const parts = b.parts.map((p) => { const n = String(p?.n ?? ''); if (!/^\d{1,3}(\.\d{1,3})?$/.test(n) || seen.has(n)) bad('parts', 'n'); seen.add(n); const text = words(p.text, 4000, 'parts', true), label = words(p.label, 40, 'parts'); return { n, label: bald.has(norm(text)) ? `${label || 'نص'}، بلا إنجليزي` : label, text, lock: !!p.lock }; }).filter((p) => p.text);
     const size = parts.reduce((n, p) => n + p.text.length, 0); if (size > LIMITS.chars) bad('parts', 'long', { max: LIMITS.chars, n: size }); if (!parts.some((p) => b.task === 'check' || !p.lock)) bad('parts', 'empty');
     const ask = b.task === 'ask' ? words(b.ask, LIMITS.ask, 'ask', true) || bad('ask', 'empty') : '', here = parts.find((p) => p.n === String(b.here ?? '') && !p.lock)?.n, sections = (Array.isArray(b.sections) ? b.sections.slice(0, 30) : []).map((x) => words(x, 120, 'sections'));
     const title = b.page === '*' ? 'القائمة وآخر الصفحة' : info?.title ?? b.page, q = this.one('SELECT q FROM pages WHERE page=?', b.page)?.q ?? '';
-    const msgs = aiMessages({ task: b.task, page: title, q, parts, here, ask, sections }), max = room(b.task, parts, model), held = units(model, guess(msgs.map((m) => m.content).join('')), max);
+    const msgs = aiMessages({ task: b.task, page: title, q, parts, here, ask, sections }), max = room(b.task, parts), held = units(guess(msgs.map((m) => m.content).join('')), max);
     if (this.busy.has(me.id)) no(429, 'ai-busy'); this.busy.add(me.id);
     try {
       // نحجز أعلى تكلفة ممكنة قبل الطلب، وبعده نرجّع الزايد. فلو طلبوا كلهم سوا ما يتعدون الحد
-      const box = this.env.STUDIO.get(this.env.STUDIO.idFromName('ai')), t0 = Date.now(), got = await box.spend(me.id, held, this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day), full = (why) => no(429, 'ai-full', { why, at: iso(Math.ceil((Date.now() + 1) / DAY) * DAY) }); if (got.full) full(got.full);
-      let r; try { r = await run(ai, model, msgs, max); } catch (e) {
+      const box = this.env.STUDIO.get(this.env.STUDIO.idFromName('ai')), got = await box.spend(me.id, held, this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day), full = (why) => no(429, 'ai-full', { why, at: iso(Math.ceil((Date.now() + 1) / DAY) * DAY) }); if (got.full) full(got.full);
+      let r; try { r = await run(ai, msgs, max); } catch (e) {
         if (spent(e)) { await box.refund(got.day, me.id, 0, -1); await box.drain(got.day); full('day'); }
         console.error('studio ai', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(got.day, me.id, -held, -1); no(502, 'ai-down'); // المهلة ممكن انحسبت علينا، فحجزها يبقى
       }
-      const used = units(model, r.tin, r.tout); await box.refund(got.day, me.id, used - held, 0);
-      return { ok: true, task: b.task, ...readAi(tidy(r.text, true), parts, b.task, [ask, q, title, ...sections]), today: got.left, ...(pick && { model, units: Math.round(used * 10) / 10, ms: Date.now() - t0, raw: r.text }) };
+      await box.refund(got.day, me.id, units(r.tin, r.tout) - held, 0);
+      return { ok: true, task: b.task, ...readAi(tidy(r.text, true), parts, b.task, [ask, q, title, ...sections]), today: got.left };
     } finally { this.busy.delete(me.id); }
   }
   // العدّاد: نسخة وحدة (ai) للفريق والتجربة سوا، ليوم UTC الحالي بس. فيها أرقام الأعضاء بلا أسماء
