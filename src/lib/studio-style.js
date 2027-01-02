@@ -82,16 +82,27 @@ export const say = (now) => Object.entries(now ?? {}).filter(([k]) => k !== 'd')
 // ---------- وين ينحط الصنف ----------
 // T: نفس قارئ الشجرة في studio-walk.js { kids, tag, attr, up }
 const INLINE = /^(a|abbr|b|bdi|em|i|label|mark|small|span|strong|sub|sup|time|u)$/;
-const is = (n, c, T) => (' ' + (T.attr(n, 'class') ?? '') + ' ').includes(` ${c} `);
-// صور فوقها طبقة من التصميم: [صنف الإطار اللي عليه الطبقة، شرط، وش عليها الحين]. غيرها صورة عادية، والصنف على img نفسها
+const is = (n, c, T) => (' ' + (T.attr(n, 'class') ?? '') + ' ').includes(` ${c} `), inIt = (n, c, T) => { for (let e = T.up(n); e; e = T.up(e)) if (is(e, c, T)) return e; return null; };
+const deep = (n, f, T, d = 5) => { for (const k of d ? T.kids(n) : []) { if (!T.tag(k)) continue; const x = f(k) ? k : deep(k, f, T, d - 1); if (x) return x; } return null; };
+// الصور اللي التصميم يحط فوقها شي (انقاست في كل الصفحات). at: العنصر اللي ينحط عليه الصنف، as: صنف الطبقة، now: شكلها الحين.
+//   veil: ستارة الرئيسية فوق الفيديو والصورة · head: أول الصفحة، تذوب في الأخضر من تحت · duo: ومعه لون أخضر فوقها · gray: رمادية من التصميم
 const FRAMES = [
-  ['pic', (n, T) => { for (let e = T.up(n); e; e = T.up(e)) if (is(e, 'lx-ahero', T)) return is(e, 'tint', T); return false; }, { dim: 0, tint: 100, lit: 100 }],
+  { as: 'veil', now: { dim: 45 }, at: (n, T) => inIt(n, 'lx-hero', T) && inIt(n, 'lx-pin', T) },
+  { as: 'duo', now: { dim: 40, tint: 100 }, at: (n, T) => inIt(n, 'tint', T) && inIt(n, 'lx-ahero', T) && inIt(n, 'pic', T) },
+  { as: 'head', now: { dim: 40 }, at: (n, T) => inIt(n, 'lx-ahero', T) && n },
+  { as: 'gray', now: { dim: 30, gray: 1 }, at: (n, T) => inIt(n, 'lx-film', T) && inIt(n, 'reel', T) && n },
+  { as: 'gray', now: { gray: 1 }, at: (n, T) => inIt(n, 'lx-people', T) && !inIt(n, 'lx-board', T) && inIt(n, 'ph', T) && n },
+  { as: 'clip', now: {}, at: (n, T) => { const u = T.up(n); return u && T.kids(u).some((k) => T.tag(k) === 'video' && is(k, 'clip', T)) && u; } }, // فوقها مقطع قصير: ياخذ نفس الشكل
 ];
-function frame(el, T) { for (let e = T.up(el), i = 0; e && i < 4; e = T.up(e), i++) for (const f of FRAMES) if (is(e, f[0], T) && f[1](e, T)) return [e, f[2]]; return null; }
-/** العنصر اللي تنحط عليه أصناف look. kind 'align': الصندوق اللي يتحاذى الكلام داخله (له صنف sx-a لحاله). el: عنصر الكلام، أو img، أو [data-sb] */
-export function hostOf(el, T, kind = 'text') { if (kind === 'image') return frame(el, T)?.[0] ?? el; if (kind !== 'align') return el; let e = el; while (INLINE.test(T.tag(e)) && T.up(e)) e = T.up(e); return e; }
-/** شكل الصورة الحين قبل أي تغيير: منه تبدأ الشرايط */
-export const baseOf = (el, T) => ({ dim: 0, tint: 0, lit: 100, ...frame(el, T)?.[1] });
+const frame = (el, T) => { for (const f of FRAMES) { const at = f.at(el, T); if (at) return { ...f, at }; } return null; };
+const PANELS = ['sp-p', 'tc', 'grow']; // قسم كله لوح واحد: الخلفية للّوح نفسه
+/** العنصر اللي تنحط عليه أصناف look. el: عنصر الكلام، أو img، أو [data-sb]. kind 'align': الصندوق اللي يتحاذى الكلام داخله (له صنف align لحاله) */
+export function hostOf(el, T, kind = 'text') {
+  if (kind === 'image') return frame(el, T)?.at ?? el; if (kind === 'block') return deep(el, (k) => PANELS.some((c) => is(k, c, T)), T) ?? el;
+  if (kind !== 'align') return el; let e = el; while (INLINE.test(T.tag(e)) && T.up(e)) e = T.up(e); return e;
+}
+/** شكل الصورة الحين قبل أي تغيير { dim, tint, lit, as, gray? }: منه تبدأ الشرايط، ويروح لـlook مثل ما هو */
+export const baseOf = (el, T) => { const f = frame(el, T); return { dim: 0, tint: 0, lit: 100, as: f?.as ?? '', ...f?.now }; };
 
 // ---------- الأصناف ومتغيراتها ----------
 /** ألوان القسم فوق خلفيته g: كلها تنقرا عليها */
@@ -106,21 +117,36 @@ export function look(kind, now, base = {}) {
     if (now.c) { cls.push('sx-c'); vars['--sx-c'] = hexOf(now.c); vars['--sx-cd'] = hexOf(now.d ?? now.c, true); }
     if (now.f) cls.push('sx-f-' + now.f); if (now.s) cls.push('sx-s' + String(now.s).replace('-', 'm')); if (now.w) cls.push('sx-w-' + now.w); if (now.a) align = 'sx-a-' + now.a;
   } else if (kind === 'block' && now.bg) { cls.push('sx-b'); for (const [dark, pre] of [[false, '--sx-l-'], [true, '--sx-d-']]) for (const [k, v] of Object.entries(ground(hexOf(now.bg, dark, true)))) vars[pre + k] = v; }
-  else if (kind === 'image') { const v = { dim: 0, tint: 0, lit: 100, ...base, ...now }; cls.push('sx-i'); vars['--sx-br'] = String(+(((100 - v.dim) / 100) * (v.lit / 100)).toFixed(3)); vars['--sx-t'] = String(v.tint / 100); }
+  else if (kind === 'image') {
+    const b = { dim: 0, tint: 0, lit: 100, as: '', ...base }, v = { ...b, ...now }, less = Math.min(1, b.dim ? v.dim / b.dim : 1), more = Math.max(0, (v.dim - b.dim) / (100 - b.dim)), num = (x) => String(+x.toFixed(3)), soft = b.as === 'gray' && b.dim; // الفيلم تعتيمه إضاءة أقل، مو طبقة
+    cls.push('sx-i'); if (b.as) cls.push('sx-i-' + b.as); if (b.gray && now.tint === undefined) cls.push('sx-i-keep'); if (b.as && b.dim && !soft && v.dim < b.dim) cls.push('sx-i-low'); if (v.tint && b.as !== 'duo') cls.push('sx-i-tint');
+    vars['--sx-br'] = num((soft ? (100 - v.dim) / 100 : b.as === 'veil' ? 1 : 1 - more) * (v.lit / 100)); vars['--sx-t'] = num(v.tint / 100); vars['--sx-v'] = num(less); vars['--sx-e'] = num(more);
+  }
   return { cls, vars, align };
 }
 /** كل الأصناف اللي ممكن look يحطها: للتنظيف قبل ما يرجع لأصله */
 export const ALL = /^sx-/;
 const TOK = { '--lx-bg': 'b', '--ink': 'i', '--muted': 'm', '--head': 'h', '--link': 'l', '--vivid': 'l', '--up-text': 'l', '--down': 'r', '--card': 'k', '--mint': 'p', '--paper': 'k', '--info': 'p', '--bandc': 'p', '--strip': 'n', '--line': 'n', '--lx-line': 'n', '--lx-ln': 'n', '--lx-fg': 'i', '--lx-fg2': 'm', '--lx-ac': 'x' };
 const blockCss = (pre) => `background:var(${pre}b)!important;color:var(${pre}i)!important;${Object.entries(TOK).map(([k, v]) => `${k}:var(${pre}${v})!important`).join(';')}`;
-const X = (c) => `.${c}.${c}.${c}`, inside = (c, m = '') => `html${m} ${X(c)},html${m} ${X(c)} :is(span,b,strong,em,i,mark,small,bdi,time,a):not([class*="sx-"])`, tone = (v) => `color:var(${v})!important;-webkit-text-fill-color:var(${v})!important`;
+const X = (c) => `.${c}`.repeat(6), inside = (c, m = '') => `html${m} ${X(c)},html${m} ${X(c)} :is(span,b,strong,em,i,mark,small,bdi,time,a):not([class*="sx-"])`, tone = (v) => `color:var(${v})!important;-webkit-text-fill-color:var(${v})!important`;
+// الأخضر فوق صورة عادية: رمادي ثم أخضر النادي، وبالتدريج (ألوانها الباقية ما تتلخبط لأن الدوران يرجع)
+const GREEN = 'hue-rotate(-95deg) grayscale(var(--sx-t)) sepia(calc(var(--sx-t)*.75)) hue-rotate(95deg) brightness(calc(1 - var(--sx-t)*.14))', BR = 'brightness(var(--sx-br))', filter = (f) => `{filter:${f}!important}`, I = X('sx-i');
+const fade = (from) => { const g = `linear-gradient(to bottom,#000 ${from}%,rgba(0,0,0,calc(1 - var(--sx-v))) 100%)`; return `{-webkit-mask-image:${g}!important;mask-image:${g}!important}`; }, clear = 'text-shadow:0 1px 2px rgba(4,19,12,.55),0 2px 22px rgba(4,19,12,.6)';
 /** كل الأصناف. ينحط مرة وحدة في الصفحة اللي فيها شكل بس، وفي إطار صفحة الشغل */
 export const CSS = [
   `${inside('sx-c')}{${tone('--sx-c')}}${inside('sx-c', '.dm')}{${tone('--sx-cd')}}`,
   `${inside('sx-f-hand')}{font-weight:700!important}`, ...FONTS.map((f) => `${inside('sx-f-' + f.k)}{font-family:${f.family}!important}`), ...WEIGHTS.map((w) => `${inside('sx-w-' + w.k)}{font-weight:${w.v}!important}`),
   ...Object.entries(SIZES).map(([k, [a]]) => `html ${X('sx-s' + k.replace('-', 'm'))}{zoom:${a}}`), `@media(max-width:699px){${Object.entries(SIZES).map(([k, [, b]]) => `html ${X('sx-s' + k.replace('-', 'm'))}{zoom:${b}}`).join('')}}`,
   ...ALIGNS.map((a) => `html ${X('sx-a-' + a.k)}{text-align:${a.k}!important;align-self:stretch;justify-self:stretch}`),
-  `html ${X('sx-b')}{${blockCss('--sx-l-')}}html.dm ${X('sx-b')}{${blockCss('--sx-d-')}}`,
-  `html img${X('sx-i')}{filter:grayscale(var(--sx-t)) sepia(calc(var(--sx-t)*.6)) hue-rotate(calc(var(--sx-t)*72deg)) brightness(var(--sx-br))!important}`,
-  `html .pic${X('sx-i')} img{filter:grayscale(var(--sx-t)) brightness(var(--sx-br))!important}html .pic${X('sx-i')}::after{opacity:var(--sx-t)!important}`,
+  // القسم: خلفيته وكل ألوان الكلام اللي داخله. اللي مو بعرض الصفحة ياخذ مسافة حوله
+  `html ${X('sx-b')}{${blockCss('--sx-l-')}}html.dm ${X('sx-b')}{${blockCss('--sx-d-')}}`, `html ${X('sx-b')}:not(main > *):not(.lx-over > *):not(${PANELS.map((c) => '.' + c).join(',')}){padding:clamp(1rem,3vw,2rem);border-radius:16px}`,
+  // الصورة العادية، والرمادية من التصميم لين يلمس «الأخضر»، واللي فوقها مقطع
+  `html ${I}${filter(BR)}html ${I}.sx-i-tint${filter(`${GREEN} ${BR}`)}html ${I}.sx-i-keep${filter(`grayscale(1) contrast(1.05) ${BR}`)}html.dm .lx-people ${I}.sx-i-keep${filter(`grayscale(1) contrast(1.05) ${BR} brightness(.85)`)}html .reel a:is([aria-selected="true"],:hover,:focus-visible) ${I}.sx-i-keep${filter('none')}`,
+  `html ${I}.sx-i-clip{filter:none!important}html ${I}.sx-i-clip>:is(img,video)${filter(BR)}html ${I}.sx-i-clip.sx-i-tint>:is(img,video)${filter(`${GREEN} ${BR}`)}`,
+  // أول الصفحة: التعتيم هو ذوبانها في الأخضر تحت، و0 = الصورة كاملة صافية
+  `html ${I}.sx-i-head${fade(70)}html ${I}.sx-i-duo${fade(62)}html ${I}.sx-i-duo{filter:none!important}html ${I}.sx-i-duo img${filter(`grayscale(var(--sx-t)) contrast(calc(1 + var(--sx-t)*.05)) brightness(calc(1 + var(--sx-t)*.12)) ${BR}`)}html ${I}.sx-i-duo::after{opacity:var(--sx-t)!important}`,
+  // الرئيسية: الستارة تخف أو تغمق، والأخضر والإضاءة على الصورة والفيديو
+  `html ${I}.sx-i-veil{filter:none!important}html ${I}.sx-i-veil .lx-veil{opacity:var(--sx-v)!important;background-color:rgba(4,19,12,var(--sx-e))!important}html ${I}.sx-i-veil .lx-media${filter(BR)}html ${I}.sx-i-veil.sx-i-tint .lx-media${filter(`${GREEN} ${BR}`)}`,
+  // خفّ التعتيم والكلام فوق الصورة: ظل خفيف ورا الكلام نفسه، بلا طبقة على الصورة
+  `html .lx-ahero:has(.sx-i-low) :is(h1,p,.crumbs),html .sx-i-low :is(h1,p){${clear}}`,
 ].join('\n');
