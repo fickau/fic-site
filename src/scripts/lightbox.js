@@ -6,7 +6,7 @@
 // بدون جافاسكربت يبقى الرابط عاديًا ويفتح الصورة.
 (function () {
   if (!window.HTMLDialogElement) return;
-  var dlg, img, vid, cap, more, count, group = [], at = 0;
+  var dlg, img, vid, cap, more, count, save, group = [], at = 0;
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('no-motion') || (navigator.connection && navigator.connection.saveData);
   function build() {
     dlg = document.createElement('dialog');
@@ -19,10 +19,10 @@
       '<button type="button" class="lb-nav prev" aria-label="الصورة السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
       '<button type="button" class="lb-nav next" aria-label="الصورة التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '</div>' +
-      '<div class="lb-bar"><p class="lb-cap"></p><span class="lb-n"></span><a class="btn lb-more" hidden>صفحة الفعالية</a></div>' +
+      '<div class="lb-bar"><p class="lb-cap"></p><span class="lb-n"></span><a class="lb-dl" download>تنزيل الصورة</a><a class="btn lb-more" hidden>صفحة الفعالية</a></div>' +
       '</div>';
     document.querySelector('.site').appendChild(dlg);
-    img = dlg.querySelector('img'); vid = dlg.querySelector('video'); cap = dlg.querySelector('.lb-cap'); more = dlg.querySelector('.lb-more'); count = dlg.querySelector('.lb-n');
+    img = dlg.querySelector('img'); vid = dlg.querySelector('video'); cap = dlg.querySelector('.lb-cap'); more = dlg.querySelector('.lb-more'); count = dlg.querySelector('.lb-n'); save = dlg.querySelector('.lb-dl');
     dlg.querySelector('.lb-x').addEventListener('click', function () { dlg.close(); });
     dlg.querySelector('.prev').addEventListener('click', function () { show(at - 1); });
     dlg.querySelector('.next').addEventListener('click', function () { show(at + 1); });
@@ -47,6 +47,9 @@
     dlg.setAttribute('aria-label', clip ? 'مقطع اللقاء' : 'صورة مكبّرة');
     if (clip) { vid.muted = true; vid.src = clip; var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
     cap.textContent = a.getAttribute('data-cap') || '';
+    // من في الصورة ينزّلها بنفسه (اجتماع 31 ديسمبر)، واسم الملف وصفها. صور المحتوى فقط، مو إعلان الفعالية
+    save.hidden = a.getAttribute('data-lb') !== 'photos'; save.href = a.href.replace(/\.\d+\.webp$/, '.jpg'); // الأصل بجانب نسخته المصغّرة
+    save.download = (cap.textContent.replace(/[\\/:*?"<>|«»“”]/g, '').trim().slice(0, 80) || 'photo') + (save.href.match(/\.\w+$/) || ['.jpg'])[0];
     count.textContent = group.length > 1 ? (at + 1) + ' / ' + group.length : '';
     if (a.getAttribute('data-more')) { more.href = a.getAttribute('data-more'); more.hidden = false; } else { more.hidden = true; }
     dlg.classList.toggle('single', group.length < 2);

@@ -26,7 +26,7 @@ const coverOf = (id: string) => {
             {c ? <img src={c.src} alt="" width={c.w} height={c.h} loading={i > 2 ? 'lazy' : undefined} /> : <span class="bk-no" aria-hidden="true">{a.title}</span>}
           </span>
           <span class="bk-k">{a.kind}{a.author ? `، ${a.author}` : ''}</span>
-          <h2>{a.title}</h2>
+          <h2>{a.title}{/* الإصدارات منشورة بالعربي، فالزائر الإنجليزي يعرف قبل ما يضغط (حازم، 31 ديسمبر) */}<small class="in-ar" data-en=" (Arabic)"></small></h2>
         </a>
         <p class="bk-s">{a.summary}</p>
         {a.authors.length > 0 && <p class="bk-by"><b>إعداد وكتابة</b> <span>{a.authors.map((p, i) => <>{i > 0 && '، '}<bdi>{p.name}</bdi></>)}</span></p>}
