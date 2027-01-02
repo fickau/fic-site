@@ -101,7 +101,7 @@ function arrived() {
   const fresh = known && [...now].filter(([k]) => !known.has(k)).at(-1)?.[1]; known = new Set([...(known ?? []), ...now.keys()]); if (fresh) toast(fresh.text.length > 90 ? fresh.text.slice(0, 88) + '…' : fresh.text, { label: 'افتحها', run: fresh.run, ms: 12000 });
 }
 /** النشر واقف أو التعديل موقوف، وله شغل ينتظر: سطر هادي يبقى */
-const held = () => { const q = S.batches.some((b) => b.by === S.me.id && (b.state === 'queue' || b.state === 'going')); return S.frozen && (q || mineDrafts().length) ? 'التعديل موقوف. شغلك محفوظ وينتظر' : !S.canPublish && !S.demo && q ? 'تعديلك محفوظ وينتظر' : ''; };
+const held = () => { const q = S.batches.some((b) => b.by === S.me.id && (b.state === 'queue' || b.state === 'going')); return S.frozen && mineDrafts().some((d) => d.stuck) ? 'التعديل موقوف. آخر كلامك باقي في جهازك بس' : S.frozen && (q || mineDrafts().length) ? 'التعديل موقوف. شغلك محفوظ وينتظر' : !S.canPublish && !S.demo && q ? 'تعديلك محفوظ وينتظر' : ''; };
 
 // ---------- علامة القفل (31) ----------
 let locks = [];

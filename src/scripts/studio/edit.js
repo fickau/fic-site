@@ -1,8 +1,9 @@
 // التعديل نفسه: يضغط الكلام ويكتب فوقه، والرابط، والتاريخ والمكان، والإنجليزي، والصورة ومكانها، والمايك، ورجّعه، ودوّر وبدّل، وانشر.
-import { S, api, on, emit, has, h, icon, sheet, toast, addButton, redraw, draft, undraft, go, show, select, deselect, selected, resolve, press, pageOf, nameOf, allMine, pageDoc, mineAid, ownerOf, draftOf, liveOf, lockOf, mineDrafts, valueFor, settled, refresh, paint, paintAll, keep, why, frame, currentLayer, place, linkAid, atOf, parseAid, cut, closeSheet, reveal } from './core.js';
+import { S, api, on, emit, has, h, icon, sheet, toast, addButton, redraw, draft, undraft, go, show, select, deselect, selected, resolve, press, pageOf, nameOf, allMine, pageDoc, mineAid, ownerOf, draftOf, liveOf, lockOf, mineDrafts, valueFor, settled, refresh, paint, paintAll, keep, why, frame, currentLayer, place, linkAid, atOf, parseAid, cut, closeSheet, reveal, shutLock, sawLock } from './core.js';
 import { enKey, enFill } from '../../lib/en-key.js';
 import { peek } from './devices.js';
 import { tell } from './names.js';
+import { copy } from './marks.js';
 export { tell };
 
 // المتغير الوحيد بين طريقتين: false الكتابة في مكانها، وtrue خانة فوق الكيبورد والكلام يتغير في مكانه (لو الآيفون ما فتح الكيبورد داخل الصفحة)
@@ -83,13 +84,33 @@ function picked(r) {
   lineX().replaceChildren();
   if (r.t === 'block' || r.t === 'item') return;
   if (!r.mine) return toast(r.file || r.page !== S.page ? ownerOf(r.aid) === DEPTS.all.name ? 'هذا الكلام يعدّله مالك الموقع.' : `هذا الكلام عند ${ownerOf(r.aid)}.` : 'هذا مو من صفحات قسمك.');
-  if (S.frozen && S.me.role !== 'owner') return toast('التعديل موقوف الحين قبل الإطلاق.');
+  const d = draftOf(r.aid); if (d && (d.stuck || shutLock(d))) return stuckSheet([d]);
+  if (S.frozen) return toast(S.me.role === 'owner' ? 'التعديل موقوف. افتحه من «خريطة الموقع».' : 'التعديل موقوف الحين قبل الإطلاق.');
   if (r.locked) { if (!has('locked')) toast('هذا اعتمده قائدك ومقفول.'); return emit('locked', r); }
   if (r.auto === 'fields') return fields(r);
   if (r.auto) return toast('هذا ينحسب لحاله، فما ينكتب باليد.');
   if (r.unit.attr) return rename(r);
   if (r.t === 'text') { begin(r); if (enOpen) english(r); }
 }
+
+// ---------- انقفل أو توقف وهو يكتب ----------
+const words1 = (ds) => ds.map((d) => d.now).filter((v) => typeof v === 'string').join('\n');
+/** كلامه باقي عنده: يقول له ليش ما نزل، وينسخه، ويطلب فتحه */
+function stuckSheet(ds) {
+  const ice = ds.some((d) => d.stuck === 'frozen') || (S.frozen && !ds.some((d) => d.stuck === 'locked')), one1 = ds.length === 1, l = !ice && one1 && shutLock(ds[0]), text = words1(ds), local = ds.some((d) => d.stuck);
+  sheet({ title: ice ? 'التعديل توقف' : one1 ? 'هذا المكان انقفل' : 'هذي الأماكن انقفلت', body: [
+    h('p', { text: ice ? 'مالك الموقع وقّف التعديل قبل الإطلاق.' : 'قائدك اعتمده وقفله.' }),
+    h('p', { text: local ? 'آخر كلامك ما وصل الموقع، بس باقي هنا في جهازك. وينحفظ لحاله لو انفتح.' : 'تعديلك محفوظ عندك، وما ينزل لين ينفتح.' }),
+    h('div', { class: 'st-note' }, ds.map((d) => h('p', { text: tell(d).now })))], actions: [
+    l && { label: 'اطلب فتحه', kind: 'main', run: () => { emit('locked', { aid: ds[0].aid, page: ds[0].page, locked: l }); } },
+    text && { label: 'انسخ كلامي', kind: l ? 'quiet' : 'main', run: async () => { await copy(text); return false; } },
+    l ? { label: 'امسح تعديلي', run: () => { ds.forEach((d) => undraft(d.id)); toast('رجع مثل ما كان.'); } } : { label: 'طيب' }].filter(Boolean) });
+}
+let jams = [], jamT = 0;
+// كم مكان ينرفض سوا (لصق رد الـAI مثلًا): لوح واحد يجمعها
+function jammed(d) { deselect(); jams.push(d.id); clearTimeout(jamT); jamT = setTimeout(() => { const ds = mineDrafts().filter((x) => jams.includes(x.id)); jams = []; if (ds.length) stuckSheet(ds); }, 250); }
+/** القفل وصل وهو يكتب: يوقف الكتابة على طول، فما يكمّل على الفاضي */
+function halt() { if (!ed) return; const { r } = ed; if (!S.frozen && !(S.me.role === 'member' && lockOf(r.aid, r.block, r.page))) return; const same = ed.now === ed.start && !draftOf(r.aid); deselect(); if (same) toast(S.frozen ? 'التعديل توقف الحين قبل الإطلاق.' : 'قائدك اعتمد هذا المكان وقفله.'); }
 
 // اسم على مجسم: ما له كلام ينكتب فوقه، فيتعدل من لوح صغير
 function rename(r) {
@@ -98,7 +119,7 @@ function rename(r) {
 }
 
 // ---------- سطر المكان ----------
-const editable = (r) => r.mine && !r.locked && r.t !== 'block' && r.t !== 'item' && !(S.frozen && S.me.role !== 'owner');
+const editable = (r) => r.mine && !r.locked && r.t !== 'block' && r.t !== 'item' && !S.frozen;
 const hasBack = (r) => S.drafts.some((d) => d.aid === r.aid && (!d.by || d.by === S.me.id)) || (ed?.r.aid === r.aid && ed.now !== ed.start) || !!liveOf(r.aid) || !!waiting(r.aid);
 /** أرسله لقائده وما اعتمده للحين */
 const waiting = (aid) => S.batches.find((b) => b.state === 'wait' && b.by === S.me.id && b.edits?.some((e) => e.aid === aid));
@@ -288,11 +309,12 @@ const word = (n) => (n === 1 ? 'تعديل واحد' : n === 2 ? 'تعديلين
 /** يوديه لمكان التعديل نفسه، والبطاقة المضافة لنفسها */
 async function visit(d) { const ok = await go(d.page, d.t === 'item' || d.t === 'add' ? null : d.aid); if (!ok || (d.t !== 'item' && d.t !== 'add')) return; const doc = currentLayer().doc, el = doc.querySelector(`[data-item="${d.id}"],[data-add="${d.id}"]`); el ? reveal(el) : show(d.aid); }
 export function publishSheet() {
-  finish(); const ds = mineDrafts(); if (!ds.length) return toast('ما فيه شي جديد تنشره.');
-  const pages = [...new Set(ds.map((d) => d.page))], lead = toLead(), here = S.page, count = (p) => mineDrafts().filter((d) => !p || d.page === p).length;
-  const row = (d) => { const t = tell(d); return h('li', {}, h('button', { type: 'button', class: 'tx', onclick: () => { s.close(); visit(d); } }, h('b', { text: t.now }), t.was ? (t.same ? h('small', { text: t.was }) : h('del', { text: t.was })) : ''), h('button', { type: 'button', class: 'st-chip', onclick: (e) => { undraft(d.id); const li = e.currentTarget.closest('li'), sec = li.closest('section'); li.remove(); if (!sec.querySelector('li')) sec.remove(); if (!mineDrafts().length) s.close(); else label(); } }, h('span', { text: 'رجّعه' }))); };
+  finish(); const every = mineDrafts(), shut = every.filter(shutLock), ds = every.filter((d) => !shutLock(d)); if (!every.length) return toast('ما فيه شي جديد تنشره.');
+  const pages = [...new Set(ds.map((d) => d.page))], lead = toLead(), here = S.page, count = (p) => mineDrafts().filter((d) => !shutLock(d) && (!p || d.page === p)).length;
+  const row = (d) => { const t = tell(d); return h('li', {}, h('button', { type: 'button', class: 'tx', onclick: () => { s.close(); visit(d).then(() => shutLock(d) && stuckSheet([d])); } }, h('b', { text: t.now }), t.was ? (t.same ? h('small', { text: t.was }) : h('del', { text: t.was })) : ''), h('button', { type: 'button', class: 'st-chip', onclick: (e) => { undraft(d.id); const li = e.currentTarget.closest('li'), sec = li.closest('section'); li.remove(); if (!sec.querySelector('li')) sec.remove(); if (!mineDrafts().length) s.close(); else label(); } }, h('span', { text: 'رجّعه' }))); };
   const some = pages.length > 1 && pages.includes(here), send = lead ? 'أرسلها لقائدك' : 'انشر', each = lead ? 'أرسل' : 'انشر';
-  const s = sheet({ title: lead ? 'تروح لقائدك' : 'بينزل للزوار', cls: 'pub', body: pages.map((p) => h('section', {}, h('small', { text: nameOf(p) }), h('ul', { class: 'st-list' }, ds.filter((d) => d.page === p).map(row)))), actions: [{ label: send, kind: 'main', run: () => publish(s) }, ...(some ? [{ label: 'هالصفحة بس', run: () => publish(s, here) }] : []), { label: 'أكمل شغلي' }] });
+  const locked = shut.length ? h('section', {}, h('small', { text: 'مقفولة، تبقى عندك وما تنزل الحين' }), h('ul', { class: 'st-list' }, shut.map(row))) : '';
+  const s = sheet({ title: !ds.length ? 'ما تنزل الحين' : lead ? 'تروح لقائدك' : 'بينزل للزوار', cls: 'pub', body: [...pages.map((p) => h('section', {}, h('small', { text: nameOf(p) }), h('ul', { class: 'st-list' }, ds.filter((d) => d.page === p).map(row)))), locked], actions: !ds.length ? [{ label: 'طيب' }] : [{ label: send, kind: 'main', run: () => publish(s) }, ...(some ? [{ label: 'هالصفحة بس', run: () => publish(s, here) }] : []), { label: 'أكمل شغلي' }] });
   const [all, one1] = s.el.querySelectorAll('.st-sheet-f .st-btn'), label = () => { if (!some) return; all.textContent = `${each} الكل (${count()})`; one1.textContent = `هالصفحة بس (${count(here)})`; one1.hidden = !count(here) || count(here) === count(); }; label();
 }
 // سؤال داخل اللوح المفتوح، وكل جواب له زر: [[النص, القيمة, رئيسي؟]]
@@ -306,26 +328,27 @@ function noPics(ds) {
   }
 }
 async function publish(s, page) {
-  const mine = () => mineDrafts(true).filter((d) => !page || d.page === page), safe = async () => (await settled()) || (toast('باقي ما انحفظ كله. تأكد من النت وجرّب مرة ثانية.'), false); if (!(await safe())) return false;
+  const mine = () => mineDrafts(true).filter((d) => (!page || d.page === page) && !d.stuck && !shutLock(d)), safe = async () => (await settled()) || (toast('باقي ما انحفظ كله. تأكد من النت وجرّب مرة ثانية.'), false); if (!(await safe())) return false;
   let ds = mine(), pics = ds.filter(hasPic), j; const shown = mineDrafts().filter((d) => pics.includes(d));
   if (pics.length && !agreed) {
     if (await ask(s, h('p', { text: 'اللي في الصور موافقين تنزل في الموقع؟' }), [['إيه', true, true], ['لا', false]])) agreed = true;
     else {
-      const many = shown.length > 1, rest = mineDrafts().filter((d) => (!page || d.page === page) && !pics.includes(d) && !(d.t === 'pos' && pics.some((x) => x.aid === d.aid))).length + pics.filter((d) => d.t === 'item').length;
+      const many = shown.length > 1, rest = mineDrafts().filter((d) => (!page || d.page === page) && !shutLock(d) && !pics.includes(d) && !(d.t === 'pos' && pics.some((x) => x.aid === d.aid))).length + pics.filter((d) => d.t === 'item').length;
       const go1 = await ask(s, [h('p', { text: many ? 'هذي الصور ما تنزل بلا موافقتهم:' : 'هذي الصورة ما تنزل بلا موافقتهم:' }), h('ul', {}, shown.map((d) => h('li', { text: tell(d).now })))], [[`شيل ${many ? 'الصور' : 'الصورة'}${rest ? ' وانشر الباقي' : ''}`, true, true], ['خلها، وأنشر بعدين', false]]);
       if (!go1) return true; noPics(ds); if (!(await safe())) return false; ds = mine(); pics = []; if (!ds.length) { toast('انشالت، وما باقي شي تنشره.'); return true; }
     }
   }
-  try { j = await api('publish', { ids: ds.map((d) => d.id), ...(ds.some((d) => imgs(d.now).length) && { consent: true }) }); } catch (e) { const d = e.status === 409 && S.drafts.find((x) => x.id === e.id); if (d) { s.close(); conflictOf(d, e); return true; } throw e; }
-  agreed = false; await refresh(); emit('published', j); const st = j.batches?.[0]?.state, left = mineDrafts().length;
-  toast((st === 'wait' ? 'وصلت لقائدك. إذا اعتمدها تنزل لحالها.' : S.demo ? 'نزل في نسخة التجربة.' : !S.canPublish ? 'انحفظت. تنزل لحالها أول ما يرجع النشر.' : 'وصل. يبان للزوار خلال 10 دقايق.') + (left ? ` وباقي ${word(left)}.` : ''));
+  try { j = await api('publish', { ids: ds.map((d) => d.id), ...(ds.some((d) => imgs(d.now).length) && { consent: true }) }); } catch (e) { const d = e.status === 409 && S.drafts.find((x) => x.id === e.id); if (d) { s.close(); conflictOf(d, e); return true; }
+    if (e.status === 423 && e.items?.length) { e.items.forEach((x) => sawLock(x.id, x)); if (mine().length) return publish(s, page); s.close(); publishSheet(); return true; } throw e; } // المقفول يبقى مسودة عنده، والباقي ينزل
+  agreed = false; await refresh(); emit('published', j); const st = j.batches?.[0]?.state, shut = mineDrafts().filter((d) => shutLock(d) && (!page || d.page === page)), left = mineDrafts().filter((d) => !shutLock(d)).length, t1 = shut[0] && tell(shut[0]).now;
+  toast((st === 'wait' ? 'وصلت لقائدك. إذا اعتمدها تنزل لحالها.' : S.demo ? 'نزل في نسخة التجربة.' : !S.canPublish ? 'انحفظت. تنزل لحالها أول ما يرجع النشر.' : 'وصل. يبان للزوار خلال 10 دقايق.') + (left ? ` وباقي ${word(left)}.` : '') + (!shut.length ? '' : shut.length === 1 ? ` وباقي عندك ${shut[0].t === 'text' ? `«${cut(t1, 36)}»` : cut(t1, 46)}، لأن مكانه مقفول.` : ` وباقي عندك ${word(shut.length)} أماكنها مقفولة.`), shut.length ? { label: 'شوفها', run: () => (shut.length === 1 ? stuckSheet(shut) : publishSheet()) } : {});
 }
 import { conflict as conflictOf, DEPTS } from './core.js';
 const states = new Map();
 function watch() { for (const b of S.batches ?? []) { const old = states.get(b.id); if (b.by === S.me.id && old && old !== 'on' && b.state === 'on') toast('يبان للكل الحين.'); states.set(b.id, b.state); } }
 
 export function start() {
-  addEventListener('pagehide', () => finish()); on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch); on('seo', (p) => (p && p !== S.page ? go(p).then(seo) : seo()));
+  addEventListener('pagehide', () => finish()); on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch); on('state', halt); on('stuck', jammed); on('seo', (p) => (p && p !== S.page ? go(p).then(seo) : seo()));
   addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: editable, off: (r) => !hasBack(r), run: (r) => back(r.aid).catch((e) => toast(why(e))) });
   addButton('bar', { id: 'swap', label: 'بدّلها', order: 11, when: (r) => isImg(r) && editable(r), run: swap });
   addButton('bar', { id: 'pos', label: 'حرّكها', order: 11.5, when: (r) => isImg(r) && editable(r) && covers(r.el), run: move });
