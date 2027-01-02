@@ -1,0 +1,67 @@
+---
+// صفحة شغل الفرق «صفحاتي»: كل عضو يفتح رابطه الخاص، ويشوف صفحات قسمه بس، ويعدّلها في مكانها. ما لها رابط في الموقع، وما تعرض شي بلا الرمز (worker/studio.js).
+// بلا Base: الموقع نفسه ينفتح داخلها في إطار. السكربتات: src/scripts/studio
+import '../styles/global.css';
+import '../styles/studio.css';
+import { asset } from '../lib/url';
+import Icon from '../components/Icon.astro';
+import qrJs from '../scripts/qr.js?raw';
+const f = (file: string) => asset(`fonts/${file}`, '/studio');
+const fontCss = [['DIN Next', 400, 'din-Regular'], ['DIN Next', 500, 'din-Medium'], ['DIN Next', 700, 'din-Bold'], ['Handicrafts', 700, 'handicrafts-bold'], ['Montserrat', '400 800', 'montserrat']]
+  .map(([n, w, x]) => `@font-face{font-family:"${n}";font-weight:${w};font-display:swap;src:url("${f(`${x}.woff2`)}") format("woff2")}`).join('\n');
+// ملف تنسيق شغل الفريق، لو موجود
+import.meta.glob('../styles/studio-team.css', { eager: true });
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#04130C" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="same-origin" />
+    <title>صفحاتي | نادي التمويل والاستثمار</title>
+    <meta name="description" content="صفحة شغل فرق نادي التمويل والاستثمار: كل قسم يعدّل صفحاته من هنا برابطه الخاص." />
+    <link rel="icon" type="image/png" href={asset('brand/arrow_mark_color.png', '/studio')} />
+    <link rel="manifest" href={asset('manifest.json', '/studio')} />
+    <style is:inline set:html={fontCss}></style>
+    <script is:inline>try { document.documentElement.classList.toggle('dm', localStorage.getItem('fic-mode') === 'dark'); } catch (e) {}</script>
+  </head>
+  <body>
+    <div class="st-app out loading">
+      <header class="st-top">
+        <nav class="st-tabs" aria-label="صفحاتي"></nav>
+        <p class="st-saved" role="status"></p>
+      </header>
+      <div class="st-row" hidden></div>
+      <main class="st-main">
+        <iframe class="st-frame" title="الصفحة"></iframe>
+        <div class="st-wait" aria-hidden="true"><i></i></div>
+      </main>
+      <div class="st-line" role="toolbar" aria-label="أدوات المكان اللي اخترته" hidden>
+        <div class="st-line-x"></div>
+        <div class="st-line-m"><div class="st-line-r"></div><button class="st-done" type="button">خلصت</button></div>
+      </div>
+      <div class="st-bar" role="toolbar" aria-label="صفحاتي">
+        <button type="button" class="st-pub" data-do="publish" aria-disabled="true"><span>انشر</span></button>
+        <button type="button" data-do="devices"><Icon name="screen" /><span>الأجهزة</span></button>
+        <button type="button" data-do="more"><Icon name="menu" /><span>المزيد</span></button>
+      </div>
+      <div class="st-ord"><p></p><button type="button">خلصت</button></div>
+      <div class="st-toast" role="status" aria-live="polite"></div>
+      <div class="st-gate" hidden><h1>صفحاتي</h1></div>
+      <noscript><p class="st-gate">افتحها من سفاري أو كروم.</p></noscript>
+    </div>
+    <script is:inline set:html={qrJs}></script>
+    <script>
+      import { start } from '../scripts/studio/core.js';
+      import * as edit from '../scripts/studio/edit.js';
+      import * as order from '../scripts/studio/order.js';
+      import * as devices from '../scripts/studio/devices.js';
+      import * as tips from '../scripts/studio/tips.js';
+      const more: Record<string, any> = import.meta.glob('../scripts/studio/{marks,ai,team,owner}.js', { eager: true });
+      const rest = ['marks', 'ai', 'team', 'owner'].map((n) => more[`../scripts/studio/${n}.js`]).filter(Boolean);
+      start([edit, order, devices, tips, ...rest]);
+    </script>
+  </body>
+</html>

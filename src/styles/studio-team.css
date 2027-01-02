@@ -1,0 +1,80 @@
+/* الفريق والـAI والملّاك داخل صفحة الشغل، وصفحة الصديق /look. نفس أزرار studio.css وألوانه، والأصناف st- و lk- */
+.st-off { position: fixed; inset-inline-start: 0; top: 0; width: 1px; height: 1px; opacity: 0; }
+.st-probe { position: fixed; top: 0; left: -3000px; width: 390px; height: 844px; border: 0; visibility: hidden; pointer-events: none; }
+.st-app a.st-btn, .lk a.st-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.st-app a.st-chip { text-decoration: none; }
+.st-sheet-b .st-btn { justify-self: start; } .st-sheet-b > .st-wa { justify-self: stretch; }
+.st-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .st-acts .st-btn { padding-inline: 1.15rem; }
+.st-why { color: var(--muted); } .st-err { color: var(--down); font-weight: 500; } .st-err:empty { display: none; }
+.st-last { padding-top: .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
+
+/* ---- علامة مفتوحة ---- */
+.st-cards { display: grid; gap: 1.1rem; }
+.st-card { display: grid; gap: .6rem; } .st-card + .st-card { padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.st-q { font-size: 1.125rem; font-weight: 700; color: var(--head); overflow-wrap: anywhere; } .st-src { color: var(--link); min-height: 44px; display: inline-flex; align-items: center; justify-self: start; }
+.st-card .st-why { overflow-wrap: anywhere; }
+.st-two small { font-weight: 500; } .st-two p:last-child { background: var(--info); } .dm .st-two p:last-child { background: var(--green-lo); } .st-two img { max-width: 100%; max-height: 11rem; border-radius: 8px; display: block; }
+.st-thread { display: grid; gap: .6rem; } .st-thread > p { display: grid; gap: .1rem; padding: .6rem .85rem; border-radius: 12px; background: var(--mint); overflow-wrap: anywhere; white-space: pre-line; }
+.st-app textarea.st-in[rows="2"] { min-height: 4.25rem; }
+
+/* ---- صفوف تنضغط ---- */
+.st-item { display: grid; gap: .1rem; align-content: center; width: 100%; min-height: 56px; padding: .6rem 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); text-align: start; text-decoration: none; overflow-wrap: anywhere; } .st-list > .st-item:first-child { border-top: 0; }
+.st-item b { font-weight: 500; color: var(--head); } .st-item:hover b { text-decoration: underline; text-underline-offset: .25em; } .st-item [dir="ltr"] { justify-self: start; font-family: var(--latin); }
+
+/* ---- خطوتين: انسخ، الصق ---- */
+.st-step { display: grid; gap: .6rem; } .st-step h3 { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.0625rem; font-weight: 700; color: var(--head); }
+.st-step + .st-step { padding-top: 1rem; border-top: 1px solid var(--line); }
+.st-n { flex: none; width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; background: var(--citrus); color: var(--on-citrus); font: 700 .9375rem/1 var(--latin); }
+.st-ais { display: flex; flex-wrap: wrap; gap: .5rem; } .st-ais .st-chip { font-family: var(--latin); font-size: .9375rem; }
+.st-paste { display: grid; gap: .6rem; }
+.st-more-d > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--link); font-weight: 500; }
+.st-pin { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; align-items: center; min-height: 48px; padding-block: .4rem; border-top: 1px solid var(--line); cursor: pointer; } .st-pin input { width: 1.5rem; height: 1.5rem; accent-color: var(--green); } .st-pin span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---- الرد على الصفحة: شريط مؤقت مكان الشريط تحت ---- */
+.reviewing :is(.st-bar, .st-line, .st-row) { display: none; } .reviewing .st-toast { bottom: calc(14rem + env(safe-area-inset-bottom, 0px)); }
+.st-rev { position: absolute; z-index: 6; inset-inline: .65rem; bottom: calc(.55rem + env(safe-area-inset-bottom, 0px)); display: grid; gap: .6rem; padding: .75rem .85rem; border: 1px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: 0 8px 28px rgba(3, 40, 23, .24); }
+.st-rev-t { display: flex; gap: .5rem; align-items: baseline; padding-inline: .25rem; } .st-rev-t p { margin: 0; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; } .st-rev-t small { flex: none; font-weight: 700; } .st-rev-t b { flex: none; color: var(--head); }
+.st-rev-f { display: flex; gap: .4rem; } .st-rev-f .st-btn { padding-inline: .9rem; } .st-rev-f .main { flex: 1; }
+
+/* ---- وش صار وأنت غايب ---- */
+.st-since { position: absolute; z-index: 3; inset-inline: .65rem; top: .65rem; display: flex; align-items: center; gap: .25rem; padding: .2rem 1rem .2rem .5rem; padding-inline: 1rem .5rem; border-radius: 18px; background: var(--emerald); color: var(--white); box-shadow: 0 8px 28px rgba(3, 40, 23, .25); } .dm .st-since { background: var(--green-lo); }
+.st-since > div { flex: 1; min-width: 0; display: grid; } .st-since div button { min-height: 44px; padding: .25rem 0; border: 0; background: none; color: inherit; font-weight: 500; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st-since div button + button { border-top: 1px solid rgba(255, 255, 255, .18); }
+.st-app .st-since .st-x { color: inherit; font-size: 1.5rem; margin: 0; } .st-since .st-x:hover { background: rgba(255, 255, 255, .12); }
+
+/* ---- نسخ الصفحة ---- */
+.st-day { padding-block: .75rem; border-top: 1px solid var(--line); } .st-day:first-child { border-top: 0; padding-top: 0; } .st-day h3 { margin: 0 0 .25rem; font-size: 1rem; color: var(--head); }
+.st-day-r { display: flex; align-items: center; gap: .75rem; min-height: 52px; } .st-day-r p { flex: 1; } .st-day-r .st-btn { min-height: 44px; }
+
+/* ---- خريطة الموقع ---- */
+.st-dept { display: grid; gap: .6rem; } .st-dept h3 { margin: 0; font-size: 1rem; color: var(--head); }
+.st-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; }
+.st-tile { display: grid; gap: .1rem; align-content: center; min-height: 72px; padding: .7rem .9rem; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); text-align: start; } .st-tile b { font-weight: 700; color: var(--head); }
+.st-tile[data-state="work"] { background: var(--pastel); border-color: var(--citrus); } .st-tile[data-state="work"] :is(b, small) { color: var(--on-citrus); }
+.st-tile[data-state="done"] { background: var(--green); border-color: var(--green); } .st-tile[data-state="done"] :is(b, small) { color: var(--white); }
+.st-sheet.st-long .st-sheet-b { grid-template-rows: none; align-content: start; gap: 1.25rem; overflow-y: auto; } .st-sheet.st-long .st-sheet-b > * { width: min(64rem, 100%); margin-inline: auto; }
+
+/* ---- الفريق ---- */
+.st-people > li { flex-wrap: wrap; } .st-people .tx { flex: 1 1 8rem; } .st-people .st-btn { min-height: 44px; padding-inline: 1rem; }
+.st-msg { margin: 0; padding: .85rem 1rem; border-radius: 4px 16px 16px; background: var(--mint); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---- آخر مرور، واسأل ---- */
+.st-app progress { height: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--mint); accent-color: var(--green); } .st-app progress::-webkit-progress-bar { background: var(--mint); } .st-app progress::-webkit-progress-value { background: var(--citrus); }
+.st-found { border-top: 1px solid var(--line); } .st-found summary { display: flex; justify-content: space-between; gap: 1rem; align-items: center; min-height: 52px; cursor: pointer; } .st-found summary b { color: var(--head); } .st-found .st-item { padding-inline-start: 1rem; }
+.st-faq details { border-top: 1px solid var(--line); } .st-faq details:first-child { border-top: 0; } .st-faq summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 500; color: var(--head); } .st-faq details p { padding-bottom: .8rem; } .st-faq .st-acts { padding-top: .9rem; border-top: 1px solid var(--line); }
+
+@media (min-width: 900px) {
+  .st-rev { inset-inline: 0; margin-inline: auto; width: min(36rem, calc(100% - 3rem)); bottom: 1.25rem; }
+  .st-since { inset-inline: 0; margin-inline: auto; width: fit-content; max-width: min(40rem, calc(100% - 3rem)); }
+}
+@media (prefers-reduced-motion: no-preference) { .st-since, .st-rev { animation: st-drop .3s cubic-bezier(.2, .8, .2, 1); } @keyframes st-drop { from { opacity: 0; transform: translateY(-8px); } } .st-tile { transition: transform .15s; } .st-tile:active { transform: scale(.98); } }
+
+/* ==== /look: الصديق يشوف الصفحة ويقول وش فهم ==== */
+html:has(.lk), html:has(.lk) body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.lk { position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 1.0625rem; line-height: 1.6; }
+.lk :is(button, input, textarea) { font: inherit; color: inherit; touch-action: manipulation; } .lk button { cursor: pointer; } .lk :focus-visible { outline: 3px solid var(--citrus); outline-offset: 2px; }
+.lk iframe { width: 100%; height: 100%; border: 0; display: block; }
+.lk-b { display: grid; gap: .75rem; padding: .85rem 1rem calc(.85rem + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -8px 28px rgba(3, 40, 23, .14); } .lk-b p { margin: 0; } .lk-b > * { width: min(36rem, 100%); margin-inline: auto; }
+.lk-go { display: flex; align-items: center; gap: 1rem; } .lk-go p { flex: 1; font-weight: 500; color: var(--head); }
+.lk form { display: grid; gap: .75rem; } .lk form label { display: grid; gap: .3rem; font-weight: 700; color: var(--head); } .lk form label small { font-weight: 400; color: var(--muted); } .lk form .st-acts { flex-wrap: nowrap; } .lk form .main { flex: 1; }
+.lk-end { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .5rem; padding: 2rem; text-align: center; background: var(--paper); } .lk-end h1 { margin: 0; font-family: var(--display); font-size: clamp(2.25rem, 2rem + 3vw, 3.25rem); line-height: 1.5; color: var(--head); } .lk-end p { margin: 0; color: var(--muted); max-width: 24rem; }
+.lk [hidden] { display: none; }

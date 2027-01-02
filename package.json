@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/make-en.mjs && node scripts/make-images.mjs && node scripts/make-share.mjs && node scripts/check-site.mjs",
+    "build": "astro build && node scripts/studio-html.mjs && node scripts/make-en.mjs && node scripts/make-images.mjs && node scripts/make-share.mjs && node scripts/studio-map.mjs && node scripts/check-site.mjs",
     "preview": "astro preview",
     "check": "node scripts/check-site.mjs",
     "audit": "node scripts/audit.mjs origin/main"
@@ -18,8 +18,10 @@
     "@keystatic/core": "^0.6.10",
     "astro": "^7.4.13",
     "js-yaml": "^4.3.2",
+    "parse5": "^8.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
   }
 }

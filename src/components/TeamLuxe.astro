@@ -6,7 +6,7 @@ import JumpLuxe from './JumpLuxe.astro';
 import TeamCrowd from './TeamCrowd.astro';
 const path = Astro.url.pathname;
 ---
-<section class="lx-ahero" aria-labelledby="lx-tt" data-lx-tone="dark">
+<section class="lx-ahero" data-sb="head" aria-labelledby="lx-tt" data-lx-tone="dark">
   <img class="bg" src={asset('images/team/club-members.jpg', path)} alt="أعضاء نادي التمويل والاستثمار" width="2400" height="633" fetchpriority="high" />
   <div class="lx-wrap">
     <h1 class="lx-title" id="lx-tt" aria-label="فريق النادي"><span aria-hidden="true">فريـــق النـــادي</span></h1>
@@ -16,5 +16,5 @@ const path = Astro.url.pathname;
 
 <JumpLuxe items={[{ id: 'members', t: 'الأعضاء' }, { id: 'leadership', t: 'قيادة النادي' }, { id: 'units', t: 'قادة الأقسام' }, { id: 'experts', t: 'مجلس الخبراء' }, { id: 'alumni', t: 'شبكة الخريجين' }]} />
 
-<div class="lx-tc" data-lx-tone="dark"><TeamCrowd /></div>
+<div class="lx-tc" data-sb="members" data-lx-tone="dark"><TeamCrowd /></div>
 <PeopleLuxe />

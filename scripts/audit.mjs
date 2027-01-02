@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 const BASE = process.argv[2] || 'origin/main';
 const sh = (c) => execSync(c, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const errors = [], warns = [];
+const STUDIO = process.env.STUDIO === '1'; // دفعة من صفحة الشغل (studio.yml): النص بلا ترجمة ينبّه وما يوقف، والباقي نفسه
 
 // الأسطر المضافة في كل ملف (بدون مجلدات البناء والصور)
 const diff = sh(`git diff --unified=0 ${BASE}...HEAD -- . ':(exclude)package-lock.json' ':(exclude)public' ':(exclude)dist'`);
@@ -49,13 +50,13 @@ for (const a of added) if (secret.test(a.text)) errors.push(`شي يشبه كل�
 // ٤. الترجمة: نص عربي جديد بلا ترجمة في src/content/i18n/en.json
 if (existsSync('dist')) {
   // صفحات عربية فقط (نفس قائمة SKIP في make-en.mjs)، ومحتوى يُنشر بالعربي فلا يوقف الطلب لو ما له ترجمة
-  const ARONLY = /^src\/(pages\/(behind|requests|certificates)|scripts\/certificates|content\/(newsletter|articles|news))/;
+  const ARONLY = /^src\/(pages\/(behind|requests|certificates|studio|look)|scripts\/(certificates|studio)|lib\/studio|content\/(newsletter|articles|news))/;
   let missing = [];
   try { missing = JSON.parse(sh('node scripts/make-en.mjs --missing')); } catch { missing = []; }
   const newText = added.filter((a) => /^src\//.test(a.file) && !a.file.endsWith('en.json') && !ARONLY.test(a.file)).map((a) => a.text).join('\n');
   // النص ناقص الترجمة ويخص هذا الطلب: كل أجزائه (بين أماكن الأرقام {}) موجودة في الأسطر المضافة
   const miss = missing.filter((ar) => { const parts = ar.split('{}').map((s) => s.trim()).filter((s) => s.length > 1); return parts.length && parts.every((p) => newText.includes(p)); });
-  for (const ar of miss.slice(0, 30)) errors.push(`نص عربي جديد بلا ترجمة: «${ar}». أضف ترجمته في src/content/i18n/en.json.`);
+  for (const ar of miss.slice(0, 30)) (STUDIO ? warns : errors).push(`نص عربي جديد بلا ترجمة: «${ar}». أضف ترجمته في src/content/i18n/en.json.`);
 } else warns.push('ما لقيت مجلد dist، فما فحصت الترجمة. شغّل npm run build قبل الفحص.');
 
 // ٥. البناء والروابط والصور

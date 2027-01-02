@@ -16,14 +16,12 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, posix } from 'node:path';
 import { SEARCH_PAGES, SUGGESTED } from '../src/lib/search-pages.js';
+import { AR, MONTHS, enKey, enFill } from '../src/lib/en-key.js';
 
 const DIST = process.env.DIST_DIR || 'dist';
 const onlyMissing = process.argv.includes('--missing');
 const dict = new Map(JSON.parse(readFileSync('src/content/i18n/en.json', 'utf8')).pairs.map((p) => [norm(p.ar), p.en]));
-const AR = /[\u0600-\u06FF]/;
-const MONTHS = { يناير: 'January', فبراير: 'February', مارس: 'March', أبريل: 'April', مايو: 'May', يونيو: 'June', يوليو: 'July', أغسطس: 'August', سبتمبر: 'September', أكتوبر: 'October', نوفمبر: 'November', ديسمبر: 'December' };
-const MON = Object.keys(MONTHS).join('|');
-const SKIP = (p) => /^(behind|requests|certificates)(\/|\.html$)/.test(p); // صفحات عربية فقط
+const SKIP = (p) => /^(behind|requests|certificates|studio|look)(\/|\.html$)/.test(p); // صفحات عربية فقط
 const enPath = (p) => (p === 'index.html' ? 'en.html' : 'en/' + p);
 // بعد ربط الدومين الروابط من جذر الموقع وبلا .html (انظر src/lib/url.ts). BASE: مسار الجذر، ROOT: رابطه الكامل.
 const SITE = process.env.SITE_URL || '';
@@ -39,11 +37,7 @@ function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
 function tr(raw, where) {
   if (!AR.test(raw)) return raw;
   const lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
-  const vals = [];
-  let key = norm(raw)
-    .replace(new RegExp(`(\\d{1,2}) (${MON}) (\\d{4})`, 'g'), (_, d, m, y) => { vals.push(`${d} ${MONTHS[m]} ${y}`); return '{}'; })
-    .replace(/(\d{1,2}:\d{2}(?: [–-] \d{1,2}:\d{2})?) (مساءً|صباحًا)/g, (_, t, p) => { vals.push(`${t} ${p === 'مساءً' ? 'PM' : 'AM'}`); return '{}'; })
-    .replace(/[+\-−]?\d[\d,.]*%?/g, (n) => { vals.push(n); return '{}'; });
+  const { key, vals } = enKey(raw);
   if (MONTHS[key]) return lead + MONTHS[key] + tail;
   const en = dict.get(key);
   if (en === undefined) {
@@ -53,7 +47,7 @@ function tr(raw, where) {
     if (!missing.has(key)) missing.set(key, where);
     return raw;
   }
-  return lead + en.replace(/\{(\d+)\}/g, (_, i) => vals[i - 1] ?? '') + tail;
+  return lead + enFill(en, vals) + tail;
 }
 
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));

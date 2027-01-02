@@ -7,7 +7,7 @@ interface Props { id: string; text: string; stretched: string; lead?: string; im
 const { id, text, stretched, lead, img, alt = '' } = Astro.props;
 const path = Astro.url.pathname;
 ---
-<section class:list={['lx-ahero', img ? 'tint' : 'bare']} aria-labelledby={id} data-lx-tone="dark">
+<section class:list={['lx-ahero', img ? 'tint' : 'bare']} data-sb="head" aria-labelledby={id} data-lx-tone="dark">
   {img && <div class="pic"><img class="bg" src={asset(img, path)} alt={alt} width="1280" height="720" fetchpriority="high" /></div>}
   <MixArt />
   <div class="lx-wrap">

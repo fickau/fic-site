@@ -9,7 +9,7 @@ const gets = (await getEntry('about', 'index'))?.data.memberGets ?? [];
 {gets.length > 0 && (
   <div class:list={['gets', { chips }]}>
     <p class="gets-k">يحصل العضو على</p>
-    <ul>{gets.map((g) => <li>{g}</li>)}</ul>
+    <ul data-sl="about/index.yaml#memberGets">{gets.map((g, i) => <li data-sc={`memberGets[${i}]`}>{g}</li>)}</ul>
   </div>
 )}
 <style>

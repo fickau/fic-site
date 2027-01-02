@@ -1,0 +1,41 @@
+# النشر من صفحة الشغل (/studio): الخادم يرسل دفعة، وهنا تنطبق وتنبني وتنفحص، والنتيجة وسم يقراه الخادم ويقدّم main بنفسه.
+# ما يلمس main. وما يدخل شي من الحدث في run: السكربت يقرا ملف الحدث (GITHUB_EVENT_PATH).
+name: نشر من صفحة الشغل
+
+on:
+  repository_dispatch:
+    types: [studio]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studio
+  cancel-in-progress: false
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: الدفعة وصورها
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/studio-run.mjs fetch
+      # بلا مفتاح: البناء ما يحتاجه
+      - name: التطبيق والبناء والفحص
+        run: node scripts/studio-run.mjs build
+      - name: النتيجة
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/studio-run.mjs push
