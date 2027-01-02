@@ -595,7 +595,8 @@ export class Studio extends DurableObject {
       const text = (await this.gh('GET', 'git/commits/' + sha1)).j?.message ?? '', left = new Map([...(text.match(/^skipped:(.*)$/m)?.[1] ?? '').matchAll(/(e[0-9a-f]{16})(?:=(\w+))?/g)].map((m) => [m[1], m[2] ?? 'changed']));
       // الوسم يقدر يحطه أي أحد عنده كتابة في المستودع، فما يتقدم main إلا على محتوى وصور من صفحة الشغل. الكود يبقى لطلبات الدمج
       const diff = await this.gh('GET', `compare/main...${sha1}`);
-      if (diff.s === 200 && ((diff.j?.files ?? []).length >= 300 || (diff.j?.files ?? []).some((f) => [f.filename, f.previous_filename].some((n) => n && !/^(src\/content|public\/images\/studio)\//.test(n))))) { this.failed(job, 'الدفعة فيها شي غير محتوى الصفحات، فما نزلت.'); return void (await this.gh('DELETE', 'git/refs/tags/studio/' + job.id).catch(() => {})); }
+      if (diff.s !== 200) { if (Date.now() - job.sent > this.cfg.wait) return this.failed(job, 'ما قدرنا نتأكد من الدفعة. انشرها مرة ثانية.'); throw new Later(this.cfg.tick); }
+      if (((diff.j?.files ?? []).length >= 300 || (diff.j?.files ?? []).some((f) => [f.filename, f.previous_filename].some((n) => n && !/^(src\/content|public\/images\/studio)\//.test(n))))) { this.failed(job, 'الدفعة فيها شي غير محتوى الصفحات، فما نزلت.'); return void (await this.gh('DELETE', 'git/refs/tags/studio/' + job.id).catch(() => {})); }
       const none = this.all("SELECT id FROM edits WHERE job=? AND state='going'", job.id).every((e) => left.has(e.id)), up = none ? { s: 200 } : await this.gh('PATCH', 'git/refs/heads/main', { sha: sha1, force: false }); // كله متروك: ما فيه شي يتقدم له main
       if (up.s === 200) this.landed(job, left);
       else if (!/fast.?forward/i.test(up.j?.message ?? '')) { await this.gh('DELETE', 'git/refs/tags/studio/' + job.id).catch(() => {}); throw new KeyBad('main'); } // المفتاح يقرأ وما يقدّم main
