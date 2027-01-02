@@ -1,7 +1,8 @@
-// اللي ينفهم من طلب العضو بلا ذكاء: تاريخ بدل تاريخ، كلمة بدل كلمة، كلام جاهز يحطه مثل ما هو، نقل شريحة، صورة، شي جديد. ما ياكل من الرصيد، وما يغيّر حرف ما طلبه.
+// اللي ينفهم من طلب العضو بلا ذكاء: تاريخ بدل تاريخ، كلمة بدل كلمة، كلام جاهز يحطه مثل ما هو، الشكل (studio-look.js)، نقل شريحة، صورة، شي جديد. ما ياكل من الرصيد، وما يغيّر حرف ما طلبه.
 // بلا اعتماد على الصفحة ولا الخادم. اللي ما ينفهم هنا يروح للـAI (worker/studio.js).
 // part = {n,label,text,lock}، وfact = خانة من بيانات الشريحة {aid,path,label,type,v}: التاريخ والضيف يطلعون في الصفحة منها، مو من كلامها.
 import { brevity } from './studio-ai.js';
+import { lookOf, HOW } from './studio-look.js';
 
 export const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const SAME = { 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ٱ': 'ا', 'ة': 'ه', 'ى': 'ي' };
@@ -156,14 +157,14 @@ export function move(ask, sections = [], at) {
 // ---------- الصور، والشي الجديد ----------
 export const SAY = {
   image: 'الصور ما أقدر أعدلها. اضغط الصورة ثم بدّلها.', put: 'الصور ما أقدر أحطها لك. اضغط الصورة ثم بدّلها، أو حط صورة جديدة من «+».',
-  link: 'الروابط ما أقدر أغيّرها. اضغط على الزر ثم «الرابط».', join: 'رابط التسجيل تحطه أنت: اضغط على تاريخ اللقاء، وتطلع لك خانته.', font: 'الخط والألوان ثابتة على هوية النادي. أقدر أغيّر الكلام نفسه.',
+  link: 'الروابط ما أقدر أغيّرها. اضغط على الزر ثم «الرابط».', join: 'رابط التسجيل تحطه أنت: اضغط على تاريخ اللقاء، وتطلع لك خانته.',
   faq: 'السؤال الجديد ينزاد من «+» بين الشرائح. اكتب السؤال وتحته جوابه.', news: 'الخبر الجديد ينزاد من «+». أول سطر عنوانه، وتحته الخبر.', events: 'اللقاء الجديد ينزاد من «+». أول سطر اسمه، ومتى ووين، وتحته عن وش.', photos: 'الصور الجديدة تنزاد من «+». حطها، واكتب سطر وش فيها.', section: 'القسم الجديد ينزاد من «+» بين الشرائح. اكتب عنوانه، وتحته كلامه.',
 };
 const PIC = /(?<!\p{L})(?:و|ب|ل|ف|ال|بال|لل|وال|هال)*(?:صور|صوره|صورته|صورتها|بوستر|لوقو|لوجو|باركود|كيو ار|فيديو|مقطع|خلفيه|ايقونه)(?!\p{L})/u, TOUCH = /(?<!\p{L})(?:شيل|شل|احذف|امسح|غير|بدل|كبر|صغر|قص|قصها|لون|وضح|عدل|دور|لف|قرب|نظف|حسن|خل|ابي|نبي|ابغي|اقلب|ازل|استبدل|ركب|حط)\p{L}{0,3}(?!\p{L})/u, ABOUT = /(?<!\p{L})(?:ال|لل)?(?:كلام|وصف|عنوان|نص|تعليق|سطر|جمله|فقره|كلمه|اسم|رابط|زر)(?:\s|$)/u;
 /** طلب على صورة؟ «اكتب وصف للصورة» كلام، فيروح للـAI */
 export const wantsImage = (ask, parts) => { const t = F(ask).replace(/«[^»]*»/g, ' '), m = t.match(PIC); return !!m && TOUCH.test(t) && !ABOUT.test(t) && !(/باركود|مقطع|خلفيه/.test(m[0]) && !/صور/.test(t) && parts.some((p) => F(p.text).includes(m[0].trim()))); };
 const ABOUT1 = /(?<!\p{L})(?:ال|لل)?(?:كلام|وصف|نص|تعليق|سطر|جمله|فقره|كلمه|اسم)(?:\s|$)/u;
-const LINK = /(?<!\p{L})(?:حط|غير|عدل|ركب|بدل|صلح|زد|زيد|ضيف|اضف|حدث)\p{L}{0,2}\s+(?:لي\s+|هنا\s+)?(?:ال|لل)?(?:رابط|لينك|روابط)(?!\p{L})/u, FONT = /(?<!\p{L})(?:ال|بال|لل)?(?:خط|خطوط|فونت|لون|الوان|بولد)(?!\p{L})/u;
+const LINK = /(?<!\p{L})(?:حط|غير|عدل|ركب|بدل|صلح|زد|زيد|ضيف|اضف|حدث)\p{L}{0,2}\s+(?:لي\s+|هنا\s+)?(?:ال|لل)?(?:رابط|لينك|روابط)(?!\p{L})/u, FONT = /(?<!\p{L})(?:ال|بال|لل)?(?:خط|خطوط|فونت|لون|الوان|بولد|تعتيم)(?!\p{L})/u;
 /** الضيف والمكان والوقت: { path } لو يبي يغيّرها، وvalue لو قال الجديد */
 function field(ask, parts, facts) {
   const { t, at } = fold(ask), m = t.match(/^\s*(?:لو سمحت\s+)?(غير|عدل|بدل|صلح|خل|حط|اكتب)(?:وا|ي|لي)?\s+(?:لي\s+)?(?:اسم\s+)?ال(ضيف|مكان|وقت|موعد|تاريخ|ساعه)(?!\p{L})\s*(?:(الي|يصير|يكون|هو|[:：])\s*)?(.*)$/su); if (!m) return null;
@@ -173,7 +174,7 @@ function field(ask, parts, facts) {
   const k = t.length - m[4].length, now = ask.slice(at[k]).replace(/^[\s«"]+|[\s»".،]+$/g, ''), [f] = l, own = parts.filter((p) => F(p.text) === F(f.v ?? '')); if (!now || F(now) === F(f.v ?? '')) return now ? say('هذا المكتوب فيها الحين.') : null;
   return own.length ? (own[0].lock ? { locked: [own[0].n] } : { edits: [{ n: own[0].n, now }], facts: [] }) : { edits: [], facts: [{ aid: f.aid, t: 'text', label: f.label, was: f.v ?? null, now, show: [f.v || 'فاضي', now] }] };
 }
-const KINDS = [['faq', 'سوال|سؤال|سوالين|سؤالين|اسئله|سوالات'], ['news', 'خبر|خبرين|اخبار'], ['events', 'فعاليه|فعاليات|لقاء|لقائين|ورشه|دوره|جلسه'], ['photos', 'صور|صوره|صورتين|البوم'], ['section', 'قسم|شريحه|بطاقه|احصائيات|ارقام']], NEW = /^\s*(?:\p{L}+\s+)?(?:ثاني|ثانيه|جديد|جديده|اخر|اخري|زياده)(?!\p{L})/u;
+const KINDS = [['faq', 'سوال|سؤال|سوالين|سؤالين|اسئله|سوالات'], ['news', 'خبر|خبرين|اخبار'], ['events', 'فعاليه|فعاليات|لقاء|لقائين|ورشه|دوره|جلسه'], ['photos', 'صور|صوره|صورتين|البوم'], ['section', 'قسم|شريحه|بطاقه|احصائيات|ارقام']], NEW = /^\s*(?:\p{L}+\s+)?(?:ثاني|ثانيه|جديد|جديده|اخر(?!\s+(?:شي|الشريحه|القسم|الصفحه))|اخري|زياده)(?!\p{L})/u;
 /** شي جديد ينزاد؟ { kind, text: كلامه جاهز لخانة «+» }. «زد سطر» و«اكتب الجواب» مو منها */
 export function addOf(ask) {
   const { t, at } = fold(ask), m = t.match(new RegExp(`(?:^|[\\s،.])(?:(زد|زيد|زود|ضيف|ضف|اضف|اضيف|نزيد|نضيف|ازيد)|(اكتب|سو|سوي|حط|ابي|نبي|ابغي|نبغي|انشر|نزل))(?:وا|لي|لنا|ي)?\\s+(?:لي\\s+|لنا\\s+|كم\\s+|كمان\\s+|بعد\\s+|هنا\\s+|\\d+\\s+|ثلاث\\p{L}*\\s+|اربع\\p{L}*\\s+)*(?:ال)?(${KINDS.map((k) => k[1]).join('|')})(?!\\p{L})`, 'u')); if (!m) return null;
@@ -190,15 +191,17 @@ export function button(ask) {
 /** طلب إنجليزي صريح */
 export const wantsEnglish = (ask) => { const t = F(ask); return /انجليز|انقليز|انجلش|انقلش|english|ترجم/.test(t) && !/(?:بلا|بدون|مو|لا)\s+(?:\p{L}+\s+)?(?:ال|بال)?(?:انجليز|انقليز)/u.test(t); };
 
-/** كل اللي فوق بترتيبه. { edits, facts } أو { order } أو { say, go } أو { locked } أو { literal } (المكان ما انعرف) أو null */
-export function intent(ask, { parts, facts = [], sections = [], spot, here }) {
+/** كل اللي فوق بترتيبه. { edits, facts } أو { styles, choose } أو { order } أو { say, go } أو { locked } أو { literal } (المكان ما انعرف) أو null */
+export function intent(ask, { parts: every, facts = [], sections = [], spot, here, pics, cards, bg, bst }) {
+  const parts = every.filter((p) => !p.st?.off); // المشيول يرجع بالشكل بس
   if (/\n(?:سألتني|ما عجبه هذا|جوابي):/.test(ask)) return null; // كلام من قبل: يحتاج الـAI
   const add = addOf(ask); if (add) return say(SAY[add.kind], { go: { what: 'plus', ...add } });
   const text = literal(ask), two = text && /(?:«[^»]+»[^«]*|\sإلى\s*|\sالى\s*|\sبدل\s.*)[«"]/.test(ask) && swap(ask, { parts, facts, here }); if (two) return two; // «غيّر كذا إلى «كذا»»
   if (text) { const at = target(ask, parts, here) ?? (parts.length === 1 ? { n: parts[0].n } : null), p = at?.n && parts.find((x) => x.n === at.n); if (p?.lock) return { locked: [p.n] }; if (p) return F(p.text) === F(text) && p.text === text ? say('هذا المكتوب فيها الحين.') : { edits: [{ n: p.n, now: text }], facts: [] }; if (at?.many) return say('فيه أكثر من واحد هنا. اضغط على اللي تقصده، ثم قلها مرة ثانية.'); return { literal: text }; }
   const sw = swap(ask, { parts, facts, here }); if (sw) return sw;
+  const lk = lookOf(ask, { parts: every, pics, cards, bg, bst, here, block: sections[spot - 1] }); if (lk) return lk;
   const fd = field(ask, parts, facts); if (fd) return fd;
   const mv = move(ask, sections, spot); if (mv) return mv;
-  const t = F(ask).replace(/«[^»]*»/g, ' '); if (!ABOUT1.test(t)) { if (LINK.test(t)) return say(/تسجيل/.test(t) && facts.some((f) => f.path === 'date' && f.aid.startsWith('y:events/')) ? SAY.join : SAY.link); if (FONT.test(t) && (TOUCH.test(t) || /^\s*كيف/.test(t)) && !parts.some((p) => FONT.test(F(p.text)))) return say(SAY.font); }
+  const t = F(ask).replace(/«[^»]*»/g, ' '); if (!ABOUT1.test(t)) { if (LINK.test(t)) return say(/تسجيل/.test(t) && facts.some((f) => f.path === 'date' && f.aid.startsWith('y:events/')) ? SAY.join : SAY.link); if (FONT.test(t) && /^\s*(?:كيف|شلون)/.test(t)) return say(HOW); }
   if (wantsImage(ask, parts)) return brevity(ask) ? { also: SAY.image } : say(/(?<!\p{L})(?:حط|ركب)\p{L}{0,3}(?!\p{L})/u.test(t) && !/(?:غير|بدل|شيل|بدال)/.test(t) ? SAY.put : SAY.image); return null;
 }

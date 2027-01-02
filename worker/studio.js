@@ -11,6 +11,7 @@ import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/stud
 import { norm, words as letters, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
 import { aiMessages, againMessages, brevity, goals, gapsIn, TASKS } from '../src/lib/studio-ai.js';
 import { intent, target, button, wantsEnglish, dayOf } from '../src/lib/studio-intent.js';
+import { KEYS as STYLE, clean as styled, merge, wrong, kindOf } from '../src/lib/studio-style.js';
 import { LIMITS, units, guess, room, run, spent, readAi, missed, settle, gaps, lacks } from './ai.js';
 
 const REPO = 'fickau/fic-site';
@@ -18,7 +19,7 @@ const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32
 const MAX_IMAGE = 1.5 * 1024 * 1024, MAX_BODY = 120000, DAY = 86400000;
 const PUT = "('queue','going','out','on')"; // المنشور: من أول ما يضغط «انشر» لين يظهر للزوار
 // أنواع التعديل، وأي عنوان (aid) يقبله كل نوع
-const TYPES = { text: ['yaml', 'text'], link: ['yaml', 'text', 'image', 'block'], image: ['yaml', 'image'], pos: ['yaml', 'image'], move: ['block', 'page'], size: ['block'], add: ['block', 'page'], item: ['block'], field: ['yaml'], seo: ['page'] };
+const TYPES = { text: ['yaml', 'text'], link: ['yaml', 'text', 'image', 'block'], image: ['yaml', 'image'], pos: ['yaml', 'image'], move: ['block', 'page'], size: ['block'], add: ['block', 'page'], item: ['block'], field: ['yaml'], seo: ['page'], style: ['yaml', 'text', 'image', 'block', 'card'] };
 // خانات ما تتعدل من هنا (نفس FIXED في scripts/studio-lib.mjs): كلمة ولي العهد، واللي يقرأه كود الموقع مو الزائر. والصور لها نوعها
 const FIXED = (file, path) => (file === 'about/index.yaml' && /^leader\b/.test(path)) || /(^|\.)(storyMarks|storyPhotos|code|group|order|feature|low|consent|showName|hide)(\[|\.|$)/.test(path) || (file.startsWith('site/') && /^(stats|preview|certificatesOpen)\b/.test(path)) || (file.startsWith('quiz/') && /\.(points|to)$/.test(path)) || /(^|\.)(pdf|cv|clip|shareImage)$/.test(path);
 const PHOTO = /(^|\.)(image|wide|photo|logo)$/, LINK = /(^|\.)(url|link|\w+Url)$|^social\./; // خانة رابط حتى لو شرطها في البناء «نص»
@@ -41,9 +42,13 @@ const tidy = (s, lines) => {
 };
 /** كلام بطول محدد: ينرفض الطويل وما ينقص منه شي بالسكوت */
 const words = (s, max, field, lines) => { const t = tidy(s, lines); if (t.length > max) bad(field, 'long', { max, n: t.length }); return t; };
-/** parseAid، ومعها مكانين في صفحة «*» (القائمة وآخر الصفحة) ما يعرفهم */
-const where = (s) => parseAid(s) ?? (s === 'b:*:foot' ? { k: 'block', page: '*', block: 'foot' } : s === 'p:*' ? { k: 'page', page: '*' } : null);
+/** parseAid، ومعها مكانين في صفحة «*» (القائمة وآخر الصفحة) ما يعرفهم. وkind وش شكله (كلام، صورة، بطاقة، قسم) */
+const where = (s) => { const a = parseAid(s) ?? (s === 'b:*:foot' ? { k: 'block', page: '*', block: 'foot' } : s === 'p:*' ? { k: 'page', page: '*' } : null); return a && { ...a, kind: kindOf(s) }; };
+/** الشكل (style) رقعة فوق اللي قبلها، مفتاح مفتاح. لون جديد بلا لونه في الداكن (d) يشيل القديم */
+const over = (a, b) => ({ ...a, ...(b && 'c' in b && !('d' in b) && a && 'd' in a && { d: null }), ...b }), pick = (o, keys) => Object.fromEntries(keys.filter((k) => o && Object.hasOwn(o, k)).map((k) => [k, o[k]]));
 const pics = (json) => [...String(json).matchAll(/"img":"(x?[0-9a-f]{32})"/g)].map((m) => m[1]);
+/** ترتيب العنصر بين إخوانه من الصفحة: {g,i,n} */
+const seat = (p) => (p && Number.isInteger(p.i) && Number.isInteger(p.n) && p.i >= 0 && p.i < p.n && p.n < 500 ? { g: String(p.g ?? ''), i: p.i, n: p.n } : undefined);
 const imgRef = (v) => (v?.img ? 'images/studio/' + v.img : srcKey(typeof v === 'string' ? v : v?.src ?? ''));
 const sorted = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 /** نفس القيمة؟ الكلام بلا فرق مسافات وكشيدة، والصورة باسمها */
@@ -142,17 +147,19 @@ export class Studio extends DurableObject {
     if (!x || typeof x !== 'object') bad('edit'); const a = where(x.aid), t = x.t;
     if (!EID.test(x.id)) bad('id'); if (!Object.hasOwn(TYPES, t)) bad('t'); this.need(me, x.page);
     if (!a || !TYPES[t].includes(a.k) || (a.k === 'yaml' && !toPath(a.path)) || (a.k === 'image' && (srcKey(a.src) !== a.src || /[\s<>"'\\]/.test(a.src)))) bad('aid');
-    if (a.k === 'yaml' && (FIXED(a.file, a.path) || PHOTO.test(a.path) !== (t === 'image' || t === 'pos'))) bad('aid', 'closed');
+    if (a.k === 'yaml' && (FIXED(a.file, a.path) || (t !== 'style' && PHOTO.test(a.path) !== (t === 'image' || t === 'pos')))) bad('aid', 'closed');
     if (a.k === 'yaml' ? !canFile(me.dept, a.file, a.path) : a.page !== x.page) no(403, 'perm');
     // كلمة ولي العهد تنتقل وما يتغير منها حرف، والرقم اللي يكتبه الموقع لحاله ما ينكتب فوقه
-    if ((a.block === 'leader' && t !== 'move' && t !== 'add') || ['calc', 'fixed'].includes(this.map?.pages?.[x.page]?.anchors?.find((r) => r[2] === x.aid)?.[4])) bad('aid', 'closed');
+    const home = this.map?.pages?.[x.page], auto = home?.anchors?.find((r) => r[2] === x.aid)?.[4]; if ((a.block === 'leader' && t !== 'move' && t !== 'add') || auto === 'fixed' || (auto === 'calc' && t !== 'style') || (t === 'style' && (!a.kind || home?.images?.some((r) => r[2] === x.aid && r[1] === 'leader')))) bad('aid', 'closed'); // رقم يكتبه الموقع ينفع لونه يتغيّر
     const at = x.at && typeof x.at === 'object' ? x.at : {}, block = a.block ?? (BLOCK.test(x.block ?? '') ? x.block : ''), key = CARD.test(at.key ?? '') ? at.key : '';
     // مكانه من aid نفسه قدر الإمكان، فما يقول المتصفح شي ويقصد غيره
     let loc = a.k === 'yaml' ? { file: a.file, path: a.path, ...(a.line !== undefined && { line: a.line }) } : {}, was = x.was ?? null, now = x.now;
-    if (t === 'text' && a.k === 'text') loc = { text: words(at.text, 5000, 'at', true), n: a.n };
+    if ((t === 'text' || t === 'style') && a.k === 'text') loc = { text: words(at.text, 5000, 'at', true), n: a.n };
     if (t === 'link' && a.k !== 'yaml') loc = { href: words(at.href, 1500, 'at'), text: words(at.text, 600, 'at') };
-    if ((t === 'image' || t === 'pos') && a.k === 'image') loc = { src: srcKey(a.src) };
+    if ((t === 'image' || t === 'pos' || t === 'style') && a.k === 'image') loc = { src: srcKey(a.src) };
     if (t === 'pos' && a.k === 'yaml') loc.src = srcKey(words(at.src, 300, 'at')) || bad('at', 'empty');
+    if (t === 'style' && a.k === 'card') loc = { key: a.key };
+    if (t === 'style' && a.k === 'yaml') { this.limit(a); if (a.kind === 'image') loc.src = srcKey(words(at.src, 300, 'at')) || bad('at', 'empty'); }
     if (t === 'move') loc = a.k === 'page' || at.blocks ? { blocks: true } : { cards: a.block };
     if (t === 'size') loc = key ? { cards: a.block, key } : bad('at', 'empty'); // المقاس للبطاقة بس
     const first = EID.test(at.id ?? '') && at.id !== x.id ? at.id : x.id; // تعديل على شي انضاف قبل: رقمه الأول يبقى، فينحط مكانه
@@ -165,11 +172,18 @@ export class Studio extends DurableObject {
     if (S(was).length > 15000) bad('was', 'long');
     if (t !== 'text' && t !== 'field' && typeof was === 'string') was = tidy(was);
     if (t === 'image' && a.k === 'yaml' && typeof was === 'string') { const v = this.map?.fields?.[a.file]?.find((q) => q.path === a.path)?.value; if (v && srcKey(v) === srcKey(was)) was = v; } // المسار الكامل، عشان يقدر يرجع له
-    const e = { id: x.id, page: x.page, block, t, aid: x.aid, loc, was, now: this.value(me, t, a, loc, now, x.page), en: null };
+    if (t === 'style') { // now كلها null = رجّعه لأصله. وwas من الخادم نفسه لو الصفحة ما قالته
+      const kind = a.kind, live = this.looking(x.page, x.aid), all = Object.keys({ ...live, ...(was && typeof was === 'object' ? pick(was, STYLE[kind]) : {}) }); if (now === null) now = Object.fromEntries((all.length ? all : STYLE[kind]).map((k) => [k, null])); now = this.value(me, t, a, loc, now); if ('c' in now && !('d' in now) && live.d) now.d = null;
+      if (x.page === '*' && (now.off || now.o)) bad('now', 'fixed'); // القائمة وآخر الصفحة ما ينشال منها شي ولا يتحرك
+      const keys = Object.keys(now), seen = styled(kind, pick(was, keys)) ?? {}; was = Object.fromEntries(keys.map((k) => [k, (k in seen ? seen[k] : live[k]) ?? null]));
+    }
+    const e = { id: x.id, page: x.page, block, t, aid: x.aid, loc, was, now: t === 'style' ? now : this.value(me, t, a, loc, now, x.page), en: null };
     if (x.en !== undefined && x.en !== null && x.en !== '') e.en = t === 'seo' ? { title: words(x.en.title, 120, 'en'), desc: words(x.en.desc, 300, 'en') } : words(x.en, 6000, 'en', true);
-    e.slot = (a.k === 'yaml' && t !== 'pos' ? 'v' : t) + '|' + (t === 'move' && loc.blocks ? 'p:' + x.page : x.aid) + '|' + (loc.key ?? (MANY.includes(t) ? first : ''));
+    e.slot = (a.k === 'yaml' && t !== 'pos' && t !== 'style' ? 'v' : t) + '|' + (t === 'move' && loc.blocks ? 'p:' + x.page : t === 'style' ? x.page + '|' + x.aid : x.aid) + '|' + (t === 'style' ? '' : loc.key ?? (MANY.includes(t) ? first : ''));
     return e;
   }
+  /** شكل المكان الحين: المبني في الموقع، وفوقه كل اللي انتشر بعده */
+  looking(page, aid) { return this.all(`SELECT now FROM edits WHERE slot=? AND state IN ${PUT} ORDER BY pub`, `style|${page}|${aid}|`).reduce((o, r) => over(o, J(r.now)), { ...this.map?.pages?.[page]?.styles?.[aid] }); }
   /** القيمة الجديدة نظيفة، أو رفض. null = رجّعها لأصلها (للي محفوظ في pages.json بس) */
   value(me, t, a, loc, v, page) {
     if (v === null && ['pos', 'size', 'move', 'seo', 'add', 'item'].includes(t)) return null;
@@ -182,6 +196,7 @@ export class Studio extends DurableObject {
     }
     if (t === 'link') return this.link(v);
     if (t === 'image') return typeof v === 'string' ? this.file(v) : this.photo(me, v);
+    if (t === 'style') return styled(a.kind, v) ?? bad('now', 'style', { key: wrong(a.kind, v) || 'now' });
     if (t === 'size') { if (v !== 1 && v !== 2) bad('now', 'size'); return v; }
     if (t === 'pos') return Object.fromEntries(['x', 'y', 'mx', 'my'].map((k) => { const n = v?.[k] ?? v?.[k.at(-1)]; if (typeof n !== 'number' || !(n >= 0 && n <= 100)) bad('now', 'pos'); return [k, Math.round(n * 10) / 10]; }));
     if (t === 'move') {
@@ -248,7 +263,8 @@ export class Studio extends DurableObject {
   locked(me, e) {
     if (me.role !== 'member') return null; const locks = this.all('SELECT * FROM locks'); if (!locks.length) return null;
     const base = e.aid.replace(/~\d+$/, ''), on = new Set(['p:' + e.page]); if (e.t !== 'add') { on.add(e.aid).add(base); if (e.block) on.add(`b:${e.page}:${e.block}`); }
-    for (const { p, block, ids } of this.spots(e.aid, base)) { on.add('p:' + p).add(`b:${p}:${block}`); ids.forEach((i) => on.add(i)); }
+    for (const { p, block, ids } of this.spots(e.aid, base)) { if (e.t === 'style' && p !== e.page) continue; // شكله هنا ما يلمس صفحة ثانية
+      on.add('p:' + p).add(`b:${p}:${block}`); ids.forEach((i) => on.add(i)); }
     // شيل بطاقة فيها كلام معتمد = تعديل عليه. المفتاح: news/x أو team/hr#members[0] أو goals[2]
     const key = e.loc.key ?? '', [f, path = ''] = key.includes('/') ? key.split('#') : ['', key];
     const card = (id) => { const a = where(id); return a?.k === 'yaml' && (!f || a.file === f + '.yaml') && (!path || a.path === path || (a.path.startsWith(path) && /^[.[]/.test(a.path.slice(path.length)))); };
@@ -262,10 +278,20 @@ export class Studio extends DurableObject {
   check(me, e) { const l = this.locked(me, e); if (l) no(423, 'locked', { aid: e.aid, lock: l.aid, by: l.by, at: l.at }); }
   /** أحد غيره (by) نشر في نفس المكان بعد ما فتحه؟ يرجّع القيمة الجديدة وصاحبها. ولو آخر منشور منه هو، كلامه الأحدث يكمل فوقه بلا تعارض */
   clash(e, by) {
-    if (MANY.includes(e.t)) return null; const l = this.one(`SELECT * FROM edits WHERE slot=? AND state IN ${PUT} ORDER BY pub DESC LIMIT 1`, e.slot); if (!l) return null;
+    if (MANY.includes(e.t)) return null; if (e.t === 'style') return this.clashStyle(e, by); const l = this.one(`SELECT * FROM edits WHERE slot=? AND state IN ${PUT} ORDER BY pub DESC LIMIT 1`, e.slot); if (!l) return null;
     const was = J(l.was), now = J(l.now), stale = l.state === 'on' ? same(e.t, e.was, was) && !same(e.t, e.was, now) : !same(e.t, e.was, now);
     if (stale && l.by === by) { e.was = now; if (e.state) this.sql.exec('UPDATE edits SET was=? WHERE id=?', S(now), e.id); return null; }
     return stale ? { id: e.id, aid: e.aid, now, by: l.by, at: l.pubAt } : null;
+  }
+
+  /** نفسه للشكل، مفتاح مفتاح: واحد غيّر اللون وواحد كبّر الخط ما يتعارضون */
+  clashStyle(e, by) {
+    const rows = this.all(`SELECT * FROM edits WHERE slot=? AND state IN ${PUT} ORDER BY pub DESC`, e.slot), now = {}; let hit = null, mine = false;
+    for (const k of Object.keys(e.now)) { if (k === 'd') continue; // لونه في الداكن يتبع c
+      const l = rows.find((r) => Object.hasOwn(J(r.now), k)), v = l ? J(l.now)[k] : e.was[k], old = l && (J(l.was)?.[k] ?? null); now[k] = v; if (!l || v === e.was[k] || (l.state === 'on' && e.was[k] !== old)) continue;
+      if (l.by === by) { e.was = { ...e.was, [k]: v }; mine = true; } else hit ??= l;
+    }
+    if (hit) return { id: e.id, aid: e.aid, now, by: hit.by, at: hit.pubAt }; if (mine && e.state) this.sql.exec('UPDATE edits SET was=? WHERE id=?', S(e.was), e.id); return null;
   }
 
   // ——— المسودات ———
@@ -279,7 +305,7 @@ export class Studio extends DurableObject {
       if (!l && !w) bad('at', 'none'); if (l) e.was = J(l.now); else if (e.now === null) { this.drop(w); this.tell('publish', e.page, me); return { ok: true, gone: true }; }
     }
     if (!MANY.includes(e.t) && !e.en && exact(e.t, e.was, e.now)) { // رجّعه مثل ما كان، وله نسخة تنتظر القائد: تنسحب معه
-      const w = this.one("SELECT id, batch FROM edits WHERE slot=? AND by=? AND state='wait'", e.slot, me.id); if (w) { this.drop(w); this.tell('publish', e.page, me); } this.shared(me, e.page); return { ok: true, gone: true, ...(w && { pulled: true }) };
+      const w = this.one("SELECT * FROM edits WHERE slot=? AND by=? AND state='wait'", e.slot, me.id), rest = w && e.t === 'style' && Object.keys(J(w.now)).filter((k) => !(k in e.now)); if (rest?.length) this.sql.exec('UPDATE edits SET was=?, now=? WHERE id=?', S(pick(J(w.was), rest)), S(pick(J(w.now), rest)), w.id); else if (w) this.drop(w); if (w) this.tell('publish', e.page, me); this.shared(me, e.page); return { ok: true, gone: true, ...(w && { pulled: true }) };
     }
     if (!old && this.one("SELECT COUNT(*) n FROM edits WHERE by=? AND state='draft'", me.id).n >= 400) no(413, 'full');
     this.save(me, e, hold ? 'hold' : 'draft'); if (hold) this.tell('hold', e.page, me); else this.shared(me, e.page);
@@ -317,7 +343,7 @@ export class Studio extends DurableObject {
   push(me, page, list, direct) {
     const id = 'b' + hex(8), wait = !direct && me.role === 'member' && this.rule(me.dept) === 'lead';
     for (const e of list) { // نسخته الأقدم اللي تنتظر القائد ما عاد لها داعي
-      for (const o of this.all("SELECT id, batch FROM edits WHERE slot=? AND by=? AND state='wait'", e.slot, me.id)) this.drop(o);
+      for (const o of this.all("SELECT * FROM edits WHERE slot=? AND by=? AND state='wait'", e.slot, me.id)) { if (e.t === 'style') { e.now = over(J(o.now), e.now); e.was = { ...e.was, ...J(o.was) }; this.sql.exec('UPDATE edits SET was=?, now=? WHERE id=?', S(e.was), S(e.now), e.id); } this.drop(o); } // الشكل يندمج: لونه اللي ينتظر ما يضيع لأنه كبّر الخط
       this.sql.exec("UPDATE edits SET state='wait', batch=?, job=NULL, back=NULL, why=NULL WHERE id=?", id, e.id);
     }
     this.sql.exec('INSERT INTO batches (id,at,by,dept,page,n,state) VALUES (?,?,?,?,?,?,?)', id, iso(), me.id, me.dept, page, list.length, 'wait');
@@ -334,7 +360,7 @@ export class Studio extends DurableObject {
   }
   /** ترجع مسودات لصاحبها ومعها السبب. لو كتب أجدد منها في نفس المكان، الأجدد يبقى */
   giveBack(list, why) {
-    for (const e of list) { const newer = this.one("SELECT 1 x FROM edits WHERE slot=? AND by=? AND state='draft'", e.slot, e.by); this.sql.exec("UPDATE edits SET state=?, back=batch, batch=NULL, job=NULL, pub=0, pubAt='', why=? WHERE id=?", newer || e.t === 'makers' ? 'undone' : 'draft', why, e.id); }
+    for (const e of list) { const newer = this.one("SELECT * FROM edits WHERE slot=? AND by=? AND state='draft'", e.slot, e.by); if (newer && e.t === 'style') this.sql.exec('UPDATE edits SET was=?, now=? WHERE id=?', S({ ...J(newer.was), ...J(e.was) }), S(over(J(e.now), J(newer.now))), newer.id); this.sql.exec("UPDATE edits SET state=?, back=batch, batch=NULL, job=NULL, pub=0, pubAt='', why=? WHERE id=?", newer || e.t === 'makers' ? 'undone' : 'draft', why, e.id); }
   }
   batch(me, id, state) { const b = this.one('SELECT * FROM batches WHERE id=?', String(id)); if (!b) no(404, 'none'); if (!this.sees(me.dept, b.page)) no(403, 'perm'); if (state && b.state !== state) no(409, 'state', { state: b.state }); return b; }
   /** POST approve {batch, lock} → {ok, state}. القائد ينشر دفعة تنتظره، أو يعتمد دفعة نزلت. lock يقفل أماكنها */
@@ -351,15 +377,16 @@ export class Studio extends DurableObject {
     if (text) this.sql.exec('INSERT INTO notes (id,at,by,page,aid,text,whom) VALUES (?,?,?,?,?,?,?)', 'n' + hex(6), iso(), me.id, b.page, list[0].aid, text, b.by);
     this.tell('reject', b.page, me); return { ok: true };
   }
-  /** POST revert {batch | aid | page+upto, dry?} → {ok, batches, undone, skipped}. upto رقم دفعة أو وقت: الصفحة ترجع مثل ما كانت بعدها. dry يرجّع {edits} بلا ما يغيّر شي */
-  $revert(me, { batch, aid, page, upto, dry }) {
-    const last = (slot) => this.one(`SELECT * FROM edits WHERE slot=? AND state IN ('wait','queue','going','out','on') ORDER BY state='wait' DESC, pub DESC LIMIT 1`, slot), plan = [], skipped = [];
-    if (batch) { const b = this.batch(me, batch); for (const e of this.all("SELECT * FROM edits WHERE batch=? AND state!='undone'", b.id)) { const l = last(e.slot); if (l?.id === e.id) plan.push({ top: l, to: e.was, rows: [e] }); else skipped.push(e.aid); } }
-    else if (aid) { if (!this.reach(me.dept, aid)) no(403, 'perm'); for (const { slot } of this.all("SELECT DISTINCT slot FROM edits WHERE aid=? AND state IN ('wait','queue','going','out','on')", aid)) { const l = last(slot); plan.push({ top: l, to: l.was, rows: [l] }); } }
+  /** POST revert {batch | aid | aid, t:'style', page? | page+upto, dry?} → {ok, batches, undone, skipped}. upto رقم دفعة أو وقت: الصفحة ترجع مثل ما كانت بعدها. dry يرجّع {edits} بلا ما يغيّر شي */
+  $revert(me, { batch, aid, t, page, upto, dry }) {
+    const last = (slot) => this.one(`SELECT * FROM edits WHERE slot=? AND state IN ('wait','queue','going','out','on') ORDER BY state='wait' DESC, pub DESC LIMIT 1`, slot), plan = [], skipped = [], fresh = (e) => Object.keys(J(e.now)).filter((k) => e.state === 'wait' || !this.all(`SELECT now FROM edits WHERE slot=? AND state IN ${PUT} AND pub>?`, e.slot, e.pub).some((r) => k in J(r.now))); // مفاتيح الشكل اللي ما تغيّرت بعده
+    if (batch) { const b = this.batch(me, batch); for (const e of this.all("SELECT * FROM edits WHERE batch=? AND state!='undone'", b.id)) { if (e.t === 'style') { const keys = fresh(e); if (keys.length) plan.push({ top: { ...e, now: S(pick(J(e.now), keys)) }, to: S(pick(J(e.was), keys)), rows: [e] }); else skipped.push(e.aid); continue; } const l = last(e.slot); if (l?.id === e.id) plan.push({ top: l, to: e.was, rows: [e] }); else skipped.push(e.aid); } }
+    else if (aid) { if (!this.reach(me.dept, aid)) no(403, 'perm'); for (const { slot } of this.all(`SELECT DISTINCT slot FROM edits WHERE aid=? AND t${t === 'style' ? '=' : '!='}'style' AND (?='' OR page=?) AND state IN ('wait','queue','going','out','on')`, aid, t === 'style' ? page ?? '' : '', page ?? '')) { // الكلام وشكله كل واحد يرجع لحاله
+        const l = last(slot); plan.push({ top: l, to: l.was, rows: [l] }); } }
     else {
       this.need(me, page); const from = /^b[0-9a-f]{16}$/.test(upto) ? this.one(`SELECT MAX(pub) n FROM edits WHERE batch=? AND state IN ${PUT}`, upto).n : upto === '' ? 0 : isNaN(new Date(upto ?? NaN)) ? null : this.one(`SELECT COALESCE(MAX(pub),0) n FROM edits WHERE pubAt<=? AND state IN ${PUT}`, iso(new Date(upto))).n;
       if (from === null) bad('upto'); const by = new Map(); for (const e of this.all(`SELECT * FROM edits WHERE page=? AND t!='makers' AND pub>? AND state IN ${PUT} ORDER BY pub`, page, from)) by.set(e.slot, [...(by.get(e.slot) ?? []), e]);
-      for (const rows of by.values()) if (!exact(rows[0].t, J(rows[0].was), J(rows.at(-1).now))) plan.push({ top: rows.at(-1), to: rows[0].was, rows });
+      for (const rows of by.values()) if (rows[0].t === 'style') { const now = {}, to = {}; for (const r of rows) { for (const [k, v] of Object.entries(J(r.was))) if (!(k in to)) to[k] = v; Object.assign(now, over(now, J(r.now))); } if (!same('style', to, now)) plan.push({ top: { ...rows.at(-1), now: S(now) }, to: S(to), rows }); } else if (!exact(rows[0].t, J(rows[0].was), J(rows.at(-1).now))) plan.push({ top: rows.at(-1), to: rows[0].was, rows });
     }
     if (!plan.length && !skipped.length) no(404, 'none');
     const out = [], cancel = [];
@@ -414,7 +441,7 @@ export class Studio extends DurableObject {
   }
   /** المنشور اللي ما ظهر للزوار بعد: آخر قيمة لكل مكان، وwas قيمته في الموقع الحين */
   pending() {
-    const m = new Map(); for (const r of this.all("SELECT * FROM edits WHERE state IN ('queue','going','out') AND t!='makers' ORDER BY pub")) { const k = r.slot, p = m.get(k); m.delete(k); m.set(k, p ? { ...r, was: p.was } : r); }
+    const m = new Map(); for (const r of this.all("SELECT * FROM edits WHERE state IN ('queue','going','out') AND t!='makers' ORDER BY pub")) { const k = r.slot, p = m.get(k); m.delete(k); m.set(k, !p ? r : r.t === 'style' ? { ...r, was: S({ ...J(r.was), ...J(p.was) }), now: S(over(J(p.now), J(r.now))) } : { ...r, was: p.was }); }
     return [...m.values()];
   }
   /** done في الخريطة = أرقام الإرسالات اللي داخل النسخة المنشورة. اللي قبلها في الدور داخل معها */
@@ -462,11 +489,11 @@ export class Studio extends DurableObject {
       todo.forEach(([page, i, t]) => { const o = old.get(page + '|' + norm(t)); this.sql.exec('INSERT INTO needs VALUES (?,?,?,?,?,?)', page, i, iso(), t, o?.by ?? null, o?.doneAt ?? null); });
     }); this.tell('ask', null, me); if (todo) this.tell('need', null, me); return { ok: true, n: rows.length, needs: todo?.length ?? 0 };
   }
-  /** المطلوب من كل صفحة: 26 صفحة، 5 أسطر، 240 حرف. السطر عنوانه نصه، فما يتكرر في نفس الصفحة */
+  /** المطلوب من كل صفحة: 40 سطر، 240 حرف. السطر عنوانه نصه، فما يتكرر في نفس الصفحة */
   cleanNeeds(me, needs) {
-    if (!needs || typeof needs !== 'object' || Array.isArray(needs)) bad('needs'); const all = Object.entries(needs); if (all.length > 26) bad('needs', 'many', { max: 26 });
+    if (!needs || typeof needs !== 'object' || Array.isArray(needs)) bad('needs'); const all = Object.entries(needs); if (all.length > 200) bad('needs', 'many', { max: 200 });
     return all.flatMap(([page, l]) => {
-      if (!this.page(me, page)) bad('needs', 'page', { page }); if (!Array.isArray(l) || l.length > 5) bad('needs', 'many', { page, max: 5 }); const seen = new Set();
+      if (!this.page(me, page)) bad('needs', 'page', { page }); if (!Array.isArray(l) || l.length > 40) bad('needs', 'many', { page, max: 40 }); const seen = new Set();
       return l.map((x, i) => { const t = tidy(x), k = norm(t); if (!k) bad('needs', 'empty', { page, i }); if (t.length > 240) bad('needs', 'long', { page, i, max: 240, n: t.length }); if (seen.has(k)) bad('needs', 'used', { page, i }); seen.add(k); return [page, i, t]; });
     });
   }
@@ -544,19 +571,21 @@ export class Studio extends DurableObject {
       asks: this.all('SELECT id, data FROM questions WHERE page=?', page).filter((x) => !done.has(x.id)).map((x) => J(x.data)).filter((x) => (x.find ? texts.some((t) => t.includes(norm(x.find))) : aids.has(x.aid))) });
   }
   /**
-   * POST ai {page, task:'ask'|'fix'|'short'|'en'|'check', ask?, parts:[{n,label,text,lock}], here?, sections?, spot?, facts?:{files:[], now:{aid:قيمة}}} → {edits, order, add, facts, go, left, ask, notes, none, today}
+   * POST ai {page, task:'ask'|'fix'|'short'|'en'|'check', ask?, parts:[{n,label,text,lock}], here?, sections?, spot?, facts?:{files:[], now:{aid:قيمة}}, parts[].st?, pics?:[{n:'i1',label,st,pos}], cards?:[{n:'k1',…}], bg?, bst?} → {edits, order, add, facts, styles, choose, go, left, ask, notes, none, today}
    * ما يحفظ شي: اللي ياخذه العضو يمر على draft مثل أي تعديل. اللي ينفهم بلا ذكاء (studio-intent.js) يرجع قبل الرصيد، وtoday فيه null.
    */
   async $ai(me, b) {
-    const ai = this.brain; if (!ai) no(503, 'ai-off'); this.need(me, b.page); if (!TASKS.includes(b.task)) bad('task'); if (this.meta('frozen') && b.task !== 'check') no(423, 'frozen'); if (!this.allow('ai:' + me.id, 30)) no(429, 'slow');
-    const info = this.map?.pages?.[b.page], seen = new Set(); if (!Array.isArray(b.parts) || !b.parts.length || b.parts.length > LIMITS.parts) bad('parts', b.parts?.length ? 'many' : 'empty', { max: LIMITS.parts });
-    const parts = b.parts.map((p) => { const n = String(p?.n ?? ''); if (!/^\d{1,3}(\.\d{1,3})?$/.test(n) || seen.has(n)) bad('parts', 'n'); seen.add(n); return { n, label: words(p.label, 40, 'parts'), text: words(p.text, 4000, 'parts', true), lock: !!p.lock }; }).filter((p) => p.text);
-    const size = parts.reduce((n, p) => n + p.text.length, 0); if (size > LIMITS.chars) bad('parts', 'long', { max: LIMITS.chars, n: size }); if (!parts.some((p) => b.task === 'check' || !p.lock)) bad('parts', 'empty');
-    const ask = b.task === 'ask' ? words(b.ask, LIMITS.ask, 'ask', true) || bad('ask', 'empty') : '', task = (ask && button(ask)) || b.task, here = parts.find((p) => p.n === String(b.here ?? '') && !p.lock)?.n, sections = (Array.isArray(b.sections) ? b.sections.slice(0, 30) : []).map((x) => words(x, 120, 'sections')), spot = Number.isInteger(b.spot) && b.spot >= 0 && b.spot <= sections.length ? b.spot : undefined;
-    const files = this.factsOf(me, b.facts), fields = files.flatMap((f) => f.fields), reply = (o) => ({ ok: true, task, edits: [], order: null, add: [], facts: [], left: [], ask: null, notes: [], none: false, today: null, ...o }), tell = (text, o) => reply({ notes: [{ n: null, text }], ...o });
+    const ai = this.brain; if (!ai) no(503, 'ai-off'); this.need(me, b.page); if (!TASKS.includes(b.task)) bad('task'); if (this.meta('frozen') && b.task !== 'check') no(423, 'frozen');
+    const info = this.map?.pages?.[b.page], seen = new Set(); const pics = (Array.isArray(b.pics) ? b.pics.slice(0, 60) : []).filter((p) => /^i\d{1,2}$/.test(p?.n)).map((p) => ({ n: p.n, label: words(p.label, 200, 'pics'), st: merge(null, styled('image', p.st)) ?? {}, pos: seat(p.pos), w: p.w > 0 && p.w < 1000 ? +p.w : undefined })), cards = (Array.isArray(b.cards) ? b.cards.slice(0, 99) : []).filter((c) => /^k\d{1,2}$/.test(c?.n)).map((c) => ({ n: c.n, label: words(c.label, 200, 'cards'), st: merge(null, styled('card', c.st)) ?? {}, pos: seat(c.pos) })), onlyPics = b.task === 'ask' && pics.length > 0; if (!Array.isArray(b.parts) || (!b.parts.length && !onlyPics) || b.parts.length > LIMITS.parts) bad('parts', b.parts?.length ? 'many' : 'empty', { max: LIMITS.parts });
+    const every = b.parts.map((p) => { const n = String(p?.n ?? ''); if (!/^\d{1,3}(\.\d{1,3})?$/.test(n) || seen.has(n)) bad('parts', 'n'); seen.add(n); return { n, label: words(p.label, 40, 'parts'), text: words(p.text, 4000, 'parts', true), lock: !!p.lock, st: merge(null, styled('text', p.st)) ?? {}, pos: seat(p.pos), px: p.px > 0 && p.px < 1000 ? +p.px : undefined }; }).filter((p) => p.text), parts = every.filter((p) => !p.st.off); // المشيول من الصفحة: «رجّع الزر» بس
+    const size = parts.reduce((n, p) => n + p.text.length, 0); if (size > LIMITS.chars) bad('parts', 'long', { max: LIMITS.chars, n: size }); const open = parts.some((p) => !p.lock); if (!open && !onlyPics && !(b.task === 'check' && parts.length)) bad('parts', 'empty');
+    const ask = b.task === 'ask' ? words(b.ask, LIMITS.ask, 'ask', true) || bad('ask', 'empty') : '', task = (ask && button(ask)) || b.task, on = String(b.here ?? ''), here = parts.find((p) => p.n === on && !p.lock)?.n, bg = styled('block', { bg: b.bg ?? null })?.bg ?? null, bst = { ...pick(styled('block', pick(b.bst, STYLE.block)), STYLE.block), ...(b.bst?.off && { off: 1 }) }, sections = (Array.isArray(b.sections) ? b.sections.slice(0, 30) : []).map((x) => words(x, 120, 'sections')), spot = Number.isInteger(b.spot) && b.spot >= 0 && b.spot <= sections.length ? b.spot : undefined;
+    const files = this.factsOf(me, b.facts), fields = files.flatMap((f) => f.fields), reply = (o) => ({ ok: true, task, edits: [], order: null, add: [], facts: [], styles: [], choose: [], left: [], ask: null, notes: [], none: false, today: null, ...o }), tell = (text, o) => reply({ notes: [{ n: null, text }], ...o });
     if (task === 'check') { const notes = this.lacking(me, b.page, parts, files, sections[spot - 1]); return reply({ notes, none: !notes.length }); }
-    const plan = task === 'ask' ? intent(ask, { parts, facts: fields, sections, spot, here }) : null;
+    const plan = task === 'ask' ? intent(ask, { parts: every, facts: fields, sections, spot, here: [...pics, ...cards].find((p) => p.n === on)?.n ?? every.find((p) => p.n === on && !p.lock)?.n, pics: Array.isArray(b.pics) ? pics : undefined, cards: Array.isArray(b.cards) ? cards : undefined, bg, bst }) : null;
+    if (plan?.styles) return reply({ ...plan, notes: plan.notes.map((text) => ({ n: null, text })) });
     if (plan?.say) return tell(plan.say, { go: plan.go }); if (plan?.locked) return reply({ left: plan.locked.map((n) => ({ n, why: 'lock' })) }); if (plan?.literal) return tell('اضغط على الكلام اللي تبيه يتغيّر، ثم قلها مرة ثانية.'); if (plan?.order) return reply({ order: plan.order }); if (plan?.edits) { const day = plan.facts.find((f) => f.t === 'field' && /^\d{4}-/.test(f.now)), pic = day && this.map.fields[day.aid.slice(2).split('#')[0]]?.some((f) => f.type === 'image' && f.value); return reply({ ...plan, notes: pic ? [{ n: null, text: 'لو التاريخ مكتوب داخل الصورة بعد، بدّل الصورة.' }] : [] }); }
+    if (!open) return tell('هنا ما فيه كلام أقدر أغيّره. للصورة قل لي: «خفف التعتيم» أو «خل الصورة أوضح».');
     const title = b.page === '*' ? 'القائمة وآخر الصفحة' : info?.title ?? b.page, q = this.one('SELECT q FROM pages WHERE page=?', b.page)?.q ?? '', english = task === 'en' || (!!ask && wantsEnglish(ask));
     const one = ask ? target(ask, parts.filter((p) => !p.lock), here)?.n ?? null : here ?? null; // ما يغيّر جزء ما طلبه
     // طلب اختصار: له حد بالكلمات لكل جزء، وما نقبل نفس الكلام
@@ -572,13 +601,13 @@ export class Studio extends DurableObject {
         console.error('studio ai', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(got.day, me.id, -held, -1); no(502, 'ai-down'); // المهلة ممكن انحسبت علينا، فحجزها يبقى
       }
       await box.refund(got.day, me.id, units(r.tin, r.tout) - held, 0);
-      const read1 = (x) => readAi(tidy(x.text, true), parts, task, [ask, q, title, ...sections, ...shown], { english, only: one, sections: sections.length }); let out = read1(r), two = null;
+      const read1 = (x) => readAi(tidy(x.text, true), parts, task, [ask, q, title, ...sections, ...shown], { english, only: one, sections: sections.length, look: { parts: [], pics, bg, here: pics.find((p) => p.n === on)?.n, block: sections[spot - 1] } }); let out = read1(r), two = null;
       if (missed(out, parts, task, goal, english).length) { // مرة ثانية وحدة بكلام أقوى. وحداتها من رصيد اليوم، وما تنحسب طلب ثاني على العضو. لو ما كفى الرصيد أو تعطّل نكمّل بالأول
         const more = againMessages(msgs, r.text || '[ما لقيت]', goal), held2 = units(size1(more), max), ok = await box.spend(me.id, held2, cap, 0);
         if (!ok.full) try { const r2 = await run(ai, more, max); await box.refund(ok.day, me.id, units(r2.tin, r2.tout) - held2, 0); two = read1(r2); } catch (e) { console.error('studio ai 2', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(ok.day, me.id, -held2, 0); }
       }
       if (['ask', 'short'].includes(task)) out = settle(out, two, parts, goal, english); out = gaps(out, parts);
-      if (!out.edits.length && !out.add.length && !out.order && !out.ask && out.left.some((x) => x.why === 'place')) out.notes = [{ n: null, text: 'ما عرفت وين تبيها. اسحب الشريحة لمكانها من الشرائح اللي على الجنب.' }]; if (plan?.also) out.notes = [...out.notes, { n: null, text: plan.also }];
+      if (!out.edits.length && !out.add.length && !out.order && !out.ask && !out.styles.length && out.left.some((x) => x.why === 'place')) out.notes = [{ n: null, text: 'ما عرفت وين تبيها. اسحب الشريحة لمكانها من الشرائح اللي على الجنب.' }]; if (plan?.also) out.notes = [...out.notes, { n: null, text: plan.also }];
       return reply({ ...out, today: got.left });
     } finally { this.busy.delete(me.id); }
   }
