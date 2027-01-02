@@ -48,10 +48,13 @@ export function restore(u) {
 }
 
 // المصغّر في «الأجهزة»: مثل ما يشوفه الزائر بالضبط، بس بلا انتظار الحركة
-export const LOOK_CSS = 'html{scroll-behavior:auto!important} .skel,.toaster{display:none!important} html [data-rv],html [data-lx-rv]{opacity:1!important;transform:none!important;animation:none!important;transition:none!important} @media(min-width:700px){.site [data-sz="2"]{grid-column:span 2}}';
+export const LOOK_CSS = '@view-transition{navigation:none} html{scroll-behavior:auto!important} .skel,.toaster{display:none!important} html [data-rv],html [data-lx-rv]{opacity:1!important;transform:none!important;animation:none!important;transition:none!important} @media(min-width:700px){.site [data-sz="2"]{grid-column:span 2}}';
 
-// داخل الصفحة وقت الشغل: شريط الموقع السفلي يختفي (شريطنا مكانه)، والرأس ينزل مع الصفحة، والحركة توقف، وكل شي ينضغط
+// داخل الصفحة وقت الشغل: شريط الموقع السفلي يختفي (شريطنا مكانه)، والرأس ينزل مع الصفحة، والحركة توقف، وكل شي ينضغط.
+// انتقال الصفحات الناعم مطفأ: يغطي الصفحة نص ثانية بعد ما تفتح، فتضيع أول ضغطة
 export const FRAME_CSS = `
+@view-transition{navigation:none}
+.pagehead .wrap>*{animation:none!important}
 html{scroll-behavior:auto!important;-webkit-touch-callout:none}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #main *:not([data-st] *),.foot *,.lx-head *{pointer-events:auto!important;cursor:pointer}
