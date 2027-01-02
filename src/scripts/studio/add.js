@@ -2,7 +2,7 @@
 import { S, h, sheet, toast, draft, newId, kept, cut, reveal, currentLayer, edits, go, asDay, firstId, icon } from './core.js';
 import { takePhoto, pickPhotos, okPhotos, badLink } from './edit.js';
 import { noun, fresh, kindOf } from './names.js';
-import { near, drawnIn, imgUrl } from './order.js';
+import { near, canAdd, drawnIn, imgUrl } from './order.js';
 import { sectionsOf, cardsOf, fits, eventKind, isReply } from './guess.js';
 
 // صفحات بطاقات: اللي ينكتب فيها بطاقة جديدة، إلا لو قال لا
@@ -24,7 +24,7 @@ export function one(title, { type = 'text', value = '', skip, max = 2000, main =
 
 /** openAdd(after): «+» بعد قسم. only: قائمة معيّنة («زد مثلها») */
 export function openAdd(after, { b: only } = {}) {
-  const page = S.page, lists = only ? [only] : near(after), key = `plus:${page}:${only ? 'c-' + only.k : after}`, old = kept(key) ?? {}, n1 = only && noun(only.src); let pics = old.pics ?? [], want = old.want ?? null, where = old.where ?? null, busy = 0;
+  const page = S.page, lists = only ? [only] : [...new Set([...near(after), ...(CARDS.includes(page) && page !== 'team' ? S.map.pages[page].blocks.filter(canAdd) : [])])], key = `plus:${page}:${only ? 'c-' + only.k : after}`, old = kept(key) ?? {}, n1 = only && noun(only.src); let pics = old.pics ?? [], want = old.want ?? null, where = old.where ?? null, busy = 0;
   const hint = only?.add[0].k === '' ? 'كل سطر ينزل لحاله.' : only?.add.some((f) => f.k === 'name') ? 'الاسم أول سطر، وتحته المنصب.' : 'أول سطر العنوان، وتحته الباقي.';
   const box = h('textarea', { class: 'st-in st-big', rows: 4, 'aria-label': 'اكتب اللي تبي تزيده، أو الصقه', placeholder: `اكتب اللي تبي تزيده، أو الصقه.\n${hint}`, oninput: () => draw() }); box.value = old.text ?? '';
   const thumbs = h('div', { class: 'st-th' }), note = h('p', { class: 'st-why', role: 'status' }), pv = h('section', { class: 'st-pv', 'aria-label': 'بيطلع كذا' }), add1 = h('button', { type: 'button', class: 'st-btn st-pic1', onclick: () => pickPhotos(files, true) });
