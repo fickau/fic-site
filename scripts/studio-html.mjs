@@ -34,7 +34,11 @@ const boxOf = (n) => { const e = near(n, 'data-sb'); return e ? T.attr(e, 'data-
 
 // ——— مصدر كل نص: ملفات كل صفحة، ولا يدخل غيرها (اسم عضو في صفحة الفريق ما يروح لكاتب بحث) ———
 const FROM = { about: ['about/', 'team/', 'boards/', 'members/', 'events/', 'photos/'], story: ['about/'], team: ['team/', 'boards/', 'members/'], membership: ['membership/', 'about/'], events: ['events/', 'photos/'], news: ['news/'], albums: ['events/', 'photos/'], behind: [], contact: ['about/index.yaml#partner', 'site/', 'partners/'], experts: ['boards/experts.'], alumni: ['boards/alumni.'], newsletter: ['newsletter/'], knowledge: ['articles/'], quiz: ['quiz/'], '*': ['about/index.yaml#faq'] };
-const filesOf = (p) => FROM[p] ?? (p.startsWith('events/') ? [`${p}.yaml`, 'photos/'] : p.startsWith('knowledge/') ? [`articles/${p.slice(10)}.yaml`, 'articles/'] : p.startsWith('newsletter/') ? [Object.keys(content).find((f) => f.startsWith('newsletter/') && `newsletter/${content[f].issue}` === p)] : p === 'index' ? ['about/', 'site/', 'news/', 'newsletter/', 'articles/', 'quiz/', 'events/', 'photos/', 'announcements/', 'quotes/', 'partners/', 'honors/'] : []);
+const filesOf = (p) => FROM[p] ?? (p.startsWith('events/') ? [`${p}.yaml`, 'photos/'] : p.startsWith('knowledge/') ? [`articles/${p.slice(10)}.yaml`, 'articles/'] : p.startsWith('newsletter/') ? [Object.keys(content).find((f) => f.startsWith('newsletter/') && `newsletter/${content[f].issue}` === p)] : []);
+// قسم له ملفات غير ملفات صفحته. الفاضي: كلامه مكتوب في التصميم حتى لو صادف نفس الكلام في ملف
+const LEAD = ['team/leadership.yaml#members', 'team/supervisor.yaml#members'];
+const ONLY = { index: { head: ['about/index.yaml#vision'], fresh: ['news/', 'events/', 'newsletter/', 'articles/'], ads: ['announcements/'], news: ['newsletter/'], quiz: ['quiz/index.yaml#title', 'quiz/index.yaml#lead'], film: ['events/', 'photos/'], quotes: ['quotes/'], partners: ['partners/'] }, about: { jump: [], leadership: LEAD }, team: { jump: [], leadership: LEAD }, story: { head: ['about/index.yaml#storySub'], body: [] } };
+const sourcesOf = (p, block) => ONLY[p]?.[block] ?? (p.startsWith('events/') && block !== 'album' ? ['events/'] : filesOf(p));
 const ownFile = (p) => (p === 'newsletter' ? Object.keys(content).filter((f) => f.startsWith('newsletter/')).sort((a, b) => String(content[b].date).localeCompare(String(content[a].date)) || content[b].issue - content[a].issue)[0] : /\//.test(p) ? filesOf(p)[0] : null);
 const values = new Map(), pictures = new Map(), hrefs = new Map();
 const put = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
@@ -46,7 +50,8 @@ for (const [file, data] of Object.entries(content)) eachValue(data, (arr, v) => 
   if (FIXED(file, path)) return;
   put(values, norm(v), { file, path });
   const ls = String(v).split(/\n+/).map(norm).filter(Boolean);
-  if (ls.length > 1) ls.forEach((l, line) => put(values, l, { file, path, line }));
+  // «## » في نص البحث عنوان فرعي: يبان بلا العلامة، وتبقى في الملف (studio-apply.mjs)
+  if (ls.length > 1) ls.forEach((l, line) => put(values, l.replace(/^## /, ''), { file, path, line }));
 });
 const inFiles = (c, fs) => fs.some((f) => f && `${c.file}#${c.path}`.startsWith(f));
 /** بطاقة ← ملفها وبداية المسار داخله. news/x أو team/hr#members[0] أو goals[2] (من ملف القائمة) */
@@ -54,10 +59,12 @@ const cardRef = ({ key, list }) => { const [f, p] = key.split('#'); return f.inc
 const under = (c, r) => c.file === r.file && (!r.path || c.path === r.path || c.path.startsWith(r.path + '.') || c.path.startsWith(r.path + '['));
 const yaid = (c) => aid.yaml(c.file, c.path, c.line);
 const same = (l) => l.every((c) => c.file === l[0].file);
-const inCard = (cands, cards) => {
-  for (const c of cards) { const r = cardRef(c), h = cands.filter((x) => under(x, r)); if (h.length) return same(h) ? h : [h[0]]; }
+const inCard = (cands, cards, page = '') => {
+  // صورة اللقاء برّا صفحته اسمها اسم اللقاء (Photos.astro)، لا وصفها
+  if (!page.startsWith('events/')) { const ph = cards.find((c) => c.key.startsWith('photos/')), ev = ph && content[ph.key + '.yaml']?.event, h = ev ? cands.filter((x) => x.file === `events/${ev}.yaml` && x.path === 'title') : []; if (h.length) return { c: h, card: ph.node }; }
+  for (const c of cards) { const r = cardRef(c), h = cands.filter((x) => under(x, r)); if (h.length) return { c: same(h) ? h : [h[0]], card: c.node }; }
   // صورة أو وصف من ألبوم نفس الفعالية
-  for (const c of cards) { const m = c.key.match(/^events\/(.+)$/), h = m && cands.filter((x) => x.file.startsWith('photos/') && content[x.file].event === m[1]); if (h?.length) return [h[0]]; }
+  for (const c of cards) { const m = c.key.match(/^events\/(.+)$/), h = m && cands.filter((x) => x.file.startsWith('photos/') && content[x.file].event === m[1]); if (h?.length) return { c: [h[0]], card: c.node }; }
   return null;
 };
 const isoOf = (t) => { const m = t.match(new RegExp(`(\\d{1,2}) (${AR_MONTHS.join('|')}) (\\d{4})`)); return m && `${m[3]}-${String(AR_MONTHS.indexOf(m[2]) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`; };
@@ -69,41 +76,47 @@ const seatNo = (n) => { const t = T.text(n); if (t === null || !/^\s*\d{1,2}\s*$
 function resolve(list, page, root) {
   const fs = filesOf(page), own = ownFile(page), got = new Map(), wait = [], eaten = new Set();
   for (const u of list) {
-    if (eaten.has(u.node)) continue;
+    if (eaten.has(u.node) || u.auto || u.block === 'leader') continue;
     const look = (node, text) => {
       let c = values.get(text) ?? []; if (!c.length) return false;
-      const card = inCard(c, u.cards); if (card) { got.set(u, { node, c: card }); return true; }
-      c = c.filter((x) => inFiles(x, fs));
+      const near = inCard(c, u.cards, page); if (near) { if (near.c.length > 1) wait.push({ u, node, c: near.c, in: near.card, text }); else got.set(u, { node, c: near.c }); return true; }
+      const src = u.attr ? (T.attr(node, 'data-r') === null ? ['members/'] : ['team/', 'boards/']) : sourcesOf(page, u.block); c = c.filter((x) => inFiles(x, src));
       if (own && c.length > 1 && c.some((x) => x.file === own)) c = c.filter((x) => x.file === own);
-      if (!c.length || (text.replace(/[^\p{L}]/gu, '').length < 4 && !/\d/.test(text))) return false;
-      if (c.length === 1 && /\p{L}/u.test(text)) got.set(u, { node, c }); else wait.push([u, node, c]);
+      if (!c.length) return false;
+      if (u.attr) { got.set(u, { node, c: same(c) ? c : [c[0]] }); return true; } // اسم العضوة في قائمتين: تتعدلان سوا
+      // كلمة قصيرة أو رقم: ما يكفي التطابق، لازم جار من نفس البند
+      if (c.length === 1 && text.replace(/[^\p{L}]/gu, '').length > 3) got.set(u, { node, c }); else wait.push({ u, node, c, in: root, text, short: text.replace(/[^\p{L}]/gu, '').length < 4 });
       return true;
     };
-    if (look(u.node, u.text) || u.head) continue;
+    if (look(u.node, u.text) || u.head || u.attr) continue;
     for (const e of climb(u.node, T, root)) if (look(e, norm(textOf(e, T)))) { const eat = (n) => (T.text(n) !== null ? eaten.add(n) : T.kids(n).forEach(eat)); eat(e); break; }
   }
-  // أكثر من مكان: اللي جيرانه في نفس البطاقة من نفس عنصر الملف. وبلا جار: نفس الملف ← أولها والباقي معه، وملفات مختلفة أو رقم ← كلام تصميم
-  const parent = (p) => p.replace(/(\.[^.]*|\[\d+\])$/, ''), sure = [...got].map(([u, g]) => [u, g.c[0]]);
-  for (const [u, node, c] of wait) {
-    let hit = null;
-    for (let e = T.up(u.node); e && !hit && e !== root; e = T.up(e)) {
-      const [a, b] = loc(e), score = c.map((q) => sure.reduce((s, [v, g]) => { const x = loc(v.node)[0]; return s + (x >= a && x < b && g.file === q.file ? (parent(g.path) === parent(q.path) ? 5 : 1) : 0); }, 0)), top = Math.max(...score);
-      if (top > 0 && score.filter((s) => s === top).length === 1) hit = c[score.indexOf(top)];
+  // أكثر من مكان: اللي جيرانه من نفس عنصر الملف. ثم بالترتيب لو عددهم واحد (أول «عضو مجلس» لأول بند). ثم نفس الملف ← أولها والباقي يتعدل معه. والباقي كلام تصميم
+  const parent = (p) => p.replace(/(\.[^.]*|\[\d+\])$/, ''), sure = [...got].map(([u, g]) => [loc(u.node)[0], g.c[0]]), twins = new Map();
+  for (const w of wait) { const k = w.in === root ? w.u.block : w.in, t = twins.get(k) ?? twins.set(k, new Map()).get(k); (t.get(w.text) ?? t.set(w.text, []).get(w.text)).push(w); }
+  for (const w of wait) {
+    const mates = twins.get(w.in === root ? w.u.block : w.in).get(w.text), turn = !w.short && mates.length === w.c.length && same(w.c); let hit = turn && w.in !== root ? w.c[mates.indexOf(w)] : null;
+    for (let e = T.up(w.u.node); e && !hit && e !== root; e = T.up(e)) {
+      const [a, b] = loc(e), score = w.c.map((q) => sure.reduce((s, [x, g]) => s + (x >= a && x < b && g.file === q.file ? (parent(g.path) === parent(q.path) ? 5 : w.short ? 0 : 1) : 0), 0)), top = Math.max(...score);
+      if (top > 0 && score.filter((s) => s === top).length === 1) hit = w.c[score.indexOf(top)];
+      if (e === w.in) break;
     }
-    if (hit) got.set(u, { node, c: [hit] }); else if (same(c) && /\p{L}/u.test(u.text)) got.set(u, { node, c });
+    if (!hit && turn) hit = w.c[mates.indexOf(w)];
+    if (hit) got.set(w.u, { node: w.node, c: [hit] }); else if (same(w.c) && !w.short && w.c.length > 1) got.set(w.u, { node: w.node, c: w.c });
   }
   const count = new Map(), out = [];
   for (const u of list) {
     if ((eaten.has(u.node) && !got.has(u)) || seatNo(u.node)) continue;
-    const g = got.get(u), r = { u, node: g?.node ?? u.node, block: u.block, text: g && !u.head ? norm(textOf(g.node, T)) : u.text, auto: u.auto };
+    const g = got.get(u), r = { u, node: g?.node ?? u.node, block: u.block, text: g && !u.head && !u.attr ? norm(textOf(g.node, T)) : u.text, auto: u.auto };
     if (u.block === 'leader') r.auto = 'fixed';
+    if (!g && u.attr) continue;
     if (g) { r.aid = yaid(g.c[0]); r.others = g.c.slice(1).map((x) => yaid(x).slice(2)); } else {
       const h = hash(u.text), k = u.block + h, n = page === '*' ? 0 : count.get(k) ?? 0; count.set(k, n + 1);
       Object.assign(r, { h, n, aid: aid.text(page, u.block, u.text, n) });
       // تاريخ أو وقت أو مكان من ملف البطاقة أو ملف الصفحة: يتعدل من لوح «التاريخ والمكان والرابط»، لا ككلام
       const refs = [...u.cards.map((c) => cardRef(c).file), own].filter((f) => content[f]?.date), iso = isoOf(u.text);
       const mine = refs.find((f) => iso && [content[f].date, content[f].endDate].includes(iso)) ?? (iso && Object.keys(content).find((f) => inFiles({ file: f, path: '' }, fs) && content[f].date && [content[f].date, content[f].endDate].includes(iso) && (u.text === norm(u.text.match(/\d.*\d{4}/)[0]) || u.text.includes(norm(content[f].title)))));
-      const part = refs.flatMap((f) => ['time', 'place', 'speaker'].map((k) => [f, k, norm(String(content[f][k] ?? '').split('،')[0])])).find(([, , v]) => v.length > 5 && u.text.includes(v));
+      const part = refs.flatMap((f) => ['time', 'place', 'speaker'].map((k) => [f, k, norm(String(content[f][k] ?? '').split('،')[0])])).find(([, , v]) => v.length > 5 && u.text.includes(v)) ?? (u.text.length > 7 ? refs.flatMap((f) => ['title', 'details'].map((k) => [f, k])).find(([f, k]) => norm(content[f][k] ?? '').includes(u.text)) : null);
       const card = u.cards.map(cardRef).find((x) => /^social\./.test(x.path));
       if (!r.auto && mine) { r.aid = aid.yaml(mine, 'date'); r.auto = 'fields'; } else if (!r.auto && part) { r.aid = aid.yaml(part[0], part[1]); r.auto = 'fields'; } else if (card && /^@/.test(u.text)) { r.aid = aid.yaml(card.file, card.path); r.auto = 'fields'; }
     }
@@ -123,16 +136,16 @@ function anchorsOf(root, page) {
     let e = T.up(a), bad = false; for (; e; e = T.up(e)) if (/^(noscript|svg)$/.test(e.tagName) || /(^|\s)crumbs(\s|$)/.test(T.attr(e, 'class') ?? '')) bad = true;
     const raw = T.attr(a, 'href'), block = boxOf(a); if (bad || block === 'leader') continue;
     const value = /^(https?:|mailto:|#)/.test(raw) ? raw : pageOf(raw, page === '*' ? 'index' : page); if (value === null || value === '#') continue;
-    const cands = hrefs.get(value) ?? [], hit = inCard(cands, cardsOf(a)) ?? cands.filter((c) => inFiles(c, fs)), txt = hash(textOf(a, T)), k = block + value, n = page === '*' ? 0 : count.get(k) ?? 0; count.set(k, n + 1);
+    const cands = hrefs.get(value) ?? [], hit = inCard(cands, cardsOf(a))?.c ?? (/^https?:/.test(value) ? cands.filter((c) => inFiles(c, fs.length ? fs : ['site/']) || c.file.startsWith('site/')) : []), txt = hash(textOf(a, T)), k = block + value, n = page === '*' ? 0 : count.get(k) ?? 0; count.set(k, n + 1);
     out.push({ node: a, raw, value, txt, block, n, ...(hit.length && same(hit) ? { aid: yaid(hit[0]), others: hit.slice(1).map((x) => yaid(x).slice(2)) } : { design: true, aid: aid.text(page, block, 'href:' + value, n) }) });
   }
   return out;
 }
 function imagesOf(root, page) {
-  const fs = filesOf(page), out = [];
+  const out = [];
   for (const m of all(root, (n) => n.tagName === 'img' && T.attr(n, 'src'))) {
-    const key = srcKey(T.attr(m, 'src')), block = boxOf(m); const c = pictures.get(key) ?? []; if (/^brand\//.test(key) || block === 'leader' || (/\/pages\//.test(key) && !c.length)) continue;
-    const hit = inCard(c, cardsOf(m)) ?? c.filter((x) => inFiles(x, fs));
+    const key = srcKey(T.attr(m, 'src')), block = boxOf(m); if (/^brand\//.test(key) || block === 'leader') continue; const c = pictures.get(key) ?? [];
+    const hit = inCard(c, cardsOf(m))?.c ?? c.filter((x) => inFiles(x, sourcesOf(page, block))); if (/\/pages\//.test(key) && !hit.length) continue; // صفحة من ملف البحث نفسه
     out.push({ node: m, key, block, ...(hit.length ? { aid: yaid(hit[0]), others: hit.slice(1).map((x) => yaid(x).slice(2)) } : { design: true, aid: aid.image(page, key) }) });
   }
   return out;
@@ -168,7 +181,7 @@ const draw = (src, ops) => {
 };
 
 const files = walkDir(DIST).filter((f) => f.endsWith('.html')).map((f) => [f, relative(DIST, f).split('\\').join('/').replace(/\.html$/, '')]).filter(([, p]) => !/^en(\/|$)/.test(p));
-const map = { v: 1, built: new Date().toISOString(), pages: {} }, offIds = new Set();
+const map = { v: 1, built: new Date().toISOString(), pages: {} }, offIds = new Set(), lost = [];
 let changed = 0;
 for (const [file, page] of files) {
   let html = readFileSync(file, 'utf8'); const before = html, sys = SYSTEM.includes(page), P = (!sys && PAGES[page]) || {}, G = PAGES['*'] ?? {};
@@ -206,17 +219,17 @@ for (const [file, page] of files) {
       if (r.node.tagName === 'h1') all(main, (n) => /(^|\s)here(\s|$)/.test(T.attr(n, 'class') ?? '')).forEach((n) => words(n).forEach((t) => write(t, now)));
     } else if (r.u.text !== undefined) for (const n of [r.node, ...(r.u.copies ?? [])]) write(n, now);
   };
-  const texts = (list, edits) => { for (const t of edits ?? []) { const h = hash(t.was), hit = list.filter((r) => r.h === h && r.block === t.block && r.n === (t.n ?? 0) && r.auto !== 'fixed'); if (!hit.length) miss(`كلام في «${t.block}» ما عاد موجود`); hit.forEach((r) => say(r, t.now)); } };
+  const texts = (list, edits) => { for (const t of edits ?? []) { const h = hash(t.was), hit = list.filter((r) => r.h === h && r.block === t.block && r.n === (t.n ?? 0) && r.auto !== 'fixed'); if (!hit.length) { miss(`كلام في «${t.block}» ما عاد موجود`); lost.push(aid.text(list === grows ? '*' : page, t.block, t.was, t.n ?? 0)); } hit.forEach((r) => say(r, t.now)); } };
   texts(rows, P.texts); texts(grows, G.texts);
   const h1 = rows.filter((r) => r.u.line); if (h1.some((r) => r.text !== r.u.text)) setAttr(T.up(h1[0].node), 'aria-label', h1.map((r) => r.text).join(' '));
   // قائمة آخر الصفحة لمن متصفحه بلا جافاسكربت: نفس كلام القائمة
   for (const t of G.texts ?? []) for (const n of all(doc, (x) => T.attr(x, 'id') === 'foot-links').flatMap(words)) if (hash(T.text(n)) === hash(t.was)) write(n, t.now);
-  const relink = (list, edits) => { for (const t of edits ?? []) { const hit = list.filter((l) => l.design && l.value === t.was && l.block === t.block && l.n === (t.n ?? 0)); if (!hit.length) miss(`رابط في «${t.block}» ما عاد موجود`); hit.forEach((l) => { const u = hrefOf(t.now, page); l.raw = u; l.value = t.now; setAttr(l.node, 'href', u); if (/^https:/.test(t.now) && T.attr(l.node, 'rel') === null) setAttr(l.node, 'rel', 'noopener'); }); } };
+  const relink = (list, edits) => { for (const t of edits ?? []) { const hit = list.filter((l) => l.design && l.value === t.was && l.block === t.block && l.n === (t.n ?? 0)); if (!hit.length) { miss(`رابط في «${t.block}» ما عاد موجود`); lost.push(aid.text(list === glk ? '*' : page, t.block, 'href:' + t.was, t.n ?? 0)); } hit.forEach((l) => { const u = hrefOf(t.now, page); l.raw = u; l.value = t.now; setAttr(l.node, 'href', u); if (/^https:/.test(t.now) && T.attr(l.node, 'rel') === null) setAttr(l.node, 'rel', 'noopener'); }); } };
   relink(lk, P.links); relink(glk, G.links);
 
   // ——— الصور ———
   for (const t of P.images ?? []) {
-    const hit = im.filter((m) => m.design && m.key === srcKey(t.src)), d = await sizeOf(t.now); if (!hit.length || !d) { miss('صورة ما عاد لها مكان'); continue; }
+    const hit = im.filter((m) => m.design && m.key === srcKey(t.src)), d = await sizeOf(t.now); if (!hit.length || !d) { miss('صورة ما عاد لها مكان'); lost.push(aid.image(page, t.src)); continue; }
     for (const m of hit) { m.key = srcKey(t.now); setAttr(m.node, 'src', fileUrl(t.now, page)); setAttr(m.node, 'srcset', null); setAttr(m.node, 'width', d[0]); setAttr(m.node, 'height', d[1]); if (t.alt !== undefined) setAttr(m.node, 'alt', t.alt); }
     all(main, (n) => T.attr(n, 'data-lb') !== null && srcKey(T.attr(n, 'href')) === srcKey(t.src)).forEach((n) => setAttr(n, 'href', fileUrl(t.now, page)));
   }
@@ -284,7 +297,7 @@ for (const [file, page] of files) {
   const tRow = (r) => row([hash(r.text), r.block, r.aid, r.others ?? [], r.auto]);
   if (page === 'index') { const one = new Map(); for (const r of grows) one.set(r.block + hash(r.text) + r.aid, tRow(r)); const two = new Map(); for (const l of glk) two.set(l.block + l.raw + l.aid, row([l.raw, l.txt, l.block, l.aid, l.value, l.others ?? []])); map.pages['*'] = { anchors: [...one.values()], links: [...two.values()], images: [] }; }
   if (sys) continue;
-  const label = (n) => { const h = all(n, (x) => /^h[1-4]$/.test(x.tagName) && !/(^|\s)vh(\s|$)/.test(T.attr(x, 'class') ?? ''))[0]; return norm((h && (T.attr(h, 'aria-label') || textOf(h, T))) || T.attr(n, 'aria-label') || textOf(n, T)).slice(0, 60); };
+  const label = (n) => { const h = all(n, (x) => /^h[1-4]$/.test(x.tagName) && !/(^|\s)vh(\s|$)/.test(T.attr(x, 'class') ?? ''))[0]; return norm((h && (T.attr(h, 'aria-label') || textOf(h, T))) || T.attr(n, 'aria-label') || T.text(wordsIn(n)[0] ?? { nodeName: '#text', value: '' })).slice(0, 60); };
   const upKey = (n) => boxOf(T.up(n)) || undefined;
   map.pages[page] = {
     file: `${page}.html`,
@@ -297,6 +310,7 @@ function textOf2(n) { return T.kids(n).map((k) => T.text(k) ?? '').join(''); }
 // نتيجة بحث توصل لبطاقة انشالت: تطلع من الفهرس معها
 const ix = join(DIST, 'search.json');
 if (offIds.size && existsSync(ix)) { const j = JSON.parse(readFileSync(ix, 'utf8')); j.items = j.items.filter((h) => { const [u, id] = h.u.split('#'); return !id || !offIds.has(`${pageOf(u || 'index', 'index')}#${id}`); }); writeFileSync(ix, JSON.stringify(j)); }
+if (lost.length) map.lost = [...new Set(lost)]; // أماكن محفوظة في pages.json وما عادت في الصفحة
 writeFileSync(join(DIST, 'studio-map.json'), JSON.stringify(map));
 console.log(`studio: ${Object.keys(map.pages).length} صفحة في الخريطة، ${changed} عليها تعديل` + (gone.length ? `، و${gone.length} ما لقيت مكانه:` : ''));
 for (const g of [...new Set(gone)].slice(0, 20)) console.log('  -', g);

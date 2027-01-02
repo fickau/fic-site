@@ -2,7 +2,8 @@
 // الحرف الملتصق بالعبارة («بـ» في «بالأستاذ») يدخل معها في التظليل، وبينه وبين الكلمة كشيدة ظاهرة (طلب حازم: «كيف تنربط؟ نضيف هذي الطويلة»).
 // الكشيدة للعين فقط، مثل عناوين الصفحات: النص الحقيقي يبقى «بالأستاذ» بلا كشيدة وبلا لون فوقها، فيقرأه قارئ الشاشة ويتحدد وينسخ وينلقى في البحث. التنسيق ‎.mk-w في global.css.
 const AR = '\\u0621-\\u064A\\u064B-\\u0652', KASHIDA = '\u0640\u0640\u0640\u0640';
-const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// العبارة تدخل داخل data-k="…"، فعلامة " تنهرب مع غيرها: بدونها كلام المحرر يصير خاصية في الوسم
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const re = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const markText = (text: string, marks: string[] = []) =>
   marks.reduce((h, m) => h.replace(new RegExp(`([${AR}]*)(${re(esc(m))})`, 'g'), (_, pre: string, phrase: string) => {

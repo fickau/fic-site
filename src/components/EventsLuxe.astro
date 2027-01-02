@@ -99,7 +99,7 @@ const rest = (d: Date) => arDate(d).replace(/^\d+ /, '');
     <section class="lx-sec lx-past" id={g.id} data-sb={g.id} aria-labelledby={`lx-${g.id}`} data-lx-tone="dark">
       <div class="lx-wrap">
         <h2 class="lx-kc" id={`lx-${g.id}`}>{g.h}</h2>
-        {g.l.length > 0 && <ol class="lx-pl" data-sl={`events?kind=${g.l[0].kind}`}>
+        {g.l.length > 0 && <ol class="lx-pl" data-sl={['soon', 'programs'].includes(g.id) ? 'events' : `events?kind=${g.l[0].kind}`}>
           {g.l.map((e) => (
             <li data-lx-rv data-clip-host data-date={+e.date >= t ? iso(e.date) : undefined} data-sc={`events/${e.slug}`}>
               <div class:list={['im', { no: !e.image }]}>

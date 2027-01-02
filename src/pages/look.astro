@@ -20,6 +20,7 @@ const fontCss = [['DIN Next', 400, 'din-Regular'], ['DIN Next', 500, 'din-Medium
     <title>وش فهمت من الصفحة؟ | نادي التمويل والاستثمار</title>
     <meta name="description" content="شوف صفحة من موقع نادي التمويل والاستثمار، وقل وش فهمت منها." />
     <link rel="icon" type="image/png" href={asset('brand/arrow_mark_color.png', '/look')} />
+    <link rel="manifest" href={asset('manifest.json', '/look')} />
     <style is:inline set:html={fontCss}></style>
     <script is:inline>try { document.documentElement.classList.toggle('dm', localStorage.getItem('fic-mode') === 'dark'); } catch (e) {}</script>
   </head>

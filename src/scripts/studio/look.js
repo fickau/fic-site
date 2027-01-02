@@ -1,12 +1,11 @@
 // صفحة الصديق (/look): الصفحة الحقيقية، وضغطة على المكان اللي ضاع فيه، وجواب واحد. ما تستورد core.js، لأن الصديق ما هو من الفريق.
-import { index, showText, showImage } from './page.js';
+import { index, showText, showImage, FRAME_CSS } from './page.js';
 import { aid as A } from '../../lib/studio-aid.js';
 
 const $ = (q) => document.querySelector(q), f = new URLSearchParams(location.hash.slice(1)).get('f') ?? '', frame = $('.lk iframe'), form = $('.lk form'), err = $('.lk .st-err'), go = $('.lk-go');
 const marks = new Map(); let page = '';
 const end = (title, text) => { const e = $('.lk-end'); e.querySelector('h1').textContent = title; e.querySelector('p').textContent = text; e.hidden = false; $('.lk-b').hidden = true; };
-const CSS = `body{padding-bottom:0!important}.dock,.skel,.toaster,.skip{display:none!important}html .site .lx-head{position:absolute!important}
-html [data-rv],html [data-lx-rv]{opacity:1!important;transform:none!important}#main *{cursor:pointer}
+const CSS = FRAME_CSS + `body{padding-bottom:0!important}
 .lk-lost{outline:3px solid #86C242!important;outline-offset:4px;border-radius:4px}
 .lk-tag{position:absolute;z-index:60;transform:translate(-100%,-100%);padding:2px 12px;border-radius:12px 12px 12px 3px;background:#86C242;color:#03381F;font:700 14px/1.7 "DIN Next",Tahoma,sans-serif;pointer-events:none;white-space:nowrap}`;
 
