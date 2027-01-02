@@ -34,7 +34,7 @@
   .sl :is(.st-line, .st-rev, .st-toast, .st-need) { inset-inline: var(--sw) 0; } /* البطاقة فوق الصفحة، والشرائح جنبها باينة */ .sl.ordering .st-ord { inset-inline: var(--sw) 0; }
   .st-sheet.st-slm:not(.full) { inset: auto; left: auto; width: 15rem; max-height: none; border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 16px 44px rgba(3, 40, 23, .24); } .st-slm .st-sheet-h { padding: .35rem 1rem 0; } .st-slm .st-sheet-h h2 { font-size: .9375rem; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st-slm .st-sheet-b { padding: 0 1rem .6rem; } .st-slm .st-more-i { min-height: 44px; }
 }
-@media (min-width: 900px) and (hover: none) { .st-sl-l > li.on .st-sl-p { opacity: 1; } }
+@media (min-width: 900px) and (hover: none) { .st-sl-l > li { padding-bottom: 1.5rem; } .st-sl .tg { bottom: calc(1.5rem + 6px); } .st-sl-p { height: 44px; bottom: -10px; } .st-sl-l > li.on .st-sl-p { opacity: 1; } .st-sl-l > li:not(.on) .st-sl-p { display: none; } } /* آيباد بالعرض: «+» بعد المختارة بس، وبمقاس الإصبع */
 @media (min-width: 900px) and (max-width: 1100px) { .st-app.sl { --sw: 11rem; } }
 
 /* ---- جوال وآيباد بالطول: صف فوق الشريط ---- */
@@ -56,6 +56,10 @@
 }
 @media (max-width: 899px) and (max-height: 560px) { .sl .st-slides { display: none; } .sl { --sh: 0px; } }
 @media (min-width: 600px) and (max-width: 899px) { .st-sl .fr { width: 7.75rem; } .st-slides { max-width: none; } }
+
+/* التنبيه ما يوقف ضغطة على اللي تحته، إلا زره */
+.st-app .st-toast { pointer-events: none; } .st-app .st-toast-b { pointer-events: auto; }
+@media (max-width: 340px) { .st-rest-b { min-width: 44px; } .st-rest-b > span { font-size: 0; } .st-rest-b::before { content: "…"; font-weight: 700; } }
 
 /* ---- «قل وش تبي…» ---- */
 .st-ask { display: grid; gap: .45rem; padding: .5rem; } .st-ask[hidden] { display: none; } .st-line.asking :is(.st-line-m, .st-line-x) { display: none; }
