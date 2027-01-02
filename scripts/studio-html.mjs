@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import { norm, hash, srcKey, aid, fromPath } from '../src/lib/studio-aid.js';
 import { SYSTEM } from '../src/lib/studio-depts.js';
 import { places, climb, textOf, LETTER } from '../src/lib/studio-walk.js';
+import { kindOf, clean as cleanStyle, look, hostOf, baseOf, CSS as LOOKS } from '../src/lib/studio-style.js';
 import { MONTHS } from '../src/lib/en-key.js';
 import { loadContent, eachValue, readPages, FIXED, isImage, sitePages } from './studio-lib.mjs';
 
@@ -237,6 +238,21 @@ for (const [file, page] of files) {
   const css = [];
   (P.pos ?? []).forEach((t, i) => { const hit = im.filter((m) => [m.key, m.orig].includes(srcKey(t.src))); /* الاسم الأصلي يكفي حتى لو الصورة تبدّلت */ if (!hit.length) return miss('مكان صورة ما عاد موجود'); hit.forEach((m) => setAttr(m.node, 'data-pos', i)); css.push(`.site img[data-pos="${i}"]{object-position:${+t.x}% ${+t.y}%}@media(max-width:699px){.site img[data-pos="${i}"]{object-position:${+(t.mx ?? t.x)}% ${+(t.my ?? t.y)}%}}`); });
 
+  // ——— الشكل: لون وخط وحجم، وخلفية القسم، وتعتيم الصورة (studio-style.js). أصناف ومتغيرات على العنصر نفسه، والكلام ما ينلمس ———
+  const worn = new Map(), styles = {}, gstyles = {}, everySb = sys ? [] : blocks(main);
+  const wear = (n, cls, vars = {}) => { const w = worn.get(n) ?? worn.set(n, { cls: [], vars: {} }).get(n); w.cls.push(...cls); Object.assign(w.vars, vars); };
+  for (const [Q, list, pics2, into] of [[P, rows, im, styles], [G, grows, [], gstyles]]) for (const [a, raw] of Object.entries(Q.styles ?? {})) {
+    const kind = kindOf(a), now = kind && cleanStyle(kind, raw), mine = (r) => r.aid === a || r.others?.includes(a.slice(2));
+    const els = !now ? [] : kind === 'block' ? everySb.filter((n) => `b:${page}:${T.attr(n, 'data-sb')}` === a) : kind === 'image' ? pics2.filter(mine).map((r) => r.node) : list.filter((r) => mine(r) && !r.u.attr && r.auto !== 'fixed').flatMap((r) => [r.node, ...(r.u.copies ?? [])]).map((n) => (T.text(n) === null ? n : T.up(n)));
+    if (!els.length) { miss('شكل لمكان ما عاد موجود'); lost.push('style|' + a); continue; } into[a] = now;
+    for (const el of new Set(els)) { const l = look(kind, now, kind === 'image' ? baseOf(el, T) : undefined); wear(hostOf(el, T, kind), l.cls, l.vars); if (l.align) wear(hostOf(el, T, 'align'), [l.align]); }
+  }
+  for (const [n, { cls, vars }] of worn) { // ينكتب في الشجرة كمان: البطاقة اللي تتبدل خانتها تقرا أصنافها من هناك
+    const join2 = (k, v, sep) => { const old = T.attr(n, k), x = (old ? old.replace(/;?\s*$/, '') + sep : '') + v, at = n.attrs.find((y) => y.name === k); setAttr(n, k, x); if (at) at.value = x; else n.attrs.push({ name: k, value: x }); };
+    join2('class', [...new Set(cls)].join(' '), ' '); const v = Object.entries(vars); if (v.length) join2('style', v.map(([k, x]) => `${k}:${x}`).join(';'), ';');
+  }
+  if (worn.size) css.push(LOOKS);
+
   // ——— الترتيب: كل مجموعة إخوان تتبدّل داخل خاناتها. والسكربت اللي بينهم يروح بعد آخرهم، فما يشتغل قبل قسمه ———
   const shuffle = (kids, order, slot) => {
     const [a] = loc(kids[0]), [, b] = loc(kids.at(-1));
@@ -304,7 +320,7 @@ for (const [file, page] of files) {
   if (done !== before) { writeFileSync(file, done); changed++; }
   const row = (l) => { while (l.length && (l.at(-1) === undefined || (Array.isArray(l.at(-1)) && !l.at(-1).length))) l.pop(); return l.map((x) => (x === undefined ? '' : x)); };
   const tRow = (r) => row([hash(r.text), r.block, r.aid, r.others ?? [], r.auto]);
-  if (page === 'index') { const one = new Map(); for (const r of grows) one.set(r.block + hash(r.text) + r.aid, tRow(r)); const two = new Map(); for (const l of glk) two.set(l.block + l.raw + l.aid, row([l.raw, l.txt, l.block, l.aid, l.value, l.others ?? []])); map.pages['*'] = { anchors: [...one.values()], links: [...two.values()], images: [] }; }
+  if (page === 'index') { const one = new Map(); for (const r of grows) one.set(r.block + hash(r.text) + r.aid, tRow(r)); const two = new Map(); for (const l of glk) two.set(l.block + l.raw + l.aid, row([l.raw, l.txt, l.block, l.aid, l.value, l.others ?? []])); map.pages['*'] = { anchors: [...one.values()], links: [...two.values()], images: [], ...(Object.keys(gstyles).length && { styles: gstyles }) }; }
   if (sys) continue;
   const label = (n) => { const h = all(n, (x) => /^h[1-4]$/.test(x.tagName) && !/(^|\s)vh(\s|$)/.test(T.attr(x, 'class') ?? ''))[0]; return norm((h && (T.attr(h, 'aria-label') || textOf(h, T))) || T.attr(n, 'aria-label') || T.text(wordsIn(n)[0] ?? { nodeName: '#text', value: '' })).slice(0, 60); };
   const upKey = (n) => boxOf(T.up(n)) || undefined;
@@ -312,6 +328,7 @@ for (const [file, page] of files) {
     file: `${page}.html`,
     blocks: everyBlock.map((n) => { const ls = info.find((x) => x.b === key(n)), g = groups.find((x) => x.includes(n)); return { k: key(n), label: label(n), ...(hid.includes(n) && { hid: true }), ...(upKey(n) && { in: upKey(n) }), ...(g && { move: groups.indexOf(g) + 1 }), ...(ls && { cards: ls.show, src: T.attr(ls.l, 'data-sl'), ...(GRID.test(T.attr(ls.l, 'class') ?? '') && !/ab-strip/.test(T.attr(T.up(ls.l), 'class') ?? '') && { sizes: true }) }), ...(P.off?.[key(n)]?.length && { off: P.off[key(n)] }) }; }),
     anchors: seen.filter((r) => r.u).map(tRow), links: seen.filter((r) => r.raw).map((l) => row([l.raw, l.txt, l.block, l.aid, l.value, l.others ?? []])), images: seen.filter((r) => r.key).map((m) => row([m.key, m.block, m.aid, m.others ?? []])),
+    ...(Object.keys(styles).length && { styles }),
   };
   const order = (P.order ?? []); if (order.length) { const at = (b) => { const i = [...done.matchAll(/data-sb="([^"]+)"/g)].findIndex((m) => m[1] === b.k); return i; }; const put = P.hide?.length ? new Map(map.pages[page].blocks.map((b, i, l) => [b, at(b) >= 0 ? at(b) : Math.max(0, ...l.slice(0, i).map(at)) + 0.5])) : null; map.pages[page].blocks.sort((a, b) => (put ? put.get(a) - put.get(b) : at(a) - at(b))); } // المخفي ما له مكان في الصفحة: بعد اللي كان قبله
 }
