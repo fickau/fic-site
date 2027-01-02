@@ -1,7 +1,7 @@
 // «ورّني وين»: emit('where', id) يسكّر اللي مفتوح، ويفتح اللي يحتاجه المكان، ويضوّي الزر نفسه وجنبه سطر. يستعملها «اسأل» والمراحل.
-// id: text plus style size move place drop undo swap dim bg slides ask link english send show publish more، وأي زر في «المزيد» باسمه (devices aifile history std hold with…).
+// id: text line plus style size move place drop undo swap dim bg slides ask link english send show publish more، وأي زر في «المزيد» باسمه (devices aifile history std hold with…).
 import { S, h, on, select, deselect, selected, closeSheet, currentLayer, frame, find, mineAid, lockOf, linkAid, edits, toast, calm, more, resolve } from './core.js';
-import { canStyle, canDrop, canMove, target, spots } from './style.js';
+import { canStyle, canDrop, canMove, target, spots, openStyle } from './style.js';
 import { handles } from './grip.js';
 
 const $ = (q, r = document) => r.querySelector(q), app = () => $('.st-app'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -11,6 +11,8 @@ function sample(kind, fits = () => true) {
   const L = currentLayer(), H = L.win.innerHeight, l = L.idx.units.filter((u) => u.kind === kind && !u.auto && !u.attr && u.el.closest('#main') && !u.el.closest('nav,dialog,[data-sb=leader]') && mineAid(u.aid) && !lockOf(u.aid, u.block) && u.el.getBoundingClientRect().width > 30).map((u) => resolve(u.node ?? u.el)).filter((r) => r?.t === kind && fits(r));
   return l.find((r) => { const b = r.el.getBoundingClientRect(); return b.top > 60 && b.bottom < H * 0.6; }) ?? l[0] ?? null;
 }
+/** كلام الصفحة بالترتيب، بلا عنوانها الكبير ولا سطر «الرئيسية / …» */
+const lines = () => currentLayer().idx.units.filter((u) => u.kind === 'text' && !u.auto && !u.attr && u.el.closest('#main') && !u.el.closest('h1,nav,dialog,[data-sb=leader]') && mineAid(u.aid) && u.el.getClientRects().length && u.el.textContent.trim().length > 3);
 const spoken = (r) => String(r.value ?? '').length > 3;
 /** يختار مكان مثال بلا ما يفتح الكتابة، فيطلع الشريط */
 function hold(r) { if (!r) return false; const b = r.el.getBoundingClientRect(), H = currentLayer().win.innerHeight; if (b.top < 60 || b.bottom > H * 0.6) r.el.scrollIntoView({ block: 'center', behavior: 'auto' }); return !!select(r, { look: true }); }
@@ -31,7 +33,8 @@ const AT = {
   style: ['اضغط الكلام، ثم «الشكل»: لونه وخطه وحجمه.', on1('text', 'look', (r) => canStyle(r) && spoken(r))],
   size: ['اضغط أي شي، واسحب الزاوية: لبرّا يكبر، ولداخل يصغر.', async () => { if (!hold(sample('text', (r) => canStyle(r) && spoken(r)))) return null; await wait(80); return inPage(handles()?.size); }],
   move: ['اسحبه من هنا، والخط يقول وين بينزل.', async () => { if (!hold(sample('text', (r) => canStyle(r) && spoken(r) && spots(target(r)).n > 1))) return null; await wait(80); return inPage(handles()?.move); }],
-  dim: ['اضغط الصورة، ثم «الشكل»: التعتيم والأخضر والإضاءة.', on1('image', 'look', canStyle)],
+  line: ['هذا هو. اضغطه واكتب فوقه.', () => { const l = [...lines()], e = l.find((u) => u.el.closest('[data-sb=head]')) ?? l[0]; e?.el.scrollIntoView({ block: 'center', behavior: 'auto' }); return inPage(e?.el); }],
+  dim: ['حرّك «التعتيم» وشوف الصورة قدامك. و«صافية» تشيله كله.', async () => { const r = sample('image', canStyle); if (!r || !hold(r)) return null; openStyle(r, 'i'); await wait(300); return $('.st-fmt [data-t="i"]'); }],
   place: ['اضغط الشي، ثم «مكانه»: فوق أو تحت، يمين أو يسار.', on1('text', 'place', (r) => canMove(r) && spoken(r))],
   drop: ['اضغط الشي، ثم «شيله». ويرجع لو ندمت.', on1('text', 'off', (r) => canDrop(r) && spoken(r))],
   undo: ['اضغط المكان اللي غيّرته، ثم «رجّعه».', async () => { const e = edits().find((x) => x.page === S.page && ['text', 'style'].includes(x.t) && /^[ty]:/.test(x.aid) && find(x.aid)), r = e && resolve(find(e.aid)); return hold(r ?? sample('text', spoken)) ? tool('undo') : null; }],

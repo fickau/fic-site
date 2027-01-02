@@ -133,7 +133,7 @@ export function icon(name) { const s = document.createElementNS('http://www.w3.o
 
 // ---------- الأزرار: سطر العنصر، و«المزيد»، وفوق الصفحة ----------
 const buttons = { bar: [], more: [], page: [] };
-/** addButton('bar'|'more'|'page', { id, label: نص أو دالة, order, when?(r), run(r), el? }). bar: سطر المكان المختار، وr هو resolve حقه */
+/** addButton('bar'|'more'|'page', { id, label: نص أو دالة, order, at?(r) ترتيبه لهالمكان, when?(r), run(r), el? }). bar: سطر المكان المختار، وr هو resolve حقه */
 /** يضغط زر من «المزيد» برقمه، بلا ما يفتحها */
 export const runMore = (id) => buttons.more.find((b) => b.id === id && (!b.when || b.when()))?.run?.();
 export function addButton(where, b) { const list = buttons[where], i = list.findIndex((x) => x.id === b.id); i < 0 ? list.push(b) : list.splice(i, 1, b); list.sort((x, y) => (x.order ?? 50) - (y.order ?? 50)); if (where === 'page') drawPageRow(); if (where === 'bar' && sel) drawLine(); return () => { const k = list.indexOf(b); if (k >= 0) list.splice(k, 1); }; }
@@ -465,7 +465,7 @@ export function reveal(el, quiet) { el.scrollIntoView({ block: 'center', inline:
 const lineRow = () => $('.st-line-r');
 let sig = '';
 function drawLine() {
-  const r = sel; if (!r) return; const list = buttons.bar.filter((b) => !b.when || b.when(r)), text = (b) => (typeof b.label === 'function' ? b.label(r) : b.label), now = innerWidth + r.aid + (r.field ?? '') + list.map((b) => b.id + text(b) + !!b.off?.(r)).join('|'), line = $('.st-line');
+  const r = sel; if (!r) return; const spot = (b) => b.at?.(r) ?? b.order ?? 50, list = buttons.bar.filter((b) => !b.when || b.when(r)).sort((a, b) => spot(a) - spot(b)), text = (b) => (typeof b.label === 'function' ? b.label(r) : b.label), now = innerWidth + r.aid + (r.field ?? '') + list.map((b) => b.id + text(b) + !!b.off?.(r)).join('|'), line = $('.st-line');
   if (now === sig && !line.hidden) return; sig = now; // ما يتبدل الزر تحت إصبعه وهو يضغطه
   const row = lineRow(), chip = (b) => make({ ...b, run: (_, e) => b.run?.(sel ?? r, e) }, 'st-chip', r), main = [...list], rest = []; line.hidden = false;
   // اللي يكفيه السطر بلا سحب (خمسة بالكثير)، والباقي ورا «أشياء ثانية». must يبقى قدامه دايم
@@ -473,7 +473,7 @@ function drawLine() {
   const last = () => main.findLastIndex((b, k) => k > 0 && !(typeof b.must === 'function' ? b.must(r) : b.must)), tuck = (i) => rest.push(...main.splice(i, 1)) && rest.sort((a, b) => list.indexOf(a) - list.indexOf(b));
   if (main.length > 5) while (main.length > 4) tuck(last() > 0 ? last() : main.length - 1);
   const over = () => row.scrollWidth > row.clientWidth + 1; row.classList.remove('tight'); put(); for (let i; over() && (i = last()) > 0;) { tuck(i); put(); }
-  if (over()) row.classList.add('tight'); if (over() && main.length > 2) { tuck(1); put(); } sit(); // ما ينقص زر من طرفه ولا في أصغر جوال
+  if (over()) row.classList.add('tight'); if (over() && main.length > 2) { tuck(main[0].id === 'place' ? 0 : 1); put(); } sit(); // ما ينقص زر من طرفه ولا في أصغر جوال
 }
 function others(rest, r, text) { const s = sheet({ title: 'أشياء ثانية', body: h('div', { class: 'st-more' }, few(rest.map((b) => h('button', { type: 'button', class: 'st-more-i', 'data-id': b.id, 'aria-disabled': b.off?.(r) ? 'true' : null, onclick: () => { s.close(); b.run?.(sel ?? r); } }, h('span', { text: text(b) }))), [], 'والباقي')) }); }
 /** السطر واللوح فوق الكيبورد: مكانهم من visualViewport، والإطار ما يتغير طوله فما تقفز الصفحة */

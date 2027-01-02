@@ -57,7 +57,7 @@ const mine = (u, L) => mineAid(u.aid, L.page);
 
 // ---------- الرسم ----------
 const lists = new Map(), drawn = new Map(); let timer = 0;
-/** علامة: { aid, id, q:'السطر', why, src, body:عنصر أو دالة, acts:[{label,kind,run(close)}], site:true لو الموقع لقاها, box:true لو يبي إطار حول المكان, face:الحرف داخلها، key وfind لو هي على بطاقة بعينها داخل قائمة } */
+/** علامة: { aid, id, q:'السطر', why, src, body:عنصر أو دالة, acts:[{label,kind,run(close)}], more: أزرار ثانية تحتها, change:true لو هي تعديل, site:true لو الموقع لقاها, box:true لو يبي إطار حول المكان, face:الحرف داخلها، key وfind لو هي على بطاقة بعينها داخل قائمة } */
 export function setMarks(name, list) { lists.set(name, list.filter((m) => m?.aid)); clearTimeout(timer); timer = setTimeout(draw, 60); emit('marks'); }
 export const marks = () => [...lists.values()].flat();
 const keyOf = (m) => m.key ?? m.aid, at = (a) => marks().filter((m) => keyOf(m) === a), here = () => marks().filter((m) => pageOf(m.aid) === S.page);
@@ -81,7 +81,7 @@ addStyle(`.st-ov .st-mk{all:unset;box-sizing:border-box;position:absolute;width:
 export const LAST = 'هذا اللي لقيته، والباقي مرّ عليه بنفسك.';
 const last = () => h('p', { class: 'st-last' }, LAST);
 const card = (m, close) => h('article', { class: 'st-card', 'data-card': m.id }, h('p', { class: 'st-q' }, m.q), m.why && h('p', { class: 'st-why' }, m.why), m.src && h('a', { class: 'st-src', href: m.src, target: '_blank', rel: 'noopener' }, 'افتح المصدر'),
-  typeof m.body === 'function' ? m.body(close) : m.body, !!m.acts?.length && h('div', { class: 'st-acts' }, m.acts.map((x) => btn(x.label, () => x.run(close), x.kind))));
+  typeof m.body === 'function' ? m.body(close) : m.body, !!m.acts?.length && h('div', { class: 'st-acts' }, m.acts.map((x) => btn(x.label, () => x.run(close), x.kind))), !!m.more?.length && h('div', { class: 'st-acts st-acts2' }, m.more.map((x) => h('button', { type: 'button', class: 'st-alt', onclick: () => x.run(close) }, x.label))));
 export function openMarks(a) {
   const list = at(a); if (!list.length) return null; let s; const close = () => s.close();
   return (s = sheet({ title: placeName(list[0].aid), body: h('div', { class: 'st-cards' }, list.map((m) => card(m, close)), list.some((m) => m.site) && last()) }));
