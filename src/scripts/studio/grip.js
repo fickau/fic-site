@@ -13,7 +13,7 @@ addStyle(`.st-g{position:absolute;inset:0 auto auto 0;width:0;height:0;pointer-e
 .st-g i{position:absolute;box-sizing:border-box;width:16px;height:16px;margin:-8px 0 0 -8px;border:3px solid #017F55;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(3,40,23,.45)}
 .st-g .mv{cursor:grab}.st-g .mv i{left:50%;top:50%;width:38px;height:22px;margin:-11px 0 0 -19px;border:0;border-radius:11px;background:#017F55 radial-gradient(circle,#fff 1.6px,transparent 2px) 50% 50%/8px 8px}
 .st-g .mv i{background-clip:content-box;padding:3px 7px;box-shadow:0 0 0 11px #017F55 inset,0 1px 6px rgba(3,40,23,.5)}
-.st-g .mv i::after{content:"";position:absolute;inset:4px 8px;background:radial-gradient(circle,#fff 1.5px,transparent 2px) 50% 50%/7px 7px}
+.st-g .mv i::after{content:"";position:absolute;inset:4px 8px;background:radial-gradient(circle,#fff 1.5px,transparent 2px) 50% 50%/7px 7px}.st-g .mv.up i{rotate:90deg}
 .st-ov .st-g button:focus-visible{outline:none}.st-g button:focus-visible i{outline:3px solid #86C242;outline-offset:2px}.st-g b{position:absolute;padding:2px 12px;border-radius:99px;background:#03381F;color:#fff;font:700 1rem/1.7 var(--latin);white-space:nowrap;transform:translate(-50%,0);box-shadow:0 2px 10px rgba(3,40,23,.4)}
 .st-g.go :is(u,button){opacity:0}.st-g s{position:absolute;border-radius:3px;background:#86C242;box-shadow:0 0 0 1.5px #03381F}
 .st-going{opacity:.28!important;outline:3px dashed #B8372A!important;outline-offset:3px}.st-grips .st-sel{outline-color:transparent!important}.st-drags,.st-drags *{cursor:grabbing!important}.st-mv{opacity:.6;position:relative;z-index:50;pointer-events:none!important}`);
@@ -24,6 +24,15 @@ let g = null, busy = null; // g: { t, o, box, … } الظاهر. busy: يسحب
 function bounds(t) {
   const el = t.kind === 'text' ? hostOf(t.el, DOM, 'text') : t.el, c = t.kind === 'text' && !t.btn && el.ownerDocument.defaultView.getComputedStyle(el); if (!c || parseFloat(c.borderTopWidth) > 0 || !/^rgba\(0, 0, 0, 0\)$|transparent/.test(c.backgroundColor)) return el.getBoundingClientRect(); // زر أو وسم له لوح: الإطار حول لوحه
   const r = el.ownerDocument.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); return b.width ? b : el.getBoundingClientRect();
+}
+// وين يوقف مقبض النقل: أول جهة حول الإطار ما فيها كلام ولا صورة. up: المقبض واقف على الجنب
+const SIDES = [['top', 0], ['left', 1], ['right', 1], ['bottom', 0], ['topLeft', 0], ['topRight', 0]];
+function spotAt(side, l, r, t, m) { const x = (l + r) / 2, y = (t + m) / 2, slim = r - l < 76; return { top: [x, t - (slim ? 24 : 13)], left: [l - 21, y], right: [r + 21, y], bottom: [x, m + (slim ? 24 : 13)], topLeft: [l + 34, t - 13], topRight: [r - 34, t - 13] }[side]; }
+/** كم يغطي من اللي حوله. الكلام بقد كلامه */
+function bestSide(l, r, t, m) {
+  const W = g.doc.documentElement.clientWidth, mine = inner(g.t), near = []; for (const u of currentLayer().idx.units) { if (u.kind === 'link' || mine.contains(u.el) || (u.kind === 'image' && u.el.contains(mine))) continue; const a = u.el.getBoundingClientRect(); if (!a.width || a.bottom < t - 60 || a.top > m + 60 || a.right < l - 60 || a.left > r + 60) continue; if (u.kind === 'image') { if (a.width * a.height < 250000) near.push(a); continue; } const q = g.doc.createRange(); q.selectNodeContents(u.el); near.push(q.getBoundingClientRect()); }
+  let best = null; for (const [side, up] of SIDES) { const [cx, cy] = spotAt(side, l, r, t, m), w = up ? 11 : 19, h = up ? 19 : 11; if (cx - w < 1 || cx + w > W - 1 || cy - h + g.win.scrollY < 1) continue; const cost = near.reduce((n, a) => n + Math.max(0, Math.min(a.right, cx + w) - Math.max(a.left, cx - w)) * Math.max(0, Math.min(a.bottom, cy + h) - Math.max(a.top, cy - h)), 0); if (!best || cost < best[0] - 1) best = [cost, side, up]; if (!cost) break; }
+  return best ? best.slice(1) : ['top', 0];
 }
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 function clear() { if (!g) return; g.o.remove(); g.doc.documentElement.classList.remove('st-grips'); g = null; }
@@ -41,7 +50,7 @@ function sit() {
   if (!g || !g.t.el.isConnected) return; const app = document.querySelector('.st-app'); g.box.hidden = app.matches('.reviewing,.ordering,.showing'); const b = bounds(g.t), X = g.win.scrollX, Y = g.win.scrollY, W = g.doc.documentElement.clientWidth, full = g.t.kind === 'block', p = full ? -3 : 5;
   g.box.style.left = g.box.style.top = '0'; if (!b.width) { g.box.hidden = true; return; } const l = Math.max(b.left - p, 1), r = Math.min(b.right + p, W - 1), t = b.top - p + Y, m = b.bottom + p + Y; Object.assign(g.edge.style, { left: l + X + 'px', top: t + 'px', width: r - l + 'px', height: m - t + 'px' });
   for (const [e, x, y] of g.corners) { const cx = x > 0 ? r : l, cy = y > 0 ? m : t, hx = clamp(cx - (x > 0 ? 8 : 36), 0, W - 44), hy = Math.max(0, cy - (y > 0 ? 8 : 36)); e.style.left = hx + X + 'px'; e.style.top = hy + 'px'; e.firstChild.style.left = clamp(cx, 9, W - 9) - hx + 'px'; e.firstChild.style.top = Math.max(cy, 9) - hy + 'px'; }
-  if (g.mv) { const cx = full ? r - 74 : (l + r) / 2; g.mv.style.left = clamp(cx - 22, 0, W - 44) + X + 'px'; g.mv.style.top = Math.max(0, full ? t + 2 : t - (r - l < 110 ? 66 : 34)) + 'px'; } // الضيق: المقبض فوق الزوايا، مو بينهم
+  if (g.mv) { const key = [r - l, m - t, W].map(Math.round).join(); if (!full && g.key !== key && !busy) { g.key = key; g.side = bestSide(l, r, t - Y, m - Y); g.mv.classList.toggle('up', !!g.side[1]); } const [cx, cy] = full ? [r - 52, t + 24] : spotAt(g.side?.[0] ?? 'top', l, r, t, m); g.mv.style.left = clamp(cx - 22, 0, W - 44) + X + 'px'; g.mv.style.top = Math.max(0, cy - 22) + 'px'; }
 }
 
 // ---------- الحجم ----------

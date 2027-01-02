@@ -1,4 +1,5 @@
 // «+»: خانة وحدة وزر صورة. يكتب أو يلصق أو يحط صورة، والصفحة تفهم وش هو (guess.js) وتورّيه كيف بيطلع. الناقص ينسأل عنه سؤال واحد كل مرة.
+import { ADD } from '../../lib/studio-limits.js';
 import { S, h, sheet, toast, draft, newId, kept, cut, reveal, currentLayer, edits, go, asDay, firstId, icon } from './core.js';
 import { takePhoto, pickPhotos, okPhotos, badLink } from './edit.js';
 import { noun, fresh, kindOf } from './names.js';
@@ -64,8 +65,8 @@ export function openAdd(after, { b: only } = {}) {
       const soon = page === 'events' && adds[0].date >= now(); toast(soon ? 'انحط. تاريخه جاي، فينزل أول الصفحة بعد النشر.' : drawnIn(b.k) ? 'انحط. اضغط أي كلمة فيه لو تبي تغيّرها.' : 'انحفظ. يبان في الصفحة بعد النشر.'); if (kind) see(ids[0]); return;
     }
     const bare = m.adds.find((a) => a.kind === 'photos' && a.items.some((x) => !x.alt)); // اللي ما يقدر يشوف الصورة يحتاج سطر عنها
-    if (bare) { const v = await one(bare.items.length > 1 ? 'وش في الصور؟ سطر واحد يكفي.' : 'وش في الصورة؟', { skip: 'بعدين', max: 160 }); if (v === null) return false; bare.items.forEach((x) => { x.alt ||= v; }); }
-    for (const a of m.adds) if (a.kind === 'faq') for (const x of a.items) if (!x.a) { const v = await one(`وش جواب «${cut(x.q, 60)}»`, { type: 'long', max: 1500 }); if (!v) return false; x.a = v; }
+    if (bare) { const v = await one(bare.items.length > 1 ? 'وش في الصور؟ سطر واحد يكفي.' : 'وش في الصورة؟', { skip: 'بعدين', max: ADD.title }); if (v === null) return false; bare.items.forEach((x) => { x.alt ||= v; }); }
+    for (const a of m.adds) if (a.kind === 'faq') for (const x of a.items) if (!x.a) { const v = await one(`وش جواب «${cut(x.q, 60)}»`, { type: 'long', max: ADD.a }); if (!v) return false; x.a = v; }
     for (const a of [...m.adds].reverse()) { const id = newId(); ids.unshift(id); draft({ id, aid: `b:${page}:${after}`, t: 'add', at: { after }, now: a, was: null, block: after, page }); } // كل واحد ينحط بعد القسم على طول، فالأول آخر واحد ينكتب
     toast('انحط. اضغط أي كلمة فيه لو تبي تغيّرها.'); see(ids[0]);
   }

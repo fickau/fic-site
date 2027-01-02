@@ -17,7 +17,7 @@ const ar = (s) => /[\u0621-\u064a]/.test(s);
 // ---------- الحدود: نفس اللي يوقف عليها الموقع ----------
 function limitOf(aid) { const p = parseAid(aid); if (p?.k !== 'yaml' || p.line !== undefined) return null; return S.map.limits?.[p.file.split('/')[0]]?.[p.path.replace(/\[\d+\]/g, '[]')] ?? null; }
 /** '' لو الكلام يمشي، أو سبب بسيط */
-export function tooMuch(aid, v) { const l = limitOf(aid), n = v.length; if (!l) return n > 4000 ? `زاد ${n - 4000} حرف` : ''; if (l[1] && n > l[1]) return `زاد ${n - l[1]} حرف عن مكانه`; if (v && n < l[0]) return `ناقص ${l[0] - n} حرف`; return ''; }
+export function tooMuch(aid, v) { const l = limitOf(aid), n = v.length; if (!l) return n > 6000 ? `زاد ${n - 6000} حرف` : ''; /* نفس حد الخادم */ if (l[1] && n > l[1]) return `زاد ${n - l[1]} حرف عن مكانه`; if (v && n < l[0]) return `ناقص ${l[0] - n} حرف`; return ''; }
 
 // ---------- الكتابة ----------
 let ed = null;
@@ -270,7 +270,7 @@ export async function cropSheet(file, ratio, alt, done, live) {
   const [w, h0] = size(b), url = URL.createObjectURL(file), img = h('img', { src: url, alt: '' }), frameBox = h('div', { class: 'st-crop', 'aria-label': 'اسحب الصورة داخل الإطار', role: 'img' }, img); let at = live?.at ?? [50, 50], moved = false;
   const hint = h('small', { text: 'اسحبها لين يبان اللي تبيه.' }), fit = (x) => { ratio = x; frameBox.style.aspectRatio = String(x); frameBox.style.maxWidth = `calc(46vh * ${x})`; hint.hidden = Math.abs(w / h0 - x) / x < 0.03; }, put2 = (x, y) => { at = [x, y]; img.style.objectPosition = `${x}% ${y}%`; }; put2(...at); fit(ratio);
   drags(frameBox, () => [w, h0], () => at, (x, y) => { moved = true; put2(x, y); live?.show(url, at); });
-  const small = Math.min(w, h0 * ratio) < 800, shaky = sharpness(b) < 45, inp = h('input', { class: 'st-in', value: alt ?? '', maxlength: 160, placeholder: 'مثال: حضور اللقاء في القاعة' }); let ok = false;
+  const small = Math.min(w, h0 * ratio) < 800, shaky = sharpness(b) < 45, inp = h('input', { class: 'st-in', value: alt ?? '', maxlength: 250, placeholder: 'مثال: حضور اللقاء في القاعة' }); let ok = false;
   const s = sheet({ title: 'الصورة الجديدة', over: true, ...(live && { onopen: () => live.try(url, at).then((x) => x && s.el.isConnected && fit(x)), onclose: () => { if (!ok) live.stop(); } }), body: [frameBox, hint, small ? h('p', { class: 'st-note warn', text: 'هذي الصورة صغيرة، وممكن تطلع مو واضحة في اللابتوب.' }) : '', shaky ? h('p', { class: 'st-note warn', text: 'هذي الصورة شكلها مهزوزة. عندك أوضح منها؟' }) : '', h('label', { class: 'st-f' }, 'وش في الصورة؟', inp, h('small', { text: 'سطر يوصفها للي ما يقدر يشوفها.' }))],
     actions: [{ label: 'حطها', kind: 'main', run: async () => { let id; try { id = live ? await upload(b, w / h0) : await upload(b, ratio, ...at); } catch (e) { toast(e.status === 413 ? 'الصورة كبيرة مرة. جرّب غيرها.' : why(e)); return false; } ok = true; live?.stop(); await done({ img: id, alt: one(inp.value) }, moved ? at : null); } }, { label: 'غيرها', run: () => { pickPhotos(([f]) => cropSheet(f, ratio, inp.value, done, live)); } }] });
 }

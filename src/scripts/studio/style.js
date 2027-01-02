@@ -1,6 +1,6 @@
 // «الشكل» و«مكانه» و«شيله»: لون الكلام وخطه وحجمه، ولون الزر، ولون خلفية الشريحة، وتعتيم الصورة، ونقل أي شي فوق أو تحت أو شيله.
 // لوح صغير جنب المكان (تحته على الجوال) وما يغطيه، وكل شي يتغيّر قدامه وهو يحرّك. الرسم نفسه في wear.js، والقيم وأسماؤها في src/lib/studio-style.js.
-import { S, h, icon, on, emit, keep, addButton, draft, undraft, selected, deselect, currentLayer, backable, wide, calm, newId, toast, sheet, show, valueFor, cut, asBlock } from './core.js';
+import { S, h, icon, on, emit, keep, addButton, draft, undraft, selected, deselect, currentLayer, backable, wide, calm, newId, toast, sheet, closeSheet, show, valueFor, cut, asBlock } from './core.js';
 import { KEYS, COLORS, FONTS, WEIGHTS, ALIGNS, SCALE, RANGES, kindOf, merge, hexOf, contrast, readable, darkFor, baseOf, hostOf, reorder } from '../../lib/studio-style.js';
 import { DOM } from './page.js';
 import { start as wearOn, tmp, hold, under, mine, styleOf, pieceFor, movesIn, repaint, dropped } from './wear.js';
@@ -191,7 +191,7 @@ function warn(v) {
 const ring = (el) => { const d = currentLayer()?.doc; d?.querySelectorAll('.st-sel').forEach((e) => e.classList.remove('st-sel')); el?.classList.add('st-sel'); };
 /** r0: المختار. tab: يفتح على تبويب. lv: self أو card أو block، أيهم يقصد */
 export function openStyle(r0 = selected(), tab, lv) {
-  if (!canStyle(r0)) return close(); finish(); hold(null); const all = levels(r0), lev = all.find((x) => x.k === lv) ?? all[0], r = lev.r, kind = kindOf(r.aid); if (pane?.aid === r.aid && !tab) return sync();
+  if (!canStyle(r0)) return close(); finish(); hold(null); if (!pane) closeSheet(); /* لوح مفتوح يسار ما يغطيه */ const all = levels(r0), lev = all.find((x) => x.k === lv) ?? all[0], r = lev.r, kind = kindOf(r.aid); if (pane?.aid === r.aid && !tab) return sync();
   const fresh = !pane, old = pane, own = FILL.has(kind); pane = { ...target(r), box: old?.box ?? h('section', { class: 'st-fmt' }), back: old?.back ?? document.activeElement, off: old?.off ?? backable(() => close()) };
   pane.base = origin(pane); if (kind !== 'image') remember(r.aid, own ? pane.base.bg : pane.base.c); ring(r.el);
   const b = pane.box, type = pane.btn ? 'btn' : kind, list = parts(), now = list.find(([k]) => k === (tab ?? last[type]))?.[0] ?? list[0][0], turn = (k) => { b.dataset.tab = last[type] = k; b.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tab === k))); };
