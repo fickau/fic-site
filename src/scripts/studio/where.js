@@ -34,7 +34,7 @@ const AT = {
   dim: ['اضغط الصورة، ثم «الشكل»: التعتيم والأخضر والإضاءة.', on1('image', 'look', canStyle)],
   place: ['اضغط الشي، ثم «مكانه»: فوق أو تحت، يمين أو يسار.', on1('text', 'place', (r) => canMove(r) && spoken(r))],
   drop: ['اضغط الشي، ثم «شيله». ويرجع لو ندمت.', on1('text', 'off', (r) => canDrop(r) && spoken(r))],
-  undo: ['اضغط المكان اللي غيّرته، ثم «رجّعه».', async () => { const e = edits().find((x) => x.page === S.page && ['text', 'style'].includes(x.t) && find(x.aid)), r = e && resolve(find(e.aid)); return hold(r ?? sample('text', spoken)) ? tool('undo') : null; }],
+  undo: ['اضغط المكان اللي غيّرته، ثم «رجّعه».', async () => { const e = edits().find((x) => x.page === S.page && ['text', 'style'].includes(x.t) && /^[ty]:/.test(x.aid) && find(x.aid)), r = e && resolve(find(e.aid)); return hold(r ?? sample('text', spoken)) ? tool('undo') : null; }],
   swap: ['اضغط الصورة، ثم «بدّلها».', on1('image', 'swap')],
   link: ['اضغط الزر، ثم «الرابط».', on1('text', 'link', (r) => !!linkAid(r)?.mine)],
   english: ['اضغط الكلام، ثم «الإنجليزي».', on1('text', 'en', (r) => ar(r.base) && spoken(r))],
@@ -61,7 +61,8 @@ function light(target, say) {
   if (!calm()) tip.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: 220, easing: 'ease-out' }); return true;
 }
 export async function where(id) {
-  clear(); closeSheet(); deselect(); if (!currentLayer()) return; await wait(60); const [say, at] = AT[id] ?? ['هنا.', inMore(id)], t = await at(); if (selected() && !t) deselect();
+  clear(); closeSheet(); deselect(); document.activeElement?.blur?.(); if (!currentLayer()) return; await wait(60); const [say, at] = AT[id] ?? ['هنا.', inMore(id)], t = await at(); if (selected() && !t) deselect();
   if (!t || !light(t, say)) toast(say);
 }
-export function start() { on('where', where); on('leave', clear); }
+/** emit('where', id)، أو أي زر عليه data-where="id" */
+export function start() { on('where', where); document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-where]'); if (b) where(b.dataset.where); }); on('leave', clear); }

@@ -9,14 +9,15 @@
 import { DurableObject } from 'cloudflare:workers';
 import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/studio-depts.js';
 import { norm, words as letters, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
-import { aiMessages, againMessages, brevity, goals, gapsIn, TASKS } from '../src/lib/studio-ai.js';
+import { aiMessages, againMessages, brevity, goals, gapsIn, stylish, TASKS } from '../src/lib/studio-ai.js';
 import { intent, target, button, wantsEnglish, dayOf } from '../src/lib/studio-intent.js';
 import { KEYS as STYLE, clean as styled, merge, wrong, kindOf } from '../src/lib/studio-style.js';
+import { ADD, NOTE, NEED } from '../src/lib/studio-limits.js';
 import { LIMITS, units, guess, room, run, spent, readAi, missed, settle, gaps, lacks } from './ai.js';
 
 const REPO = 'fickau/fic-site';
 const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./#[\]-]{1,140}$/;
-const MAX_IMAGE = 1.5 * 1024 * 1024, MAX_BODY = 120000, DAY = 86400000;
+const MAX_IMAGE = 1.5 * 1024 * 1024, MAX_BODY = 300000, DAY = 86400000;
 const PUT = "('queue','going','out','on')"; // المنشور: من أول ما يضغط «انشر» لين يظهر للزوار
 // أنواع التعديل، وأي عنوان (aid) يقبله كل نوع
 const TYPES = { text: ['yaml', 'text'], link: ['yaml', 'text', 'image', 'block'], image: ['yaml', 'image'], pos: ['yaml', 'image'], move: ['block', 'page'], size: ['block'], add: ['block', 'page'], item: ['block'], field: ['yaml'], seo: ['page'], style: ['yaml', 'text', 'image', 'block', 'card'] };
@@ -226,13 +227,13 @@ export class Studio extends DurableObject {
     const n = s.length + rest; if (n < min || n > max) bad(f, n < min ? 'short' : 'long', { min, max, n }); return s;
   }
   section(me, v) {
-    const title = words(v?.title, 120, 'title'), list = (n, f) => { const l = (Array.isArray(v.items) ? v.items : []).map(f); if (!l.length || l.length > n) bad('items', l.length ? 'many' : 'empty', { max: n }); return l; }, must = (s, f) => s || bad(f, 'empty');
-    if (v?.kind === 'hold') return { kind: 'hold', title, body: words(v.body, 500, 'body', true) };
+    const title = words(v?.title, ADD.title, 'title'), list = (n, f) => { const l = (Array.isArray(v.items) ? v.items : []).map(f); if (!l.length || l.length > n) bad('items', l.length ? 'many' : 'empty', { max: n }); return l; }, must = (s, f) => s || bad(f, 'empty');
+    if (v?.kind === 'hold') return { kind: 'hold', title, body: words(v.body, NOTE, 'body', true) };
     // العنوان اختياري: اللي يكتب سطر واحد أو يحط صور بس ما نخترع له عنوان
-    if (v.kind === 'text') return { kind: 'text', title, body: must(words(v.body, 4000, 'body', true), 'body') };
-    if (v.kind === 'faq') return { kind: 'faq', title, items: list(20, (i) => ({ q: must(words(i?.q, 200, 'q'), 'q'), a: must(words(i?.a, 1500, 'a', true), 'a') })) };
-    if (v.kind === 'stats') return { kind: 'stats', title, items: list(12, (i) => ({ value: must(words(i?.value, 20, 'value'), 'value'), label: must(words(i?.label, 80, 'label'), 'label') })) };
-    if (v.kind === 'photos') return { kind: 'photos', title, items: list(20, (i) => this.photo(me, i)) };
+    if (v.kind === 'text') return { kind: 'text', title, body: must(words(v.body, ADD.body, 'body', true), 'body') };
+    if (v.kind === 'faq') return { kind: 'faq', title, items: list(ADD.faq, (i) => ({ q: must(words(i?.q, ADD.q, 'q'), 'q'), a: must(words(i?.a, ADD.a, 'a', true), 'a') })) };
+    if (v.kind === 'stats') return { kind: 'stats', title, items: list(ADD.stats, (i) => ({ value: must(words(i?.value, ADD.value, 'value'), 'value'), label: must(words(i?.label, ADD.label, 'label'), 'label') })) };
+    if (v.kind === 'photos') return { kind: 'photos', title, items: list(ADD.photos, (i) => this.photo(me, i)) };
     return bad('kind');
   }
   /** رابط مسموح: https أو بريد أو صفحة من الموقع أو مكان في الصفحة. غيره (javascript: و// وhttp:) ينرفض */
@@ -372,7 +373,7 @@ export class Studio extends DurableObject {
   }
   /** POST reject {batch, note} → {ok}. ترجع مسودات لصاحبها، والملاحظة توصله على المكان */
   $reject(me, { batch, note }) {
-    this.boss(me); const b = this.batch(me, batch, 'wait'), text = words(note, 1000, 'note', true), list = this.all("SELECT * FROM edits WHERE batch=? AND state='wait'", b.id);
+    this.boss(me); const b = this.batch(me, batch, 'wait'), text = words(note, NOTE, 'note', true), list = this.all("SELECT * FROM edits WHERE batch=? AND state='wait'", b.id);
     this.giveBack(list, text); this.sql.exec("UPDATE batches SET state='back', why=?, ok=? WHERE id=?", text, me.id, b.id);
     if (text) this.sql.exec('INSERT INTO notes (id,at,by,page,aid,text,whom) VALUES (?,?,?,?,?,?,?)', 'n' + hex(6), iso(), me.id, b.page, list[0].aid, text, b.by);
     this.tell('reject', b.page, me); return { ok: true };
@@ -461,7 +462,7 @@ export class Studio extends DurableObject {
   $askopen(me, { page, aid, why }) { return this.addNote(me, where(aid)?.page ?? page ?? this.spots(String(aid)).find((s) => this.sees(me.dept, s.p))?.p ?? DEPTS[me.dept].pages[0], aid, words(why, 500, 'why', true) || bad('why', 'empty'), null, 'open'); }
   /** POST note {page,aid,text,to?} → {id}، أو {reply:'<id>',text} */
   $note(me, { page, aid, text, to, reply }) {
-    const s = words(text, 1000, 'text', true); if (!s) bad('text', 'empty');
+    const s = words(text, NOTE, 'text', true); if (!s) bad('text', 'empty');
     if (reply) { const n = this.one('SELECT * FROM notes WHERE id=? AND re IS NULL', String(reply)); if (!n) no(404, 'none'); if (!this.sees(me.dept, n.page)) no(403, 'perm'); this.sql.exec('INSERT INTO notes (id,at,by,page,aid,text,re) VALUES (?,?,?,?,?,?,?)', 'n' + hex(6), iso(), me.id, n.page, n.aid, s, n.id); this.tell('note', n.page, me, { to: n.by === me.id ? n.whom : n.by }); return { ok: true, id: n.id }; }
     if (to) { const m = this.one('SELECT dept FROM members WHERE id=? AND key IS NOT NULL', String(to)); if (!m || !this.sees(m.dept, page)) bad('to'); }
     return this.addNote(me, page, aid, s, to || null, '');
@@ -489,12 +490,12 @@ export class Studio extends DurableObject {
       todo.forEach(([page, i, t]) => { const o = old.get(page + '|' + norm(t)); this.sql.exec('INSERT INTO needs VALUES (?,?,?,?,?,?)', page, i, iso(), t, o?.by ?? null, o?.doneAt ?? null); });
     }); this.tell('ask', null, me); if (todo) this.tell('need', null, me); return { ok: true, n: rows.length, needs: todo?.length ?? 0 };
   }
-  /** المطلوب من كل صفحة: 40 سطر، 240 حرف. السطر عنوانه نصه، فما يتكرر في نفس الصفحة */
+  /** المطلوب من كل صفحة: 40 سطر. السطر عنوانه نصه، فما يتكرر في نفس الصفحة */
   cleanNeeds(me, needs) {
     if (!needs || typeof needs !== 'object' || Array.isArray(needs)) bad('needs'); const all = Object.entries(needs); if (all.length > 200) bad('needs', 'many', { max: 200 });
     return all.flatMap(([page, l]) => {
       if (!this.page(me, page)) bad('needs', 'page', { page }); if (!Array.isArray(l) || l.length > 40) bad('needs', 'many', { page, max: 40 }); const seen = new Set();
-      return l.map((x, i) => { const t = tidy(x), k = norm(t); if (!k) bad('needs', 'empty', { page, i }); if (t.length > 240) bad('needs', 'long', { page, i, max: 240, n: t.length }); if (seen.has(k)) bad('needs', 'used', { page, i }); seen.add(k); return [page, i, t]; });
+      return l.map((x, i) => { const t = tidy(x), k = norm(t); if (!k) bad('needs', 'empty', { page, i }); if (t.length > NEED) bad('needs', 'long', { page, i, max: NEED, n: t.length }); if (seen.has(k)) bad('needs', 'used', { page, i }); seen.add(k); return [page, i, t]; });
     });
   }
   /** POST need {page,t,v} → {ok}. يعلّم سطر من المطلوب أو يشيل علامته، وتبان لكل القسم ومعها مين حطها. اللي علّمه واحد قبل يبقى باسمه */
@@ -591,7 +592,7 @@ export class Studio extends DurableObject {
     // طلب اختصار: له حد بالكلمات لكل جزء، وما نقبل نفس الكلام
     const kind = task === 'short' ? 'line' : task === 'ask' ? brevity(ask) : null, want = kind ? goals(kind, parts, one) : {}, goal = Object.keys(want).length ? want : null; if (task === 'short' && !goal) return reply({ none: true }); // كلها قصيرة: ما يحتاج نسأله
     const shown = fields.filter((f) => ['title', 'date', 'endDate', 'time', 'place', 'speaker'].includes(f.path) && f.v && !parts.some((p) => norm(p.text) === norm(f.v))).slice(0, 24).map((f) => `${f.label} ${f.type === 'date' ? dayOf(f.v) : f.v}`);
-    const msgs = aiMessages({ task, page: title, q, parts, here, ask: task === 'ask' ? ask : '', sections, spot, facts: shown, goal, english, only: one }), max = room(task, parts, english), size1 = (m) => guess(m.map((x) => x.content).join('')), held = units(size1(msgs), max), cap = this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day;
+    const look = task === 'ask' && stylish(ask) ? { parts: [], pics, bg, here: pics.find((p) => p.n === on)?.n, block: sections[spot - 1], words: /اكتب|اختصر|قصر|صح|ترجم|صيغ|زد سطر/.test(ask) } : undefined, msgs = aiMessages({ task, page: title, q, parts, here, ask: task === 'ask' ? ask : '', sections, spot, facts: shown, goal, english, only: one, look }), max = room(task, parts, english), size1 = (m) => guess(m.map((x) => x.content).join('')), held = units(size1(msgs), max), cap = this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day;
     if (this.busy.has(me.id)) no(429, 'ai-busy'); this.busy.add(me.id);
     try {
       // نحجز أعلى تكلفة ممكنة قبل الطلب، وبعده نرجّع الزايد. فلو طلبوا كلهم سوا ما يتعدون الحد
@@ -601,7 +602,7 @@ export class Studio extends DurableObject {
         console.error('studio ai', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(got.day, me.id, -held, -1); no(502, 'ai-down'); // المهلة ممكن انحسبت علينا، فحجزها يبقى
       }
       await box.refund(got.day, me.id, units(r.tin, r.tout) - held, 0);
-      const read1 = (x) => readAi(tidy(x.text, true), parts, task, [ask, q, title, ...sections, ...shown], { english, only: one, sections: sections.length, look: { parts: [], pics, bg, here: pics.find((p) => p.n === on)?.n, block: sections[spot - 1] } }); let out = read1(r), two = null;
+      const read1 = (x) => readAi(tidy(x.text, true), parts, task, [ask, q, title, ...sections, ...shown], { english, only: one, sections: sections.length, look }); let out = read1(r), two = null;
       if (missed(out, parts, task, goal, english).length) { // مرة ثانية وحدة بكلام أقوى. وحداتها من رصيد اليوم، وما تنحسب طلب ثاني على العضو. لو ما كفى الرصيد أو تعطّل نكمّل بالأول
         const more = againMessages(msgs, r.text || '[ما لقيت]', goal), held2 = units(size1(more), max), ok = await box.spend(me.id, held2, cap, 0);
         if (!ok.full) try { const r2 = await run(ai, more, max); await box.refund(ok.day, me.id, units(r2.tin, r2.tout) - held2, 0); two = read1(r2); } catch (e) { console.error('studio ai 2', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(ok.day, me.id, -held2, 0); }

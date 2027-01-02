@@ -430,7 +430,7 @@ function listen(L) {
     r ? select(r, e) : deselect();
   }, true);
   for (const k of ['submit', 'auxclick', 'dragstart', 'contextmenu']) d.addEventListener(k, (e) => { if (!e.target.closest?.('[contenteditable]')) e.preventDefault(); }, true);
-  L.win.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.target.closest?.('[contenteditable]')) deselect(); }, true);
+  L.win.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.target.closest?.('[contenteditable]') && !d.documentElement.classList.contains('st-drags')) deselect(); }, true); // وهو يسحب مقبض: Esc يلغي السحبة بس
   let tick = 0; d.addEventListener('scroll', () => { if (!tick) tick = L.win.requestAnimationFrame(() => { tick = 0; if (L === layer) { place(); emit('scroll'); } }); }, { capture: true, passive: true });
   new L.win.ResizeObserver(() => L === layer && place()).observe(d.getElementById('main'));
   d.addEventListener('load', () => L === layer && place(), true);

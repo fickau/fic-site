@@ -1,6 +1,6 @@
 // القائد وأصحاب الموقع: خريطة الموقع بالألوان، والروابط الخاصة ورسالة البداية، وقاعدة النشر، وقفل الإطلاق وفحصه الأخير، وملف التسليم.
 // ومعها اللي للكل داخل «المزيد»: «خل أحد يشوفها» و«اسأل».
-import { S, api, on, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet, few } from './core.js';
+import { emit, S, api, on, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet, few } from './core.js';
 import { newCard, dropCard, hasCards } from './order.js';
 import { DEPTS, deptOfPage } from '../../lib/studio-depts.js';
 import { btn, kids, count, copy, ago, who, from, waButton, checks, screens, asked, probe, openMarks, openList, lookAgain, LAST } from './marks.js';

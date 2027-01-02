@@ -54,3 +54,4 @@ section[data-t="i"] { gap: 0 !important; } .st-clear { justify-self: start; marg
 .st-fmt .st-lv { flex: 1 1 auto; max-width: 15rem; padding: .2rem; } .st-fmt .st-lv button { min-height: 40px; padding: 0 .25rem; font-size: .9375rem; } .st-fmt header { flex-wrap: wrap; } .st-go-w, .st-size-w { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.5; } :is(.st-go-w, .st-size-w):empty { display: none; } .st-size { flex-wrap: wrap; } .st-size-w { flex-basis: 100%; }
 @media (max-width: 899px) { .st-fmt-0 { padding-inline: .4rem; font-size: .9375rem; } .st-fmt header:has(.st-lv) h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (min-width: 900px) { .st-fmt .st-lv { order: 9; flex-basis: 100%; max-width: none; margin-bottom: .35rem; } }
+.st-pick1 { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }

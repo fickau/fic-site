@@ -3,7 +3,8 @@
 import { readReply } from '../src/scripts/studio/parts.js';
 import { wordCount, gapsIn } from '../src/lib/studio-ai.js';
 import { dayOf, fold } from '../src/lib/studio-intent.js';
-import { lookOf } from '../src/lib/studio-look.js';
+import { lookOf, sayLook } from '../src/lib/studio-look.js';
+import { readable, hexOf } from '../src/lib/studio-style.js';
 
 // اختير بالتجربة على المعاينة (2 يناير 2027): يسأل لما تنقصه معلومة، ويتجاهل أمر مزروع في الصفحة، وحوالي 8 وحدات للطلب
 export const MODEL = '@cf/google/gemma-4-26b-a4b-it';
@@ -98,6 +99,10 @@ export function readAi(raw, parts, task, known, { english = task === 'en', only 
   });
   if (task !== 'ask') { order = null; add = []; } else add = add.map((a) => { const v = strange([a.title, a.body, ...(a.items ?? []).flatMap(Object.values)].join(' ')); return v.length ? { ...a, doubt: v } : a; });
   if (order) { const full = [...new Set(order.filter((x) => x > 0 && x <= sections))]; full.push(...Array.from({ length: sections }, (_, i) => i + 1).filter((x) => !full.includes(x))); order = full.some((x, i) => x !== i + 1) ? full : (left.push({ n: null, why: 'place' }), null); } // نفس الترتيب الحالي ما ينعرض
+  if (styles.length) {
+    if (!look.words) edits = []; // طلب شكل: الكلام يبقى مثل ما هو
+    const g = styles.find((x) => x.n === 'b')?.now.bg ?? look.bg; if (g) for (const x of styles) { const p = x.now.c && parts.find((y) => y.n === x.n); if (!p) continue; const v = readable(x.now.c, hexOf(g, false, true), /^عنوان/.test(p.label)); if (!v.ok) { x.now.c = v.best; x.say = sayLook('text', short(p.text), x.now, p.st); } } // لون ما ينقرا على الخلفية: أقرب لون ينقرا
+  }
   if (out.ask) { edits = []; order = null; add = []; styles.length = 0; } // ناقصته معلومة: السؤال قبل أي كتابة
   return bareOf({ edits, order, add, left, styles, ...out });
 }
