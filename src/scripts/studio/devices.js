@@ -25,7 +25,7 @@ function open() {
   const clear = () => { off.forEach((f) => f()); off = []; stage.replaceChildren(); };
   async function draw() {
     const my = ++run, [, w, t] = SIZE[dev]; clear(); seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dev === dev))); info.textContent = '';
-    const col = dev === 'lap' && !wide(); stage.classList.toggle('col', col); await new Promise(requestAnimationFrame); if (my !== run) return;
+    const col = dev === 'lap' && !wide(); stage.classList.toggle('col', col); stage.dataset.dev = dev; await new Promise(requestAnimationFrame); if (my !== run) return;
     const W = stage.clientWidth, H = stage.clientHeight || innerHeight * 0.6, k = Math.min(col ? W / w : (W - 12) / 2 / w, (col ? (H - 12) / 2 : H) / t, 1), Ls = [];
     await Promise.all([false, true].map(async (d, i) => {
       const f = h('iframe', { title: `${nameOf(page)}، ${d ? 'غامق' : 'فاتح'}` }); f.style.cssText = `width:${w}px;height:${t}px;transform:scale(${k})`;
