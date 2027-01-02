@@ -40,14 +40,14 @@ import.meta.glob('../styles/studio-team.css', { eager: true });
       </main>
       <div class="st-line" role="toolbar" aria-label="أدوات المكان اللي اخترته" hidden>
         <div class="st-line-x"></div>
-        <div class="st-line-m"><div class="st-line-r"></div><button class="st-done" type="button">خلصت</button></div>
+        <div class="st-line-m"><div class="st-line-r"></div><button class="st-done" type="button">تم</button></div>
       </div>
       <div class="st-bar" role="toolbar" aria-label="صفحاتي">
         <button type="button" class="st-pub" data-do="publish" aria-disabled="true"><span>انشر</span></button>
         <button type="button" data-do="devices"><Icon name="screen" /><span>الأجهزة</span></button>
         <button type="button" data-do="more"><Icon name="menu" /><span>المزيد</span></button>
       </div>
-      <div class="st-ord"><p></p><button type="button">خلصت</button></div>
+      <div class="st-ord"><p></p><button type="button">تم</button></div>
       <div class="st-toast" role="status" aria-live="polite"></div>
       <div class="st-gate" hidden><h1>صفحاتي</h1></div>
       <noscript><p class="st-gate">افتحها من سفاري أو كروم.</p></noscript>
@@ -59,9 +59,10 @@ import.meta.glob('../styles/studio-team.css', { eager: true });
       import * as order from '../scripts/studio/order.js';
       import * as devices from '../scripts/studio/devices.js';
       import * as tips from '../scripts/studio/tips.js';
+      import * as history from '../scripts/studio/history.js';
       const more: Record<string, any> = import.meta.glob('../scripts/studio/{marks,ai,team,owner}.js', { eager: true });
       const rest = ['marks', 'ai', 'team', 'owner'].map((n) => more[`../scripts/studio/${n}.js`]).filter(Boolean);
-      start([edit, order, devices, tips, ...rest]);
+      start([edit, order, devices, tips, ...rest, history]); // history آخرها، فتحل محل أي زر بنفس الاسم
     </script>
   </body>
 </html>

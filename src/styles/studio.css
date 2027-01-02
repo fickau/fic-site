@@ -149,4 +149,10 @@ html:has(.st-app), html:has(.st-app) body { height: 100%; overflow: hidden; over
   @media (prefers-reduced-motion: no-preference) { .st-sheet:not(.full)[open] { animation-name: st-in; } @keyframes st-in { from { transform: translateX(-12%); opacity: 0; } } }
 }
 @media (max-width: 360px) { .st-bar button { padding-inline: .4rem; gap: .3rem; } }
-.st-two-b { display: flex; gap: .5rem; margin-top: .6rem; }
+.st-two-b { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; } .st-f .st-two-b { margin-top: 0; }
+.st-sheet-f[hidden], .st-gone[hidden] { display: none; }
+.st-pic { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+.st-note ul, .st-what { margin: .25rem 0 0; padding-inline-start: 1.1rem; display: grid; gap: .15rem; overflow-wrap: anywhere; } .st-what { font-size: .9375rem; } .st-what .m { list-style: none; color: var(--muted); }
+.st-hist .st-list > li { align-items: flex-start; }
+.st-gone { border-top: 1px solid var(--line); padding-top: .6rem; } .st-gone .tx { color: var(--muted); }
+.st-new { padding-bottom: .15rem; } .st-new .st-btn { border-color: var(--green); background: var(--mint); }
