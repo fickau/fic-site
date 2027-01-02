@@ -446,7 +446,18 @@ function gate(e) {
   S.token = null; const box = $('.st-gate'); $('.st-app').classList.add('out'); box.hidden = false;
   const title = h('h1', { text: 'صفحاتي' });
   if (e?.demo) return emitGate(box, title);
-  box.replaceChildren(title, h('p', { text: e?.status === 401 && e.had ? 'رابطك ما عاد يشتغل. اطلب واحد جديد من قائدك.' : e?.status === 0 ? 'النت مقطوع. تأكد منه وحدّث الصفحة.' : 'افتح رابطك من الواتساب مرة ثانية.' }));
+  box.replaceChildren(...[title, h('p', { text: e?.status === 401 && e.had ? 'رابطك ما عاد يشتغل. اطلب واحد جديد من قائدك.' : e?.status === 0 ? 'النت مقطوع. تأكد منه وحدّث الصفحة.' : 'افتح رابطك من الواتساب مرة ثانية.' }),
+    e?.status === 401 && h('button', { type: 'button', class: 'st-btn quiet', text: 'أنا مالك الموقع', onclick: () => ownerGate(box, title) })].filter(Boolean));
+}
+/** أول مرة بس: المالك يكتب رمزه اللي حطه في إعدادات الاستضافة، فينفتح رابطه. الرمز ما ينحفظ في الجهاز */
+function ownerGate(box, title) {
+  const field = (label, a) => { const i = h('input', { required: true, ...a }); return [h('label', { class: 'st-own' }, h('span', { text: label }), i), i]; };
+  const [l1, name] = field('اسمك', { type: 'text', autocomplete: 'name', maxlength: 40 }), [l2, key] = field('رمز الموقع السري', { type: 'password', autocomplete: 'off', dir: 'ltr' });
+  const go1 = h('button', { type: 'submit', class: 'st-btn main', text: 'افتح صفحتي' });
+  box.replaceChildren(h('form', { onsubmit: async (e) => {
+    e.preventDefault(); go1.disabled = true; S.token = key.value.trim();
+    try { const j = await api('first', { name: name.value }); S.token = j.k; keep.set('k', j.k); await boot(); } catch (x) { S.token = null; toast({ closed: 'الرمز ما انحط في إعدادات الاستضافة للحين.', key: 'الرمز غلط. تأكد منه.', slow: 'محاولات كثيرة. جرّب بعد دقيقة.', field: 'اكتب اسمك كامل.' }[x.error] ?? why(x)); } go1.disabled = false;
+  } }, title, l1, l2, go1)); name.focus();
 }
 function emitGate(box, title) {
   let dept = 'events', role = 'lead';
