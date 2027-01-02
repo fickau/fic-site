@@ -1,6 +1,7 @@
 // القائد وأصحاب الموقع: خريطة الموقع بالألوان، والروابط الخاصة ورسالة البداية، وقاعدة النشر، وقفل الإطلاق وفحصه الأخير، وملف التسليم.
 // ومعها اللي للكل داخل «المزيد»: «خل أحد يشوفها» و«اسأل».
-import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh } from './core.js';
+import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet } from './core.js';
+import { newCard, dropCard, hasCards } from './order.js';
 import { DEPTS, deptOfPage } from '../../lib/studio-depts.js';
 import { btn, kids, count, copy, ago, who, from, waButton, checks, screens, asked, probe, openMarks, openList, lookAgain, LAST } from './marks.js';
 import { visit, saveFile } from './ai.js';
@@ -111,7 +112,8 @@ function someone() {
 const FAQ = [
   ['كيف أغيّر كلام؟', 'اضغط عليه واكتب. ينحفظ لحاله.'], ['وين راح تعديلي؟', 'محفوظ لك. يبان للزوار بعد ما تضغط «انشر».'], ['كيف أرجّع تعديل؟', 'اضغط على المكان، ثم «رجّعه».'], ['كيف أرجّع الصفحة مثل أمس؟', '«المزيد»، ثم «نسخ الصفحة»، واختر اليوم.'],
   ['متى يبان اللي نشرته؟', 'لك على طول، وللزوار خلال 10 دقايق تقريبًا.'], ['المكان مقفول، وش أسوي؟', 'قائدك اعتمده. اضغط عليه واختر «اطلب فتحه».'], ['كيف أبدّل صورة؟', 'اضغط على الصورة واختر وحدة من جوالك.'], ['كيف أرتّب الصفحة؟', 'اضغط مطوّل على القسم واسحبه، أو «المزيد» ثم «رتّب».'],
-  ['كيف أضيف خبر أو بطاقة؟', 'اضغط على أي خبر، ثم «زد مثلها» من السطر تحت، وعبّ الخانات.'], ['كيف أشيل خبر أو بطاقة؟', 'اضغط عليها مطوّل، ثم «شيلها». أو «المزيد»، ثم «رتّب». وترجع من نفس المكان.'],
+  ['كيف أضيف خبر؟', 'من هنا، أو اضغط على أي خبر ثم «زد مثلها».', ['زد خبر', () => newCard('news'), () => hasCards('news')]], ['كيف أحذف خبر؟', 'كل خبر عليه «شيلها»، وترجع لو ندمت.', ['شيل خبر', () => dropCard('news'), () => hasCards('news')]],
+  ['كيف أضيف فعالية؟', 'من هنا، أو اضغط على أي فعالية ثم «زد مثلها».', ['زد فعالية', () => newCard('events'), () => hasCards('events')]], ['كيف أضيف صورة؟', 'من هنا، أو اضغط على أي صورة ثم «زد مثلها».', ['زد صورة', () => newCard('photos'), () => hasCards('photos')]],
   ['أبي قسم جديد', 'اضغط «+» بين قسمين واختر نوعه.'], ['ما عندي وقت أكمّل', 'اضغط على المكان، ثم «أرسلها لواحد»، واختر «كمّلها عني».'], ['كيف يساعدني الـAI؟', 'اضغط على المكان، ثم «للـAI». الصقه في الـAI حقك، والصق رده هنا.'], ['أحد ثاني يشوف شغلي؟', 'لا، لين تنشر. ولو تبي قسمك يشوفه وأنت تكتب: «المزيد»، ثم «نشتغل عليها سوا».'],
   ['العلامة الخضراء على الصفحة وش هي؟', 'سؤال أو ملاحظة أو تغيير. اضغطها. ولو هي سؤال وما فيها مشكلة اختر «لا، خلها».'], ['رابطي ضاع', 'افتحه من الواتساب. ولو ما لقيته قائدك يسوي لك واحد جديد.'],
 ];
@@ -119,8 +121,8 @@ const plain = (s) => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/
 function askMe() {
   const box = h('input', { class: 'st-in', type: 'search', 'aria-label': 'سؤالك', placeholder: 'اكتب سؤالك', oninput: () => draw() }), list = h('div', { class: 'st-faq' }), lead = leadOf();
   const send = async () => { const text = box.value.trim(); if (!text) { box.focus(); return toast('اكتب سؤالك فوق أول.'); } const aid = `p:${S.page}`; if (await act('note', { page: S.page, aid, text, ...(lead && { to: lead.id }) })) sentSheet(lead?.id, text, aid, 'وصل سؤالك'); };
-  const draw = () => { const words = plain(box.value).split(/\s+/).filter((w) => w.length > 2).map((w) => w.replace(/^(ال|كيف|وش|ابي|ليش)/, '')).filter((w) => w.length > 1), hit = FAQ.map((f) => [f, words.filter((w) => plain(f.join(' ')).includes(w)).length]).filter(([, n]) => !words.length || n).sort((a, b) => b[1] - a[1]);
-    list.replaceChildren(...hit.map(([[q, a]], i) => h('details', { open: words.length > 0 && i === 0 }, h('summary', {}, q), h('p', {}, a))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
+  const draw = () => { const words = plain(box.value).split(/\s+/).filter((w) => w.length > 2).map((w) => w.replace(/^(ال|كيف|وش|ابي|ليش)/, '')).filter((w) => w.length > 1), hit = FAQ.filter((f) => !f[2] || f[2][2]()).map((f) => [f, words.filter((w) => plain(f[0] + ' ' + f[1]).includes(w)).length]).filter(([, n]) => !words.length || n).sort((a, b) => b[1] - a[1]);
+    list.replaceChildren(...hit.map(([[q, a, b]], i) => h('details', { open: words.length > 0 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); b[1](); }, 'main'))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
   draw(); sheet({ title: 'اسأل', body: kids(box, list) });
 }
 

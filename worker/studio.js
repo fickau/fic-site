@@ -7,7 +7,7 @@
 // شكل كل طلب ورد مكتوب عند كل نقطة ($اسمها) في كلاس Studio.
 import { DurableObject } from 'cloudflare:workers';
 import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/studio-depts.js';
-import { norm, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
+import { norm, words as letters, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
 
 const REPO = 'fickau/fic-site';
 const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./#[\]-]{1,140}$/;
@@ -44,6 +44,8 @@ const imgRef = (v) => (v?.img ? 'images/studio/' + v.img : srcKey(typeof v === '
 const sorted = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 /** نفس القيمة؟ الكلام بلا فرق مسافات وكشيدة، والصورة باسمها */
 const same = (t, a, b) => (t === 'image' ? imgRef(a) === imgRef(b) : t === 'size' ? (a ?? 1) === (b ?? 1) : typeof a === 'string' && typeof b === 'string' ? norm(a) === norm(b) : S(sorted(a)) === S(sorted(b)));
+/** ما تغيّر ولا حرف؟ same للتعارض بس: «1448ه» و«1448هـ» عنده واحد */
+const exact = (t, a, b) => (typeof a === 'string' && typeof b === 'string' && t !== 'image' ? letters(a) === letters(b) : same(t, a, b));
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
@@ -147,17 +149,18 @@ export class Studio extends DurableObject {
     if (t === 'pos' && a.k === 'yaml') loc.src = srcKey(words(at.src, 300, 'at')) || bad('at', 'empty');
     if (t === 'move') loc = a.k === 'page' || at.blocks ? { blocks: true } : { cards: a.block };
     if (t === 'size') loc = key ? { cards: a.block, key } : bad('at', 'empty'); // المقاس للبطاقة بس
-    if (t === 'add') { loc = { after: a.block ?? (BLOCK.test(at.after ?? '') ? at.after : 'head'), id: x.id }; was = null; }
+    const first = EID.test(at.id ?? '') && at.id !== x.id ? at.id : x.id; // تعديل على شي انضاف قبل: رقمه الأول يبقى، فينحط مكانه
+    if (t === 'add') { loc = { after: a.block ?? (BLOCK.test(at.after ?? '') ? at.after : 'head'), id: first }; was = null; }
     if (t === 'item') {
       const k = ['off', 'on'].find((v) => CARD.test(now?.[v] ?? '')); if (k) { now = { [k]: now[k] }; was = { [k === 'off' ? 'on' : 'off']: now[k] }; }
-      loc = { cards: a.block, ...(k ? { key: now[k] } : { id: x.id }) }; if (!k) was = null;
+      loc = { cards: a.block, ...(k ? { key: now[k] } : { id: first }) }; if (!k) was = null;
     }
     if (S(was).length > 15000) bad('was', 'long');
     if (t !== 'text' && t !== 'field' && typeof was === 'string') was = tidy(was);
     if (t === 'image' && a.k === 'yaml' && typeof was === 'string') { const v = this.map?.fields?.[a.file]?.find((q) => q.path === a.path)?.value; if (v && srcKey(v) === srcKey(was)) was = v; } // المسار الكامل، عشان يقدر يرجع له
     const e = { id: x.id, page: x.page, block, t, aid: x.aid, loc, was, now: this.value(me, t, a, loc, now, x.page), en: null };
     if (x.en !== undefined && x.en !== null && x.en !== '') e.en = t === 'seo' ? { title: words(x.en.title, 120, 'en'), desc: words(x.en.desc, 300, 'en') } : words(x.en, 6000, 'en', true);
-    e.slot = (a.k === 'yaml' && t !== 'pos' ? 'v' : t) + '|' + (t === 'move' && loc.blocks ? 'p:' + x.page : x.aid) + '|' + (loc.key ?? (MANY.includes(t) ? x.id : ''));
+    e.slot = (a.k === 'yaml' && t !== 'pos' ? 'v' : t) + '|' + (t === 'move' && loc.blocks ? 'p:' + x.page : x.aid) + '|' + (loc.key ?? (MANY.includes(t) ? first : ''));
     return e;
   }
   /** القيمة الجديدة نظيفة، أو رفض. null = رجّعها لأصلها (للي محفوظ في pages.json بس) */
@@ -263,7 +266,11 @@ export class Studio extends DurableObject {
     const e = this.clean(me, edit), hold = e.now?.kind === 'hold'; this.check(me, e); const c = this.clash(e); if (c) no(409, 'conflict', c);
     const old = this.one('SELECT by, state FROM edits WHERE id=?', e.id); if (old && !((old.by === me.id || hold) && ['draft', 'hold'].includes(old.state))) bad('id', 'used');
     this.sql.exec("DELETE FROM edits WHERE slot=? AND by=? AND state='draft'", e.slot, me.id);
-    if (!MANY.includes(e.t) && !e.en && same(e.t, e.was, e.now)) { this.shared(me, e.page); return { ok: true, gone: true }; }
+    if (MANY.includes(e.t) && e.loc.id && e.loc.id !== e.id) { // بند أو قسم انضاف قبل: القديم لازم يكون نزل، أو ينتظر القائد من نفس العضو
+      const l = this.one(`SELECT now FROM edits WHERE slot=? AND page=? AND state IN ${PUT} ORDER BY pub DESC LIMIT 1`, e.slot, e.page), w = this.one("SELECT id, batch FROM edits WHERE slot=? AND by=? AND state='wait'", e.slot, me.id);
+      if (!l && !w) bad('at', 'none'); if (l) e.was = J(l.now); else if (e.now === null) { this.drop(w); this.tell('publish', e.page, me); return { ok: true, gone: true }; }
+    }
+    if (!MANY.includes(e.t) && !e.en && exact(e.t, e.was, e.now)) { this.shared(me, e.page); return { ok: true, gone: true }; }
     if (!old && this.one("SELECT COUNT(*) n FROM edits WHERE by=? AND state='draft'", me.id).n >= 400) no(413, 'full');
     this.save(me, e, hold ? 'hold' : 'draft'); if (hold) this.tell('hold', e.page, me); else this.shared(me, e.page);
     return { ok: true, edit: this.out(this.one('SELECT * FROM edits WHERE id=?', e.id)) };
@@ -340,7 +347,7 @@ export class Studio extends DurableObject {
     else {
       this.need(me, page); const from = /^b[0-9a-f]{16}$/.test(upto) ? this.one(`SELECT MAX(pub) n FROM edits WHERE batch=? AND state IN ${PUT}`, upto).n : upto === '' ? 0 : isNaN(new Date(upto ?? NaN)) ? null : this.one(`SELECT COALESCE(MAX(pub),0) n FROM edits WHERE pubAt<=? AND state IN ${PUT}`, iso(new Date(upto))).n;
       if (from === null) bad('upto'); const by = new Map(); for (const e of this.all(`SELECT * FROM edits WHERE page=? AND t!='makers' AND pub>? AND state IN ${PUT} ORDER BY pub`, page, from)) by.set(e.slot, [...(by.get(e.slot) ?? []), e]);
-      for (const rows of by.values()) if (!same(rows[0].t, J(rows[0].was), J(rows.at(-1).now))) plan.push({ top: rows.at(-1), to: rows[0].was, rows });
+      for (const rows of by.values()) if (!exact(rows[0].t, J(rows[0].was), J(rows.at(-1).now))) plan.push({ top: rows.at(-1), to: rows[0].was, rows });
     }
     if (!plan.length && !skipped.length) no(404, 'none');
     const out = [], cancel = [];
@@ -356,8 +363,11 @@ export class Studio extends DurableObject {
       return { ok: true, batches: [...new Set(out.map((e) => e.page))].map((p) => this.push(me, p, out.filter((e) => e.page === p))), undone: cancel.length, skipped };
     });
   }
-  /** GET history?page= → [{batch,by,at,n,state}] الأحدث أول */
-  $history(me, { page }) { this.need(me, page); return this.all(`SELECT e.batch, e.by, MAX(e.pubAt) at, COUNT(*) n, b.state FROM edits e JOIN batches b ON b.id=e.batch WHERE e.page=? AND e.t!='makers' AND e.state IN ${PUT} GROUP BY e.batch ORDER BY MAX(e.pub) DESC LIMIT 200`, page); }
+  /** GET history?page= → [{batch,by,at,n,state,edits}] الأحدث أول، وedits وش تغيّر في كل دفعة */
+  $history(me, { page }) {
+    this.need(me, page); return this.all(`SELECT e.batch, e.by, MAX(e.pubAt) at, COUNT(*) n, b.state FROM edits e JOIN batches b ON b.id=e.batch WHERE e.page=? AND e.t!='makers' AND e.state IN ${PUT} GROUP BY e.batch ORDER BY MAX(e.pub) DESC LIMIT 100`, page)
+      .map((r) => ({ ...r, edits: this.all(`SELECT * FROM edits WHERE batch=? AND page=? AND t!='makers' AND state IN ${PUT} ORDER BY pub`, r.batch, page).map((e) => this.out(e)) }));
+  }
 
   // ——— أول ما يفتح ———
   /** GET open → كل اللي تحتاجه الصفحة */

@@ -1,7 +1,7 @@
 // قلب صفحة الشغل («صفحاتي»): الحالة، والاتصال بالخادم، والصفحة الحقيقية داخل الإطار، ورسم المسودات فوقها، واختيار المكان.
 // ما يشتغل شي هنا وقت الاستيراد: studio.astro ينادي start(). الواجهة لباقي الملفات مشروحة في آخر تعليق كل دالة.
 import { DEPTS, SYSTEM, deptOfPage, canPage, canFile } from '../../lib/studio-depts.js';
-import { aid as A, norm, parseAid, srcKey } from '../../lib/studio-aid.js';
+import { aid as A, norm, words, parseAid, srcKey } from '../../lib/studio-aid.js';
 import { MONTHS } from '../../lib/en-key.js';
 import { index as scan, FRAME_CSS, LOOK_CSS, showText, showImage, showPos, showLink, restore } from './page.js';
 
@@ -62,35 +62,69 @@ export const why = (e) => WHY[e?.error === 'field' ? e.why ?? e.field : e?.error
 let toastT = 0;
 /** toast('نص', { label, run, ms }) تنبيه قصير فوق الشريط، ومعه زر لو لزم */
 export function toast(text, { label, run, ms } = {}) {
-  const t = $('.st-toast'); const box = openSheet?.el.open && openSheet.el.matches(':modal') ? openSheet.el : $('.st-app');
+  const t = $('.st-toast'); const top = sheets.at(-1)?.el, box = top?.open && top.matches(':modal') ? top : $('.st-app');
   if (t.parentNode !== box) box.append(t);
   clearTimeout(toastT); t.replaceChildren(h('span', { text }), label ? h('button', { type: 'button', class: 'st-toast-b', text: label, onclick: () => { hide(); run?.(); } }) : '');
   const hide = () => t.classList.remove('on');
   t.classList.add('on'); toastT = setTimeout(hide, ms ?? (label ? 8000 : 3600));
 }
-let openSheet = null;
-/** sheet({ title, body, actions:[{label,run,kind:'main'|'quiet'|'warn'}], onclose }) ← { close(), el }. من تحت على الجوال، وجنب على اللابتوب. run لو رجّعت false يبقى مفتوح */
-export function sheet({ title, body, actions = [], onclose, cls }) {
-  openSheet?.close();
-  const back = document.activeElement, id = newId('s');
+// زر الرجوع حق الجوال يقفل اللي فوق بس (لوح أو وضع الترتيب)، وما يطلّعه من الصفحة. خطوة وحدة في السجل تكفي الكل
+const ups = []; let spot = 0, armed = false;
+const arm = () => { if (!armed) { history.pushState({ st: ++spot }, ''); armed = true; } };
+/** backable(close): زر الرجوع ينادي close لين تنادي الدالة اللي ترجع */
+export function backable(close) { const u = { close }; ups.push(u); arm(); return () => { const i = ups.indexOf(u); if (i >= 0) ups.splice(i, 1); }; }
+function wireBack() {
+  spot = history.state?.st ?? 0;
+  addEventListener('popstate', (e) => {
+    const n = e.state?.st ?? 0, was = spot; if (/[#&]k=/.test(location.hash) || n === was) return; spot = n; if (n > was) { armed = true; return; } armed = false;
+    if (ups.length) { ups.at(-1).close(); if (ups.length) arm(); return; }
+    history.back(); setTimeout(() => { if (layer && frameEl().contentDocument !== layer.doc) { const p = S.page; S.page = null; go(p, null, { y: layer.win?.scrollY }); } }, 700); // ما فيه شي مفتوح: يطلع. ولو ما فيه قبلها شي، الصفحة تبقى على اللي هو فيها
+  });
+}
+
+// الألواح فوق بعض: لوح الصورة يجي فوق «خبر جديد» وما يمسحه
+const sheets = [], topSheet = () => sheets.at(-1);
+const WORDS = 'textarea,select,input:not([type=search],[type=file])', fieldsIn = (el) => [...el.querySelectorAll(WORDS)], box01 = (x) => /^(checkbox|radio)$/.test(x.type);
+const formKey = (k) => `f:${S.me?.id}:${k}`;
+/** اللي كتبه في لوح وما حفظه: kept(key) يرجّعه، وkept(key, null) ينساه */
+export function kept(key, v) { if (v !== undefined) return keep.set(formKey(key), v === null ? null : { at: Date.now(), v }); const o = keep.get(formKey(key)); return o && Date.now() - o.at < 7 * 864e5 ? o.v : null; }
+/** sheet({ title, body, actions:[{label,run,kind:'main'|'quiet'|'warn'}], onclose, over, key, snap }) ← { close(), el }. من تحت على الجوال، وجنب على اللابتوب. run لو رجّعت false يبقى مفتوح.
+    over: يجي فوق اللوح المفتوح وما يقفله. key: اللي يكتبه يبقى له لو انقفل بلا حفظ (snap ترجّعه بشكل خاص، وإلا الخانات بترتيبها). onopen: كل مرة يبان */
+export function sheet({ title, body, actions = [], onclose, onopen, cls, over, key, snap }) {
+  if (!over) for (const s of [...sheets].reverse()) s.close();
+  const id = newId('s'); let back = null, off = null, dirty = false;
   const wrap = h('div', { class: 'st-sheet-b' });
   if (typeof body === 'string') wrap.innerHTML = body; else if (body) wrap.append(...[body].flat());
   const foot = h('div', { class: 'st-sheet-f' }, actions.map((a) => h('button', { type: 'button', class: `st-btn ${a.kind ?? 'quiet'}`, text: a.label, onclick: async (e) => {
     const b = e.currentTarget; b.disabled = true;
-    try { if (await a.run?.(me) !== false) me.close(); } catch (x) { toast(why(x)); } finally { b.disabled = false; }
+    try { if (await a.run?.(me) !== false) { if (key) kept(key, null); dirty = false; me.close(); } } catch (x) { if (!x?.error) console.error(x); toast(why(x)); } finally { b.disabled = false; }
   } })));
   const el = h('dialog', { class: 'st-sheet ' + (cls ?? ''), 'aria-labelledby': id },
-    h('header', { class: 'st-sheet-h' }, h('h2', { id, text: title ?? '', tabindex: '-1' }), h('button', { type: 'button', class: 'st-x', 'aria-label': 'إغلاق', onclick: () => me.close() }, icon('x'))), wrap, actions.length ? foot : '');
-  let done = false;
-  const me = { el, close() { if (done) return; done = true; if (openSheet === me) openSheet = null; const t = $('.st-toast'); if (el.contains(t)) $('.st-app').append(t); el.close(); el.remove(); onclose?.(); if (back?.isConnected && back !== document.body) back.focus?.({ preventScroll: true }); } };
-  el.addEventListener('cancel', (e) => { e.preventDefault(); me.close(); });
-  el.addEventListener('click', (e) => { if (e.target === el && el.matches(':modal')) me.close(); }); // الضغط برّا اللوح
-  el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); me.close(); } });
-  $('.st-app').append(el); wide() && !/\bfull\b/.test(cls ?? '') ? el.show() : el.showModal();
-  ($('[autofocus]', el) ?? $('h2', el)).focus({ preventScroll: true });
-  openSheet = me; return me;
+    h('header', { class: 'st-sheet-h' }, h('h2', { id, text: title ?? '', tabindex: '-1' }), h('button', { type: 'button', class: 'st-x', 'aria-label': 'إغلاق', onclick: () => me.leave() }, icon('x'))), wrap, actions.length ? foot : '');
+  const open = () => {
+    back = document.activeElement; onopen?.(); $('.st-app').append(el); wide() && !/\bfull\b/.test(cls ?? '') ? el.show() : el.showModal(); sheets.push(me); off = backable(me.leave);
+    ($('[autofocus]', el) ?? $('h2', el)).focus({ preventScroll: true });
+  };
+  const note = () => { dirty = true; if (key) kept(key, snap ? snap() : fieldsIn(el).map((x) => (box01(x) ? x.checked : x.value))); };
+  const me = {
+    el, note,
+    close() {
+      const i = sheets.indexOf(me); if (i < 0) return; const last = i === sheets.length - 1; sheets.splice(i, 1); off?.(); const t = $('.st-toast'); if (el.contains(t)) (topSheet()?.el.matches(':modal') ? topSheet().el : $('.st-app')).append(t);
+      el.close(); el.remove(); onclose?.(); if (last && back?.isConnected && back !== document.body) back.focus?.({ preventScroll: true });
+    },
+    /** قفله هو بلا حفظ (✕، أو برّا اللوح، أو زر الرجوع): اللي كتبه يبقى */
+    leave() { const had = dirty; me.close(); if (had && (!onclose || onopen)) toast('ما انحفظ للحين، وكلامك باقي.', { label: 'كمّله', run: () => { if (!sheets.includes(me)) { if (!over) for (const s of [...sheets].reverse()) s.close(); open(); } } }); },
+  };
+  for (const k of ['input', 'change']) el.addEventListener(k, (e) => { if (e.target.matches?.(WORDS) && !(box01(e.target) && !key)) note(); });
+  el.addEventListener('close', () => { if (sheets.includes(me)) me.leave(); }); // المتصفح قفله بنفسه
+  el.addEventListener('cancel', (e) => { e.preventDefault(); if (e.target === el) me.leave(); });
+  let down = null; el.addEventListener('pointerdown', (e) => { down = e.target; });
+  el.addEventListener('click', (e) => { if (e.target === el && down === el && el.matches(':modal')) me.leave(); }); // الضغط برّا اللوح. تحديد كلام يبدأ داخله وينتهي برّا ما ينحسب
+  el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); me.leave(); } });
+  if (key && !snap) { const old = kept(key), fs = fieldsIn(el); if (Array.isArray(old) && old.length === fs.length) { fs.forEach((x, i) => { if (box01(x)) x.checked = old[i]; else x.value = old[i]; x.dispatchEvent(new Event('input')); }); dirty = true; } }
+  open(); return me;
 }
-export const closeSheet = () => openSheet?.close();
+export const closeSheet = () => { for (const s of [...sheets].reverse()) s.close(); };
 const ICON = {
   x: 'M6 6l12 12M18 6L6 18', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6', back: 'M9 6l6 6-6 6', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', plus: 'M12 5v14M5 12h14', drag: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   mic: 'M12 3.5A2.5 2.5 0 0 0 9.5 6v5a2.5 2.5 0 0 0 5 0V6A2.5 2.5 0 0 0 12 3.5zM6 11a6 6 0 0 0 12 0M12 17v3.5M9 20.5h6', check: 'M4.5 12.5l5 5 10-11', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
@@ -144,10 +178,10 @@ export function addStyle(css) { extraCss += '\n' + css; if (layer) { const s = l
 /** go('news', aid?) يفتح صفحة من صفحاتي وينزل للمكان */
 export async function go(page, aid, { y, quiet } = {}) {
   if (!canPage(S.dept, page) || !S.map.pages[page]) { toast('هذي برّا صفحاتك.'); return false; }
-  deselect(); closeSheet();
+  deselect(); for (const s of [...sheets].reverse()) s.leave();
   if (page === S.page && layer) { if (aid) show(aid); return true; }
   const my = ++turn, f = frameEl(), st = $('.st-app'); emit('leave', S.page);
-  S.page = page; layer = null; st.classList.add('loading'); drawTabs(); drawPageRow();
+  S.page = page; layer = null; armed = false; st.classList.add('loading'); drawTabs(); drawPageRow();
   let doc; const old = f.contentDocument;
   try { f.contentWindow.location.replace(urlOf(page)); doc = await loaded(f, old); } catch (e) { if (my === turn) { st.classList.remove('loading'); toast('الصفحة ما فتحت.', { label: 'جرّب مرة ثانية', run: () => { S.page = null; go(page, aid); } }); } return false; }
   if (my !== turn) return false;
@@ -184,9 +218,11 @@ const fromUnit = (L, u) => {
   return { aid: u.aid, t, at: atOf(u.aid, t, u), value: valueOf(u), base: u.base, el: u.el, unit: u, others: u.others ?? [], block: u.block, page, file: p?.k === 'yaml' ? p.file : null, mine: mineAid(u.aid, L.page), ...(u.auto && { auto: u.auto }), ...(u.why && { why: u.why }), locked: lockOf(u.aid, u.block, L.page) ?? null, card: u.el.closest('[data-sc]')?.dataset.sc ?? null, list: u.el.closest('[data-sl]')?.dataset.sl ?? null };
 };
 const fromBlock = (L, el) => { const k = el.dataset.sb, aid = A.block(L.page, k); return { aid, t: 'block', at: {}, value: L.idx.label(k), el, block: k, page: L.page, file: null, mine: canPage(S.dept, L.page), locked: lockOf(aid, k, L.page) ?? null }; };
+// بطاقة انزادت وما وصلت الموقع: كلها مكان واحد، والضغط عليها يفتح كلامها (order.js)
+const fromItem = (L, el) => { const b = el.closest('[data-sb]').dataset.sb; return { aid: A.block(L.page, b), t: 'item', at: {}, value: '', el, item: el.dataset.item, block: b, page: L.page, file: null, mine: canPage(S.dept, L.page), locked: null, card: null }; };
 /** resolve(عنصر داخل الصفحة) ← { aid, at, t, value, el, block, mine, auto?, locked } أو null */
 export function resolve(el, L = layer) {
-  if (!L || !el) return null; const e = el.nodeType === 3 ? el.parentElement : el;
+  if (!L || !el) return null; const e = el.nodeType === 3 ? el.parentElement : el, fresh = e.closest?.('[data-item]'); if (fresh) return fromItem(L, fresh);
   for (let x = el; x && x !== L.doc.body; x = x.parentNode) { const u = L.idx.of.get(x); if (u) return fromUnit(L, u); }
   const inside = L.idx.units.filter((u) => e.contains(u.el)); if (inside.length === 1) return fromUnit(L, inside[0]);
   const b = e.closest?.('[data-sb]'); return b ? fromBlock(L, b) : null;
@@ -215,7 +251,7 @@ export function linkAid(r) {
 }
 const valueOf = (u) => valueFor(u.aid, u.base, u.kind === 'image' ? 'image' : 'text');
 // خانة التعديل، نفس قاعدة الخادم: مكان واحد ونوع واحد = تعديل واحد، إلا الإضافات فكل وحدة لحالها
-const slot = (e) => `${e.aid.startsWith('y:') && e.t !== 'pos' ? 'v' : e.t}|${e.aid}|${e.at?.key ?? (e.t === 'add' || e.t === 'item' ? e.now?.off ?? e.id : '')}`;
+const slot = (e) => `${e.aid.startsWith('y:') && e.t !== 'pos' ? 'v' : e.t}|${e.aid}|${e.at?.key ?? (e.t === 'add' || e.t === 'item' ? e.now?.off ?? e.now?.on ?? e.at?.id ?? e.id : '')}`;
 let editsMemo = null;
 function layerEdits() {
   if (editsMemo) return editsMemo; const m = new Map(), done = new Set(S.map?.done ?? []), add = (e) => { const k = slot(e); m.delete(k); m.set(k, e); };
@@ -250,14 +286,16 @@ const inFields = (L, e) => (e.aid.startsWith('y:') && !e.at?.line ? [...L.idx.by
 const keysOf = (L, e) => [...new Set([...inFields(L, e), ...own(e)])].filter((k) => L.idx.byAid.has(k));
 const own = (e) => (e.t === 'link' ? ['link|' + e.aid] : e.t === 'field' ? ['link|' + e.aid, ...(typeof e.now === 'string' ? [e.aid] : [])] : [e.aid]);
 // سطر فيه تاريخ ومكان سوا («19 نوفمبر 2026، مجمع وادي جدة»): يتبدل الجزء اللي تغيّر بس
-const MON = Object.keys(MONTHS), asDay = (v) => String(v ?? '').replace(/^(\d{4})-(\d\d)-(\d\d).*$/, (_, y, m, d) => `${+d} ${MON[m - 1]} ${y}`);
-function oneField(u, e) { const a = asDay(e.was), b = asDay(e.now), cur = (u.node ?? u.el).textContent; if (!a || !cur.includes(a)) return; showText(u, norm(cur).replace(a, b)); }
+export const asDay = (v) => String(v ?? '').replace(/^(\d{4})-(\d\d)-(\d\d).*$/, (_, y, m, d) => `${+d} ${MON[m - 1]} ${y}`);
+const MON = Object.keys(MONTHS);
+function oneField(u, e) { const a = asDay(e.was), b = asDay(e.now), cur = (u.node ?? u.el).textContent; if (!a || !cur.includes(a)) return; showText(u, words(cur).replace(a, b)); }
 function one(L, u, t, now, e) { if (now === null || now === undefined) return; /* رجع لأصله، وrestore سوّاها */ if (u.auto === 'fields') return e && oneField(u, e); if (u.kind === 'link') showLink(u, now); else if (t === 'pos') showPos(u, now, L.win); else if (u.kind === 'image') showImage(u, now); else showText(u, String(now ?? '')); }
 /** paint(aid, now) يرسم قيمة في مكانها بلا حفظ. paint(aid) يرجّع اللي كان */
 export function paint(aid, now, t) {
   for (const L of [layer, ...layers].filter(Boolean)) {
     const us = L.idx.byAid.get(aid); if (!us) continue;
-    if (now === undefined) { L.tmp.delete(aid); L.painted.add(aid); } else { L.tmp.set(aid, now); us.forEach((u) => { if (!u.busy) { restore(u); one(L, u, t ?? (now?.x !== undefined ? 'pos' : 'text'), now); } }); }
+    const last = L.tmp.get(aid); if (last && now && (now.url ? now.url === last.url : now.x !== undefined && last.x !== undefined)) { L.tmp.set(aid, now); us.forEach((u) => showPos(u, now.url ? now.pos : now, L.win)); continue; } // يسحب: الصورة نفسها ما تنعاد
+    if (now === undefined) { L.tmp.delete(aid); L.painted.add(aid); } else { L.tmp.set(aid, now); const k = t ?? (now?.x !== undefined ? 'pos' : 'text'), under = k === 'pos' ? edits().find((e) => e.aid === aid && e.t === 'image') : null; us.forEach((u) => { if (!u.busy) { restore(u); if (under) one(L, u, 'image', under.now); one(L, u, k, now); } }); }
   }
   if (now === undefined) paintAll(); else place();
 }
@@ -296,7 +334,7 @@ async function flush() {
   while (waiting.size) {
     const [id, d] = waiting.entries().next().value; saving++; saved('يحفظ…');
     try {
-      if (d) await api('draft', { edit: clean(d) }); else await api('undraft', { id }).catch((e) => { if (e.status !== 404) throw e; });
+      if (d) { const j = await api('draft', { edit: clean(d) }); if (j.gone && waiting.get(id) === d) { S.drafts = S.drafts.filter((x) => x.id !== id); changed(); refreshSoon(); } } else await api('undraft', { id }).catch((e) => { if (e.status !== 404) throw e; });
       if (waiting.get(id) === d) waiting.delete(id); hold(); saved(waiting.size ? 'يحفظ…' : 'محفوظ', 'ok');
     } catch (e) {
       if (!e.status || e.status === 429 || e.status >= 500) { saved('محفوظ في جهازك', 'wait'); if (!navigator.onLine || !e.status) toast(why(e)); retry = setTimeout(push, e.status === 429 ? 15000 : 5000); return; }
@@ -327,7 +365,7 @@ const hit = (rects, x, y, s = 5) => [...rects].some((r) => x >= r.left - s && x 
 function rectsOf(u) { if (u.kind === 'image' || !u.node) return u.el.getClientRects(); const r = u.el.ownerDocument.createRange(); r.selectNode(u.node); return r.getClientRects(); }
 /** أقرب مكان يتعدل تحت الإصبع: كلام أول، ثم صورة، ثم الزر أو البطاقة اللي حوله، ثم القسم */
 export function pick(x, y, L = layer) {
-  const els = L.doc.elementsFromPoint(x, y).filter((e) => !e.closest('[data-st]')), seen = new Set();
+  const els = L.doc.elementsFromPoint(x, y).filter((e) => !e.closest('[data-st]')), seen = new Set(), fresh = els.map((e) => e.closest('[data-item]')).find(Boolean); if (fresh) return fromItem(L, fresh);
   const units = els.flatMap((e) => (seen.has(e) ? [] : (seen.add(e), L.idx.at.get(e) ?? [])));
   const text = units.find((u) => u.kind === 'text' && hit(rectsOf(u), x, y)); if (text) return fromUnit(L, text);
   // مساحة الفقرة الفاضية للفقرة نفسها. ورابط البطاقة اللي يغطيها كلها (::after) ما ينحسب إلا على مكانه
@@ -372,9 +410,10 @@ export function show(aid, quiet) {
   const tab = el.closest('[role="tabpanel"][hidden]'); if (tab) press(layer.doc.querySelector(`[aria-controls~="${CSS.escape(tab.id)}"]`));
   const det = el.closest('details:not([open])'); if (det) det.open = true;
   const dlg = el.closest('dialog:not([open])'); if (dlg) { toast('هذا داخل نافذة. اضغط البطاقة ثم «افتحها».'); return false; }
-  el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'auto' }); place();
-  if (!quiet) { el.classList.remove('st-flash'); void el.offsetWidth; el.classList.add('st-flash'); setTimeout(() => el.classList.remove('st-flash'), 1800); } return true;
+  reveal(el, quiet); return true;
 }
+/** ينزل لعنصر في الصفحة ويلمّعه */
+export function reveal(el, quiet) { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'auto' }); place(); if (!quiet) { el.classList.remove('st-flash'); void el.offsetWidth; el.classList.add('st-flash'); setTimeout(() => el.classList.remove('st-flash'), 1800); } }
 
 // ---------- سطر المكان المختار ----------
 const lineRow = () => $('.st-line-r');
@@ -490,7 +529,7 @@ export async function start(mods = []) {
   if (k && /^x?[0-9a-f]{32}$/.test(k)) keep.set('k', k);
   if (location.hash || location.search) history.replaceState(null, '', location.pathname); // الرمز ما يبقى في العنوان
   S.token = keep.get('k');
-  $('[data-do="more"]').onclick = more;
+  wireBack(); $('[data-do="more"]').onclick = more;
   const v = window.visualViewport; v?.addEventListener('resize', sit); v?.addEventListener('scroll', sit); addEventListener('resize', () => { sit(); place(); });
   new ResizeObserver(([e]) => $('.st-app').style.setProperty('--lh', Math.round(e.target.offsetHeight) + 'px')).observe($('.st-line')); // التنبيه يطلع فوق السطر مهما طال
   addEventListener('online', push); addEventListener('offline', () => saved('محفوظ في جهازك', 'wait'));
@@ -503,4 +542,4 @@ export async function start(mods = []) {
     else { console.error(e); gate({ status: e.status ?? 0 }); }
   }
 }
-export { norm, parseAid, cut, canPage, canFile, deptOfPage, DEPTS, SYSTEM, A as aid };
+export { norm, words, parseAid, cut, canPage, canFile, deptOfPage, DEPTS, SYSTEM, A as aid };

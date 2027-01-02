@@ -2,7 +2,7 @@
 // الأسماء تجي بلا فعل («تغيير من فلان»)، لأننا ما نعرف نخاطب كل واحد كيف.
 import { S, api, on, h, keep, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, send, refresh, redraw, resolve, currentLayer, nameOf, icon, select, selected, mineDrafts } from './core.js';
 import { changed } from './change.js';
-import { setMarks, openMarks, btn, kids, who, from, count, ago, dayKey, dayName, clock, placeName, placeLink, pageOf, waButton } from './marks.js';
+import { setMarks, openMarks, btn, kids, who, from, count, ago, placeName, placeLink, pageOf, waButton } from './marks.js';
 
 export const boss = () => S.me?.role === 'lead' || S.me?.role === 'owner';
 const others = () => S.members.filter((m) => m.id !== S.me.id && m.on !== false);
@@ -154,19 +154,6 @@ function pointer(doc) {
 }
 const crowd = () => { const p = near1(); return p.length ? `${p.slice(0, 2).map((x) => x.name ?? who(x.by)).join(' و')}${p.length > 2 ? ` و${p.length - 2} غيرهم` : ''} هنا الحين` : ''; };
 
-// ---------- نسخ الصفحة (35) ----------
-async function history() {
-  const page = S.page, wrap = h('div', { class: 'st-list' }, h('p', { class: 'st-why' }, 'لحظة…')); sheet({ title: `نسخ صفحة ${nameOf(page)}`, body: wrap });
-  let rows; try { rows = await api('history?page=' + encodeURIComponent(page)); } catch (e) { wrap.replaceChildren(h('p', { class: 'st-why' }, why(e))); return; }
-  if (!rows.length) { wrap.replaceChildren(h('p', { class: 'st-why' }, 'ما فيه نسخ قديمة للحين. أول ما تنشر تطلع هنا.')); return; }
-  const days = new Map(); for (const r of [...rows].sort((a, b) => (a.at < b.at ? 1 : -1))) { const k = dayKey(r.at); days.set(k, [...(days.get(k) ?? []), r]); }
-  const ask = (upto, say) => sheet({ title: 'ترجع الصفحة؟', body: h('p', {}, `${say} واللي بعدها يبقى في النسخ، وتقدر ترجع له.`), actions: [{ label: 'رجّعها', kind: 'main', run: async () => !!(await act('revert', { page, upto }, 'رجعت الصفحة.')) }, { label: 'لا', run: () => {} }] });
-  // وش تغيّر فيها: الخادم يحسبه بلا ما يرجّع شي
-  const what = (r) => { const d = h('details', { class: 'st-more-d' }, h('summary', {}, 'وش تغيّر')); d.addEventListener('toggle', async () => { if (!d.open || d.children.length > 1) return; const box = h('div', {}, h('p', { class: 'st-why' }, 'لحظة…')); d.append(box); try { const { edits } = await api('revert', { batch: r.batch, dry: true }); box.replaceChildren(edits.length ? changed(edits.map((e) => ({ ...e, was: e.now, now: e.was }))) : h('p', { class: 'st-why' }, 'تغيّر بعدها مرة ثانية.')); } catch (e) { box.replaceChildren(h('p', { class: 'st-why' }, why(e))); } }); return d; };
-  wrap.replaceChildren(...[...days.values()].map((list, i) => h('section', { class: 'st-day' }, h('h3', {}, dayName(list[0].at)), list.map((r, j) => h('div', {}, h('div', { class: 'st-day-r' }, h('p', {}, `${count(r.n, 'تغيير', 'تغييرين', 'تغييرات')} ${from(r.by)}`, h('small', {}, ` ${clock(r.at)}`)), i || j ? btn('رجّعها هنا', () => ask(r.batch, `ترجع مثل ما كانت ${dayName(r.at)} الساعة ${clock(r.at)}.`)) : h('small', {}, 'الحين')), what(r))))),
-    h('section', { class: 'st-day' }, h('div', { class: 'st-day-r' }, h('p', {}, 'قبل أي تغيير من هنا'), btn('رجّعها هنا', () => ask('', 'ترجع مثل ما كانت قبل أول نشر.')))));
-}
-
 // ---------- سؤال الصفحة (49)، وخلصت صفحتي (22)، وصنّاعها (36) ----------
 function askPage() {
   const p = S.page, box = h('input', { class: 'st-in', type: 'text', maxlength: '120', value: S.pages[p]?.q ?? '', 'aria-label': 'سؤال الصفحة', placeholder: 'مثل: كيف أنضم؟' });
@@ -188,7 +175,6 @@ export function start() {
   addButton('page', { id: 'q', label: (p) => (S.pages[p]?.q ? `سؤالها: ${S.pages[p].q}` : 'وش السؤال اللي تجاوبه هالصفحة؟'), order: 10, run: askPage });
   addButton('page', { id: 'done', label: (p) => (S.pages[p]?.state === 'done' ? 'خلصانة' : 'خلصت صفحتي'), order: 20, when: () => boss(), run: done });
   addButton('more', { id: 'with', group: 'team', label: () => (with1() ? 'وقّف «سوا» في هالصفحة' : 'نشتغل عليها سوا'), hint: 'قسمك يشوف تعديلك وأنت تكتب', order: 50, run: () => act('with', { page: S.page, on: !with1() }, with1() ? 'رجع شغلك لك بس.' : 'صار قسمك يشوفك وأنت تكتب.') });
-  addButton('more', { id: 'history', group: 'page', label: 'نسخ الصفحة', hint: 'ترجع لأي يوم', order: 60, run: history });
   addButton('more', { id: 'maker', group: 'team', label: () => (inMakers() ? 'شيل اسمي من صنّاع الصفحة' : 'حط اسمي مع صنّاع الصفحة'), hint: 'سطر شكر آخر الصفحة، للي يوافق', order: 80, run: () => { const on1 = !inMakers(); act('maker', { page: S.page, on: on1 }, on1 ? 'انضاف اسمك. يطلع مع أول نشر.' : 'انشال اسمك.'); } });
   on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); drawLocks(); arrived(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) { p.it?.remove(); p.it = null; } drawTeam(); drawLocks(); hello(); setTimeout(() => near1().forEach(cursor), 300); });
   on('open', since); on('leave', () => document.querySelector('.st-since')?.remove()); on('locked', locked); on('place', () => { near1().forEach(sit); sitLocks(); }); on('select', (r) => { if (near1().length) send('at', { page: S.page, aid: r.aid, x: .02, y: .9 }); });

@@ -1,15 +1,11 @@
 // وش تغيّر، مثل ما يفهمه اللي بيعتمد: بطاقة الخبر الجديد بصورته وكلامه، والصورة قبل وبعد، والكلام كان وصار.
 import { S, h, nameOf, currentLayer, parseAid, valueFor, cut, wide } from './core.js';
+import { cardName, block, noun, fresh } from './names.js';
 import { norm, srcKey } from '../../lib/studio-aid.js';
 
-const block = (page, k) => S.map.pages[page]?.blocks?.find((b) => b.k === k);
-/** اسم بطاقة من مفتاحها: news/x أو team/hr#members[0] أو goals[2] */
-export function cardName(page, k, key) {
-  const [f, path] = key.includes('/') ? [key.split('#')[0] + '.yaml', key.split('#')[1] ?? ''] : [(block(page, k)?.src ?? '').split('#')[0], key], rows = (S.map.strings ?? []).filter(([file, p]) => file === f && (!path || p === path || p.startsWith(path + '.')));
-  const r = ['title', 'name', 'caption', 'q'].map((n) => rows.find(([, p]) => p === (path ? `${path}.${n}` : n))).find(Boolean) ?? rows[0]; return r ? cut(norm(r[2]), 50) : 'بطاقة';
-}
+const name = (page, k, key) => cardName(key, page, k) || 'بطاقة';
 /** اسم القسم بكلام الناس. قائمة بلا عنوان يجي اسمها من أول بطاقة فيها، فنقول اسم الصفحة بداله */
-export function blockName(page, k) { const b = block(page, k); return !b?.label || b.cards?.some((c) => cardName(page, k, c) === cut(norm(b.label), 50)) ? nameOf(page) : cut(norm(b.label), 44); }
+export function blockName(page, k) { const b = block(k, page), l = norm(b?.label); return !l || b.cards?.some((c) => norm(cardName(c, page, k)) === l) ? nameOf(page) : cut(l, 44); }
 
 // ---------- الصورة ----------
 /** صورة مرفوعة {img}، أو مسار كامل، أو اسم بلا امتداد (ناخذ امتداده من الملف أو من الصفحة نفسها) */
@@ -32,7 +28,7 @@ const two = (a, b) => h('div', { class: 'st-two' }, h('p', {}, h('small', {}, '�
 export const google = (v, page) => h('div', { class: 'st-goo', role: 'img', 'aria-label': `في قوقل: ${v.title}. ${v.desc}` }, h('small', { dir: 'ltr' }, `${location.host} › ${page === 'index' ? '' : page}`), h('b', {}, cut(v.title + (S.map.pages[page]?.suffix ?? ''), 62)), h('p', {}, cut(v.desc ?? '', 156)));
 /** خبر أو بند جديد: صورته وعنوانه وكلامه، وكل خانة باسمها */
 function card(add, page, k) {
-  const F = new Map((block(page, k)?.add ?? []).map((f) => [f.k, f])), pic = Object.values(add).find((v) => v?.img), texts = Object.entries(add).filter(([, v]) => typeof v === 'string' && v), head = ['title', 'name', 'q', 'caption', 'label'].find((n) => typeof add[n] === 'string' && add[n]) ?? texts[0]?.[0];
+  const F = new Map((block(k, page)?.add ?? []).map((f) => [f.k, f])), pic = Object.values(add).find((v) => v?.img), texts = Object.entries(add).filter(([, v]) => typeof v === 'string' && v), head = ['title', 'name', 'q', 'caption', 'label'].find((n) => typeof add[n] === 'string' && add[n]) ?? texts[0]?.[0];
   return h('div', { class: 'st-new' }, pic && h('img', { alt: pic.alt ?? '', src: picSrc(pic) }), h('b', {}, String(add[head] ?? '')), texts.filter(([n]) => n !== head).map(([n, v]) => h('p', {}, h('small', {}, F.get(n)?.label ?? ''), h('span', { dir: 'auto' }, say(v, F.get(n))))));
 }
 const KIND = { faq: 'أسئلة وأجوبة', stats: 'أرقام', photos: 'صور', text: 'كلام', hold: 'مكان محجوز' };
@@ -42,10 +38,10 @@ function section(v) {
 const line = (...t) => h('p', {}, ...t);
 function one(e) {
   const t = e.t ?? 'text', k = parseAid(e.aid)?.block ?? e.block, { was, now } = e;
-  if (t === 'item') return now?.add ? h('div', { class: 'st-pic' }, line(h('b', {}, `جديد في «${blockName(e.page, k)}»`)), card(now.add, e.page, k)) : line(h('b', {}, now?.off ? 'انشالت من الصفحة: ' : now?.on ? 'رجعت للصفحة: ' : 'انشال بند جديد'), now ? `«${cardName(e.page, k, now.off ?? now.on)}»` : '');
+  if (t === 'item') return now?.add ? h('div', { class: 'st-pic' }, line(h('b', {}, `${(n => (n ? fresh(n) : 'بطاقة جديدة'))(noun(block(k, e.page)?.src))} في «${blockName(e.page, k)}»`)), card(now.add, e.page, k)) : line(h('b', {}, now?.off ? 'انشالت من الصفحة: ' : now?.on ? 'رجعت للصفحة: ' : 'انشال بند جديد'), now ? `«${name(e.page, k, now.off ?? now.on)}»` : '');
   if (t === 'add') return now ? h('div', { class: 'st-pic' }, line(h('b', {}, `قسم جديد بعد «${blockName(e.page, k)}»`)), section(now)) : line(h('b', {}, 'انشال القسم اللي انضاف'));
-  if (t === 'move') { const list = (now ?? []).filter((x) => x !== 'head' && !x.startsWith('add-')); return h('div', { class: 'st-pic' }, line(h('b', {}, e.at?.blocks ? 'ترتيب جديد للأقسام' : 'ترتيب جديد للبطاقات')), h('ol', { class: 'st-ol' }, list.slice(0, 8).map((x) => h('li', {}, e.at?.blocks ? blockName(e.page, x) : cardName(e.page, k, x)))), list.length > 8 && h('small', {}, `و${list.length - 8} بعدها`)); }
-  if (t === 'size') return line(h('b', {}, `«${cardName(e.page, k, e.at?.key ?? '')}» `), now === 2 ? 'صارت كبيرة' : 'رجعت لمقاسها العادي');
+  if (t === 'move') { const list = (now ?? []).filter((x) => x !== 'head' && !x.startsWith('add-')); return h('div', { class: 'st-pic' }, line(h('b', {}, e.at?.blocks ? 'ترتيب جديد للأقسام' : 'ترتيب جديد للبطاقات')), h('ol', { class: 'st-ol' }, list.slice(0, 8).map((x) => h('li', {}, e.at?.blocks ? blockName(e.page, x) : name(e.page, k, x)))), list.length > 8 && h('small', {}, `و${list.length - 8} بعدها`)); }
+  if (t === 'size') return line(h('b', {}, `«${name(e.page, k, e.at?.key ?? '')}» `), now === 2 ? 'صارت كبيرة' : 'رجعت لمقاسها العادي');
   if (t === 'seo') return h('div', { class: 'st-pic' }, was && h('small', {}, 'كان'), was && google(was, e.page), h('small', {}, 'صار'), now ? google(now, e.page) : 'رجع لأصله');
   const p = parseAid(e.aid), f = t === 'field' && p?.k === 'yaml' ? S.map.fields?.[p.file]?.find((x) => x.path === p.path) : null;
   return h('div', { class: 'st-pic' }, f && line(h('b', {}, f.label)), t === 'link' && line(h('b', {}, 'تغيّر الرابط')), two(say(was, f), say(now, f)));

@@ -1,7 +1,8 @@
 // العلامات على الصفحة: شكل واحد لكل شي (سؤال، ملاحظة، تغيير، مكان ضاع فيه صديق). غيري يعطيني قائمته بـsetMarks وأنا أرسمها وأفتحها.
 // الموقع ما يصحّح كلام أحد: يسأل صاحب الصفحة «هل فيها مشكلة؟»، و«لا، خلها» تسكّر السؤال لين يتغيّر النص.
 import { S, api, on, emit, h, find, go, select, sheet, show, quick, toast, why, addButton, addStyle, overlay, attach, loaded, currentLayer, mineAid, edits, linkTo, nameOf, cut, urlOf, parseAid } from './core.js';
-import { blockName, cardName } from './change.js';
+import { blockName } from './change.js';
+import { cardName } from './names.js';
 import { hash, norm, srcKey, aid as A } from '../../lib/studio-aid.js';
 
 // ---------- أدوات صغيرة يستعملها ai وteam وowner ----------
@@ -26,7 +27,7 @@ export function placeName(a) {
   const p = parseAid(a); if (!p) return 'الصفحة';
   if (p.k === 'page') return nameOf(p.page);
   if (p.k === 'block') return blockName(p.page, p.block);
-  const u = currentLayer()?.idx.byAid.get(a)?.[0]; if (p.k === 'yaml' && u?.kind === 'image') { const n = cardName(S.page, '', p.file.replace(/\.yaml$/, '')); return n === 'بطاقة' ? 'صورة' : `صورة «${cut(n, 30)}»`; }
+  const u = currentLayer()?.idx.byAid.get(a)?.[0]; if (p.k === 'yaml' && u?.kind === 'image') { const arr = p.path.match(/^(.*\])(\.|$)/)?.[1], n = cardName(p.file.replace(/\.yaml$/, '') + (arr ? '#' + arr : ''), S.page); return n ? `صورة «${cut(n, 30)}»` : 'صورة'; }
   if (p.k === 'image' || u?.kind === 'image') return 'صورة';
   return cut(norm(textNow(a) ?? S.map.strings?.find(([f, path]) => f === p.file && path === p.path)?.[2]), 44) || nameOf(pageOf(a));
 }
