@@ -155,8 +155,8 @@ export function move(ask, sections = [], at) {
 
 // ---------- الصور، والشي الجديد ----------
 export const SAY = {
-  image: 'الصور ما أقدر أعدلها. اضغط الصورة ثم بدّلها.',
-  link: 'الروابط ما أقدر أغيّرها. اضغط على الزر نفسه، ثم «الرابط».', font: 'الخط والألوان ثابتة على هوية النادي. أقدر أغيّر الكلام نفسه.',
+  image: 'الصور ما أقدر أعدلها. اضغط الصورة ثم بدّلها.', put: 'الصور ما أقدر أحطها لك. اضغط الصورة ثم بدّلها، أو حط صورة جديدة من «+».',
+  link: 'الروابط ما أقدر أغيّرها. اضغط على الزر ثم «الرابط».', join: 'رابط التسجيل تحطه أنت: اضغط على تاريخ اللقاء، ثم «التاريخ والمكان».', font: 'الخط والألوان ثابتة على هوية النادي. أقدر أغيّر الكلام نفسه.',
   faq: 'السؤال الجديد ينزاد من «+» بين الشرائح. اكتب السؤال وتحته جوابه.', news: 'الخبر الجديد ينزاد من «+». أول سطر عنوانه، وتحته الخبر.', events: 'اللقاء الجديد ينزاد من «+». أول سطر اسمه، ومتى ووين، وتحته عن وش.', photos: 'الصور الجديدة تنزاد من «+». حطها، واكتب سطر وش فيها.', section: 'القسم الجديد ينزاد من «+» بين الشرائح. اكتب عنوانه، وتحته كلامه.',
 };
 const PIC = /(?<!\p{L})(?:و|ب|ل|ف|ال|بال|لل|وال|هال)*(?:صور|صوره|صورته|صورتها|بوستر|لوقو|لوجو|باركود|كيو ار|فيديو|مقطع|خلفيه|ايقونه)(?!\p{L})/u, TOUCH = /(?<!\p{L})(?:شيل|شل|احذف|امسح|غير|بدل|كبر|صغر|قص|قصها|لون|وضح|عدل|دور|لف|قرب|نظف|حسن|خل|ابي|نبي|ابغي|اقلب|ازل|استبدل|ركب|حط)\p{L}{0,3}(?!\p{L})/u, ABOUT = /(?<!\p{L})(?:ال|لل)?(?:كلام|وصف|عنوان|نص|تعليق|سطر|جمله|فقره|كلمه|اسم|رابط|زر)(?:\s|$)/u;
@@ -178,7 +178,7 @@ const KINDS = [['faq', 'سوال|سؤال|سوالين|سؤالين|اسئله|�
 export function addOf(ask) {
   const { t, at } = fold(ask), m = t.match(new RegExp(`(?:^|[\\s،.])(?:(زد|زيد|زود|ضيف|ضف|اضف|اضيف|نزيد|نضيف|ازيد)|(اكتب|سو|سوي|حط|ابي|نبي|ابغي|نبغي|انشر|نزل))(?:وا|لي|لنا|ي)?\\s+(?:لي\\s+|لنا\\s+|كم\\s+|كمان\\s+|بعد\\s+|هنا\\s+|\\d+\\s+|ثلاث\\p{L}*\\s+|اربع\\p{L}*\\s+)*(?:ال)?(${KINDS.map((k) => k[1]).join('|')})(?!\\p{L})`, 'u')); if (!m) return null;
   const tail = t.slice(m.index + m[0].length), isNew = tail.match(NEW); if (!m[1] && !isNew) return null; const kind = KINDS.find((k) => new RegExp(`^(?:${k[1]})$`).test(m[3]))[0]; if (m[1] && kind === 'events' && /^(?:لقاء|جلسه|دوره|ورشه)$/.test(m[3]) && /^\s*(?:في|داخل)\s/.test(tail)) return null;
-  const k = m.index + m[0].length + (isNew ? isNew[0].length : 0); let text = ask.slice(at[k]).replace(/^[\s:،,.-]+/, '').replace(/^(?:عن|حول|بعنوان|اسمها?|عنوانها?|هنا|هي|هم|فيها?|يقول|تقول)\s+/, '').replace(/[\s.]+$/, '').trim(); text = text.replace(/^«(.*)»$/s, '$1');
+  const k = m.index + m[0].length + (isNew ? isNew[0].length : 0); if (kind === 'photos' && !/^\s*(?:عن|حول|بعنوان)\s/.test(t.slice(k))) return { kind, text: '' }; let text = ask.slice(at[k]).replace(/^[\s:،,.-]+/, '').replace(/^(?:عن|حول|بعنوان|اسمها?|عنوانها?|هنا|هي|هم|فيها?|يقول|تقول)\s+/, '').replace(/[\s.]+$/, '').trim(); text = text.replace(/^«(.*)»$/s, '$1');
   if (kind === 'faq' && text) text = text.split(/\n|[؟?]|،|,|\s+و\s*(?=(?:كيف|وش|ايش|كم|متى|متي|وين|هل|ليش|لماذا|مين|من|ما)\s)/u).map((x) => x.replace(/^[\s:-]+|[\s.]+$/g, '').replace(/^و(?=(?:كيف|وش|كم|متى|وين|هل|ليش|مين)\s)/, '')).filter(Boolean).map((x) => x + '؟').join('\n\n'); return { kind, text };
 }
 
@@ -199,6 +199,6 @@ export function intent(ask, { parts, facts = [], sections = [], spot, here }) {
   const sw = swap(ask, { parts, facts, here }); if (sw) return sw;
   const fd = field(ask, parts, facts); if (fd) return fd;
   const mv = move(ask, sections, spot); if (mv) return mv;
-  const t = F(ask).replace(/«[^»]*»/g, ' '); if (!ABOUT1.test(t)) { if (LINK.test(t)) return say(SAY.link); if (FONT.test(t) && (TOUCH.test(t) || /^\s*كيف/.test(t)) && !parts.some((p) => FONT.test(F(p.text)))) return say(SAY.font); }
-  if (wantsImage(ask, parts)) return brevity(ask) ? { also: SAY.image } : say(SAY.image); return null;
+  const t = F(ask).replace(/«[^»]*»/g, ' '); if (!ABOUT1.test(t)) { if (LINK.test(t)) return say(/تسجيل/.test(t) && facts.some((f) => f.path === 'date' && f.aid.startsWith('y:events/')) ? SAY.join : SAY.link); if (FONT.test(t) && (TOUCH.test(t) || /^\s*كيف/.test(t)) && !parts.some((p) => FONT.test(F(p.text)))) return say(SAY.font); }
+  if (wantsImage(ask, parts)) return brevity(ask) ? { also: SAY.image } : say(/(?<!\p{L})(?:حط|ركب)\p{L}{0,3}(?!\p{L})/u.test(t) && !/(?:غير|بدل|شيل|بدال)/.test(t) ? SAY.put : SAY.image); return null;
 }
