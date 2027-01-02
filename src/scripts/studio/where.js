@@ -61,7 +61,7 @@ function light(target, say) {
   if (!calm()) tip.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: 220, easing: 'ease-out' }); return true;
 }
 export async function where(id) {
-  clear(); closeSheet(); deselect(); if (!currentLayer()) return; await wait(60); const [say, at] = AT[id] ?? ['هنا.', inMore(id)], t = await at(); if (selected() && !t) deselect();
+  clear(); closeSheet(); deselect(); document.activeElement?.blur?.(); if (!currentLayer()) return; await wait(60); const [say, at] = AT[id] ?? ['هنا.', inMore(id)], t = await at(); if (selected() && !t) deselect();
   if (!t || !light(t, say)) toast(say);
 }
 /** emit('where', id)، أو أي زر عليه data-where="id" */

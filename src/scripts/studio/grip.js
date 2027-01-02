@@ -77,7 +77,7 @@ function drag(e) {
 function keyMove(e) { const d = { ArrowUp: -1, ArrowRight: -1, ArrowDown: 1, ArrowLeft: 1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); finish(); const x = spots(g.t); if (x.list[x.i + d]) { x.move(x.i + d); repaint(); place(); g.mv?.focus(); } }
 
 /** زاوية الحجم ومقبض النقل، لـ«ورّني وين» */
-export const handles = () => g && { size: g.corners[3]?.[0] ?? g.corners[0]?.[0], move: g.mv };
+export const handles = () => g && { size: g.corners[3]?.[0].firstChild, move: g.mv?.firstChild };
 export function start() {
   on('select', show); on('deselect', () => { busy?.done(false); clear(); }); on('leave', () => { busy?.done(false); clear(); }); on('place', () => sit());
   on('fmt:at', show); on('fmt:shut', () => show(selected())); on('ordering', () => sit()); on('drafts', () => { if (!g || busy) return; const r = selected(); if (!g.t.el.isConnected) r ? show(r) : clear(); else if (!!g.mv !== spots(g.t).n > 1) show(g.r); else sit(); });
