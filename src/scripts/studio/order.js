@@ -24,7 +24,7 @@ function arrange(keys, want) { const w = want.filter((k) => keys.includes(k)), o
 function seatAll(now, want) { if (now.every((e, i) => e === want[i])) return; const marks = now.map((e) => { const m = e.ownerDocument.createComment(''); e.before(m); return m; }); want.forEach((e, i) => marks[i].replaceWith(e)); }
 const inDom = (els) => [...els].sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
 function paint(L, es) {
-  if (drag || typingNew()) return; // وهو يكتب في شي انزاد ما ينعاد رسمه const B = base(L), mine = es.filter((e) => ['move', 'size', 'add', 'item'].includes(e.t)), key = JSON.stringify(mine.map((e) => [e.id, e.now])); if (key === B.key) return; B.key = key;
+  if (drag || typingNew()) return; /* وهو يكتب في شي انزاد ما ينعاد رسمه */ const B = base(L), mine = es.filter((e) => ['move', 'size', 'add', 'item'].includes(e.t)), key = JSON.stringify(mine.map((e) => [e.id, e.now])); if (key === B.key) return; B.key = key;
   // المضاف
   const adds = mine.filter((e) => e.t === 'add' && e.now); for (const [id, el] of B.adds) { el.remove(); B.adds.delete(id); }
   for (const e of adds) { const after = sb(L, e.at?.after ?? e.aid.split(':').pop()); if (!after) continue; const el = drawAdd(L.doc, e, after); after.after(el); B.adds.set(e.id, el); }

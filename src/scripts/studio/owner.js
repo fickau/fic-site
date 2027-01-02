@@ -1,6 +1,6 @@
 // القائد وأصحاب الموقع: خريطة الموقع بالألوان، والروابط الخاصة ورسالة البداية، وقاعدة النشر، وقفل الإطلاق وفحصه الأخير، وملف التسليم.
 // ومعها اللي للكل داخل «المزيد»: «خل أحد يشوفها» و«اسأل».
-import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet } from './core.js';
+import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet, few } from './core.js';
 import { newCard, dropCard, hasCards } from './order.js';
 import { DEPTS, deptOfPage } from '../../lib/studio-depts.js';
 import { btn, kids, count, copy, ago, who, from, waButton, checks, screens, asked, probe, openMarks, openList, lookAgain, LAST } from './marks.js';
@@ -122,7 +122,7 @@ function askMe() {
   const box = h('input', { class: 'st-in', type: 'search', 'aria-label': 'سؤالك', placeholder: 'اكتب سؤالك', oninput: () => draw() }), list = h('div', { class: 'st-faq' }), lead = leadOf();
   const send = async () => { const text = box.value.trim(); if (!text) { box.focus(); return toast('اكتب سؤالك فوق أول.'); } const aid = `p:${S.page}`; if (await act('note', { page: S.page, aid, text, ...(lead && { to: lead.id }) })) sentSheet(lead?.id, text, aid, 'وصل سؤالك'); };
   const draw = () => { const words = plain(box.value).split(/\s+/).filter((w) => w.length > 2).map((w) => w.replace(/^(ال|كيف|وش|ابي|ليش)/, '')).filter((w) => w.length > 1), hit = FAQ.filter((f) => !f[2] || f[2][2]()).map((f) => [f, words.filter((w) => plain(f[0] + ' ' + f[1]).includes(w)).length]).filter(([, n]) => !words.length || n).sort((a, b) => b[1] - a[1]);
-    list.replaceChildren(...hit.map(([[q, a, b]], i) => h('details', { open: words.length > 0 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); b[1](); }, 'main'))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
+    list.replaceChildren(...few(hit.map(([[q, a, b]], i) => h('details', { open: words.length > 0 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); b[1](); }, 'main')))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
   draw(); sheet({ title: 'اسأل', body: kids(box, list) });
 }
 

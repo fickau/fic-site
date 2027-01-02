@@ -140,8 +140,8 @@ function drawPageRow() { const row = $('.st-row'), list = buttons.page.filter((b
 /** يعيد رسم أزرار فوق الصفحة وسطر المكان (لو تغيّر كلامها) */
 export function redraw() { drawPageRow(); if (sel) drawLine(); drawBar(); }
 /** خمس خيارات بالكثير قدامه، والباقي ورا «أشياء ثانية». rest: عناصر أو دالة ترجّعها */
-export function few(list, rest = [], open = false) {
-  const more1 = h('div', { class: 'st-rest', hidden: !open }), b = h('button', { type: 'button', class: 'st-more-b', 'aria-expanded': String(open), onclick: () => { more1.hidden = !more1.hidden; b.setAttribute('aria-expanded', String(!more1.hidden)); if (!more1.hidden) more1.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } }, h('span', { text: 'أشياء ثانية' }), icon('down'));
+export function few(list, rest = [], say = 'أشياء ثانية') {
+  const more1 = h('div', { class: 'st-rest', hidden: true }), b = h('button', { type: 'button', class: 'st-more-b', 'aria-expanded': 'false', onclick: () => { more1.hidden = !more1.hidden; b.setAttribute('aria-expanded', String(!more1.hidden)); if (!more1.hidden) more1.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } }, h('span', { text: say }), icon('down'));
   const all = [...list], tail = [all.splice(5), rest].flat(); more1.append(...tail); return tail.length ? [...all, b, more1] : all;
 }
 const GROUPS = [['page', 'هالصفحة'], ['team', 'قسمك'], ['help', 'مساعدة']];
@@ -462,7 +462,7 @@ function drawLine() {
   const put = () => row.replaceChildren(...main.map(chip), ...(rest.length ? [h('button', { type: 'button', class: 'st-chip st-rest-b', 'data-id': 'rest', onclick: () => others(rest, r, text) }, h('span', { text: 'أشياء ثانية' }))] : []));
   if (main.length > 5) rest.unshift(...main.splice(4)); put(); for (let i; row.scrollWidth > row.clientWidth + 1 && (i = main.findLastIndex((b, k) => !b.must && k > 0)) > 0;) { rest.unshift(...main.splice(i, 1)); put(); } sit();
 }
-function others(rest, r, text) { const s = sheet({ title: 'أشياء ثانية', body: h('div', { class: 'st-more' }, few(rest.map((b) => h('button', { type: 'button', class: 'st-more-i', 'data-id': b.id, 'aria-disabled': b.off?.(r) ? 'true' : null, onclick: () => { s.close(); b.run?.(sel ?? r); } }, h('span', { text: text(b) }))))) }); }
+function others(rest, r, text) { const s = sheet({ title: 'أشياء ثانية', body: h('div', { class: 'st-more' }, few(rest.map((b) => h('button', { type: 'button', class: 'st-more-i', 'data-id': b.id, 'aria-disabled': b.off?.(r) ? 'true' : null, onclick: () => { s.close(); b.run?.(sel ?? r); } }, h('span', { text: text(b) }))), [], 'والباقي')) }); }
 /** السطر واللوح فوق الكيبورد: مكانهم من visualViewport، والإطار ما يتغير طوله فما تقفز الصفحة */
 export function sit() { const l = $('.st-line'), v = window.visualViewport, gap = v ? Math.max(0, Math.round(innerHeight - v.offsetTop - v.height)) : 0, kb = gap > 90 ? gap : 0; $('.st-app').style.setProperty('--kb', kb + 'px'); $('.st-app').style.setProperty('--vvh', Math.round(v?.height ?? innerHeight) + 'px'); l.classList.toggle('kb', kb > 0); emit('sit', kb); }
 
