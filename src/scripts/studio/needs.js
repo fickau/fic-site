@@ -6,7 +6,7 @@ import { LEAD, OWN, RULE, STAGES } from '../../lib/studio-criteria.js';
 import { open as devices } from './devices.js';
 import { btn, kids, count, who, ago, marks, openMarks, lookAgain, unitsIn, pageOf } from './marks.js';
 
-const DUE = '10\u00a0يناير', UP = 'M6 15l6-6 6 6';
+const UP = 'M6 15l6-6 6 6';
 const app = () => document.querySelector('.st-app'), list = (p = S.page) => S.needs?.[p] ?? [], left = (p) => list(p).filter((x) => !x.v);
 /** «3 من 5» لصفحة، أو لعدة صفحات. فاضي لو ما عليها مطلوب */
 export const tally = (...pages) => { const all = pages.flatMap(list); return all.length ? `${all.filter((x) => x.v).length} من ${all.length}` : ''; };
@@ -48,7 +48,7 @@ function draw() {
   box.inert = !open; const others = needPages().filter((p) => p !== S.page && left(p).length), now = JSON.stringify([S.page, l, others.length, S.members?.length, stageSay(), S.rule]); if (now === sig) return size(); sig = now; const at = box.contains(document.activeElement) ? document.activeElement.dataset.k : null, rest = left().length;
   const line = (x, i) => h('li', { class: x.v ? 'on' : null }, h('label', { class: 'st-need-c' }, h('input', { type: 'checkbox', checked: x.v, 'data-k': 'c' + i, 'aria-label': `خلصنا: ${x.t}`, onchange: (e) => tick(x, e.target.checked) }), h('i', { 'aria-hidden': 'true' })), h('button', { type: 'button', 'data-k': 't' + i, onclick: () => visit(x) }, h('span', { text: x.t }), x.v && x.by ? h('small', { text: `${x.by === S.me.id ? 'علّمتها أنت' : `الصح من ${who(x.by)}`} · ${ago(x.at)}` }) : ''));
   box.replaceChildren(h('div', { class: 'st-need-in' }, kids(
-    h('h2', {}, h('button', { type: 'button', class: 'st-need-h', 'aria-expanded': 'true', 'data-k': 'h', onclick: () => fold(false, true) }, h('b', { text: `المطلوب منكم، آخر موعد ${DUE}` }), h('span', { class: 'n', text: tally(S.page) }), icon(UP))),
+    h('h2', {}, h('button', { type: 'button', class: 'st-need-h', 'aria-expanded': 'true', 'data-k': 'h', onclick: () => fold(false, true) }, h('b', { text: 'المطلوب منكم' }), h('span', { class: 'n', text: tally(S.page) }), icon(UP))),
     h('p', { text: rest ? 'اضغط السطر يوديك لمكانه. ولما تخلصه، علّم عليه.' : 'كلها عليها صح. كمّل المراحل قبل ما ترسلها.' }), h('ul', {}, (wide1 ? l : l.slice(0, 5)).map(line)), l.length > 5 && !wide1 && h('button', { type: 'button', class: 'st-more-b', 'data-k': 'w', onclick: () => { wide1 = true; sig = ''; draw(); } }, `والباقي (${l.length - 5})`),
     h('div', { class: 'st-need-f' }, kids(h('button', { type: 'button', class: 'st-chip', 'data-k': 's', onclick: () => standards() }, stageSay()), leads() && h('button', { type: 'button', class: 'st-chip', 'data-k': 'r', onclick: () => standards(true) }, RULE.pick.find((x) => x.v === S.rule)?.short ?? 'أنت وفريقك'), !!others.length && h('button', { type: 'button', class: 'st-chip', 'data-k': 'o', onclick: () => elsewhere(others) }, `باقي صفحاتك (${others.length})`))))));
   if (at) box.querySelector(`[data-k="${at}"]`)?.focus({ preventScroll: true }); size();
