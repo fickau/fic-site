@@ -2,12 +2,15 @@
 // التخزين نسختان ما تلمس وحدة الثانية: live للفريق، وdemo للتجربة (رموزها وصورها تبدأ بـ x، وتشتغل لو STUDIO_DEMO=1، وما توصل GitHub أبدًا).
 // الأسرار من لوحة Cloudflare، ولا ينكتب منها شي هنا لأن المستودع عام:
 //   STUDIO_KEY  يفتح أول رابط لصاحب الموقع (POST first). لو ما انضبط يكفي ADMIN_KEY. ما ينحفظ ولا ينحط في رابط.
+//   env.AI      الـAI داخل الصفحة (Workers AI المجاني، بلا مفتاح). عدّاده في نسخة ثالثة (ai) مشتركة بين الفريق والتجربة.
 //   STUDIO_GH   مفتاح مستودع الموقع (Contents: read and write، لحساب مدير المستودع). بدونه كل شي يشتغل، والمنشور ينتظر في الدور.
 // طريق النشر: التعديلات والصور blobs، ثم repository_dispatch، ثم ننتظر وسم النتيجة (studio/<id> أو studio-fail/<id>)، ثم نقدّم main بلا force.
 // شكل كل طلب ورد مكتوب عند كل نقطة ($اسمها) في كلاس Studio.
 import { DurableObject } from 'cloudflare:workers';
 import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/studio-depts.js';
 import { norm, words as letters, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
+import { aiMessages, TASKS } from '../src/lib/studio-ai.js';
+import { MODEL, MODELS, LIMITS, units, guess, room, run, spent, readAi } from './ai.js';
 
 const REPO = 'fickau/fic-site';
 const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./#[\]-]{1,140}$/;
@@ -65,16 +68,17 @@ CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, at TEXT NOT NULL, pag
 CREATE TABLE IF NOT EXISTS asks (id TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT NOT NULL, page TEXT NOT NULL, v TEXT NOT NULL, h TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS withs (member TEXT NOT NULL, page TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (member, page));
 CREATE TABLE IF NOT EXISTS friends (f TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT NOT NULL, page TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS answers (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, f TEXT NOT NULL, who TEXT NOT NULL, answer TEXT NOT NULL, marks TEXT NOT NULL);`;
+CREATE TABLE IF NOT EXISTS answers (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, f TEXT NOT NULL, who TEXT NOT NULL, answer TEXT NOT NULL, marks TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS spend (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, units REAL NOT NULL DEFAULT 0, PRIMARY KEY (day, who));`;
 const GETS = ['open', 'history', 'handover'];
-const POSTS = ['draft', 'undraft', 'with', 'publish', 'approve', 'reject', 'revert', 'lock', 'askopen', 'note', 'notedone', 'ask', 'asks', 'question', 'done', 'member', 'member-off', 'member-link', 'rule', 'maker', 'freeze', 'friend'];
+const POSTS = ['draft', 'undraft', 'with', 'publish', 'approve', 'reject', 'revert', 'lock', 'askopen', 'note', 'notedone', 'ask', 'asks', 'question', 'done', 'member', 'member-off', 'member-link', 'rule', 'maker', 'freeze', 'friend', 'ai'];
 const FROZEN = ['draft', 'publish', 'approve', 'revert', 'maker']; // يوقفها قفل الإطلاق. الملاحظات والأسئلة تكمّل
 const LEFT = { changed: 'المكان تغيّر في الموقع قبل ما يوصل تعديلك. شوف الجديد وعدّل عليه.', image: 'الصورة ما انفتحت. ارفعها مرة ثانية.', link: 'الرابط ما انقبل. تأكد منه وانشره مرة ثانية.' }; // ليش انترك التعديل وقت التطبيق
 class KeyBad extends Error {} class Later extends Error { constructor(ms) { super('later'); this.ms = ms; } }
 
 export class Studio extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.sql = ctx.storage.sql; this.hits = new Map(); this.sql.exec(SCHEMA);
+    super(ctx, env); this.sql = ctx.storage.sql; this.hits = new Map(); this.busy = new Set(); this.sql.exec(SCHEMA);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); // نبض الاتصال بلا ما يصحى التخزين
     // عنوان GitHub البديل والمهل القصيرة للاختبار المحلي بس
     const test = env.STUDIO_DEMO === '1'; this.cfg = { api: (test && env.STUDIO_GH_API) || 'https://api.github.com', tick: (test && +env.STUDIO_TICK) || 20000, wait: (test && +env.STUDIO_WAIT) || 15 * 60000 };
@@ -384,7 +388,7 @@ export class Studio extends DurableObject {
     const notes = this.all('SELECT * FROM notes WHERE re IS NULL AND (done=0 OR at>?) ORDER BY at', iso(Date.now() - 30 * DAY)).filter((n) => sees(n.page)), replies = this.all('SELECT * FROM notes WHERE re IS NOT NULL ORDER BY at');
     const answers = this.all('SELECT * FROM answers ORDER BY at');
     return {
-      me: { id: me.id, name: me.name, role: me.role, dept: me.dept }, dept: me.dept, demo: !!this.demo, canPublish: this.canPublish, ...(me.role === 'owner' && { unsent: this.all("SELECT page, by, COUNT(*) n FROM edits WHERE state='draft' GROUP BY page, by ORDER BY page") }), ...(all && { key: this.demo || this.canPublish ? 'ok' : this.env.STUDIO_GH ? 'old' : 'none' }),
+      me: { id: me.id, name: me.name, role: me.role, dept: me.dept }, dept: me.dept, demo: !!this.demo, canPublish: this.canPublish, ai: !!this.brain, ...(me.role === 'owner' && { unsent: this.all("SELECT page, by, COUNT(*) n FROM edits WHERE state='draft' GROUP BY page, by ORDER BY page") }), ...(all && { key: this.demo || this.canPublish ? 'ok' : this.env.STUDIO_GH ? 'old' : 'none' }),
       members: this.all('SELECT id, name, role, dept, key IS NOT NULL live FROM members ORDER BY at').filter((m) => all || m.dept === me.dept || m.dept === 'all').map(({ live, ...m }) => ({ ...m, on: !!live })),
       rule: this.rule(me.dept), ...(all && { rules: Object.fromEntries(Object.keys(DEPTS).filter((d) => d !== 'all').map((d) => [d, this.rule(d)])) }), frozen: J(this.meta('frozen')) ?? false,
       pages: Object.fromEntries(names.filter((p) => sees(p)).map((p) => { const i = info.get(p); return [p, { state: i?.doneAt ? 'done' : busy.has(p) ? 'work' : 'new', q: i?.q ?? '', doneBy: i?.doneBy ?? null, doneAt: i?.doneAt ?? null, makers: J(i?.makers)?.map((m) => ({ id: m, name: nameOf.get(m) })) ?? [] }]; })),
@@ -502,6 +506,41 @@ export class Studio extends DurableObject {
       this.sql.exec('INSERT INTO answers (at,f,who,answer,marks) VALUES (?,?,?,?,?)', iso(), f, who, answer, S(marks)); this.tell('friend', r.page); return { s: 200, j: { ok: true } };
     } catch (e) { if (e instanceof No) return { s: e.s, j: e.j }; throw e; }
   }
+
+  // ——— الـAI داخل الصفحة ———
+  /** STUDIO_AI_API: ذكاء وهمي للاختبار المحلي بس (الحقيقي ما يشتغل بلا حساب)، وoff كأنه مو موجود */
+  get brain() { const u = this.env.STUDIO_DEMO === '1' && this.env.STUDIO_AI_API; return !u ? this.env.AI ?? null : u === 'off' ? null : { run: async (model, b) => { const r = await fetch(u, { method: 'POST', body: S({ model, ...b }) }); if (!r.ok) throw new Error(await r.text()); return r.json(); } }; }
+  /** POST ai {page, task:'ask'|'fix'|'short'|'en'|'check', ask?, parts:[{n,label,text,lock}], here?, sections?} → {edits, order, add, left, ask, notes, none, today}. ما يحفظ شي: اللي ياخذه العضو يمر على draft مثل أي تعديل */
+  async $ai(me, b) {
+    const ai = this.brain; if (!ai) no(503, 'ai-off'); this.need(me, b.page); if (!TASKS.includes(b.task)) bad('task'); if (this.meta('frozen') && b.task !== 'check') no(423, 'frozen');
+    const pick = b.model !== undefined, model = b.model ?? MODEL; if (pick && (this.env.STUDIO_DEMO !== '1' || !Object.hasOwn(MODELS, model))) bad('model'); // المقارنة في المعاينة بس
+    const info = this.map?.pages?.[b.page], bald = new Set(b.task === 'check' ? info?.noEn ?? [] : []), seen = new Set(); if (!Array.isArray(b.parts) || !b.parts.length || b.parts.length > LIMITS.parts) bad('parts', b.parts?.length ? 'many' : 'empty', { max: LIMITS.parts });
+    const parts = b.parts.map((p) => { const n = String(p?.n ?? ''); if (!/^\d{1,3}(\.\d{1,3})?$/.test(n) || seen.has(n)) bad('parts', 'n'); seen.add(n); const text = words(p.text, 4000, 'parts', true), label = words(p.label, 40, 'parts'); return { n, label: bald.has(norm(text)) ? `${label || 'نص'}، بلا إنجليزي` : label, text, lock: !!p.lock }; }).filter((p) => p.text);
+    const size = parts.reduce((n, p) => n + p.text.length, 0); if (size > LIMITS.chars) bad('parts', 'long', { max: LIMITS.chars, n: size }); if (!parts.some((p) => b.task === 'check' || !p.lock)) bad('parts', 'empty');
+    const ask = b.task === 'ask' ? words(b.ask, LIMITS.ask, 'ask', true) || bad('ask', 'empty') : '', here = parts.find((p) => p.n === String(b.here ?? '') && !p.lock)?.n, sections = (Array.isArray(b.sections) ? b.sections.slice(0, 30) : []).map((x) => words(x, 120, 'sections'));
+    const title = b.page === '*' ? 'القائمة وآخر الصفحة' : info?.title ?? b.page, q = this.one('SELECT q FROM pages WHERE page=?', b.page)?.q ?? '';
+    const msgs = aiMessages({ task: b.task, page: title, q, parts, here, ask, sections }), max = room(b.task, parts, model), held = units(model, guess(msgs.map((m) => m.content).join('')), max);
+    if (this.busy.has(me.id)) no(429, 'ai-busy'); this.busy.add(me.id);
+    try {
+      // نحجز أعلى تكلفة ممكنة قبل الطلب، وبعده نرجّع الزايد. فلو طلبوا كلهم سوا ما يتعدون الحد
+      const box = this.env.STUDIO.get(this.env.STUDIO.idFromName('ai')), t0 = Date.now(), got = await box.spend(me.id, held, this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day), full = (why) => no(429, 'ai-full', { why, at: iso(Math.ceil((Date.now() + 1) / DAY) * DAY) }); if (got.full) full(got.full);
+      let r; try { r = await run(ai, model, msgs, max); } catch (e) {
+        if (spent(e)) { await box.refund(got.day, me.id, 0, -1); await box.drain(got.day); full('day'); }
+        console.error('studio ai', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(got.day, me.id, -held, -1); no(502, 'ai-down'); // المهلة ممكن انحسبت علينا، فحجزها يبقى
+      }
+      const used = units(model, r.tin, r.tout); await box.refund(got.day, me.id, used - held, 0);
+      return { ok: true, task: b.task, ...readAi(tidy(r.text, true), parts, b.task, [ask, q, title, ...sections]), today: got.left, ...(pick && { model, units: Math.round(used * 10) / 10, ms: Date.now() - t0, raw: r.text }) };
+    } finally { this.busy.delete(me.id); }
+  }
+  // العدّاد: نسخة وحدة (ai) للفريق والتجربة سوا، ليوم UTC الحالي بس. فيها أرقام الأعضاء بلا أسماء
+  async spend(who, cost, cap) {
+    const day = iso().slice(0, 10); this.sql.exec('DELETE FROM spend WHERE day<?', day); const n = this.one('SELECT n FROM spend WHERE day=? AND who=?', day, who)?.n ?? 0;
+    if (n >= LIMITS.perMember) return { full: 'me' }; if (this.one('SELECT COALESCE(SUM(units),0) u FROM spend WHERE day=?', day).u + cost > cap) return { full: 'day' };
+    this.add(day, who, cost, 1); return { day, left: LIMITS.perMember - n - 1 };
+  }
+  add(day, who, u, n) { this.sql.exec('INSERT INTO spend (day, who, n, units) VALUES (?,?,MAX(0,?),MAX(0,?)) ON CONFLICT (day, who) DO UPDATE SET n=MAX(0,n+?), units=MAX(0,units+?)', day, who, n, u, n, u); }
+  async refund(day, who, u, n) { if (day === iso().slice(0, 10)) this.add(day, who, u, n); }
+  async drain(day) { this.add(day, '*', LIMITS.day, 0); }
 
   // ——— الصور ———
   /** POST image (الملف نفسه) → {id}. النوع من أول بايتاته، مو من كلام المتصفح */
