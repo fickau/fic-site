@@ -10,7 +10,7 @@ import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/stud
 import { norm, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
 
 const REPO = 'fickau/fic-site';
-const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./[\]-]{1,120}$/;
+const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./#[\]-]{1,140}$/;
 const MAX_IMAGE = 1.5 * 1024 * 1024, MAX_BODY = 120000, DAY = 86400000;
 const PUT = "('queue','going','out','on')"; // المنشور: من أول ما يضغط «انشر» لين يظهر للزوار
 // أنواع التعديل، وأي عنوان (aid) يقبله كل نوع
@@ -37,6 +37,8 @@ const tidy = (s, lines) => {
 };
 /** كلام بطول محدد: ينرفض الطويل وما ينقص منه شي بالسكوت */
 const words = (s, max, field, lines) => { const t = tidy(s, lines); if (t.length > max) bad(field, 'long', { max, n: t.length }); return t; };
+/** parseAid، ومعها مكانين في صفحة «*» (القائمة وآخر الصفحة) ما يعرفهم */
+const where = (s) => parseAid(s) ?? (s === 'b:*:foot' ? { k: 'block', page: '*', block: 'foot' } : s === 'p:*' ? { k: 'page', page: '*' } : null);
 const pics = (json) => [...String(json).matchAll(/"img":"(x?[0-9a-f]{32})"/g)].map((m) => m[1]);
 const imgRef = (v) => (v?.img ? 'images/studio/' + v.img : srcKey(typeof v === 'string' ? v : v?.src ?? ''));
 const sorted = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
@@ -65,6 +67,7 @@ CREATE TABLE IF NOT EXISTS answers (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEX
 const GETS = ['open', 'history', 'handover'];
 const POSTS = ['draft', 'undraft', 'with', 'publish', 'approve', 'reject', 'revert', 'lock', 'askopen', 'note', 'notedone', 'ask', 'asks', 'question', 'done', 'member', 'member-off', 'member-link', 'rule', 'maker', 'freeze', 'friend'];
 const FROZEN = ['draft', 'publish', 'approve', 'revert', 'maker']; // يوقفها قفل الإطلاق. الملاحظات والأسئلة تكمّل
+const LEFT = { changed: 'المكان تغيّر في الموقع قبل ما يوصل تعديلك. شوف الجديد وعدّل عليه.', image: 'الصورة ما انفتحت. ارفعها مرة ثانية.', link: 'الرابط ما انقبل. تأكد منه وانشره مرة ثانية.' }; // ليش انترك التعديل وقت التطبيق
 class KeyBad extends Error {} class Later extends Error { constructor(ms) { super('later'); this.ms = ms; } }
 
 export class Studio extends DurableObject {
@@ -109,7 +112,7 @@ export class Studio extends DurableObject {
   need(me, p) { if (typeof p !== 'string' || !this.page(me, p)) no(403, 'perm'); return p; }
   sees(dept, p) { return p === '*' ? dept === 'all' : canPage(dept, p); }
   /** يحق لقسمه هذا المكان؟ */
-  reach(dept, aid) { const a = parseAid(aid); return !!a && (a.k === 'yaml' ? canFile(dept, a.file, a.path) : this.sees(dept, a.page)); }
+  reach(dept, aid) { const a = where(aid); return !!a && (a.k === 'yaml' ? canFile(dept, a.file, a.path) : this.sees(dept, a.page)); }
   boss(me) { if (me.role === 'member') no(403, 'perm'); }
   owner(me) { if (me.role !== 'owner') no(403, 'perm'); }
   get canPublish() { return this.demo || (!!this.env.STUDIO_GH && this.meta('badKey') !== this.keyId); }
@@ -128,7 +131,7 @@ export class Studio extends DurableObject {
 
   // ——— تنظيف التعديل: كل شي يجي من المتصفح يمر من هنا ———
   clean(me, x) {
-    if (!x || typeof x !== 'object') bad('edit'); const a = parseAid(x.aid), t = x.t;
+    if (!x || typeof x !== 'object') bad('edit'); const a = where(x.aid), t = x.t;
     if (!EID.test(x.id)) bad('id'); if (!Object.hasOwn(TYPES, t)) bad('t'); this.need(me, x.page);
     if (!a || !TYPES[t].includes(a.k) || (a.k === 'yaml' && !toPath(a.path)) || (a.k === 'image' && (srcKey(a.src) !== a.src || /[\s<>"'\\]/.test(a.src)))) bad('aid');
     if (a.k === 'yaml' && (FIXED(a.file, a.path) || PHOTO.test(a.path) !== (t === 'image' || t === 'pos'))) bad('aid', 'closed');
@@ -139,11 +142,11 @@ export class Studio extends DurableObject {
     // مكانه من aid نفسه قدر الإمكان، فما يقول المتصفح شي ويقصد غيره
     let loc = a.k === 'yaml' ? { file: a.file, path: a.path, ...(a.line !== undefined && { line: a.line }) } : {}, was = x.was ?? null, now = x.now;
     if (t === 'text' && a.k === 'text') loc = { text: words(at.text, 5000, 'at', true), n: a.n };
-    if (t === 'link' && a.k !== 'yaml') loc = { href: words(at.href, 600, 'at'), text: words(at.text, 600, 'at') };
+    if (t === 'link' && a.k !== 'yaml') loc = { href: words(at.href, 1500, 'at'), text: words(at.text, 600, 'at') };
     if ((t === 'image' || t === 'pos') && a.k === 'image') loc = { src: srcKey(a.src) };
-    if (t === 'pos' && a.k === 'yaml') loc.src = srcKey(words(at.src, 300, 'at'));
+    if (t === 'pos' && a.k === 'yaml') loc.src = srcKey(words(at.src, 300, 'at')) || bad('at', 'empty');
     if (t === 'move') loc = a.k === 'page' || at.blocks ? { blocks: true } : { cards: a.block };
-    if (t === 'size') loc = key ? { cards: a.block, key } : { block: a.block };
+    if (t === 'size') loc = key ? { cards: a.block, key } : bad('at', 'empty'); // المقاس للبطاقة بس
     if (t === 'add') { loc = { after: a.block ?? (BLOCK.test(at.after ?? '') ? at.after : 'head'), id: x.id }; was = null; }
     if (t === 'item') {
       const k = ['off', 'on'].find((v) => CARD.test(now?.[v] ?? '')); if (k) { now = { [k]: now[k] }; was = { [k === 'off' ? 'on' : 'off']: now[k] }; }
@@ -151,6 +154,7 @@ export class Studio extends DurableObject {
     }
     if (S(was).length > 15000) bad('was', 'long');
     if (t !== 'text' && t !== 'field' && typeof was === 'string') was = tidy(was);
+    if (t === 'image' && a.k === 'yaml' && typeof was === 'string') { const v = this.map?.fields?.[a.file]?.find((q) => q.path === a.path)?.value; if (v && srcKey(v) === srcKey(was)) was = v; } // المسار الكامل، عشان يقدر يرجع له
     const e = { id: x.id, page: x.page, block, t, aid: x.aid, loc, was, now: this.value(me, t, a, loc, now, x.page), en: null };
     if (x.en !== undefined && x.en !== null && x.en !== '') e.en = t === 'seo' ? { title: words(x.en.title, 120, 'en'), desc: words(x.en.desc, 300, 'en') } : words(x.en, 6000, 'en', true);
     e.slot = (a.k === 'yaml' && t !== 'pos' ? 'v' : t) + '|' + (t === 'move' && loc.blocks ? 'p:' + x.page : x.aid) + '|' + (loc.key ?? (MANY.includes(t) ? x.id : ''));
@@ -174,7 +178,7 @@ export class Studio extends DurableObject {
       const re = loc.blocks ? BLOCK : CARD; if (!Array.isArray(v) || !v.length || v.length > 200 || v.some((k) => typeof k !== 'string' || !re.test(k)) || new Set(v).size !== v.length) bad('now', 'move');
       if (loc.blocks && v.indexOf('head') > 0) bad('now', 'head'); return v; // رأس الصفحة ما يتحرك
     }
-    if (t === 'seo') { const l = { title: [0, 70], desc: [0, 200], ...this.map?.limits?.seo }, o = Object.fromEntries(['title', 'desc'].map((k) => [k, tidy(v?.[k]) && this.typed(v[k], 'text', { min: l[k][0], max: l[k][1] }, k)])); if (!o.title && !o.desc) bad('now', 'empty'); return o; }
+    if (t === 'seo') { const l = page ? { title: [0, 70], desc: [0, 200], ...this.map?.limits?.seo } : { title: [0, 90], desc: [0, 300] }, /* الرجوع لكلام قديم ما يوقفه الحد الجديد */ o = Object.fromEntries(['title', 'desc'].map((k) => [k, tidy(v?.[k]) && this.typed(v[k], 'text', { min: l[k][0], max: l[k][1] }, k)])); if (!o.title && !o.desc) bad('now', 'empty'); return o; }
     if (t === 'item') {
       if (v?.off || v?.on) return v; let add = v?.add; if (!add || typeof add !== 'object' || Array.isArray(add)) bad('now', 'item');
       // خانات البند الجديد من الخريطة (blocks[].add)، واسم الخانة فاضي لو البند كلام بس
@@ -193,7 +197,7 @@ export class Studio extends DurableObject {
     if (type === 'bool' || typeof v === 'boolean') { if (type !== 'bool' || typeof v !== 'boolean') bad(f, 'bool'); return v; }
     const s = tidy(v, lines); if (!s) bad(f, 'empty'); if (type === 'url') return this.link(s, f); if (type === 'select') return list?.includes(s) ? s : bad(f, 'select', { list });
     if (type === 'number') { const n = Number(digits(s)); if (!Number.isFinite(n) || n < min || n > max) bad(f, 'number', { min, max }); return n; }
-    if (type === 'date') { const d = digits(s); if (!/^20\d\d-\d\d-\d\d(T\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)?)?$/.test(d) || isNaN(new Date(d)) || new Date(d.slice(0, 10) + 'T00:00:00Z').toISOString().slice(0, 10) !== d.slice(0, 10)) bad(f, 'date'); return d; }
+    if (type === 'date') { const d = digits(s); if (!/^20\d\d-\d\d-\d\d(T\d\d:\d\d(:\d\d)?(\.\d+)?Z?)?$/.test(d) || isNaN(new Date(d)) || new Date(d.slice(0, 10) + 'T00:00:00Z').toISOString().slice(0, 10) !== d.slice(0, 10)) bad(f, 'date'); return d; }
     const n = s.length + rest; if (n < min || n > max) bad(f, n < min ? 'short' : 'long', { min, max, n }); return s;
   }
   section(me, v) {
@@ -208,13 +212,13 @@ export class Studio extends DurableObject {
   }
   /** رابط مسموح: https أو بريد أو صفحة من الموقع أو مكان في الصفحة. غيره (javascript: و// وhttp:) ينرفض */
   link(v, f = 'now') {
-    const s = tidy(v).replace(/^(?:\.{1,2}\/)+/, ''), deny = () => bad(f, 'link'); if (!s || s.length > 600 || /[\s\\<>"'`{}|^]/.test(s)) deny();
+    const s = tidy(v).replace(/^(?:\.{1,2}\/)+/, ''), deny = () => bad(f, 'link'); if (!s || s.length > 1500 || /[\s\\<>"'`{}|^]/.test(s)) deny();
     if (/^https:\/\//i.test(s)) { let u; try { u = new URL(s); } catch { deny(); } if (u.protocol !== 'https:' || u.username || u.password || !/^[^.].*\.[^.]{2,}$/.test(u.hostname)) deny(); return s; }
-    if (/^mailto:/i.test(s)) { if (!/^mailto:[^@,;?&%]+@[\w-]+(\.[\w-]+)*\.[a-z]{2,}$/i.test(s)) deny(); return s; }
+    if (/^mailto:/i.test(s)) { if (!/^mailto:[^@,;?&%]+@[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\?(subject|body)=[^&]*(&(subject|body)=[^&]*)?)?$/i.test(s)) deny(); return s; }
     if (/^#[\w-]{1,80}$/.test(s)) return s;
-    if (/^\/?files\/[\w./-]+$/.test(s) && !/\/\/|\.\./.test(s)) return s.replace(/^\//, '');
+    if (/^\/?files\/[\w./-]+\.pdf$/.test(s) && !/\/\/|\.\./.test(s)) return s.replace(/^\//, '');
     const m = s.match(/^\/?([a-z0-9][a-z0-9/-]{0,80}?)?(?:\.html)?(#[\w-]{1,80})?$/); if (!m || (!m[1] && s !== '/') || s.includes('//')) deny();
-    const p = m[1] ?? 'index'; if (p !== 'verify' && !(this.map?.pages ? Object.hasOwn(this.map.pages, p) : deptOfPage(p))) bad(f, 'page'); return p + (m[2] ?? '');
+    const p = m[1] ?? 'index'; if (!(this.map?.pages ? Object.hasOwn(this.map.pages, p) : deptOfPage(p))) bad(f, 'page'); return p + (m[2] ?? '');
   }
   file(v) { const s = tidy(v).replace(/^(?:\.{0,2}\/)+/, ''); if (!/^images\/[\w./-]{1,200}$/.test(s) || /\/\/|\.\./.test(s)) bad('now', 'image'); return s; }
   photo(me, v) {
@@ -235,8 +239,10 @@ export class Studio extends DurableObject {
     if (me.role !== 'member') return null; const locks = this.all('SELECT * FROM locks'); if (!locks.length) return null;
     const base = e.aid.replace(/~\d+$/, ''), on = new Set(['p:' + e.page]); if (e.t !== 'add') { on.add(e.aid).add(base); if (e.block) on.add(`b:${e.page}:${e.block}`); }
     for (const { p, block, ids } of this.spots(e.aid, base)) { on.add('p:' + p).add(`b:${p}:${block}`); ids.forEach((i) => on.add(i)); }
-    const key = e.loc.key; // شيل بطاقة فيها كلام معتمد = تعديل عليه
-    return locks.find((l) => on.has(l.aid) || l.aid.startsWith(base + '~') || (key && (l.aid.startsWith(`y:${key}.yaml#`) || (l.aid.startsWith('y:') && new RegExp('#' + key.replace(/[[\].]/g, '\\$&') + '(?![\\w])').test(l.aid))))) ?? null;
+    // شيل بطاقة فيها كلام معتمد = تعديل عليه. المفتاح: news/x أو team/hr#members[0] أو goals[2]
+    const key = e.loc.key ?? '', [f, path = ''] = key.includes('/') ? key.split('#') : ['', key];
+    const card = (id) => { const a = where(id); return a?.k === 'yaml' && (!f || a.file === f + '.yaml') && (!path || a.path === path || (a.path.startsWith(path) && /^[.[]/.test(a.path.slice(path.length)))); };
+    return locks.find((l) => on.has(l.aid) || l.aid.startsWith(base + '~') || (key && card(l.aid))) ?? null;
   }
   /** كل مكان في الموقع يعرض نفس القيمة: من سطور anchors وlinks وimages في الخريطة، ومعها المسارات اللي تتعدل سوا */
   spots(aid, base = aid) {
@@ -342,7 +348,7 @@ export class Studio extends DurableObject {
       if (!this.sees(me.dept, top.page) || !this.reach(me.dept, top.aid)) no(403, 'perm'); this.check(me, { ...top, loc: J(top.loc) });
       if (top.state === 'wait' && top.by !== me.id && me.role === 'member') { skipped.push(top.aid); continue; }
       if (rows.every((r) => r.state === 'wait' || (r.state === 'queue' && !r.job))) { cancel.push(...rows); continue; } // ما انرسل: ينشال وبس
-      try { out.push({ ...top, id: 'e' + hex(8), loc: J(top.loc), was: J(top.now), now: this.value({ dept: 'all' }, top.t, parseAid(top.aid), J(top.loc), J(to)), en: null }); } catch (e) { if (!(e instanceof No)) throw e; skipped.push(top.aid); }
+      try { out.push({ ...top, id: 'e' + hex(8), loc: J(top.loc), was: J(top.now), now: this.value({ dept: 'all' }, top.t, where(top.aid), J(top.loc), J(to)), en: null }); } catch (e) { if (!(e instanceof No)) throw e; skipped.push(top.aid); }
     }
     if (dry) return { ok: true, edits: [...out, ...cancel.map((r) => ({ ...r, loc: J(r.loc), was: J(r.now), now: J(r.was) }))].map((e) => ({ id: e.id, page: e.page, block: e.block, t: e.t, aid: e.aid, at: e.loc, was: e.was, now: e.now })), skipped };
     return this.ctx.storage.transactionSync(() => {
@@ -400,9 +406,9 @@ export class Studio extends DurableObject {
 
   // ——— القفل والملاحظات والأسئلة ———
   /** POST lock {aid,on} → {ok} */
-  $lock(me, { aid, on }) { this.boss(me); if (!parseAid(aid)) bad('aid'); if (!this.reach(me.dept, aid)) no(403, 'perm'); if (on) this.sql.exec('INSERT OR IGNORE INTO locks VALUES (?,?,?)', aid, iso(), me.id); else this.sql.exec('DELETE FROM locks WHERE aid=?', aid); this.tell('lock', parseAid(aid).page, me); return { ok: true }; }
+  $lock(me, { aid, on }) { this.boss(me); if (!where(aid)) bad('aid'); if (!this.reach(me.dept, aid)) no(403, 'perm'); if (on) this.sql.exec('INSERT OR IGNORE INTO locks VALUES (?,?,?)', aid, iso(), me.id); else this.sql.exec('DELETE FROM locks WHERE aid=?', aid); this.tell('lock', where(aid).page, me); return { ok: true }; }
   /** POST askopen {aid,why,page?} → {id}. توصل القائد كملاحظة kind:'open' */
-  $askopen(me, { page, aid, why }) { return this.addNote(me, parseAid(aid)?.page ?? page ?? this.spots(String(aid)).find((s) => this.sees(me.dept, s.p))?.p ?? DEPTS[me.dept].pages[0], aid, words(why, 500, 'why', true) || bad('why', 'empty'), null, 'open'); }
+  $askopen(me, { page, aid, why }) { return this.addNote(me, where(aid)?.page ?? page ?? this.spots(String(aid)).find((s) => this.sees(me.dept, s.p))?.p ?? DEPTS[me.dept].pages[0], aid, words(why, 500, 'why', true) || bad('why', 'empty'), null, 'open'); }
   /** POST note {page,aid,text,to?} → {id}، أو {reply:'<id>',text} */
   $note(me, { page, aid, text, to, reply }) {
     const s = words(text, 1000, 'text', true); if (!s) bad('text', 'empty');
@@ -411,7 +417,7 @@ export class Studio extends DurableObject {
     return this.addNote(me, page, aid, s, to || null, '');
   }
   addNote(me, page, aid, text, to, kind) {
-    this.need(me, page); const a = parseAid(aid); if (!a || (a.page && a.page !== page)) bad('aid'); if (!this.reach(me.dept, aid)) no(403, 'perm');
+    this.need(me, page); const a = where(aid); if (!a || (a.page && a.page !== page)) bad('aid'); if (!this.reach(me.dept, aid)) no(403, 'perm');
     if (this.one('SELECT COUNT(*) n FROM notes WHERE done=0 AND page=?', page).n >= 300) no(413, 'full');
     const id = 'n' + hex(6); this.sql.exec('INSERT INTO notes (id,at,by,page,aid,text,whom,kind) VALUES (?,?,?,?,?,?,?,?)', id, iso(), me.id, page, aid, text, to, kind); this.tell('note', page, me, { to }); return { ok: true, id };
   }
@@ -420,13 +426,13 @@ export class Studio extends DurableObject {
   /** POST ask {id,page,v:'yes'|'no'|'',h} → {ok}. فاضي يرجّع السؤال. id سؤال جاهز أو auto:<فحص>:<aid> */
   $ask(me, { id, page, v, h }) {
     if (typeof id !== 'string' || id.length > 450 || !['yes', 'no', ''].includes(v)) bad('ask'); const q = this.one('SELECT page FROM questions WHERE id=?', id), a = id.match(/^auto:[\w-]{1,30}:(.+)$/)?.[1];
-    if (!q && !parseAid(a)) no(404, 'none'); this.need(me, q?.page ?? page); if (a && !this.reach(me.dept, a)) no(403, 'perm');
+    if (!q && !where(a)) no(404, 'none'); this.need(me, q?.page ?? page); if (a && !this.reach(me.dept, a)) no(403, 'perm');
     if (v) this.sql.exec('INSERT OR REPLACE INTO asks VALUES (?,?,?,?,?,?)', id, iso(), me.id, q?.page ?? page, v, words(h, 80, 'h')); else this.sql.exec('DELETE FROM asks WHERE id=?', id); this.tell('ask', q?.page ?? page, me); return { ok: true };
   }
   /** POST asks {items:[{id,page,find|aid,q,why,src?}]} → {n}. للمالك: قائمة الأسئلة كاملة بدل القديمة. تنحفظ هنا بس، لأن المستودع عام */
   $asks(me, { items }) {
     this.owner(me); if (!Array.isArray(items) || items.length > 300) bad('items');
-    const rows = items.map((x, i) => { const aid = x?.aid ? (parseAid(x.aid) ? x.aid : bad('aid', '', { i })) : ''; if (!/^[\w-]{1,60}$/.test(x?.id ?? '')) bad('id', '', { i }); if (!this.page(me, x.page)) bad('page', '', { i }); const o = { find: words(x.find, 300, 'find'), ...(aid && { aid }), q: words(x.q, 400, 'q') || bad('q', 'empty', { i }), why: words(x.why, 600, 'why'), ...(x.src && { src: words(x.src, 400, 'src') }) }; if (!o.find && !aid) bad('find', 'empty', { i }); return [x.id, x.page, o]; });
+    const rows = items.map((x, i) => { const aid = x?.aid ? (where(x.aid) ? x.aid : bad('aid', '', { i })) : ''; if (!/^[\w-]{1,60}$/.test(x?.id ?? '')) bad('id', '', { i }); if (!this.page(me, x.page)) bad('page', '', { i }); const o = { find: words(x.find, 300, 'find'), ...(aid && { aid }), q: words(x.q, 400, 'q') || bad('q', 'empty', { i }), why: words(x.why, 600, 'why'), ...(x.src && { src: words(x.src, 400, 'src') }) }; if (!o.find && !aid) bad('find', 'empty', { i }); return [x.id, x.page, o]; });
     if (new Set(rows.map((r) => r[0])).size !== rows.length) bad('id', 'used');
     this.ctx.storage.transactionSync(() => { this.sql.exec('DELETE FROM questions'); rows.forEach(([id, page, o]) => this.sql.exec('INSERT INTO questions VALUES (?,?,?,?)', id, iso(), page, S(o))); }); this.tell('ask', null, me); return { ok: true, n: rows.length };
   }
@@ -472,7 +478,7 @@ export class Studio extends DurableObject {
     try {
       this.kind(demo); const r = this.one('SELECT * FROM friends WHERE f=? AND at>?', f, iso(Date.now() - 14 * DAY)); if (!r) no(this.allow('bad:' + ip, 30) ? 404 : 429, 'none');
       if (!b) { if (!this.allow('see:' + ip, 120)) no(429, 'slow'); return { s: 200, j: { page: r.page, live: this.pending().filter((e) => e.page === r.page).map((e) => { const { by, why, ...o } = this.out(e); return o; }) } }; }
-      const answer = words(b.answer, 500, 'answer', true), who = words(b.who, 40, 'who'), marks = (Array.isArray(b.marks) ? b.marks : []).map((m) => { const a = parseAid(m?.aid); if (!a || (a.k === 'yaml' ? !deptOfFile(a.file, a.path) : a.page !== r.page)) bad('aid'); return { aid: m.aid, text: words(m.text, 500, 'text', true) }; });
+      const answer = words(b.answer, 500, 'answer', true), who = words(b.who, 40, 'who'), marks = (Array.isArray(b.marks) ? b.marks : []).map((m) => { const a = where(m?.aid); if (!a || (a.k === 'yaml' ? !deptOfFile(a.file, a.path) : a.page !== r.page)) bad('aid'); return { aid: m.aid, text: words(m.text, 500, 'text', true) }; });
       if (marks.length > 20) bad('marks', 'many', { max: 20 }); if (!answer && !marks.length) bad('answer', 'empty');
       if (!this.allow('look:' + ip, 20, 3600000) || this.one('SELECT COUNT(*) n FROM answers WHERE f=?', f).n >= 200) no(429, 'slow');
       this.sql.exec('INSERT INTO answers (at,f,who,answer,marks) VALUES (?,?,?,?,?)', iso(), f, who, answer, S(marks)); this.tell('friend', r.page); return { s: 200, j: { ok: true } };
@@ -521,7 +527,7 @@ export class Studio extends DurableObject {
     const p = ws.deserializeAttachment(); if (typeof raw !== 'string' || raw.length > 8000) return ws.close(1009, 'big'); if (!p || !this.allow('ws:' + p.id, 400)) return ws.close(1008, 'slow');
     let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
     if (m.k === 'bye') return this.gone(ws); if (m.k !== 'at' && m.k !== 'typing') return;
-    const page = m.page ?? p.page, aid = parseAid(m.aid) ? m.aid : ''; if (typeof page !== 'string' || !this.sees(p.dept, page)) return;
+    const page = m.page ?? p.page, aid = where(m.aid) ? m.aid : ''; if (typeof page !== 'string' || !this.sees(p.dept, page)) return;
     const moved = page !== p.page, o = { k: m.k, id: p.id, name: p.name, page, aid }; if (moved || aid !== p.aid) ws.serializeAttachment({ ...p, page, aid });
     if (m.k === 'at') { const r = (n) => (typeof n === 'number' && n >= 0 && n <= 1 ? Math.round(n * 1000) / 1000 : 0); o.x = r(m.x); o.y = r(m.y); } else if (m.text !== undefined && this.sharing(p.id, page)) o.text = tidy(m.text, true).slice(0, 4000); // كلام المسودة ما يطلع إلا لو «سوا» شغّال
     this.send(this.peers(ws, (q) => q.id !== p.id && this.sees(q.dept, page) && (moved || q.page === page || m.k === 'typing')), o); // تغيير الصفحة يوصل القسم كله، والمؤشر لأهل الصفحة بس
@@ -568,6 +574,8 @@ export class Studio extends DurableObject {
     const ids = new Set(this.all("UPDATE edits SET state='going' WHERE job=? AND state='queue' RETURNING batch", job.id).map((r) => r.batch)); if (!ids.size) { this.sql.exec('DELETE FROM jobs WHERE id=?', job.id); return this.claim(); }
     this.settle(ids); this.tell('going'); return job;
   }
+  /** شكل التعديل في الدفعة: صورة was مسار مو رقم، وإنجليزي قوقل داخل now */
+  wire(e) { const { by, when, why, ...o } = this.out(e); if (o.t === 'image' && o.was?.img) o.was = imgRef(o.was) + '.jpg'; if (o.t === 'seo' && o.now && o.en) o.now = { ...o.now, en: o.en }; return o; }
   async dispatch(job) {
     const edits = this.all("SELECT * FROM edits WHERE job=? AND state='going' ORDER BY pub", job.id), images = {};
     for (const id of new Set(edits.flatMap((e) => pics(e.now)))) {
@@ -576,7 +584,7 @@ export class Studio extends DurableObject {
       images[id] = { blob: p.sha, type: p.type };
     }
     // بلا أسماء الفريق ولا أرقامهم: المستودع عام
-    const body = { v: 1, batch: job.id, dept: job.dept, at: iso(), edits: edits.map((e) => { const { by, when, why, ...o } = this.out(e); return o; }), images };
+    const body = { v: 1, batch: job.id, dept: job.dept, at: iso(), edits: edits.map((e) => this.wire(e)), images };
     const blob = (await this.gh('POST', 'git/blobs', { content: S(body), encoding: 'utf-8' })).j?.sha; if (!blob) throw new Later(this.cfg.tick);
     const r = await this.gh('POST', 'dispatches', { event_type: 'studio', client_payload: { batch: job.id, blob } }); if (r.s !== 204 && r.s !== 200) throw new Later(this.cfg.tick * 3);
     this.sql.exec('UPDATE jobs SET sent=? WHERE id=?', Date.now(), job.id);
@@ -584,8 +592,9 @@ export class Studio extends DurableObject {
   async result(job) {
     const ok = await this.gh('GET', 'git/ref/tags/studio/' + job.id), sha1 = ok.s === 200 && ok.j?.object?.sha;
     if (sha1) {
-      const text = (await this.gh('GET', 'git/commits/' + sha1)).j?.message ?? '', up = await this.gh('PATCH', 'git/refs/heads/main', { sha: sha1, force: false });
-      if (up.s === 200) this.landed(job, text.match(/^skipped:(.*)$/m)?.[1].match(/e[0-9a-f]{16}/g) ?? []);
+      const text = (await this.gh('GET', 'git/commits/' + sha1)).j?.message ?? '', left = new Map([...(text.match(/^skipped:(.*)$/m)?.[1] ?? '').matchAll(/(e[0-9a-f]{16})(?:=(\w+))?/g)].map((m) => [m[1], m[2] ?? 'changed']));
+      const none = this.all("SELECT id FROM edits WHERE job=? AND state='going'", job.id).every((e) => left.has(e.id)), up = none ? { s: 200 } : await this.gh('PATCH', 'git/refs/heads/main', { sha: sha1, force: false }); // كله متروك: ما فيه شي يتقدم له main
+      if (up.s === 200) this.landed(job, left);
       else if (!/fast.?forward/i.test(up.j?.message ?? '')) { await this.gh('DELETE', 'git/refs/tags/studio/' + job.id).catch(() => {}); throw new KeyBad('main'); } // المفتاح يقرأ وما يقدّم main
       else if (job.tries >= 3) this.failed(job, 'الموقع كان يتغير كثير وقت الإرسال. انشرها مرة ثانية.');
       else { this.sql.exec("UPDATE edits SET state='queue' WHERE job=?", job.id); this.sql.exec("UPDATE jobs SET state='queue', sent=0, tries=tries+1 WHERE id=?", job.id); } // main تقدّم: نعيد على الجديد
@@ -595,9 +604,10 @@ export class Studio extends DurableObject {
     if (sha2) { const why = tidy((await this.gh('GET', 'git/commits/' + sha2)).j?.message ?? '', true).slice(0, 1500); this.failed(job, why || 'الفحص ما مشّاها.', true); return void (await this.gh('DELETE', 'git/refs/tags/studio-fail/' + job.id).catch(() => {})); }
     if (Date.now() - job.sent > this.cfg.wait) this.failed(job, 'ما وصل رد من الفحص. انشرها مرة ثانية.');
   }
-  landed(job, skipped) {
-    const list = this.all("SELECT * FROM edits WHERE job=? AND state='going'", job.id), back = list.filter((e) => skipped.includes(e.id)), ids = new Set(list.map((e) => e.batch));
-    this.sendBack(back, 'المكان تغيّر في الموقع قبل ما يوصل تعديلك. شوف الجديد وعدّل عليه.'); this.sql.exec("UPDATE edits SET state='out' WHERE job=? AND state='going'", job.id); this.sql.exec("UPDATE jobs SET state='out', sent=? WHERE id=?", Date.now(), job.id); this.settle(ids); this.tell('out');
+  /** left: اللي ما انطبق ← سببه */
+  landed(job, left) {
+    const list = this.all("SELECT * FROM edits WHERE job=? AND state='going'", job.id), ids = new Set(list.map((e) => e.batch));
+    for (const e of list) if (left.has(e.id)) this.sendBack([e], LEFT[left.get(e.id)] ?? 'هالتعديل ما يركب على شروط الصفحة. عدّله وانشره مرة ثانية.'); this.sql.exec("UPDATE edits SET state='out' WHERE job=? AND state='going'", job.id); this.sql.exec("UPDATE jobs SET state='out', sent=? WHERE id=?", Date.now(), job.id); this.settle(ids); this.tell('out');
   }
   /** طاح البناء: نقسمها نصين ونعيد، فالتعديل الغلط ما يوقف شغل غيره. 14 محاولة بالكثير لكل دفعة */
   failed(job, why, split) {
