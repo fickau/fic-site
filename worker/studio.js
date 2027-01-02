@@ -7,7 +7,7 @@
 // شكل كل طلب ورد مكتوب عند كل نقطة ($اسمها) في كلاس Studio.
 import { DurableObject } from 'cloudflare:workers';
 import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/studio-depts.js';
-import { norm, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
+import { norm, words as letters, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
 
 const REPO = 'fickau/fic-site';
 const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./#[\]-]{1,140}$/;
@@ -44,6 +44,8 @@ const imgRef = (v) => (v?.img ? 'images/studio/' + v.img : srcKey(typeof v === '
 const sorted = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
 /** نفس القيمة؟ الكلام بلا فرق مسافات وكشيدة، والصورة باسمها */
 const same = (t, a, b) => (t === 'image' ? imgRef(a) === imgRef(b) : t === 'size' ? (a ?? 1) === (b ?? 1) : typeof a === 'string' && typeof b === 'string' ? norm(a) === norm(b) : S(sorted(a)) === S(sorted(b)));
+/** ما تغيّر ولا حرف؟ same للتعارض بس: «1448ه» و«1448هـ» عنده واحد */
+const exact = (t, a, b) => (typeof a === 'string' && typeof b === 'string' && t !== 'image' ? letters(a) === letters(b) : same(t, a, b));
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
@@ -147,17 +149,18 @@ export class Studio extends DurableObject {
     if (t === 'pos' && a.k === 'yaml') loc.src = srcKey(words(at.src, 300, 'at')) || bad('at', 'empty');
     if (t === 'move') loc = a.k === 'page' || at.blocks ? { blocks: true } : { cards: a.block };
     if (t === 'size') loc = key ? { cards: a.block, key } : bad('at', 'empty'); // المقاس للبطاقة بس
-    if (t === 'add') { loc = { after: a.block ?? (BLOCK.test(at.after ?? '') ? at.after : 'head'), id: x.id }; was = null; }
+    const first = EID.test(at.id ?? '') && at.id !== x.id ? at.id : x.id; // تعديل على شي انضاف قبل: رقمه الأول يبقى، فينحط مكانه
+    if (t === 'add') { loc = { after: a.block ?? (BLOCK.test(at.after ?? '') ? at.after : 'head'), id: first }; was = null; }
     if (t === 'item') {
       const k = ['off', 'on'].find((v) => CARD.test(now?.[v] ?? '')); if (k) { now = { [k]: now[k] }; was = { [k === 'off' ? 'on' : 'off']: now[k] }; }
-      loc = { cards: a.block, ...(k ? { key: now[k] } : { id: x.id }) }; if (!k) was = null;
+      loc = { cards: a.block, ...(k ? { key: now[k] } : { id: first }) }; if (!k) was = null;
     }
     if (S(was).length > 15000) bad('was', 'long');
     if (t !== 'text' && t !== 'field' && typeof was === 'string') was = tidy(was);
     if (t === 'image' && a.k === 'yaml' && typeof was === 'string') { const v = this.map?.fields?.[a.file]?.find((q) => q.path === a.path)?.value; if (v && srcKey(v) === srcKey(was)) was = v; } // المسار الكامل، عشان يقدر يرجع له
     const e = { id: x.id, page: x.page, block, t, aid: x.aid, loc, was, now: this.value(me, t, a, loc, now, x.page), en: null };
     if (x.en !== undefined && x.en !== null && x.en !== '') e.en = t === 'seo' ? { title: words(x.en.title, 120, 'en'), desc: words(x.en.desc, 300, 'en') } : words(x.en, 6000, 'en', true);
-    e.slot = (a.k === 'yaml' && t !== 'pos' ? 'v' : t) + '|' + (t === 'move' && loc.blocks ? 'p:' + x.page : x.aid) + '|' + (loc.key ?? (MANY.includes(t) ? x.id : ''));
+    e.slot = (a.k === 'yaml' && t !== 'pos' ? 'v' : t) + '|' + (t === 'move' && loc.blocks ? 'p:' + x.page : x.aid) + '|' + (loc.key ?? (MANY.includes(t) ? first : ''));
     return e;
   }
   /** القيمة الجديدة نظيفة، أو رفض. null = رجّعها لأصلها (للي محفوظ في pages.json بس) */
@@ -263,7 +266,11 @@ export class Studio extends DurableObject {
     const e = this.clean(me, edit), hold = e.now?.kind === 'hold'; this.check(me, e); const c = this.clash(e); if (c) no(409, 'conflict', c);
     const old = this.one('SELECT by, state FROM edits WHERE id=?', e.id); if (old && !((old.by === me.id || hold) && ['draft', 'hold'].includes(old.state))) bad('id', 'used');
     this.sql.exec("DELETE FROM edits WHERE slot=? AND by=? AND state='draft'", e.slot, me.id);
-    if (!MANY.includes(e.t) && !e.en && same(e.t, e.was, e.now)) { this.shared(me, e.page); return { ok: true, gone: true }; }
+    if (MANY.includes(e.t) && e.loc.id && e.loc.id !== e.id) { // بند أو قسم انضاف قبل: القديم لازم يكون نزل، أو ينتظر القائد من نفس العضو
+      const l = this.one(`SELECT now FROM edits WHERE slot=? AND page=? AND state IN ${PUT} ORDER BY pub DESC LIMIT 1`, e.slot, e.page), w = this.one("SELECT id, batch FROM edits WHERE slot=? AND by=? AND state='wait'", e.slot, me.id);
+      if (!l && !w) bad('at', 'none'); if (l) e.was = J(l.now); else if (e.now === null) { this.drop(w); this.tell('publish', e.page, me); return { ok: true, gone: true }; }
+    }
+    if (!MANY.includes(e.t) && !e.en && exact(e.t, e.was, e.now)) { this.shared(me, e.page); return { ok: true, gone: true }; }
     if (!old && this.one("SELECT COUNT(*) n FROM edits WHERE by=? AND state='draft'", me.id).n >= 400) no(413, 'full');
     this.save(me, e, hold ? 'hold' : 'draft'); if (hold) this.tell('hold', e.page, me); else this.shared(me, e.page);
     return { ok: true, edit: this.out(this.one('SELECT * FROM edits WHERE id=?', e.id)) };
@@ -340,7 +347,7 @@ export class Studio extends DurableObject {
     else {
       this.need(me, page); const from = /^b[0-9a-f]{16}$/.test(upto) ? this.one(`SELECT MAX(pub) n FROM edits WHERE batch=? AND state IN ${PUT}`, upto).n : upto === '' ? 0 : isNaN(new Date(upto ?? NaN)) ? null : this.one(`SELECT COALESCE(MAX(pub),0) n FROM edits WHERE pubAt<=? AND state IN ${PUT}`, iso(new Date(upto))).n;
       if (from === null) bad('upto'); const by = new Map(); for (const e of this.all(`SELECT * FROM edits WHERE page=? AND t!='makers' AND pub>? AND state IN ${PUT} ORDER BY pub`, page, from)) by.set(e.slot, [...(by.get(e.slot) ?? []), e]);
-      for (const rows of by.values()) if (!same(rows[0].t, J(rows[0].was), J(rows.at(-1).now))) plan.push({ top: rows.at(-1), to: rows[0].was, rows });
+      for (const rows of by.values()) if (!exact(rows[0].t, J(rows[0].was), J(rows.at(-1).now))) plan.push({ top: rows.at(-1), to: rows[0].was, rows });
     }
     if (!plan.length && !skipped.length) no(404, 'none');
     const out = [], cancel = [];
@@ -356,8 +363,11 @@ export class Studio extends DurableObject {
       return { ok: true, batches: [...new Set(out.map((e) => e.page))].map((p) => this.push(me, p, out.filter((e) => e.page === p))), undone: cancel.length, skipped };
     });
   }
-  /** GET history?page= → [{batch,by,at,n,state}] الأحدث أول */
-  $history(me, { page }) { this.need(me, page); return this.all(`SELECT e.batch, e.by, MAX(e.pubAt) at, COUNT(*) n, b.state FROM edits e JOIN batches b ON b.id=e.batch WHERE e.page=? AND e.t!='makers' AND e.state IN ${PUT} GROUP BY e.batch ORDER BY MAX(e.pub) DESC LIMIT 200`, page); }
+  /** GET history?page= → [{batch,by,at,n,state,edits}] الأحدث أول، وedits وش تغيّر في كل دفعة */
+  $history(me, { page }) {
+    this.need(me, page); return this.all(`SELECT e.batch, e.by, MAX(e.pubAt) at, COUNT(*) n, b.state FROM edits e JOIN batches b ON b.id=e.batch WHERE e.page=? AND e.t!='makers' AND e.state IN ${PUT} GROUP BY e.batch ORDER BY MAX(e.pub) DESC LIMIT 100`, page)
+      .map((r) => ({ ...r, edits: this.all(`SELECT * FROM edits WHERE batch=? AND page=? AND t!='makers' AND state IN ${PUT} ORDER BY pub`, r.batch, page).map((e) => this.out(e)) }));
+  }
 
   // ——— أول ما يفتح ———
   /** GET open → كل اللي تحتاجه الصفحة */
@@ -371,7 +381,7 @@ export class Studio extends DurableObject {
     const notes = this.all('SELECT * FROM notes WHERE re IS NULL AND (done=0 OR at>?) ORDER BY at', iso(Date.now() - 30 * DAY)).filter((n) => sees(n.page)), replies = this.all('SELECT * FROM notes WHERE re IS NOT NULL ORDER BY at');
     const answers = this.all('SELECT * FROM answers ORDER BY at');
     return {
-      me: { id: me.id, name: me.name, role: me.role, dept: me.dept }, dept: me.dept, demo: !!this.demo, canPublish: this.canPublish, ...(all && { key: this.demo || this.canPublish ? 'ok' : this.env.STUDIO_GH ? 'old' : 'none' }),
+      me: { id: me.id, name: me.name, role: me.role, dept: me.dept }, dept: me.dept, demo: !!this.demo, canPublish: this.canPublish, ...(me.role === 'owner' && { unsent: this.all("SELECT page, by, COUNT(*) n FROM edits WHERE state='draft' GROUP BY page, by ORDER BY page") }), ...(all && { key: this.demo || this.canPublish ? 'ok' : this.env.STUDIO_GH ? 'old' : 'none' }),
       members: this.all('SELECT id, name, role, dept, key IS NOT NULL live FROM members ORDER BY at').filter((m) => all || m.dept === me.dept || m.dept === 'all').map(({ live, ...m }) => ({ ...m, on: !!live })),
       rule: this.rule(me.dept), ...(all && { rules: Object.fromEntries(Object.keys(DEPTS).filter((d) => d !== 'all').map((d) => [d, this.rule(d)])) }), frozen: J(this.meta('frozen')) ?? false,
       pages: Object.fromEntries(names.filter((p) => sees(p)).map((p) => { const i = info.get(p); return [p, { state: i?.doneAt ? 'done' : busy.has(p) ? 'work' : 'new', q: i?.q ?? '', doneBy: i?.doneBy ?? null, doneAt: i?.doneAt ?? null, makers: J(i?.makers)?.map((m) => ({ id: m, name: nameOf.get(m) })) ?? [] }]; })),
@@ -473,11 +483,16 @@ export class Studio extends DurableObject {
   // ——— رابط الصديق ———
   /** POST friend {page} → {f}. الرابط /look#f=<f>، وينتهي بعد 14 يوم */
   $friend(me, { page }) { this.need(me, page); if (page === '*') bad('page'); if (this.one('SELECT COUNT(*) n FROM friends WHERE page=? AND at>?', page, iso(Date.now() - 14 * DAY)).n >= 50) no(413, 'full'); const f = (this.demo ? 'x' : '') + hex(16); this.sql.exec('INSERT INTO friends VALUES (?,?,?,?)', f, iso(), me.id, page); return { ok: true, f }; }
-  /** GET look?f= → {page, live}. POST look {f,answer,who,marks:[{aid,text}]} → {ok}. بلا رمز، فما يطلع منه غير اسم الصفحة والمنشور عليها */
+  /** GET look?f= → {page, live, mine}. POST look {f,answer,who,marks:[{aid,text}]} → {ok}. بلا رمز، فما يطلع منه غير اسم الصفحة والمنشور عليها */
   async look(demo, ip, f, b) {
     try {
       this.kind(demo); const r = this.one('SELECT * FROM friends WHERE f=? AND at>?', f, iso(Date.now() - 14 * DAY)); if (!r) no(this.allow('bad:' + ip, 30) ? 404 : 429, 'none');
-      if (!b) { if (!this.allow('see:' + ip, 120)) no(429, 'slow'); return { s: 200, j: { page: r.page, live: this.pending().filter((e) => e.page === r.page).map((e) => { const { by, why, ...o } = this.out(e); return o; }) } }; }
+      if (!b) {
+        if (!this.allow('see:' + ip, 120)) no(429, 'slow');
+        // الصديق يشوف مثل ما يشوف صاحب الرابط الحين: المنشور، ثم اللي أرسله لقائده، ثم مسوداته. لهالصفحة بس، وبلا اسم ولا وقت. ولو رابط صاحبه توقف ما يطلع إلا المنشور
+        const own = this.one('SELECT 1 x FROM members WHERE id=? AND key IS NOT NULL', r.by) ? this.all("SELECT * FROM edits WHERE by=? AND page=? AND state IN ('wait','draft') AND t!='makers' ORDER BY state='draft', at, rowid", r.by, r.page) : [], bare = (e) => { const { id, page, block, t, aid, at, was, now } = this.out(e); return { id, page, block, t, aid, at, was, now }; };
+        return { s: 200, j: { page: r.page, live: this.pending().filter((e) => e.page === r.page && e.t !== 'makers').map(bare), mine: own.map(bare) } };
+      }
       const answer = words(b.answer, 500, 'answer', true), who = words(b.who, 40, 'who'), marks = (Array.isArray(b.marks) ? b.marks : []).map((m) => { const a = where(m?.aid); if (!a || (a.k === 'yaml' ? !deptOfFile(a.file, a.path) : a.page !== r.page)) bad('aid'); return { aid: m.aid, text: words(m.text, 500, 'text', true) }; });
       if (marks.length > 20) bad('marks', 'many', { max: 20 }); if (!answer && !marks.length) bad('answer', 'empty');
       if (!this.allow('look:' + ip, 20, 3600000) || this.one('SELECT COUNT(*) n FROM answers WHERE f=?', f).n >= 200) no(429, 'slow');

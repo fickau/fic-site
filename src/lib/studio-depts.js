@@ -1,10 +1,10 @@
 // أقسام النادي وصفحات كل قسم. يقرأها الخادم (worker/studio.js) وصفحة الشغل والسكربتات، فالصلاحية مكتوبة في مكان واحد.
 // pages: أسماء الصفحات بلا .html (index للرئيسية). under: كل ما تحت المجلد. files: مجلدات المحتوى في src/content.
-// الألبومات و«بدون رتوش» والصور (الميديا) عند الموارد البشرية (عبدالرحمن، 2 يناير 2027).
+// الألبومات و«بدون رتوش» والصور عند الأنشطة والفعاليات، مع البراء (الاجتماع 31 ديسمبر، وعبدالرحمن 2 يناير 2027).
 // all: عبدالرحمن وربى، لهم كل الصفحات، ومعها الصفحات التي ما لها قسم.
 export const DEPTS = {
-  events: { name: 'الأنشطة والفعاليات', pages: ['events', 'news'], under: ['events/'], files: ['events/', 'news/', 'programs/'] },
-  hr: { name: 'الموارد البشرية', pages: ['about', 'story', 'team', 'membership', 'albums', 'behind'], under: [], files: ['about/', 'team/', 'members/', 'membership/', 'honors/', 'photos/'] },
+  events: { name: 'الأنشطة والفعاليات', pages: ['events', 'news', 'albums', 'behind'], under: ['events/'], files: ['events/', 'news/', 'photos/', 'programs/'] },
+  hr: { name: 'الموارد البشرية', pages: ['about', 'story', 'team', 'membership'], under: [], files: ['about/', 'team/', 'members/', 'membership/', 'honors/'] },
   research: { name: 'الأبحاث', pages: ['knowledge', 'newsletter'], under: ['knowledge/', 'newsletter/'], files: ['articles/', 'newsletter/'] },
   pr: { name: 'العلاقات العامة', pages: ['contact', 'experts', 'alumni'], under: [], files: ['boards/', 'partners/'] },
   all: { name: 'الموقع كامل', pages: ['index', 'quiz'], under: [], files: ['site/', 'announcements/', 'record/', 'quiz/', 'quotes/'] },

@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { isDeepStrictEqual as eq } from 'node:util';
 import { parse, parseDocument, stringify, Document, Scalar, isMap, isSeq, isScalar } from 'yaml';
 import sharp from 'sharp';
-import { norm, hash, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
+import { norm, words, unstretch, hash, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
 import { DEPTS, canPage, canFile, deptOfPage } from '../src/lib/studio-depts.js';
 import { enKey, enBack, enFits, normEn, AR } from '../src/lib/en-key.js';
 import { CONTENT, PAGES_JSON, loadContent, readPages, FIXED, isImage, schemas, limits, limitKey, sitePages } from './studio-lib.mjs';
@@ -149,7 +149,7 @@ export async function apply(batch, imgDir) {
       if (typeof first !== 'string' || key(first) !== a.h) no('changed'); const cur = had?.now ?? first; if (norm(cur) !== norm(e.was)) no('changed');
       const now = link ? url(e.now) : line(e.now, 3000); if (!now) no('empty'); if (/^t:[^:]+:leader:/.test(e.aid)) no('perm');
       if (!link) english(cur, now, e.en);
-      if (norm(now) === norm(first)) { if (i >= 0) list.splice(i, 1); } else { const t = { block: a.block, was: link ? first : norm(first), ...(a.n && { n: a.n }), now }; if (i >= 0) list[i] = t; else list.push(t); }
+      if (words(now) === words(first) || (a.block === 'head' && words(now) === unstretch(first))) { if (i >= 0) list.splice(i, 1); } else { const t = { block: a.block, was: link ? first : norm(first), ...(a.n && { n: a.n }), now }; if (i >= 0) list[i] = t; else list.push(t); }
       return;
     }
     if (e.t === 'image') { if (a.k !== 'image' || /^brand\//.test(a.src)) no('aid'); const list = (p.images ??= []), i = list.findIndex((t) => t.src === a.src); if (e.now === null || (typeof e.now === 'string' && srcKey(e.now) === a.src)) { if (i >= 0) list.splice(i, 1); return; } const cur = i >= 0 ? srcKey(list[i].now) : a.src; if (typeof e.was === 'string' && srcKey(e.was) !== cur) no('changed'); const g = await picture(e.now), t = { src: a.src, now: g.path, ...(g.alt !== undefined && { alt: g.alt }) }; if (i >= 0) list[i] = t; else list.push(t); return; }
@@ -175,7 +175,8 @@ export async function apply(batch, imgDir) {
       }, items = (P._items ??= {});
       if (e.now === null) { const m = own(items, e.at?.id); if (!m) no('changed'); off(m, true); delete items[e.at.id]; return; } // بند انضاف ثم تراجع عنه صاحبه: ينخفي، فأرقام البنود بعده ما تتغيّر
       if (e.now?.off) return off(keysOk([e.now.off])[0], true); if (e.now?.on) return off(keysOk([e.now.on])[0], false);
-      if (!e.now?.add || typeof e.now.add !== 'object') no('item'); items[e.id] = await grow(e, page, b); return;
+      if (!e.now?.add || typeof e.now.add !== 'object') no('item'); const first = e.at?.id ?? e.id, was = own(items, first); if (!/^e[0-9a-f]{16}$/.test(first)) no('id');
+      if (was) off(was, true); items[first] = await grow(e, page, b); return; // عدّل بند انضاف قبل: القديم ينخفي والجديد مكانه
     }
     if (e.t === 'seo') { if (e.now === null) { delete p.title; delete p.desc; return; } for (const [k, [lo, hi]] of Object.entries(L2)) if (e.now[k] !== undefined) { const v = line(e.now[k] ?? '', 400); if (!v) { delete p[k]; continue; } if (v.length < lo || v.length > hi) no('long'); english(e.was?.[k], v, e.now.en?.[k]); p[k] = v; } return; }
     if (e.t === 'makers') { if (!Array.isArray(e.now) || e.now.length > 40) no('makers'); p.makers = e.now.map((n) => line(n, 60)).filter(Boolean); return; }

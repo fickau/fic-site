@@ -1,8 +1,15 @@
 // الشغل داخل مستند الصفحة نفسها: يعطي كل كلمة وصورة عنوانها الثابت (من studio-map.json)، ويرسم القيم الجديدة فوقها ويرجّعها.
-import { norm, srcKey } from '../../lib/studio-aid.js';
+import { norm, words, unstretch, srcKey } from '../../lib/studio-aid.js';
 import { indexPage, textOf as walkText } from '../../lib/studio-walk.js';
 
 const DOM = { kids: (n) => [...n.childNodes].filter((k) => k.nodeType === 1 || k.nodeType === 3), text: (n) => (n.nodeType === 3 ? n.data : null), tag: (n) => n.localName ?? '', attr: (n, k) => n.getAttribute?.(k) ?? null, up: (n) => n.parentElement };
+// الكلام المحفوظ بحروفه: من الملف نفسه لو له ملف، وإلا من الصفحة. norm للمقارنة بس، فـ«1448هـ» تبقى مثل ما هي
+const raws = new WeakMap();
+function letters(u, text, map) {
+  if (!raws.has(map)) raws.set(map, new Map((map.strings ?? []).map(([f, p, v]) => [`y:${f}#${p}`, String(v)])));
+  const [a, n] = u.aid.split('~'), v = raws.get(map).get(a), raw = v === undefined ? null : words(n === undefined ? v : (v.split(/\n+/).filter((x) => x.trim())[n] ?? '').replace(/^## /, ''));
+  return raw !== null && norm(raw) === norm(text) ? raw : u.head ? unstretch(text) : words(text);
+}
 /** index(doc, page, map) ← { units, links, byAid, of, at, label }. لازم ينادى قبل أي رسم فوق الصفحة. الربط نفسه في src/lib/studio-walk.js */
 export function index(doc, page, map) {
   const byAid = new Map(), of = new WeakMap(), at = new WeakMap(), units = [], links = [], labels = new Map((map?.pages?.[page]?.blocks ?? []).map((b) => [b.k, b.label]));
@@ -11,10 +18,10 @@ export function index(doc, page, map) {
     const u = { ...x, block: x.el.closest('[data-sb]')?.dataset.sb ?? '' };
     if (u.kind === 'link') { u.base = u.value ?? u.el.getAttribute('href'); u.href = u.el.getAttribute('href'); u.text = norm(walkText(u.el, DOM)); links.push(u); put(byAid, 'link|' + u.aid, u); continue; }
     if (u.kind === 'image') { u.key = srcKey(u.el.getAttribute('src')); u.base = u.key; u.attrs = ['src', 'srcset', 'sizes', 'alt', 'style'].map((k) => [k, u.el.getAttribute(k)]); u.sources = [...(u.el.closest('picture')?.querySelectorAll('source') ?? [])].map((s) => [s, s.getAttribute('srcset')]); }
-    else if (u.attr) { u.base = norm(u.el.getAttribute(u.attr)); u.raw = u.el.getAttribute(u.attr); u.node = null; } // مجسم العضو: اسمه في خاصية
+    else if (u.attr) { u.base = letters(u, u.el.getAttribute(u.attr), map); u.raw = u.el.getAttribute(u.attr); u.node = null; } // مجسم العضو: اسمه في خاصية
     else {
       const el = u.node.nodeType === 1; u.h1 = !!u.head && u.node.hasAttribute('aria-label');
-      u.base = u.h1 ? u.el.getAttribute('aria-label') : norm(el ? walkText(u.node, DOM) : u.node.data); u.raw = el ? null : u.node.data;
+      u.base = letters(u, u.h1 ? u.el.getAttribute('aria-label') : el ? walkText(u.node, DOM) : u.node.data, map); u.raw = el ? null : u.node.data;
       if (u.h1) { u.kids = [...u.el.childNodes].map((c) => [c, c.textContent]); u.crumb = doc.querySelector('.crumbs .here'); } else { u.kids = el ? [...u.node.childNodes] : null; u.label = labelled(u.el, u.base); }
       if (el) u.node = null;
     }
@@ -34,7 +41,8 @@ export function showText(u, v) {
 /** now: { img: '<id>', alt } صورة مرفوعة، أو مسار صورة من الموقع */
 export function showImage(u, now) {
   u.el.removeAttribute('srcset'); u.el.removeAttribute('sizes'); u.sources.forEach(([s]) => s.removeAttribute('srcset'));
-  u.el.src = now?.img ? '/api/studio/image/' + now.img : '/' + String(now?.src ?? now).replace(/^\/+/, ''); if (now?.alt !== undefined) u.el.alt = now.alt;
+  u.el.src = now?.url ?? (now?.img ? '/api/studio/image/' + now.img : '/' + String(now?.src ?? now).replace(/^\/+/, '')); if (now?.alt !== undefined) u.el.alt = now.alt;
+  if (now?.pos) showPos(u, now.pos, u.el.ownerDocument.defaultView);
 }
 export function showPos(u, p, win) { const s = win.innerWidth <= 720; u.el.style.objectPosition = `${s ? p.mx : p.x}% ${s ? p.my : p.y}%`; }
 export function showLink(u, href) { u.el.setAttribute('href', /^[a-z]+:|^#|^\//i.test(href) ? href : '/' + (href === 'index' ? '' : href)); }
