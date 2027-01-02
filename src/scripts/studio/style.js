@@ -210,7 +210,7 @@ function troubles(v) {
 }
 /** نفس تنبيه اللوح لشكل جاء بالكتابة، قبل «خذه»: [«ما ينقرا على هالخلفية.»، …] */
 export function looksBad(x) {
-  if (!x.el?.isConnected || !KEYS[kindOf(x.aid)]) return []; const old = pane, held = tmp; try { const t = target(x), v = merge(styleOf(x.aid, x.page), x.now) ?? {}; pane = { ...t, base: null }; pane.base = origin(pane); hold({ aid: x.aid, now: v }); return troubles(v).map((y) => y.text); } catch { return []; } finally { pane = old; hold(held); repaint(); }
+  if (!x.el?.isConnected || !KEYS[kindOf(x.aid)]) return []; const old = pane, held = tmp; try { const t = target(x), v = merge(styleOf(x.aid, x.page), x.now) ?? {}; pane = { ...t, base: null }; pane.base = origin(pane); hold({ aid: x.aid, now: v }); repaint(); /* الصغير ينقاس من الصفحة نفسها */ return troubles(v).map((y) => y.text); } catch { return []; } finally { pane = old; hold(held); repaint(); }
 }
 function warn(v) {
   const t = troubles(v)[0], n = pane.box.querySelector('.st-fmt-n'), key = t ? t.k + t.label : ''; if (n.dataset.k === key) return; n.dataset.k = key; n.hidden = !t;
