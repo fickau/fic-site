@@ -1,7 +1,7 @@
 // «الشكل» و«مكانه» و«شيله»: لون الكلام وخطه وحجمه، ولون الزر، ولون خلفية الشريحة، وتعتيم الصورة، ونقل أي شي فوق أو تحت أو شيله.
 // لوح صغير جنب المكان (تحته على الجوال) وما يغطيه، وكل شي يتغيّر قدامه وهو يحرّك. الرسم نفسه في wear.js، والقيم وأسماؤها في src/lib/studio-style.js.
 import { S, h, icon, on, emit, keep, addButton, draft, undraft, selected, deselect, currentLayer, backable, wide, calm, newId, toast, sheet, show, valueFor, cut, asBlock } from './core.js';
-import { KEYS, COLORS, FONTS, WEIGHTS, ALIGNS, SIZES, SHRINK as PICS, RANGES, kindOf, merge, hexOf, contrast, readable, darkFor, baseOf, reorder } from '../../lib/studio-style.js';
+import { KEYS, COLORS, FONTS, WEIGHTS, ALIGNS, SIZES, SHRINK, GROW, RANGES, kindOf, merge, hexOf, contrast, readable, darkFor, baseOf, reorder } from '../../lib/studio-style.js';
 import { DOM } from './page.js';
 import { start as wearOn, tmp, hold, under, mine, styleOf, pieceFor, movesIn, repaint, dropped } from './wear.js';
 import { finish } from './edit.js';
@@ -112,7 +112,7 @@ function swatches(key) {
 }
 const pick = (k, v) => set({ [k]: v === pane.base[k] ? null : v });
 const seg = (label, list, k) => group(label, 'st-seg', list.map(([v, name, path, style]) => h('button', { type: 'button', [`data-${k}`]: v, style, onclick: () => pick(k, v) }, path ? icon(path) : '', h('span', { text: name }))));
-const steps = () => { const l = [0, ...Object.keys(pane.kind === 'image' ? PICS : SIZES).map(Number)].sort((a, b) => a - b); return { l, bump: (d) => { const v = l[l.indexOf(full().s ?? 0) + d]; if (v !== undefined) set({ s: v || null }); } }; };
+const steps = () => { const l = [0, ...Object.keys(pane.kind === 'image' ? { ...SHRINK, ...GROW } : SIZES).map(Number)].sort((a, b) => a - b); return { l, bump: (d) => { const v = l[l.indexOf(full().s ?? 0) + d]; if (v !== undefined) set({ s: v || null }); } }; };
 const sizeBox = () => { const { bump } = steps(); return h('div', { class: 'st-size', role: 'group', 'aria-label': 'الحجم' }, h('button', { type: 'button', 'data-s': '-', 'aria-label': 'أصغر', onclick: () => bump(-1) }, icon('M5 12h14')), h('output', { class: 'st-size-v' }), h('button', { type: 'button', 'data-s': '+', 'aria-label': 'أكبر', onclick: () => bump(1) }, icon('plus')), h('p', { class: 'st-size-w' })); };
 function fonts() {
   const word = pane.el.textContent.replace(/\s+/g, ' ').trim(), [a = '', b = ''] = word.split(' '), taste = (a + ' ' + b).length > 13 ? a.slice(0, 12) : `${a} ${b}`.trim(), latin = word.match(/[A-Za-z0-9][\w.-]*/)?.[0];
