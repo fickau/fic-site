@@ -43,13 +43,13 @@ function build() {
   items.forEach((it, i) => { if (strip.children[i] !== it.li) strip.insertBefore(it.li, strip.children[i] ?? null); }); app().classList.toggle('sl', items.length > 0); const fresh = had && items.find((x) => x.el.dataset.add && !old0.has(x.k) && newOf(x.el)?.now?.kind !== 'hold'); tell(); follow(); layout();
   if (fresh && !selected()) setTimeout(() => { if (fresh.el.isConnected && !selected()) select(asBlock(fresh.el)); }, 150); // الشريحة الجديدة هي المختارة، مثل بوربوينت
 }
-/** الأرقام والعلامات الصغيرة: قفل، ونقطة للي ما انتشر، و«؟» للي عليها سؤال */
+/** الأرقام والعلامات الصغيرة: قفل، ونقطة للي ما انتشر، و✎ لتعديل ينتظر، و«؟» للي عليها سؤال */
 function tell() {
-  const on1 = (el) => el && items.find((x) => x.el.contains(el)), sb = (k) => k && $(`#main [data-sb="${CSS.escape(k)}"]`, currentLayer().doc), dot = new Set(), ask = new Set();
+  const on1 = (el) => el && items.find((x) => x.el.contains(el)), sb = (k) => k && $(`#main [data-sb="${CSS.escape(k)}"]`, currentLayer().doc), dot = new Set(), ask = new Set(), pen = new Set(), note = new Set();
   for (const d of mineDrafts()) if (d.page === S.page && !(d.t === 'move' && d.at?.blocks)) { const el = d.t === 'add' ? $(`[data-add="${firstId(d)}"]`, currentLayer().doc) : find(d.aid)?.closest('#main') ? find(d.aid) : sb(d.block ?? parseAid(d.aid)?.block), it = on1(el); if (it) dot.add(it); }
-  for (const m of marks()) { const el = m.find?.() ?? find(m.aid), it = el?.nodeType === 1 && !/^p:/.test(m.aid) ? on1(el) : null; if (it) ask.add(it); }
+  for (const m of marks()) { const el = m.find?.() ?? find(m.aid), it = el?.nodeType === 1 && !/^p:/.test(m.aid) ? on1(el) : null; if (it) (m.change ? pen : /^note:/.test(m.id) ? note : ask).add(it); }
   items.forEach((it, i) => {
-    const off = !!it.el.dataset.stOff, lock = !!lockOf(`b:${S.page}:${it.k}`, it.k), back = it.el.dataset.stOff === 'back', ghost = back || it.el.dataset.stOff === 'old', list = [off && !back && [EYE, 'مخفية', 'off'], back && ['', 'ترجع بعد النشر', 'dot'], lock && [LOCK, 'مقفولة', 'lock'], ask.has(it) && ['؟', 'عليها سؤال', 'ask'], dot.has(it) && !back && ['', 'فيها تعديل ما انتشر', 'dot']].filter(Boolean), name = nameIt(it); it.li.classList.toggle('ghost', ghost); it.fr.textContent = ghost ? name : '';
+    const off = !!it.el.dataset.stOff, lock = !!lockOf(`b:${S.page}:${it.k}`, it.k), back = it.el.dataset.stOff === 'back', ghost = back || it.el.dataset.stOff === 'old', list = [off && !back && [EYE, 'مخفية', 'off'], back && ['', 'ترجع بعد النشر', 'dot'], lock && [LOCK, 'مقفولة', 'lock'], pen.has(it) && ['✎', 'عليها تعديل', 'pen'], note.has(it) && ['…', 'عليها ملاحظة', 'note'], ask.has(it) && ['؟', 'عليها سؤال', 'ask'], dot.has(it) && !back && ['', 'فيها تعديل ما انتشر', 'dot']].filter(Boolean), name = nameIt(it); it.li.classList.toggle('ghost', ghost); it.fr.textContent = ghost ? name : '';
     it.n.textContent = i + 1; it.li.classList.toggle('off', off && it.el.dataset.stOff !== 'back'); it.name = name; const key = list.map((x) => x[2]).join(); if (it.key !== key) { it.key = key; it.tags.replaceChildren(...list.map(([a, , c]) => h('i', { class: c }, a.length > 2 ? icon(a) : a))); }
     it.b.title = wide() ? name : ''; it.b.setAttribute('aria-label', [`الشريحة ${i + 1}: ${name}`, ...list.map((x) => x[1])].join('، ')); it.m.setAttribute('aria-label', `خيارات الشريحة ${i + 1}`); it.p.setAttribute('aria-label', `شريحة جديدة بعد ${i + 1}`); it.p.hidden = !may(); it.m.hidden = !acts(it).length;
   });

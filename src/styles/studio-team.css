@@ -5,6 +5,7 @@
 .st-app a.st-chip { text-decoration: none; }
 .st-sheet-b .st-btn { justify-self: start; } .st-sheet-b > .st-wa { justify-self: stretch; }
 .st-acts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; } .st-acts .st-btn { padding-inline: 1.15rem; }
+.st-acts2 { gap: .25rem 1.5rem; margin-top: .25rem; } .st-acts2 .st-alt { width: auto; }
 .st-why { color: var(--muted); } .st-err { color: var(--down); font-weight: 500; } .st-err:empty { display: none; }
 .st-last { padding-top: .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
 

@@ -4,8 +4,9 @@ import { S, h, icon, on, emit, keep, addButton, draft, undraft, selected, desele
 import { KEYS, COLORS, FONTS, WEIGHTS, ALIGNS, SCALE, RANGES, kindOf, merge, hexOf, contrast, readable, darkFor, baseOf, hostOf, reorder } from '../../lib/studio-style.js';
 import { DOM } from './page.js';
 import { start as wearOn, tmp, hold, under, mine, styleOf, pieceFor, movesIn, repaint, dropped } from './wear.js';
-import { finish } from './edit.js';
+import { finish, hasBack } from './edit.js';
 import { mates, sortTo, cardSpot, shiftCard } from './order.js';
+import { hush, HUSH } from './gone.js';
 
 const $ = (q) => document.querySelector(q), app = () => $('.st-app');
 const eq = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -76,7 +77,7 @@ export function levels(r) {
   if (aid && kindOf(aid) === 'card' && pieceFor(c, 'card').why !== 'block') out.push({ k: 'card', name: 'البطاقة', r: { aid, t: 'card', el: c, block: r.block, page: r.page, mine: r.mine, locked: r.locked } }); if (br && canStyle(br)) out.push({ k: 'block', name: 'القسم', r: br }); return out;
 }
 /** «شيله»: يختفي، ويرجع بضغطة */
-export function dropIt(r) { const at = { aid: r.aid, page: r.page, block: r.block }; close(); deselect(); restyle(at, { off: 1 }); toast(r.t === 'image' ? 'انشالت الصورة.' : 'انشال.', { label: 'رجّعه', run: () => { restyle(at, { off: null }); show(r.aid); } }); }
+export function dropIt(r) { const at = { aid: r.aid, page: r.page, block: r.block }; close(); deselect(); restyle(at, { off: 1 }); hush(r.aid); toast(r.t === 'image' ? 'انشالت الصورة.' : 'انشال.', { label: r.t === 'image' ? 'رجّعها' : 'رجّعه', ms: HUSH, run: () => { restyle(at, { off: null }); show(r.aid); } }); }
 const kin = (el, b) => el.closest('[data-sb]')?.dataset.sb === b;
 /** اللي انشال من هالشريحة، عشان يرجع من قائمتها */
 export const goneIn = (b) => dropped().filter((x) => kin(x.el, b));
@@ -91,10 +92,17 @@ export function target(r) { const kind = kindOf(r.aid), own = FILL.has(kind), p 
 export const nowOf = (t) => (tmp?.aid === t.aid ? tmp.now : styleOf(t.aid, t.page)) ?? {};
 /** يرسم بلا حفظ، ويحفظ */
 export const tryOn = (t, patch) => { hold({ aid: t.aid, now: merge(styleOf(t.aid, t.page), patch) }); repaint(); };
-export const keepOn = (t, patch) => { hold(null); restyle(t, patch); repaint(); };
+export const keepOn = (t, patch) => { hold(null); restyle(t, patch); repaint(); if ('s' in patch) tinyNote(t.aid, !sure.has(`${t.aid}|tiny:${patch.s}`) && isTiny(t) ? patch.s : 0); };
 export const canSize = (t) => KEYS[t.kind].includes('s') && t.piece?.size !== false;
 /** s صحيح بين الحدين، وقريب من أصله يمسك فيه. 100 = أصله */
-export const scale = (v) => { const n = Math.round(Math.min(SCALE.max, Math.max(SCALE.min, v))); return Math.abs(n - 100) < 3 ? 100 : n; };
+export const scale = (v, near = 3) => { const n = Math.round(Math.min(SCALE.max, Math.max(SCALE.min, v))); return Math.abs(n - 100) < near ? 100 : n; };
+/** يمين أو وسط أو يسار: للكلام والزر والصورة */
+export const canAlign = (t) => KEYS[t.kind].includes('a') && !FILL.has(t.kind) && t.piece?.why !== 'fixed', her = (t) => HER.has(t.kind);
+export const alignOf = (t) => nowOf(t).a ?? (t.kind === 'image' ? (nowOf(t).s < 100 ? 'center' : '') : origin(t).a);
+export const setAlign = (t, a) => keepOn(t, { a: t.kind !== 'image' && a === origin(t).a ? null : a });
+/** ليش ما تتحرك يمين ويسار: الصورة مالية مكانها */
+export const roomy = (t) => (t.kind === 'image' && !(nowOf(t).s < 100) ? FEW : '');
+const FEW = 'صغّرها أول عشان تحرّكها يمين أو يسار.';
 /** مكانه بين إخوانه: { n, i, list, why, move(إلى رقم) }. قسم بين الأقسام، وبطاقة بين أخواتها (نفس تعديل «رتّب»)، وأي شي ثاني بين اللي حوله */
 export function spots(t) {
   const { kind, el, piece: p } = t; let list = [], i = -1, move = () => {};
@@ -147,8 +155,7 @@ function placeBox() {
     KEYS[kind].includes('a') && seg('يمين أو يسار', ALIGNS.map((a) => [a.k, AL[a.k][0], AL[a.k][1]]), 'a'), h('p', { class: 'st-go-w' })].filter(Boolean);
 }
 function picBox() {
-  return [...Object.entries(PIC).map(([k, name]) => { const [lo, hi] = RANGES[k], i = h('input', { type: 'range', min: String(lo), max: String(hi), step: '1', 'data-r': k, oninput: () => live({ [k]: +i.value }), onchange: () => set({ [k]: +i.value === pane.base[k] && !(k === 'tint' && pane.base.gray) ? null : +i.value }) }); return h('label', { class: 'st-sld' }, h('span', { text: name }), i, h('output', {})); }),
-    h('button', { type: 'button', class: 'st-chip st-clear', onclick: () => set(Object.fromEntries(Object.entries(CLEAR).map(([k, v]) => [k, pane.base[k] === v && !(k === 'tint' && pane.base.gray) ? null : v]))) }, 'صافية')];
+  return [h('button', { type: 'button', class: 'st-chip st-clear', onclick: () => set(Object.fromEntries(Object.entries(CLEAR).map(([k, v]) => [k, pane.base[k] === v && !(k === 'tint' && pane.base.gray) ? null : v]))) }, 'صافية'), ...Object.entries(PIC).map(([k, name]) => { const [lo, hi] = RANGES[k], i = h('input', { type: 'range', min: String(lo), max: String(hi), step: '1', 'data-r': k, oninput: () => live({ [k]: +i.value }), onchange: () => set({ [k]: +i.value === pane.base[k] && !(k === 'tint' && pane.base.gray) ? null : +i.value }) }); return h('label', { class: 'st-sld' }, h('span', { text: name }), i, h('output', {})); })];
 }
 /** تبويبات كل نوع: [المعرّف, اسمه, وش داخله] */
 function parts() {
@@ -163,12 +170,22 @@ function sync() {
   for (const box of all('.st-cols')) { const c = v[box.closest('[data-t]').dataset.t === 'b' || FILL.has(pane.kind) ? 'bg' : 'c'], own = c?.startsWith('#'), any = box.querySelector('.any'); box.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === (own ? '-' : c ?? '')))); any.classList.toggle('on', !!own); any.querySelector('i').style.setProperty('--c', own ? c : 'transparent'); if (own) any.querySelector('input').value = c.toLowerCase(); }
   on1('[data-f]', 'f', v.f ?? o.f); on1('[data-w]', 'w', v.w ?? (v.f === 'hand' ? 'bold' : o.w)); on1('[data-a]', 'a', v.a ?? (pane.kind === 'image' ? (v.s < 100 ? 'center' : '') : o.a ?? 'start'));
   const size = b.querySelector('.st-size-v input'); if (size) { const n = v.s ?? 100, full1 = pane.piece?.grow === false; if (document.activeElement !== size || !size.matches(':focus')) size.value = shown(n); b.querySelector('[data-s="-"]').disabled = n <= SCALE.min; b.querySelector('[data-s="+"]').disabled = n >= (full1 ? 100 : SCALE.max); b.querySelector('.st-size-w').textContent = full1 && n >= 100 ? 'مالية مكانها، فما تكبر أكثر. تقدر تصغّرها.' : ''; }
-  const mv = all('[data-go]'); if (mv.length) { const s = spots(pane), few = pane.kind === 'image' && !(v.s < 100); mv[0].disabled = s.n < 2 || s.i < 1; mv[1].disabled = s.n < 2 || s.i >= s.n - 1; all('[data-a]').forEach((x) => { x.disabled = few; }); b.querySelector('.st-go-w').textContent = [s.why, few && 'صغّرها أول عشان تحرّكها يمين أو يسار.'].filter(Boolean).join(' '); }
+  const mv = all('[data-go]'); if (mv.length) { const s = spots(pane), few = pane.kind === 'image' && !(v.s < 100); mv[0].disabled = s.n < 2 || s.i < 1; mv[1].disabled = s.n < 2 || s.i >= s.n - 1; all('[data-a]').forEach((x) => { x.disabled = few; }); b.querySelector('.st-go-w').textContent = [s.why, few && FEW].filter(Boolean).join(' '); }
   warn(v); sit(true);
 }
 
 // ---------- ينبّه، وما يوقفه ----------
 const sure = new Set(); // قال «خله كذا»
+const TINY = 'صار صغير، وما ينقرا على الجوال. متأكد؟', seenPx = (el) => { let z = el.currentCSSZoom; if (!z) { z = 1; for (let a = el; a?.nodeType === 1; a = a.parentElement) z *= parseFloat(cs(a).zoom) || 1; } return parseFloat(cs(el).fontSize) * z; };
+/** صغّره لين صار أصغر كلام فيه ما ينقرا؟ البطاقة والقسم بأصغر كلام داخلهم */
+function isTiny(t) { const s = nowOf(t).s; if (!(s < 100) || t.kind === 'image') return false; const l = t.kind === 'text' ? [t.el] : currentLayer().idx.units.filter((u) => u.kind === 'text' && t.el.contains(u.el) && u.el.getClientRects().length && u.el.textContent.trim()).map((u) => u.el); return l.some((e) => seenPx(e) < 12); }
+/** اللي صار صغير وما وافق عليه، عشان ينسأل عنه قبل النشر: المكان ← حجمه */
+const tinyNote = (aid, s) => { const { [aid]: _, ...l } = keep.get('tiny') ?? {}; keep.set('tiny', s ? { ...l, [aid]: s } : l); };
+/** مسوداته الصغيرة اللي ما وافق عليها */
+export const tinyIn = (ds) => { const l = keep.get('tiny') ?? {}; return ds.filter((d) => d.t === 'style' && d.now.s && l[d.aid] === d.now.s); };
+export const tinyOk = (ds) => ds.forEach((d) => tinyNote(d.aid));
+/** بعد السحب: نفس تنبيه اللوح، ولو اللوح مفتوح يطلع فيه */
+export function askTiny(t) { if (pane || !isTiny(t)) return; toast(TINY, { label: HER.has(t.kind) ? 'رجّع حجمها' : 'رجّع حجمه', ms: 12000, run: () => keepOn(t, { s: null }) }); }
 function troubles(v) {
   const o = pane.base, L = currentLayer(), out = [], add = (id, text, label, run) => { const k = `${pane.aid}|${id}`; if (!sure.has(k)) out.push({ k, text, label, run }); };
   if (pane.kind === 'text' && v.c) {
@@ -177,7 +194,7 @@ function troubles(v) {
   }
   for (const k of ['c', 'bg']) if (v[k]?.startsWith('#')) { const p = nearest(v[k]); add(`own:${v[k]}`, 'برّا ألوان النادي، متأكد؟', `حط ${p.name}`, () => (k === 'c' ? set(withDark(pane.el, p.k)) : pane.btn ? paintBg(p.k) : set({ bg: p.k }))); }
   if (v.f === 'hand' && o.f !== 'hand' && pane.el.tagName !== 'H1') add('hand', 'هذا الخط للعنوان الكبير بس، متأكد؟', 'رجّع خطه', () => set({ f: null }));
-  if (o.px && v.s && (o.px * v.s) / 100 < 12) add(`tiny:${v.s}`, 'صار صغير، وما ينقرا على الجوال. متأكد؟', 'رجّع حجمه', () => set({ s: null }));
+  if (isTiny(pane)) add(`tiny:${v.s}`, TINY, HER.has(pane.kind) ? 'رجّع حجمها' : 'رجّع حجمه', () => set({ s: null }));
   if (pane.kind === 'image' && ['dim', 'tint', 'lit'].some((k) => k in v)) {
     const words = L.idx.units.filter((u) => u.kind === 'text' && !u.el.contains(pane.el) && u.el.getClientRects().length).map((u) => [u, behind(u.el)]).filter(([, b]) => b?.pic === pane.el), now = { ...o, ...v }, fails = (x) => words.filter(([u, b]) => { const g = shades(b, x), c = hex(nums(cs(u.el).color)); return g && g.some((y) => contrast(c, y) < (large(u.el) ? 3 : 4.5)); }).length;
     if (words.length && fails(now) > fails(o)) { let d = now.dim; while (d < 90 && fails({ ...now, dim: d }) > fails(o)) d += 5; const ok = d < 90; add(`over:${Math.round(now.dim / 10)}:${Math.round(now.tint / 10)}:${Math.round(now.lit / 10)}`, 'الكلام اللي فوقها صار ما ينقرا.', ok ? 'زد التعتيم لين ينقرا' : 'رجّعها لأصلها', () => (ok ? set({ dim: d }) : reset())); }
@@ -186,7 +203,7 @@ function troubles(v) {
 }
 function warn(v) {
   const t = troubles(v)[0], n = pane.box.querySelector('.st-fmt-n'), key = t ? t.k + t.label : ''; if (n.dataset.k === key) return; n.dataset.k = key; n.hidden = !t;
-  n.replaceChildren(...(t ? [h('p', { text: t.text }), h('div', {}, t.label ? h('button', { type: 'button', class: 'st-chip on', onclick: () => t.run() }, t.label) : '', h('button', { type: 'button', class: 'st-chip', onclick: () => { sure.add(t.k); sync(); } }, 'خله كذا'))] : []));
+  n.replaceChildren(...(t ? [h('p', { text: t.text }), h('div', {}, t.label ? h('button', { type: 'button', class: 'st-chip on', onclick: () => t.run() }, t.label) : '', h('button', { type: 'button', class: 'st-chip', onclick: () => { sure.add(t.k); if (/\|tiny:/.test(t.k)) tinyNote(pane.aid); sync(); } }, 'خله كذا'))] : []));
 }
 
 // ---------- يفتح ويلحق المختار ويقفل ----------
@@ -218,7 +235,7 @@ function sit(soft) {
 export function start() {
   wearOn();
   addButton('bar', { id: 'look', label: 'الشكل', order: 11.7, must: true, when: (r) => r.t !== 'block' && canStyle(r), run: (r) => openStyle(r) });
-  addButton('bar', { id: 'place', label: (r) => (r.t === 'image' ? 'مكانها' : 'مكانه'), order: 11.8, when: canMove, run: (r) => openStyle(r, 'p') });
+  addButton('bar', { id: 'place', label: (r) => (r.t === 'image' ? 'مكانها' : 'مكانه'), order: 11.8, at: (r) => (hasBack(r) ? 11.8 : 10), must: (r) => !hasBack(r), when: canMove, run: (r) => openStyle(r, 'p') });
   addButton('bar', { id: 'off', label: (r) => ({ الصورة: 'شيل الصورة', الفقرة: 'شيل الفقرة' })[named(r)] ?? 'شيله', order: 12.9, must: true, when: canDrop, run: dropIt });
   on('select', (r) => { if (pane) canStyle(r) ? openStyle(r) : close(); }); on('deselect', () => setTimeout(() => { if (pane && !selected()) close(); }, 0)); on('leave', close);
   on('drafts', () => { if (!pane || tmp) return; if (pane.el.isConnected) return sync(); const r = selected(); if (r && canStyle(r)) { pane.aid = ''; openStyle(r); } else close(); });

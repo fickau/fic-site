@@ -18,7 +18,7 @@ export function sendTo(r) {
   const fill = () => { if (!/^كمّلها عني/.test(box.value)) box.value = `كمّلها عني${box.value.trim() ? '، ' + box.value.trim() : '، باقي فيها: '}`; box.focus(); };
   const pick = (v, label) => h('label', {}, h('input', { type: 'radio', name: 'st-to', value: v ?? '', checked: v === null, onchange: () => { to = v; } }), h('span', {}, label));
   const s = sheet({ title: 'أرسلها لواحد', body: kids(
-    h('p', { class: 'st-why' }, `المكان: ${placeName(r.aid)}`), h('fieldset', { class: 'st-pick' }, h('legend', {}, 'لمين؟'), pick(null, 'القسم كله'), others().map((m) => pick(m.id, m.name))),
+    h('p', { class: 'st-why' }, `المكان: ${placeName(r.aid)}`), h('fieldset', { class: 'st-pick' }, h('legend', {}, 'لمين؟'), pick(null, 'القسم كله'), others().map((m) => pick(m.id, m.role === 'lead' ? `${m.name} (القائد)` : m.name))),
     h('div', { class: 'st-acts' }, h('button', { type: 'button', class: 'st-chip', onclick: fill }, 'كمّلها عني')), box, say,
   ), actions: [{ label: 'أرسلها', kind: 'main', run: async () => {
     const text = box.value.trim(); if (!text) { say.textContent = 'اكتب ملاحظتك أول.'; box.focus(); return false; }
@@ -57,22 +57,36 @@ function changeMarks() {
   const out = [], mine = seen();
   for (const b of waits()) for (const [key, list] of byPlace(b.edits ?? [], b.by === S.me.id)) {
     const own = b.by === S.me.id, aid = list[0].aid, rest = b.n - list.length;
-    out.push({ id: `wait:${b.id}:${key}`, aid, ...(key !== aid && { key, find: () => currentLayer()?.doc.querySelector(`[data-item="${list[0].at?.id ?? list[0].id}"]`) }), box: true, face: own ? 'ينتظر قائدك' : '✎', q: own ? 'ينتظر قائدك' : `تغيير من ${who(b.by)} ينتظرك`, why: `${ago(b.at)}${rest > 0 ? ` · معه ${count(rest, 'تغيير', 'تغييرين', 'تغييرات')} في نفس الإرسال` : ''}`, body: () => changed(list), acts: boss() && !own ? [
-      { label: 'انشره', kind: 'main', run: async (close) => { if (await act('approve', { batch: b.id, lock: false }, 'راح للنشر.')) close(); } },
-      { label: 'انشره واقفله', run: async (close) => { if (await act('approve', { batch: b.id, lock: true }, 'راح للنشر وانقفل.')) close(); } },
-      { label: 'ردّه بملاحظة', run: () => back(b, list[0]) }] : [] });
+    out.push({ id: `wait:${b.id}:${key}`, aid, ...(key !== aid && { key, find: () => currentLayer()?.doc.querySelector(`[data-item="${list[0].at?.id ?? list[0].id}"]`) }), change: true, box: true, face: own ? 'ينتظر قائدك' : '✎', q: own ? 'ينتظر قائدك' : `تغيير من ${who(b.by)} ينتظرك`, why: `${ago(b.at)}${rest > 0 ? ` · معه ${count(rest, 'تغيير', 'تغييرين', 'تغييرات')} في نفس الإرسال` : ''}`, body: (close) => h('div', {}, changed(list), rest > 0 && boss() && !own && h('p', { class: 'st-why' }, 'الأزرار تحت لهذا المكان بس.')), more: rest > 0 && boss() && !own ? [{ label: ALL(b.n), run: async (close) => { if (await nod(b)) close(); } }, { label: 'ورّني الباقي', run: () => theRest(b, key) }] : null, acts: boss() && !own ? [
+      { label: 'انشره', kind: 'main', run: async (close) => { if (await nod(b, list)) close(); } },
+      { label: 'انشره واقفله', run: async (close) => { if (await nod(b, list, true)) close(); } },
+      { label: 'ردّه بملاحظة', run: () => back(b, list) }] : [] });
   }
   // المنشور اللي ما ظهر معه قديمه، واللي ظهر وأنا غايب نجيب قديمه وقت الضغط
   const live = byPlace(S.live.filter((e) => e.t !== 'makers' && e.by !== S.me.id)), have = new Set(S.live.map((e) => e.aid));
   const fresh = [...live.map(([aid, list]) => { const last = list.reduce((a, b) => (a.when > b.when ? a : b)); return { aid, list, by: last.by, when: last.when }; }), ...(S.since?.items ?? []).filter((e) => !have.has(e.aid) && e.by !== S.me.id).map((e) => ({ aid: e.aid, by: e.by, when: e.at }))];
-  for (const e of fresh) if (mine[e.aid] !== e.when && !(boss() && isLocked(e.aid))) out.push({ id: `live:${e.aid}:${e.when}`, aid: e.aid, box: true, face: '✎', q: `تغيير من ${who(e.by)}`, why: ago(e.when), body: () => (e.list ? changed(e.list) : old(e.aid)), acts: [
+  for (const e of fresh) if (mine[e.aid] !== e.when && !(boss() && isLocked(e.aid))) out.push({ id: `live:${e.aid}:${e.when}`, aid: e.aid, change: true, box: true, face: '✎', q: `تغيير من ${who(e.by)}`, why: ago(e.when), body: () => (e.list ? changed(e.list) : old(e.aid)), acts: [
     { label: 'شفته', kind: 'main', run: (close) => { close(); saw(e); } }, boss() && { label: 'اعتمده واقفله', run: async (close) => { if (await act('lock', { aid: e.aid, on: true }, 'انقفل. اللي يبي يغيّره يطلب منك.')) { close(); saw(e); } } },
     { label: 'رجّع القديم', run: async (close) => { if (await act('revert', { aid: e.aid }, 'رجع مثل ما كان.')) { close(); saw(e); } } }, { label: 'اكتب ملاحظة', run: () => { closeSheet(); sendTo({ aid: e.aid, page: pageOf(e.aid) }); } }].filter(Boolean) });
   return out;
 }
-function back(b, e) {
-  const box = h('textarea', { class: 'st-in', rows: '3', 'aria-label': 'الملاحظة', placeholder: 'وش تبيه يتغيّر؟' });
-  sheet({ title: 'ردّه بملاحظة', body: kids(h('p', { class: 'st-why' }, `يرجع لـ${who(b.by)} مع ملاحظتك، والصفحة تبقى مثل ما هي.`), box), actions: [{ label: 'ردّه', kind: 'main', run: async () => { const note = box.value.trim(); if (!note) { box.focus(); return false; } if (await act('reject', { batch: b.id, note })) sentSheet(b.by, `${who(b.by)}، ${note}`, e.aid, 'رجع لصاحبه'); return false; } }] });
+/** «انشر الثلاثة كلها» */
+const ALL = (n) => (n === 2 ? 'انشر الثنتين' : `انشر ${['الثلاثة', 'الأربعة', 'الخمسة', 'الستة', 'السبعة', 'الثمانية', 'التسعة', 'العشرة'][n - 3] ?? `الـ${n}`} كلها`);
+/** الخادم يقول لو نزل معه شي ثاني: ترتيب أو كلام داخل قسم جديد ينزل معه القسم نفسه */
+const plus1 = (j, sent, verb) => (sent && j.edits > sent ? ` و${verb} معه ${count(j.edits - sent, 'تغيير', 'تغييرين', 'تغييرات')} ما يمشي بلاها.` : ''), still = (j) => (j.left ? ` وباقي ${count(j.left, 'تغيير', 'تغييرين', 'تغييرات')}.` : ''), nOf = (v) => (Array.isArray(v) ? v.length : +v || 0);
+/** القائد ينشر اللي قدامه بس (list)، أو الإرسال كله */
+async function nod(b, list, lock = false) {
+  let j; try { j = await api('approve', { batch: b.id, lock, ...(list && { edits: list.map((e) => e.id) }) }); } catch (e) { if (e.error === 'state') { await refresh(); toast('صاحبها غيّرها بعد ما فتحتها. شوفها من جديد.'); return true; } toast(why(e)); return false; }
+  await refresh(); j = { left: nOf(j.left), edits: nOf(j.edits) }; const next = waits().find((x) => x.id === b.id); toast(`راح للنشر${lock ? ' وانقفل' : ''}.${plus1(j, list?.length, 'نزل')}${still(j)}`, j.left && next ? { label: 'ورّني الباقي', run: () => theRest(next), ms: 10000 } : {}); return true;
+}
+/** كل اللي في نفس الإرسال، كل مكان بقديمه وجديده، وكل واحد له زره */
+function theRest(b, but) {
+  const now = waits().find((x) => x.id === b.id) ?? b, rows = byPlace(now.edits ?? [], false).filter(([k]) => k !== but), s = sheet({ title: `${but ? 'الباقي من' : 'اللي أرسله'} ${who(b.by)}`, cls: 'full st-long', body: h('div', { class: 'st-cards' }, rows.map(([, list]) => h('article', { class: 'st-card' }, h('p', { class: 'st-q' }, placeName(list[0].aid)), changed(list), h('div', { class: 'st-acts' },
+    btn('انشره', async () => { if (await nod(now, list)) { s.close(); const next = waits().find((x) => x.id === b.id); if (next) theRest(next); } }, 'main'), btn('ردّه بملاحظة', () => back(now, list)), btn('شوفه في الصفحة', async () => { s.close(); if (await go(now.page, list[0].aid)) openMarks(list[0].aid); }))))), actions: [{ label: now.n > 1 ? ALL(now.n) : 'انشر الباقي', run: () => nod(now) }] }); return s;
+}
+function back(b, list) {
+  const e = list[0], box = h('textarea', { class: 'st-in', rows: '3', 'aria-label': 'الملاحظة', placeholder: 'وش تبيه يتغيّر؟' });
+  sheet({ title: 'ردّه بملاحظة', body: kids(h('p', { class: 'st-why' }, `يرجع لـ${who(b.by)} مع ملاحظتك، والصفحة تبقى مثل ما هي.`), box), actions: [{ label: 'ردّه', kind: 'main', run: async () => { const note = box.value.trim(); if (!note) { box.focus(); return false; } if (await act('reject', { batch: b.id, note, edits: list.map((x) => x.id) })) sentSheet(b.by, `${who(b.by)}، ${note}`, e.aid, 'رجع لصاحبه'); return false; } }] });
 }
 /** ضغط مكان مقفول: العضو يطلب فتحه، والقائد أو المالك يفتحه من هنا */
 function locked(r) {
@@ -98,8 +112,15 @@ const doneSay = (p, v) => `خلصت صفحة ${nameOf(p)} · ${who(v.doneBy)}`, 
 const doneNews = () => donePages().filter(([, v]) => v.doneAt > (S.since?.at ?? '')).sort(([, a], [, b]) => (a.doneAt < b.doneAt ? 1 : -1)); // الأحدث أول
 let known = null; // اللي وصلني وأنا فاتح: تنبيه له زر يودّي للمكان، من أي صفحة
 function arrived() {
-  const now = new Map([...unread().map((n) => ['n' + noteKey(n), { text: n.kind === 'open' ? `${who(n.by)}: افتح لي مكان في ${nameOf(n.page)}` : `ملاحظة من ${who(lastBy(n))}: ${n.replies?.at(-1)?.text ?? n.text}`, run: () => openNote(n) }]), ...donePages().map(([p, v]) => ['d' + p + v.doneAt, { text: doneSay(p, v), run: () => go(p) }])]);
-  const fresh = known && [...now].filter(([k]) => !known.has(k)).at(-1)?.[1]; known = new Set([...(known ?? []), ...now.keys()]); if (fresh) toast(fresh.text.length > 90 ? fresh.text.slice(0, 88) + '…' : fresh.text, { label: 'افتحها', run: fresh.run, ms: 12000 });
+  const now = new Map([...unread().map((n) => ['n' + noteKey(n), { text: n.kind === 'open' ? `${who(n.by)}: افتح لي مكان في ${nameOf(n.page)}` : `ملاحظة من ${who(lastBy(n))}: ${n.replies?.at(-1)?.text ?? n.text}`, run: () => openNote(n) }]), ...donePages().map(([p, v]) => ['d' + p + v.doneAt, { text: doneSay(p, v), run: () => go(p) }]),
+    ...(boss() ? waits().filter((b) => b.by !== S.me.id).flatMap((b) => (b.edits ?? []).map((e) => ['w' + e.id, { text: `${who(b.by)} أرسل لك ${count(b.n, 'تعديل', 'تعديلين', 'تعديلات')}.`, label: b.n > 1 ? 'راجعها' : 'راجعه', run: async () => { const a = b.edits[0].aid; await go(b.page, a); openMarks(a); } }])) : [])]);
+  const fresh = known && [...now].filter(([k]) => !known.has(k)).at(-1)?.[1]; known = new Set([...(known ?? []), ...now.keys()]); if (fresh) toast(fresh.text.length > 90 ? fresh.text.slice(0, 88) + '…' : fresh.text, { label: fresh.label ?? 'افتحها', run: fresh.run, ms: 12000 });
+}
+/** اللي أرسلته لقائدي ونزل وأنا فاتح: يعرف على طول. واللي رجع له توصله ملاحظته (arrived) */
+let sent1 = null;
+function passed() {
+  const now = new Set(S.batches.filter((b) => b.by === S.me.id && b.state === 'wait').flatMap((b) => (b.edits ?? []).map((e) => e.id))), mine1 = new Set(mineDrafts(true).map((d) => d.id)), back1 = new Set(S.batches.filter((b) => b.by === S.me.id && b.state === 'back').flatMap((b) => (b.edits ?? []).map((e) => e.id)));
+  const gone = [...(sent1 ?? [])].filter((id) => !now.has(id) && !mine1.has(id) && !back1.has(id)).length; sent1 = now; if (gone) toast(gone === 1 ? 'قائدك نشر تعديلك.' : `قائدك نشر ${now.size ? `${count(gone, 'تعديل', 'تعديلين', 'تعديلات')} من اللي أرسلتها` : 'تعديلاتك'}.`, { ms: 8000 });
 }
 /** النشر واقف أو التعديل موقوف، وله شغل ينتظر: سطر هادي يبقى */
 const held = () => { const q = S.batches.some((b) => b.by === S.me.id && (b.state === 'queue' || b.state === 'going')); return S.frozen && mineDrafts().some((d) => d.stuck) ? 'التعديل موقوف. آخر كلامك باقي في جهازك بس' : S.frozen && (q || mineDrafts().length) ? 'التعديل موقوف. شغلك محفوظ وينتظر' : !S.canPublish && !S.demo && q ? 'تعديلك محفوظ وينتظر' : ''; };
@@ -112,15 +133,18 @@ function drawLocks() { locks.forEach((l) => l.it.remove()); locks = S.locks.filt
 function sitLocks() { const L = currentLayer(); for (const { aid, it } of locks) { const r = find(aid)?.getBoundingClientRect(); if (!r) continue; it.el.style.left = Math.max(r.left + L.win.scrollX - 14, 2) + 'px'; it.el.style.top = r.top + L.win.scrollY - 12 + 'px'; } }
 
 // ---------- وش صار وأنت غايب (33): سطرين، وتروح لحالها ----------
+const forBoss = () => (boss() ? waits().filter((b) => b.by !== S.me.id) : []), waitSay = (w) => `ينتظرك ${count(w.reduce((s, b) => s + b.n, 0), 'تغيير', 'تغييرين', 'تغييرات')} في ${nameOf(w[0].page)}`;
+/** خلص اللي ينتظره؟ السطر يروح، ولو باقي شي يقول كم باقي */
+function sinceNow() { const box = document.querySelector('.st-since'), b = box?.querySelector('[data-w]'); if (!b) return; const w = forBoss(); if (w.length) return void (b.textContent = waitSay(w)); b.remove(); if (!box.querySelector('div > button')) box.remove(); }
 function since() {
   const groups = new Map(); for (const x of S.since?.items ?? []) { if (x.by === S.me.id) continue; const k = x.by + x.page, g = groups.get(k) ?? { ...x, n: 0 }; g.n++; groups.set(k, g); }
-  const lines = [], note = S.notes.filter((n) => !n.done && n.by !== S.me.id && forMe(n) && (!S.since?.at || n.at > S.since.at)).at(-1), w = boss() ? waits().filter((b) => b.by !== S.me.id) : [], ret = S.batches.filter((b) => b.by === S.me.id && b.state === 'back').at(-1);
-  if (w.length) lines.push([`ينتظرك ${count(w.reduce((s, b) => s + b.n, 0), 'تغيير', 'تغييرين', 'تغييرات')} في ${nameOf(w[0].page)}`, w[0].page, w[0].edits?.[0]?.aid]);
+  const lines = [], note = S.notes.filter((n) => !n.done && n.by !== S.me.id && forMe(n) && (!S.since?.at || n.at > S.since.at)).at(-1), w = forBoss(), ret = S.batches.filter((b) => b.by === S.me.id && b.state === 'back').at(-1);
+  if (w.length) lines.push([waitSay(w), w[0].page, w[0].edits?.[0]?.aid, 1]);
   for (const [p, v] of doneNews()) lines.push([doneSay(p, v), p]);
   if (note) lines.push([`ملاحظة من ${who(note.by)}: ${note.text}`, note.page, note.aid]); if (ret && !note) lines.push(['رجع لك تعديل مع ملاحظة', ret.page]);
   for (const g of [...groups.values()].sort((a, b) => b.n - a.n)) lines.push([`${count(g.n, 'تغيير', 'تغييرين', 'تغييرات')} من ${who(g.by)} في ${nameOf(g.page)}`, g.page, g.aid]);
   if (!lines.length) return; document.querySelector('.st-since')?.remove();
-  const box = h('aside', { class: 'st-since', 'aria-label': 'وش صار وأنت غايب' }, h('div', {}, lines.slice(0, 2).map(([t, p, a]) => h('button', { type: 'button', onclick: async () => { box.remove(); await go(p, a); if (a) openMarks(a); } }, t))), h('button', { type: 'button', class: 'st-x', 'aria-label': 'إغلاق', onclick: () => box.remove() }, '×'));
+  const box = h('aside', { class: 'st-since', 'aria-label': 'وش صار وأنت غايب' }, h('div', {}, lines.slice(0, 2).map(([t, p, a, w1]) => h('button', { type: 'button', 'data-w': w1 ? '' : null, onclick: async () => { const b = w1 && forBoss()[0], to = b ? [b.page, b.edits?.[0]?.aid] : [p, a]; box.remove(); await go(...to); if (to[1]) openMarks(to[1]); } }, t))), h('button', { type: 'button', class: 'st-x', 'aria-label': 'إغلاق', onclick: () => box.remove() }, '×'));
   document.querySelector('.st-main').append(box);
 }
 
@@ -179,7 +203,7 @@ export function start() {
   addButton('more', { id: 'done', group: 'page', label: () => (S.pages[S.page]?.state === 'done' ? 'خلصانة' : 'خلصت صفحتي'), hint: () => (S.pages[S.page]?.state === 'done' ? 'اضغطها لو رجعت تشتغل عليها' : 'يوصل لأصحاب الموقع إنها جاهزة'), order: 15, when: () => boss(), run: done });
   addButton('more', { id: 'with', group: 'team', label: () => (with1() ? 'وقّف «سوا» في هالصفحة' : 'نشتغل عليها سوا'), hint: 'قسمك يشوف تعديلك وأنت تكتب', order: 50, run: () => act('with', { page: S.page, on: !with1() }, with1() ? 'رجع شغلك لك بس.' : 'صار قسمك يشوفك وأنت تكتب.') });
   addButton('more', { id: 'maker', group: 'team', label: () => (inMakers() ? 'شيل اسمي من صنّاع الصفحة' : 'حط اسمي مع صنّاع الصفحة'), hint: 'سطر شكر آخر الصفحة، للي يوافق', order: 80, run: () => { const on1 = !inMakers(); act('maker', { page: S.page, on: on1 }, on1 ? 'انضاف اسمك. يطلع مع أول نشر.' : 'انشال اسمك.'); } });
-  on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); drawLocks(); arrived(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) { p.it?.remove(); p.it = null; } drawTeam(); drawLocks(); hello(); setTimeout(() => near1().forEach(cursor), 300); });
+  on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); drawLocks(); arrived(); passed(); sinceNow(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) { p.it?.remove(); p.it = null; } drawTeam(); drawLocks(); hello(); setTimeout(() => near1().forEach(cursor), 300); });
   on('open', since); on('leave', () => document.querySelector('.st-since')?.remove()); on('locked', locked); on('place', () => { near1().forEach(sit); sitLocks(); }); on('select', (r) => { if (near1().length) send('at', { page: S.page, aid: r.aid, x: .02, y: .9 }); });
   on('typing', ({ aid, text }) => every('typing', { page: S.page, aid, ...(with1() && { text }) }));
   on('socket:hi', (m) => { for (const p of m.here ?? []) heard({ k: 'at', ...p }); hello(); }); on('socket:at', heard); on('socket:typing', heard); on('socket:bye', (m) => left(m.id)); on('socket:close', () => [...peers.keys()].forEach(left));

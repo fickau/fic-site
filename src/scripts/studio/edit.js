@@ -6,6 +6,7 @@ import { peek, open as openDevices, english as enUrl } from './devices.js';
 import { tell } from './names.js';
 import { copy } from './marks.js';
 import { styleLines } from './change.js';
+import { canMove, restyle, tinyIn, tinyOk } from './style.js';
 export { tell };
 
 // المتغير الوحيد بين طريقتين: false الكتابة في مكانها، وtrue خانة فوق الكيبورد والكلام يتغير في مكانه (لو الآيفون ما فتح الكيبورد داخل الصفحة)
@@ -17,7 +18,7 @@ const ar = (s) => /[\u0621-\u064a]/.test(s);
 // ---------- الحدود: نفس اللي يوقف عليها الموقع ----------
 function limitOf(aid) { const p = parseAid(aid); if (p?.k !== 'yaml' || p.line !== undefined) return null; return S.map.limits?.[p.file.split('/')[0]]?.[p.path.replace(/\[\d+\]/g, '[]')] ?? null; }
 /** '' لو الكلام يمشي، أو سبب بسيط */
-export function tooMuch(aid, v) { const l = limitOf(aid), n = v.length; if (!l) return n > 6000 ? `زاد ${n - 6000} حرف` : ''; /* نفس حد الخادم */ if (l[1] && n > l[1]) return `زاد ${n - l[1]} حرف عن مكانه`; if (v && n < l[0]) return `ناقص ${l[0] - n} حرف`; return ''; }
+export function tooMuch(aid, v) { const l = limitOf(aid), n = v.length; if (!l) return n > 6000 ? `زاد ${n - 6000} حرف` : ''; if (l[1] && n > l[1]) return `زاد ${n - l[1]} حرف عن مكانه`; if (v && n < l[0]) return `ناقص ${l[0] - n} حرف`; return ''; }
 
 // ---------- الكتابة ----------
 let ed = null;
@@ -135,7 +136,7 @@ function rename(r) {
 
 // ---------- سطر المكان ----------
 const editable = (r) => r.mine && !r.locked && r.t !== 'block' && r.t !== 'item' && !S.frozen;
-const hasBack = (r) => (r.item ? ed?.r.item === r.item && ed.now !== ed.start : hadBack(r));
+export const hasBack = (r) => (r.item ? ed?.r.item === r.item && ed.now !== ed.start : hadBack(r));
 const hadBack = (r) => S.drafts.some((d) => d.aid === r.aid && (!d.by || d.by === S.me.id)) || (ed?.r.aid === r.aid && ed.now !== ed.start) || !!liveOf(r.aid) || !!waiting(r.aid);
 /** أرسله لقائده وما اعتمده للحين */
 const waiting = (aid) => S.batches.find((b) => b.state === 'wait' && b.by === S.me.id && b.edits?.some((e) => e.aid === aid));
@@ -151,6 +152,8 @@ export async function back(aid) {
 /** بعد أي رجوع لشي منشور: يقول وش صار فعلًا */
 export function reverted(j) { toast(j.batches?.some((b) => b.state === 'wait') ? 'وصلت لقائدك. إذا وافق يرجع، والحين ما تغيّر شي عند الزوار.' : j.batches?.length ? (S.demo ? 'رجع في نسخة التجربة.' : 'رجع. يبان للزوار خلال 10 دقايق.') : 'انسحب، وما نزل للزوار.'); }
 const linkEl = (r) => r.el.closest('a[href]');
+/** اللي اختاره هو الزر أو الرابط نفسه، مو كلام جوّا بطاقة تنضغط */
+const isLink = (r) => r.t === 'text' && linkEl(r)?.textContent.trim() === r.el.textContent.trim();
 const opens = (r) => r.item ? null : r.el.closest('a[href],button,summary,[role="tab"],[data-lx-open]') ?? (r.t === 'block' ? null : r.el.closest('li,figure,article')?.querySelector('a.open,a[href]'));
 /** «افتحها»: صفحة من صفحاتي تنفتح هنا، ونافذة أو تبويب ينفتح في مكانه، واللي برّا القسم ما يفتح */
 function open(r) {
@@ -363,6 +366,10 @@ async function publish(s, page) {
   const mine = () => mineDrafts(true).filter((d) => (!page || d.page === page) && !d.stuck && !shutLock(d)), safe = async () => (await settled()) || (toast('باقي ما انحفظ كله. تأكد من النت وجرّب مرة ثانية.'), false); if (!(await safe())) return false;
   let ds = mine(), j; const holes = ds.map((d) => [d, gapsIn([d.now, d.en], d.was)]).filter(([, g]) => g.length); // [عدد] كتبها الـAI مكان معلومة ما يعرفها
   if (holes.length) { const at1 = await ask(s, [h('p', { text: 'فيه كلام ناقص بين قوسين، وبيشوفه الزوار كذا:' }), h('ul', {}, holes.map(([d, g]) => h('li', { text: `${g.join(' و')} في «${cut(tell(d).now, 50)}»` })))], [['أكمّلها أول', 'go', true], ['انشرها كذا', 'on']]); if (at1 === 'go') { s.close(); visit(holes[0][0]); return true; } }
+  const small = tinyIn(ds); if (small.length) { // صغّره لين صار ما ينقرا، وما قال «خله كذا»
+    const one = small.length === 1, back1 = await ask(s, [h('p', { text: one ? 'هذا صار صغير، وما ينقرا على الجوال:' : 'هذي صارت صغيرة، وما تنقرا على الجوال:' }), h('ul', {}, small.map((d) => h('li', {}, styleLines(d))))], [[one ? 'رجّع حجمه' : 'رجّع حجمها', true, true], ['خله كذا', false]]);
+    if (back1) { small.forEach((d) => restyle({ aid: d.aid, page: d.page, block: d.block, at: d.at }, { s: null })); if (!(await safe())) return false; ds = mine(); if (!ds.length) { toast('رجع حجمه، وما باقي شي تنشره.'); return true; } } else tinyOk(small);
+  }
   const fresh = (d) => imgs(d.now).filter((i) => !imgs(d.was).includes(i) && !yes().ids.includes(i)); let pics = ds.filter((d) => fresh(d).length); const shown = mineDrafts().filter((d) => pics.includes(d));
   if (pics.length) {
     if (await ask(s, h('p', { text: 'اللي في الصور موافقين تنزل في الموقع؟' }), [['إيه', true, true], ['لا', false]])) agree(true, pics.flatMap(fresh));
@@ -379,11 +386,11 @@ async function publish(s, page) {
 }
 import { conflict as conflictOf, DEPTS } from './core.js';
 const states = new Map();
-function watch() { for (const b of S.batches ?? []) { const old = states.get(b.id); if (b.by === S.me.id && old && old !== 'on' && b.state === 'on') toast('يبان للكل الحين.'); states.set(b.id, b.state); } }
+function watch() { for (const b of S.batches ?? []) { const old = states.get(b.id); if (b.by === S.me.id && old && old !== 'on' && old !== 'wait' && b.state === 'on') toast('يبان للكل الحين.'); states.set(b.id, b.state); } }
 
 export function start() {
   addEventListener('pagehide', () => finish()); on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch); on('state', halt); on('stuck', jammed); on('seo', (p) => (p && p !== S.page ? go(p).then(seo) : seo()));
-  addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: (r) => editable(r) && (!isImg(r) || hasBack(r)), off: (r) => !hasBack(r), run: (r) => { if (!r.item) return back(r.aid).catch((e) => toast(why(e))); const { start, kept } = ed ?? {}; finish(true); if (kept !== undefined) writeNew(r, start); reselect(); } });
+  addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: (r) => editable(r) && (hasBack(r) || (!isImg(r) && !canMove(r))), off: (r) => !hasBack(r), run: (r) => { if (!r.item) return back(r.aid).catch((e) => toast(why(e))); const { start, kept } = ed ?? {}; finish(true); if (kept !== undefined) writeNew(r, start); reselect(); } });
   addButton('bar', { id: 'swap', label: 'بدّلها', order: 9.5, when: (r) => isImg(r) && editable(r), run: (r) => (r.item ? swapNew(r) : swap(r)) });
   addButton('bar', { id: 'clip', label: (r) => (swapped(r)?.now.clip ? 'شيل المقطع' : 'رجّع المقطع'), order: 12, when: (r) => !!swapped(r) && editable(r), run: keepClip });
   addButton('bar', { id: 'newpic', label: 'حط صورة', order: 14, when: (r) => { const e = r.item && r.t !== 'image' && r.mine && !S.frozen && newOf(r), f = e?.t === 'item' && S.map.pages[r.page]?.blocks.find((b) => b.k === r.block)?.add?.find((x) => x.type === 'image'); return !!f && !e.now?.add?.[f.k]; }, run: swapNew });
@@ -391,7 +398,7 @@ export function start() {
   if (Rec) addButton('bar', { id: 'mic', label: () => (rec ? 'أسمعك…' : 'قلها بصوتك'), order: 25, must: () => !!rec, icon: 'mic', when: () => !!ed, run: mic });
   addButton('bar', { id: 'en', label: 'الإنجليزي', order: 50, when: (r) => r.t === 'text' && !r.item && editable(r) && !r.auto && S.map.pages[r.page]?.en !== false && ar(r.base ?? ''), run: (r) => { enOpen = !lineX().querySelector('.en'); if (enOpen) { english(r); lineX().querySelector('.en .st-in').focus(); } else lineX().querySelector('.en').remove(); } });
   addButton('bar', { id: 'fields', label: (r) => ({ events: 'التاريخ والمكان', news: 'التاريخ والرابط' })[fieldsOf(r).split('/')[0]] ?? 'كل خاناتها', order: 45, when: (r) => !!fieldsOf(r), run: fields });
-  addButton('bar', { id: 'link', label: 'الرابط', order: 55, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });
+  addButton('bar', { id: 'link', label: 'الرابط', order: 55, at: (r) => (isLink(r) ? 11.75 : 55), must: isLink, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });
   addButton('bar', { id: 'open', label: 'افتحها', order: 60, when: (r) => !!opens(r), run: open });
   addButton('more', { id: 'find', group: 'page', label: 'دوّر وبدّل', hint: 'كلمة أو اسم في كل صفحاتك، مرة وحدة', order: 20, run: () => findSheet() });
   addButton('more', { id: 'seo', group: 'page', label: 'عنوان الصفحة في قوقل', hint: 'السطرين اللي يشوفهم اللي يدوّر', order: 70, run: seo });

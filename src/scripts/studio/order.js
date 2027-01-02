@@ -1,6 +1,7 @@
 // الترتيب «زي شاشة الجوال»: ضغط مطوّل، تهتز البطاقات أو الأقسام، يسحب ويكبّر ويشيل. و«رتّب» بالسهمين للي ما عرف الضغط المطوّل.
 // و«+» بين الأقسام يفتح خانة وحدة (add.js). هنا رسم اللي انزاد، و«عدّله» بكل خاناته، والمكان المحجوز. ما ينلمس ترتيب الملفات: كله قوائم مفاتيح (data-sb وdata-sc).
 import { canDrop } from './style.js';
+import { hush, HUSH } from './gone.js';
 import { ADD } from '../../lib/studio-limits.js';
 import { S, h, icon, on, emit, sheet, toast, overlay, place, addStyle, addButton, draft, undraft, painter, frame, currentLayer, deselect, ignoreNext, calm, newId, edits, canPage, canFile, cut, go, allMine, parseAid, words, asDay, reveal, backable, kept, few, firstId, redraft as again } from './core.js';
 import { pickPhotos, cropSheet, badLink, typingNew, listening } from './edit.js';
@@ -158,10 +159,10 @@ export const newOf = (el) => { const id = el?.closest('[data-item],[data-add]'),
 function drop(c, block = mode?.block) {
   const k = c.dataset.sc, page = S.page; if (c.dataset.item) { dropNew(newOf(c)); return redo(); }
   if (shownIn(c.parentElement).length < 2) return toast('هذي آخر وحدة هنا، فما تنشال.');
-  draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { off: k }, was: { on: k }, block, page }); redo(); toast(gone(k.includes('/') ? k : info(block)?.src), { label: 'رجّعها', run: () => { bring(k, block, page); redo(); } });
+  draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { off: k }, was: { on: k }, block, page }); redo(); toast(gone(k.includes('/') ? k : info(block)?.src), { label: 'رجّعها', ms: HUSH, run: () => { bring(k, block, page); redo(); } }); hush(`${block}|${k}`);
 }
 /** يرجّع بطاقة انشالت، من المسودة أو بعد ما انتشرت */
-const bring = (k, block, page = S.page) => draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { on: k }, was: { off: k }, block, page });
+export const bring = (k, block, page = S.page) => draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { on: k }, was: { off: k }, block, page });
 const isDraft = (d) => S.drafts.some((x) => x.id === d.id);
 /** يشيل شي انضاف: لو مسودة ينمسح وبس، ولو انتشر ينحفظ إنه انشال */
 export function dropNew(d) { if (!d) return; if (isDraft(d) && firstId(d) === d.id) undraft(d.id); else again(d, null); toast(d.t === 'item' ? gone(info(d.at?.cards ?? d.block, d.page)?.src) : 'انشال القسم.'); }
