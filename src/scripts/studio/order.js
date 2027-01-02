@@ -51,7 +51,7 @@ function drawAdd(doc, e, near) {
     if (a.kind === 'text') body.push(...String(a.body ?? '').split(/\n+/).filter((x) => x.trim()).map((x) => M('p', 'prose', x.trim())));
     if (a.kind === 'photos') body.push(M('div', 'albs pk-albs', '', ...(a.items ?? []).map((x) => { const i = M('img'); i.src = imgUrl(x); i.alt = ''; return M('a', 'alb', '', i, M('span', 'tx', '', M('b', '', x.alt))); })));
   }
-  const s = M('section', lx ? 'lx-sec' : tone ? 'sec hm' : 'band', '', M('div', lx ? 'lx-wrap' : 'wrap stack', '', ...body)); s.dataset.sb = `add-${e.id}`; s.dataset.after = near.dataset.sb; s.dataset.add = e.id; if (tone) s.dataset.lxTone = tone; return s;
+  const s = M('section', lx ? 'lx-sec' : tone ? 'sec hm' : 'band', '', M('div', lx ? 'lx-wrap' : 'wrap stack', '', ...body)); s.dataset.sb = `add-${e.id.slice(1, 9)}`; s.dataset.after = near.dataset.sb; s.dataset.add = e.id; if (tone) s.dataset.lxTone = tone; return s;
 }
 // بطاقة جديدة: نسخة من شكل جارتها بكلامها الجديد، لين تنبني صح بعد النشر
 function drawItem(doc, q, e) {
@@ -198,7 +198,7 @@ export function start() {
   addCss(); painter(paint); on('listen', wire); on('page', () => { leave(); plus(); }); on('leave', leave); let sig = ''; on('drafts', () => { const s = edits().filter((e) => e.t === 'add' || e.t === 'move').map((e) => e.id + JSON.stringify(e.now)).join(); if (s !== sig) { sig = s; if (!mode) plus(); } });
   on('edit', () => currentLayer()?.doc.documentElement.classList.add('st-quiet')); on('deselect', () => { if (!mode) currentLayer()?.doc.documentElement.classList.remove('st-quiet'); });
   on('ordering', (v) => { if (!v) plus(); });
-  addButton('more', { id: 'order', label: 'رتّب', hint: 'الأقسام والبطاقات، بالسهمين أو بالسحب', order: 30, run: arrows });
+  addButton('more', { id: 'order', group: 'page', label: 'رتّب', hint: 'الأقسام والبطاقات، بالسهمين أو بالسحب', order: 30, run: arrows });
   addButton('bar', { id: 'add-edit', label: 'عدّله', order: 12, when: (r) => !!addOf(r), run: (r) => { const d = addOf(r); form(d.now.kind, d.at.after ?? d.block, d); } });
   addButton('bar', { id: 'drag', label: 'حرّكه', order: 14, when: (r) => r.t === 'block' && may() && !!groupOf(r.el), run: (r) => enter('blocks', r.el) });
   addButton('bar', { id: 'item', label: 'زد مثلها', order: 62, when: (r) => !!addable(r), run: item });

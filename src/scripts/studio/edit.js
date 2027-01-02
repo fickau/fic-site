@@ -85,7 +85,14 @@ function picked(r) {
   if (r.locked) { if (!has('locked')) toast('هذا اعتمده قائدك ومقفول.'); return emit('locked', r); }
   if (r.auto === 'fields') return fields(r);
   if (r.auto) return toast('هذا ينحسب لحاله، فما ينكتب باليد.');
+  if (r.unit.attr) return rename(r);
   if (r.t === 'text') { begin(r); if (enOpen) english(r); }
+}
+
+// اسم على مجسم: ما له كلام ينكتب فوقه، فيتعدل من لوح صغير
+function rename(r) {
+  const ar0 = h('input', { class: 'st-in', value: r.value, maxlength: 80, autofocus: true }), en0 = draftOf(r.aid, 'text')?.en ?? enNow(r.base), en = h('input', { class: 'st-in', dir: 'ltr', lang: 'en', value: en0 });
+  sheet({ title: 'الاسم', body: [h('label', { class: 'st-f' }, 'بالعربي', ar0), h('label', { class: 'st-f' }, 'بالإنجليزي، لو تعرفه', en)], actions: [{ label: 'حفظ', kind: 'main', run: () => { const v = one(ar0.value), e = one(en.value); if (!v) { toast('ما ينفع يبقى فاضي.'); return false; } draft({ aid: r.aid, t: 'text', at: r.at, block: r.block, page: r.page, now: v, ...(e && e !== en0 && { en: e }) }); } }] });
 }
 
 // ---------- سطر المكان ----------
@@ -300,9 +307,9 @@ export function start() {
   addButton('bar', { id: 'fields', label: (r) => ({ events: 'التاريخ والمكان', news: 'التاريخ والرابط' })[fieldsOf(r).split('/')[0]] ?? 'كل خاناتها', order: 45, when: (r) => !!fieldsOf(r), run: fields });
   addButton('bar', { id: 'link', label: 'الرابط', order: 55, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });
   addButton('bar', { id: 'open', label: 'افتحها', order: 60, when: (r) => !!opens(r), run: open });
-  addButton('more', { id: 'find', label: 'دوّر وبدّل', hint: 'كلمة أو اسم في كل صفحاتك، مرة وحدة', order: 20, run: () => findSheet() });
-  addButton('more', { id: 'seo', label: 'عنوان الصفحة في قوقل', hint: 'السطرين اللي يشوفهم اللي يدوّر', order: 70, run: seo });
-  addButton('more', { id: 'box', label: () => (box() ? 'رجّع الكتابة فوق الكلام نفسه' : 'الكيبورد ما يفتح معك؟'), hint: box() ? '' : 'نحط لك خانة تكتب فيها تحت', order: 95, run: () => { keep.set('box', box() ? null : true); toast(box() ? 'الحين اضغط أي كلام، وتطلع لك خانة تكتب فيها.' : 'رجعت الكتابة فوق الكلام نفسه.'); } });
+  addButton('more', { id: 'find', group: 'page', label: 'دوّر وبدّل', hint: 'كلمة أو اسم في كل صفحاتك، مرة وحدة', order: 20, run: () => findSheet() });
+  addButton('more', { id: 'seo', group: 'page', label: 'عنوان الصفحة في قوقل', hint: 'السطرين اللي يشوفهم اللي يدوّر', order: 70, run: seo });
+  addButton('more', { id: 'box', group: 'help', label: () => (box() ? 'رجّع الكتابة فوق الكلام نفسه' : 'الكيبورد ما يفتح معك؟'), hint: box() ? '' : 'نحط لك خانة تكتب فيها تحت', order: 95, run: () => { keep.set('box', box() ? null : true); toast(box() ? 'الحين اضغط أي كلام، وتطلع لك خانة تكتب فيها.' : 'رجعت الكتابة فوق الكلام نفسه.'); } });
   // الضغط على أزرار السطر ما يقفل الكيبورد
   $('.st-line').addEventListener('pointerdown', (e) => { if (!e.target.closest('input,textarea')) e.preventDefault(); }); $('.st-line').addEventListener('mousedown', (e) => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
   $('.st-done').onclick = () => deselect();

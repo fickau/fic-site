@@ -105,9 +105,11 @@ const make = (b, cls, r) => b.el ? (typeof b.el === 'function' ? b.el(r) : b.el)
 function drawPageRow() { const row = $('.st-row'), list = buttons.page.filter((b) => S.page && (!b.when || b.when(S.page))); row.hidden = !list.length; row.replaceChildren(...list.map((b) => make(b, 'st-chip', S.page))); }
 /** يعيد رسم أزرار فوق الصفحة وسطر المكان (لو تغيّر كلامها) */
 export function redraw() { drawPageRow(); if (sel) drawLine(); drawBar(); }
+const GROUPS = [['page', 'هالصفحة'], ['team', 'قسمك'], ['help', 'مساعدة']];
+/** «المزيد»: مجموعات صغيرة بعنوانها. group: 'page' | 'team' | 'help' */
 export function more() {
-  const list = buttons.more.filter((b) => !b.when || b.when());
-  const s = sheet({ title: 'المزيد', body: h('div', { class: 'st-more' }, list.map((b) => { const e = make({ ...b, run: () => { s.close(); b.run?.(); } }, 'st-more-i'); if (b.hint) e.append(h('small', { text: b.hint })); return e; })) });
+  const list = buttons.more.filter((b) => !b.when || b.when()), one = (b) => { const e = make({ ...b, run: () => { s.close(); b.run?.(); } }, 'st-more-i'), t = typeof b.hint === 'function' ? b.hint() : b.hint; if (t) e.append(h('small', { text: t })); return e; };
+  const s = sheet({ title: 'المزيد', body: GROUPS.map(([g, n]) => [n, list.filter((b) => (b.group ?? 'team') === g)]).filter(([, l]) => l.length).map(([n, l]) => h('section', { class: 'st-more' }, h('h3', { text: n }), l.map(one))) });
 }
 
 // ---------- الصفحة داخل الإطار ----------
@@ -293,7 +295,7 @@ async function flush() {
       if (d) await api('draft', { edit: clean(d) }); else await api('undraft', { id }).catch((e) => { if (e.status !== 404) throw e; });
       if (waiting.get(id) === d) waiting.delete(id); hold(); saved(waiting.size ? 'يحفظ…' : 'محفوظ', 'ok');
     } catch (e) {
-      if (!e.status || e.status === 429 || e.status >= 500) { saved('محفوظ في جوالك', 'wait'); if (!navigator.onLine || !e.status) toast(why(e)); retry = setTimeout(push, e.status === 429 ? 15000 : 5000); return; }
+      if (!e.status || e.status === 429 || e.status >= 500) { saved('محفوظ في جهازك', 'wait'); if (!navigator.onLine || !e.status) toast(why(e)); retry = setTimeout(push, e.status === 429 ? 15000 : 5000); return; }
       if (waiting.get(id) === d) waiting.delete(id); hold(); saved(''); if (d) bad(d, e);
     } finally { saving--; }
   }
@@ -469,7 +471,7 @@ export async function start(mods = []) {
   S.token = keep.get('k');
   $('[data-do="more"]').onclick = more;
   const v = window.visualViewport; v?.addEventListener('resize', sit); v?.addEventListener('scroll', sit); addEventListener('resize', () => { sit(); place(); });
-  addEventListener('online', push); addEventListener('offline', () => saved('محفوظ في جوالك', 'wait'));
+  addEventListener('online', push); addEventListener('offline', () => saved('محفوظ في جهازك', 'wait'));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me) { if (ws?.readyState !== 1) wire(); refresh().catch(() => {}); } });
   addEventListener('hashchange', () => { const n = new URLSearchParams(location.hash.slice(1)).get('k'); if (n) location.reload(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') deselect(); });

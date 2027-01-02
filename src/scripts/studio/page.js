@@ -11,6 +11,7 @@ export function index(doc, page, map) {
     const u = { ...x, block: x.el.closest('[data-sb]')?.dataset.sb ?? '' };
     if (u.kind === 'link') { u.base = u.value ?? u.el.getAttribute('href'); u.href = u.el.getAttribute('href'); u.text = norm(walkText(u.el, DOM)); links.push(u); put(byAid, 'link|' + u.aid, u); continue; }
     if (u.kind === 'image') { u.key = srcKey(u.el.getAttribute('src')); u.base = u.key; u.attrs = ['src', 'srcset', 'sizes', 'alt', 'style'].map((k) => [k, u.el.getAttribute(k)]); u.sources = [...(u.el.closest('picture')?.querySelectorAll('source') ?? [])].map((s) => [s, s.getAttribute('srcset')]); }
+    else if (u.attr) { u.base = norm(u.el.getAttribute(u.attr)); u.raw = u.el.getAttribute(u.attr); u.node = null; } // مجسم العضو: اسمه في خاصية
     else {
       const el = u.node.nodeType === 1; u.h1 = !!u.head && u.node.hasAttribute('aria-label');
       u.base = u.h1 ? u.el.getAttribute('aria-label') : norm(el ? walkText(u.node, DOM) : u.node.data); u.raw = el ? null : u.node.data;
@@ -25,6 +26,7 @@ export function index(doc, page, map) {
 const labelled = (el, text) => { const l = el.closest('[aria-label]'); return l && norm(l.getAttribute('aria-label')) === norm(text) ? [l, l.getAttribute('aria-label')] : null; };
 
 export function showText(u, v) {
+  if (u.attr) return u.el.setAttribute(u.attr, v);
   if (u.h1) { u.el.setAttribute('aria-label', v); u.kids.forEach(([c]) => { c.textContent = v; }); if (u.crumb) { u.crumb0 ??= u.crumb.textContent; u.crumb.textContent = v; } return; }
   if (u.node) u.node.data = u.raw.match(/^\s*/)[0] + v + u.raw.match(/\s*$/)[0]; else u.el.replaceChildren(u.el.ownerDocument.createTextNode(v));
   u.label?.[0].setAttribute('aria-label', v);
@@ -40,6 +42,7 @@ export function showLink(u, href) { u.el.setAttribute('href', /^[a-z]+:|^#|^\//i
 export function restore(u) {
   if (u.kind === 'link') return u.el.setAttribute('href', u.href);
   if (u.kind === 'image') { u.attrs.forEach(([k, v]) => { if (u.el.getAttribute(k) !== v) v === null ? u.el.removeAttribute(k) : u.el.setAttribute(k, v); }); u.sources.forEach(([s, v]) => v && s.setAttribute('srcset', v)); return; }
+  if (u.attr) return u.el.setAttribute(u.attr, u.raw);
   if (u.h1) { u.el.setAttribute('aria-label', u.base); u.kids.forEach(([c, t]) => { c.textContent = t; }); if (u.crumb0 !== undefined) u.crumb.textContent = u.crumb0; }
   else { if (u.node) u.node.data = u.raw; else if (u.el.firstChild !== u.kids[0] || u.el.childNodes.length !== u.kids.length) u.el.replaceChildren(...u.kids); if (u.label) u.label[0].setAttribute('aria-label', u.label[1]); }
 }
