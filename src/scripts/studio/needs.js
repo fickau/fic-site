@@ -71,20 +71,23 @@ const leads = () => S.me?.role === 'lead';
 /** لقائد القسم: وش يصير لما فريقه يضغط «انشر» */
 function ruleBox(done) { const set = async (v) => { keep.set('rule-asked', true); try { await api('rule', { v }); S.rule = v; toast(RULE.pick.find((x) => x.v === v).short + '.'); done?.(); } catch (e) { toast(why(e)); } }; return h('div', { class: 'st-rule2', role: 'group', 'aria-label': RULE.t }, RULE.pick.map((x) => h('button', { type: 'button', 'data-k': 'r-' + x.v, 'aria-pressed': String(S.rule === x.v), onclick: () => set(x.v) }, h('i', { 'aria-hidden': 'true' }, S.rule === x.v ? icon('check') : ''), h('b', { text: x.t }), h('span', { class: 'way' }, x.way.flatMap((w, i) => [i ? icon('M15 5l-7 7 7 7') : '', h('em', { text: w })])), h('span', { text: x.say })))); }
 function askRule() { const s = sheet({ title: RULE.t, body: kids(h('p', { class: 'st-why', text: RULE.say }), ruleBox(() => s.close())), onclose: () => keep.set('rule-asked', true) }); }
+/** راح يسوي خطوة من المراحل: الشريحة فوق الصفحة تقول له كيف يرجع */
+let away = false;
 function standards(team1) {
+  if (away) { away = false; redraw(); }
   const page = S.page, body = h('div', { class: 'st-std' }), s = sheet({ title: 'المراحل', body, onclose: () => off() }); let off = () => {}, at1 = nowAt(standing(page)), own = false, crew = team1 === true && leads(), step = 0; const shown = new Set(); // shown: خطواتها مفتوحة
   const move = (i) => { if (crew) step = i; else at1 = i; own = false; paint1(); body.closest('.st-sheet-b')?.scrollTo({ top: 0 }); body.querySelector('h3').focus({ preventScroll: true }); };
   const say = async (c, v) => {
     const id = idOf(c.k, page), old = S.asks?.[id], next = c.v === v && c.by ? '' : v; shown.delete(c.k); (S.asks ??= {})[id] = next ? { v: next, h: c.hh, by: S.me.id, at: Date.now() } : undefined; paint1(); draw();
     try { await api('ask', { id, page, v: next, h: c.hh }); } catch (e) { S.asks[id] = old; paint1(); draw(); toast(why(e)); }
   };
-  const leave = (fn) => () => { s.close(); fold(false); fn(); };
+  const leave = (fn) => () => { s.close(); fold(false); away = true; redraw(); fn(); };
   const how = (c) => h('div', { class: 'st-std-h' }, kids(
     h('section', {}, kids(c.say && h('b', {}, 'بيدك'), h('ol', {}, c.hand.map((t) => h('li', { text: t }))), c.tool ? btn(c.tool[0], leave(TOOLS[c.tool[1]])) : c.run ? btn(c.run[0], () => { s.close(); runMore(c.run[1]); }) : !c.where ? '' : c.where === 'need' ? btn('ورّني وين', () => { s.close(); fold(true); }) : btn('ورّني وين', leave(() => emit('where', c.where))))),
     c.say && h('section', {}, h('b', {}, 'أو اكتبها للـAI'), h('div', { class: 'st-std-s' }, c.say.map((t) => h('button', { type: 'button', class: 'st-chip', onclick: leave(() => put(t)) }, `«${t.trim()}${/\s$/.test(t) ? '…' : ''}»`))))));
   const ask = (c) => {
     const open = c.v === 'no';
-    if (c.v === 'yes' && !shown.has(c.k)) return h('button', { type: 'button', class: 'st-std-c ok', 'data-k': `yes-${c.k}`, 'aria-label': `${c.t} ${c.yes ?? 'لا، تمام'}. غيّر الجواب`, onclick: () => { shown.add(c.k); paint1(); } }, icon('check'), h('span', { text: c.t }), h('small', { text: 'تمام' })); // انجاوب: سطر واحد، وضغطة ترجعه
+    if (c.v === 'yes' && !shown.has(c.k)) return h('button', { type: 'button', class: 'st-std-c ok', 'data-k': `yes-${c.k}`, 'aria-label': `${c.ok}. غيّر الجواب`, onclick: () => { shown.add(c.k); paint1(); } }, icon('check'), h('span', { text: c.ok })); // انجاوب: سطر واحد، وضغطة ترجعه
     return h('section', { class: 'st-std-c' }, kids(
       h('p', { id: `st-std-${c.k}` }, c.t),
       h('div', { class: 'st-std-a', role: 'group', 'aria-labelledby': `st-std-${c.k}` }, kids(c.v === 'no' && h('button', { type: 'button', class: 'st-chip fix', 'data-k': `yes-${c.k}`, onclick: () => say(c, 'yes') }, c.yes ?? 'صلّحته'), c.v !== 'no' && h('button', { type: 'button', class: 'st-chip', 'data-k': `yes-${c.k}`, 'aria-pressed': String(c.v === 'yes'), onclick: () => say(c, 'yes') }, c.yes ?? 'لا، تمام'), c.v !== 'no' && h('button', { type: 'button', class: 'st-chip', 'data-k': `no-${c.k}`, onclick: () => say(c, 'no') }, c.no ?? 'إيه، ورّني كيف'), c.by && c.by !== S.me.id && h('small', { text: `جواب ${who(c.by)}` }))),
@@ -124,6 +127,7 @@ export function stillOpen(p) {
 
 export function start() {
   addButton('page', { id: 'needs', order: 0, when: () => list().length > 0 && !isOpen(), el: () => h('button', { type: 'button', class: 'st-chip on st-need-o', 'aria-expanded': 'false', onclick: () => fold(true) }, `المطلوب ${tally(S.page)}`) });
+  addButton('page', { id: 'stage', order: 1, when: () => !!S.page && !isOpen(), el: () => h('button', { type: 'button', class: `st-chip st-stage${away ? ' on' : ''}`, onclick: () => standards() }, away ? 'خلصت؟ ارجع للمراحل' : `المرحلة ${nowAt(standing()) + 1} من ${STAGES.length}`) });
   addButton('more', { id: 'std', group: 'page', label: 'المراحل', hint: () => stageSay(), order: 12, run: () => standards() });
   addButton('more', { id: 'crew', group: 'team', label: 'أنت وفريقك', hint: 'روابطهم، وكيف ينزل شغلهم، وكيف تراجعه', order: 1, when: leads, run: () => standards(true) });
   on('open', () => { if (leads() && !keep.get('rule-asked')) setTimeout(() => { if (!document.querySelector('.st-sheet,.st-tip')) askRule(); }, 900); }); // أول قرار للقائد
