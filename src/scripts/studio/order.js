@@ -282,7 +282,9 @@ const of = (kind) => { for (const page of [S.page, ...allMine().filter((p) => p 
 /** قسمه فيه هالنوع؟ news أو events أو photos… */
 export const hasCards = (kind) => !!of(kind);
 /** «كيف أضيف خبر؟»: يفتح صفحته ولوح «خبر جديد» */
-export async function newCard(kind) { const x = of(kind); if (!x || !(await go(x.page))) return false; if (!may()) { toast('التعديل موقوف الحين قبل الإطلاق.'); return false; } openAdd(x.b.k, { b: x.b }); return true; }
+/** كلام يلقاه في «+» أول ما تنفتح، بعد اللي كتبه فيها قبل */
+export function putIn(page, k, text) { const key = `plus:${page}:${k}`, o = kept(key) ?? {}; if (text && !o.text?.includes(text)) kept(key, { ...o, text: [o.text, text].filter(Boolean).join('\n') }); }
+export async function newCard(kind, text) { const x = of(kind); if (!x || !(await go(x.page))) return false; if (!may()) { toast('التعديل موقوف الحين قبل الإطلاق.'); return false; } putIn(x.page, 'c-' + x.b.k, text); openAdd(x.b.k, { b: x.b }); return true; }
 /** «كيف أحذف خبر؟»: يوديه للبطاقات و«شيلها» على كل وحدة */
 export async function dropCard(kind) { const x = of(kind); if (!x || !(await go(x.page))) return false; const q = base(currentLayer()).lists.find((y) => y.block === x.b.k); if (!q) return false; q.l.scrollIntoView({ block: 'start' }); currentLayer().win.scrollBy(0, -90); const n = noun(x.b.src); return enter('cards', q.l, `اضغط «شيلها» على ${n?.f ? 'اللي ما تبيها' : 'اللي ما تبيه'}.`); }
 
