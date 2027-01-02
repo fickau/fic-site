@@ -100,6 +100,13 @@ export async function apply(batch, imgDir) {
   };
   const EN_OF = (o, k) => (o && Object.hasOwn(o, `${k}En`) ? `${k}En` : k === 'title' && o && Object.hasOwn(o, 'en') ? 'en' : null);
 
+  /** المقطع القصير مصوّر لصورته: تتبدّل فينشال معها (إلا لو قال يبقى)، وترجع صورتها الأصلية فيرجع معها.
+      في صور الألبوم يبقى '' مو محذوف، لأن Photos.astro ياخذ مقطع اللقاء لو الخانة مو موجودة */
+  const reel = (f, now, keep) => {
+    const m = f.match(/^(events|photos)\/([\w-]+)\.yaml$/), cur = content[f].clip; if (!m) return;
+    if (typeof now === 'string' && now.startsWith(`images/${m[1]}/${m[2]}/`)) { const old = [`images/${m[1]}/${m[2]}/clip.mp4`, `images/events/${m[2]}/clip.mp4`].find((p) => existsSync(join('public', p))); if (old && !cur) save(f, setValue(src(f), ['clip'], old)); return; }
+    if (cur && !keep) save(f, m[1] === 'photos' ? setValue(src(f), ['clip'], '') : dropValue(src(f), ['clip']));
+  };
   /** خانة في ملف محتوى */
   async function yaml(e, a) {
     const path = toPath(a.path), f = a.file; if (!path || !Object.hasOwn(content, f) || !canFile(dept, f, a.path) || FIXED(f, a.path)) no('perm');
@@ -139,7 +146,7 @@ export async function apply(batch, imgDir) {
     const a = parseAid(e.aid) ?? (typeof e.aid === 'string' && /^(b:\*:foot|p:\*)$/.test(e.aid) ? { k: e.aid[0] === 'b' ? 'block' : 'page', page: '*', block: 'foot' } : null), page = e.page; if (!a) no('aid');
     if (page === '*' ? dept !== 'all' && a.k !== 'yaml' : !canPage(dept, page) || !pages.has(page)) no('perm');
     if (a.page !== undefined && a.page !== page) no('perm');
-    if (a.k === 'yaml' && e.t !== 'pos') { if (!['text', 'link', 'image', 'field'].includes(e.t)) no('type'); return yaml(e, a); }
+    if (a.k === 'yaml' && e.t !== 'pos') { if (!['text', 'link', 'image', 'field'].includes(e.t)) no('type'); await yaml(e, a); if (/^(image|wide)$/.test(a.path)) reel(a.file, content[a.file][a.path], e.now?.clip === true); return; }
     if (page === 'index' && (a.block === 'leader' && ['text', 'link', 'image', 'size', 'item'].includes(e.t))) no('perm');
     const p = slot(page);
     if (e.t === 'text' || e.t === 'link') {
@@ -164,7 +171,10 @@ export async function apply(batch, imgDir) {
       if (e.now === null) { if (i >= 0) list.splice(i, 1); p.texts = p.texts?.filter((t) => t.block !== `add-${id}`); p.order = p.order?.filter((k) => k !== `add-${id}`); return; }
       const { kind } = e.now, t = { id, after: blockOk(e.at?.after ?? a.block), kind, title: line(e.now.title ?? '', 120) }; if (!['faq', 'photos', 'stats', 'text'].includes(kind)) no('add');
       if (kind === 'text') { t.body = clean(e.now.body ?? '', 6000).trim(); if (!t.body) no('empty'); } else { if (!Array.isArray(e.now.items) || !e.now.items.length || e.now.items.length > 40) no('add'); t.items = []; for (const x of e.now.items) { if (!x || typeof x !== 'object') no('add'); if (kind === 'photos') { const g = await picture(typeof x.img === 'string' && /^[0-9a-f]{32}$/.test(x.img) ? { img: x.img, alt: x.alt ?? '' } : x.img ?? x.now); t.items.push({ img: g.path, alt: line(x.alt ?? '', 300) }); } else { const y = KINDS[kind](x); if (Object.values(y).some((v) => !v)) no('empty'); t.items.push(y); } } }
-      if (kind !== 'photos' && !t.title) no('empty'); if (i >= 0) list[i] = t; else list.push(t); return;
+      if (i >= 0) list[i] = t; else list.push(t); return;
+    }
+    if (e.t === 'item' && e.at?.blocks) { // القسم كامل: ينخفي من الصفحة ويرجع، وكلامه ما ينلمس
+      const k = e.now?.off ?? e.now?.on; if (k !== a.block || ['head', 'jump', 'people', 'nav', 'dock', 'foot'].includes(k)) no('item'); const l = new Set(p.hide ?? []); if (e.now.off) l.add(blockOk(k)); else l.delete(k); p.hide = [...l]; return;
     }
     if (e.t === 'item') {
       const b = blockOk(e.at?.cards ?? a.block), off = (k, on) => {

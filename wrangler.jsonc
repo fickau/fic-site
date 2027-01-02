@@ -12,6 +12,9 @@
 	// STUDIO: تخزين صفحة شغل الفرق (worker/studio.js). المعاينة ما عندها مفتاح GitHub، فما تنشر شي.
 	"durable_objects": { "bindings": [{ "name": "REQUESTS", "class_name": "Requests" }, { "name": "STUDIO", "class_name": "Studio" }] },
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Requests"] }, { "tag": "v2", "new_sqlite_classes": ["Studio"] }],
+	// AI: الذكاء داخل صفحة الشغل (worker/ai.js)، من Workers AI المجاني وله حد يومي في الكود. التشغيل المحلي بعده يبي علامة: npx wrangler dev --local
+	"ai": { "binding": "AI" },
+	// الـAI في الموقع بس: كل معاينة لها عداد لحالها، فلو انحط فيها ياكل من رصيد الموقع المجاني.
 	// STUDIO_DEMO: باب التجربة في صفحة الشغل، في المعاينة بس. نسختها لحالها، وما توصل الموقع ولا GitHub.
 	// روابط المعاينة لكل فرع وطلب دمج (npx wrangler preview) تحتاج هذا القسم، ولو فاضي.
 	"previews": { "vars": { "STUDIO_DEMO": "1" }, "durable_objects": { "bindings": [{ "name": "REQUESTS", "class_name": "Requests" }, { "name": "STUDIO", "class_name": "Studio" }] } },

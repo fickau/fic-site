@@ -2,6 +2,7 @@
 // الأسماء تجي بلا فعل («تغيير من فلان»)، لأننا ما نعرف نخاطب كل واحد كيف.
 import { S, api, on, h, keep, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, send, refresh, redraw, resolve, currentLayer, nameOf, icon, select, selected, mineDrafts } from './core.js';
 import { changed } from './change.js';
+import { stillOpen, fold, tally } from './needs.js';
 import { setMarks, openMarks, btn, kids, who, from, count, ago, placeName, placeLink, pageOf, waButton } from './marks.js';
 
 export const boss = () => S.me?.role === 'lead' || S.me?.role === 'owner';
@@ -12,7 +13,7 @@ export const leadOf = () => { const on1 = others(); return on1.find((m) => m.rol
 export async function act(path, body, said) { try { const j = await api(path, body); await refresh(); if (said) toast(said); return j ?? true; } catch (e) { toast(why(e)); return false; } }
 
 // ---------- أرسلها لواحد (13، 24، 29، 32، 57) ----------
-function sendTo(r) {
+export function sendTo(r) {
   let to = null; const say = h('p', { class: 'st-err', role: 'alert' }), box = h('textarea', { class: 'st-in', rows: '3', 'aria-label': 'الملاحظة', placeholder: 'اكتب ملاحظتك' });
   const fill = () => { if (!/^كمّلها عني/.test(box.value)) box.value = `كمّلها عني${box.value.trim() ? '، ' + box.value.trim() : '، باقي فيها: '}`; box.focus(); };
   const pick = (v, label) => h('label', {}, h('input', { type: 'radio', name: 'st-to', value: v ?? '', checked: v === null, onchange: () => { to = v; } }), h('span', {}, label));
@@ -56,7 +57,7 @@ function changeMarks() {
   const out = [], mine = seen();
   for (const b of waits()) for (const [key, list] of byPlace(b.edits ?? [], b.by === S.me.id)) {
     const own = b.by === S.me.id, aid = list[0].aid, rest = b.n - list.length;
-    out.push({ id: `wait:${b.id}:${key}`, aid, ...(key !== aid && { key, find: () => currentLayer()?.doc.querySelector(`[data-item="${list[0].id}"]`) }), box: true, face: own ? 'ينتظر قائدك' : '✎', q: own ? 'ينتظر قائدك' : `تغيير من ${who(b.by)} ينتظرك`, why: `${ago(b.at)}${rest > 0 ? ` · معه ${count(rest, 'تغيير', 'تغييرين', 'تغييرات')} في نفس الإرسال` : ''}`, body: () => changed(list), acts: boss() && !own ? [
+    out.push({ id: `wait:${b.id}:${key}`, aid, ...(key !== aid && { key, find: () => currentLayer()?.doc.querySelector(`[data-item="${list[0].at?.id ?? list[0].id}"]`) }), box: true, face: own ? 'ينتظر قائدك' : '✎', q: own ? 'ينتظر قائدك' : `تغيير من ${who(b.by)} ينتظرك`, why: `${ago(b.at)}${rest > 0 ? ` · معه ${count(rest, 'تغيير', 'تغييرين', 'تغييرات')} في نفس الإرسال` : ''}`, body: () => changed(list), acts: boss() && !own ? [
       { label: 'انشره', kind: 'main', run: async (close) => { if (await act('approve', { batch: b.id, lock: false }, 'راح للنشر.')) close(); } },
       { label: 'انشره واقفله', run: async (close) => { if (await act('approve', { batch: b.id, lock: true }, 'راح للنشر وانقفل.')) close(); } },
       { label: 'ردّه بملاحظة', run: () => back(b, list[0]) }] : [] });
@@ -162,18 +163,20 @@ function askPage() {
 async function done() {
   const p = S.page, on1 = S.pages[p]?.state !== 'done';
   if (!on1) { if (await act('done', { page: p, on: false }, 'رجعت مفتوحة.')) redraw(); return; }
-  sheet({ title: `خلصت ${nameOf(p)}؟`, body: h('p', {}, 'يوصل لأصحاب الموقع إنها جاهزة. وتقدر تكمّل عليها بعدها عادي.'), actions: [{ label: 'خلصت', kind: 'main', run: async () => !!(await act('done', { page: p, on: true }, 'وصلهم إنك خلصت. يعطيك العافية')) }, { label: 'باقي لي', run: () => {} }] });
+  sheet({ title: `خلصت ${nameOf(p)}؟`, body: kids(stillOpen(p), h('p', {}, 'يوصل لأصحاب الموقع إنها جاهزة. وتقدر تكمّل عليها بعدها عادي.')), actions: [{ label: 'خلصت', kind: 'main', run: async () => !!(await act('done', { page: p, on: true }, 'وصلهم إنك خلصت. يعطيك العافية')) }, { label: 'باقي لي', run: () => { if (tally(p)) setTimeout(() => fold(true), 200); } }] });
 }
 
 export function start() {
-  addButton('bar', { id: 'send', label: 'أرسلها لواحد', order: 30, run: sendTo });
-  addButton('bar', { id: 'lock', label: (r) => (r.locked ? 'افتح القفل' : 'اعتمده واقفله'), order: 70, when: (r) => boss() && r.mine && r.t !== 'block', run: (r) => act('lock', { aid: r.locked?.aid ?? r.aid, on: !r.locked }, r.locked ? 'انفتح.' : 'انقفل. اللي يبي يغيّره يطلب منك.') });
+  addButton('bar', { id: 'send', label: 'أرسلها لواحد', order: 30, when: (r) => !r.item, run: sendTo });
+  addButton('bar', { id: 'lock', label: (r) => (r.locked ? 'افتح القفل' : 'اعتمده واقفله'), order: 70, when: (r) => boss() && r.mine && !r.item && r.t !== 'block', run: (r) => act('lock', { aid: r.locked?.aid ?? r.aid, on: !r.locked }, r.locked ? 'انفتح.' : 'انقفل. اللي يبي يغيّره يطلب منك.') });
   addButton('page', { id: 'crowd', label: crowd, order: 5, when: () => near1().length > 0, run: () => { const p = near1().find((x) => x.aid && find(x.aid)); if (p) show(p.aid); } });
   addButton('page', { id: 'held', order: 1, when: () => !!held(), el: () => h('p', { class: 'st-held', role: 'status' }, held()) });
   addButton('page', { id: 'inbox', order: 3, when: () => unread().length > 0, el: () => { const l = unread(), n = l.at(-1); return h('button', { type: 'button', class: 'st-chip on', onclick: () => openNote(n) }, l.length > 1 ? `لك ${count(l.length, 'ملاحظة', 'ملاحظتين', 'ملاحظات')}` : `لك ملاحظة في ${nameOf(n.page)}`); } });
   addButton('more', { id: 'dots', group: 'help', order: 1, el: () => h('p', { class: 'st-legend' }, 'النقطة جنب اسم الصفحة:', h('span', { class: 'work' }, 'شغّالين عليها'), h('span', { class: 'done' }, 'خلصت')) });
-  addButton('page', { id: 'q', label: (p) => (S.pages[p]?.q ? `سؤالها: ${S.pages[p].q}` : 'وش السؤال اللي تجاوبه هالصفحة؟'), order: 10, run: askPage });
-  addButton('page', { id: 'done', label: (p) => (S.pages[p]?.state === 'done' ? 'خلصانة' : 'خلصت صفحتي'), order: 20, when: () => boss(), run: done });
+  // فوق الصفحة يبقى سؤالها بس، لو انكتب. والباقي في «المزيد»، فما تزحم أول الشاشة
+  addButton('page', { id: 'q', label: (p) => `سؤالها: ${S.pages[p].q}`, order: 10, when: (p) => !!S.pages[p]?.q, run: askPage });
+  addButton('more', { id: 'q', group: 'page', label: 'سؤال الصفحة', hint: 'سؤال واحد تجاوبه للزائر، ويبقى فوقها وأنتم تشتغلون', order: 25, when: () => !S.pages[S.page]?.q, run: askPage });
+  addButton('more', { id: 'done', group: 'page', label: () => (S.pages[S.page]?.state === 'done' ? 'خلصانة' : 'خلصت صفحتي'), hint: () => (S.pages[S.page]?.state === 'done' ? 'اضغطها لو رجعت تشتغل عليها' : 'يوصل لأصحاب الموقع إنها جاهزة'), order: 15, when: () => boss(), run: done });
   addButton('more', { id: 'with', group: 'team', label: () => (with1() ? 'وقّف «سوا» في هالصفحة' : 'نشتغل عليها سوا'), hint: 'قسمك يشوف تعديلك وأنت تكتب', order: 50, run: () => act('with', { page: S.page, on: !with1() }, with1() ? 'رجع شغلك لك بس.' : 'صار قسمك يشوفك وأنت تكتب.') });
   addButton('more', { id: 'maker', group: 'team', label: () => (inMakers() ? 'شيل اسمي من صنّاع الصفحة' : 'حط اسمي مع صنّاع الصفحة'), hint: 'سطر شكر آخر الصفحة، للي يوافق', order: 80, run: () => { const on1 = !inMakers(); act('maker', { page: S.page, on: on1 }, on1 ? 'انضاف اسمك. يطلع مع أول نشر.' : 'انشال اسمك.'); } });
   on('state', () => { for (const p of peers.values()) if (p.painted) { paint(p.painted); p.painted = null; } drawTeam(); drawLocks(); arrived(); }); on('page', ({ doc }) => { pointer(doc); for (const p of peers.values()) { p.it?.remove(); p.it = null; } drawTeam(); drawLocks(); hello(); setTimeout(() => near1().forEach(cursor), 300); });

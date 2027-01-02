@@ -43,6 +43,7 @@ export function tell(d, any) {
   if (d.t === 'field') { const say = (v) => (v === true ? 'إيه' : v === false ? 'لا' : f?.options?.find((o) => o[0] === v)?.[1] ?? (asDay(v) || 'فاضي')), o = place(d).of; return { now: `${f?.label ?? 'خانة'}${o ? ` (${o})` : ''}: ${say(d.now)}`, was: typeof d.was === 'boolean' || d.was === null || d.was === undefined || d.was === '' ? '' : say(d.was) }; }
   if (d.t === 'add') { const a = d.now ?? d.was, name = q(a?.title) || (KIND[a?.kind] ? `: ${KIND[a.kind]}` : ''); return { now: (!d.now ? V.off + ' قسم' : d.was ? V.edit + ' قسم' : a.kind === 'hold' ? V.hold + ' مكان' : 'قسم جديد') + name }; }
   if (d.t === 'item') {
+    if (d.at?.blocks) return { now: `${any ? (d.now?.off ? 'إخفاء' : 'رجوع') : d.now?.off ? 'خفيت' : 'رجّعت'} قسم${q(block(d.at.key ?? b, page)?.label, 40)}` };
     const k = d.now?.off ?? d.now?.on; if (k) return { now: `${d.now.off ? V.off : V.on} ${card(k, page, b)}` };
     const n = noun(block(b, page)?.src) ?? { one: 'بطاقة', f: true }, name = q(addName(d.now?.add ?? d.was?.add)); return { now: !d.now ? `${V.off} ${n.one}${name}` : d.was?.add ? `${V.edit} ${n.one}${name}` : fresh(n) + name };
   }

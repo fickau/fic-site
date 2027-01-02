@@ -6,10 +6,10 @@ let box = null;
 const near = (r) => { const W = innerWidth, H = innerHeight, w = Math.min(304, W - 32), up = r.bottom + 190 < H, x = Math.min(Math.max(16, r.left + r.width / 2 - w / 2), W - w - 16); box.style.left = x + 'px'; box.style.top = up ? r.bottom + 14 + 'px' : 'auto'; box.style.bottom = up ? 'auto' : H - r.top + 14 + 'px'; box.style.setProperty('--ax', Math.min(w - 24, Math.max(24, x + w - (r.left + r.width / 2))) + 'px'); box.classList.toggle('st-t-u', up); box.classList.toggle('st-t-d', !up); };
 function steps() {
   const f = frame(), L = currentLayer(), seen = (e) => { const r = e && f.rect(e); return r && r.width > 20 && r.top >= 40 && r.bottom < innerHeight * 0.75 ? r : null; };
-  const text = L.idx.units.find((u) => u.kind === 'text' && !u.auto && mineAid(u.aid) && seen(u.el)), card = [...f.doc.querySelectorAll('#main [data-sl] > [data-sc]')].find((c) => c.parentElement.querySelectorAll(':scope > [data-sc]').length > 1);
+  const text = L.idx.units.find((u) => u.kind === 'text' && !u.auto && mineAid(u.aid) && seen(u.el)), plus = () => [...f.doc.querySelectorAll('.st-ov .st-o-plus')].find((e) => !e.hidden);
   return [
     { t: 'اضغط أي كلام واكتب فوقه.', at: () => seen(text?.el) ?? new DOMRect(innerWidth / 2 - 60, innerHeight * 0.3, 120, 20) },
-    { t: 'اضغط مطوّل على بطاقة أو قسم، وحرّكه لمكانه.', at: () => { if (card) card.scrollIntoView({ block: 'center' }); const r = card && f.rect(card); return r ? new DOMRect(r.left, Math.max(80, r.top), r.width, Math.min(r.height, innerHeight * 0.35)) : new DOMRect(innerWidth / 2 - 60, innerHeight * 0.4, 120, 20); } },
+    { t: 'تبي تزيد شي؟ اضغط «+» واكتبه أو حط صورة، والصفحة ترتّبه لك.', at: () => { const p = plus(); if (p) p.scrollIntoView({ block: 'center' }); const r = p && f.rect(p); return r?.width ? r : new DOMRect(innerWidth / 2 - 60, innerHeight * 0.4, 120, 20); } },
     { t: 'خلصت؟ انشر من هنا. وقبلها ما يشوف شغلك أحد من الزوار.', at: () => document.querySelector('.st-pub').getBoundingClientRect() },
   ];
 }
@@ -19,8 +19,11 @@ export function tips() {
   addEventListener('keydown', esc, true); draw();
 }
 
+// فوق الصفحة «المطلوب منكم»؟ يقراها أول، والتلميحات تجي لما تنطوي ويصير على الصفحة
+let later = false; const first = () => { if (document.querySelector('.st-app.needs')) later = true; else tips(); }, now = () => { if (later && !selected()) { later = false; first(); } };
+
 // ---------- كمّل من وين وقفت ----------
-function stop() { const L = currentLayer(); if (!L || !S.me) return; const r = selected(); keep.set('at', { who: S.me.id, page: S.page, y: Math.round(L.win.scrollY), aid: r?.aid ?? null, when: Date.now() }); }
+function stop() { const L = currentLayer(); if (!L || !S.me) return; const r = selected(), was = keep.get('at'); keep.set('at', { who: S.me.id, page: S.page, y: Math.round(L.win.scrollY), aid: r?.aid ?? (was?.who === S.me.id && was.page === S.page ? was.aid : null), when: Date.now() }); } // آخر مكان اشتغل فيه يبقى بعد «تم»
 
 // ---------- عندي 5 دقايق ----------
 const cut = (s) => (s.length > 48 ? s.slice(0, 48).trim() + '…' : s);
@@ -37,9 +40,9 @@ async function five() {
 }
 
 export function start() {
-  quick(mine); quick(holes);
+  quick(mine); quick(holes); on('needs:shut', () => setTimeout(now, 500)); on('deselect', () => setTimeout(now, 500));
   addButton('more', { id: 'five', group: 'page', label: 'عندي 5 دقايق', hint: 'شي صغير واحد تخلصه الحين', order: 10, run: five });
   addButton('more', { id: 'tips', group: 'help', label: 'ورّني كيف أشتغل', hint: 'ثلاث تلميحات بس', order: 90, run: tips });
   let t = 0; on('scroll', () => { clearTimeout(t); t = setTimeout(stop, 400); }); on('page', stop); on('edited', stop); addEventListener('pagehide', stop);
-  on('open', ({ resumed, linked }) => { if (!keep.get('tips')) { if (!linked) setTimeout(tips, 500); return; } if (!resumed) return; const n = mineDrafts().length; if (resumed.y > 200 || n) toast(n ? `كمّل من وين وقفت. عندك ${n === 1 ? 'تعديل' : n === 2 ? 'تعديلين' : n <= 10 ? n + ' تعديلات' : n + ' تعديل'} ما انتشر.` : 'كمّل من وين وقفت.', resumed.aid && find(resumed.aid) ? { label: 'آخر مكان', run: () => show(resumed.aid) } : {}); });
+  on('open', ({ resumed, linked }) => { if (!keep.get('tips')) { if (!linked) setTimeout(first, 500); return; } if (!resumed) return; const n = mineDrafts().length; if (resumed.y > 200 || n) toast(n ? `كمّل من وين وقفت. عندك ${n === 1 ? 'تعديل' : n === 2 ? 'تعديلين' : n <= 10 ? n + ' تعديلات' : n + ' تعديل'} ما انتشر.` : 'كمّل من وين وقفت.', resumed.aid && find(resumed.aid) ? { label: 'آخر مكان', run: () => show(resumed.aid) } : {}); });
 }

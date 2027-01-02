@@ -1,11 +1,13 @@
 // القائد وأصحاب الموقع: خريطة الموقع بالألوان، والروابط الخاصة ورسالة البداية، وقاعدة النشر، وقفل الإطلاق وفحصه الأخير، وملف التسليم.
 // ومعها اللي للكل داخل «المزيد»: «خل أحد يشوفها» و«اسأل».
-import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet } from './core.js';
+import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet, few } from './core.js';
 import { newCard, dropCard, hasCards } from './order.js';
 import { DEPTS, deptOfPage } from '../../lib/studio-depts.js';
 import { btn, kids, count, copy, ago, who, from, waButton, checks, screens, asked, probe, openMarks, openList, lookAgain, LAST } from './marks.js';
 import { visit, saveFile } from './ai.js';
 import { act, boss, leadOf, sentSheet } from './team.js';
+import { tally, needPages } from './needs.js';
+import { search } from '../../lib/studio-faq.js';
 
 const isOwner = () => S.me?.role === 'owner';
 const SAYS = { done: 'خلصوها', work: 'شغّالين عليها', new: 'ما بدأت' };
@@ -14,12 +16,13 @@ const SAYS = { done: 'خلصوها', work: 'شغّالين عليها', new: 'م
 function siteMap() {
   const open = mainPages, all = Object.keys(DEPTS).flatMap(open), done = all.filter((p) => S.pages[p]?.state === 'done').length;
   const tile = (p) => { const st = S.pages[p]?.state ?? 'new', notes = S.notes.filter((n) => !n.done && n.page === p).length, w = S.batches.filter((b) => b.state === 'wait' && b.page === p).length;
-    return h('button', { type: 'button', class: 'st-tile', 'data-state': st, 'data-page': p, onclick: () => { s.close(); go(p); } }, h('b', {}, nameOf(p)), h('small', {}, [SAYS[st], w && `${count(w, 'إرسال', 'إرسالين', 'إرسالات')} بالانتظار`, notes && count(notes, 'ملاحظة', 'ملاحظتين', 'ملاحظات')].filter(Boolean).join(' · '))); };
+    return h('button', { type: 'button', class: 'st-tile', 'data-state': st, 'data-page': p, onclick: () => { s.close(); go(p); } }, h('b', {}, nameOf(p)), h('small', {}, [SAYS[st], tally(p) && `المطلوب ${tally(p)}`.replace(/ /g, '\u00a0'), w && `${count(w, 'إرسال', 'إرسالين', 'إرسالات')} بالانتظار`, notes && count(notes, 'ملاحظة', 'ملاحظتين', 'ملاحظات')].filter(Boolean).join(' · '))); };
   const s = sheet({ title: 'خريطة الموقع', cls: 'full st-long', body: kids(
     S.key && S.key !== 'ok' && h('p', { class: 'st-note warn' }, S.key === 'old' ? 'المفتاح يبي له تجديد. لين يتجدد، كل اللي ينتشر محفوظ وينتظر.' : 'مفتاح النشر ما انحط للحين. كل اللي ينتشر محفوظ وينتظر.'),
-    h('div', { class: 'st-acts' }, [['الفريق وروابطه', () => team()], ['أسئلة الصفحات', asksSheet], ['ملف التسليم', handover], [S.frozen ? 'التعديل موقوف' : 'قفل الإطلاق', launch]].map(([t, run]) => h('button', { type: 'button', class: 'st-chip', onclick: run }, t))),
+    h('div', { class: 'st-acts' }, [['الفريق وروابطه', () => team()], ['أسئلة الصفحات والمطلوب', asksSheet], ['ملف التسليم', handover], [S.frozen ? 'التعديل موقوف' : 'قفل الإطلاق', launch]].map(([t, run]) => h('button', { type: 'button', class: 'st-chip', onclick: run }, t))),
     h('p', { class: 'st-why' }, `خلصت ${done} من ${all.length} صفحة. اضغط أي صفحة وتنفتح لك.`),
-    ...Object.entries(DEPTS).map(([d, { name }]) => h('section', { class: 'st-dept' }, h('h3', {}, name), h('div', { class: 'st-tiles' }, open(d).map(tile)))),
+    ...Object.entries(DEPTS).map(([d, { name }]) => { const under = needPages().filter((p) => deptOfPage(p) === d && !open(d).includes(p)), sum = tally(...open(d), ...under); // صفحات داخلية عليها مطلوب: مطوية تحت قسمها
+      return h('section', { class: 'st-dept' }, h('h3', {}, name, sum && h('small', {}, ` · المطلوب ${sum}`)), h('div', { class: 'st-tiles' }, open(d).map(tile)), under.length ? h('details', { class: 'st-found' }, h('summary', {}, h('b', {}, 'صفحات داخلها'), h('small', {}, String(under.length))), h('div', { class: 'st-tiles' }, under.map(tile))) : ''); }),
   ) });
 }
 
@@ -52,11 +55,23 @@ export function readAsks(text) {
   try { const j = JSON.parse(text); return (Array.isArray(j) ? j : j.items).filter((x) => x?.id); } catch { /* مو JSON */ }
   return text.split('\n').map((l) => l.match(/^\s*-?\s*\{(.*)\}\s*,?\s*$/)?.[1]).filter(Boolean).map((l) => Object.fromEntries([...l.matchAll(/([a-z]+)\s*:\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|([^,]+?))\s*(?=,\s*[a-z]+\s*:|$)/g)].map((m) => [m[1], (m[2]?.replace(/\\(.)/g, '$1') ?? m[3] ?? m[4]).trim()]))).filter((x) => x.id && x.page && x.q);
 }
+/** «المطلوب» من نفس القائمة: سطر لكل صفحة { need: news, items: ["…", "…"] }. يرجّع { صفحة: [نص] } أو null لو ما فيها */
+export function readNeeds(text) {
+  try { const j = JSON.parse(text); return j.needs && typeof j.needs === 'object' ? j.needs : null; } catch { /* مو JSON */ }
+  const out = {}; for (const l of text.split('\n')) {
+    const m = l.match(/^\s*-?\s*\{\s*need\s*:\s*["']?([^"',\s]+)["']?\s*,\s*items\s*:\s*\[(.*)\]\s*\}\s*,?\s*$/); if (!m) continue;
+    (out[m[1]] ??= []).push(...[...m[2].matchAll(/"((?:[^"\\]|\\.)*)"|'([^']*)'/g)].map((x) => (x[1]?.replace(/\\(.)/g, '$1') ?? x[2]).trim()));
+  } return Object.keys(out).length ? out : null;
+}
+const BADNEED = { page: () => 'ما فيه صفحة بهذا الاسم', many: (e) => (e.page ? 'أكثر من 5 أسطر' : 'القائمة أطول من اللي تاخذه'), long: () => 'السطر طويل، اختصره', empty: () => 'فيه سطر فاضي', used: () => 'السطر مكرر' };
+const needErr = (e) => `المطلوب${e.page ? ` من «${S.map.pages[e.page] ? nameOf(e.page) : e.page}»` : ''}${e.i !== undefined ? `، السطر ${e.i + 1}` : ''}: ${BADNEED[e.why]?.(e) ?? 'فيه شي ناقص'}. ما انحفظ شي.`;
 function asksSheet() {
   const box = h('textarea', { class: 'st-in', rows: '8', 'aria-label': 'الأسئلة', placeholder: 'الصق القائمة هنا' }), say = h('p', { class: 'st-err', role: 'alert' });
-  sheet({ title: 'أسئلة الصفحات', body: kids(h('p', { class: 'st-why' }, `كل سؤال يطلع لصاحب صفحته بس، على مكانه. ${S.ask?.length ? `الموجود الحين ${count(S.ask.length, 'سؤال', 'سؤالين', 'أسئلة')}، والجديد ياخذ مكانها.` : ''}`), box, say), actions: [{ label: 'حطها', kind: 'main', run: async () => {
-    const items = readAsks(box.value).map((x) => ({ ...x, ...(!x.find && !x.aid && { aid: `p:${x.page}` }) })); if (!items.length) { say.textContent = 'ما لقيت فيها أسئلة. الصق القائمة كاملة.'; return false; }
-    try { const j = await api('asks', { items }); await refresh(); toast(`انحطت ${count(j.n, 'سؤال', 'سؤالين', 'أسئلة')}.`); } catch (e) { say.textContent = e.i !== undefined ? `السؤال رقم ${e.i + 1} فيه شي ناقص: ${items[e.i].q}` : why(e); return false; }
+  const lines = needPages().reduce((n, p) => n + S.needs[p].length, 0), asks1 = (n) => count(n, 'سؤال', 'سؤالين', 'أسئلة'), lines1 = (n) => count(n, 'سطر', 'سطرين', 'أسطر');
+  sheet({ title: 'أسئلة الصفحات والمطلوب', body: kids(h('p', { class: 'st-why' }, `الصق القائمة كاملة. كل سؤال يطلع لصاحب صفحته على مكانه، والمطلوب يطلع فوق الصفحة. ${S.ask?.length || lines ? `الموجود الحين ${[S.ask?.length && asks1(S.ask.length), lines && `${lines1(lines)} مطلوب`].filter(Boolean).join(' و')}، والجديد ياخذ مكانها.` : ''}`), box, say), actions: [{ label: 'حطها', kind: 'main', run: async () => {
+    const needs = readNeeds(box.value), read = readAsks(box.value).map((x) => ({ ...x, ...(!x.find && !x.aid && { aid: `p:${x.page}` }) })); if (!read.length && !needs) { say.textContent = 'ما لقيت فيها أسئلة ولا مطلوب. الصق القائمة كاملة.'; return false; }
+    const items = read.length ? read : (S.ask ?? []).map(({ id, page, find, aid, q, why: w, src }) => ({ id, page, ...(find && { find }), ...(aid && { aid }), q, ...(w && { why: w }), ...(src && { src }) })); // لصق المطلوب بس؟ الأسئلة تبقى
+    try { const j = await api('asks', { items, ...(needs && { needs }) }); await refresh(); toast(`انحط ${[read.length && asks1(j.n), needs && `${lines1(j.needs)} مطلوب`].filter(Boolean).join(' و')}.`); } catch (e) { say.textContent = e.field === 'needs' ? needErr(e) : e.i !== undefined && items[e.i] ? `السؤال رقم ${e.i + 1} فيه شي ناقص: ${items[e.i].q}` : why(e); return false; }
   } }] });
 }
 
@@ -109,20 +124,12 @@ function someone() {
 }
 
 // ---------- اسأل (42) ----------
-const FAQ = [
-  ['كيف أغيّر كلام؟', 'اضغط عليه واكتب. ينحفظ لحاله.'], ['وين راح تعديلي؟', 'محفوظ لك. يبان للزوار بعد ما تضغط «انشر».'], ['كيف أرجّع تعديل؟', 'اضغط على المكان، ثم «رجّعه».'], ['كيف أرجّع الصفحة مثل أمس؟', '«المزيد»، ثم «نسخ الصفحة»، واختر اليوم.'],
-  ['متى يبان اللي نشرته؟', 'لك على طول، وللزوار خلال 10 دقايق تقريبًا.'], ['المكان مقفول، وش أسوي؟', 'قائدك اعتمده. اضغط عليه واختر «اطلب فتحه».'], ['كيف أبدّل صورة؟', 'اضغط على الصورة واختر وحدة من جوالك.'], ['كيف أرتّب الصفحة؟', 'اضغط مطوّل على القسم واسحبه، أو «المزيد» ثم «رتّب».'],
-  ['كيف أضيف خبر؟', 'من هنا، أو اضغط على أي خبر ثم «زد مثلها».', ['زد خبر', () => newCard('news'), () => hasCards('news')]], ['كيف أحذف خبر؟', 'كل خبر عليه «شيلها»، وترجع لو ندمت.', ['شيل خبر', () => dropCard('news'), () => hasCards('news')]],
-  ['كيف أضيف فعالية؟', 'من هنا، أو اضغط على أي فعالية ثم «زد مثلها».', ['زد فعالية', () => newCard('events'), () => hasCards('events')]], ['كيف أضيف صورة؟', 'من هنا، أو اضغط على أي صورة ثم «زد مثلها».', ['زد صورة', () => newCard('photos'), () => hasCards('photos')]],
-  ['أبي قسم جديد', 'اضغط «+» بين قسمين واختر نوعه.'], ['ما عندي وقت أكمّل', 'اضغط على المكان، ثم «أرسلها لواحد»، واختر «كمّلها عني».'], ['كيف يساعدني الـAI؟', 'اضغط على المكان، ثم «للـAI». الصقه في الـAI حقك، والصق رده هنا.'], ['أحد ثاني يشوف شغلي؟', 'لا، لين تنشر. ولو تبي قسمك يشوفه وأنت تكتب: «المزيد»، ثم «نشتغل عليها سوا».'],
-  ['العلامة الخضراء على الصفحة وش هي؟', 'سؤال أو ملاحظة أو تغيير. اضغطها. ولو هي سؤال وما فيها مشكلة اختر «لا، خلها».'], ['رابطي ضاع', 'افتحه من الواتساب. ولو ما لقيته قائدك يسوي لك واحد جديد.'],
-];
-const plain = (s) => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064b-\u0652«»؟،.]/g, '');
+// الأسئلة وبحثها في src/lib/studio-faq.js
 function askMe() {
   const box = h('input', { class: 'st-in', type: 'search', 'aria-label': 'سؤالك', placeholder: 'اكتب سؤالك', oninput: () => draw() }), list = h('div', { class: 'st-faq' }), lead = leadOf();
   const send = async () => { const text = box.value.trim(); if (!text) { box.focus(); return toast('اكتب سؤالك فوق أول.'); } const aid = `p:${S.page}`; if (await act('note', { page: S.page, aid, text, ...(lead && { to: lead.id }) })) sentSheet(lead?.id, text, aid, 'وصل سؤالك'); };
-  const draw = () => { const words = plain(box.value).split(/\s+/).filter((w) => w.length > 2).map((w) => w.replace(/^(ال|كيف|وش|ابي|ليش)/, '')).filter((w) => w.length > 1), hit = FAQ.filter((f) => !f[2] || f[2][2]()).map((f) => [f, words.filter((w) => plain(f[0] + ' ' + f[1]).includes(w)).length]).filter(([, n]) => !words.length || n).sort((a, b) => b[1] - a[1]);
-    list.replaceChildren(...hit.map(([[q, a, b]], i) => h('details', { open: words.length > 0 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); b[1](); }, 'main'))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
+  const draw = () => { const hit = search(box.value, { ai: S.ai, has: hasCards }), asked1 = !!box.value.trim();
+    list.replaceChildren(...few(hit.map(({ q, a, go: b }, i) => h('details', { open: asked1 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); (b[2] === 'add' ? newCard : dropCard)(b[1]); }, 'main')))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
   draw(); sheet({ title: 'اسأل', body: kids(box, list) });
 }
 

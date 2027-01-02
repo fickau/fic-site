@@ -45,6 +45,8 @@ export async function copy(text, said = 'انتسخ') {
   }
   toast(ok ? said : 'ما قدرت أنسخ. جرّب من المتصفح نفسه'); return ok;
 }
+/** ينسخ كلام يتجهّز بعد الضغطة: المتصفح يقبل الوعد نفسه، وإلا ننسخه أول ما يجهز */
+export async function copyWhen(text, said) { try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })]); toast(said ?? 'انتسخ'); return true; } catch { return copy(await text, said); } }
 /** أجزاء مكان بترتيب الصفحة وبلا تكرار: [{aid, el, kind, block, auto, text}] وtext آخر كلام بعد المسودات */
 export function unitsIn(root, L = currentLayer()) {
   const out = new Map(), last = new Map(edits().filter((e) => (e.t ?? 'text') === 'text').map((e) => [e.aid, e.now]));
@@ -56,7 +58,7 @@ const mine = (u, L) => mineAid(u.aid, L.page);
 // ---------- الرسم ----------
 const lists = new Map(), drawn = new Map(); let timer = 0;
 /** علامة: { aid, id, q:'السطر', why, src, body:عنصر أو دالة, acts:[{label,kind,run(close)}], site:true لو الموقع لقاها, box:true لو يبي إطار حول المكان, face:الحرف داخلها، key وfind لو هي على بطاقة بعينها داخل قائمة } */
-export function setMarks(name, list) { lists.set(name, list.filter((m) => m?.aid)); clearTimeout(timer); timer = setTimeout(draw, 60); }
+export function setMarks(name, list) { lists.set(name, list.filter((m) => m?.aid)); clearTimeout(timer); timer = setTimeout(draw, 60); emit('marks'); }
 export const marks = () => [...lists.values()].flat();
 const keyOf = (m) => m.key ?? m.aid, at = (a) => marks().filter((m) => keyOf(m) === a), here = () => marks().filter((m) => pageOf(m.aid) === S.page);
 function draw() {
