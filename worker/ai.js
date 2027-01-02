@@ -6,7 +6,7 @@ import { dayOf, fold } from '../src/lib/studio-intent.js';
 import { lookOf, sayLook } from '../src/lib/studio-look.js';
 import { readable, hexOf } from '../src/lib/studio-style.js';
 
-// اختير بالتجربة على المعاينة (2 يناير 2027): يسأل لما تنقصه معلومة، ويتجاهل أمر مزروع في الصفحة، وحوالي 8 وحدات للطلب
+// اختير بالتجربة على المعاينة (2 يناير 2027): يسأل لما تنقصه معلومة، ويتجاهل أمر مزروع في الصفحة، وحوالي 8 وحدات للطلب (و13 لطلب الشكل)
 export const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const PRICE = { in: 9091, out: 27273 }; // وحدات لكل مليون كلمة (token) داخلة وطالعة
 const QUIET = { chat_template_kwargs: { enable_thinking: false } }; // التفكير شغّال من نفسه، وياكل الرصيد بلا فايدة هنا
@@ -101,7 +101,10 @@ export function readAi(raw, parts, task, known, { english = task === 'en', only 
   if (order) { const full = [...new Set(order.filter((x) => x > 0 && x <= sections))]; full.push(...Array.from({ length: sections }, (_, i) => i + 1).filter((x) => !full.includes(x))); order = full.some((x, i) => x !== i + 1) ? full : (left.push({ n: null, why: 'place' }), null); } // نفس الترتيب الحالي ما ينعرض
   if (styles.length) {
     if (!look.words) edits = []; // طلب شكل: الكلام يبقى مثل ما هو
-    const g = styles.find((x) => x.n === 'b')?.now.bg ?? look.bg; if (g) for (const x of styles) { const p = x.now.c && parts.find((y) => y.n === x.n); if (!p) continue; const v = readable(x.now.c, hexOf(g, false, true), /^عنوان/.test(p.label)); if (!v.ok) { x.now.c = v.best; x.say = sayLook('text', short(p.text), x.now, p.st); } } // لون ما ينقرا على الخلفية: أقرب لون ينقرا
+    const say = (x, p) => { x.say = sayLook('text', `${p.label === 'زر' ? 'الزر ' : ''}${short(p.text)}`, x.now, p.st); };
+    if (!look.small) for (const x of styles) { const p = parts.find((y) => y.n === x.n); if (p && x.now.s < (p.st?.s ?? 100)) { delete x.now.s; delete x.was.s; say(x, p); } } // ما طلب تصغير، والكلام الأصغر أصعب
+    styles.splice(0, 99, ...styles.filter((x) => Object.keys(x.now).length)); if (!styles.length) out.notes.push({ n: null, text: 'ما لقيت شي يفرق في شكلها. قل لي وش تبي يتغيّر: اللون أو الحجم أو الصورة.' });
+    const g = styles.find((x) => x.n === 'b')?.now.bg ?? look.bg; if (g) for (const x of styles) { const p = x.now.c && parts.find((y) => y.n === x.n); if (!p) continue; const v = readable(x.now.c, hexOf(g, false, true), /^عنوان/.test(p.label)); if (!v.ok) { x.now.c = v.best; say(x, p); } } // لون ما ينقرا على الخلفية: أقرب لون ينقرا
   }
   if (out.ask) { edits = []; order = null; add = []; styles.length = 0; } // ناقصته معلومة: السؤال قبل أي كتابة
   return bareOf({ edits, order, add, left, styles, ...out });
