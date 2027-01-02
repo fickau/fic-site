@@ -49,6 +49,8 @@ const where = (s) => { const a = parseAid(s) ?? (s === 'b:*:foot' ? { k: 'block'
 const over = (a, b) => ({ ...a, ...(b && 'c' in b && !('d' in b) && a && 'd' in a && { d: null }), ...b }), pick = (o, keys) => Object.fromEntries(keys.filter((k) => o && Object.hasOwn(o, k)).map((k) => [k, o[k]]));
 const pics = (json) => [...String(json).matchAll(/"img":"(x?[0-9a-f]{32})"/g)].map((m) => m[1]);
 /** ترتيب العنصر بين إخوانه من الصفحة: {g,i,n} */
+// وين هو على الشاشة: y أوله وآخره بالبكسل، وin رقم اللي هو داخله في كل مجموعة ما هو منها. للنقل من صندوق لصندوق
+const lies = ({ y, in: box }) => ({ ...(Array.isArray(y) && y.length === 2 && y.every(Number.isFinite) && y[1] > y[0] && { y: y.map(Math.round) }), ...(box && typeof box === 'object' && { in: Object.fromEntries(Object.entries(box).filter(([g, i]) => /^\d{1,3}$/.test(g) && Number.isInteger(i) && i >= 0 && i < 500).slice(0, 20)) }) });
 const seat = (p) => (p && Number.isInteger(p.i) && Number.isInteger(p.n) && p.i >= 0 && p.i < p.n && p.n < 500 ? { g: String(p.g ?? ''), i: p.i, n: p.n } : undefined);
 const imgRef = (v) => (v?.img ? 'images/studio/' + v.img : srcKey(typeof v === 'string' ? v : v?.src ?? ''));
 const sorted = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
@@ -364,19 +366,31 @@ export class Studio extends DurableObject {
     for (const e of list) { const newer = this.one("SELECT * FROM edits WHERE slot=? AND by=? AND state='draft'", e.slot, e.by); if (newer && e.t === 'style') this.sql.exec('UPDATE edits SET was=?, now=? WHERE id=?', S({ ...J(newer.was), ...J(e.was) }), S(over(J(e.now), J(newer.now))), newer.id); this.sql.exec("UPDATE edits SET state=?, back=batch, batch=NULL, job=NULL, pub=0, pubAt='', why=? WHERE id=?", newer || e.t === 'makers' ? 'undone' : 'draft', why, e.id); }
   }
   batch(me, id, state) { const b = this.one('SELECT * FROM batches WHERE id=?', String(id)); if (!b) no(404, 'none'); if (!this.sees(me.dept, b.page)) no(403, 'perm'); if (state && b.state !== state) no(409, 'state', { state: b.state }); return b; }
-  /** POST approve {batch, lock} → {ok, state}. القائد ينشر دفعة تنتظره، أو يعتمد دفعة نزلت. lock يقفل أماكنها */
-  $approve(me, { batch, lock }) {
-    this.boss(me); const b = this.batch(me, batch), list = this.all("SELECT * FROM edits WHERE batch=? AND state!='undone'", b.id); if (['fail', 'back'].includes(b.state)) no(409, 'state', { state: b.state });
-    if (b.state === 'wait') { const items = list.map((r) => this.clash({ ...r, was: J(r.was) }, r.by)).filter(Boolean); if (items.length) no(409, 'conflict', { ...items[0], items }); this.release(b.id); }
-    this.sql.exec('UPDATE batches SET ok=? WHERE id=?', me.id, b.id); if (lock) for (const e of list) this.sql.exec('INSERT OR IGNORE INTO locks VALUES (?,?,?)', e.aid, iso(), me.id);
-    this.tell('approve', b.page, me); return { ok: true, state: this.one('SELECT state FROM batches WHERE id=?', b.id).state };
+  /** المختار من دفعة (edits أرقام تعديلات)، أو كلها بلا edits. والمرتبط بقسم جديد في نفس الدفعة يمشي معه: ترتيب فيه القسم ما ينزل قبله، ورد القسم يرد اللي داخله */
+  picked(b, edits, back) {
+    const all = this.all("SELECT * FROM edits WHERE batch=? AND state!='undone' ORDER BY at, rowid", b.id); if (edits === undefined || edits === null) return all;
+    if (!Array.isArray(edits) || !edits.length || edits.some((x) => typeof x !== 'string')) bad('edits', 'empty'); const ids = new Set(edits), gone = edits.filter((id) => !all.some((e) => e.id === id)); if (gone.length) no(409, 'state', { state: b.state, gone }); // صاحبها سحبها أو بدّلها بعد ما فتحها القائد
+    const adds = all.filter((e) => e.t === 'add').map((e) => [e.id, `add-${J(e.loc).id}`]); for (let n = -1; n !== ids.size;) { n = ids.size; for (const [id, key] of adds) for (const e of all) if (e.id !== id && [e.aid, e.loc, e.now].some((s) => s.split(/[^\w-]+/).includes(key)) && ids.has(back ? id : e.id)) ids.add(back ? e.id : id); }
+    return all.filter((e) => ids.has(e.id));
   }
-  /** POST reject {batch, note} → {ok}. ترجع مسودات لصاحبها، والملاحظة توصله على المكان */
-  $reject(me, { batch, note }) {
-    this.boss(me); const b = this.batch(me, batch, 'wait'), text = words(note, NOTE, 'note', true), list = this.all("SELECT * FROM edits WHERE batch=? AND state='wait'", b.id);
-    this.giveBack(list, text); this.sql.exec("UPDATE batches SET state='back', why=?, ok=? WHERE id=?", text, me.id, b.id);
+  /** المختار يطلع في دفعة لحاله بنفس صاحبها ووقتها، والباقي يبقى ينتظر في دفعته. يرجّع { id, left } */
+  part(b, list) {
+    const left = this.one("SELECT COUNT(*) n FROM edits WHERE batch=? AND state!='undone'", b.id).n - list.length; if (!left) return { id: b.id, left }; const id = 'b' + hex(8);
+    for (const e of list) this.sql.exec('UPDATE edits SET batch=? WHERE id=?', id, e.id); this.sql.exec('UPDATE batches SET n=? WHERE id=?', left, b.id); this.sql.exec('INSERT INTO batches (id,at,by,dept,page,n,state) VALUES (?,?,?,?,?,?,?)', id, b.at, b.by, b.dept, b.page, list.length, b.state); return { id, left };
+  }
+  /** POST approve {batch, edits?, lock} → {ok, state, batch, edits, left}. القائد ينشر دفعة تنتظره، أو يعتمد دفعة نزلت. lock يقفل أماكنها. edits: المختار بس، والباقي (left) يبقى ينتظر في نفس الدفعة */
+  $approve(me, { batch, edits, lock }) {
+    this.boss(me); const b = this.batch(me, batch); if (['fail', 'back'].includes(b.state)) no(409, 'state', { state: b.state }); const list = this.picked(b, edits); let id = b.id, left = 0;
+    if (b.state === 'wait') { const items = list.map((r) => this.clash({ ...r, was: J(r.was) }, r.by)).filter(Boolean); if (items.length) no(409, 'conflict', { ...items[0], items }); ({ id, left } = this.part(b, list)); this.release(id); } else left = this.one("SELECT COUNT(*) n FROM edits WHERE batch=? AND state!='undone'", b.id).n - list.length;
+    if (b.state === 'wait' || !left) this.sql.exec('UPDATE batches SET ok=? WHERE id=?', me.id, id); if (lock) for (const e of list) this.sql.exec('INSERT OR IGNORE INTO locks VALUES (?,?,?)', e.aid, iso(), me.id);
+    this.tell('approve', b.page, me); return { ok: true, state: this.one('SELECT state FROM batches WHERE id=?', id).state, batch: id, edits: list.map((e) => e.id), left };
+  }
+  /** POST reject {batch, edits?, note} → {ok, batch, edits, left}. ترجع مسودات لصاحبها، والملاحظة توصله على المكان. edits مثل approve */
+  $reject(me, { batch, edits, note }) {
+    this.boss(me); const b = this.batch(me, batch, 'wait'), text = words(note, NOTE, 'note', true), list = this.picked(b, edits, true), { id, left } = this.part(b, list);
+    this.giveBack(list, text); this.sql.exec("UPDATE batches SET state='back', why=?, ok=? WHERE id=?", text, me.id, id);
     if (text) this.sql.exec('INSERT INTO notes (id,at,by,page,aid,text,whom) VALUES (?,?,?,?,?,?,?)', 'n' + hex(6), iso(), me.id, b.page, list[0].aid, text, b.by);
-    this.tell('reject', b.page, me); return { ok: true };
+    this.tell('reject', b.page, me); return { ok: true, batch: id, edits: list.map((e) => e.id), left };
   }
   /** POST revert {batch | aid | aid, t:'style', page? | page+upto, dry?} → {ok, batches, undone, skipped}. upto رقم دفعة أو وقت: الصفحة ترجع مثل ما كانت بعدها. dry يرجّع {edits} بلا ما يغيّر شي */
   $revert(me, { batch, aid, t, page, upto, dry }) {
@@ -572,13 +586,13 @@ export class Studio extends DurableObject {
       asks: this.all('SELECT id, data FROM questions WHERE page=?', page).filter((x) => !done.has(x.id)).map((x) => J(x.data)).filter((x) => (x.find ? texts.some((t) => t.includes(norm(x.find))) : aids.has(x.aid))) });
   }
   /**
-   * POST ai {page, task:'ask'|'fix'|'short'|'en'|'check', ask?, parts:[{n,label,text,lock}], here?, sections?, spot?, facts?:{files:[], now:{aid:قيمة}}, parts[].st?, pics?:[{n:'i1',label,st,pos}], cards?:[{n:'k1',…}], bg?, bst?} → {edits, order, add, facts, styles, choose, go, left, ask, notes, none, today}
+   * POST ai {page, task:'ask'|'fix'|'short'|'en'|'check', ask?, parts:[{n,label,text,lock}], here?, sections?, spot?, facts?:{files:[], now:{aid:قيمة}}, parts[].st?, parts[].in? وy?, pics?:[{n:'i1',label,st,pos,in,y}], cards?:[{n:'k1',…}], bg?, bst?} → {edits, order, add, facts, styles, choose, go, left, ask, notes, none, today}
    * ما يحفظ شي: اللي ياخذه العضو يمر على draft مثل أي تعديل. اللي ينفهم بلا ذكاء (studio-intent.js) يرجع قبل الرصيد، وtoday فيه null.
    */
   async $ai(me, b) {
     const ai = this.brain; if (!ai) no(503, 'ai-off'); this.need(me, b.page); if (!TASKS.includes(b.task)) bad('task'); if (this.meta('frozen') && b.task !== 'check') no(423, 'frozen');
-    const info = this.map?.pages?.[b.page], seen = new Set(); const pics = (Array.isArray(b.pics) ? b.pics.slice(0, 60) : []).filter((p) => /^i\d{1,2}$/.test(p?.n)).map((p) => ({ n: p.n, label: words(p.label, 200, 'pics'), st: merge(null, styled('image', p.st)) ?? {}, pos: seat(p.pos), w: p.w > 0 && p.w < 1000 ? +p.w : undefined })), cards = (Array.isArray(b.cards) ? b.cards.slice(0, 99) : []).filter((c) => /^k\d{1,2}$/.test(c?.n)).map((c) => ({ n: c.n, label: words(c.label, 200, 'cards'), st: merge(null, styled('card', c.st)) ?? {}, pos: seat(c.pos) })), onlyPics = b.task === 'ask' && pics.length > 0; if (!Array.isArray(b.parts) || (!b.parts.length && !onlyPics) || b.parts.length > LIMITS.parts) bad('parts', b.parts?.length ? 'many' : 'empty', { max: LIMITS.parts });
-    const every = b.parts.map((p) => { const n = String(p?.n ?? ''); if (!/^\d{1,3}(\.\d{1,3})?$/.test(n) || seen.has(n)) bad('parts', 'n'); seen.add(n); return { n, label: words(p.label, 40, 'parts'), text: words(p.text, 4000, 'parts', true), lock: !!p.lock, st: merge(null, styled('text', p.st)) ?? {}, pos: seat(p.pos), px: p.px > 0 && p.px < 1000 ? +p.px : undefined }; }).filter((p) => p.text), parts = every.filter((p) => !p.st.off); // المشيول من الصفحة: «رجّع الزر» بس
+    const info = this.map?.pages?.[b.page], seen = new Set(); const pics = (Array.isArray(b.pics) ? b.pics.slice(0, 60) : []).filter((p) => /^i\d{1,2}$/.test(p?.n)).map((p) => ({ n: p.n, label: words(p.label, 200, 'pics'), st: merge(null, styled('image', p.st)) ?? {}, pos: seat(p.pos), ...lies(p), w: p.w > 0 && p.w < 1000 ? +p.w : undefined })), cards = (Array.isArray(b.cards) ? b.cards.slice(0, 99) : []).filter((c) => /^k\d{1,2}$/.test(c?.n)).map((c) => ({ n: c.n, label: words(c.label, 200, 'cards'), st: merge(null, styled('card', c.st)) ?? {}, pos: seat(c.pos), ...lies(c) })), onlyPics = b.task === 'ask' && pics.length > 0; if (!Array.isArray(b.parts) || (!b.parts.length && !onlyPics) || b.parts.length > LIMITS.parts) bad('parts', b.parts?.length ? 'many' : 'empty', { max: LIMITS.parts });
+    const every = b.parts.map((p) => { const n = String(p?.n ?? ''); if (!/^\d{1,3}(\.\d{1,3})?$/.test(n) || seen.has(n)) bad('parts', 'n'); seen.add(n); return { n, label: words(p.label, 40, 'parts'), text: words(p.text, 4000, 'parts', true), lock: !!p.lock, st: merge(null, styled('text', p.st)) ?? {}, pos: seat(p.pos), ...lies(p), px: p.px > 0 && p.px < 1000 ? +p.px : undefined }; }).filter((p) => p.text), parts = every.filter((p) => !p.st.off); // المشيول من الصفحة: «رجّع الزر» بس
     const size = parts.reduce((n, p) => n + p.text.length, 0); if (size > LIMITS.chars) bad('parts', 'long', { max: LIMITS.chars, n: size }); const open = parts.some((p) => !p.lock); if (!open && !onlyPics && !(b.task === 'check' && parts.length)) bad('parts', 'empty');
     const ask = b.task === 'ask' ? words(b.ask, LIMITS.ask, 'ask', true) || bad('ask', 'empty') : '', task = (ask && button(ask)) || b.task, on = String(b.here ?? ''), here = parts.find((p) => p.n === on && !p.lock)?.n, bg = styled('block', { bg: b.bg ?? null })?.bg ?? null, bst = { ...pick(styled('block', pick(b.bst, STYLE.block)), STYLE.block), ...(b.bst?.off && { off: 1 }) }, sections = (Array.isArray(b.sections) ? b.sections.slice(0, 30) : []).map((x) => words(x, 120, 'sections')), spot = Number.isInteger(b.spot) && b.spot >= 0 && b.spot <= sections.length ? b.spot : undefined;
     const files = this.factsOf(me, b.facts), fields = files.flatMap((f) => f.fields), reply = (o) => ({ ok: true, task, edits: [], order: null, add: [], facts: [], styles: [], choose: [], left: [], ask: null, notes: [], none: false, today: null, ...o }), tell = (text, o) => reply({ notes: [{ n: null, text }], ...o });
