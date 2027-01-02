@@ -2,7 +2,7 @@
 import { norm, words, unstretch, srcKey } from '../../lib/studio-aid.js';
 import { indexPage, textOf as walkText } from '../../lib/studio-walk.js';
 
-const DOM = { kids: (n) => [...n.childNodes].filter((k) => k.nodeType === 1 || k.nodeType === 3), text: (n) => (n.nodeType === 3 ? n.data : null), tag: (n) => n.localName ?? '', attr: (n, k) => n.getAttribute?.(k) ?? null, up: (n) => n.parentElement };
+export const DOM = { kids: (n) => [...n.childNodes].filter((k) => k.nodeType === 1 || k.nodeType === 3), text: (n) => (n.nodeType === 3 ? n.data : null), tag: (n) => n.localName ?? '', attr: (n, k) => n.getAttribute?.(k) ?? null, up: (n) => n.parentElement };
 // الكلام المحفوظ بحروفه: من الملف نفسه لو له ملف، وإلا من الصفحة. norm للمقارنة بس، فـ«1448هـ» تبقى مثل ما هي
 const raws = new WeakMap();
 function letters(u, text, map) {
@@ -10,8 +10,16 @@ function letters(u, text, map) {
   const [a, n] = u.aid.split('~'), v = raws.get(map).get(a), raw = v === undefined ? null : words(n === undefined ? v : (v.split(/\n+/).filter((x) => x.trim())[n] ?? '').replace(/^## /, ''));
   return raw !== null && norm(raw) === norm(text) ? raw : u.head ? unstretch(text) : words(text);
 }
+/** الشكل اللي انبنى داخل الصفحة يرجع لأصله هنا، وwear.js يرسمه من جديد: فـ«رجّعه» يوصل لأصله فعلًا، والعناوين ما تتغيّر. المشيول كلامه في الخريطة بس، ومكانه تعليق */
+function unbake(doc, gone = []) {
+  if (gone.length) { const w = doc.createTreeWalker(doc.body, 128), l = []; while (w.nextNode()) l.push(w.currentNode); for (const c of l) { const m = c.data.match(/^sx-off:(\d+)$/), x = m && gone[+m[1]]; if (!x?.html) continue; const t = doc.createElement('template'); t.innerHTML = x.html; c.replaceWith(doc.importNode(t.content, true)); } }
+  const ups = new Map(); for (const e of doc.querySelectorAll('[data-sx-i]')) ups.set(e.parentNode, [...(ups.get(e.parentNode) ?? []), e]);
+  for (const l of ups.values()) { const want = [...l].sort((a, b) => a.dataset.sxI - b.dataset.sxI), slots = l.map((e) => { const c = doc.createComment(''); e.replaceWith(c); return c; }); slots.forEach((c, i) => c.replaceWith(want[i])); l.forEach((e) => e.removeAttribute('data-sx-i')); }
+  for (const e of doc.querySelectorAll('[class*="sx-"]')) { e.classList.remove(...[...e.classList].filter((c) => c.startsWith('sx-'))); [...e.style].filter((k) => k.startsWith('--sx')).forEach((k) => e.style.removeProperty(k)); }
+}
 /** index(doc, page, map) ← { units, links, byAid, of, at, label }. لازم ينادى قبل أي رسم فوق الصفحة. الربط نفسه في src/lib/studio-walk.js */
 export function index(doc, page, map) {
+  unbake(doc, map?.pages?.[page]?.dropped);
   const byAid = new Map(), of = new WeakMap(), at = new WeakMap(), units = [], links = [], labels = new Map((map?.pages?.[page]?.blocks ?? []).map((b) => [b.k, b.label]));
   const put = (m, k, v) => { const l = m.get(k); l ? l.push(v) : m.set(k, [v]); };
   for (const x of indexPage(doc, map, page)) {

@@ -2,6 +2,7 @@
 // الرسم نفسه من core.js وorder.js. الصديق ما معه رمز، فما يوصله من الخادم غير هالصفحة.
 import { S, attach } from './core.js';
 import { start as orderPainter } from './order.js';
+import { start as stylePainter } from './wear.js';
 import { deptOfPage } from '../../lib/studio-depts.js';
 import { aid as A } from '../../lib/studio-aid.js';
 
@@ -29,7 +30,7 @@ function listen(doc) {
 async function open() {
   if (!/^x?[0-9a-f]{32}$/.test(f)) return end('الرابط ناقص', 'انسخه كامل من الرسالة وافتحه مرة ثانية.');
   let j, map; try { const r = await fetch('/api/studio/look?f=' + f, { cache: 'no-store' }); if (!r.ok) return end('الرابط انتهى', 'اطلب رابط جديد من اللي أرسله لك.'); j = await r.json(); map = await fetch('/studio-map.json').then((x) => x.json()); } catch { return end('ما فتحت', 'تأكد من النت وحدّث الصفحة.'); }
-  page = j.page; Object.assign(S, { map, page, dept: deptOfPage(page), me: { id: '', role: 'member' }, live: j.live ?? [], drafts: j.mine ?? [] }); orderPainter();
+  page = j.page; Object.assign(S, { map, page, dept: deptOfPage(page), me: { id: '', role: 'member' }, live: j.live ?? [], drafts: j.mine ?? [] }); orderPainter(); stylePainter();
   frame.title = (map.pages[page]?.title ?? 'الصفحة').split(' | ')[0]; frame.onload = () => listen(frame.contentDocument); frame.src = '/' + (page === 'index' ? '' : page);
 }
 $('[data-next]').onclick = () => { go.hidden = true; form.hidden = false; form.answer.focus(); };
