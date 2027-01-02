@@ -56,7 +56,7 @@ function changeMarks() {
   const out = [], mine = seen();
   for (const b of waits()) for (const [key, list] of byPlace(b.edits ?? [], b.by === S.me.id)) {
     const own = b.by === S.me.id, aid = list[0].aid, rest = b.n - list.length;
-    out.push({ id: `wait:${b.id}:${key}`, aid, ...(key !== aid && { key, find: () => currentLayer()?.doc.querySelector(`[data-item="${list[0].id}"]`) }), box: true, face: own ? 'ينتظر قائدك' : '✎', q: own ? 'ينتظر قائدك' : `تغيير من ${who(b.by)} ينتظرك`, why: `${ago(b.at)}${rest > 0 ? ` · معه ${count(rest, 'تغيير', 'تغييرين', 'تغييرات')} في نفس الإرسال` : ''}`, body: () => changed(list), acts: boss() && !own ? [
+    out.push({ id: `wait:${b.id}:${key}`, aid, ...(key !== aid && { key, find: () => currentLayer()?.doc.querySelector(`[data-item="${list[0].at?.id ?? list[0].id}"]`) }), box: true, face: own ? 'ينتظر قائدك' : '✎', q: own ? 'ينتظر قائدك' : `تغيير من ${who(b.by)} ينتظرك`, why: `${ago(b.at)}${rest > 0 ? ` · معه ${count(rest, 'تغيير', 'تغييرين', 'تغييرات')} في نفس الإرسال` : ''}`, body: () => changed(list), acts: boss() && !own ? [
       { label: 'انشره', kind: 'main', run: async (close) => { if (await act('approve', { batch: b.id, lock: false }, 'راح للنشر.')) close(); } },
       { label: 'انشره واقفله', run: async (close) => { if (await act('approve', { batch: b.id, lock: true }, 'راح للنشر وانقفل.')) close(); } },
       { label: 'ردّه بملاحظة', run: () => back(b, list[0]) }] : [] });
@@ -166,8 +166,8 @@ async function done() {
 }
 
 export function start() {
-  addButton('bar', { id: 'send', label: 'أرسلها لواحد', order: 30, run: sendTo });
-  addButton('bar', { id: 'lock', label: (r) => (r.locked ? 'افتح القفل' : 'اعتمده واقفله'), order: 70, when: (r) => boss() && r.mine && r.t !== 'block', run: (r) => act('lock', { aid: r.locked?.aid ?? r.aid, on: !r.locked }, r.locked ? 'انفتح.' : 'انقفل. اللي يبي يغيّره يطلب منك.') });
+  addButton('bar', { id: 'send', label: 'أرسلها لواحد', order: 30, when: (r) => !r.item, run: sendTo });
+  addButton('bar', { id: 'lock', label: (r) => (r.locked ? 'افتح القفل' : 'اعتمده واقفله'), order: 70, when: (r) => boss() && r.mine && !r.item && r.t !== 'block', run: (r) => act('lock', { aid: r.locked?.aid ?? r.aid, on: !r.locked }, r.locked ? 'انفتح.' : 'انقفل. اللي يبي يغيّره يطلب منك.') });
   addButton('page', { id: 'crowd', label: crowd, order: 5, when: () => near1().length > 0, run: () => { const p = near1().find((x) => x.aid && find(x.aid)); if (p) show(p.aid); } });
   addButton('page', { id: 'held', order: 1, when: () => !!held(), el: () => h('p', { class: 'st-held', role: 'status' }, held()) });
   addButton('page', { id: 'inbox', order: 3, when: () => unread().length > 0, el: () => { const l = unread(), n = l.at(-1); return h('button', { type: 'button', class: 'st-chip on', onclick: () => openNote(n) }, l.length > 1 ? `لك ${count(l.length, 'ملاحظة', 'ملاحظتين', 'ملاحظات')}` : `لك ملاحظة في ${nameOf(n.page)}`); } });

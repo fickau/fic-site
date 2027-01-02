@@ -164,7 +164,7 @@ export async function apply(batch, imgDir) {
       if (e.now === null) { if (i >= 0) list.splice(i, 1); p.texts = p.texts?.filter((t) => t.block !== `add-${id}`); p.order = p.order?.filter((k) => k !== `add-${id}`); return; }
       const { kind } = e.now, t = { id, after: blockOk(e.at?.after ?? a.block), kind, title: line(e.now.title ?? '', 120) }; if (!['faq', 'photos', 'stats', 'text'].includes(kind)) no('add');
       if (kind === 'text') { t.body = clean(e.now.body ?? '', 6000).trim(); if (!t.body) no('empty'); } else { if (!Array.isArray(e.now.items) || !e.now.items.length || e.now.items.length > 40) no('add'); t.items = []; for (const x of e.now.items) { if (!x || typeof x !== 'object') no('add'); if (kind === 'photos') { const g = await picture(typeof x.img === 'string' && /^[0-9a-f]{32}$/.test(x.img) ? { img: x.img, alt: x.alt ?? '' } : x.img ?? x.now); t.items.push({ img: g.path, alt: line(x.alt ?? '', 300) }); } else { const y = KINDS[kind](x); if (Object.values(y).some((v) => !v)) no('empty'); t.items.push(y); } } }
-      if (kind !== 'photos' && !t.title) no('empty'); if (i >= 0) list[i] = t; else list.push(t); return;
+      if (i >= 0) list[i] = t; else list.push(t); return;
     }
     if (e.t === 'item') {
       const b = blockOk(e.at?.cards ?? a.block), off = (k, on) => {

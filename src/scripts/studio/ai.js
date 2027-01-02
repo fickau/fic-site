@@ -53,7 +53,7 @@ export function pasteBox(ctx, { onmarks } = {}) {
     if (r.mine) { box.value = ''; say.textContent = 'هذا الكلام اللي نسخته أنت. الصق رد الـAI عليه.'; return; }
     // رد بجملة وحدة بلا أرقام: يبان على اللي ضغط عليه، وهو يقرر
     if (!r.edits.length && !r.order && !r.add.length && ctx.here && !onmarks && !r.left.length) { const one = box.value.trim().replace(/^[«"]|[»"]$/g, ''); if (!one.includes('\n') && !/[؟?]$/.test(one)) r.edits = [{ n: ctx.here, now: one }]; }
-    if (!r.edits.length && !r.order && !r.add.length) { say.textContent = r.left.some((x) => x.why === 'lock') ? 'الرد غيّر أشياء قلت «لا تلمسها» بس، فما أخذت منه شي.' : 'ما لقيت في الرد شي أحطه في مكانه. انسخ الرد كامل والصقه، أو قل للـAI: «اكتبها بالشكل اللي طلبته منك».'; return; }
+    if (!r.edits.length && !r.order && !r.add.length) { say.textContent = r.left.some((x) => x.why === 'lock') ? 'الرد غيّر أشياء قلت «لا تلمسها» بس، فما أخذت منه شي.' : 'ما لقيت في الرد شي أحطه في مكانه. انسخ الرد كامل والصقه. ولو كتب لك شي جديد ينزاد، الصقه في «+» على الصفحة.'; return; }
     keep.set('ai', null); if (onmarks) return onmarks(r.edits); if (ctx.kind !== 'seo') return review(ctx, r);
     const [t, d] = ['1', '2'].map((n) => r.edits.find((e) => e.n === n)); googleSheet(ctx.page, { title: t?.now, desc: d?.now, en: t?.en && d?.en ? { title: t.en.slice(0, 120), desc: d.en.slice(0, 300) } : null });
   };
@@ -70,8 +70,7 @@ function aiSheet(r, copied) {
   sheet({ title: 'للـAI', cls: 'st-ai', body: kids(
     step(1, 'انسخ المكان', said, h('div', { class: 'st-acts' }, btn('انسخه مرة ثانية', again)), openAi()),
     step(2, 'الصق الرد', hold),
-    h('details', { class: 'st-more-d' }, h('summary', {}, 'فيه شي عاجبك؟ علّم عليه «لا تلمس هذا»'), ctx.parts.map(row)),
-    h('div', { class: 'st-acts' }, btn('ألهمني', () => inspire(r))),
+    h('details', { class: 'st-more-d' }, h('summary', {}, 'أشياء ثانية'), h('div', { class: 'st-acts' }, btn('ألهمني', () => inspire(r))), h('p', { class: 'st-why' }, 'فيه شي عاجبك؟ علّم عليه وما يلمسه.'), ctx.parts.map(row)),
   ) });
   if (!same || copied) copy(promptOf(ctx));
 }
@@ -187,7 +186,7 @@ function english({ page, texts }) {
 }
 
 export function start() {
-  addButton('bar', { id: 'ai', label: 'للـAI', order: 20, when: (r) => r.mine && !r.locked && r.t !== 'image' && !r.auto, run: (r) => aiSheet(r) });
+  addButton('bar', { id: 'ai', label: 'للـAI', order: 20, when: (r) => r.mine && !r.item && !r.locked && r.t !== 'image' && !r.auto, run: (r) => aiSheet(r) });
   addButton('more', { id: 'seo', group: 'page', label: 'شكل الصفحة في قوقل', hint: 'العنوان والوصف اللي يشوفهم اللي يدوّر', order: 70, run: () => googleSheet() });
   addButton('more', { id: 'aifile', group: 'page', label: 'شغل كبير مع الـAI', order: 30, run: bigWork });
   on('ai:english', english); on('ai:google', (p) => (p && p !== S.page ? go(p).then(() => googleSheet(p)) : googleSheet())); on('place', sit); on('page', () => { drawFound(); }); on('drafts', () => drawFound());

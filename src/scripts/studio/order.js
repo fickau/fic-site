@@ -1,7 +1,8 @@
 // الترتيب «زي شاشة الجوال»: ضغط مطوّل، تهتز البطاقات أو الأقسام، يسحب ويكبّر ويشيل. و«رتّب» بالسهمين للي ما عرف الضغط المطوّل.
-// و«+» بين الأقسام: أسئلة وأجوبة، صور، أرقام، كلام، أو مكان محجوز. ما ينلمس ترتيب الملفات: كله قوائم مفاتيح (data-sb وdata-sc).
-import { S, h, icon, on, emit, sheet, toast, overlay, place, addStyle, addButton, draft, undraft, painter, frame, currentLayer, deselect, ignoreNext, calm, newId, edits, canPage, canFile, cut, go, allMine, parseAid, words, asDay, reveal, backable, kept } from './core.js';
-import { pickPhotos, cropSheet, badLink } from './edit.js';
+// و«+» بين الأقسام يفتح خانة وحدة (add.js). هنا رسم اللي انزاد، و«عدّله» بكل خاناته، والمكان المحجوز. ما ينلمس ترتيب الملفات: كله قوائم مفاتيح (data-sb وdata-sc).
+import { S, h, icon, on, emit, sheet, toast, overlay, place, addStyle, addButton, draft, undraft, painter, frame, currentLayer, deselect, ignoreNext, calm, newId, edits, canPage, canFile, cut, go, allMine, parseAid, words, asDay, reveal, backable, kept, few, firstId, redraft as again } from './core.js';
+import { pickPhotos, cropSheet, badLink, typingNew } from './edit.js';
+import { openAdd } from './add.js';
 import { noun, fresh, kindOf, cardName } from './names.js';
 
 const blocksOf = (page = S.page) => S.map.pages[page]?.blocks ?? [], info = (k, page) => blocksOf(page).find((b) => b.k === k);
@@ -23,7 +24,7 @@ function arrange(keys, want) { const w = want.filter((k) => keys.includes(k)), o
 function seatAll(now, want) { if (now.every((e, i) => e === want[i])) return; const marks = now.map((e) => { const m = e.ownerDocument.createComment(''); e.before(m); return m; }); want.forEach((e, i) => marks[i].replaceWith(e)); }
 const inDom = (els) => [...els].sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
 function paint(L, es) {
-  if (drag) return; const B = base(L), mine = es.filter((e) => ['move', 'size', 'add', 'item'].includes(e.t)), key = JSON.stringify(mine.map((e) => [e.id, e.now])); if (key === B.key) return; B.key = key;
+  if (drag || typingNew()) return; // وهو يكتب في شي انزاد ما ينعاد رسمه const B = base(L), mine = es.filter((e) => ['move', 'size', 'add', 'item'].includes(e.t)), key = JSON.stringify(mine.map((e) => [e.id, e.now])); if (key === B.key) return; B.key = key;
   // المضاف
   const adds = mine.filter((e) => e.t === 'add' && e.now); for (const [id, el] of B.adds) { el.remove(); B.adds.delete(id); }
   for (const e of adds) { const after = sb(L, e.at?.after ?? e.aid.split(':').pop()); if (!after) continue; const el = drawAdd(L.doc, e, after); after.after(el); B.adds.set(e.id, el); }
@@ -45,21 +46,21 @@ function paint(L, es) {
   }
 }
 const mk = (doc, tag, cls, text, ...kids) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; e.append(...kids); return e; };
-const imgUrl = (i) => (i?.img ? '/api/studio/image/' + i.img : '/' + String(i ?? '').replace(/^\//, ''));
+export const imgUrl = (i) => (i?.img ? '/api/studio/image/' + i.img : '/' + String(i ?? '').replace(/^\//, ''));
 /** قسم مضاف بأصناف الموقع نفسها، مثل section() في studio-html.mjs */
 function drawAdd(doc, e, near) {
-  const a = e.now, cls = near.className ?? '', lx = /(^|\s)(lx-|sp |ldr)/.test(cls), tone = near.dataset.lxTone ?? (lx || /(^|\s)hm(\s|$)/.test(cls) ? 'dark' : null), M = (...x) => mk(doc, ...x), body = [];
+  const a = e.now, cls = near.className ?? '', lx = /(^|\s)(lx-|sp |ldr)/.test(cls), tone = near.dataset.lxTone ?? (lx || /(^|\s)hm(\s|$)/.test(cls) ? 'dark' : null), M = (...x) => mk(doc, ...x), body = [], F = (el, k) => { el.dataset.f = k; return el; }; let n = 0;
   if (a.kind === 'hold') { body.push(M('p', 'todo', '', M('strong', '', `محجوز: ${a.title || 'مكان'}`), ...(a.body ? [doc.createElement('br'), a.body] : []))); }
   else if (a.kind === 'faq') {
     const cid = [...(doc.querySelector('.foot .fq')?.attributes ?? [])].map((x) => x.name).find((x) => x.startsWith('data-astro-cid')), t = (n) => { if (cid) n.setAttribute(cid, ''); return n; };
-    const l = t(M('div', 'fq-l')); (a.items ?? []).forEach((x) => { const d = t(M('details', '', '', t(M('summary', '', x.q)), t(M('p', '', x.a)))); l.append(d); }); body.push(t(M('div', 'fq', '', t(M('div', 'fq-t', '', t(M('h2', '', a.title)))), l)));
+    const l = t(M('div', 'fq-l')); (a.items ?? []).forEach((x, i) => { const d = t(M('details', '', '', t(F(M('summary', '', x.q), `items.${i}.q`)), t(F(M('p', '', x.a), `items.${i}.a`)))); d.open = true; l.append(d); }); const w = t(M('div', 'fq', '', ...(a.title ? [t(M('div', 'fq-t', '', t(F(M('h2', '', a.title), 'title'))))] : []), l)); if (!a.title) w.style.gridTemplateColumns = 'minmax(0,1fr)'; body.push(w);
   } else {
-    if (a.title) body.push(lx ? M('h2', 'lx-kc', a.title) : M('h2', 'h2', '', M('span', '', a.title)));
-    if (a.kind === 'stats') body.push(M('ul', 'stats', '', ...(a.items ?? []).map((x) => M('li', '', '', M('span', 'v', x.value), M('span', 'k', x.label)))));
-    if (a.kind === 'text') body.push(...String(a.body ?? '').split(/\n+/).filter((x) => x.trim()).map((x) => M('p', 'prose', x.trim())));
-    if (a.kind === 'photos') body.push(M('div', 'albs pk-albs', '', ...(a.items ?? []).map((x) => { const i = M('img'); i.src = imgUrl(x); i.alt = ''; return M('a', 'alb', '', i, M('span', 'tx', '', M('b', '', x.alt))); })));
+    if (a.title) body.push(lx ? F(M('h2', 'lx-kc', a.title), 'title') : M('h2', 'h2', '', F(M('span', '', a.title), 'title')));
+    if (a.kind === 'stats') body.push(M('ul', 'stats', '', ...(a.items ?? []).map((x, i) => M('li', '', '', F(M('span', 'v', x.value), `items.${i}.value`), F(M('span', 'k', x.label), `items.${i}.label`)))));
+    if (a.kind === 'text') body.push(...String(a.body ?? '').split(/\n+/).filter((x) => x.trim()).map((x) => F(M('p', 'prose', x.trim()), `body~${n++}`)));
+    if (a.kind === 'photos') body.push(M('div', 'albs pk-albs', '', ...(a.items ?? []).map((x, j) => { const i = F(M('img'), `items.${j}`); i.src = imgUrl(x); i.alt = ''; return M('a', 'alb', '', i, ...(x.alt ? [M('span', 'tx', '', F(M('b', '', x.alt), `items.${j}.alt`))] : [])); })));
   }
-  const s = M('section', lx ? 'lx-sec' : tone ? 'sec hm' : 'band', '', M('div', lx ? 'lx-wrap' : 'wrap stack', '', ...body)); s.dataset.sb = `add-${(e.at?.id ?? e.id).slice(1, 9)}`; s.dataset.after = near.dataset.sb; s.dataset.add = e.id; if (tone) s.dataset.lxTone = tone; return s;
+  const s = M('section', lx ? 'lx-sec' : tone ? 'sec hm' : 'band', '', M('div', lx ? 'lx-wrap' : 'wrap stack', '', ...body)); s.dataset.sb = `add-${(e.at?.id ?? e.id).slice(1, 9)}`; s.dataset.after = near.dataset.sb; s.dataset.add = firstId(e); if (tone) s.dataset.lxTone = tone; return s;
 }
 // الجديدة تنحط وين الموقع بيحطها: اللي لها تاريخ بتاريخها، واللي لها ملف أول القائمة لو هي مرتبة باليد، والباقي آخرها
 const dayOf = (k) => String(S.map.fields[k + '.yaml']?.find((f) => f.path === 'date')?.value ?? '').slice(0, 10);
@@ -76,16 +77,16 @@ function drawItem(L, q, e) {
   const doc = L.doc, add = e.now.add, pic = Object.values(add).find((x) => x?.img), good = (L.page === 'albums' ? [...q.cards].reverse() : [...q.cards]).sort((a, b) => !!b.querySelector('img') * (pic ? 1 : -1) - !!a.querySelector('img') * (pic ? 1 : -1))[0], sc = good.dataset.sc;
   const c = good.cloneNode(true), sub = sc.includes('#') ? sc.split('#')[1] : sc.includes('/') ? '' : sc, file = sc.split('#')[0] + '.yaml', old = (p) => S.map.fields[file]?.find((f) => f.path === p)?.value;
   const jobs = L.idx.units.filter((u) => good.contains(u.el) && u.kind !== 'image').map((u) => [u, follow(c, steps(good, u.node ?? u.kids?.[0] ?? u.el)), follow(c, steps(good, u.el))]);
-  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('[data-sb],[data-sc],[data-sl]').forEach((x) => { delete x.dataset.sb; delete x.dataset.sc; delete x.dataset.sl; }); c.querySelectorAll('.st-sel').forEach((x) => x.classList.remove('st-sel')); c.querySelectorAll('.lx-st').forEach((x) => (x.parentElement.children.length === 1 ? x.parentElement : x).remove()); c.classList.remove('st-sel', 'st-j', 'st-flash'); delete c.dataset.sz; c.hidden = false; c.dataset.sc = 'new-' + e.id; c.dataset.item = e.id;
+  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('[data-sb],[data-sc],[data-sl]').forEach((x) => { delete x.dataset.sb; delete x.dataset.sc; delete x.dataset.sl; }); c.querySelectorAll('.st-sel').forEach((x) => x.classList.remove('st-sel')); c.querySelectorAll('.lx-st').forEach((x) => (x.parentElement.children.length === 1 ? x.parentElement : x).remove()); c.classList.remove('st-sel', 'st-j', 'st-flash'); delete c.dataset.sz; c.hidden = false; c.dataset.sc = 'new-' + e.id; c.dataset.item = firstId(e);
   const drop1 = (el) => { const row = el?.closest('dl > div') ?? el; if (row && row !== c) row.remove(); };
   for (const [u, node, el] of jobs) {
     const p = parseAid(u.aid), key = p?.k === 'yaml' ? (sub && p.path.startsWith(sub) ? p.path.slice(sub.length) : p.path).replace(/^\./, '') : null; if (key === null || !el) continue;
-    const set = (v) => { if (u.attr) el.setAttribute(u.attr, v); else if (node?.nodeType === 3) node.data = (/^\s/.test(node.data) ? ' ' : '') + v + (/\s$/.test(node.data) ? ' ' : ''); else el.textContent = v; };
-    if (key === 'date' || u.auto === 'fields') { const more = ['time', 'place'].filter((k) => k !== key && old(k) && u.base.includes(words(old(k)))).map((k) => add[k]).filter(Boolean), v = key === 'date' ? [asDay(add.date), ...more].filter(Boolean).join('، ') : add[key]; v ? set(v) : drop1(el); continue; }
+    const set = (v, also) => { let m = el; if (node?.nodeType === 3 && el.childNodes.length > 1) { m = doc.createElement('span'); node.replaceWith(m); m.append(node); } m.dataset.f = key || 'body'; if (also?.length) m.dataset.also = also.join(); if (u.attr) el.setAttribute(u.attr, v); else if (node?.nodeType === 3) node.data = (/^\s/.test(node.data) ? ' ' : '') + v + (/\s$/.test(node.data) ? ' ' : ''); else el.textContent = v; };
+    if (key === 'date' || u.auto === 'fields') { const also = ['time', 'place'].filter((k) => k !== key && old(k) && u.base.includes(words(old(k)))), more = also.map((k) => add[k]).filter(Boolean), v = key === 'date' ? [asDay(add.date), ...more].filter(Boolean).join('، ') : add[key]; v ? set(v, also) : drop1(el); continue; }
     const v = add[key] ?? (key === '' ? add.body : undefined); v ? set(v) : drop1(el);
   }
   const im = c.querySelector('img'); c.querySelectorAll('video,source').forEach((x) => x.remove());
-  if (im && pic) { for (const a of ['srcset', 'sizes', 'style']) im.removeAttribute(a); im.src = imgUrl(pic); im.alt = pic.alt ?? ''; } else if (im) { const b = im.closest('.im,.ph,picture'); (b && b !== c ? b : im).remove(); c.classList.remove('pic'); }
+  if (im && pic) { for (const a of ['srcset', 'sizes', 'style']) im.removeAttribute(a); im.src = imgUrl(pic); im.alt = pic.alt ?? ''; im.dataset.f = Object.keys(add).find((k) => add[k] === pic); } else if (im) { const b = im.closest('.im,.ph,picture'); (b && b !== c ? b : im).remove(); c.classList.remove('pic'); }
   for (const a of c.querySelectorAll('a[href].evlink')) { const l = add.link; if (!l) a.remove(); else { a.setAttribute('href', l); a.textContent = /^knowledge\//.test(l) ? 'اقرأ البحث' : /^events\//.test(l) ? 'صفحة الفعالية' : 'التفاصيل'; } }
   if (!add.bio) c.querySelectorAll('.lx-cv').forEach((x) => x.remove()); return c;
 }
@@ -139,17 +140,17 @@ function commit() {
 const shownIn = (l) => [...l.children].filter((x) => x.dataset.sc && !x.hidden);
 const redo = () => { if (mode?.what !== 'cards') return; mode.list = shownIn(mode.el); mode.list.forEach((x) => x.classList.add('st-j')); draws(); };
 const gone = (src) => { const n = noun(src); return n ? `${n.f ? 'انشالت' : 'انشال'} ال${n.one}.` : 'انشالت من الصفحة.'; };
+const newOf = (el) => { const id = el?.closest('[data-item],[data-add]'), k = id?.dataset.item ?? id?.dataset.add; return k && edits().find((e) => firstId(e) === k); };
 /** يشيل بطاقة من قائمتها، من الترتيب أو من سطر المكان */
 function drop(c, block = mode?.block) {
-  const k = c.dataset.sc, page = S.page; if (c.dataset.item) { dropNew(edits().find((e) => e.id === c.dataset.item)); return redo(); }
+  const k = c.dataset.sc, page = S.page; if (c.dataset.item) { dropNew(newOf(c)); return redo(); }
   if (shownIn(c.parentElement).length < 2) return toast('هذي آخر وحدة هنا، فما تنشال.');
   draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { off: k }, was: { on: k }, block, page }); redo(); toast(gone(k.includes('/') ? k : info(block)?.src), { label: 'رجّعها', run: () => { bring(k, block, page); redo(); } });
 }
 /** يرجّع بطاقة انشالت، من المسودة أو بعد ما انتشرت */
 const bring = (k, block, page = S.page) => draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { on: k }, was: { off: k }, block, page });
-// شي انضاف: لو هو مسودة ينمسح وبس، ولو انتشر أو ينتظر القائد ينحفظ إنه انشال أو تعدّل، برقمه الأول
-const isDraft = (d) => S.drafts.some((x) => x.id === d.id), firstId = (d) => d.at?.id ?? d.id;
-const again = (d, now) => { const mine = isDraft(d); return draft({ id: mine ? d.id : newId(), aid: d.aid, t: d.t, at: { ...d.at, ...((!mine || firstId(d) !== d.id) && { id: firstId(d) }) }, now, was: mine ? d.was ?? null : d.now, block: d.block, page: d.page }); };
+const isDraft = (d) => S.drafts.some((x) => x.id === d.id);
+/** يشيل شي انضاف: لو مسودة ينمسح وبس، ولو انتشر ينحفظ إنه انشال */
 function dropNew(d) { if (!d) return; if (isDraft(d) && firstId(d) === d.id) undraft(d.id); else again(d, null); toast(d.t === 'item' ? gone(info(d.at?.cards ?? d.block, d.page)?.src) : 'انشال القسم.'); }
 function resize(c, n) { const was = c.dataset.sz === '2' || c.classList.contains('big') ? 2 : 1; draft({ aid: `b:${S.page}:${mode.block}`, t: 'size', at: { key: c.dataset.sc, cards: mode.block }, now: n, was, block: mode.block }); draws(); if (frame().win.innerWidth < 700) toast(n === 2 ? 'تبان أكبر في الآيباد واللابتوب.' : 'رجعت بمقاسها العادي.'); }
 
@@ -211,38 +212,38 @@ function plus() {
   pluses.forEach((p) => p.remove()); pluses = []; const L = currentLayer(); if (!L || !may()) return; const B = base(L), spots = new Set();
   for (const g of B.groups) { const up = g.els[0].parentElement.closest('[data-sb]'); if (up) continue; for (const e of inDom([...g.els, ...[...B.adds.values()].filter((a) => a.parentNode === g.els[0].parentNode)])) spots.add(e); }
   const head = sb(L, 'head'); let n = head?.nextElementSibling; while (n && (/^(SCRIPT|STYLE)$/.test(n.tagName) || n.dataset.sb === 'jump')) n = n.nextElementSibling; if (n?.dataset.sb) { spots.add(head); if (!B.groups.length) spots.add(n); }
-  for (const e of spots) { const k = e.dataset.sb, o = overlay('', { kind: 'plus', label: '+', find: () => { if (!e.isConnected) return null; const r = e.getBoundingClientRect(); if (!r.height) return null; const t = e.nextElementSibling?.querySelector('h1,h2,h3')?.getBoundingClientRect(), y = t?.height && t.top - r.bottom < 30 ? Math.max(r.bottom - r.height / 2, t.top - 30) : r.bottom; return { getBoundingClientRect: () => new DOMRect(L.doc.documentElement.clientWidth / 2, y, 1, 1) }; }, run: () => choose(k) }); o.el.setAttribute('aria-label', `زد قسم بعد ${info(k)?.label ?? 'هذا القسم'}`); pluses.push(o); }
+  for (const e of spots) { const k = e.dataset.sb, o = overlay('', { kind: 'plus', label: '+', find: () => { if (!e.isConnected) return null; const r = e.getBoundingClientRect(); if (!r.height) return null; const t = e.nextElementSibling?.querySelector('h1,h2,h3')?.getBoundingClientRect(), y = t?.height && t.top - r.bottom < 30 ? Math.max(r.bottom - r.height / 2, t.top - 30) : r.bottom; return { getBoundingClientRect: () => new DOMRect(L.doc.documentElement.clientWidth / 2, y, 1, 1) }; }, run: () => { deselect(); openAdd(k); } }); o.el.setAttribute('aria-label', `زد شي بعد ${info(k)?.label ?? 'هذا القسم'}`); pluses.push(o); }
   place();
 }
 /** القوائم اللي ينزاد عليها عند هذا الـ«+»: القسم اللي فوقه واللي داخله، ثم اللي بعده */
-function near(after) {
+export function near(after) {
   const L = currentLayer(), bs = blocksOf(), el = sb(L, after); let n = el?.nextElementSibling; while (n && (!n.dataset.sb || n.dataset.add || n.dataset.sb === 'jump')) n = n.nextElementSibling;
   return [bs.find((b) => b.k === after), ...bs.filter((b) => b.in === after), bs.find((b) => b.k === n?.dataset.sb)].filter(canAdd);
-}
-function choose(after) {
-  deselect(); const L = currentLayer(), cards = near(after), twice = (b) => cards.filter((x) => noun(x.src)?.one === noun(b.src)?.one).length > 1, btn = (label, hint, run) => h('button', { type: 'button', class: 'st-btn', onclick: () => { s.close(); run(); } }, label, h('small', { text: hint })), l = (b) => sb(L, b.k)?.querySelector('[data-sl]') ?? sb(L, b.k);
-  const s = sheet({ title: 'وش تزيد هنا؟', body: [cards.length ? h('div', { class: 'st-grid st-new' }, cards.map((b) => btn(noun(b.src)?.one ?? 'بطاقة', twice(b) ? cut(b.label, 30) : `مع ${listName(L, l(b), b.k)}`, () => item(b)))) : '', cards.length ? h('small', { text: 'أو قسم جديد' }) : '', h('div', { class: 'st-grid' }, Object.entries(KINDS).map(([k, [n, d]]) => btn(n, d, () => form(k, after))))] });
 }
 const field = (label, el, hint) => h('label', { class: 'st-f' }, label, el, hint ? h('small', { text: hint }) : '');
 const t1 = (v = '', max = 120, ph) => h('input', { class: 'st-in', value: v, maxlength: max, placeholder: ph }), t2 = (v = '', max = 1500, rows = 3) => { const t = h('textarea', { class: 'st-in', rows, maxlength: max }); t.value = v; return t; };
 /** خانات القسم الجديد، أو تعديل واحد انضاف (d) */
 function form(kind, after, d) {
   const key = d ? `add:${d.id}` : `add:${S.page}:${after}:${kind}`, page = S.page, now = kept(key) ?? d?.now ?? {}, title = t1(now.title ?? '', 120), rows = [], box = h('div', { class: 'st-list2', style: 'display:grid;gap:.75rem' }), val = (e) => e.value.trim();
-  const row = { faq: (x = {}) => { const q = t1(x.q, 200), a = t2(x.a); return { el: [field('السؤال', q), field('الجواب', a)], get: () => (val(q) || val(a) ? { q: val(q), a: val(a) } : null), ok: (v) => v.q && v.a }; }, stats: (x = {}) => { const n = t1(x.value, 20, 'مثال: 12'), l = t1(x.label, 80, 'مثال: لقاء هذا الترم'); return { el: [field('الرقم', n), field('وصفه', l)], get: () => (val(n) || val(l) ? { value: val(n), label: val(l) } : null), ok: (v) => v.value && v.label }; }, photos: (x) => { const i = h('img', { src: imgUrl(x), alt: '', style: 'width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px' }), a = t1(x.alt, 160, 'يطلع تحت الصورة'); return { el: [i, field('وش في الصورة؟', a)], get: () => ({ img: x.img, alt: val(a) }), ok: (v) => v.alt }; } }[kind];
+  const row = { faq: (x = {}) => { const q = t1(x.q, 200), a = t2(x.a); return { el: [field('السؤال', q), field('الجواب', a)], get: () => (val(q) || val(a) ? { q: val(q), a: val(a) } : null), ok: (v) => v.q && v.a }; }, stats: (x = {}) => { const n = t1(x.value, 20, 'مثال: 12'), l = t1(x.label, 80, 'مثال: لقاء هذا الترم'); return { el: [field('الرقم', n), field('وصفه', l)], get: () => (val(n) || val(l) ? { value: val(n), label: val(l) } : null), ok: (v) => v.value && v.label }; }, photos: (x) => { const i = h('img', { src: imgUrl(x), alt: '', style: 'width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px' }), a = t1(x.alt, 160, 'يطلع تحت الصورة'); return { el: [i, field('وش في الصورة؟', a)], get: () => ({ img: x.img, alt: val(a) }), ok: () => true }; } }[kind];
   const more = (x) => { const r = row(x), el = h('div', { class: 'st-set' }, r.el, h('button', { type: 'button', class: 'st-chip', text: 'شيل هذا', onclick: () => { el.remove(); rows.splice(rows.indexOf(r), 1); s.note(); } })); rows.push(r); box.append(el); return el; };
-  let body; if (kind === 'text') { const t = t2(now.body ?? '', 4000, 6); body = [field('العنوان', title), field('الكلام', t)]; body.get = () => ({ kind, title: val(title), body: val(t) }); body.ok = (v) => v.title && v.body; }
+  let body; if (kind === 'text') { const t = t2(now.body ?? '', 4000, 6); body = [field('العنوان', title), field('الكلام', t)]; body.get = () => ({ kind, title: val(title), body: val(t) }); body.ok = (v) => v.body; }
   else if (kind === 'hold') { const t = t2(now.body ?? '', 500, 2); body = [field('وش بيجي هنا؟', title, 'مثال: صورة الورشة'), field('تفاصيل، لو تبي', t), h('small', { text: 'ما يشوفه إلا قسمك، وما ينزل للزوار.' })]; body.get = () => ({ kind, title: val(title), body: val(t) }); body.ok = (v) => v.title; }
-  else { (now.items ?? (kind === 'photos' ? [] : [{}])).forEach((x) => more(x)); const add = h('button', { type: 'button', class: 'st-btn', text: { faq: 'زد سؤال', stats: 'زد رقم', photos: 'اختر صور' }[kind], onclick: () => { if (kind !== 'photos') return void more().querySelector('input').focus(); pickPhotos(([f]) => cropSheet(f, 4 / 3, '', (p) => { more(p); s.note(); })); } }); body = [field('العنوان', title), box, add]; const get = () => ({ kind, title: val(title), items: rows.map((r) => r.get()).filter(Boolean) }); body.get = get; body.ok = (v) => v.title && v.items.length && rows.every((r) => { const x = r.get(); return !x || r.ok(x); }); }
+  else { (now.items ?? (kind === 'photos' ? [] : [{}])).forEach((x) => more(x)); const add = h('button', { type: 'button', class: 'st-btn', text: { faq: 'زد سؤال', stats: 'زد رقم', photos: 'اختر صور' }[kind], onclick: () => { if (kind !== 'photos') return void more().querySelector('input').focus(); pickPhotos(([f]) => cropSheet(f, 4 / 3, '', (p) => { more(p); s.note(); })); } }); body = [field('العنوان', title), box, add]; const get = () => ({ kind, title: val(title), items: rows.map((r) => r.get()).filter(Boolean) }); body.get = get; body.ok = (v) => v.items.length && rows.every((r) => { const x = r.get(); return !x || r.ok(x); }); }
   const s = sheet({ title: d ? KINDS[kind][0] : kind === 'hold' ? KINDS.hold[0] : `قسم جديد: ${KINDS[kind][0]}`, body, key, snap: () => body.get(), actions: [{ label: d ? 'حفظ' : 'حطه', kind: 'main', run: () => {
     const v = body.get(); if (!body.ok(v)) { toast(kind === 'photos' && !v.items.length ? 'اختر صورة وحدة على الأقل.' : 'باقي خانة فاضية.'); return false; } const id = d ? null : newId();
     if (!d) draft({ id, aid: `b:${page}:${after}`, t: 'add', at: { after }, now: v, was: null, block: after, page }); else if (kind === 'hold') draft({ ...d, now: v, was: null }); else again(d, v);
-    setTimeout(() => { const first = id ?? firstId(d), e = edits().find((x) => x.t === 'add' && firstId(x) === first), el = e && currentLayer()?.doc.querySelector(`[data-add="${e.id}"]`); if (el) reveal(el); }, 60); if (kind === 'hold') toast('انحجز المكان. يشوفه قسمك بس.'); } }, ...(d ? [{ label: 'شيله', kind: 'warn', run: () => { kind === 'hold' ? (undraft(d.id), toast('انشال.')) : dropNew(d); } }] : [])] });
+    setTimeout(() => { const first = id ?? firstId(d), e = edits().find((x) => x.t === 'add' && firstId(x) === first), el = e && currentLayer()?.doc.querySelector(`[data-add="${first}"]`); if (el) reveal(el); }, 60); if (kind === 'hold') toast('انحجز المكان. يشوفه قسمك بس.'); } }, ...(d ? [{ label: 'شيله', kind: 'warn', run: () => { kind === 'hold' ? (undraft(d.id), toast('انشال.')) : dropNew(d); } }] : [])] });
 }
-const addOf = (r) => { const id = r.el.closest('[data-add]')?.dataset.add; return id && edits().find((e) => e.id === id && e.t === 'add'); };
+const addOf = (r) => { const e = newOf(r.el); return e?.t === 'add' ? e : null; };
+/** يحجز مكان بعد القسم اللي قدامه في الشاشة («المزيد») */
+function holdHere() { const L = currentLayer(); if (!may()) return toast('هذا مو من صفحات قسمك.'); const H = L.win.innerHeight, g = base(L).groups[0]?.els ?? [], el = inDom(g).findLast((e) => e.getBoundingClientRect().top < H * 0.6) ?? sb(L, 'head') ?? g[0]; if (!el) return toast('ما فيه مكان ينحجز في هذي الصفحة.'); form('hold', el.dataset.sb); }
+/** القائمة مرسومة في الصفحة؟ */
+export const drawnIn = (k) => base(currentLayer()).lists.some((q) => q.block === k);
 
 // ---------- بطاقة جديدة في قائمة: خبر، فعالية، صورة… ----------
 function canAdd(b) { if (!b?.add?.length) return false; const [f, p] = (b.src ?? '').split('?')[0].split('#'); return p ? canFile(S.dept, f, p) : canFile(S.dept, f + '/x.yaml', ''); }
-const cardOf = (r) => (r.t === 'block' || r.t === 'item' ? null : r.el.closest('#main [data-sl] > [data-sc]')), listOf = (c) => c.closest('[data-sl]').closest('[data-sb]')?.dataset.sb;
+const cardOf = (r) => (r.item ? r.el.closest('[data-item]') : r.t === 'block' ? null : r.el.closest('#main [data-sl] > [data-sc]')), listOf = (c) => c.closest('[data-sl]').closest('[data-sb]')?.dataset.sb;
 const addable = (r) => { const c = cardOf(r), b = info(c ? listOf(c) : r.t === 'block' ? r.block : null); return b && may() && canAdd(b) ? b : null; };
 /** لوح «خبر جديد». d: بطاقة انزادت قبل (مسودة أو منشورة)، فينفتح بكلامها */
 function item(b, d) {
@@ -256,10 +257,10 @@ function item(b, d) {
     return { k, f, el: h('label', { class: 'st-f' + (f.type === 'bool' ? ' sw' : '') }, f.label, el), get: () => (f.type === 'bool' ? el.checked : el.value.trim()) };
   });
   const vals = () => Object.fromEntries(ins.map((x) => [x.k, x.get()]).filter(([, v]) => v !== '' && v !== null && v !== false));
-  const s = sheet({ title: d ? `ال${n?.one ?? 'بطاقة'}` : n ? fresh(n) : `زد على «${b.label}»`, body: ins.map((x) => x.el), key, snap: vals, actions: [{ label: d ? 'حفظ' : n && !n.f ? 'زده' : 'زدها', kind: 'main', run: () => {
+  const s = sheet({ title: d ? `ال${n?.one ?? 'بطاقة'}` : n ? fresh(n) : `زد على «${b.label}»`, body: few(ins.map((x) => x.el)), key, snap: vals, actions: [{ label: d ? 'حفظ' : n && !n.f ? 'زده' : 'زدها', kind: 'main', run: () => {
     const miss = ins.find((x) => x.f.req && !x.get()); if (miss) { toast(`باقي: ${miss.f.label}`); return false; } const u = ins.find((x) => x.f.type === 'url' && x.get() && badLink(x.get())); if (u) { toast(badLink(u.get())); return false; }
     const add = vals(); if (!Object.keys(add).length) { toast('اكتب شي أول.'); return false; } const id = newId(); if (d) again(d, { add }); else draft({ id, aid: `b:${page}:${b.k}`, t: 'item', at: { cards: b.k }, now: { add }, was: null, block: b.k, page });
-    setTimeout(() => { const first = d ? firstId(d) : id, e = edits().find((x) => x.t === 'item' && firstId(x) === first), el = e && currentLayer()?.doc.querySelector(`[data-item="${e.id}"]`); if (el) reveal(el); }, 60);
+    setTimeout(() => { const first = d ? firstId(d) : id, e = edits().find((x) => x.t === 'item' && firstId(x) === first), el = e && currentLayer()?.doc.querySelector(`[data-item="${first}"]`); if (el) reveal(el); }, 60);
     const drawn = base(currentLayer()).lists.some((q) => q.block === b.k), soon = page === 'events' && add.date >= new Date().toISOString().slice(0, 10); toast(soon ? 'انحفظت. تاريخها جاي، فتنزل أول الصفحة بعد النشر.' : d ? 'انحفظ.' : drawn ? 'هذا شكلها في الصفحة. اضغطها لو تبي تعدّل.' : 'انحفظ. يبان في الصفحة بعد النشر.');
   } }, ...(d ? [{ label: n && !n.f ? 'شيله' : 'شيلها', kind: 'warn', run: () => dropNew(d) }] : [])] });
 }
@@ -267,7 +268,7 @@ const of = (kind) => { for (const page of [S.page, ...allMine().filter((p) => p 
 /** قسمه فيه هالنوع؟ news أو events أو photos… */
 export const hasCards = (kind) => !!of(kind);
 /** «كيف أضيف خبر؟»: يفتح صفحته ولوح «خبر جديد» */
-export async function newCard(kind) { const x = of(kind); if (!x || !(await go(x.page))) return false; if (!may()) { toast('التعديل موقوف الحين قبل الإطلاق.'); return false; } item(x.b); return true; }
+export async function newCard(kind) { const x = of(kind); if (!x || !(await go(x.page))) return false; if (!may()) { toast('التعديل موقوف الحين قبل الإطلاق.'); return false; } openAdd(x.b.k, { b: x.b }); return true; }
 /** «كيف أحذف خبر؟»: يوديه للبطاقات و«شيلها» على كل وحدة */
 export async function dropCard(kind) { const x = of(kind); if (!x || !(await go(x.page))) return false; const q = base(currentLayer()).lists.find((y) => y.block === x.b.k); if (!q) return false; q.l.scrollIntoView({ block: 'start' }); currentLayer().win.scrollBy(0, -90); const n = noun(x.b.src); return enter('cards', q.l, `اضغط «شيلها» على ${n?.f ? 'اللي ما تبيها' : 'اللي ما تبيه'}.`); }
 
@@ -276,11 +277,13 @@ export function start() {
   on('edit', () => currentLayer()?.doc.documentElement.classList.add('st-quiet')); on('deselect', () => { if (!mode) currentLayer()?.doc.documentElement.classList.remove('st-quiet'); });
   on('ordering', (v) => { if (!v) plus(); });
   addButton('more', { id: 'order', group: 'page', label: 'رتّب', hint: 'الأقسام والبطاقات، بالسهمين أو بالسحب', order: 30, run: arrows });
-  addButton('bar', { id: 'add-edit', label: 'عدّله', order: 11, when: (r) => !!addOf(r), run: (r) => { const d = addOf(r); form(d.now.kind, d.at.after ?? d.block, d); } });
-  addButton('bar', { id: 'drag', label: 'حرّكه', order: 14, when: (r) => r.t === 'block' && may() && !!groupOf(r.el), run: (r) => enter('blocks', r.el) });
-  addButton('bar', { id: 'item', label: (r) => (r.t === 'block' ? `زد ${noun(addable(r).src)?.one ?? 'بطاقة'}` : 'زد مثلها'), order: 12, when: (r) => !!addable(r), run: (r) => { const b = addable(r); deselect(); item(b); } });
+  addButton('more', { id: 'hold', group: 'page', label: 'أحجز مكان', hint: 'لشي بيجي بعدين. يشوفه قسمك بس', order: 65, run: holdHere });
+  addButton('bar', { id: 'add-edit', label: (r) => (addOf(r).now.kind === 'hold' ? 'عدّله' : 'كل خاناته'), order: 45, when: (r) => !!addOf(r), run: (r) => { const d = addOf(r); form(d.now.kind, d.at.after ?? d.block, d); } });
+  addButton('bar', { id: 'drag', label: 'حرّكه', order: 14, when: (r) => may() && !!(r.t === 'block' ? groupOf(r.el) : addOf(r) && groupOf(r.el.closest('[data-add]'))), run: (r) => enter('blocks', r.el.closest('[data-sb]')) });
+  addButton('bar', { id: 'all', label: 'كل خاناتها', order: 45, when: (r) => may() && newOf(r.el)?.t === 'item', run: (r) => { const d = newOf(r.el); deselect(); item(info(d.at?.cards ?? d.block), d); } });
+  addButton('bar', { id: 'cut', label: 'شيله', order: 13, must: true, when: (r) => may() && !!addOf(r), run: (r) => { const d = addOf(r); deselect(); d.now.kind === 'hold' ? (undraft(d.id), toast('انشال.')) : dropNew(d); } });
+  addButton('bar', { id: 'item', label: (r) => (r.t === 'block' ? `زد ${noun(addable(r).src)?.one ?? 'بطاقة'}` : 'زد مثلها'), order: 12, must: true, when: (r) => !!addable(r), run: (r) => { const b = addable(r); deselect(); openAdd(b.k, { b }); } });
   // على صورة داخل خبر: «شيل الخبر»، عشان ما يحسبها تشيل الصورة بس
-  addButton('bar', { id: 'drop', label: (r) => { const n = noun(cardOf(r).dataset.sc); return r.t === 'image' && n && n.one !== 'صورة' ? `شيل ال${n.one}` : 'شيلها'; }, order: 13, when: (r) => !!cardOf(r) && !!listOf(cardOf(r)) && may() && !r.locked, run: (r) => { const c = cardOf(r), b = listOf(c); deselect(); drop(c, b); } });
-  on('select', (r) => { if (r.t !== 'item') return; const d = edits().find((e) => e.id === r.item), b = info(r.block); deselect(); if (d && b && may()) item(b, d); });
+  addButton('bar', { id: 'drop', label: (r) => { const n = noun(r.item ? info(listOf(cardOf(r)))?.src : cardOf(r).dataset.sc); return r.t === 'image' && n && n.one !== 'صورة' ? `شيل ال${n.one}` : 'شيلها'; }, order: 13, must: true, when: (r) => !!cardOf(r) && !!listOf(cardOf(r)) && may() && !r.locked, run: (r) => { const c = cardOf(r), b = listOf(c); deselect(); drop(c, b); } });
   ordBar().querySelector('button').onclick = leave; addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode) leave(); });
 }

@@ -161,11 +161,11 @@ async function section(a, page, near, html) {
   if (a.kind === 'faq') {
     const id = html.match(/<section class="fq"[^>]*?(\sdata-astro-cid-\w+)/)?.[1] ?? '';
     const l = items.map((x) => `<details name="${k}"${id}><summary${id}>${esc(x.q)}</summary><p${id}>${esc(x.a)}</p></details>`).join('');
-    return wrap(`<div class="fq"${id}><div class="fq-t"${id}><h2${id}>${esc(a.title)}</h2></div><div class="fq-l"${id}>${l}</div></div>`);
+    return wrap(`<div class="fq"${a.title ? '' : ' style="grid-template-columns:minmax(0,1fr)"'}${id}>${a.title ? `<div class="fq-t"${id}><h2${id}>${esc(a.title)}</h2></div>` : ''}<div class="fq-l"${id}>${l}</div></div>`);
   }
   if (a.kind === 'stats') body = `<ul class="stats" style="display:flex;flex-wrap:wrap">${items.map((x) => `<li style="flex:1 1 9rem"><span class="v">${esc(x.n)}</span><span class="k">${esc(x.t)}</span></li>`).join('')}</ul>`;
   if (a.kind === 'text') body = String(a.body ?? '').split(/\n+/).filter((x) => x.trim()).map((x) => `<p class="prose">${esc(x.trim())}</p>`).join('');
-  if (a.kind === 'photos') for (const x of items) { const d = await sizeOf(x.img); if (!d) { gone.push(`${page}: صورة مضافة ما لقيت ملفها`); continue; } const u = esc(fileUrl(x.img, page)); body += `<a class="alb" href="${u}" data-lb="${k}" data-cap="${esc(x.alt ?? '')}"><img src="${u}" alt="${x.cap === false ? esc(x.alt ?? '') : ''}" width="${d[0]}" height="${d[1]}" loading="lazy"><span class="tx"><b>${esc(x.alt ?? '')}</b></span></a>`; }
+  if (a.kind === 'photos') for (const x of items) { const d = await sizeOf(x.img); if (!d) { gone.push(`${page}: صورة مضافة ما لقيت ملفها`); continue; } const u = esc(fileUrl(x.img, page)); body += `<a class="alb" href="${u}" data-lb="${k}" data-cap="${esc(x.alt ?? '')}"><img src="${u}" alt="${x.cap === false ? esc(x.alt ?? '') : ''}" width="${d[0]}" height="${d[1]}" loading="lazy">${x.alt ? `<span class="tx"><b>${esc(x.alt)}</b></span>` : ''}</a>`; }
   if (a.kind === 'photos') body = `<div class="albs pk-albs">${body}</div>`;
   return wrap(h + body);
   function wrap(s) { return `<section class="${lx ? 'lx-sec' : tone ? 'sec hm' : 'band'}" id="${k}" data-sb="${k}"${tone ? ` data-lx-tone="${tone}"` : ''}><div class="${lx ? 'lx-wrap' : 'wrap stack'}">${s}</div></section>`; }

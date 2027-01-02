@@ -206,7 +206,7 @@ export class Studio extends DurableObject {
   section(me, v) {
     const title = words(v?.title, 120, 'title'), list = (n, f) => { const l = (Array.isArray(v.items) ? v.items : []).map(f); if (!l.length || l.length > n) bad('items', l.length ? 'many' : 'empty', { max: n }); return l; }, must = (s, f) => s || bad(f, 'empty');
     if (v?.kind === 'hold') return { kind: 'hold', title, body: words(v.body, 500, 'body', true) };
-    if (!title) bad('title', 'empty');
+    // العنوان اختياري: اللي يكتب سطر واحد أو يحط صور بس ما نخترع له عنوان
     if (v.kind === 'text') return { kind: 'text', title, body: must(words(v.body, 4000, 'body', true), 'body') };
     if (v.kind === 'faq') return { kind: 'faq', title, items: list(20, (i) => ({ q: must(words(i?.q, 200, 'q'), 'q'), a: must(words(i?.a, 1500, 'a', true), 'a') })) };
     if (v.kind === 'stats') return { kind: 'stats', title, items: list(12, (i) => ({ value: must(words(i?.value, 20, 'value'), 'value'), label: must(words(i?.label, 80, 'label'), 'label') })) };
