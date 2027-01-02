@@ -29,7 +29,7 @@ function behind(el) {
   return null;
 }
 /** خلفيته في وضع ثاني: نقلب الوضع لحظة ونرجّعه قبل ما ينرسم شي */
-function inMode(doc, dark, fn) { const c = doc.documentElement.classList, was = c.contains('dm'); if (was === dark) return fn(); const s = doc.createElement('style'); s.textContent = '*,*::before,*::after{transition:none!important}'; doc.head.append(s); c.toggle('dm', dark); try { return fn(); } finally { c.toggle('dm', was); void doc.body.offsetWidth; s.remove(); } }
+function inMode(doc, dark, fn) { const c = doc.documentElement.classList, was = c.contains('dm'); if (was === dark) return fn(); const s = doc.createElement('style'); s.textContent = '*,*::before,*::after{transition:none!important}'; doc.head.append(s); const to = (v) => { c.toggle('dm', v); doc.defaultView.dispatchEvent(new Event('lx:mode')); }; /* خلفية الصفحة تنحط من luxe.js، فلازم يعرف بالوضع */ to(dark); try { return fn(); } finally { to(was); void doc.body.offsetWidth; s.remove(); } }
 /** ألوان الصورة ورا الكلام بعد الشكل اللي عليها: [أغمقها، أفتحها] */
 function shades({ pic, at }, v) {
   const b = pic.getBoundingClientRect(), k = Math.max(b.width / pic.naturalWidth, b.height / pic.naturalHeight), dx = (pic.naturalWidth * k - b.width) / 2, dy = (pic.naturalHeight * k - b.height) / 2, c = document.createElement('canvas'); c.width = c.height = 12;

@@ -64,7 +64,7 @@ const mix = (a, b, t) => hex(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * t)), far
 const pull = (x, ground, min = 4.5) => { if (contrast(x, ground) >= min) return x; const to = isDark(ground) ? '#FFFFFF' : '#000000'; for (let t = .05; t < 1; t += .05) { const y = mix(x, to, t); if (contrast(y, ground) >= min) return y; } return to; };
 /** ينقرا fg (مفتاح أو لون) على bg (#rrggbb)؟ { ok, ratio, best } وbest مفتاح أقرب لون من اللوحة ينقرا. big: عنوان كبير (24 بكسل، أو 19 عريض) */
 export function readable(fg, bg, big = false, dark = false) {
-  const min = big ? 3 : 4.5, x = hexOf(fg, dark), ratio = contrast(x, bg), l = COLORS.map((p) => [p.k, hexOf(p.k, dark)]).filter(([, v]) => contrast(v, bg) >= min).sort((a, b) => far(a[1], x) - far(b[1], x));
+  const min = big ? 3 : 4.5, x = hexOf(fg, dark), ratio = contrast(x, bg), l = COLORS.map((p) => [p.k, hexOf(p.k, dark)]).filter(([k, v]) => k !== 'down' && contrast(v, bg) >= min).sort((a, b) => far(a[1], x) - far(b[1], x));
   return { ok: ratio >= min, ratio, best: l[0]?.[0] ?? (isDark(bg) ? 'white' : 'ink') };
 }
 /** لون الكلام في الداكن على خلفيته هناك (#rrggbb): مقابله لو ينقرا، وإلا لونه نفسه، وإلا درجة منه. ينرسل في d */

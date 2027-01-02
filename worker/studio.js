@@ -162,6 +162,7 @@ export class Studio extends DurableObject {
     if ((t === 'image' || t === 'pos' || t === 'style') && a.k === 'image') loc = { src: srcKey(a.src) };
     if (t === 'pos' && a.k === 'yaml') loc.src = srcKey(words(at.src, 300, 'at')) || bad('at', 'empty');
     if (t === 'style' && a.k === 'card') loc = { key: a.key };
+    if (t === 'style' && a.k === 'card' && home && !home.blocks?.some((b) => b.cards?.includes(a.key))) bad('aid', 'closed'); // قسم وبطاقة سوا (مثل «ركن النادي»): شكله من القسم نفسه، فقفله يمسكه
     if (t === 'style' && a.k === 'yaml') { this.limit(a); if (a.kind === 'image') loc.src = srcKey(words(at.src, 300, 'at')) || bad('at', 'empty'); }
     if (t === 'move') loc = a.k === 'page' || at.blocks ? { blocks: true } : { cards: a.block };
     if (t === 'size') loc = key ? { cards: a.block, key } : bad('at', 'empty'); // المقاس للبطاقة بس
