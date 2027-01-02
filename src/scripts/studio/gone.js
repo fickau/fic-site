@@ -11,9 +11,9 @@ const quiet = new Set(), its = new Map();
 export function hush(aid) { quiet.add(aid); setTimeout(() => { quiet.delete(aid); draw(); }, HUSH); }
 addStyle(`.st-ov .st-gone-m{all:unset;box-sizing:border-box;position:absolute;min-height:44px;display:flex;align-items:center;pointer-events:auto;cursor:pointer;z-index:1}.st-ov .st-gone-m[hidden]{display:none}
 .st-ov .st-gone-m span{padding:2px 12px;border:1.5px dashed #055934;border-radius:99px;background:#fff;color:#03381F;font:500 14px/1.7 var(--text);white-space:nowrap;box-shadow:0 1px 6px rgba(3,40,23,.25)}.st-ov .st-gone-m u{font-weight:700;text-underline-offset:3px}.st-ov .st-gone-m:focus-visible span{outline:3px solid #86C242;outline-offset:2px}`);
-/** أقرب شي باين حول مكانه: [العنصر، هو فوقه؟] */
+/** أقرب شي باين حول مكانه: [العنصر، هو فوقه؟، واللي تحته] */
 function beside(top) {
-  const seen = (x) => x?.getClientRects().length; for (let e = top; e && e.id !== 'main'; e = e.parentElement) { for (let a = e.previousElementSibling; a; a = a.previousElementSibling) if (seen(a)) return [a, 1]; for (let a = e.nextElementSibling; a; a = a.nextElementSibling) if (seen(a)) return [a, 0]; if (seen(e.parentElement)) return [e.parentElement, 0]; } return null;
+  const seen = (x) => x?.getClientRects().length, next = (e) => { for (let a = e.nextElementSibling; a; a = a.nextElementSibling) if (seen(a)) return a; return null; }; for (let e = top; e && e.id !== 'main'; e = e.parentElement) { for (let a = e.previousElementSibling; a; a = a.previousElementSibling) if (seen(a)) return [a, 1, next(e)]; const n = next(e); if (n) return [n, 0]; if (seen(e.parentElement)) return [e.parentElement, 0]; } return null;
 }
 function draw() {
   const L = currentLayer(); if (!L) return; const now = new Map();
@@ -27,6 +27,6 @@ function draw() {
 }
 function sit() {
   const L = currentLayer(), used = new Map(); if (!L) return;
-  for (const { el, it } of its.values()) { const n = beside(el); if (!n) continue; const r = n[0].getBoundingClientRect(), key = Math.round(n[1] ? r.bottom : r.top), k = used.get(key) ?? 0; used.set(key, k + 1); it.el.style.top = (n[1] ? r.bottom : r.top) + L.win.scrollY - 22 + k * 34 + 'px'; it.el.style.left = Math.max(4, Math.min(r.right, L.doc.documentElement.clientWidth - 8) - it.el.offsetWidth) + L.win.scrollX + 'px'; }
+  for (const { el, it } of its.values()) { const n = beside(el); if (!n) continue; const r = n[0].getBoundingClientRect(), q = n[2]?.getBoundingClientRect(), y = !n[1] ? r.top : q && q.top > r.bottom ? (r.bottom + q.top) / 2 : r.bottom, key = Math.round(y), k = used.get(key) ?? 0; used.set(key, k + 1); it.el.style.top = y + L.win.scrollY - 22 + k * 34 + 'px'; it.el.style.left = Math.max(4, Math.min(r.right, L.doc.documentElement.clientWidth - 8) - it.el.offsetWidth) + L.win.scrollX + 'px'; }
 }
 export function start() { on('drafts', () => setTimeout(draw)); on('page', () => { its.forEach((x) => x.it.remove()); its.clear(); setTimeout(draw, 60); }); on('place', sit); }
