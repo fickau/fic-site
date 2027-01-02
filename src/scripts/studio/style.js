@@ -246,7 +246,7 @@ function sit(soft) {
 export function start() {
   wearOn();
   addButton('bar', { id: 'look', label: 'الشكل', order: 11.7, must: true, when: (r) => r.t !== 'block' && canStyle(r), run: (r) => openStyle(r) });
-  addButton('bar', { id: 'place', label: (r) => (r.t === 'image' ? 'مكانها' : 'مكانه'), order: 11.8, at: (r) => (hasBack(r) ? 11.8 : 10), must: (r) => !hasBack(r), when: canMove, run: (r) => openStyle(r, 'p') });
+  addButton('bar', { id: 'place', label: (r) => (r.t === 'image' ? 'مكانها' : 'مكانه'), order: 11.8, at: (r) => (hasBack(r) ? 11.8 : 10), must: (r) => !hasBack(r) && r.t !== 'image', when: canMove, run: (r) => openStyle(r, 'p') });
   addButton('bar', { id: 'off', label: (r) => ({ الصورة: 'شيل الصورة', الفقرة: 'شيل الفقرة' })[named(r)] ?? 'شيله', order: 12.9, must: true, when: canDrop, run: dropIt });
   on('select', (r) => { if (pane) canStyle(r) ? openStyle(r) : close(); }); on('deselect', () => setTimeout(() => { if (pane && !selected()) close(); }, 0)); on('leave', close);
   on('drafts', () => { if (!pane || tmp) return; if (pane.el.isConnected) return sync(); const r = selected(); if (r && canStyle(r)) { pane.aid = ''; openStyle(r); } else close(); });
