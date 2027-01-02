@@ -220,7 +220,7 @@ export class Studio extends DurableObject {
     const m = s.match(/^\/?([a-z0-9][a-z0-9/-]{0,80}?)?(?:\.html)?(#[\w-]{1,80})?$/); if (!m || (!m[1] && s !== '/') || s.includes('//')) deny();
     const p = m[1] ?? 'index'; if (!(this.map?.pages ? Object.hasOwn(this.map.pages, p) : deptOfPage(p))) bad(f, 'page'); return p + (m[2] ?? '');
   }
-  file(v) { const s = tidy(v).replace(/^(?:\.{0,2}\/)+/, ''); if (!/^images\/[\w./-]{1,200}$/.test(s) || /\/\/|\.\./.test(s)) bad('now', 'image'); return s; }
+  file(v) { const s = tidy(v).replace(/^(?:\.{0,2}\/)+/, ''); if (!/^(images\/[\w./-]{1,200}|files\/[\w./-]{1,200}\.(webp|jpe?g|png))$/.test(s) || /\/\/|\.\./.test(s)) bad('now', 'image'); return s; }
   photo(me, v) {
     if (!IMG.test(v?.img ?? '')) bad('now', 'image'); const p = this.one('SELECT dept FROM images WHERE id=?', v.img);
     if (!p || (me.dept !== 'all' && p.dept !== me.dept)) bad('now', 'image'); return { img: v.img, alt: words(v.alt, 250, 'alt') };
