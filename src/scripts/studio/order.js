@@ -65,22 +65,23 @@ function drawAdd(doc, e, near) {
 const dayOf = (k) => String(S.map.fields[k + '.yaml']?.find((f) => f.path === 'date')?.value ?? '').slice(0, 10);
 function seatNew(L, q, es, manual) {
   const now = inDom(q.cards), days = now.map((c) => dayOf(c.dataset.sc)), down = !days.every((d, i) => !i || d >= days[i - 1]) || days.length < 2, file = FILE.test(now[0].dataset.sc), day = (e) => String(e.now.add.date ?? '').slice(0, 10);
+  let from = 0; if (L.page === 'albums') { from = now.length; days.forEach((d, i) => { if (i && d > days[i - 1]) from = i; }); } // الألبومات: اللي ما لها صور آخر القائمة
   return [...es].sort((a, b) => (day(a) === day(b) ? 0 : (day(a) < day(b)) === down ? 1 : -1)).map((e) => {
-    const c = drawItem(L, q, e), d = day(e), next = file && (manual ? now[0] : d && now.find((x, i) => (down ? days[i] < d : days[i] > d))); next ? next.before(c) : inDom([...q.cards, ...q.l.querySelectorAll(':scope > [data-item]')]).at(-1).after(c); return c;
+    const c = drawItem(L, q, e), d = day(e), next = file && (manual ? now[0] : d && now.find((x, i) => i >= from && (down ? days[i] < d : days[i] > d))); next ? next.before(c) : inDom([...q.cards, ...q.l.querySelectorAll(':scope > [data-item]')]).at(-1).after(c); return c;
   });
 }
 const steps = (root, n) => { const p = []; for (; n && n !== root; n = n.parentNode) p.unshift([...(n.parentNode?.childNodes ?? [])].indexOf(n)); return n ? p : null; }, follow = (root, p) => p?.reduce((n, i) => n?.childNodes[i], root);
 /** بطاقة جديدة: نسخة من شكل جارتها، وكل كلمة في مكانها هي (العنوان مكان العنوان والتاريخ مكان التاريخ)، لين تنبني بعد النشر */
 function drawItem(L, q, e) {
-  const doc = L.doc, add = e.now.add, pic = Object.values(add).find((x) => x?.img), good = [...q.cards].sort((a, b) => !!b.querySelector('img') * (pic ? 1 : -1) - !!a.querySelector('img') * (pic ? 1 : -1))[0], sc = good.dataset.sc;
+  const doc = L.doc, add = e.now.add, pic = Object.values(add).find((x) => x?.img), good = (L.page === 'albums' ? [...q.cards].reverse() : [...q.cards]).sort((a, b) => !!b.querySelector('img') * (pic ? 1 : -1) - !!a.querySelector('img') * (pic ? 1 : -1))[0], sc = good.dataset.sc;
   const c = good.cloneNode(true), sub = sc.includes('#') ? sc.split('#')[1] : sc.includes('/') ? '' : sc, file = sc.split('#')[0] + '.yaml', old = (p) => S.map.fields[file]?.find((f) => f.path === p)?.value;
   const jobs = L.idx.units.filter((u) => good.contains(u.el) && u.kind !== 'image').map((u) => [u, follow(c, steps(good, u.node ?? u.kids?.[0] ?? u.el)), follow(c, steps(good, u.el))]);
-  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('[data-sb],[data-sc],[data-sl]').forEach((x) => { delete x.dataset.sb; delete x.dataset.sc; delete x.dataset.sl; }); c.querySelectorAll('.lx-st,.st-sel').forEach((x) => (x.matches('.lx-st') ? x.remove() : x.classList.remove('st-sel'))); c.classList.remove('st-sel', 'st-j', 'st-flash'); delete c.dataset.sz; c.hidden = false; c.dataset.sc = 'new-' + e.id; c.dataset.item = e.id;
+  c.removeAttribute('id'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); c.querySelectorAll('[data-sb],[data-sc],[data-sl]').forEach((x) => { delete x.dataset.sb; delete x.dataset.sc; delete x.dataset.sl; }); c.querySelectorAll('.st-sel').forEach((x) => x.classList.remove('st-sel')); c.querySelectorAll('.lx-st').forEach((x) => (x.parentElement.children.length === 1 ? x.parentElement : x).remove()); c.classList.remove('st-sel', 'st-j', 'st-flash'); delete c.dataset.sz; c.hidden = false; c.dataset.sc = 'new-' + e.id; c.dataset.item = e.id;
   const drop1 = (el) => { const row = el?.closest('dl > div') ?? el; if (row && row !== c) row.remove(); };
   for (const [u, node, el] of jobs) {
     const p = parseAid(u.aid), key = p?.k === 'yaml' ? (sub && p.path.startsWith(sub) ? p.path.slice(sub.length) : p.path).replace(/^\./, '') : null; if (key === null || !el) continue;
     const set = (v) => { if (u.attr) el.setAttribute(u.attr, v); else if (node?.nodeType === 3) node.data = (/^\s/.test(node.data) ? ' ' : '') + v + (/\s$/.test(node.data) ? ' ' : ''); else el.textContent = v; };
-    if (key === 'date' || u.auto === 'fields') { const more = ['time', 'place'].filter((k) => k !== key && old(k) && u.text.includes(words(old(k)))).map((k) => add[k]).filter(Boolean), v = key === 'date' ? [asDay(add.date), ...more].filter(Boolean).join('، ') : add[key]; v ? set(v) : drop1(el); continue; }
+    if (key === 'date' || u.auto === 'fields') { const more = ['time', 'place'].filter((k) => k !== key && old(k) && u.base.includes(words(old(k)))).map((k) => add[k]).filter(Boolean), v = key === 'date' ? [asDay(add.date), ...more].filter(Boolean).join('، ') : add[key]; v ? set(v) : drop1(el); continue; }
     const v = add[key] ?? (key === '' ? add.body : undefined); v ? set(v) : drop1(el);
   }
   const im = c.querySelector('img'); c.querySelectorAll('video,source').forEach((x) => x.remove());
@@ -258,7 +259,7 @@ function item(b, d) {
     const miss = ins.find((x) => x.f.req && !x.get()); if (miss) { toast(`باقي: ${miss.f.label}`); return false; } const u = ins.find((x) => x.f.type === 'url' && x.get() && badLink(x.get())); if (u) { toast(badLink(u.get())); return false; }
     const add = vals(); if (!Object.keys(add).length) { toast('اكتب شي أول.'); return false; } const id = newId(); if (d) again(d, { add }); else draft({ id, aid: `b:${page}:${b.k}`, t: 'item', at: { cards: b.k }, now: { add }, was: null, block: b.k, page });
     setTimeout(() => { const first = d ? firstId(d) : id, e = edits().find((x) => x.t === 'item' && firstId(x) === first), el = e && currentLayer()?.doc.querySelector(`[data-item="${e.id}"]`); if (el) reveal(el); }, 60);
-    const drawn = base(currentLayer()).lists.some((q) => q.block === b.k); toast(d ? 'انحفظ.' : drawn ? 'هذا شكلها في الصفحة. اضغطها لو تبي تعدّل.' : 'انحفظ. يبان في الصفحة بعد النشر.');
+    const drawn = base(currentLayer()).lists.some((q) => q.block === b.k), soon = page === 'events' && add.date >= new Date().toISOString().slice(0, 10); toast(soon ? 'انحفظت. تاريخها جاي، فتنزل أول الصفحة بعد النشر.' : d ? 'انحفظ.' : drawn ? 'هذا شكلها في الصفحة. اضغطها لو تبي تعدّل.' : 'انحفظ. يبان في الصفحة بعد النشر.');
   } }, ...(d ? [{ label: n && !n.f ? 'شيله' : 'شيلها', kind: 'warn', run: () => dropNew(d) }] : [])] });
 }
 const of = (kind) => { for (const page of [S.page, ...allMine().filter((p) => p !== S.page)]) if (page && canPage(S.dept, page)) { const l = blocksOf(page).filter((b) => canAdd(b) && (kindOf(b.src) === kind || (kind === 'events' && kindOf(b.src) === 'meeting'))), b = l.find((x) => kindOf(x.src) === kind) ?? l[0]; if (b) return { page, b }; } return null; };

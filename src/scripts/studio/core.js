@@ -97,7 +97,7 @@ export function sheet({ title, body, actions = [], onclose, onopen, cls, over, k
   if (typeof body === 'string') wrap.innerHTML = body; else if (body) wrap.append(...[body].flat());
   const foot = h('div', { class: 'st-sheet-f' }, actions.map((a) => h('button', { type: 'button', class: `st-btn ${a.kind ?? 'quiet'}`, text: a.label, onclick: async (e) => {
     const b = e.currentTarget; b.disabled = true;
-    try { if (await a.run?.(me) !== false) { if (key) kept(key, null); dirty = false; me.close(); } } catch (x) { toast(why(x)); } finally { b.disabled = false; }
+    try { if (await a.run?.(me) !== false) { if (key) kept(key, null); dirty = false; me.close(); } } catch (x) { if (!x?.error) console.error(x); toast(why(x)); } finally { b.disabled = false; }
   } })));
   const el = h('dialog', { class: 'st-sheet ' + (cls ?? ''), 'aria-labelledby': id },
     h('header', { class: 'st-sheet-h' }, h('h2', { id, text: title ?? '', tabindex: '-1' }), h('button', { type: 'button', class: 'st-x', 'aria-label': 'إغلاق', onclick: () => me.leave() }, icon('x'))), wrap, actions.length ? foot : '');
