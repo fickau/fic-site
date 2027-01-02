@@ -75,7 +75,7 @@ export function named(r) { const k = kindOf(r.aid); if (k !== 'text') return { i
 /** يقصد الكلام، ولا البطاقة اللي هو فيها، ولا القسم كله: [{ k, name, r }] */
 export function levels(r) {
   if (r.t === 'block') return [{ k: 'block', name: 'القسم', r }]; const out = [{ k: 'self', name: named(r), r }], c = r.el.closest('#main [data-sc]'), aid = c && `c:${r.page}:${c.dataset.sc}`, b = r.el.closest('[data-sb]'), br = b && asBlock(b);
-  if (aid && kindOf(aid) === 'card') out.push({ k: 'card', name: 'البطاقة', r: { aid, t: 'card', el: c, block: r.block, page: r.page, mine: r.mine, locked: r.locked } }); if (br && canStyle(br)) out.push({ k: 'block', name: 'القسم', r: br }); return out;
+  if (aid && kindOf(aid) === 'card' && pieceFor(c, 'card').why !== 'block') out.push({ k: 'card', name: 'البطاقة', r: { aid, t: 'card', el: c, block: r.block, page: r.page, mine: r.mine, locked: r.locked } }); if (br && canStyle(br)) out.push({ k: 'block', name: 'القسم', r: br }); return out;
 }
 /** «شيله»: يختفي، ويرجع بضغطة */
 export function dropIt(r) { const at = { aid: r.aid, page: r.page, block: r.block }; close(); deselect(); restyle(at, { off: 1 }); toast(r.t === 'image' ? 'انشالت الصورة.' : 'انشال.', { label: 'رجّعه', run: () => { restyle(at, { off: null }); show(r.aid); } }); }

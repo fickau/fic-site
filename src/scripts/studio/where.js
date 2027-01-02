@@ -64,4 +64,5 @@ export async function where(id) {
   clear(); closeSheet(); deselect(); if (!currentLayer()) return; await wait(60); const [say, at] = AT[id] ?? ['هنا.', inMore(id)], t = await at(); if (selected() && !t) deselect();
   if (!t || !light(t, say)) toast(say);
 }
-export function start() { on('where', where); on('leave', clear); }
+/** emit('where', id)، أو أي زر عليه data-where="id" */
+export function start() { on('where', where); document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-where]'); if (b) where(b.dataset.where); }); on('leave', clear); }
