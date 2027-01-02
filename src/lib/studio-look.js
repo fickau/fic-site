@@ -23,7 +23,7 @@ put('none', 0, 'مائل', 'مايل', 'ايتاليك', 'تسطير', 'إطار
 put('clear', 1, 'ما تبان', 'ما يبان', 'ما تنشاف', 'ما ينقرا', 'ما تنقرا', 'ما ينقري');
 put('fill', 0, 'من كذا', 'من كذه', 'عن كذا');
 put('this', 0, 'هذا', 'هذي', 'هاذي', 'هذه', 'هاذا');
-put('fill', 0, ...'لو سمحت|ممكن|يا ليت|ياليت|تكفى|بليز|طيب|أوكي|هنا|الحين|بس|كمان|برضو|بعد|ثاني|ثانية|أكثر|حق|حقت|حقه|حقها|تبع|في|من|على|عن|اللي|الي|يا|لي|عليه|عليها|فيه|فيها|منه|منها|عنه|عنها|شكرا|نوع|له|لها|ب|يعني|خلاص|يبان|تبان|يطلع|تطلع|الله يعافيك|زي|مثل'.split('|'));
+put('fill', 1, 'أكثر'); put('fill', 0, ...'لو سمحت|ممكن|يا ليت|ياليت|تكفى|بليز|طيب|أوكي|هنا|الحين|بس|كمان|برضو|بعد|ثاني|ثانية|حق|حقت|حقه|حقها|تبع|في|من|على|عن|اللي|الي|يا|لي|عليه|عليها|فيه|فيها|منه|منها|عنه|عنها|شكرا|نوع|له|لها|ب|يعني|خلاص|يبان|تبان|يطلع|تطلع|الله يعافيك|زي|مثل'.split('|'));
 const W = [ // كلمة وحدة بصيغها: [النوع، القيمة، النمط، صفة؟]
   ['wish', 0, /^(?:خل|خلي|ابي|ابغي|ابا|نبي|نبغي|حط|حطي|سو|سوي|اجعل|صير|يصير|تصير|يكون|تكون|ودي|رد)(?:ه|ها|هم|وه|وها|يه|يها|لي|لنا|وا)?$/], ['change', 0, /^(?:غير|بدل|عدل|استبدل|حول|تغيير)(?:ه|ها|هم|وه|وها|يه|وا|ي|لي)?$/],
   ['big', 1, /^(?:كبر|يكبر|تكبر|تكبير)(?:ه|ها|هم|وه|وها|يه|يها|وا|ي|لي)?$/], ['big', 1, /^(?:اكبر)$/], ['big', -1, /^(?:صغر|يصغر|تصغير)(?:ه|ها|هم|وه|وها|يه|يها|وا|ي|لي)?$/], ['big', -1, /^(?:اصغر)$/], ['big', 2, /^(?:كبير|كبيره)$/, 1], ['big', -2, /^(?:صغير|صغيره)$/, 1],
@@ -68,7 +68,8 @@ function read(ask, names) {
 const VALUE = ['color', 'face', 'big', 'more', 'bold', 'align', 'shade', 'clear', 'glow', 'pure', 'off', 'back', 'num', 'mul', 'wide', 'dir', 'lift', 'end', 'hide', 'no'], TEXTS = ['title', 'para', 'btn', 'link', 'ques', 'ans'], WHERE = [...TEXTS, 'pic', 'pics', 'card', 'cards', 'block', 'name', 'this', 'nBg', 'nDim', 'nLit'], PROP = ['nColor', 'nFont', 'nSize', 'nBg', 'nDim', 'nLit', 'nLook'];
 /** «العنوان ليموني والخلفية أبيض» طلبين: الجديد يبدأ بعد ما يكمل اللي قبله */
 function split(toks) {
-  const out = [[]]; for (const x of toks) { if ((x.t === 'sep' || x.join) && out.at(-1).some((y) => VALUE.includes(y.t))) out.push([]); if (x.t !== 'sep') out.at(-1).push(x); }
+  const out = [[]]; for (let x of toks) { const g = out.at(-1), v = g.some((y) => VALUE.includes(y.t)); if (x.t === 'fill' && x.v && !v && g.some((y) => ['nDim', 'nLit', 'nSize'].includes(y.t))) x = { t: 'more', v: 1 }; // «إضاءة أكثر» زيادة، و«أوضح أكثر» حشو
+    if ((x.t === 'sep' || x.join) && v) out.push([]); if (x.t !== 'sep') out.at(-1).push(x); }
   return out.filter((g) => g.some((x) => x.t !== 'fill'));
 }
 
@@ -199,7 +200,15 @@ export const HOW = 'اكتب لي اللي تبيه، مثل: «خل العنو�
  * { styles:[{n,now,was,say}], notes, ask?, choose?:[{label,styles}] } أو { say } أو { locked:[n] } أو null (مو شكل).
  * ctx: { parts, pics, bg, here, block: اسم الشريحة }. pics مو موجودة = الصفحة ما أرسلتها.
  */
+/** «أحسها مزحومة»: النموذج يصغّر كل الكلام، فنسأله وش يخف. null لو في طلبه شي محدد */
+const JAM = /مزحوم|زحمه/, FEEL = /^(?:و?(?:احس|حاس|حسيت|اشوف|شايف)(?:ها|ه|ني)?|(?:رتب|نسق)(?:ه|ها|وها)?|كان(?:ها|ه)|صار(?:ت)?|صاير(?:ه)?|طالع(?:ه)?)$/;
+function jam(ask, ctx) {
+  const ws = plain(ask).trim().split(' '); if (!ws.some((w) => JAM.test(w)) || !ws.every((w) => JAM.test(w) || FEEL.test(w) || ['fill', 'nLook', 'block', 'para', 'this', 'amt', 'wish', 'more', 'off'].includes(word(w)?.t))) return null;
+  const pics = ctx.pics?.filter((p) => !p.st?.off) ?? [], can = [...(pics.length ? [[pics.length > 1 ? 'صغّر الصور' : 'صغّر الصورة', pics.length > 1 ? 'صغر كل الصور' : 'صغر الصورة']] : []), ...(ctx.parts ?? []).filter((p) => !p.lock && !p.st?.off && !isHead(p) && p.text.split(/\s+/).length < 5).map((p) => [`شيل ${cut(p.text)}`, `شيل «${p.text}»`])];
+  const choose = can.flatMap(([label, say]) => { const l = lookOf(say, ctx)?.styles; return l?.length ? [{ label, styles: l }] : []; }).slice(0, 12); return choose.length ? { styles: [], notes: [], ask: 'وش نخفف منها؟ ولو الكلام هو الطويل، اكتب: اختصر الفقرة.', choose } : null;
+}
 export function lookOf(ask, { parts: every = [], pics: shots, cards, bg = null, bst = {}, here, block } = {}) {
+  const busy = jam(ask, { parts: every, pics: shots, cards, bg, bst, block }); if (busy) return busy;
   const names = new Map(), label = block ? `«${block}»` : 'القسم'; if (block) names.set(key(block), 'b'); for (const p of [...every].reverse()) { const k = key(p.text); if (k.length > 2 && k.split(' ').length < 5) names.set(k, p.n); }
   const toks = read(ask, names); if (!toks?.some((x) => VALUE.includes(x.t) || PROP.includes(x.t) || x.t === 'none')) return null; if (toks.some((x) => x.t === 'none')) return { say: NOT }; if (toks.some((x) => x.t === 'how')) return { say: HOW };
   const on = (e) => !e.st?.off, parts = every.filter(on), pics = shots?.filter(on), onPic = pics?.some((p) => p.n === here), open = parts.filter((p) => !p.lock), got = [], locked = new Set(), notes = []; let last = null, prev = null, q = null;

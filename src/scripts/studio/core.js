@@ -134,6 +134,8 @@ export function icon(name) { const s = document.createElementNS('http://www.w3.o
 // ---------- الأزرار: سطر العنصر، و«المزيد»، وفوق الصفحة ----------
 const buttons = { bar: [], more: [], page: [] };
 /** addButton('bar'|'more'|'page', { id, label: نص أو دالة, order, when?(r), run(r), el? }). bar: سطر المكان المختار، وr هو resolve حقه */
+/** يضغط زر من «المزيد» برقمه، بلا ما يفتحها */
+export const runMore = (id) => buttons.more.find((b) => b.id === id && (!b.when || b.when()))?.run?.();
 export function addButton(where, b) { const list = buttons[where], i = list.findIndex((x) => x.id === b.id); i < 0 ? list.push(b) : list.splice(i, 1, b); list.sort((x, y) => (x.order ?? 50) - (y.order ?? 50)); if (where === 'page') drawPageRow(); if (where === 'bar' && sel) drawLine(); return () => { const k = list.indexOf(b); if (k >= 0) list.splice(k, 1); }; }
 const make = (b, cls, r) => b.el ? (typeof b.el === 'function' ? b.el(r) : b.el) : h('button', { type: 'button', class: cls, 'data-id': b.id, 'aria-disabled': b.off?.(r) ? 'true' : null, 'aria-label': b.aria, onclick: (e) => { if (e.currentTarget.getAttribute('aria-disabled') !== 'true') b.run?.(r, e.currentTarget); } }, b.icon ? icon(b.icon) : '', h('span', { text: typeof b.label === 'function' ? b.label(r) : b.label }));
 function drawPageRow() { const row = $('.st-row'), list = buttons.page.filter((b) => S.page && (!b.when || b.when(S.page))); row.hidden = !list.length; row.replaceChildren(...list.map((b) => make(b, 'st-chip', S.page))); }
@@ -146,7 +148,7 @@ export function few(list, rest = [], say = 'أشياء ثانية') {
 }
 const GROUPS = [['page', 'هالصفحة'], ['team', 'قسمك'], ['help', 'مساعدة']];
 // اللي يستعمله أكثر، بالترتيب
-const TOP = { member: ['aifile', 'std', 'devices', 'someone', 'ask'], lead: ['aifile', 'std', 'done', 'team', 'ask'], owner: ['map', 'aifile', 'std', 'devices', 'ask'] };
+const TOP = { member: ['aifile', 'std', 'devices', 'someone', 'ask'], lead: ['crew', 'aifile', 'std', 'done', 'ask'], owner: ['map', 'aifile', 'std', 'devices', 'ask'] };
 /** «المزيد»: خمسة بالكثير، والباقي بمجموعاته ورا «أشياء ثانية». group: 'page' | 'team' | 'help' */
 export function more() {
   const list = buttons.more.filter((b) => !b.when || b.when()), one = (b) => { const e = make({ ...b, run: () => { s.close(); b.run?.(); } }, 'st-more-i'), t = typeof b.hint === 'function' ? b.hint() : b.hint; if (t) e.append(h('small', { text: t })); return e; };
