@@ -318,14 +318,15 @@ export function draft(e) {
   const was = old ? old.was : from ? from.now : e.was !== undefined ? e.was : u && (t === 'text' || t === 'image') ? u.base : null;
   delete x.twin; const d = { ...old, ...x, id: old?.id ?? e.id ?? newId(), page: e.page ?? old?.page ?? S.page, was, block: e.block ?? old?.block ?? u?.block ?? parseAid(e.aid)?.block, by: S.me?.id };
   for (const f of ['en', 'block']) if (d[f] === undefined || d[f] === '') delete d[f];
-  if (eq(d.now, d.was) && d.en === undefined) return old ? undraft(old.id) : Promise.resolve(null); // رجع مثل ما كان
-  S.drafts = [...S.drafts.filter((y) => y.id !== d.id), d]; waiting.set(d.id, d);
+  const sent = S.batches.some((b) => b.state === 'wait' && b.by === S.me?.id && b.edits?.some((y) => slot(y) === k)); // نسخة منه عند قائده: رجوعه لأصله يسحبها، فلازم يوصل الخادم
+  if (eq(d.now, d.was) && d.en === undefined && !sent) return old ? undraft(old.id) : Promise.resolve(null); // رجع مثل ما كان
+  S.drafts = [...S.drafts.filter((y) => y.id !== d.id), d]; if (d.stuck) { stuck.set(d.id, d); holdStuck(); } else waiting.set(d.id, d); // مكانه مقفول: آخر كلامه يبقى في الجهاز
   if (!e.twin) for (const o of twins(d.aid)) draft({ twin: true, aid: o, t, now: d.now, was: d.was, page: d.page, block: d.block }); else return null;
   changed(); return push();
 }
 export function undraft(id) {
   const d = S.drafts.find((x) => x.id === id), gone = [id, ...(d ? S.drafts.filter((x) => mineDraft(x) && x !== d && x.t === d.t && twins(d.aid).includes(x.aid)).map((x) => x.id) : [])];
-  S.drafts = S.drafts.filter((x) => !gone.includes(x.id)); S.holds = S.holds.filter((x) => x.id !== id); gone.forEach((g) => waiting.set(g, null)); changed(); return push();
+  S.drafts = S.drafts.filter((x) => !gone.includes(x.id)); S.holds = S.holds.filter((x) => x.id !== id); gone.forEach((g) => { waiting.set(g, null); stuck.delete(g); }); holdStuck(); changed(); return push();
 }
 function changed() { editsMemo = null; paintAll(); emit('drafts', S.drafts); drawBar(); if (sel) { const r = refreshed(sel); if (r) sel = r; drawLine(); } }
 function push() { clearTimeout(retry); hold(); return (queue = queue.then(flush)); }
@@ -334,7 +335,7 @@ async function flush() {
   while (waiting.size) {
     const [id, d] = waiting.entries().next().value; saving++; saved('يحفظ…');
     try {
-      if (d) { const j = await api('draft', { edit: clean(d) }); if (j.gone && waiting.get(id) === d) { S.drafts = S.drafts.filter((x) => x.id !== id); changed(); refreshSoon(); } } else await api('undraft', { id }).catch((e) => { if (e.status !== 404) throw e; });
+      if (d) { const j = await api('draft', { edit: clean(d) }), x = S.drafts.find((y) => y.id === id); if (x && j.edit) x.was = j.edit.was; if (j.gone && waiting.get(id) === d) { S.drafts = S.drafts.filter((x) => x.id !== id); changed(); refreshSoon(); if (j.pulled) toast('رجع مثل ما كان، وانسحب من عند قائدك.'); } } else await api('undraft', { id }).catch((e) => { if (e.status !== 404) throw e; });
       if (waiting.get(id) === d) waiting.delete(id); hold(); saved(waiting.size ? 'يحفظ…' : 'محفوظ', 'ok');
     } catch (e) {
       if (!e.status || e.status === 429 || e.status >= 500) { saved('محفوظ في جهازك', 'wait'); if (!navigator.onLine || !e.status) toast(why(e)); retry = setTimeout(push, e.status === 429 ? 15000 : 5000); return; }
@@ -343,7 +344,19 @@ async function flush() {
   }
 }
 const clean = (d) => Object.fromEntries(Object.entries(d).filter(([k]) => ['id', 'page', 't', 'aid', 'at', 'was', 'now', 'en', 'block'].includes(k)));
-function bad(d, e) { if (e.status === 409) return conflict(d, e); S.drafts = S.drafts.filter((x) => x.id !== d.id); changed(); if (e.status === 401) return gate(e); emit('refused', { edit: d, error: e }); toast(why(e)); }
+// مكان انقفل، أو التعديل توقف، وهو يكتب: كلامه يبقى على شاشته وفي جهازه، وينحفظ لحاله أول ما ينفتح
+const stuck = new Map(), lockIds = new Map(), holdStuck = () => keep.set('stuck', stuck.size ? { who: S.me?.id, list: [...stuck.values()] } : null);
+/** الخادم قال إن مكان هذا التعديل مقفول: e = { lock, by, at } */
+export function sawLock(id, e) { lockIds.set(id, e.lock); if (e.lock && !S.locks.some((l) => l.aid === e.lock)) S.locks = [...S.locks, { aid: e.lock, by: e.by, at: e.at }]; }
+/** مسودة مكانها مقفول؟ ما تنزل مع الباقي، وتبقى عند صاحبها */
+export function shutLock(d) { if (S.me?.role !== 'member') return null; const k = d.lock ?? lockIds.get(d.id); return S.locks.find((l) => l.aid === k) ?? (d.t === 'add' ? S.locks.find((l) => l.aid === `p:${d.page}`) : lockOf(d.aid, d.block, d.page)) ?? null; }
+function jam(d, e) {
+  const x = { ...(S.drafts.find((y) => y.id === d.id) ?? d), stuck: e.error, ...(e.lock && { lock: e.lock }) }; if (e.error === 'frozen') S.frozen ||= { at: new Date().toISOString() }; else sawLock(x.id, e);
+  stuck.set(x.id, x); S.drafts = [...S.drafts.filter((y) => y.id !== x.id), x]; waiting.delete(x.id); hold(); holdStuck(); saved('باقي في جهازك', 'wait'); changed(); redraw(); refreshSoon(); emit('stuck', x);
+}
+/** اللي انفتح مكانه يرجع ينرسل */
+function unstick() { const free = [...stuck.values()].filter((d) => (d.stuck === 'frozen' ? !S.frozen : !S.locks.some((l) => l.aid === d.lock))); for (const { stuck: _, lock: __, ...d } of free) { stuck.delete(d.id); lockIds.delete(d.id); waiting.set(d.id, d); S.drafts = [...S.drafts.filter((y) => y.id !== d.id), d]; } if (!free.length) return; holdStuck(); push().then(() => { if (free.every((d) => !waiting.has(d.id) && !stuck.has(d.id) && S.drafts.some((y) => y.id === d.id))) toast('انفتح، وكلامك انحفظ.'); }); }
+function bad(d, e) { if (e.status === 409) return conflict(d, e); if (e.status === 423) return jam(d, e); S.drafts = S.drafts.filter((x) => x.id !== d.id); changed(); if (e.status === 401) return gate(e); emit('refused', { edit: d, error: e }); toast(why(e)); }
 /** أحد سبقه على نفس المكان: يشوف كلامه وكلام غيره ويختار */
 export function conflict(d, e) {
   const who = S.members.find((m) => m.id === e.by)?.name ?? 'واحد من قسمك', plain = (v) => (typeof v === 'string' ? v : 'صورة أو ترتيب');
@@ -454,7 +467,7 @@ function drawTabs() {
   nav.replaceChildren(...top.flatMap((p) => { const b = h('button', { type: 'button', class: 'st-tab', 'data-page': p, 'data-state': S.pages[p]?.state ?? null, 'aria-current': p === S.page ? 'page' : null, text: nameOf(p), onclick: () => go(p) }); return p === parent ? [b, h('button', { type: 'button', class: 'st-tab sub', 'data-page': sub, 'data-state': S.pages[sub]?.state ?? null, 'aria-current': 'page', onclick: () => layer?.win.scrollTo(0, 0) }, h('span', { text: nameOf(sub) }))] : [b]; }));
   const now = $('[aria-current]', nav); if (now) nav.scrollTo({ left: now.offsetLeft - (nav.clientWidth - now.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' }); emit('tabs', nav);
 }
-export function drawBar() { const n = mineDrafts().length, b = $('[data-do="publish"]'); if (!b) return; $('span', b).textContent = n ? `انشر (${n})` : 'انشر'; b.classList.toggle('has', n > 0); b.setAttribute('aria-disabled', String(!n)); }
+export function drawBar() { const l = mineDrafts(), n = l.filter((d) => !shutLock(d)).length, b = $('[data-do="publish"]'); if (!b) return; $('span', b).textContent = n ? `انشر (${n})` : 'انشر'; b.classList.toggle('has', n > 0); b.setAttribute('aria-disabled', String(!l.length)); }
 
 // ---------- الاتصال المباشر ----------
 let ws = null, wsWait = 1000, wsT = 0;
@@ -470,12 +483,12 @@ function wire() {
 }
 let soon = 0; const refreshSoon = () => { clearTimeout(soon); soon = setTimeout(() => refresh().catch(() => {}), 500); };
 function take(j) {
-  const keepMine = [...waiting].filter(([, d]) => d).map(([, d]) => d), gone = new Set([...waiting].filter(([, d]) => !d).map(([id]) => id));
+  const keepMine = [...[...waiting].filter(([, d]) => d).map(([, d]) => d), ...stuck.values()], gone = new Set([...waiting].filter(([, d]) => !d).map(([id]) => id));
   for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key', 'unsent']) if (j[k] !== undefined) S[k] = j[k];
   S.drafts = [...(S.drafts ?? []).filter((d) => !gone.has(d.id) && !keepMine.some((x) => x.id === d.id)), ...keepMine]; editsMemo = null;
 }
 /** يجيب آخر حالة من الخادم ويعيد الرسم */
-export async function refresh() { take(await api('open')); paintAll(); emit('drafts', S.drafts); emit('state', S); drawTabs(); redraw(); return S; }
+export async function refresh() { take(await api('open')); unstick(); paintAll(); emit('drafts', S.drafts); emit('state', S); drawTabs(); redraw(); return S; }
 const getMap = () => fetch('/studio-map.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw Object.assign(new Error('map'), { error: 'map' }); return r.json(); });
 
 // ---------- الدخول ----------
@@ -511,10 +524,11 @@ function emitGate(box, title, had) {
 let modules = [], ran = false, first = {};
 async function boot() {
   const [j, map, en] = await Promise.all([api('open'), S.map ?? getMap(), fetch('/studio-en.json').then((r) => r.json()).catch(() => ({}))]);
+  const jammed = keep.get('stuck'); if (jammed?.who === j.me.id) for (const d of jammed.list ?? []) stuck.set(d.id, d);
   S.map = map; S.en = en; take(j); $('.st-app').classList.remove('out'); $('.st-gate').hidden = true;
   const w = keep.get('wait'); if (w?.who === S.me.id && w.list?.length) { for (const [id, d] of w.list) { waiting.set(id, d); S.drafts = S.drafts.filter((x) => x.id !== id); if (d) S.drafts.push(d); } push(); }
   if (!ran) { ran = true; for (const m of modules) try { m.start?.(); } catch (e) { console.error(e); } }
-  drawTabs(); drawBar(); emit('state', S); emit('ready', S); wire();
+  drawTabs(); drawBar(); emit('state', S); emit('ready', S); wire(); unstick();
   const last = keep.get('at'), p = first.p && canPage(S.dept, first.p) && S.map.pages[first.p] ? first.p : null;
   if (first.p && !p) toast('هذا المكان من صفحات قسم ثاني.');
   const back = !p && last?.who === S.me.id && canPage(S.dept, last.page) && S.map.pages[last.page] ? last : null;

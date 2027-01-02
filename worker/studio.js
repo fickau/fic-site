@@ -253,24 +253,27 @@ export class Studio extends DurableObject {
     return out;
   }
   check(me, e) { const l = this.locked(me, e); if (l) no(423, 'locked', { aid: e.aid, lock: l.aid, by: l.by, at: l.at }); }
-  /** أحد نشر في نفس المكان بعد ما فتحه؟ يرجّع القيمة الجديدة وصاحبها */
-  clash(e) {
+  /** أحد غيره (by) نشر في نفس المكان بعد ما فتحه؟ يرجّع القيمة الجديدة وصاحبها. ولو آخر منشور منه هو، كلامه الأحدث يكمل فوقه بلا تعارض */
+  clash(e, by) {
     if (MANY.includes(e.t)) return null; const l = this.one(`SELECT * FROM edits WHERE slot=? AND state IN ${PUT} ORDER BY pub DESC LIMIT 1`, e.slot); if (!l) return null;
     const was = J(l.was), now = J(l.now), stale = l.state === 'on' ? same(e.t, e.was, was) && !same(e.t, e.was, now) : !same(e.t, e.was, now);
+    if (stale && l.by === by) { e.was = now; if (e.state) this.sql.exec('UPDATE edits SET was=? WHERE id=?', S(now), e.id); return null; }
     return stale ? { id: e.id, aid: e.aid, now, by: l.by, at: l.pubAt } : null;
   }
 
   // ——— المسودات ———
   /** POST draft {edit} → {ok, edit} أو {ok, gone} لو رجع لأصله. 409 لو أحد نشر في نفس المكان */
   $draft(me, { edit }) {
-    const e = this.clean(me, edit), hold = e.now?.kind === 'hold'; this.check(me, e); const c = this.clash(e); if (c) no(409, 'conflict', c);
+    const e = this.clean(me, edit), hold = e.now?.kind === 'hold'; this.check(me, e); const c = this.clash(e, me.id); if (c) no(409, 'conflict', c);
     const old = this.one('SELECT by, state FROM edits WHERE id=?', e.id); if (old && !((old.by === me.id || hold) && ['draft', 'hold'].includes(old.state))) bad('id', 'used');
     this.sql.exec("DELETE FROM edits WHERE slot=? AND by=? AND state='draft'", e.slot, me.id);
     if (MANY.includes(e.t) && e.loc.id && e.loc.id !== e.id) { // بند أو قسم انضاف قبل: القديم لازم يكون نزل، أو ينتظر القائد من نفس العضو
       const l = this.one(`SELECT now FROM edits WHERE slot=? AND page=? AND state IN ${PUT} ORDER BY pub DESC LIMIT 1`, e.slot, e.page), w = this.one("SELECT id, batch FROM edits WHERE slot=? AND by=? AND state='wait'", e.slot, me.id);
       if (!l && !w) bad('at', 'none'); if (l) e.was = J(l.now); else if (e.now === null) { this.drop(w); this.tell('publish', e.page, me); return { ok: true, gone: true }; }
     }
-    if (!MANY.includes(e.t) && !e.en && exact(e.t, e.was, e.now)) { this.shared(me, e.page); return { ok: true, gone: true }; }
+    if (!MANY.includes(e.t) && !e.en && exact(e.t, e.was, e.now)) { // رجّعه مثل ما كان، وله نسخة تنتظر القائد: تنسحب معه
+      const w = this.one("SELECT id, batch FROM edits WHERE slot=? AND by=? AND state='wait'", e.slot, me.id); if (w) { this.drop(w); this.tell('publish', e.page, me); } this.shared(me, e.page); return { ok: true, gone: true, ...(w && { pulled: true }) };
+    }
     if (!old && this.one("SELECT COUNT(*) n FROM edits WHERE by=? AND state='draft'", me.id).n >= 400) no(413, 'full');
     this.save(me, e, hold ? 'hold' : 'draft'); if (hold) this.tell('hold', e.page, me); else this.shared(me, e.page);
     return { ok: true, edit: this.out(this.one('SELECT * FROM edits WHERE id=?', e.id)) };
@@ -297,7 +300,7 @@ export class Studio extends DurableObject {
     const list = this.all("SELECT * FROM edits WHERE by=? AND state='draft' ORDER BY at, rowid", me.id).filter((r) => (Array.isArray(ids) ? ids.includes(r.id) : !page || r.page === page)).map((r) => ({ ...r, loc: J(r.loc), was: J(r.was), now: J(r.now) }));
     for (const e of list) if (!this.reach(me.dept, e.aid) || !this.sees(me.dept, e.page)) no(403, 'perm', { id: e.id });
     const shut = list.map((e) => { const l = this.locked(me, e); return l && { id: e.id, aid: e.aid, lock: l.aid, by: l.by, at: l.at }; }).filter(Boolean); if (shut.length) no(423, 'locked', { ...shut[0], items: shut });
-    const items = list.map((e) => this.clash(e)).filter(Boolean); if (items.length) no(409, 'conflict', { ...items[0], items });
+    const items = list.map((e) => this.clash(e, me.id)).filter(Boolean); if (items.length) no(409, 'conflict', { ...items[0], items });
     if (consent !== true && list.some((e) => pics(S(e.now)).length)) bad('consent');
     return { ok: true, batches: this.ctx.storage.transactionSync(() => [...new Set(list.map((e) => e.page))].map((p) => this.push(me, p, list.filter((e) => e.page === p)))) };
   }
@@ -328,7 +331,7 @@ export class Studio extends DurableObject {
   /** POST approve {batch, lock} → {ok, state}. القائد ينشر دفعة تنتظره، أو يعتمد دفعة نزلت. lock يقفل أماكنها */
   $approve(me, { batch, lock }) {
     this.boss(me); const b = this.batch(me, batch), list = this.all("SELECT * FROM edits WHERE batch=? AND state!='undone'", b.id); if (['fail', 'back'].includes(b.state)) no(409, 'state', { state: b.state });
-    if (b.state === 'wait') { const items = list.map((r) => this.clash({ ...r, was: J(r.was) })).filter(Boolean); if (items.length) no(409, 'conflict', { ...items[0], items }); this.release(b.id); }
+    if (b.state === 'wait') { const items = list.map((r) => this.clash({ ...r, was: J(r.was) }, r.by)).filter(Boolean); if (items.length) no(409, 'conflict', { ...items[0], items }); this.release(b.id); }
     this.sql.exec('UPDATE batches SET ok=? WHERE id=?', me.id, b.id); if (lock) for (const e of list) this.sql.exec('INSERT OR IGNORE INTO locks VALUES (?,?,?)', e.aid, iso(), me.id);
     this.tell('approve', b.page, me); return { ok: true, state: this.one('SELECT state FROM batches WHERE id=?', b.id).state };
   }
