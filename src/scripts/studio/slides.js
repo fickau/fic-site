@@ -170,14 +170,14 @@ let late = 0, seen = null; function dirty(rs) { if (!rs.length) return; for (con
 // ---------- «اعرضها» ----------
 let on1 = null;
 const sideways = (e) => { for (; e?.nodeType === 1; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 8 && /auto|scroll/.test(e.ownerDocument.defaultView.getComputedStyle(e).overflowX)) return true; return false; }; // صف ينسحب يمين ويسار: سحبته له
-const SHOW = `${LOOK_CSS}.st-ov{display:none!important}.st-sel{outline:0!important}@media(pointer:coarse){html{scroll-snap-type:y mandatory;scroll-padding-top:var(--st-hd,0px)}[data-st-s]{scroll-snap-align:start}}`;
+const SHOW = `${LOOK_CSS}.st-ov{display:none!important}.st-sel{outline:0!important}#main [data-st-off]{display:none!important}`;
 export function present() {
   const L = currentLayer(); if (!L || on1) return; const i = Math.max(0, items.findIndex((x) => x.k === cur)), list = items.filter((x) => !x.el.dataset.stOff).map((x) => x.el), first = items[i]?.el.dataset.stOff ? list[0] : items[i]?.el ?? list[0]; deselect(); closeSheet();
-  const old = [...L.doc.querySelectorAll('style[data-st]')], look = L.doc.createElement('style'), last = $('.foot', L.doc); look.dataset.st = ''; look.textContent = SHOW + '#main [data-st-off]{display:none!important}'; L.doc.head.append(look); old.forEach((s) => { s.media = 'not all'; }); [...list, last].forEach((e) => e?.setAttribute('data-st-s', ''));
+  const old = [...L.doc.querySelectorAll('style[data-st]')], look = L.doc.createElement('style'), last = $('.foot', L.doc); look.dataset.st = ''; look.textContent = SHOW; L.doc.head.append(look); old.forEach((s) => { s.media = 'not all'; });
   const out = h('button', { type: 'button', class: 'st-exit', onclick: () => leave() }, icon('x'), h('span', { text: 'خروج' })), full = document.documentElement, ab = new AbortController(), sig = { signal: ab.signal, capture: true }; app().classList.add('showing'); app().append(out); free(true);
   // رأس الموقع ثابت فوق: الشريحة تبدأ تحته
-  const head = () => Math.max(0, ...[...L.doc.querySelectorAll('.lx-head,.lx-jump')].filter((e) => /fixed|sticky/.test(L.win.getComputedStyle(e).position)).map((e) => e.offsetHeight + (parseFloat(L.win.getComputedStyle(e).top) || 0)));
-  const room = () => { const v = head(); L.doc.documentElement.style.setProperty('--st-hd', v + 'px'); return v; }, topOf = (e, p) => Math.max(0, Math.round(e.getBoundingClientRect().top + L.win.scrollY - p));
+  const room = () => Math.max(0, ...[...L.doc.querySelectorAll('.lx-head,.lx-jump')].filter((e) => /fixed|sticky/.test(L.win.getComputedStyle(e).position)).map((e) => e.offsetHeight + (parseFloat(L.win.getComputedStyle(e).top) || 0)));
+  const topOf = (e, p) => Math.max(0, Math.round(e.getBoundingClientRect().top + L.win.scrollY - p));
   // شريحة أطول من الشاشة: ينزل فيها لين آخرها، وبعدها الجاية. فما يفوته شي
   const step = (d) => {
     const P = room(), y = L.win.scrollY, V = L.win.innerHeight, all = [...list, last].filter((e) => e?.offsetHeight).map((e) => topOf(e, P)), end = L.doc.documentElement.scrollHeight - V; if (d > 0 && y >= end - 4) return toast('خلصت الشرائح.', { label: 'خروج', run: () => leave() });
@@ -187,9 +187,9 @@ export function present() {
   addEventListener('keydown', keys, sig); L.win.addEventListener('keydown', keys, sig); L.win.addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (a && !/^#/.test(a.getAttribute('href'))) e.preventDefault(); }, sig);
   let p = null; L.win.addEventListener('touchstart', (e) => { const t = e.touches; p = t.length === 1 ? { x: t[0].clientX, y: t[0].clientY } : null; }, { ...sig, passive: true }); L.win.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (!p) return; const dx = t.clientX - p.x, dy = t.clientY - p.y; p = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && !sideways(e.target)) step(dx > 0 ? 1 : -1); }, { ...sig, passive: true }); // عربي: الجاية تجي من اليسار
   const off = backable(() => leave()); let was = false; document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) was = true; else if (was) leave(); }, sig);
-  on1 = () => { ab.abort(); off(); old.forEach((s) => { s.media = ''; }); look.remove(); [...list, last].forEach((e) => e?.removeAttribute('data-st-s')); out.remove(); app().classList.remove('showing'); free(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
+  on1 = () => { ab.abort(); off(); old.forEach((s) => { s.media = ''; }); look.remove(); out.remove(); app().classList.remove('showing'); free(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
   const sit = () => requestAnimationFrame(() => first && L.win.scrollTo(0, topOf(first, room()))); sit(); Promise.resolve(full.requestFullscreen?.({ navigationUI: 'hide' })).catch(() => {}).then(() => setTimeout(() => on1 && sit(), 120)); L.win.focus();
-  if (!keep.get('shown')) { keep.set('shown', true); toast(wide() ? 'السهم يودّيك للشريحة الجاية.' : 'اسحب للشريحة الجاية.'); }
+  if (!keep.get('shown')) { keep.set('shown', true); toast(wide() ? 'السهم يودّيك للشريحة الجاية.' : 'اسحب لليمين للشريحة الجاية، أو انزل عادي.'); }
 }
 function leave() { if (!on1) return; const L = currentLayer(), y = L.win.scrollY, H1 = L.win.innerHeight, it = items.findLast((x) => x.el.offsetHeight && x.el.getBoundingClientRect().top <= H1 * 0.4) ?? items[0]; on1(); on1 = null; requestAnimationFrame(() => { L.win.scrollTo(0, it ? it.el.getBoundingClientRect().top + L.win.scrollY : y); place(); cur = null; follow(); layout(); }); }
 

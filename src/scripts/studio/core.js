@@ -146,7 +146,7 @@ export function few(list, rest = [], say = 'أشياء ثانية') {
 }
 const GROUPS = [['page', 'هالصفحة'], ['team', 'قسمك'], ['help', 'مساعدة']];
 // اللي يستعمله أكثر، بالترتيب
-const TOP = { member: ['devices', 'marks', 'history', 'someone', 'ask'], lead: ['done', 'team', 'devices', 'history', 'ask'], owner: ['map', 'devices', 'marks', 'history', 'ask'] };
+const TOP = { member: ['aifile', 'devices', 'marks', 'someone', 'ask'], lead: ['aifile', 'done', 'team', 'devices', 'ask'], owner: ['map', 'aifile', 'devices', 'marks', 'ask'] };
 /** «المزيد»: خمسة بالكثير، والباقي بمجموعاته ورا «أشياء ثانية». group: 'page' | 'team' | 'help' */
 export function more() {
   const list = buttons.more.filter((b) => !b.when || b.when()), one = (b) => { const e = make({ ...b, run: () => { s.close(); b.run?.(); } }, 'st-more-i'), t = typeof b.hint === 'function' ? b.hint() : b.hint; if (t) e.append(h('small', { text: t })); return e; };
