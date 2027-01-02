@@ -566,8 +566,9 @@ async function boot() {
   const last = keep.get('at'), p = first.p && canPage(S.dept, first.p) && S.map.pages[first.p] ? first.p : null;
   if (first.p && !p) toast('هذا المكان من صفحات قسم ثاني.');
   const back = !p && last?.who === S.me.id && canPage(S.dept, last.page) && S.map.pages[last.page] ? last : null;
-  await go(p ?? back?.page ?? myPages()[0], p ? first.a : null, { y: back?.y });
-  emit('open', { resumed: back, linked: !!p });
+  const busy = back?.aid && S.drafts.some((d) => mineDraft(d) && d.page === back.page && d.aid === back.aid); // كان يعدّل هنا وما نشر: يرجع له. غيره يبدأ من أول شريحة
+  await go(p ?? back?.page ?? myPages()[0], p ? first.a : busy ? back.aid : null, { quiet: !p });
+  emit('open', { resumed: back && { ...back, y: busy ? back.y : 0 }, linked: !!p });
 }
 /** يبدأ صفحة الشغل. mods: ملفات لها start()، تشتغل بعد ما توصل الحالة وقبل أول صفحة */
 export async function start(mods = []) {

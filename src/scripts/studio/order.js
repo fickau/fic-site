@@ -27,7 +27,7 @@ function paint(L, es) {
   if (drag || typingNew()) return; /* وهو يكتب في شي انزاد ما ينعاد رسمه */ const B = base(L), mine = es.filter((e) => ['move', 'size', 'add', 'item'].includes(e.t)), key = JSON.stringify(mine.map((e) => [e.id, e.now])); if (key === B.key) return; B.key = key;
   // المضاف
   const adds = mine.filter((e) => e.t === 'add' && e.now); for (const [id, el] of B.adds) { el.remove(); B.adds.delete(id); }
-  for (const e of adds) { const after = sb(L, e.at?.after ?? e.aid.split(':').pop()); if (!after) continue; const el = drawAdd(L.doc, e, after); after.after(el); B.adds.set(e.id, el); }
+  for (const e of adds) { const after = sb(L, e.at?.after ?? e.aid.split(':').pop()); if (!after) continue; const el = drawAdd(L.doc, e, after), nav = after.nextElementSibling; (nav?.dataset?.sb === 'jump' ? nav : after).after(el); B.adds.set(e.id, el); } // شريط أقسام الصفحة لازق تحت العنوان: اللي بعد العنوان ينحط بعده
   const blocks = mine.filter((e) => e.t === 'move' && e.at?.blocks).at(-1)?.now ?? [];
   for (const g of B.groups) { const els = [...g.els, ...[...B.adds.values()].filter((a) => a.parentNode === g.els[0].parentNode)], now = inDom(els), by = new Map(els.map((e) => [e.dataset.sb, e])), start = [...g.keys]; for (const a of B.adds.values()) if (els.includes(a)) start.splice(start.indexOf(a.dataset.after) + 1, 0, a.dataset.sb); seatAll(now, arrange(start, blocks).map((k) => by.get(k))); }
   // البطاقات
@@ -226,7 +226,7 @@ function plus() {
   pluses.forEach((p) => p.remove()); pluses = []; const L = currentLayer(); if (!L || !may()) return; const B = base(L), spots = new Set();
   for (const g of B.groups) { const up = g.els[0].parentElement.closest('[data-sb]'); if (up) continue; for (const e of inDom([...g.els, ...[...B.adds.values()].filter((a) => a.parentNode === g.els[0].parentNode)])) spots.add(e); }
   const head = sb(L, 'head'); let n = head?.nextElementSibling; while (n && (/^(SCRIPT|STYLE)$/.test(n.tagName) || n.dataset.sb === 'jump')) n = n.nextElementSibling; if (n?.dataset.sb) { spots.add(head); if (!B.groups.length) spots.add(n); }
-  for (const e of spots) { const k = e.dataset.sb, o = overlay('', { kind: 'plus', label: '+', find: () => { if (!e.isConnected) return null; const r = e.getBoundingClientRect(); if (!r.height) return null; const t = e.nextElementSibling?.querySelector('h1,h2,h3')?.getBoundingClientRect(), y = t?.height && t.top - r.bottom < 30 ? Math.max(r.bottom - r.height / 2, t.top - 30) : r.bottom; return { getBoundingClientRect: () => new DOMRect(L.doc.documentElement.clientWidth / 2, y, 1, 1) }; }, run: () => { deselect(); openAdd(k); } }); o.el.setAttribute('aria-label', `زد شي بعد ${info(k)?.label ?? 'هذا القسم'}`); pluses.push(o); }
+  for (const e of spots) { const k = e.dataset.sb, o = overlay('', { kind: 'plus', label: '+', find: () => { if (!e.isConnected) return null; const nav = e.nextElementSibling, r = (nav?.dataset?.sb === 'jump' ? nav : e).getBoundingClientRect(); if (!r.height) return null; const t = e.nextElementSibling?.querySelector('h1,h2,h3')?.getBoundingClientRect(), y = t?.height && t.top - r.bottom < 30 ? Math.max(r.bottom - r.height / 2, t.top - 30) : r.bottom; return { getBoundingClientRect: () => new DOMRect(L.doc.documentElement.clientWidth / 2, y, 1, 1) }; }, run: () => { deselect(); openAdd(k); } }); o.el.setAttribute('aria-label', `زد شي بعد ${info(k)?.label ?? 'هذا القسم'}`); pluses.push(o); }
   place();
 }
 /** القوائم اللي ينزاد عليها عند هذا الـ«+»: القسم اللي فوقه واللي داخله، ثم اللي بعده */

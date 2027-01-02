@@ -44,13 +44,15 @@ export const isReply = (text) => /^\s*(?:\*\*)?\[\s*[\d٠-٩]+(?:\.[\d٠-٩]+)?\
 const TITLE = 90, short = (l) => l.length <= TITLE, strip = (l) => l.replace(/\s*[:：]$/, '');
 const isQ = (l) => /[؟?]$/.test(l);
 
-/** أسئلة وأجوبة: سطر ينتهي بـ«؟» وتحته جوابه، أو «س:» و«ج:». { title, items } أو null */
+/** أسئلة وأجوبة: سطر ينتهي بـ«؟» وتحته جوابه، أو «س:» و«ج:». وأسئلة بلا أجوبة كذلك (a فاضي، و«+» تسأله عنه). { title, items } أو null */
 export function faqOf(lines) {
   const ls = lines.map((l) => l.match(/^(س|ج|سؤال|جواب|السؤال|الجواب)\s*\d*\s*[:：.-]\s*(.+)$/)).map((m, i) => (m ? { q: /س/.test(m[1]), t: m[2] } : { q: isQ(lines[i]), t: lines[i].replace(/^\d{1,2}\s*[.)-]\s+/, '') }));
   const from = ls.findIndex((x) => x.q); if (from < 0 || from > 1 || (from === 1 && !short(ls[0].t))) return null;
   const items = []; for (const x of ls.slice(from)) if (x.q) items.push({ q: x.t, a: [] }); else items.at(-1).a.push(x.t);
-  return items.some((x) => x.a.length) ? { title: from ? strip(ls[0].t) : '', items: items.map((x) => ({ q: x.q, a: x.a.join('\n') })) } : null;
+  return items.some((x) => x.a.length) || (items.length === ls.length - from && (!from || items.length > 1)) ? { title: from ? strip(ls[0].t) : '', items: items.map((x) => ({ q: x.q, a: x.a.join('\n') })) } : null;
 }
+/** أوله سؤال وتحته جوابه، أو أكثر من سؤال: أسئلة في أي صفحة، حتى صفحة الفعاليات والأخبار. ومعه صورة أو خانة باسمها (التاريخ:) ممكن يكون خبر عنوانه سؤال */
+export function isFaq(text, pics = []) { const ls = linesOf(text), f = faqOf(ls); return !!f && !pics.length && !ls.some((l) => /^(?:التاريخ|الموعد|الوقت|المكان|الضيف)\s*[:：]/.test(l)) && (!f.title || f.items.length > 1 || ls.some((l) => /^(?:س|سؤال|السؤال)\s*\d*\s*[:：]/.test(l))); }
 const NUM = '[+~≈]?\\s*\\d[\\d.,٫٬]*\\s*[%٪+]?(?:\\s*(?:ألف|الف|مليون|مليار)(?![\\u0621-\\u064a]))?';
 /** أرقام: كل سطر رقم وكم كلمة بعده («151 عضو») أو «عدد الأعضاء: 151». { title, items } أو null */
 export function statsOf(lines, today = '2027-01-01') {

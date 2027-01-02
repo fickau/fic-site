@@ -2,7 +2,7 @@
 import { gapsIn } from '../../lib/studio-ai.js';
 import { S, api, on, emit, has, h, icon, sheet, toast, addButton, redraw, draft, undraft, go, show, select, deselect, selected, resolve, press, pageOf, nameOf, allMine, pageDoc, mineAid, ownerOf, draftOf, liveOf, lockOf, mineDrafts, valueFor, settled, refresh, paint, paintAll, keep, why, frame, currentLayer, place, linkAid, atOf, parseAid, cut, closeSheet, reveal, shutLock, sawLock, firstId, newSet, redraft, edits, reselect, few } from './core.js';
 import { enKey, enFill } from '../../lib/en-key.js';
-import { peek } from './devices.js';
+import { peek, open as openDevices, english as enUrl } from './devices.js';
 import { tell } from './names.js';
 import { copy } from './marks.js';
 export { tell };
@@ -92,6 +92,7 @@ on('sit', () => above(true));
 
 // ---------- الضغط ----------
 function picked(r) {
+  if (r.el.closest?.('a.lang')) return setTimeout(() => { deselect(); enUrl() ? openDevices({ en: true }) : toast('هذي الصفحة بالعربي بس.'); }, 0); // زر EN: نسختها الإنجليزية
   lineX().replaceChildren();
   if (r.t === 'block' || (r.t === 'item' && !S.frozen)) return;
   if (!r.mine) return toast(r.file || r.page !== S.page ? ownerOf(r.aid) === DEPTS.all.name ? 'هذا الكلام يعدّله مالك الموقع.' : `هذا الكلام عند ${ownerOf(r.aid)}.` : 'هذا مو من صفحات قسمك.');
@@ -220,12 +221,14 @@ function mic() {
 }
 
 // ---------- الصورة ----------
-let agreed = false; // سؤال الموافقة مرة لكل دفعة، ويرجع بعد النشر
+// سؤال الموافقة مرة لكل دفعة، ويرجع بعد النشر. ينحفظ في الجهاز، ومعه رقم كل صورة قال عنها «إيه»: فما ينسأل عنها مرة ثانية لو قفل الصفحة، ولا وقت «انشر»
+let okd = null; const yes = () => { if (!okd) okd = keep.get('okpics'); return okd?.who === S.me?.id ? okd : { who: S.me?.id, at: 0, ids: [] }; }, agreed = () => yes().at > Date.now() - 864e5;
+const agree = (on1, ids = []) => { const o = yes(); okd = { who: S.me?.id, at: on1 ? o.at || Date.now() : 0, ids: [...new Set([...o.ids, ...ids])].slice(-200) }; keep.set('okpics', okd); };
 const isImg = (r) => r.t === 'image';
 /** يسأل عن الموافقة مرة وحدة، ثم يكمّل */
 export function okPhotos(run, off) {
-  if (agreed) return run();
-  sheet({ title: 'اللي في الصور موافقين تنزل في الموقع؟', over: true, body: h('p', { text: 'نسألك مرة وحدة عن كل الصور اللي بتحطها الحين. ولو ما فيها أحد، اختر إيه.' }), actions: [{ label: 'إيه', kind: 'main', run: () => { agreed = true; run(); } }, { label: 'لا', run: () => { off?.(); toast('خذ موافقتهم أول، وارجع حطها.'); } }] });
+  if (agreed()) return run();
+  sheet({ title: 'اللي في الصور موافقين تنزل في الموقع؟', over: true, body: h('p', { text: 'نسألك مرة وحدة عن كل الصور اللي بتحطها الحين. ولو ما فيها أحد، اختر إيه.' }), actions: [{ label: 'إيه', kind: 'main', run: () => { agree(true); run(); } }, { label: 'لا', run: () => { off?.(); toast('خذ موافقتهم أول، وارجع حطها.'); } }] });
 }
 /** يرفع صورة كاملة بلا قص (المكان نفسه يقصّها، و«حرّكها» تختار اللي يبان). { img, alt, url, small, shaky } */
 export async function takePhoto(file) { let b; try { b = await decode(file); } catch { throw Object.assign(new Error('img'), { say: 'ما قدرت أفتح هذي الصورة. جرّب صورة ثانية.' }); } const [w, h0] = size(b); let id; try { id = await upload(b, w / h0); } catch (e) { throw Object.assign(e, { say: e.status === 413 ? 'الصورة كبيرة مرة. جرّب غيرها.' : why(e) }); } return { img: id, alt: '', url: URL.createObjectURL(file), small: Math.min(w, h0) < 600, shaky: sharpness(b) < 45 }; }
@@ -249,7 +252,7 @@ async function upload(b, ratio, px = 50, py = 50) {
   const [w, h0] = size(b), cw = Math.min(w, h0 * ratio), ch = cw / ratio, k = Math.min(1, 1600 / cw, 1600 / ch), c = document.createElement('canvas'); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, ((w - cw) * px) / 100, ((h0 - ch) * py) / 100, cw, ch, 0, 0, c.width, c.height);
   let blob = null; for (const q of [0.86, 0.75, 0.6, 0.45]) { blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', q)); if (blob.size < 1400000) break; }
-  return (await api('image', blob)).id;
+  const { id } = await api('image', blob); if (agreed()) agree(true, [id]); return id;
 }
 // يسحب داخل الإطار: كم يزيد من الصورة عن إطارها، ومنها نسبة المكان
 function drags(boxEl, natural, get, set) {
@@ -358,9 +361,9 @@ async function publish(s, page) {
   const mine = () => mineDrafts(true).filter((d) => (!page || d.page === page) && !d.stuck && !shutLock(d)), safe = async () => (await settled()) || (toast('باقي ما انحفظ كله. تأكد من النت وجرّب مرة ثانية.'), false); if (!(await safe())) return false;
   let ds = mine(), j; const holes = ds.map((d) => [d, gapsIn([d.now, d.en], d.was)]).filter(([, g]) => g.length); // [عدد] كتبها الـAI مكان معلومة ما يعرفها
   if (holes.length) { const at1 = await ask(s, [h('p', { text: 'فيه كلام ناقص بين قوسين، وبيشوفه الزوار كذا:' }), h('ul', {}, holes.map(([d, g]) => h('li', { text: `${g.join(' و')} في «${cut(tell(d).now, 50)}»` })))], [['أكمّلها أول', 'go', true], ['انشرها كذا', 'on']]); if (at1 === 'go') { s.close(); visit(holes[0][0]); return true; } }
-  let pics = ds.filter(hasPic); const shown = mineDrafts().filter((d) => pics.includes(d));
-  if (pics.length && !agreed) {
-    if (await ask(s, h('p', { text: 'اللي في الصور موافقين تنزل في الموقع؟' }), [['إيه', true, true], ['لا', false]])) agreed = true;
+  const fresh = (d) => imgs(d.now).filter((i) => !imgs(d.was).includes(i) && !yes().ids.includes(i)); let pics = ds.filter((d) => fresh(d).length); const shown = mineDrafts().filter((d) => pics.includes(d));
+  if (pics.length) {
+    if (await ask(s, h('p', { text: 'اللي في الصور موافقين تنزل في الموقع؟' }), [['إيه', true, true], ['لا', false]])) agree(true, pics.flatMap(fresh));
     else {
       const many = shown.length > 1, rest = mineDrafts().filter((d) => (!page || d.page === page) && !shutLock(d) && !pics.includes(d) && !(d.t === 'pos' && pics.some((x) => x.aid === d.aid))).length + pics.filter((d) => d.t === 'item').length;
       const go1 = await ask(s, [h('p', { text: many ? 'هذي الصور ما تنزل بلا موافقتهم:' : 'هذي الصورة ما تنزل بلا موافقتهم:' }), h('ul', {}, shown.map((d) => h('li', { text: tell(d).now })))], [[`شيل ${many ? 'الصور' : 'الصورة'}${rest ? ' وانشر الباقي' : ''}`, true, true], ['خلها، وأنشر بعدين', false]]);
@@ -369,7 +372,7 @@ async function publish(s, page) {
   }
   try { j = await api('publish', { ids: ds.map((d) => d.id), ...(ds.some((d) => imgs(d.now).length) && { consent: true }), ...(holes.length && { gaps: true }) }); } catch (e) { const d = e.status === 409 && S.drafts.find((x) => x.id === e.id); if (d) { s.close(); conflictOf(d, e); return true; }
     if (e.status === 423 && e.items?.length) { e.items.forEach((x) => sawLock(x.id, x)); if (mine().length) return publish(s, page); s.close(); publishSheet(); return true; } throw e; } // المقفول يبقى مسودة عنده، والباقي ينزل
-  agreed = false; await refresh(); emit('published', j); const st = j.batches?.[0]?.state, shut = mineDrafts().filter((d) => shutLock(d) && (!page || d.page === page)), left = mineDrafts().filter((d) => !shutLock(d)).length, t1 = shut[0] && tell(shut[0]).now;
+  agree(false); await refresh(); emit('published', j); const st = j.batches?.[0]?.state, shut = mineDrafts().filter((d) => shutLock(d) && (!page || d.page === page)), left = mineDrafts().filter((d) => !shutLock(d)).length, t1 = shut[0] && tell(shut[0]).now;
   toast((st === 'wait' ? 'وصلت لقائدك. إذا اعتمدها تنزل لحالها.' : S.demo ? 'نزل في نسخة التجربة.' : !S.canPublish ? 'انحفظت. تنزل لحالها أول ما يرجع النشر.' : 'وصل. يبان للزوار خلال 10 دقايق.') + (left ? ` وباقي ${word(left)}.` : '') + (!shut.length ? '' : shut.length === 1 ? ` وباقي عندك ${shut[0].t === 'text' ? `«${cut(t1, 36)}»` : cut(t1, 46)}، لأن مكانه مقفول.` : ` وباقي عندك ${word(shut.length)} أماكنها مقفولة.`), shut.length ? { label: 'شوفها', run: () => (shut.length === 1 ? stuckSheet(shut) : publishSheet()) } : {});
 }
 import { conflict as conflictOf, DEPTS } from './core.js';

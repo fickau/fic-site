@@ -23,7 +23,7 @@ export function tips() {
 let later = false; const first = () => { if (document.querySelector('.st-app.needs')) later = true; else tips(); }, now = () => { if (later && !selected()) { later = false; first(); } };
 
 // ---------- كمّل من وين وقفت ----------
-function stop() { const L = currentLayer(); if (!L || !S.me) return; const r = selected(); keep.set('at', { who: S.me.id, page: S.page, y: Math.round(L.win.scrollY), aid: r?.aid ?? null, when: Date.now() }); }
+function stop() { const L = currentLayer(); if (!L || !S.me) return; const r = selected(), was = keep.get('at'); keep.set('at', { who: S.me.id, page: S.page, y: Math.round(L.win.scrollY), aid: r?.aid ?? (was?.who === S.me.id && was.page === S.page ? was.aid : null), when: Date.now() }); } // آخر مكان اشتغل فيه يبقى بعد «تم»
 
 // ---------- عندي 5 دقايق ----------
 const cut = (s) => (s.length > 48 ? s.slice(0, 48).trim() + '…' : s);
