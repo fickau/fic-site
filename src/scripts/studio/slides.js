@@ -8,7 +8,7 @@ import { noun } from './names.js';
 import { LOOK_CSS } from './page.js';
 import { marks } from './marks.js';
 import { sendTo } from './team.js';
-import { openStyle, canStyle } from './style.js';
+import { openStyle, canStyle, goneIn, goneSheet } from './style.js';
 
 const $ = (q, r = document) => r.querySelector(q), app = () => $('.st-app');
 const PLAY = 'M8 5.5v13l10.5-6.5z', EYE = 'M4 4l16 16M9.9 5.2A9.6 9.6 0 0 1 12 5c5 0 8.5 4 9.5 7a13 13 0 0 1-2.6 4M6.5 7.4A12.6 12.6 0 0 0 2.5 12c1 3 4.5 7 9.5 7a9.7 9.7 0 0 0 4.5-1.1', LOCK = 'M6.5 10.5h11v9h-11zM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5', DOTS = 'M5.5 12h.01M12 12h.01M18.5 12h.01';
@@ -73,7 +73,7 @@ function addAfter(it) { if (!may() || !it) return; deselect(); const at = it.el.
 function acts(it) {
   const list = may() && !it.el.dataset.stOff ? mates(it.el) : null, i = list?.indexOf(it.el) ?? -1, r = asBlock(it.el), e = newOf(it.el), b = addable(r), one = b && noun(b.src)?.one, go = (d) => { const want = [...list]; want.splice(i, 1); want.splice(i + d, 0, it.el); put(it, want); };
   if (it.el.dataset.stOff) return !may() ? [] : it.el.dataset.stOff === 'back' ? [['خلها مخفية', () => hide(it, true)]] : [['ارجعها', () => hide(it, false)]];
-  return [i > 0 && ['انقلها فوق', () => go(-1)], i >= 0 && i < list.length - 1 && ['انقلها تحت', () => go(1)], canStyle(r) && !filled(it.el) && ['لون الخلفية', () => { select(r); openStyle(r); }], b && [`زد ${one ?? 'بطاقة'}`, () => { deselect(); openAdd(b.k, { b }); }], cardsIn(it.k) && ['رتّب اللي داخلها', () => arrows(it.k)], e?.t === 'add' ? may() && ['شيلها', () => { deselect(); dropNew(e); }] : canHide(it) && ['اخفها', () => hide(it, true)], !e && !S.frozen && ['أرسلها لواحد', () => sendTo(r)]].filter(Boolean);
+  return [i > 0 && ['انقلها فوق', () => go(-1)], i >= 0 && i < list.length - 1 && ['انقلها تحت', () => go(1)], canStyle(r) && !filled(it.el) && ['لون الخلفية', () => { select(r); openStyle(r); }], b && [`زد ${one ?? 'بطاقة'}`, () => { deselect(); openAdd(b.k, { b }); }], cardsIn(it.k) && ['رتّب اللي داخلها', () => arrows(it.k)], e?.t === 'add' ? may() && ['شيلها', () => { deselect(); dropNew(e); }] : canHide(it) && ['اخفها', () => hide(it, true)], !e && !S.frozen && goneIn(it.k).length > 0 && ['رجّع شي انشال منها', () => goneSheet(it.k)], !e && !S.frozen && ['أرسلها لواحد', () => sendTo(r)]].filter(Boolean);
 }
 /** صورة أو مقطع ملو الشريحة: خلفيتها ما تبان، فما نعرض لونها */
 const filled = (el) => { const r = el.getBoundingClientRect(), a = r.width * r.height; return [...el.querySelectorAll('img,video')].some((i) => { const b = i.getBoundingClientRect(); return b.width * b.height > a * 0.6; }); };

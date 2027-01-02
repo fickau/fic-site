@@ -1,5 +1,6 @@
 // الترتيب «زي شاشة الجوال»: ضغط مطوّل، تهتز البطاقات أو الأقسام، يسحب ويكبّر ويشيل. و«رتّب» بالسهمين للي ما عرف الضغط المطوّل.
 // و«+» بين الأقسام يفتح خانة وحدة (add.js). هنا رسم اللي انزاد، و«عدّله» بكل خاناته، والمكان المحجوز. ما ينلمس ترتيب الملفات: كله قوائم مفاتيح (data-sb وdata-sc).
+import { canDrop } from './style.js';
 import { S, h, icon, on, emit, sheet, toast, overlay, place, addStyle, addButton, draft, undraft, painter, frame, currentLayer, deselect, ignoreNext, calm, newId, edits, canPage, canFile, cut, go, allMine, parseAid, words, asDay, reveal, backable, kept, few, firstId, redraft as again } from './core.js';
 import { pickPhotos, cropSheet, badLink, typingNew, listening } from './edit.js';
 import { openAdd } from './add.js';
@@ -297,8 +298,8 @@ export function start() {
   addButton('bar', { id: 'drag', label: 'حرّكه', order: 14, when: (r) => may() && !!(r.t === 'block' ? groupOf(r.el) : addOf(r) && groupOf(r.el.closest('[data-add]'))), run: (r) => enter('blocks', r.el.closest('[data-sb]')) });
   addButton('bar', { id: 'all', label: 'كل خاناتها', order: 45, when: (r) => may() && newOf(r.el)?.t === 'item', run: (r) => { const d = newOf(r.el); deselect(); item(info(d.at?.cards ?? d.block), d); } });
   addButton('bar', { id: 'cut', label: 'شيله', order: 13, must: () => !listening(), when: (r) => may() && !!addOf(r), run: (r) => { const d = addOf(r); deselect(); d.now.kind === 'hold' ? (undraft(d.id), toast('انشال.')) : dropNew(d); } });
-  addButton('bar', { id: 'item', label: (r) => (r.t === 'block' ? `زد ${noun(addable(r).src)?.one ?? 'بطاقة'}` : 'زد مثلها'), order: 12, must: () => !listening(), when: (r) => !!addable(r), run: (r) => { const b = addable(r); deselect(); openAdd(b.k, { b }); } });
+  addButton('bar', { id: 'item', label: (r) => (r.t === 'block' ? `زد ${noun(addable(r).src)?.one ?? 'بطاقة'}` : 'زد مثلها'), order: 14, must: (r) => !listening() && !canDrop(r), when: (r) => !!addable(r), run: (r) => { const b = addable(r); deselect(); openAdd(b.k, { b }); } });
   // على صورة داخل خبر: «شيل الخبر»، عشان ما يحسبها تشيل الصورة بس
-  addButton('bar', { id: 'drop', label: (r) => { const n = noun(r.item ? info(listOf(cardOf(r)))?.src : cardOf(r).dataset.sc); return r.t === 'image' && n && n.one !== 'صورة' ? `شيل ال${n.one}` : 'شيلها'; }, order: 13, must: () => !listening(), when: (r) => !!cardOf(r) && !!listOf(cardOf(r)) && may() && !r.locked, run: (r) => { const c = cardOf(r), b = listOf(c); deselect(); drop(c, b); } });
+  addButton('bar', { id: 'drop', label: (r) => { const n = noun(r.item ? info(listOf(cardOf(r)))?.src : cardOf(r).dataset.sc); return canDrop(r) ? `شيل ال${n?.one ?? 'بطاقة'} ${n && !n.f ? 'كله' : 'كلها'}` : r.t === 'image' && n && n.one !== 'صورة' ? `شيل ال${n.one}` : 'شيلها'; }, order: 13, must: (r) => !listening() && !canDrop(r), when: (r) => !!cardOf(r) && !!listOf(cardOf(r)) && may() && !r.locked, run: (r) => { const c = cardOf(r), b = listOf(c); deselect(); drop(c, b); } });
   ordBar().querySelector('button').onclick = leave; addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode) leave(); });
 }

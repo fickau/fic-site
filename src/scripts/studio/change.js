@@ -39,7 +39,7 @@ function section(v) {
 const line = (...t) => h('p', {}, ...t);
 const dot = (x, k) => (k === 'c' || k === 'bg') && h('i', { class: x.hex ? '' : 'no', style: x.hex && `--c:${x.hex}`, 'aria-hidden': 'true' });
 /** «لون «البرامج والأخبار»: أبيض ← ليموني» ومعه نقطتين باللونين */
-export const styleLines = (d) => looks(d).map((x) => h('span', { class: 'st-sx' }, h('b', {}, x.head + ':'), dot(x.from, x.k), h('span', {}, x.from.name), h('span', { class: 'to', 'aria-label': 'صار' }, '←'), dot(x.to, x.k), h('span', {}, x.to.name)));
+export const styleLines = (d) => looks(d).map((x) => h('span', { class: 'st-sx' }, h('b', {}, x.head + ':'), x.from && h('span', { class: 'one' }, dot(x.from, x.k), x.from.name), x.from && h('span', { class: 'to', 'aria-label': 'صار' }, '←'), h('span', { class: 'one' }, dot(x.to, x.k), x.to.name)));
 function one(e) {
   const t = e.t ?? 'text', k = parseAid(e.aid)?.block ?? e.block, { was, now } = e;
   if (t === 'item' && e.at?.blocks) return line(h('b', {}, now?.off ? 'انخفى قسم: ' : 'رجع قسم: '), `«${blockName(e.page, e.at.key ?? k)}»`);

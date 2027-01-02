@@ -287,7 +287,7 @@ function english({ page, texts }) {
 }
 
 export function start() {
-  addButton('bar', { id: 'ai', label: 'للـAI', order: 20, when: (r) => r.mine && (!r.item || (S.ai && r.t === 'text')) && !r.locked && r.t !== 'image' && !r.auto, run: (r) => { if (!openAsk(r, true) && !r.item) aiSheet(r); } });
+  addButton('bar', { id: 'ai', label: 'للـAI', order: 12.95, when: (r) => r.mine && (!r.item || (S.ai && r.t === 'text')) && !r.locked && r.t !== 'image' && !r.auto, run: (r) => { if (!openAsk(r, true) && !r.item) aiSheet(r); } });
   on('select', (r) => { shut(); if (r.t === 'block') openAsk(r); }); on('deselect', shut);
   addButton('more', { id: 'seo', group: 'page', label: 'شكل الصفحة في قوقل', hint: 'العنوان والوصف اللي يشوفهم اللي يدوّر', order: 70, run: () => googleSheet() });
   addButton('more', { id: 'aifile', group: 'page', label: 'ملف القسم', hint: 'كل كلام صفحاتك، تنسخه للذكاء حقك', order: 30, run: bigWork });

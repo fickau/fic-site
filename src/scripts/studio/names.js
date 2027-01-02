@@ -37,15 +37,15 @@ function place(d) {
 // ---------- الشكل ----------
 /** الكلام اللي في المكان الحين، لو نعرفه */
 const wordsAt = (d) => { const p = parseAid(d.aid), u = currentLayer()?.idx.byAid.get(d.aid)?.find((x) => x.kind === 'text'), base = u?.base ?? (p?.k === 'yaml' ? str(p.file, p.path) : d.at?.text); return typeof base === 'string' && base ? valueFor(d.aid, base, 'text') : ''; };
-const HEAD = { c: ['لون', ''], f: ['خط', ''], s: ['حجم', ''], w: ['عرض خط', ''], a: ['مكان', ' في السطر'], bg: ['لون خلفية', ''], dim: ['تعتيم', ''], tint: ['أخضر', ''], lit: ['إضاءة', ''] }, SIDE = { start: 'يمين', center: 'وسط', end: 'يسار' };
+const HEAD = { c: ['لون', ''], f: ['خط', ''], s: ['حجم', ''], w: ['عرض خط', ''], a: ['مكان', ' في السطر'], bg: ['لون خلفية', ''], o: ['مكان', ''], off: ['', ''], dim: ['تعتيم', ''], tint: ['أخضر', ''], lit: ['إضاءة', ''] }, SIDE = { start: 'يمين', center: 'وسط', end: 'يسار' };
 /** لون أصلي محفوظ بقيمته: اسمه عندنا لو هو من ألواننا، وإلا «الأصلي» */
 const shade0 = (x) => (x ? { name: COLORS.find((p) => [p.light, p.dark, ...p.bg].some((c) => c.toUpperCase() === x))?.name ?? 'الأصلي', hex: x } : { name: 'الأصلي' });
 /** تعديل الشكل سطر سطر: [{ k, head: 'لون «…»', from: { name, hex? }, to: { name, hex? } }] */
 export function looks(d) {
   const kind = styleKind(d.aid), now = d.now ?? {}, o = place(d), t = kind === 'text' && wordsAt(d), of = kind === 'image' ? (o.of ? (/^صورة/.test(o.of) ? o.of : 'صورة ' + o.of) : `الصورة في ${o.at}`) : t ? q(t, 40).trim() : o.at ?? o.of;
   if (kind === 'image' && now.dim === 0 && !now.tint && (now.lit ?? 100) === 100) return [{ k: 'dim', head: of, from: { name: 'الأصلي' }, to: { name: 'صافية' } }];
-  const val = (k, v) => (k === 'a' ? { name: SIDE[v] } : k === 'c' || k === 'bg' ? { name: nameOfColor(v), hex: hexOf(v, false, k === 'bg') } : { name: sayStyle({ [k]: v })[0].value }), base = (k) => (k === 'c' || k === 'bg' ? shade0(keep.get('sx0')?.[d.aid]) : { name: 'الأصلي' });
-  return Object.keys(now).filter((k) => HEAD[k]).map((k) => { const was = d.was?.[k] ?? null; return { k, head: `${HEAD[k][0]} ${of}${HEAD[k][1]}`, from: was === null ? base(k) : val(k, was), to: now[k] === null ? { ...base(k), name: 'الأصلي' } : val(k, now[k]) }; });
+  const val = (k, v) => (k === 'a' ? { name: SIDE[v] } : k === 'off' ? { name: kind === 'image' ? 'انشالت من الصفحة' : 'انشال من الصفحة' } : k === 's' && kind === 'image' ? { name: v === -1 ? 'ثلاثة أرباع عرضها' : 'نص عرضها' } : k === 'c' || k === 'bg' ? { name: nameOfColor(v), hex: hexOf(v, false, k === 'bg') } : { name: sayStyle({ [k]: v })[0].value }), base = (k) => (k === 'c' || k === 'bg' ? shade0(keep.get('sx0')?.[d.aid]) : { name: 'الأصلي' });
+  return Object.keys(now).filter((k) => HEAD[k]).map((k) => { const was = d.was?.[k] ?? null; const step = k === 'o' || k === 'off'; /* ما لها «كان» يفيده */ return { k, head: `${HEAD[k][0]} ${of}${HEAD[k][1]}`.trim(), from: step ? null : was === null ? base(k) : val(k, was), to: now[k] === null ? { ...(step ? {} : base(k)), name: step ? (kind === 'image' && k === 'off' ? 'رجعت للصفحة' : k === 'off' ? 'رجع للصفحة' : 'رجع لأصله') : 'الأصلي' } : val(k, now[k]) }; });
 }
 const KIND = { faq: 'أسئلة وأجوبة', photos: 'صور', stats: 'أرقام', text: 'كلام', hold: 'مكان محجوز' };
 const ME = { off: 'شلت', on: 'رجّعت', edit: 'عدّلت', big: 'كبّرت', small: 'صغّرت', hold: 'حجزت' }, ANY = { off: 'شيل', on: 'رجوع', edit: 'تعديل', big: 'تكبير', small: 'تصغير', hold: 'حجز' };
