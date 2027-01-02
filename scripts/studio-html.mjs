@@ -243,10 +243,10 @@ for (const [file, page] of files) {
   const wear = (n, cls, vars = {}) => { const w = worn.get(n) ?? worn.set(n, { cls: [], vars: {} }).get(n); w.cls.push(...cls); Object.assign(w.vars, vars); };
   for (const [Q, list, pics2, into] of [[P, rows, im, styles], [G, grows, [], gstyles]]) for (const [a, raw] of Object.entries(Q.styles ?? {})) {
     const kind = kindOf(a), now = kind && cleanStyle(kind, raw), mine = (r) => r.aid === a || r.others?.includes(a.slice(2));
-    const els = !now ? [] : kind === 'block' ? everySb.filter((n) => `b:${page}:${T.attr(n, 'data-sb')}` === a) : kind === 'image' ? pics2.filter(mine).map((r) => r.node) : list.filter((r) => mine(r) && !r.u.attr && r.auto !== 'fixed').flatMap((r) => [r.node, ...(r.u.copies ?? [])]).map((n) => (T.text(n) === null ? n : T.up(n)));
+    const els = !now ? [] : kind === 'block' ? everySb.filter((n) => `b:${page}:${T.attr(n, 'data-sb')}` === a) : kind === 'card' ? all(main, (n) => T.attr(n, 'data-sc') !== null && `c:${page}:${T.attr(n, 'data-sc')}` === a) : kind === 'image' ? pics2.filter(mine).map((r) => r.node) : list.filter((r) => mine(r) && !r.u.attr && r.auto !== 'fixed').flatMap((r) => [r.node, ...(r.u.copies ?? [])]).map((n) => (T.text(n) === null ? n : T.up(n)));
     if (!els.length) { miss('شكل لمكان ما عاد موجود'); lost.push('style|' + a); continue; } into[a] = now;
     for (const el of new Set(els)) {
-      const l = look(kind, now, baseOf(el, T, kind)); if (l.cls.length) wear(hostOf(el, T, kind), l.cls, l.vars); if (l.align) wear(hostOf(el, T, 'align'), [l.align]);
+      const l = look(kind, now, baseOf(el, T, kind)); if (l.cls.length) wear(hostOf(el, T, kind), l.cls, l.vars); if (l.align) wear(hostOf(el, T, 'align'), [l.align]); if (l.box.cls.length) wear(hostOf(el, T, 'box'), l.box.cls, l.box.vars);
       if (!now.off && !now.o) continue; const z = pieceOf(el, T, kind); if (now.off && !z.off) miss('شي ما ينشال');
       if (now.off && z.off && !dead.has(z.el)) { dead.set(z.el, dropped.length); dropped.push({ aid: a, block: boxOf(z.el), label: norm(textOf(z.el, T)).slice(0, 60) || norm(T.attr(el, 'alt')) || 'صورة', ...(kind === 'image' && { img: srcKey(T.attr(el, 'src')) }) }); }
       if (now.o && z.list.length) { const u = T.up(z.el), m = moving.get(u) ?? moving.set(u, { list: z.list, moves: [] }).get(u); m.moves.push([z.i, now.o]); }
