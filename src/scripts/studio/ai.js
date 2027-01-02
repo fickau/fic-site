@@ -173,7 +173,7 @@ let talk = null; // { r, here, said: اللي طلبه وسأله عنه, busy }
 function partsFor(r) {
   const box1 = r.el.closest('[data-add],[data-item]'), e = box1 && newOf(box1); if (!e) { const c = placeCtx(r); return { ...c, parts: fitIn(c.parts) }; }
   const parts = [...box1.querySelectorAll('[data-f]')].filter((x) => x.tagName !== 'IMG' && !['date', 'time', 'link'].includes(x.dataset.f)).map((x) => ({ item: firstId(e), f: x.dataset.f, page: r.page, label: labelOf(x), text: String(newGet(e, x.dataset.f) ?? '') })).filter((p) => /\p{L}/u.test(p.text)).map((p, i) => ({ ...p, n: String(i + 1) }));
-  return { page: r.page, parts: fitIn(parts), here: parts.find((p) => p.f === r.field)?.n, sections: [] };
+  return { page: r.page, block: box1.closest('[data-sb]')?.dataset.sb, parts: fitIn(parts), here: parts.find((p) => p.f === r.field)?.n, sections: [] };
 }
 const fitIn = (parts) => { let n = 0; return parts.filter((p) => (n += p.text.length) <= 7500); }; // حد الخادم
 const bald = (c) => { const P = S.map.pages[c.page], set = new Set([...(P?.noEn ?? []), ...(P?.oldEn ?? [])].map(norm)); return P?.en !== false && c.parts.some((p) => p.aid && set.has(norm(p.text))); };
@@ -205,7 +205,7 @@ async function run(task, text, back) {
   const t = talk; if (!t || t.busy) return; stopHear(); const r = selected() ?? t.r, c = partsFor(r), now = back ?? (t.said ? `${t.said}\nجوابي: ${text}` : text ?? ''), from = S.page; quiet.replaceChildren(); busy1(true);
   const body = { page: c.page, task, parts: c.parts.map(({ n, label, text: x, lock }) => ({ n, label, text: x, lock: !!lock })), ...(c.here && r.t !== 'block' && { here: c.here }), ...(task === 'ask' && { ask: now.slice(-590) }), ...(c.sections.length && { sections: c.sections.map((s) => s.label), spot: c.sections.findIndex((s) => s.k === c.block) + 1 }), ...(!r.item && { facts: factsOf(r) }) };
   let j; try { j = await api('ai', body); } catch (e) { if (talk !== t) return; busy1(false); if (e.error === 'ai-off') { S.ai = false; shut(); emit('select', selected() ?? r); return aiSheet(r); } if (e.error === 'ai-full') { keep.set('ai-full', e.at ? +new Date(e.at) : Date.now() + 36e5); return spent(e.why); } quiet.replaceChildren(...(['ai-busy', 'slow'].includes(e.error) ? ['لحظة، باقي يخلص اللي قبله.'] : ['net', 'frozen', 'perm'].includes(e.error) ? [why(e)] : ['الـAI ما رد. جرّب مرة ثانية، أو ', r.item ? 'بعد شوي.' : mine1(r)])); field.value ||= text ?? ''; return tidy1(); }
-  if (talk !== t || S.page !== from) return; busy1(false); field.value = '';
+  if (talk !== t || S.page !== from) return; field.value = ''; busy1(false);
   if (task === 'check') return lacks(c, j);
   if (j.ask) { t.said = `${t.said ? now : `طلبي: ${now}`}\nسألتني: ${j.ask}`; quiet.replaceChildren(j.ask); field.placeholder = 'اكتب جوابك…'; return field.focus({ preventScroll: true }); }
   if (!j.edits.length && !j.order && !j.add?.length && !j.facts?.length) { const w = Object.keys(LEFT).find((k) => j.left?.some((x) => x.why === k)); quiet.replaceChildren(j.notes?.map((x) => x.text).join(' ') || LEFT[w] || (j.none || j.left?.some((x) => x.why === 'same') ? NONE[task] ?? NONE.ask : 'ما ضبطت. قلها بطريقة ثانية.')); t.said = ''; if (j.go?.what === 'plus') openPlus(j.go, c); return; }
