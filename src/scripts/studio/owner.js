@@ -13,7 +13,7 @@ const SAYS = { done: 'خلصوها', work: 'شغّالين عليها', new: 'م
 function siteMap() {
   const open = (d) => [...new Set([...DEPTS[d].pages, ...Object.keys(S.map.pages).filter((p) => deptOfPage(p) === d && !DEPTS[d].under.some((u) => p.startsWith(u)))])].filter((p) => S.map.pages[p]), all = Object.keys(DEPTS).flatMap(open), done = all.filter((p) => S.pages[p]?.state === 'done').length;
   const tile = (p) => { const st = S.pages[p]?.state ?? 'new', notes = S.notes.filter((n) => !n.done && n.page === p).length, w = S.batches.filter((b) => b.state === 'wait' && b.page === p).length;
-    return h('button', { type: 'button', class: 'st-tile', 'data-state': st, 'data-page': p, onclick: () => { s.close(); go(p); } }, h('b', {}, nameOf(p)), h('small', {}, [SAYS[st], w && count(w, 'إرسال ينتظر', 'إرسالين تنتظر', 'إرسالات تنتظر'), notes && count(notes, 'ملاحظة', 'ملاحظتين', 'ملاحظات')].filter(Boolean).join(' · '))); };
+    return h('button', { type: 'button', class: 'st-tile', 'data-state': st, 'data-page': p, onclick: () => { s.close(); go(p); } }, h('b', {}, nameOf(p)), h('small', {}, [SAYS[st], w && `${count(w, 'إرسال', 'إرسالين', 'إرسالات')} بالانتظار`, notes && count(notes, 'ملاحظة', 'ملاحظتين', 'ملاحظات')].filter(Boolean).join(' · '))); };
   const s = sheet({ title: 'خريطة الموقع', cls: 'full st-long', body: kids(
     S.key && S.key !== 'ok' && h('p', { class: 'st-note warn' }, S.key === 'old' ? 'المفتاح يبي له تجديد. لين يتجدد، كل اللي ينتشر محفوظ وينتظر.' : 'مفتاح النشر ما انحط للحين. كل اللي ينتشر محفوظ وينتظر.'),
     h('div', { class: 'st-acts' }, [['الفريق وروابطه', () => team()], ['أسئلة الصفحات', asksSheet], ['ملف التسليم', handover], [S.frozen ? 'التعديل موقوف' : 'قفل الإطلاق', launch]].map(([t, run]) => h('button', { type: 'button', class: 'st-chip', onclick: run }, t))),
@@ -72,7 +72,7 @@ async function lastPass(pages = allMine()) {
     now.textContent = `${nameOf(page)}، ${i + 1} من ${pages.length}`; let list = null;
     try { list = await probe(page, async (L, f) => [...(await checks(L)), ...(await screens(L, f))]); } catch { /* تنكتب تحت إنها ما انفتحت */ }
     if (my !== walk) return; bar.value = i + 1; if (list && !list.length) continue; all.push(...(list ?? []).map((m) => ({ ...m, page })));
-    out.append(h('details', { class: 'st-found', 'data-page': page }, h('summary', {}, h('b', {}, nameOf(page)), h('small', {}, list ? count(list.length, 'سؤال', 'سؤالين', 'أسئلة') : 'ما انفتحت معي')), (list ?? []).map((m) => h('button', { type: 'button', class: 'st-item', onclick: async () => { await go(page, m.aid); openMarks(m.aid); } }, h('span', {}, m.q), m.why && h('small', {}, m.why)))));
+    out.append(h('details', { class: 'st-found', 'data-page': page }, h('summary', {}, h('b', {}, nameOf(page)), h('small', {}, list ? count(list.length, 'سؤال', 'سؤالين', 'أسئلة') : 'ما انفتحت معي')), (list ?? []).map((m) => h('button', { type: 'button', class: 'st-item', onclick: async () => { await go(page, m.aid); openMarks(m.aid); } }, h('span', {}, m.q), (m.spot || m.why) && h('small', {}, m.spot || m.why)))));
   }
   now.textContent = `مريت على ${count(pages.length, 'صفحة', 'صفحتين', 'صفحات')}، وطلع عندي ${all.length ? count(all.length, 'سؤال', 'سؤالين', 'أسئلة') : 'ولا سؤال'}.`; out.append(h('p', { class: 'st-last' }, LAST));
 }

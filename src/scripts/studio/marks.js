@@ -9,7 +9,7 @@ export const btn = (label, run, kind = 'quiet') => h('button', { type: 'button',
 export const kids = (...x) => x.flat().filter(Boolean);
 export const who = (id) => (id === S.me?.id ? 'أنت' : S.members?.find((m) => m.id === id)?.name ?? 'واحد من القسم');
 /** عدد مع كلمته: count(3, 'مكان', 'مكانين', 'أماكن') */
-export const count = (n, one, two, few) => (n === 1 ? `${one} واحد` : n === 2 ? two : n < 11 ? `${n} ${few}` : `${n} ${one}`);
+export const count = (n, one, two, few) => (n === 1 ? `${one} ${/ة$/.test(one) ? 'وحدة' : 'واحد'}` : n === 2 ? two : n < 11 ? `${n} ${few}` : `${n} ${one}`);
 const RIY = { timeZone: 'Asia/Riyadh' }, AR = 'ar-SA-u-ca-gregory-nu-latn';
 export const dayKey = (d) => new Date(d).toLocaleDateString('en-CA', RIY);
 export const dayName = (at) => { const k = dayKey(at); return k === dayKey(Date.now()) ? 'اليوم' : k === dayKey(Date.now() - 864e5) ? 'أمس' : new Date(at).toLocaleDateString(AR, { ...RIY, weekday: 'long', day: 'numeric', month: 'long' }); };
@@ -118,7 +118,7 @@ const opens = (url) => { const k = url.pathname; if (!okFile.has(k)) okFile.set(
 /** علامات الفحوص اللي ما تحتاج مقاس شاشة */
 export async function checks(L) {
   const { doc, page } = L, P = S.map.pages[page] ?? {}, out = [], main = doc.querySelector('main') ?? doc.body, units = unitsIn(main, L);
-  const add = (check, a, hh, m) => out.push(question({ id: `auto:${check}:${a}`, aid: a, check, ...m }, hh));
+  const add = (check, a, hh, m) => out.push(question({ id: `auto:${check}:${a}`, aid: a, check, spot: cut(norm(units.find((u) => u.aid === a)?.text), 60), ...m }, hh)); // spot: كلام المكان، للقائمة اللي تجمع صفحات ما هي مفتوحة
   const names = (S.map.names ?? []).filter((n) => n.ar?.trim().includes(' ')), base = new URL(urlOf(page), location.origin);
   for (const u of units) {
     if (u.auto || !mine(u, L)) continue; const t = norm(u.text), hh = hash(t);
@@ -147,16 +147,21 @@ export async function checks(L) {
 }
 
 // ---------- المقاسات والغامق: نسخة مخفية من الصفحة ----------
-const SIZES = [[390, 'الجوال'], [820, 'الآيباد'], [1280, 'اللابتوب']], rgb = (c) => (c.match(/[\d.]+/g) ?? []).map(Number), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const SIZES = [[390, 'الجوال'], [820, 'الآيباد'], [1280, 'اللابتوب']], rgb = (c) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return /^color\(srgb/.test(c) ? n.map((v, i) => (i < 3 ? v * 255 : v)) : n; }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const lum = (c) => c.slice(0, 3).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
 function contrast(el, win) { // null لو وراه صورة أو لون شفاف: ما نقدر نحكم
   const fg = rgb(win.getComputedStyle(el).color); if (fg[3] !== undefined && fg[3] < .5) return null;
   for (let e = el; e; e = e.parentElement) {
-    const c = win.getComputedStyle(e), b = rgb(c.backgroundColor); if (c.backgroundImage !== 'none' || /color|oklab|oklch/.test(c.backgroundColor + c.color)) return null;
+    const c = win.getComputedStyle(e), b = rgb(c.backgroundColor); if (c.backgroundImage !== 'none' || /oklab|oklch|color\((?!srgb )/.test(c.backgroundColor + c.color)) return null;
     if (b.length && b[3] !== 0) { if (b[3] < .9) return null; const [x, y] = [lum(fg), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }
     if (/absolute|fixed/.test(c.position)) return null; // ممكن وراه صورة مو أبوه
   }
   return null;
+}
+/** ظاهر فعلًا وما وراه صورة؟ كلام في ظهر بطاقة أو فوق صورة ما نحكم على لونه */
+function plainly(el, doc) {
+  const r = el.getBoundingClientRect(), all = doc.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2), i = all.findIndex((x) => x === el || el.contains(x));
+  return i >= 0 && !all.slice(i).some((x) => !x.contains(el) && (/^(img|video|canvas|svg|picture)$/i.test(x.tagName) || x.closest('svg')));
 }
 function outside(el, w, win) {
   const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || (r.left > -4 && r.right < w + 4)) return false;
@@ -170,11 +175,15 @@ export async function probe(page, fn) {
 /** شي طالع عن العرض، أو كلام يبان في وضع وما يبان في الثاني */
 export async function screens(L, f) {
   const { win, doc } = L, units = unitsIn(doc.querySelector('main') ?? doc.body, L).filter((u) => !u.auto && mine(u, L)), out = new Map(), c = {};
-  const add = (check, u, q) => { const id = `auto:${check}:${u.aid}`; if (!out.has(id)) out.set(id, { id, aid: u.aid, check, q, h: hash(u.text || u.aid) }); };
+  const add = (check, u, q) => { const id = `auto:${check}:${u.aid}`; if (!out.has(id)) out.set(id, { id, aid: u.aid, check, q, spot: cut(norm(u.text), 60), h: hash(u.text || u.aid) }); };
+  const still = doc.createElement('style'); still.textContent = '*,*::before,*::after{transition:none!important}'; doc.head.append(still); // وإلا ينقاس اللون وهو في نص تغيّره
   for (const [w, name] of SIZES) { f.style.width = w + 'px'; await wait(250); for (const u of units) if (outside(u.el, w, win)) add('wide', u, `هذا طالع عن عرض الشاشة على ${name}. هل فيها مشكلة؟`); }
-  const root = doc.documentElement, was = root.classList.contains('dm');
-  for (const dm of [false, true]) { root.classList.toggle('dm', dm); await wait(450); c[dm] = units.map((u) => (u.kind === 'image' ? null : contrast(u.el, win))); } root.classList.toggle('dm', was);
-  units.forEach((u, i) => { const a = c.false[i], b = c.true[i]; if (a && b && (a < 1.6) !== (b < 1.6)) add('mode', u, `الكلام هنا ما يبان في الوضع ${b < 1.6 ? 'الغامق' : 'الفاتح'}. هل فيها مشكلة؟`); });
+  const was = doc.documentElement.classList.contains('dm'), mode = (on1) => win.dispatchEvent(new win.StorageEvent('storage', { key: 'fic-mode', newValue: on1 ? 'dark' : 'light' })); // طريق الموقع نفسه (luxe-ideas.js)، وبلا ما يتغيّر اختيار صاحب الجهاز
+  for (const dm of [false, true]) { mode(dm); await wait(300); c[dm] = units.map((u) => (u.kind === 'image' ? null : contrast(u.el, win))); }
+  // ألوان الصفحة تتغيّر مع النزول، فما نسأل إلا بعد ما ننزل للمكان نفسه ونتأكد
+  const odd = units.map((u, i) => [u, c.false[i], c.true[i]]).filter(([, a, b]) => a && b && (a < 1.6) !== (b < 1.6)).slice(0, 24);
+  for (const dm of [false, true]) { const list = odd.filter(([, a, b]) => (dm ? b : a) < 1.6); if (!list.length) continue; mode(dm); for (const [u] of list) { u.el.scrollIntoView({ block: 'center', behavior: 'instant' }); await wait(500); const now = contrast(u.el, win); if (now && now < 1.6 && plainly(u.el, doc)) add('mode', u, `الكلام هنا ما يبان في الوضع ${dm ? 'الغامق' : 'الفاتح'}. هل فيها مشكلة؟`); } }
+  mode(was);
   return [...out.values()];
 }
 const sized = new Map(); let busy = 0;
