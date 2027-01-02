@@ -219,7 +219,9 @@ const slot = (e) => `${e.aid.startsWith('y:') && e.t !== 'pos' ? 'v' : e.t}|${e.
 let editsMemo = null;
 function layerEdits() {
   if (editsMemo) return editsMemo; const m = new Map(), done = new Set(S.map?.done ?? []), add = (e) => { const k = slot(e); m.delete(k); m.set(k, e); };
-  for (const e of S.live) if (!done.has(e.job)) add(e); for (const e of S.holds) add(e); for (const e of S.drafts) if (mineDraft(e) || e.with) add(e);
+  for (const e of S.live) if (!done.has(e.job)) add(e); for (const e of S.holds) add(e);
+  for (const b of [...S.batches].reverse()) if (b.state === 'wait' && b.by === S.me?.id) for (const e of b.edits ?? []) add(e); // أرسلها لقائده: كلامه الجديد يبقى قدامه ويكمّل عليه
+  for (const e of S.drafts) if (mineDraft(e) || e.with) add(e);
   return (editsMemo = m);
 }
 /** القيمة الحين لمكان: مسودتي، ثم المنشور اللي ما وصل الموقع، ثم base */
@@ -430,7 +432,7 @@ function wire() {
 let soon = 0; const refreshSoon = () => { clearTimeout(soon); soon = setTimeout(() => refresh().catch(() => {}), 500); };
 function take(j) {
   const keepMine = [...waiting].filter(([, d]) => d).map(([, d]) => d), gone = new Set([...waiting].filter(([, d]) => !d).map(([id]) => id));
-  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key']) if (j[k] !== undefined) S[k] = j[k];
+  for (const k of ['me', 'dept', 'members', 'rule', 'pages', 'drafts', 'live', 'locks', 'notes', 'asks', 'batches', 'since', 'frozen', 'demo', 'canPublish', 'friends', 'holds', 'ask', 'rules', 'with', 'key', 'unsent']) if (j[k] !== undefined) S[k] = j[k];
   S.drafts = [...(S.drafts ?? []).filter((d) => !gone.has(d.id) && !keepMine.some((x) => x.id === d.id)), ...keepMine]; editsMemo = null;
 }
 /** يجيب آخر حالة من الخادم ويعيد الرسم */
@@ -445,8 +447,8 @@ export const myLink = (page) => `${location.origin}/studio${page ? '?p=' + encod
 function gate(e) {
   S.token = null; const box = $('.st-gate'); $('.st-app').classList.add('out'); box.hidden = false;
   const title = h('h1', { text: 'صفحاتي' });
-  if (e?.demo) return emitGate(box, title);
-  box.replaceChildren(...[title, h('p', { text: e?.status === 401 && e.had ? 'رابطك ما عاد يشتغل. اطلب واحد جديد من قائدك.' : e?.status === 0 ? 'النت مقطوع. تأكد منه وحدّث الصفحة.' : 'افتح رابطك من الواتساب مرة ثانية.' }),
+  if (e?.demo) return emitGate(box, title, e.had);
+  box.replaceChildren(...[title, h('p', { text: e?.status === 401 && e.had !== false ? 'رابطك ما عاد يشتغل. اطلب واحد جديد من قائدك.' : e?.status === 0 ? 'النت مقطوع. تأكد منه وحدّث الصفحة.' : 'افتح رابطك من الواتساب مرة ثانية.' }),
     e?.status === 401 && h('button', { type: 'button', class: 'st-btn quiet', text: 'أنا مالك الموقع', onclick: () => ownerGate(box, title) })].filter(Boolean));
 }
 /** أول مرة بس: المالك يكتب رمزه اللي حطه في إعدادات الاستضافة، فينفتح رابطه. الرمز ما ينحفظ في الجهاز */
@@ -459,12 +461,12 @@ function ownerGate(box, title) {
     try { const j = await api('first', { name: name.value }); S.token = j.k; keep.set('k', j.k); await boot(); } catch (x) { S.token = null; toast({ closed: 'الرمز ما انحط في إعدادات الاستضافة للحين.', key: 'الرمز غلط. تأكد منه.', slow: 'محاولات كثيرة. جرّب بعد دقيقة.', field: 'اكتب اسمك كامل.' }[x.error] ?? why(x)); } go1.disabled = false;
   } }, title, l1, l2, go1)); name.focus();
 }
-function emitGate(box, title) {
+function emitGate(box, title, had) {
   let dept = 'events', role = 'lead';
   const pickOne = (name, opts, set, cur) => h('fieldset', { class: 'st-pick' }, h('legend', { text: name }), opts.map(([v, l]) => h('label', {}, h('input', { type: 'radio', name, value: v, checked: v === cur, onchange: () => set(v) }), h('span', { text: l }))));
   const go1 = h('button', { type: 'submit', class: 'st-btn main', text: 'جرّبها' });
   box.replaceChildren(h('form', { onsubmit: async (e) => { e.preventDefault(); go1.disabled = true; try { const j = await api('demo', { dept, role }); S.token = j.k; keep.set('k', S.token); await boot(); } catch (x) { toast(why(x)); } go1.disabled = false; } },
-    title, h('p', { text: 'هذي نسخة للتجربة. العب فيها براحتك، وما ينزل شي للموقع.' }),
+    title, had ? h('p', { class: 'st-bad', role: 'alert', text: 'الرابط اللي فتحته ما يشتغل. اطلب واحد جديد من قائدك.' }) : '', h('p', { text: had ? 'أو جرّب النسخة التجريبية: العب فيها براحتك، وما ينزل شي للموقع.' : 'هذي نسخة للتجربة. العب فيها براحتك، وما ينزل شي للموقع.' }),
     pickOne('قسمك', Object.entries(DEPTS).map(([k, v]) => [k, v.name]), (v) => { dept = v; }, dept), pickOne('أنت', [['lead', 'قائد'], ['member', 'عضو']], (v) => { role = v; }, role), go1));
 }
 let modules = [], ran = false, first = {};

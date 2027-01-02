@@ -1,10 +1,11 @@
 // الـAI حقه، رايح وجاي: ضغطة على «للـAI» تنسخ المكان وقواعده، والرد ينلصق في نفس المكان ويطلع على الصفحة جزء جزء، «خذه» أو «لا».
 // الموقع ما يكلّم أي AI بنفسه، فما فيه حساب ولا تكلفة. كتابة المنسوخ وقراية الرد في parts.js.
-import { S, on, h, keep, newId, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, draft, edits, select, mineAid, currentLayer, mineDrafts, pageDoc, allMine, nameOf, lockOf } from './core.js';
-import { DEPTS } from '../../lib/studio-depts.js';
+import { S, on, h, keep, newId, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, draft, valueFor, emit, edits, select, mineAid, currentLayer, mineDrafts, pageDoc, allMine, nameOf, lockOf } from './core.js';
+import { DEPTS, canPage } from '../../lib/studio-depts.js';
 import { hash, norm } from '../../lib/studio-aid.js';
 import { unitsIn, copy, btn, kids, count, setMarks, lookAgain } from './marks.js';
-import { readReply, placePrompt, inspirePrompt, failPrompt, englishPrompt, visitPrompt, fullFile, VISITORS } from './parts.js';
+import { google } from './change.js';
+import { readReply, placePrompt, inspirePrompt, googlePrompt, failPrompt, englishPrompt, visitPrompt, fullFile, VISITORS } from './parts.js';
 
 // مواقع وصلت من رئيس النادي والفريق. روابط بس
 const SITES = ['accountingteam.net', 'icksu.com', 'enterp.net', 'bus-kau.framer.website'];
@@ -53,7 +54,8 @@ export function pasteBox(ctx, { onmarks } = {}) {
     // رد بجملة وحدة بلا أرقام: يبان على اللي ضغط عليه، وهو يقرر
     if (!r.edits.length && !r.order && !r.add.length && ctx.here && !onmarks && !r.left.length) { const one = box.value.trim().replace(/^[«"]|[»"]$/g, ''); if (!one.includes('\n') && !/[؟?]$/.test(one)) r.edits = [{ n: ctx.here, now: one }]; }
     if (!r.edits.length && !r.order && !r.add.length) { say.textContent = r.left.some((x) => x.why === 'lock') ? 'الرد غيّر أشياء قلت «لا تلمسها» بس، فما أخذت منه شي.' : 'ما لقيت في الرد شي أحطه في مكانه. انسخ الرد كامل والصقه، أو قل للـAI: «اكتبها بالشكل اللي طلبته منك».'; return; }
-    keep.set('ai', null); onmarks ? onmarks(r.edits) : review(ctx, r);
+    keep.set('ai', null); if (onmarks) return onmarks(r.edits); if (ctx.kind !== 'seo') return review(ctx, r);
+    const [t, d] = ['1', '2'].map((n) => r.edits.find((e) => e.n === n)); googleSheet(ctx.page, { title: t?.now, desc: d?.now, en: t?.en && d?.en ? { title: t.en.slice(0, 120), desc: d.en.slice(0, 300) } : null });
   };
   box.addEventListener('paste', () => setTimeout(read, 30));
   return h('div', { class: 'st-paste' }, box, say, btn('شوفه على الصفحة', read, 'main'));
@@ -73,17 +75,26 @@ function aiSheet(r, copied) {
   ) });
   if (!same || copied) copy(promptOf(ctx));
 }
-/** ألهمني (47): مواقع حلوة بروابطها، أو الـAI يدوّر أمثلة لنفس النوع */
+/** ألهمني (47): المواقع الأربعة بروابطها، وفي كل قسم وش يدوّر فيها. ما نقول وش داخلها، لأن مواقعهم تتغيّر */
+const SEEK = { events: 'كيف يعرضون فعالياتهم وصورها', hr: 'كيف يعرّفون بفريقهم، وكيف ينضم لهم الواحد', research: 'كيف يعرضون بحث أو نشرة، وكيف يبدأ القارئ', pr: 'كيف يعرضون شركاءهم، وكيف يوصل لهم الواحد', all: 'كيف تبدأ صفحتهم الأولى، وكيف قائمتهم' };
+const PART = [[/^head$/, 'أول الصفحة: العنوان والسطر اللي تحته'], [/faq|ask|quest/, 'الأسئلة الشائعة وكيف يجاوبون بسطر'], [/photo|album|shot|gallery/, 'كيف يرتبون الصور'], [/stat|num|record/, 'كيف يعرضون الأرقام'], [/goal|value|vision|mission/, 'كيف يكتبون الرؤية والأهداف بكلام قصير'], [/partner|sector|step/, 'كيف يعرضون الشراكة وخطواتها'], [/unit|leader|expert|alumni|member|people/, 'كيف يعرضون الناس وأدوارهم'], [/join|track|get|why/, 'كيف يقنعون الواحد ينضم']];
 export function inspire(r) {
-  const c = { ...placeCtx(r), kind: 'inspire' }, sn = nameOf(c.page);
+  const c = { ...placeCtx(r), kind: 'inspire' }, sn = nameOf(c.page), d = Object.keys(DEPTS).find((k) => k !== 'all' && canPage(k, c.page)) ?? 'all', seek = PART.find(([re]) => re.test(c.block ?? ''))?.[1] ?? SEEK[d];
   sheet({ title: 'ألهمني', body: kids(
-    h('p', { class: 'st-why' }, `شوف كيف غيرك سوّى نفس القسم، وخذ الفكرة بطريقتك.`),
+    h('p', {}, 'دوّر في هالمواقع على: ', h('b', {}, seek)), h('p', { class: 'st-why' }, 'خذ الفكرة واكتبها بطريقتك.'),
     h('div', { class: 'st-list' }, SITES.map((s) => h('a', { class: 'st-item', href: 'https://' + s, target: '_blank', rel: 'noopener' }, h('b', { dir: 'ltr' }, s)))),
-    step(1, 'أو خل الـAI يورّيك أمثلة', btn('انسخ للـAI', () => { remember(c); copy(inspirePrompt({ page: sn, place: c.place.replace(/^قسم «|»$/g, ''), parts: c.parts, sections: c.sections.map((s) => s.label) }, SITES)); }, 'main'), openAi()),
+    step(1, 'أو خل الـAI يورّيك أمثلة', btn('انسخ للـAI', () => { remember(c); copy(inspirePrompt({ page: sn, place: c.place.replace(/^قسم «|»$/g, ''), dept: DEPTS[d].name, seek, parts: c.parts, sections: c.sections.map((s) => s.label) }, SITES)); }, 'main'), openAi()),
     step(2, 'عجبك شي؟ الصق الرد', pasteBox(c)),
   ) });
 }
-
+/** شكلها في قوقل (39): يشوفها مثل ما يشوفها اللي يدوّر، والـAI يكتب السطرين، أو يكتبها بيده */
+function googleSheet(page = S.page, fresh) {
+  const P = S.map.pages[page], aid = `p:${page}`, base = { title: P.title, desc: P.desc ?? '' }, cur = { ...base, ...valueFor(aid, base, 'seo') }, parts = [['العنوان', cur.title], ['الوصف', cur.desc]].map(([label, text], i) => ({ n: String(i + 1), aid, page, label, text: text || 'فاضي' }));
+  if (fresh) { const now = { title: (fresh.title ?? cur.title).slice(0, 70), desc: (fresh.desc ?? cur.desc).slice(0, 200) }; return sheet({ title: 'كذا بتطلع في قوقل', body: google(now, page), actions: [{ label: 'خذه', kind: 'main', run: async () => { await draft({ aid, t: 'seo', at: {}, page, was: base, now, ...(fresh.en && { en: fresh.en }) }); toast('انحفظ. ينزل لما تضغط «انشر».'); } }, { label: 'لا', run: () => { googleSheet(page); return false; } }] }); }
+  const body = currentLayer()?.page === page ? textParts(currentLayer().doc.querySelector('#main'), currentLayer(), page).slice(0, 25) : [], ctx = { kind: 'seo', page, parts, sections: [] };
+  sheet({ title: `«${nameOf(page)}» في قوقل`, body: kids(google(cur, page), btn('عدّلها بيدك', () => emit('seo', page)),
+    step(1, 'أو خل الـAI يكتبها', btn('انسخ للـAI', () => { remember(ctx); copy(googlePrompt({ page: nameOf(page), q: S.pages[page]?.q, parts, body: body.map((p) => p.text) })); }, 'main'), openAi()), step(2, 'الصق الرد', pasteBox(ctx))) });
+}
 // ---------- الرد على الصفحة: خذه أو لا (70) ----------
 let rev = null;
 addStyle(`.st-tk{position:absolute;display:flex;gap:6px;direction:rtl;transform:translateX(-100%);z-index:5}
@@ -177,8 +188,9 @@ function english({ page, texts }) {
 
 export function start() {
   addButton('bar', { id: 'ai', label: 'للـAI', order: 20, when: (r) => r.mine && !r.locked && r.t !== 'image' && !r.auto, run: (r) => aiSheet(r) });
+  addButton('more', { id: 'seo', group: 'page', label: 'شكل الصفحة في قوقل', hint: 'العنوان والوصف اللي يشوفهم اللي يدوّر', order: 70, run: () => googleSheet() });
   addButton('more', { id: 'aifile', group: 'page', label: 'شغل كبير مع الـAI', order: 30, run: bigWork });
-  on('ai:english', english); on('place', sit); on('page', () => { drawFound(); }); on('drafts', () => drawFound());
+  on('ai:english', english); on('ai:google', (p) => (p && p !== S.page ? go(p).then(() => googleSheet(p)) : googleSheet())); on('place', sit); on('page', () => { drawFound(); }); on('drafts', () => drawFound());
   on('leave', () => { if (rev && !rev.moving) stop(); });
   on('open', () => { const c = sent(); if (c && c.kind !== 'check' && c.kind !== 'visit') toast('عندك رد من الـAI؟', { label: 'الصقه', run: () => sheet({ title: 'الصق رد الـAI', body: pasteBox(c) }) }); });
   // الخادم رفض التعديل أو البناء ما مشى: نفس الزر
