@@ -460,7 +460,9 @@ function drawLine() {
   const row = lineRow(), chip = (b) => make({ ...b, run: (_, e) => b.run?.(sel ?? r, e) }, 'st-chip', r), main = [...list], rest = []; line.hidden = false;
   // اللي يكفيه السطر بلا سحب (خمسة بالكثير)، والباقي ورا «أشياء ثانية». must يبقى قدامه دايم
   const put = () => row.replaceChildren(...main.map(chip), ...(rest.length ? [h('button', { type: 'button', class: 'st-chip st-rest-b', 'data-id': 'rest', onclick: () => others(rest, r, text) }, h('span', { text: 'أشياء ثانية' }))] : []));
-  if (main.length > 5) rest.unshift(...main.splice(4)); put(); for (let i; row.scrollWidth > row.clientWidth + 1 && (i = main.findLastIndex((b, k) => !b.must && k > 0)) > 0;) { rest.unshift(...main.splice(i, 1)); put(); } sit();
+  const last = () => main.findLastIndex((b, k) => k > 0 && !(typeof b.must === 'function' ? b.must(r) : b.must)), tuck = (i) => rest.push(...main.splice(i, 1)) && rest.sort((a, b) => list.indexOf(a) - list.indexOf(b));
+  if (main.length > 5) while (main.length > 4) tuck(last() > 0 ? last() : main.length - 1);
+  put(); for (let i; row.scrollWidth > row.clientWidth + 1 && (i = last()) > 0;) { tuck(i); put(); } sit();
 }
 function others(rest, r, text) { const s = sheet({ title: 'أشياء ثانية', body: h('div', { class: 'st-more' }, few(rest.map((b) => h('button', { type: 'button', class: 'st-more-i', 'data-id': b.id, 'aria-disabled': b.off?.(r) ? 'true' : null, onclick: () => { s.close(); b.run?.(sel ?? r); } }, h('span', { text: text(b) }))), [], 'والباقي')) }); }
 /** السطر واللوح فوق الكيبورد: مكانهم من visualViewport، والإطار ما يتغير طوله فما تقفز الصفحة */
