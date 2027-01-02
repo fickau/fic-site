@@ -37,7 +37,7 @@ const AT = {
   dim: ['حرّك «التعتيم» وشوف الصورة قدامك. و«صافية» تشيله كله.', async () => { const r = sample('image', canStyle); if (!r || !hold(r)) return null; openStyle(r, 'i'); await wait(300); return $('.st-fmt [data-t="i"]'); }],
   place: ['اضغط الشي، ثم «مكانه»: فوق أو تحت، يمين أو يسار.', on1('text', 'place', (r) => canMove(r) && spoken(r))],
   drop: ['اضغط الشي، ثم «شيله». ويرجع لو ندمت.', on1('text', 'off', (r) => canDrop(r) && spoken(r))],
-  undo: ['اضغط المكان اللي غيّرته، ثم «رجّعه».', async () => { const e = edits().find((x) => x.page === S.page && ['text', 'style'].includes(x.t) && /^[ty]:/.test(x.aid) && find(x.aid)), r = e && resolve(find(e.aid)); return hold(r ?? sample('text', spoken)) ? tool('undo') : null; }],
+  undo: ['اضغط المكان اللي غيّرته، ثم «رجّعه»: يطلع هنا أول ما تغيّر شي.', async () => { const e = edits().find((x) => x.page === S.page && ['text', 'style'].includes(x.t) && /^[ty]:/.test(x.aid) && find(x.aid)), r = e && resolve(find(e.aid)); return hold(r ?? sample('text', spoken)) ? (await tool(r ? 'undo' : 'place')) ?? $('.st-line-r') : null; }],
   swap: ['اضغط الصورة، ثم «بدّلها».', on1('image', 'swap')],
   link: ['اضغط الزر، ثم «الرابط».', on1('text', 'link', (r) => !!linkAid(r)?.mine)],
   english: ['اضغط الكلام، ثم «الإنجليزي».', on1('text', 'en', (r) => ar(r.base) && spoken(r))],
