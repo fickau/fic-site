@@ -3,7 +3,7 @@
 import { DEPTS, SYSTEM, deptOfPage, canPage, canFile } from '../../lib/studio-depts.js';
 import { aid as A, norm, parseAid } from '../../lib/studio-aid.js';
 import { MONTHS } from '../../lib/en-key.js';
-import { index as scan, FRAME_CSS, showText, showImage, showPos, showLink, restore } from './page.js';
+import { index as scan, FRAME_CSS, LOOK_CSS, showText, showImage, showPos, showLink, restore } from './page.js';
 
 export const S = {
   me: null, dept: null, page: null, map: null, en: {}, token: null,
@@ -132,8 +132,8 @@ export function loaded(frame, old, ms = 20000) {
   }; look(); });
 }
 /** طبقة على مستند: فهرس أماكنه، والمسودات والمنشور مرسومة فوقه. يستعملها الإطار الرئيسي وإطارات «الأجهزة» */
-export function attach(doc, page) {
-  const style = doc.createElement('style'); style.dataset.st = ''; style.textContent = FRAME_CSS + extraCss; doc.head.append(style);
+export function attach(doc, page, look) {
+  const style = doc.createElement('style'); style.dataset.st = ''; style.textContent = look ? LOOK_CSS : FRAME_CSS + extraCss; doc.head.append(style);
   const L = { doc, page, win: doc.defaultView, idx: scan(doc, page, S.map), painted: new Set(), tmp: new Map() };
   paintAll(L); return L;
 }
@@ -329,7 +329,8 @@ export function pick(x, y, L = layer) {
   // مساحة الفقرة الفاضية للفقرة نفسها. ورابط البطاقة اللي يغطيها كلها (::after) ما ينحسب إلا على مكانه
   const near = units.find((u) => hit([u.el.getBoundingClientRect()], x, y, 0)); if (near) return fromUnit(L, near);
   for (const e of els) { if (!/^(A|BUTTON|SUMMARY|LI|FIGURE)$/.test(e.tagName)) continue; const us = L.idx.units.filter((u) => u.kind === 'text' && e.contains(u.el)); if (us.length === 1) return fromUnit(L, us[0]); }
-  const b = els.find((e) => e.dataset?.sb !== undefined) ?? els[0]?.closest('[data-sb]'); return b ? fromBlock(L, b) : null;
+  const b = els.find((e) => e.dataset?.sb !== undefined) ?? els[0]?.closest('[data-sb]'); if (!b) return null;
+  const under = L.idx.units.find((u) => u.kind === 'text' && b.contains(u.el) && hit(rectsOf(u), x, y, 0)); return under ? fromUnit(L, under) : fromBlock(L, b); // كلام باين بس قناع أو قصّ يمنع ضغطه
 }
 function listen(L) {
   const d = L.doc;
@@ -373,7 +374,12 @@ export function show(aid, quiet) {
 
 // ---------- سطر المكان المختار ----------
 const lineRow = () => $('.st-line-r');
-function drawLine() { const r = sel; if (!r) return; const list = buttons.bar.filter((b) => !b.when || b.when(r)); const row = lineRow(), x = row.scrollLeft; row.replaceChildren(...list.map((b) => make(b, 'st-chip', r))); $('.st-line').hidden = false; row.scrollLeft = x; sit(); }
+let sig = '';
+function drawLine() {
+  const r = sel; if (!r) return; const list = buttons.bar.filter((b) => !b.when || b.when(r)), text = (b) => (typeof b.label === 'function' ? b.label(r) : b.label), now = r.aid + list.map((b) => b.id + text(b) + !!b.off?.(r)).join('|'), line = $('.st-line');
+  if (now === sig && !line.hidden) return; sig = now; // ما يتبدل الزر تحت إصبعه وهو يضغطه
+  const row = lineRow(), x = row.scrollLeft; row.replaceChildren(...list.map((b) => make({ ...b, run: (_, e) => b.run?.(sel ?? r, e) }, 'st-chip', r))); line.hidden = false; row.scrollLeft = x; sit();
+}
 /** السطر واللوح فوق الكيبورد: مكانهم من visualViewport، والإطار ما يتغير طوله فما تقفز الصفحة */
 export function sit() { const l = $('.st-line'), v = window.visualViewport, gap = v ? Math.max(0, Math.round(innerHeight - v.offsetTop - v.height)) : 0, kb = gap > 90 ? gap : 0; $('.st-app').style.setProperty('--kb', kb + 'px'); $('.st-app').style.setProperty('--vvh', Math.round(v?.height ?? innerHeight) + 'px'); l.classList.toggle('kb', kb > 0); emit('sit', kb); }
 
@@ -471,6 +477,7 @@ export async function start(mods = []) {
   S.token = keep.get('k');
   $('[data-do="more"]').onclick = more;
   const v = window.visualViewport; v?.addEventListener('resize', sit); v?.addEventListener('scroll', sit); addEventListener('resize', () => { sit(); place(); });
+  new ResizeObserver(([e]) => $('.st-app').style.setProperty('--lh', Math.round(e.target.offsetHeight) + 'px')).observe($('.st-line')); // التنبيه يطلع فوق السطر مهما طال
   addEventListener('online', push); addEventListener('offline', () => saved('محفوظ في جهازك', 'wait'));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me) { if (ws?.readyState !== 1) wire(); refresh().catch(() => {}); } });
   addEventListener('hashchange', () => { const n = new URLSearchParams(location.hash.slice(1)).get('k'); if (n) location.reload(); });

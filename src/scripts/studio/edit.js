@@ -31,7 +31,7 @@ function begin(r) {
     s.addEventListener('paste', (e) => { e.preventDefault(); put(one(e.clipboardData.getData('text/plain'))); });
     s.focus({ preventScroll: true }); caret(r.event);
   }
-  count(); emit('edit', r); setTimeout(above, 60); setTimeout(above, 380); // الكيبورد ياخذ وقته لين يطلع
+  count(); redraw(); emit('edit', r); setTimeout(above, 60); setTimeout(above, 380); // الكيبورد ياخذ وقته لين يطلع
 }
 // المؤشر مكان الإصبع بالضبط، وإلا آخر الكلام
 function caret(ev) {
@@ -100,7 +100,7 @@ const editable = (r) => r.mine && !r.locked && r.t !== 'block' && !(S.frozen && 
 const hasBack = (r) => S.drafts.some((d) => d.aid === r.aid && (!d.by || d.by === S.me.id)) || (ed?.r.aid === r.aid && ed.now !== ed.start) || !!liveOf(r.aid);
 /** رجّعه: يشيل مسودتي، ولو ما فيه مسودة يرجّع آخر شي نزل */
 export async function back(aid) {
-  const typing = ed?.r.aid === aid; if (typing) finish(true);
+  const typing = ed?.r.aid === aid && ed.now !== ed.start; if (ed?.r.aid === aid) finish(true);
   const mine = mineDrafts().filter((d) => d.aid === aid); if (mine.length) { mine.forEach((d) => undraft(d.id)); return toast('رجع مثل ما كان.'); }
   if (typing) return; const l = liveOf(aid); if (!l) return;
   await api('revert', { aid }); await refresh(); toast('رجع مثل ما كان قبل.');
@@ -303,7 +303,7 @@ export function start() {
   addButton('bar', { id: 'swap', label: 'بدّلها', order: 21, when: (r) => isImg(r) && editable(r), run: swap });
   addButton('bar', { id: 'pos', label: 'حرّكها', order: 22, when: (r) => isImg(r) && editable(r) && covers(r.el), run: move });
   if (Rec) addButton('bar', { id: 'mic', label: () => (rec ? 'أسمعك…' : 'مايك'), order: 40, icon: 'mic', when: () => !!ed, run: mic });
-  addButton('bar', { id: 'en', label: 'الإنجليزي', order: 50, when: (r) => r.t === 'text' && editable(r) && !r.auto && S.map.pages[r.page]?.en !== false && ar(r.base ?? ''), run: (r) => { enOpen = !lineX().querySelector('.en'); if (enOpen) { english(r); lineX().querySelector('.en input').focus(); } else lineX().querySelector('.en').remove(); } });
+  addButton('bar', { id: 'en', label: 'الإنجليزي', order: 50, when: (r) => r.t === 'text' && editable(r) && !r.auto && S.map.pages[r.page]?.en !== false && ar(r.base ?? ''), run: (r) => { enOpen = !lineX().querySelector('.en'); if (enOpen) { english(r); lineX().querySelector('.en .st-in').focus(); } else lineX().querySelector('.en').remove(); } });
   addButton('bar', { id: 'fields', label: (r) => ({ events: 'التاريخ والمكان', news: 'التاريخ والرابط' })[fieldsOf(r).split('/')[0]] ?? 'كل خاناتها', order: 45, when: (r) => !!fieldsOf(r), run: fields });
   addButton('bar', { id: 'link', label: 'الرابط', order: 55, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });
   addButton('bar', { id: 'open', label: 'افتحها', order: 60, when: (r) => !!opens(r), run: open });
