@@ -5,7 +5,7 @@ import { pickPhotos, cropSheet, badLink } from './edit.js';
 import { noun, fresh, kindOf, cardName } from './names.js';
 
 const blocksOf = (page = S.page) => S.map.pages[page]?.blocks ?? [], info = (k, page) => blocksOf(page).find((b) => b.k === k);
-const sb = (L, k) => L.doc.querySelector(`#main [data-sb="${CSS.escape(k)}"]`), may = () => canPage(S.dept, S.page) && !(S.frozen && S.me.role !== 'owner');
+const sb = (L, k) => L.doc.querySelector(`#main [data-sb="${CSS.escape(k)}"]`), may = () => canPage(S.dept, S.page) && !S.frozen; // الخادم يوقف الكل، والمالك معهم
 const FILE = /^[a-z]+\/[^#]+$/, slotOf = (q, i) => q.slots[i] ?? (/^c\d$/.test(q.slots[0].find((x) => /^c\d$/.test(x)) ?? '') ? [`c${i % 4}`] : (q.slots.at(-1) ?? []).filter((x) => x !== 'big'));
 const SLOT = /^(c[0-3]|big|solid)$/; // أصناف تتبع المكان لا البطاقة، مثل studio-html.mjs: الأولى كبيرة والألوان بالدور
 
