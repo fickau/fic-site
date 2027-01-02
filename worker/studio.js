@@ -65,13 +65,14 @@ CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT
 CREATE TABLE IF NOT EXISTS locks (aid TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS pages (page TEXT PRIMARY KEY, at TEXT NOT NULL, q TEXT NOT NULL DEFAULT '', doneBy TEXT, doneAt TEXT, makers TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, at TEXT NOT NULL, page TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS needs (page TEXT NOT NULL, i INTEGER NOT NULL, at TEXT NOT NULL, t TEXT NOT NULL, by TEXT, doneAt TEXT, PRIMARY KEY (page, i));
 CREATE TABLE IF NOT EXISTS asks (id TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT NOT NULL, page TEXT NOT NULL, v TEXT NOT NULL, h TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS withs (member TEXT NOT NULL, page TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (member, page));
 CREATE TABLE IF NOT EXISTS friends (f TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT NOT NULL, page TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS answers (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, f TEXT NOT NULL, who TEXT NOT NULL, answer TEXT NOT NULL, marks TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS spend (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, units REAL NOT NULL DEFAULT 0, PRIMARY KEY (day, who));`;
 const GETS = ['open', 'history', 'handover'];
-const POSTS = ['draft', 'undraft', 'with', 'publish', 'approve', 'reject', 'revert', 'lock', 'askopen', 'note', 'notedone', 'ask', 'asks', 'question', 'done', 'member', 'member-off', 'member-link', 'rule', 'maker', 'freeze', 'friend', 'ai'];
+const POSTS = ['draft', 'undraft', 'with', 'publish', 'approve', 'reject', 'revert', 'lock', 'askopen', 'note', 'notedone', 'ask', 'asks', 'need', 'question', 'done', 'member', 'member-off', 'member-link', 'rule', 'maker', 'freeze', 'friend', 'ai'];
 const FROZEN = ['draft', 'publish', 'approve', 'revert', 'maker']; // يوقفها قفل الإطلاق. الملاحظات والأسئلة تكمّل
 const LEFT = { changed: 'المكان تغيّر في الموقع قبل ما يوصل تعديلك. شوف الجديد وعدّل عليه.', image: 'الصورة ما انفتحت. ارفعها مرة ثانية.', link: 'الرابط ما انقبل. تأكد منه وانشره مرة ثانية.' }; // ليش انترك التعديل وقت التطبيق
 class KeyBad extends Error {} class Later extends Error { constructor(ms) { super('later'); this.ms = ms; } }
@@ -399,6 +400,7 @@ export class Studio extends DurableObject {
       locks: this.all('SELECT aid, by, at FROM locks').filter((l) => this.reach(me.dept, l.aid)),
       notes: notes.map((n) => ({ id: n.id, page: n.page, aid: n.aid, text: n.text, by: n.by, to: n.whom, at: n.at, done: !!n.done, ...(n.kind && { kind: n.kind }), replies: replies.filter((r) => r.re === n.id).map((r) => ({ by: r.by, text: r.text, at: r.at })) })),
       ask: this.all('SELECT * FROM questions ORDER BY rowid').filter((q) => sees(q.page)).map((q) => ({ id: q.id, page: q.page, ...J(q.data) })),
+      needs: this.all('SELECT * FROM needs ORDER BY page, i').filter((n) => sees(n.page)).reduce((o, n) => { (o[n.page] ??= []).push({ t: n.t, v: !!n.doneAt, by: n.by, at: n.doneAt }); return o; }, {}),
       asks: Object.fromEntries(this.all('SELECT * FROM asks').filter((a) => sees(a.page)).map((a) => [a.id, { v: a.v, by: a.by, at: a.at, h: a.h }])),
       batches: this.all("SELECT b.*, (SELECT COUNT(*) FROM edits e WHERE e.back=b.id AND e.state='draft') rest FROM batches b WHERE (state IN ('wait','queue','going','out') OR at>?) AND id NOT IN (SELECT batch FROM edits WHERE t='makers' AND batch IS NOT NULL) ORDER BY at DESC LIMIT 150", iso(Date.now() - 14 * DAY)).filter((b) => sees(b.page))
         .map((b) => ({ id: b.id, by: b.by, at: b.at, page: b.page, n: b.n, state: b.state, why: b.why, left: b.rest, ok: b.ok, ...(b.state === 'wait' && { edits: this.all("SELECT * FROM edits WHERE batch=? AND state='wait'", b.id).map((r) => this.out(r)) }) })),
@@ -446,12 +448,28 @@ export class Studio extends DurableObject {
     if (!q && !where(a)) no(404, 'none'); this.need(me, q?.page ?? page); if (a && !this.reach(me.dept, a)) no(403, 'perm');
     if (v) this.sql.exec('INSERT OR REPLACE INTO asks VALUES (?,?,?,?,?,?)', id, iso(), me.id, q?.page ?? page, v, words(h, 80, 'h')); else this.sql.exec('DELETE FROM asks WHERE id=?', id); this.tell('ask', q?.page ?? page, me); return { ok: true };
   }
-  /** POST asks {items:[{id,page,find|aid,q,why,src?}]} → {n}. للمالك: قائمة الأسئلة كاملة بدل القديمة. تنحفظ هنا بس، لأن المستودع عام */
-  $asks(me, { items }) {
-    this.owner(me); if (!Array.isArray(items) || items.length > 300) bad('items');
+  /** POST asks {items:[{id,page,find|aid,q,why,src?}], needs?:{<page>:[نص]}} → {n, needs}. للمالك: القائمتين كاملة بدل القديمة، وبلا needs يبقى المطلوب مثل ما هو. تنحفظ هنا بس، لأن المستودع عام */
+  $asks(me, { items, needs }) {
+    this.owner(me); if (!Array.isArray(items) || items.length > 300) bad('items'); const todo = needs === undefined ? null : this.cleanNeeds(me, needs);
     const rows = items.map((x, i) => { const aid = x?.aid ? (where(x.aid) ? x.aid : bad('aid', '', { i })) : ''; if (!/^[\w-]{1,60}$/.test(x?.id ?? '')) bad('id', '', { i }); if (!this.page(me, x.page)) bad('page', '', { i }); const o = { find: words(x.find, 300, 'find'), ...(aid && { aid }), q: words(x.q, 400, 'q') || bad('q', 'empty', { i }), why: words(x.why, 600, 'why'), ...(x.src && { src: words(x.src, 400, 'src') }) }; if (!o.find && !aid) bad('find', 'empty', { i }); return [x.id, x.page, o]; });
     if (new Set(rows.map((r) => r[0])).size !== rows.length) bad('id', 'used');
-    this.ctx.storage.transactionSync(() => { this.sql.exec('DELETE FROM questions'); rows.forEach(([id, page, o]) => this.sql.exec('INSERT INTO questions VALUES (?,?,?,?)', id, iso(), page, S(o))); }); this.tell('ask', null, me); return { ok: true, n: rows.length };
+    this.ctx.storage.transactionSync(() => { this.sql.exec('DELETE FROM questions'); rows.forEach(([id, page, o]) => this.sql.exec('INSERT INTO questions VALUES (?,?,?,?)', id, iso(), page, S(o)));
+      if (!todo) return; const old = new Map(this.all('SELECT * FROM needs WHERE doneAt IS NOT NULL').map((n) => [n.page + '|' + norm(n.t), n])); this.sql.exec('DELETE FROM needs'); // الصح يبقى على السطر اللي ما تغيّر نصه
+      todo.forEach(([page, i, t]) => { const o = old.get(page + '|' + norm(t)); this.sql.exec('INSERT INTO needs VALUES (?,?,?,?,?,?)', page, i, iso(), t, o?.by ?? null, o?.doneAt ?? null); });
+    }); this.tell('ask', null, me); if (todo) this.tell('need', null, me); return { ok: true, n: rows.length, needs: todo?.length ?? 0 };
+  }
+  /** المطلوب من كل صفحة: 26 صفحة، 5 أسطر، 240 حرف. السطر عنوانه نصه، فما يتكرر في نفس الصفحة */
+  cleanNeeds(me, needs) {
+    if (!needs || typeof needs !== 'object' || Array.isArray(needs)) bad('needs'); const all = Object.entries(needs); if (all.length > 26) bad('needs', 'many', { max: 26 });
+    return all.flatMap(([page, l]) => {
+      if (!this.page(me, page)) bad('needs', 'page', { page }); if (!Array.isArray(l) || l.length > 5) bad('needs', 'many', { page, max: 5 }); const seen = new Set();
+      return l.map((x, i) => { const t = tidy(x), k = norm(t); if (!k) bad('needs', 'empty', { page, i }); if (t.length > 240) bad('needs', 'long', { page, i, max: 240, n: t.length }); if (seen.has(k)) bad('needs', 'used', { page, i }); seen.add(k); return [page, i, t]; });
+    });
+  }
+  /** POST need {page,t,v} → {ok}. يعلّم سطر من المطلوب أو يشيل علامته، وتبان لكل القسم ومعها مين حطها. اللي علّمه واحد قبل يبقى باسمه */
+  $need(me, { page, t, v }) {
+    this.need(me, page); if (typeof v !== 'boolean') bad('v'); const n = this.all('SELECT * FROM needs WHERE page=?', page).find((x) => norm(x.t) === norm(t)); if (!n) no(404, 'none');
+    if (!!n.doneAt !== v) { this.sql.exec('UPDATE needs SET by=?, doneAt=? WHERE page=? AND i=?', v ? me.id : null, v ? iso() : null, page, n.i); this.tell('need', page, me); } return { ok: true };
   }
   setPage(page, sets, ...v) { this.sql.exec('INSERT OR IGNORE INTO pages (page,at) VALUES (?,?)', page, iso()); this.sql.exec(`UPDATE pages SET at=?, ${sets} WHERE page=?`, iso(), ...v, page); }
   /** POST question {page,q} → {ok}. السؤال اللي تجاوبه الصفحة */
@@ -684,7 +702,7 @@ export class Studio extends DurableObject {
   // ——— التنظيف اليومي ———
   sweep() {
     if (Date.now() - +(this.meta('swept') || 0) < DAY - 3600000) return; this.meta('swept', Date.now()); const old = (d) => iso(Date.now() - d * DAY);
-    if (this.demo) { for (const t of ['members', 'edits', 'batches', 'images', 'notes', 'locks', 'pages', 'questions', 'asks', 'withs', 'friends', 'answers']) this.sql.exec(`DELETE FROM ${t} WHERE at<?`, old(7)); return; }
+    if (this.demo) { for (const t of ['members', 'edits', 'batches', 'images', 'notes', 'locks', 'pages', 'questions', 'needs', 'asks', 'withs', 'friends', 'answers']) this.sql.exec(`DELETE FROM ${t} WHERE at<?`, old(7)); return; }
     this.orphans(7 * DAY); this.sql.exec("DELETE FROM edits WHERE state='undone' AND at<?", old(30)); this.sql.exec("DELETE FROM jobs WHERE state IN ('on','fail','split') AND at<?", old(60));
     this.sql.exec('DELETE FROM answers WHERE at<?', old(60)); this.sql.exec('DELETE FROM friends WHERE at<? AND f NOT IN (SELECT f FROM answers)', old(14));
   }
