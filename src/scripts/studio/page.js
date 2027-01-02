@@ -47,13 +47,16 @@ export function restore(u) {
   else { if (u.node) u.node.data = u.raw; else if (u.el.firstChild !== u.kids[0] || u.el.childNodes.length !== u.kids.length) u.el.replaceChildren(...u.kids); if (u.label) u.label[0].setAttribute('aria-label', u.label[1]); }
 }
 
+// المصغّر في «الأجهزة»: مثل ما يشوفه الزائر بالضبط، بس بلا انتظار الحركة
+export const LOOK_CSS = 'html{scroll-behavior:auto!important} .skel,.toaster{display:none!important} html [data-rv],html [data-lx-rv]{opacity:1!important;transform:none!important;animation:none!important;transition:none!important} @media(min-width:700px){.site [data-sz="2"]{grid-column:span 2}}';
+
 // داخل الصفحة وقت الشغل: شريط الموقع السفلي يختفي (شريطنا مكانه)، والرأس ينزل مع الصفحة، والحركة توقف، وكل شي ينضغط
 export const FRAME_CSS = `
 html{scroll-behavior:auto!important;-webkit-touch-callout:none}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #main *:not([data-st] *),.foot *,.lx-head *{pointer-events:auto!important;cursor:pointer}
 .dock,.skel,.toaster,.skip,.mx-line{display:none!important}
-html .site .lx-head{position:absolute!important}
+html .site .lx-head{position:absolute!important} html .site :is(.lx-jump,.evside){position:static!important}
 .site{padding-bottom:0!important} body{padding-bottom:var(--st-pad,6.5rem)}
 html [data-rv],html [data-lx-rv]{opacity:1!important;transform:none!important;animation:none!important;transition:none!important}
 .st-sel{outline:2px dashed currentColor!important;outline-offset:5px;border-radius:3px} img.st-sel{outline:4px solid var(--citrus)!important;outline-offset:-4px} [data-sb].st-sel{outline:3px solid var(--citrus)!important;outline-offset:-3px}

@@ -98,9 +98,9 @@ html:has(.st-app), html:has(.st-app) body { height: 100%; overflow: hidden; over
 /* ---- تنبيه قصير ---- */
 .st-toast { position: absolute; z-index: 40; inset-inline: 1rem; bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px)); width: fit-content; max-width: min(32rem, calc(100% - 2rem)); margin-inline: auto; display: flex; align-items: center; gap: .75rem; padding: .7rem 1.1rem; border-radius: 16px; background: var(--on-citrus); color: var(--white); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--pastel) 55%, transparent), 0 10px 30px rgba(3, 40, 23, .3); font-weight: 500; opacity: 0; visibility: hidden; transform: translateY(10px); }
 .st-toast.on { opacity: 1; visibility: visible; transform: none; }
-.picked .st-toast { bottom: calc(9.4rem + env(safe-area-inset-bottom, 0px)); } .st-line.kb ~ .st-toast { bottom: calc(var(--kb, 0px) + 4.2rem); }
+.picked .st-toast { bottom: calc(5.5rem + var(--lh, 0px) + env(safe-area-inset-bottom, 0px)); } .st-line.kb ~ .st-toast { bottom: calc(var(--kb, 0px) + var(--lh, 0px) + .6rem); }
 .st-toast-b { flex: none; min-height: 44px; margin-block: -.4rem; padding: 0 .9rem; border: 0; border-radius: 999px; background: var(--citrus); color: var(--on-citrus); font-weight: 700; }
-.st-sheet > .st-toast { position: fixed; }
+.st-sheet > .st-toast, .picked .st-sheet > .st-toast { position: absolute; bottom: auto; top: .6rem; }
 @media (prefers-reduced-motion: no-preference) { .st-toast { transition: opacity .2s, transform .25s cubic-bezier(.2, .8, .2, 1), visibility .2s; } .st-chip, .st-btn, .st-bar button, .st-more-i { transition: background-color .15s; } .st-app :is(.st-btn, .st-chip, .st-pub, .st-done):active { transform: scale(.97); } }
 
 /* ---- الباب: بلا رابط، أو التجربة ---- */
@@ -113,7 +113,7 @@ html:has(.st-app), html:has(.st-app) body { height: 100%; overflow: hidden; over
 
 /* ---- التلميحات الثلاث ---- */
 .st-tip { position: absolute; z-index: 30; width: min(19rem, calc(100% - 2rem)); display: grid; gap: .6rem; padding: 1rem 1.1rem .8rem; border-radius: 18px; background: var(--emerald); color: var(--white); box-shadow: 0 14px 40px rgba(3, 40, 23, .35); } .dm .st-tip { background: var(--green); }
-.st-tip p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.6; } .st-tip::after { content: ""; position: absolute; width: 16px; height: 16px; background: inherit; transform: rotate(45deg); inset-inline-start: var(--ax, 50%); margin-inline-start: -8px; } .st-tip.up::after { top: -6px; } .st-tip.down::after { bottom: -6px; }
+.st-tip p { margin: 0; font-size: 1.0625rem; font-weight: 500; line-height: 1.6; } .st-tip::after { content: ""; position: absolute; width: 16px; height: 16px; background: inherit; transform: rotate(45deg); inset-inline-start: var(--ax, 50%); margin-inline-start: -8px; } .st-tip.st-t-u::after { top: -6px; } .st-tip.st-t-d::after { bottom: -6px; }
 .st-tip div { display: flex; align-items: center; gap: .5rem; } .st-tip small { color: var(--pastel); flex: 1; } .st-tip button { min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 999px; background: var(--citrus); color: var(--on-citrus); font-weight: 700; } .st-tip button.q { background: none; color: var(--white); font-weight: 500; padding-inline: .6rem; }
 
 /* ---- الأجهزة ---- */
@@ -141,8 +141,8 @@ html:has(.st-app), html:has(.st-app) body { height: 100%; overflow: hidden; over
   .st-top { padding-inline-end: 27rem; }
   .st-bar { inset: 0 auto auto .75rem; bottom: auto; height: var(--top); align-items: center; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; grid-template-columns: auto auto auto; direction: rtl; } .st-bar button { min-height: 44px; padding: 0 1.1rem; }
   .st-line { inset-inline: 0; margin-inline: auto; bottom: 1.25rem; width: fit-content; max-width: min(56rem, calc(100% - 3rem)); border-radius: 26px; } .st-line:has(.st-line-x:not(:empty)) { width: min(44rem, calc(100% - 3rem)); } .st-line-r { -webkit-mask-image: none; mask-image: none; padding-inline-end: 2px; }
-  .st-toast, .picked .st-toast { bottom: 6.2rem; }
-  .st-sheet:not(.full) { inset: var(--top) auto 0 0; width: 26rem; max-height: none; border-radius: 0; border-inline-end: 0; border-inline-start: 0; box-shadow: 0 0 0 1px var(--line), 12px 0 40px rgba(3, 40, 23, .14); }
+  .st-toast { bottom: 2rem; } .picked .st-toast { bottom: calc(1.9rem + var(--lh, 0px)); }
+  .st-sheet:not(.full) { inset: var(--top) auto 0 0; width: 26rem; height: auto; max-height: none; border-radius: 0; border-inline-end: 0; border-inline-start: 0; box-shadow: 0 0 0 1px var(--line), 12px 0 40px rgba(3, 40, 23, .14); }
   .ordering .st-ord { inset-inline: 0; margin-inline: auto; width: fit-content; bottom: 1.25rem; }
   @media (prefers-reduced-motion: no-preference) { .st-sheet:not(.full)[open] { animation-name: st-in; } @keyframes st-in { from { transform: translateX(-12%); opacity: 0; } } }
 }

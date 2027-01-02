@@ -3,7 +3,7 @@ import { S, h, on, keep, toast, sheet, addButton, go, show, select, quick, quick
 
 // ---------- التلميحات ----------
 let box = null;
-const near = (r) => { const W = innerWidth, H = innerHeight, w = Math.min(304, W - 32), up = r.bottom + 190 < H, x = Math.min(Math.max(16, r.left + r.width / 2 - w / 2), W - w - 16); box.style.left = x + 'px'; box.style.top = up ? r.bottom + 14 + 'px' : 'auto'; box.style.bottom = up ? 'auto' : H - r.top + 14 + 'px'; box.style.setProperty('--ax', Math.min(w - 24, Math.max(24, x + w - (r.left + r.width / 2))) + 'px'); box.classList.toggle('up', up); box.classList.toggle('down', !up); };
+const near = (r) => { const W = innerWidth, H = innerHeight, w = Math.min(304, W - 32), up = r.bottom + 190 < H, x = Math.min(Math.max(16, r.left + r.width / 2 - w / 2), W - w - 16); box.style.left = x + 'px'; box.style.top = up ? r.bottom + 14 + 'px' : 'auto'; box.style.bottom = up ? 'auto' : H - r.top + 14 + 'px'; box.style.setProperty('--ax', Math.min(w - 24, Math.max(24, x + w - (r.left + r.width / 2))) + 'px'); box.classList.toggle('st-t-u', up); box.classList.toggle('st-t-d', !up); };
 function steps() {
   const f = frame(), L = currentLayer(), seen = (e) => { const r = e && f.rect(e); return r && r.width > 20 && r.top >= 40 && r.bottom < innerHeight * 0.75 ? r : null; };
   const text = L.idx.units.find((u) => u.kind === 'text' && !u.auto && mineAid(u.aid) && seen(u.el)), card = [...f.doc.querySelectorAll('#main [data-sl] > [data-sc]')].find((c) => c.parentElement.querySelectorAll(':scope > [data-sc]').length > 1);
