@@ -1,6 +1,6 @@
 // وش تغيّر، مثل ما يفهمه اللي بيعتمد: بطاقة الخبر الجديد بصورته وكلامه، والصورة قبل وبعد، والكلام كان وصار.
 import { S, h, nameOf, currentLayer, parseAid, valueFor, cut, wide } from './core.js';
-import { cardName, block, noun, fresh } from './names.js';
+import { cardName, block, noun, fresh, looks } from './names.js';
 import { norm, srcKey } from '../../lib/studio-aid.js';
 
 const name = (page, k, key) => cardName(key, page, k) || 'بطاقة';
@@ -37,6 +37,9 @@ function section(v) {
   return h('div', { class: 'st-nc' }, h('small', {}, KIND[v.kind]), h('b', {}, v.title ?? ''), v.body && h('p', {}, v.body), v.kind === 'photos' ? h('div', { class: 'st-thumbs' }, v.items.slice(0, 4).map((x) => h('img', { alt: x.alt ?? '', src: picSrc(x) }))) : (v.items ?? []).map((x) => h('p', {}, h('small', {}, x.q ?? x.value), h('span', {}, x.a ?? x.label))));
 }
 const line = (...t) => h('p', {}, ...t);
+const dot = (x, k) => (k === 'c' || k === 'bg') && h('i', { class: x.hex ? '' : 'no', style: x.hex && `--c:${x.hex}`, 'aria-hidden': 'true' });
+/** «لون «البرامج والأخبار»: أبيض ← ليموني» ومعه نقطتين باللونين */
+export const styleLines = (d) => looks(d).map((x) => h('span', { class: 'st-sx' }, h('b', {}, x.head + ':'), x.from && h('span', { class: 'one' }, dot(x.from, x.k), x.from.name), x.from && h('span', { class: 'to', 'aria-label': 'صار' }, '←'), h('span', { class: 'one' }, dot(x.to, x.k), x.to.name)));
 function one(e) {
   const t = e.t ?? 'text', k = parseAid(e.aid)?.block ?? e.block, { was, now } = e;
   if (t === 'item' && e.at?.blocks) return line(h('b', {}, now?.off ? 'انخفى قسم: ' : 'رجع قسم: '), `«${blockName(e.page, e.at.key ?? k)}»`);
@@ -44,6 +47,7 @@ function one(e) {
   if (t === 'add') return now ? h('div', { class: 'st-ch' }, line(h('b', {}, `قسم جديد بعد «${blockName(e.page, k)}»`)), section(now)) : line(h('b', {}, 'انشال القسم اللي انضاف'));
   if (t === 'move') { const list = (now ?? []).filter((x) => x !== 'head' && !x.startsWith('add-')); return h('div', { class: 'st-ch' }, line(h('b', {}, e.at?.blocks ? 'ترتيب جديد للأقسام' : 'ترتيب جديد للبطاقات')), h('ol', { class: 'st-ol' }, list.slice(0, 8).map((x) => h('li', {}, e.at?.blocks ? blockName(e.page, x) : name(e.page, k, x)))), list.length > 8 && h('small', {}, `و${list.length - 8} بعدها`)); }
   if (t === 'size') return line(h('b', {}, `«${name(e.page, k, e.at?.key ?? '')}» `), now === 2 ? 'صارت كبيرة' : 'رجعت لمقاسها العادي');
+  if (t === 'style') return h('div', { class: 'st-ch' }, styleLines(e));
   if (t === 'seo') return h('div', { class: 'st-ch' }, was && h('small', {}, 'كان'), was && google(was, e.page), h('small', {}, 'صار'), now ? google(now, e.page) : 'رجع لأصله');
   const p = parseAid(e.aid), f = t === 'field' && p?.k === 'yaml' ? S.map.fields?.[p.file]?.find((x) => x.path === p.path) : null;
   return h('div', { class: 'st-ch' }, f && line(h('b', {}, f.label)), t === 'link' && line(h('b', {}, 'تغيّر الرابط')), two(say(was, f), say(now, f)));

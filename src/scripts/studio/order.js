@@ -1,5 +1,8 @@
 // الترتيب «زي شاشة الجوال»: ضغط مطوّل، تهتز البطاقات أو الأقسام، يسحب ويكبّر ويشيل. و«رتّب» بالسهمين للي ما عرف الضغط المطوّل.
 // و«+» بين الأقسام يفتح خانة وحدة (add.js). هنا رسم اللي انزاد، و«عدّله» بكل خاناته، والمكان المحجوز. ما ينلمس ترتيب الملفات: كله قوائم مفاتيح (data-sb وdata-sc).
+import { canDrop } from './style.js';
+import { hush, HUSH } from './gone.js';
+import { ADD } from '../../lib/studio-limits.js';
 import { S, h, icon, on, emit, sheet, toast, overlay, place, addStyle, addButton, draft, undraft, painter, frame, currentLayer, deselect, ignoreNext, calm, newId, edits, canPage, canFile, cut, go, allMine, parseAid, words, asDay, reveal, backable, kept, few, firstId, redraft as again } from './core.js';
 import { pickPhotos, cropSheet, badLink, typingNew, listening } from './edit.js';
 import { openAdd } from './add.js';
@@ -156,10 +159,10 @@ export const newOf = (el) => { const id = el?.closest('[data-item],[data-add]'),
 function drop(c, block = mode?.block) {
   const k = c.dataset.sc, page = S.page; if (c.dataset.item) { dropNew(newOf(c)); return redo(); }
   if (shownIn(c.parentElement).length < 2) return toast('هذي آخر وحدة هنا، فما تنشال.');
-  draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { off: k }, was: { on: k }, block, page }); redo(); toast(gone(k.includes('/') ? k : info(block)?.src), { label: 'رجّعها', run: () => { bring(k, block, page); redo(); } });
+  draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { off: k }, was: { on: k }, block, page }); redo(); toast(gone(k.includes('/') ? k : info(block)?.src), { label: 'رجّعها', ms: HUSH, run: () => { bring(k, block, page); redo(); } }); hush(`${block}|${k}`);
 }
 /** يرجّع بطاقة انشالت، من المسودة أو بعد ما انتشرت */
-const bring = (k, block, page = S.page) => draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { on: k }, was: { off: k }, block, page });
+export const bring = (k, block, page = S.page) => draft({ id: newId(), aid: `b:${page}:${block}`, t: 'item', at: { cards: block, key: k }, now: { on: k }, was: { off: k }, block, page });
 const isDraft = (d) => S.drafts.some((x) => x.id === d.id);
 /** يشيل شي انضاف: لو مسودة ينمسح وبس، ولو انتشر ينحفظ إنه انشال */
 export function dropNew(d) { if (!d) return; if (isDraft(d) && firstId(d) === d.id) undraft(d.id); else again(d, null); toast(d.t === 'item' ? gone(info(d.at?.cards ?? d.block, d.page)?.src) : 'انشال القسم.'); }
@@ -219,6 +222,12 @@ export function arrows(k) {
   draw(); sheet({ title: 'رتّب اللي داخلها', body: [sets.length > 1 ? sel : h('small', { text: cur.name }), list, off, say], actions: [{ label: 'تم', kind: 'main' }, { label: 'رتّبها بالسحب', run: () => { const e = cur.el, w = cur.what; setTimeout(() => { e.scrollIntoView({ block: 'center' }); enter(w, e); }, 50); } }] });
 }
 
+/** «شيل البطاقة» من غير شريط المكان (رد الـAI) */
+export const dropCard1 = (el) => { const c = cardSpot(el)?.c; if (c) drop(c, listOf(c)); };
+/** البطاقة اللي فيها el ومكانها بين أخواتها الظاهرة: { c, els, i } أو null. وshiftCard تنقلها (d: -1 فوق، 1 تحت) بنفس تعديل «رتّب» */
+export function cardSpot(el) { const L = currentLayer(), c = el?.closest?.('#main [data-sl] > [data-sc]'), q = c && may() && base(L).lists.find((x) => x.cards.includes(c)); if (!q) return null; const els = inDom(q.cards).filter((x) => !x.hidden); return { c, q, els, i: els.indexOf(c) }; }
+export function shiftCard(el, d) { const s = cardSpot(el), L = currentLayer(); if (!s || !s.els[s.i + d]) return; const want = [...s.els]; want.splice(s.i, 1); want.splice(s.i + d, 0, s.c); const all = inDom(s.q.cards); seatAll(all, [...want, ...all.filter((x) => !want.includes(x))]); mode = { what: 'cards', el: s.q.l, block: s.q.l.closest('[data-sb]').dataset.sb, list: want, L }; commit(); mode = null; }
+
 // ---------- «+» بين الأقسام ----------
 const KINDS = { faq: ['أسئلة وأجوبة', 'سؤال وجوابه'], photos: ['صور', 'معرض صغير'], stats: ['أرقام', 'رقم ووصفه'], text: ['كلام', 'عنوان وفقرة'], hold: ['أحجز المكان', 'يشوفه قسمك بس'] };
 let pluses = [];
@@ -235,14 +244,14 @@ export function near(after) {
   return [bs.find((b) => b.k === after), ...bs.filter((b) => b.in === after), bs.find((b) => b.k === n?.dataset.sb)].filter(canAdd);
 }
 const field = (label, el, hint) => h('label', { class: 'st-f' }, label, el, hint ? h('small', { text: hint }) : '');
-const t1 = (v = '', max = 120, ph) => h('input', { class: 'st-in', value: v, maxlength: max, placeholder: ph }), t2 = (v = '', max = 1500, rows = 3) => { const t = h('textarea', { class: 'st-in', rows, maxlength: max }); t.value = v; return t; };
+const t1 = (v = '', max = ADD.title, ph) => h('input', { class: 'st-in', value: v, maxlength: max, placeholder: ph }), t2 = (v = '', max = ADD.a, rows = 3) => { const t = h('textarea', { class: 'st-in', rows, maxlength: max }); t.value = v; return t; };
 /** خانات القسم الجديد، أو تعديل واحد انضاف (d) */
 function form(kind, after, d) {
-  const key = d ? `add:${d.id}` : `add:${S.page}:${after}:${kind}`, page = S.page, now = kept(key) ?? d?.now ?? {}, title = t1(now.title ?? '', 120), rows = [], box = h('div', { class: 'st-list2', style: 'display:grid;gap:.75rem' }), val = (e) => e.value.trim();
-  const row = { faq: (x = {}) => { const q = t1(x.q, 200), a = t2(x.a); return { el: [field('السؤال', q), field('الجواب', a)], get: () => (val(q) || val(a) ? { q: val(q), a: val(a) } : null), ok: (v) => v.q && v.a }; }, stats: (x = {}) => { const n = t1(x.value, 20, 'مثال: 12'), l = t1(x.label, 80, 'مثال: لقاء هذا الترم'); return { el: [field('الرقم', n), field('وصفه', l)], get: () => (val(n) || val(l) ? { value: val(n), label: val(l) } : null), ok: (v) => v.value && v.label }; }, photos: (x) => { const i = h('img', { src: imgUrl(x), alt: '', style: 'width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px' }), a = t1(x.alt, 160, 'يطلع تحت الصورة'); return { el: [i, field('وش في الصورة؟', a)], get: () => ({ img: x.img, alt: val(a) }), ok: () => true }; } }[kind];
+  const key = d ? `add:${d.id}` : `add:${S.page}:${after}:${kind}`, page = S.page, now = kept(key) ?? d?.now ?? {}, title = t1(now.title ?? ''), rows = [], box = h('div', { class: 'st-list2', style: 'display:grid;gap:.75rem' }), val = (e) => e.value.trim();
+  const row = { faq: (x = {}) => { const q = t1(x.q, ADD.q), a = t2(x.a); return { el: [field('السؤال', q), field('الجواب', a)], get: () => (val(q) || val(a) ? { q: val(q), a: val(a) } : null), ok: (v) => v.q && v.a }; }, stats: (x = {}) => { const n = t1(x.value, ADD.value, 'مثال: 12'), l = t1(x.label, ADD.label, 'مثال: لقاء هذا الترم'); return { el: [field('الرقم', n), field('وصفه', l)], get: () => (val(n) || val(l) ? { value: val(n), label: val(l) } : null), ok: (v) => v.value && v.label }; }, photos: (x) => { const i = h('img', { src: imgUrl(x), alt: '', style: 'width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px' }), a = t1(x.alt, ADD.title, 'يطلع تحت الصورة'); return { el: [i, field('وش في الصورة؟', a)], get: () => ({ img: x.img, alt: val(a) }), ok: () => true }; } }[kind];
   const more = (x) => { const r = row(x), el = h('div', { class: 'st-set' }, r.el, h('button', { type: 'button', class: 'st-chip', text: 'شيل هذا', onclick: () => { el.remove(); rows.splice(rows.indexOf(r), 1); s.note(); } })); rows.push(r); box.append(el); return el; };
-  let body; if (kind === 'text') { const t = t2(now.body ?? '', 4000, 6); body = [field('العنوان', title), field('الكلام', t)]; body.get = () => ({ kind, title: val(title), body: val(t) }); body.ok = (v) => v.body; }
-  else if (kind === 'hold') { const t = t2(now.body ?? '', 500, 2); body = [field('وش بيجي هنا؟', title, 'مثال: صورة الورشة'), field('تفاصيل، لو تبي', t), h('small', { text: 'ما يشوفه إلا قسمك، وما ينزل للزوار.' })]; body.get = () => ({ kind, title: val(title), body: val(t) }); body.ok = (v) => v.title; }
+  let body; if (kind === 'text') { const t = t2(now.body ?? '', ADD.body, 6); body = [field('العنوان', title), field('الكلام', t)]; body.get = () => ({ kind, title: val(title), body: val(t) }); body.ok = (v) => v.body; }
+  else if (kind === 'hold') { const t = t2(now.body ?? '', ADD.a, 2); body = [field('وش بيجي هنا؟', title, 'مثال: صورة الورشة'), field('تفاصيل، لو تبي', t), h('small', { text: 'ما يشوفه إلا قسمك، وما ينزل للزوار.' })]; body.get = () => ({ kind, title: val(title), body: val(t) }); body.ok = (v) => v.title; }
   else { (now.items ?? (kind === 'photos' ? [] : [{}])).forEach((x) => more(x)); const add = h('button', { type: 'button', class: 'st-btn', text: { faq: 'زد سؤال', stats: 'زد رقم', photos: 'اختر صور' }[kind], onclick: () => { if (kind !== 'photos') return void more().querySelector('input').focus(); pickPhotos(([f]) => cropSheet(f, 4 / 3, '', (p) => { more(p); s.note(); })); } }); body = [field('العنوان', title), box, add]; const get = () => ({ kind, title: val(title), items: rows.map((r) => r.get()).filter(Boolean) }); body.get = get; body.ok = (v) => v.items.length && rows.every((r) => { const x = r.get(); return !x || r.ok(x); }); }
   const s = sheet({ title: d ? KINDS[kind][0] : kind === 'hold' ? KINDS.hold[0] : `قسم جديد: ${KINDS[kind][0]}`, body, key, snap: () => body.get(), actions: [{ label: d ? 'حفظ' : 'حطه', kind: 'main', run: () => {
     const v = body.get(); if (!body.ok(v)) { toast(kind === 'photos' && !v.items.length ? 'اختر صورة وحدة على الأقل.' : 'باقي خانة فاضية.'); return false; } const id = d ? null : newId();
@@ -297,8 +306,8 @@ export function start() {
   addButton('bar', { id: 'drag', label: 'حرّكه', order: 14, when: (r) => may() && !!(r.t === 'block' ? groupOf(r.el) : addOf(r) && groupOf(r.el.closest('[data-add]'))), run: (r) => enter('blocks', r.el.closest('[data-sb]')) });
   addButton('bar', { id: 'all', label: 'كل خاناتها', order: 45, when: (r) => may() && newOf(r.el)?.t === 'item', run: (r) => { const d = newOf(r.el); deselect(); item(info(d.at?.cards ?? d.block), d); } });
   addButton('bar', { id: 'cut', label: 'شيله', order: 13, must: () => !listening(), when: (r) => may() && !!addOf(r), run: (r) => { const d = addOf(r); deselect(); d.now.kind === 'hold' ? (undraft(d.id), toast('انشال.')) : dropNew(d); } });
-  addButton('bar', { id: 'item', label: (r) => (r.t === 'block' ? `زد ${noun(addable(r).src)?.one ?? 'بطاقة'}` : 'زد مثلها'), order: 12, must: () => !listening(), when: (r) => !!addable(r), run: (r) => { const b = addable(r); deselect(); openAdd(b.k, { b }); } });
+  addButton('bar', { id: 'item', label: (r) => (r.t === 'block' ? `زد ${noun(addable(r).src)?.one ?? 'بطاقة'}` : 'زد مثلها'), order: 14, must: (r) => !listening() && !canDrop(r), when: (r) => !!addable(r), run: (r) => { const b = addable(r); deselect(); openAdd(b.k, { b }); } });
   // على صورة داخل خبر: «شيل الخبر»، عشان ما يحسبها تشيل الصورة بس
-  addButton('bar', { id: 'drop', label: (r) => { const n = noun(r.item ? info(listOf(cardOf(r)))?.src : cardOf(r).dataset.sc); return r.t === 'image' && n && n.one !== 'صورة' ? `شيل ال${n.one}` : 'شيلها'; }, order: 13, must: () => !listening(), when: (r) => !!cardOf(r) && !!listOf(cardOf(r)) && may() && !r.locked, run: (r) => { const c = cardOf(r), b = listOf(c); deselect(); drop(c, b); } });
+  addButton('bar', { id: 'drop', label: (r) => { const n = noun(r.item ? info(listOf(cardOf(r)))?.src : cardOf(r).dataset.sc); return canDrop(r) ? `شيل ال${n?.one ?? 'بطاقة'} ${n && !n.f ? 'كله' : 'كلها'}` : r.t === 'image' && n && n.one !== 'صورة' ? `شيل ال${n.one}` : 'شيلها'; }, order: 13, must: (r) => !listening() && !canDrop(r), when: (r) => !!cardOf(r) && !!listOf(cardOf(r)) && may() && !r.locked, run: (r) => { const c = cardOf(r), b = listOf(c); deselect(); drop(c, b); } });
   ordBar().querySelector('button').onclick = leave; addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode) leave(); });
 }

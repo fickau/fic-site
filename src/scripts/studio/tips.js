@@ -8,7 +8,7 @@ function steps() {
   const f = frame(), L = currentLayer(), seen = (e) => { const r = e && f.rect(e); return r && r.width > 20 && r.top >= 40 && r.bottom < innerHeight * 0.75 ? r : null; };
   const text = L.idx.units.find((u) => u.kind === 'text' && !u.auto && mineAid(u.aid) && seen(u.el)), plus = () => [...f.doc.querySelectorAll('.st-ov .st-o-plus')].find((e) => !e.hidden);
   return [
-    { t: 'اضغط أي كلام واكتب فوقه.', at: () => seen(text?.el) ?? new DOMRect(innerWidth / 2 - 60, innerHeight * 0.3, 120, 20) },
+    { t: 'اضغط أي كلام واكتب فوقه. ومن «الشكل» تغيّر لونه وحجمه.', at: () => seen(text?.el) ?? new DOMRect(innerWidth / 2 - 60, innerHeight * 0.3, 120, 20) },
     { t: 'تبي تزيد شي؟ اضغط «+» واكتبه أو حط صورة، والصفحة ترتّبه لك.', at: () => { const p = plus(); if (p) p.scrollIntoView({ block: 'center' }); const r = p && f.rect(p); return r?.width ? r : new DOMRect(innerWidth / 2 - 60, innerHeight * 0.4, 120, 20); } },
     { t: 'خلصت؟ انشر من هنا. وقبلها ما يشوف شغلك أحد من الزوار.', at: () => document.querySelector('.st-pub').getBoundingClientRect() },
   ];

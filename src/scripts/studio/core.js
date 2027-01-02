@@ -133,7 +133,9 @@ export function icon(name) { const s = document.createElementNS('http://www.w3.o
 
 // ---------- الأزرار: سطر العنصر، و«المزيد»، وفوق الصفحة ----------
 const buttons = { bar: [], more: [], page: [] };
-/** addButton('bar'|'more'|'page', { id, label: نص أو دالة, order, when?(r), run(r), el? }). bar: سطر المكان المختار، وr هو resolve حقه */
+/** addButton('bar'|'more'|'page', { id, label: نص أو دالة, order, at?(r) ترتيبه لهالمكان, when?(r), run(r), el? }). bar: سطر المكان المختار، وr هو resolve حقه */
+/** يضغط زر من «المزيد» برقمه، بلا ما يفتحها */
+export const runMore = (id) => buttons.more.find((b) => b.id === id && (!b.when || b.when()))?.run?.();
 export function addButton(where, b) { const list = buttons[where], i = list.findIndex((x) => x.id === b.id); i < 0 ? list.push(b) : list.splice(i, 1, b); list.sort((x, y) => (x.order ?? 50) - (y.order ?? 50)); if (where === 'page') drawPageRow(); if (where === 'bar' && sel) drawLine(); return () => { const k = list.indexOf(b); if (k >= 0) list.splice(k, 1); }; }
 const make = (b, cls, r) => b.el ? (typeof b.el === 'function' ? b.el(r) : b.el) : h('button', { type: 'button', class: cls, 'data-id': b.id, 'aria-disabled': b.off?.(r) ? 'true' : null, 'aria-label': b.aria, onclick: (e) => { if (e.currentTarget.getAttribute('aria-disabled') !== 'true') b.run?.(r, e.currentTarget); } }, b.icon ? icon(b.icon) : '', h('span', { text: typeof b.label === 'function' ? b.label(r) : b.label }));
 function drawPageRow() { const row = $('.st-row'), list = buttons.page.filter((b) => S.page && (!b.when || b.when(S.page))); row.hidden = !list.length; row.replaceChildren(...list.map((b) => make(b, 'st-chip', S.page))); }
@@ -146,7 +148,7 @@ export function few(list, rest = [], say = 'أشياء ثانية') {
 }
 const GROUPS = [['page', 'هالصفحة'], ['team', 'قسمك'], ['help', 'مساعدة']];
 // اللي يستعمله أكثر، بالترتيب
-const TOP = { member: ['aifile', 'std', 'devices', 'someone', 'ask'], lead: ['aifile', 'std', 'done', 'team', 'ask'], owner: ['map', 'aifile', 'std', 'devices', 'ask'] };
+const TOP = { member: ['aifile', 'std', 'devices', 'someone', 'ask'], lead: ['crew', 'aifile', 'std', 'done', 'ask'], owner: ['map', 'aifile', 'std', 'devices', 'ask'] };
 /** «المزيد»: خمسة بالكثير، والباقي بمجموعاته ورا «أشياء ثانية». group: 'page' | 'team' | 'help' */
 export function more() {
   const list = buttons.more.filter((b) => !b.when || b.when()), one = (b) => { const e = make({ ...b, run: () => { s.close(); b.run?.(); } }, 'st-more-i'), t = typeof b.hint === 'function' ? b.hint() : b.hint; if (t) e.append(h('small', { text: t })); return e; };
@@ -242,7 +244,7 @@ export function resolve(el, L = layer) {
 }
 /** find(aid) ← العنصر في الصفحة الحالية أو null */
 export function find(aid, L = layer) {
-  if (!L) return null; const u = L.idx.byAid.get(aid); if (u) return (u.find((x) => x.el.getClientRects().length) ?? u[0]).el;
+  if (!L) return null; const u = L.idx.byAid.get(aid); if (u) { const out = (x) => !x.el.closest('[data-sb="jump"]'), seen = (x) => x.el.getClientRects().length; return (u.find((x) => out(x) && seen(x)) ?? u.find(seen) ?? u.find(out) ?? u[0]).el; } // العنوان نفسه قبل اسمه في شريط الأقسام
   const p = parseAid(aid); if (!p) return null;
   if (p.k === 'block') return L.doc.querySelector(`[data-sb="${CSS.escape(p.block)}"]`);
   if (p.k === 'page') return L.doc.querySelector('#main h1');
@@ -253,7 +255,7 @@ export function find(aid, L = layer) {
 const shown = (aid, u) => { const v = valueFor(aid, null, 'image'); return v?.img ? 'images/studio/' + v.img : v ? srcKey(v) : u?.key ?? ''; };
 export function atOf(aid, t, u) {
   const p = parseAid(aid); if (!p) return {};
-  if (p.k === 'yaml') return { file: p.file, path: p.path, ...(p.line !== undefined && { line: p.line }), ...(t === 'pos' && { src: shown(aid, u) }) };
+  if (p.k === 'yaml') return { file: p.file, path: p.path, ...(p.line !== undefined && { line: p.line }), ...((t === 'pos' || (t === 'style' && u?.kind === 'image')) && { src: shown(aid, u) }) };
   if (t === 'image') return { src: p.src ?? u?.key }; if (t === 'pos') return { src: shown(aid, u) };
   return p.k === 'text' ? { text: u?.base ?? '', n: p.n ?? 0 } : {};
 }
@@ -263,18 +265,19 @@ export function linkAid(r) {
   return { aid: l.aid, at: p?.k === 'yaml' ? { file: p.file, path: p.path } : { href: l.base, text: l.text }, base: l.base, value: valueFor(l.aid, l.base, 'link'), mine: mineAid(l.aid) };
 }
 const valueOf = (u) => valueFor(u.aid, u.base, u.kind === 'image' ? 'image' : 'text');
-// خانة التعديل، نفس قاعدة الخادم: مكان واحد ونوع واحد = تعديل واحد، إلا الإضافات فكل وحدة لحالها
-const slot = (e) => `${e.aid.startsWith('y:') && e.t !== 'pos' ? 'v' : e.t}|${e.aid}|${e.at?.key ?? (e.t === 'add' || e.t === 'item' ? e.now?.off ?? e.now?.on ?? e.at?.id ?? e.id : '')}`;
+// خانة التعديل، نفس قاعدة الخادم: مكان واحد ونوع واحد = تعديل واحد، إلا الإضافات فكل وحدة لحالها. والشكل لحاله، ولكل صفحة شكلها: يغيّر الكلام ولونه ولا واحد يمسح الثاني
+const own1 = (t) => t === 'pos' || t === 'style';
+const slot = (e) => `${e.t === 'style' ? 'style|' + (e.page ?? S.page) : e.aid.startsWith('y:') && !own1(e.t) ? 'v' : e.t}|${e.aid}|${e.at?.key ?? (e.t === 'add' || e.t === 'item' ? e.now?.off ?? e.now?.on ?? e.at?.id ?? e.id : '')}`;
 let editsMemo = null;
 function layerEdits() {
-  if (editsMemo) return editsMemo; const m = new Map(), done = new Set(S.map?.done ?? []), add = (e) => { const k = slot(e); m.delete(k); m.set(k, e); };
+  if (editsMemo) return editsMemo; const m = new Map(), done = new Set(S.map?.done ?? []), add = (e) => { const k = slot(e), old = e.t === 'style' && m.get(k); m.delete(k); m.set(k, old ? { ...e, now: { ...old.now, ...e.now } } : e); }; // الشكل مفتاح مفتاح: لون اليوم ما يمسح حجم أمس
   for (const e of S.live) if (!done.has(e.job)) add(e); for (const e of S.holds) add(e);
   for (const b of [...S.batches].reverse()) if (b.state === 'wait' && b.by === S.me?.id) for (const e of b.edits ?? []) add(e); // أرسلها لقائده: كلامه الجديد يبقى قدامه ويكمّل عليه
   for (const e of S.drafts) if (mineDraft(e) || e.with) add(e);
   return (editsMemo = m);
 }
 /** القيمة الحين لمكان: مسودتي، ثم المنشور اللي ما وصل الموقع، ثم base */
-export const valueFor = (aid, base, t = 'text') => { const e = layerEdits().get(slot({ aid, t })); return e && (e.t === t || (e.aid.startsWith('y:') && t !== 'pos' && e.t !== 'pos')) ? e.now : base; };
+export const valueFor = (aid, base, t = 'text') => { const e = layerEdits().get(slot({ aid, t })); return e && (e.t === t || (e.aid.startsWith('y:') && !own1(t) && !own1(e.t))) ? e.now : base; };
 // الشي اللي انزاد: رقمه الأول ثابت مهما تعدّل، وخاناته بعنوان (title، body~1، items.0.q)
 export const firstId = (d) => d.at?.id ?? d.id;
 const paras = (t) => String(t ?? '').split(/\n+/).filter((x) => x.trim());
@@ -287,11 +290,13 @@ export function newSet(e, k, v) {
 export function redraft(d, now) { const mine = S.drafts.some((x) => x.id === d.id); return draft({ id: mine ? d.id : newId(), aid: d.aid, t: d.t, at: { ...d.at, ...((!mine || firstId(d) !== d.id) && { id: firstId(d) }) }, now, was: mine ? d.was ?? null : d.now, block: d.block, page: d.page }); }
 /** كل اللي يتغيّر الحين: المنشور اللي ما وصل، وفوقه المسودات */
 export const edits = () => [...layerEdits().values()];
+/** الشكل اللي تحت مسودتي: المنشور اللي ما وصل، واللي عند قائدي. رقع بترتيبها */
+export const beneath = (aid, page) => { const done = new Set(S.map?.done ?? []), me = (b) => b.state === 'wait' && b.by === S.me?.id; return [...S.live.filter((e) => !done.has(e.job)), ...S.holds, ...[...S.batches].reverse().filter(me).flatMap((b) => b.edits ?? [])].filter((e) => e.aid === aid && e.t === 'style' && e.page === page).map((e) => e.now); };
 
 // ---------- الرسم ----------
-const painters = [];
-/** رسّام لشي أكبر من نص وصورة (الترتيب، الأقسام المضافة): fn(layer, edits) يرجّع الصفحة لأصلها ثم يطبّق */
-export const painter = (fn) => painters.push(fn);
+const painters = [], lasts = [];
+/** رسّام لشي أكبر من نص وصورة (الترتيب، الأقسام المضافة): fn(layer, edits) يرجّع الصفحة لأصلها ثم يطبّق. last: بعد الكلام والصور (الشكل) */
+export const painter = (fn, last) => (last ? lasts : painters).push(fn);
 const layers = new Set();
 export const track = (L) => { layers.add(L); return () => layers.delete(L); };
 export function paintAll(L = null) {
@@ -301,6 +306,7 @@ export function paintAll(L = null) {
     const want = new Map(); for (const e of m) if (['text', 'link', 'image', 'pos', 'field'].includes(e.t)) for (const k of keysOf(x, e)) want.set(k, [...(want.get(k) ?? []), e]);
     for (const k of x.painted) if (!want.has(k) && !x.tmp.has(k)) { x.idx.byAid.get(k)?.forEach((u) => u.busy || restore(u)); x.painted.delete(k); }
     for (const [k, es] of want) { if (x.tmp.has(k)) continue; x.idx.byAid.get(k).forEach((u) => { if (u.busy) return; restore(u); es.forEach((e) => one(x, u, e.t, e.now, e)); }); x.painted.add(k); }
+    for (const fn of lasts) fn(x, m.filter((e) => e.page === x.page));
   }
   place();
 }
@@ -320,7 +326,7 @@ export function paint(aid, now, t) {
     const last = L.tmp.get(aid); if (last && now && (now.url ? now.url === last.url : now.x !== undefined && last.x !== undefined)) { L.tmp.set(aid, now); us.forEach((u) => showPos(u, now.url ? now.pos : now, L.win)); continue; } // يسحب: الصورة نفسها ما تنعاد
     if (now === undefined) { L.tmp.delete(aid); L.painted.add(aid); } else { L.tmp.set(aid, now); const k = t ?? (now?.x !== undefined ? 'pos' : 'text'), under = k === 'pos' ? edits().find((e) => e.aid === aid && e.t === 'image') : null; us.forEach((u) => { if (!u.busy) { restore(u); if (under) one(L, u, 'image', under.now); one(L, u, k, now); } }); }
   }
-  if (now === undefined) paintAll(); else place();
+  if (now === undefined) paintAll(); else { for (const L of [layer, ...layers].filter(Boolean)) for (const fn of lasts) fn(L, edits().filter((e) => e.page === L.page)); place(); }
 }
 
 // ---------- المسودات ----------
@@ -333,7 +339,7 @@ function twins(aid) {
   if (!twinMap) { twinMap = new Map(); for (const P of Object.values(S.map.pages)) for (const [rows, a, o] of [[P.anchors, 2, 3], [P.links, 3, 5], [P.images, 2, 3]]) for (const r of rows ?? []) if (r[o]?.length) twinMap.set(r[a], r[o].map((x) => 'y:' + x)); }
   return twinMap.get(aid) ?? [];
 }
-const isTwin = (d, all) => all.some((m) => m !== d && m.t === d.t && twins(m.aid).includes(d.aid) && eq(m.now, d.now));
+const isTwin = (d, all) => d.t !== 'style' && all.some((m) => m !== d && m.t === d.t && twins(m.aid).includes(d.aid) && eq(m.now, d.now));
 /** draft({ aid, now, t?, at?, en?, block?, page?, was? }) يحفظ تعديل ويرسمه. نفس المكان ونفس النوع = نفس المسودة */
 export function draft(e) {
   const t = e.t ?? 'text', u = layer?.idx.byAid.get(e.aid)?.[0], x = { ...e, t, at: e.at ?? atOf(e.aid, t, u) }, k = slot({ ...x, id: e.id }), same = (d) => slot(d) === k;
@@ -344,11 +350,11 @@ export function draft(e) {
   const sent = S.batches.some((b) => b.state === 'wait' && b.by === S.me?.id && b.edits?.some((y) => slot(y) === k)); // نسخة منه عند قائده: رجوعه لأصله يسحبها، فلازم يوصل الخادم
   if (eq(d.now, d.was) && d.en === undefined && !sent) return old ? undraft(old.id) : Promise.resolve(null); // رجع مثل ما كان
   S.drafts = [...S.drafts.filter((y) => y.id !== d.id), d]; if (d.stuck) { stuck.set(d.id, d); holdStuck(); } else waiting.set(d.id, d); // مكانه مقفول: آخر كلامه يبقى في الجهاز
-  if (!e.twin) for (const o of twins(d.aid)) draft({ twin: true, aid: o, t, now: d.now, was: d.was, page: d.page, block: d.block }); else return null;
+  if (!e.twin) for (const o of t === 'style' ? [] : twins(d.aid)) /* شكل المكان له لحاله */ draft({ twin: true, aid: o, t, now: d.now, was: d.was, page: d.page, block: d.block }); else return null;
   changed(); return push();
 }
 export function undraft(id) {
-  const d = S.drafts.find((x) => x.id === id), gone = [id, ...(d ? S.drafts.filter((x) => mineDraft(x) && x !== d && x.t === d.t && twins(d.aid).includes(x.aid)).map((x) => x.id) : [])];
+  const d = S.drafts.find((x) => x.id === id), gone = [id, ...(d && d.t !== 'style' ? S.drafts.filter((x) => mineDraft(x) && x !== d && x.t === d.t && twins(d.aid).includes(x.aid)).map((x) => x.id) : [])];
   S.drafts = S.drafts.filter((x) => !gone.includes(x.id)); S.holds = S.holds.filter((x) => x.id !== id); gone.forEach((g) => { waiting.set(g, null); stuck.delete(g); }); holdStuck(); changed(); return push();
 }
 function changed() { editsMemo = null; paintAll(); emit('drafts', S.drafts); drawBar(); if (sel) { const r = refreshed(sel); if (r) sel = r; drawLine(); } }
@@ -424,7 +430,7 @@ function listen(L) {
     r ? select(r, e) : deselect();
   }, true);
   for (const k of ['submit', 'auxclick', 'dragstart', 'contextmenu']) d.addEventListener(k, (e) => { if (!e.target.closest?.('[contenteditable]')) e.preventDefault(); }, true);
-  L.win.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.target.closest?.('[contenteditable]')) deselect(); }, true);
+  L.win.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.target.closest?.('[contenteditable]') && !d.documentElement.classList.contains('st-drags')) deselect(); }, true); // وهو يسحب مقبض: Esc يلغي السحبة بس
   let tick = 0; d.addEventListener('scroll', () => { if (!tick) tick = L.win.requestAnimationFrame(() => { tick = 0; if (L === layer) { place(); emit('scroll'); } }); }, { capture: true, passive: true });
   new L.win.ResizeObserver(() => L === layer && place()).observe(d.getElementById('main'));
   d.addEventListener('load', () => L === layer && place(), true);
@@ -459,7 +465,7 @@ export function reveal(el, quiet) { el.scrollIntoView({ block: 'center', inline:
 const lineRow = () => $('.st-line-r');
 let sig = '';
 function drawLine() {
-  const r = sel; if (!r) return; const list = buttons.bar.filter((b) => !b.when || b.when(r)), text = (b) => (typeof b.label === 'function' ? b.label(r) : b.label), now = innerWidth + r.aid + (r.field ?? '') + list.map((b) => b.id + text(b) + !!b.off?.(r)).join('|'), line = $('.st-line');
+  const r = sel; if (!r) return; const spot = (b) => b.at?.(r) ?? b.order ?? 50, list = buttons.bar.filter((b) => !b.when || b.when(r)).sort((a, b) => spot(a) - spot(b)), text = (b) => (typeof b.label === 'function' ? b.label(r) : b.label), now = innerWidth + r.aid + (r.field ?? '') + list.map((b) => b.id + text(b) + !!b.off?.(r)).join('|'), line = $('.st-line');
   if (now === sig && !line.hidden) return; sig = now; // ما يتبدل الزر تحت إصبعه وهو يضغطه
   const row = lineRow(), chip = (b) => make({ ...b, run: (_, e) => b.run?.(sel ?? r, e) }, 'st-chip', r), main = [...list], rest = []; line.hidden = false;
   // اللي يكفيه السطر بلا سحب (خمسة بالكثير)، والباقي ورا «أشياء ثانية». must يبقى قدامه دايم
@@ -467,7 +473,7 @@ function drawLine() {
   const last = () => main.findLastIndex((b, k) => k > 0 && !(typeof b.must === 'function' ? b.must(r) : b.must)), tuck = (i) => rest.push(...main.splice(i, 1)) && rest.sort((a, b) => list.indexOf(a) - list.indexOf(b));
   if (main.length > 5) while (main.length > 4) tuck(last() > 0 ? last() : main.length - 1);
   const over = () => row.scrollWidth > row.clientWidth + 1; row.classList.remove('tight'); put(); for (let i; over() && (i = last()) > 0;) { tuck(i); put(); }
-  if (over()) row.classList.add('tight'); if (over() && main.length > 2) { tuck(1); put(); } sit(); // ما ينقص زر من طرفه ولا في أصغر جوال
+  if (over()) row.classList.add('tight'); if (over() && main.length > 2) { tuck(main[0].id === 'place' ? 0 : 1); put(); } sit(); // ما ينقص زر من طرفه ولا في أصغر جوال
 }
 function others(rest, r, text) { const s = sheet({ title: 'أشياء ثانية', body: h('div', { class: 'st-more' }, few(rest.map((b) => h('button', { type: 'button', class: 'st-more-i', 'data-id': b.id, 'aria-disabled': b.off?.(r) ? 'true' : null, onclick: () => { s.close(); b.run?.(sel ?? r); } }, h('span', { text: text(b) }))), [], 'والباقي')) }); }
 /** السطر واللوح فوق الكيبورد: مكانهم من visualViewport، والإطار ما يتغير طوله فما تقفز الصفحة */

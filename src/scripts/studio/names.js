@@ -1,5 +1,6 @@
 // أسماء الأشياء بكلام العضو: «خبر»، «فعالية»، «صورة»… بدل «بطاقة» و«بند». ومنها وصف أي تعديل في سطر.
-import { S, valueFor, parseAid, words, cut, asDay, nameOf } from './core.js';
+import { S, valueFor, parseAid, words, cut, asDay, nameOf, currentLayer, keep } from './core.js';
+import { kindOf as styleKind, say as sayStyle, nameOfColor, hexOf, COLORS } from '../../lib/studio-style.js';
 
 // [الواحد، الكل، مؤنث؟]
 const N = {
@@ -33,6 +34,19 @@ function place(d) {
   const p = parseAid(d.aid); if (p?.k === 'yaml') { const arr = p.path.match(/^(.*\])(\.|$)/)?.[1], k = p.file.replace(/\.yaml$/, '') + (arr ? '#' + arr : ''), name = cardName(k, d.page); if (name || noun(k)) return { of: (noun(k)?.one ?? '') + q(name) }; }
   const l = block(d.block ?? p?.block, d.page)?.label; return { at: l ? q(l, 40).trim() : `صفحة ${nameOf(d.page)}` };
 }
+// ---------- الشكل ----------
+/** الكلام اللي في المكان الحين، لو نعرفه */
+const wordsAt = (d) => { const p = parseAid(d.aid), u = currentLayer()?.idx.byAid.get(d.aid)?.find((x) => x.kind === 'text'), base = u?.base ?? (p?.k === 'yaml' ? str(p.file, p.path) : d.at?.text); return typeof base === 'string' && base ? valueFor(d.aid, base, 'text') : ''; };
+const HEAD = { c: ['لون', ''], f: ['خط', ''], s: ['حجم', ''], w: ['عرض خط', ''], a: ['مكان', ' في السطر'], bg: ['لون خلفية', ''], o: ['مكان', ''], off: ['', ''], dim: ['تعتيم', ''], tint: ['أخضر', ''], lit: ['إضاءة', ''] }, SIDE = { start: 'يمين', center: 'وسط', end: 'يسار' };
+/** لون أصلي محفوظ بقيمته: اسمه عندنا لو هو من ألواننا، وإلا «الأصلي» */
+const shade0 = (x) => (x ? { name: COLORS.find((p) => [p.light, p.dark, ...p.bg].some((c) => c.toUpperCase() === x))?.name ?? 'الأصلي', hex: x } : { name: 'الأصلي' });
+/** تعديل الشكل سطر سطر: [{ k, head: 'لون «…»', from: { name, hex? }, to: { name, hex? } }] */
+export function looks(d) {
+  const kind = styleKind(d.aid), now = d.now ?? {}, o = place(d), t = kind === 'text' && wordsAt(d), of = kind === 'card' ? `بطاقة${q(cardName(d.aid.split(':').slice(2).join(':'), d.page, d.block), 34)}` : kind === 'image' ? (o.of ? (/^صورة/.test(o.of) ? o.of : 'صورة ' + o.of) : `الصورة في ${o.at}`) : t ? q(t.replace(/[«»]/g, ''), 40).trim() : o.at ?? o.of;
+  if (kind === 'image' && now.dim === 0 && !now.tint && (now.lit ?? 100) === 100) return [{ k: 'dim', head: of, from: { name: 'الأصلي' }, to: { name: 'صافية' } }];
+  const val = (k, v) => (k === 'a' ? { name: SIDE[v] } : k === 'off' ? { name: kind === 'image' ? 'انشالت من الصفحة' : 'انشال من الصفحة' } : k === 'c' || k === 'bg' ? { name: nameOfColor(v), hex: hexOf(v, false, k === 'bg') } : { name: sayStyle({ [k]: v })[0].value }), base = (k) => (k === 'c' || k === 'bg' ? shade0(keep.get('sx0')?.[d.aid]) : { name: 'الأصلي' });
+  return Object.keys(now).filter((k) => HEAD[k]).map((k) => { const was = d.was?.[k] ?? null; const step = k === 'o' || k === 'off'; /* ما لها «كان» يفيده */ return { k, head: `${HEAD[k][0]} ${of}${HEAD[k][1]}`.trim(), from: step ? null : was === null ? base(k) : val(k, was), to: now[k] === null ? { ...(step ? {} : base(k)), name: step ? (kind === 'image' && k === 'off' ? 'رجعت للصفحة' : k === 'off' ? 'رجع للصفحة' : 'رجع لأصله') : 'الأصلي' } : val(k, now[k]) }; });
+}
 const KIND = { faq: 'أسئلة وأجوبة', photos: 'صور', stats: 'أرقام', text: 'كلام', hold: 'مكان محجوز' };
 const ME = { off: 'شلت', on: 'رجّعت', edit: 'عدّلت', big: 'كبّرت', small: 'صغّرت', hold: 'حجزت' }, ANY = { off: 'شيل', on: 'رجوع', edit: 'تعديل', big: 'تكبير', small: 'تصغير', hold: 'حجز' };
 /** سطر بسيط يوصف أي تعديل باسمه: { now, was?, same? }. any: بلا «شلت» و«عدّلت» (لشغل غيره، أو لشي بيصير) */
@@ -40,6 +54,7 @@ export function tell(d, any) {
   const V = any ? ANY : ME;
   const f = d.at?.file && S.map.fields?.[d.at.file]?.find((x) => x.path === d.at.path), page = d.page, b = d.at?.cards ?? d.block;
   if (d.t === 'text') return { now: cut(String(d.now), 90), was: d.now === d.was ? 'الإنجليزي حقه' : cut(String(d.was ?? ''), 70), same: d.now === d.was };
+  if (d.t === 'style') return { now: looks(d).map((x) => `${x.head}: ${x.to.name}`).join('، ') || 'شكل', was: '' };
   if (d.t === 'field') { const say = (v) => (v === true ? 'إيه' : v === false ? 'لا' : f?.options?.find((o) => o[0] === v)?.[1] ?? (asDay(v) || 'فاضي')), o = place(d).of; return { now: `${f?.label ?? 'خانة'}${o ? ` (${o})` : ''}: ${say(d.now)}`, was: typeof d.was === 'boolean' || d.was === null || d.was === undefined || d.was === '' ? '' : say(d.was) }; }
   if (d.t === 'add') { const a = d.now ?? d.was, name = q(a?.title) || (KIND[a?.kind] ? `: ${KIND[a.kind]}` : ''); return { now: (!d.now ? V.off + ' قسم' : d.was ? V.edit + ' قسم' : a.kind === 'hold' ? V.hold + ' مكان' : 'قسم جديد') + name }; }
   if (d.t === 'item') {

@@ -5,6 +5,8 @@ import { enKey, enFill } from '../../lib/en-key.js';
 import { peek, open as openDevices, english as enUrl } from './devices.js';
 import { tell } from './names.js';
 import { copy } from './marks.js';
+import { styleLines } from './change.js';
+import { canMove, restyle, tinyIn, tinyOk } from './style.js';
 export { tell };
 
 // المتغير الوحيد بين طريقتين: false الكتابة في مكانها، وtrue خانة فوق الكيبورد والكلام يتغير في مكانه (لو الآيفون ما فتح الكيبورد داخل الصفحة)
@@ -16,7 +18,7 @@ const ar = (s) => /[\u0621-\u064a]/.test(s);
 // ---------- الحدود: نفس اللي يوقف عليها الموقع ----------
 function limitOf(aid) { const p = parseAid(aid); if (p?.k !== 'yaml' || p.line !== undefined) return null; return S.map.limits?.[p.file.split('/')[0]]?.[p.path.replace(/\[\d+\]/g, '[]')] ?? null; }
 /** '' لو الكلام يمشي، أو سبب بسيط */
-export function tooMuch(aid, v) { const l = limitOf(aid), n = v.length; if (!l) return n > 4000 ? `زاد ${n - 4000} حرف` : ''; if (l[1] && n > l[1]) return `زاد ${n - l[1]} حرف عن مكانه`; if (v && n < l[0]) return `ناقص ${l[0] - n} حرف`; return ''; }
+export function tooMuch(aid, v) { const l = limitOf(aid), n = v.length; if (!l) return n > 6000 ? `زاد ${n - 6000} حرف` : ''; if (l[1] && n > l[1]) return `زاد ${n - l[1]} حرف عن مكانه`; if (v && n < l[0]) return `ناقص ${l[0] - n} حرف`; return ''; }
 
 // ---------- الكتابة ----------
 let ed = null;
@@ -92,6 +94,7 @@ on('sit', () => above(true));
 
 // ---------- الضغط ----------
 function picked(r) {
+  if (r.event?.look || $('.st-app.fmt')) return; // مثال لـ«ورّني وين»، أو لوح «الشكل» مفتوح: الضغطة تنقله للمكان الجديد، وما تفتح الكتابة
   if (r.el.closest?.('a.lang')) return setTimeout(() => { deselect(); enUrl() ? openDevices({ en: true }) : toast('هذي الصفحة بالعربي بس.'); }, 0); // زر EN: نسختها الإنجليزية
   lineX().replaceChildren();
   if (r.t === 'block' || (r.t === 'item' && !S.frozen)) return;
@@ -133,7 +136,7 @@ function rename(r) {
 
 // ---------- سطر المكان ----------
 const editable = (r) => r.mine && !r.locked && r.t !== 'block' && r.t !== 'item' && !S.frozen;
-const hasBack = (r) => (r.item ? ed?.r.item === r.item && ed.now !== ed.start : hadBack(r));
+export const hasBack = (r) => (r.item ? ed?.r.item === r.item && ed.now !== ed.start : hadBack(r));
 const hadBack = (r) => S.drafts.some((d) => d.aid === r.aid && (!d.by || d.by === S.me.id)) || (ed?.r.aid === r.aid && ed.now !== ed.start) || !!liveOf(r.aid) || !!waiting(r.aid);
 /** أرسله لقائده وما اعتمده للحين */
 const waiting = (aid) => S.batches.find((b) => b.state === 'wait' && b.by === S.me.id && b.edits?.some((e) => e.aid === aid));
@@ -143,12 +146,14 @@ export async function back(aid) {
   const typing = ed?.r.aid === aid && ed.now !== ed.start; if (ed?.r.aid === aid) finish(true);
   const mine = mineDrafts().filter((d) => d.aid === aid); if (mine.length) { mine.forEach((d) => undraft(d.id)); return toast('رجع مثل ما كان.'); }
   if (typing) return; const w = waiting(aid), l = liveOf(aid); if (!l && !w) return; const t = l && !w ? tell({ ...l, now: l.was, was: l.now }) : null;
-  sheet({ title: w ? 'تسحبه من عند قائدك؟' : 'ترجّعه مثل ما كان؟', body: [h('p', { text: w ? 'للحين ما نزل. لو سحبته ما يوصل للزوار.' : toLead() ? 'هذا منشور. طلبك يروح لقائدك، وإذا وافق يرجع.' : 'هذا منشور، فيرجع عند الزوار على طول.' }), t && l.t === 'text' ? h('p', { class: 'st-note', text: t.now }) : ''], actions: [
-    { label: w ? 'اسحبه' : toLead() ? 'اطلبها من قائدك' : 'رجّعه', kind: 'main', run: async () => { const j = await api('revert', { aid }); await refresh(); reverted(j); } }, { label: 'خله' }] });
+  sheet({ title: w ? 'تسحبه من عند قائدك؟' : 'ترجّعه مثل ما كان؟', body: [h('p', { text: w ? 'للحين ما نزل. لو سحبته ما يوصل للزوار.' : toLead() ? 'هذا منشور. طلبك يروح لقائدك، وإذا وافق يرجع.' : 'هذا منشور، فيرجع عند الزوار خلال 10 دقايق تقريبًا.' }), t && l.t === 'text' ? h('p', { class: 'st-note', text: t.now }) : ''], actions: [
+    { label: w ? 'اسحبه' : toLead() ? 'اطلبها من قائدك' : 'رجّعه', kind: 'main', run: async () => { const j = await api('revert', { aid, ...(l?.t === 'style' && !w && { t: 'style', page: l.page }) }); await refresh(); reverted(j); } }, { label: 'خله' }] });
 }
 /** بعد أي رجوع لشي منشور: يقول وش صار فعلًا */
 export function reverted(j) { toast(j.batches?.some((b) => b.state === 'wait') ? 'وصلت لقائدك. إذا وافق يرجع، والحين ما تغيّر شي عند الزوار.' : j.batches?.length ? (S.demo ? 'رجع في نسخة التجربة.' : 'رجع. يبان للزوار خلال 10 دقايق.') : 'انسحب، وما نزل للزوار.'); }
 const linkEl = (r) => r.el.closest('a[href]');
+/** اللي اختاره هو الزر أو الرابط نفسه، مو كلام جوّا بطاقة تنضغط */
+const isLink = (r) => r.t === 'text' && linkEl(r)?.textContent.trim() === r.el.textContent.trim();
 const opens = (r) => r.item ? null : r.el.closest('a[href],button,summary,[role="tab"],[data-lx-open]') ?? (r.t === 'block' ? null : r.el.closest('li,figure,article')?.querySelector('a.open,a[href]'));
 /** «افتحها»: صفحة من صفحاتي تنفتح هنا، ونافذة أو تبويب ينفتح في مكانه، واللي برّا القسم ما يفتح */
 function open(r) {
@@ -268,7 +273,7 @@ export async function cropSheet(file, ratio, alt, done, live) {
   const [w, h0] = size(b), url = URL.createObjectURL(file), img = h('img', { src: url, alt: '' }), frameBox = h('div', { class: 'st-crop', 'aria-label': 'اسحب الصورة داخل الإطار', role: 'img' }, img); let at = live?.at ?? [50, 50], moved = false;
   const hint = h('small', { text: 'اسحبها لين يبان اللي تبيه.' }), fit = (x) => { ratio = x; frameBox.style.aspectRatio = String(x); frameBox.style.maxWidth = `calc(46vh * ${x})`; hint.hidden = Math.abs(w / h0 - x) / x < 0.03; }, put2 = (x, y) => { at = [x, y]; img.style.objectPosition = `${x}% ${y}%`; }; put2(...at); fit(ratio);
   drags(frameBox, () => [w, h0], () => at, (x, y) => { moved = true; put2(x, y); live?.show(url, at); });
-  const small = Math.min(w, h0 * ratio) < 800, shaky = sharpness(b) < 45, inp = h('input', { class: 'st-in', value: alt ?? '', maxlength: 160, placeholder: 'مثال: حضور اللقاء في القاعة' }); let ok = false;
+  const small = Math.min(w, h0 * ratio) < 800, shaky = sharpness(b) < 45, inp = h('input', { class: 'st-in', value: alt ?? '', maxlength: 250, placeholder: 'مثال: حضور اللقاء في القاعة' }); let ok = false;
   const s = sheet({ title: 'الصورة الجديدة', over: true, ...(live && { onopen: () => live.try(url, at).then((x) => x && s.el.isConnected && fit(x)), onclose: () => { if (!ok) live.stop(); } }), body: [frameBox, hint, small ? h('p', { class: 'st-note warn', text: 'هذي الصورة صغيرة، وممكن تطلع مو واضحة في اللابتوب.' }) : '', shaky ? h('p', { class: 'st-note warn', text: 'هذي الصورة شكلها مهزوزة. عندك أوضح منها؟' }) : '', h('label', { class: 'st-f' }, 'وش في الصورة؟', inp, h('small', { text: 'سطر يوصفها للي ما يقدر يشوفها.' }))],
     actions: [{ label: 'حطها', kind: 'main', run: async () => { let id; try { id = live ? await upload(b, w / h0) : await upload(b, ratio, ...at); } catch (e) { toast(e.status === 413 ? 'الصورة كبيرة مرة. جرّب غيرها.' : why(e)); return false; } ok = true; live?.stop(); await done({ img: id, alt: one(inp.value) }, moved ? at : null); } }, { label: 'غيرها', run: () => { pickPhotos(([f]) => cropSheet(f, ratio, inp.value, done, live)); } }] });
 }
@@ -341,7 +346,7 @@ async function visit(d) { const ok = await go(d.page, d.t === 'item' || d.t === 
 export function publishSheet() {
   finish(); const every = mineDrafts(), shut = every.filter(shutLock), ds = every.filter((d) => !shutLock(d)); if (!every.length) return toast('ما فيه شي جديد تنشره.');
   const pages = [...new Set(ds.map((d) => d.page))], lead = toLead(), here = S.page, count = (p) => mineDrafts().filter((d) => !shutLock(d) && (!p || d.page === p)).length;
-  const row = (d) => { const t = tell(d); return h('li', {}, h('button', { type: 'button', class: 'tx', onclick: () => { s.close(); visit(d).then(() => shutLock(d) && stuckSheet([d])); } }, h('b', { text: t.now }), t.was ? (t.same ? h('small', { text: t.was }) : h('del', { text: t.was })) : ''), h('button', { type: 'button', class: 'st-chip', onclick: (e) => { undraft(d.id); const li = e.currentTarget.closest('li'), sec = li.closest('section'); li.remove(); if (!sec.querySelector('li')) sec.remove(); if (!mineDrafts().length) s.close(); else label(); } }, h('span', { text: 'رجّعه' }))); };
+  const row = (d) => { const t = tell(d); return h('li', {}, h('button', { type: 'button', class: 'tx', onclick: () => { s.close(); visit(d).then(() => shutLock(d) && stuckSheet([d])); } }, d.t === 'style' ? styleLines(d) : h('b', { text: t.now }), t.was ? (t.same ? h('small', { text: t.was }) : h('del', { text: t.was })) : ''), h('button', { type: 'button', class: 'st-chip', onclick: (e) => { undraft(d.id); const li = e.currentTarget.closest('li'), sec = li.closest('section'); li.remove(); if (!sec.querySelector('li')) sec.remove(); if (!mineDrafts().length) s.close(); else label(); } }, h('span', { text: 'رجّعه' }))); };
   const some = pages.length > 1 && pages.includes(here), send = lead ? 'أرسلها لقائدك' : 'انشر', each = lead ? 'أرسل' : 'انشر';
   const locked = shut.length ? h('section', {}, h('small', { text: 'مقفولة، تبقى عندك وما تنزل الحين' }), h('ul', { class: 'st-list' }, shut.map(row))) : '';
   const s = sheet({ title: !ds.length ? 'ما تنزل الحين' : lead ? 'تروح لقائدك' : 'بينزل للزوار', cls: 'pub', body: [...pages.map((p) => h('section', {}, h('small', { text: nameOf(p) }), h('ul', { class: 'st-list' }, ds.filter((d) => d.page === p).map(row)))), locked], actions: !ds.length ? [{ label: 'طيب' }] : [{ label: send, kind: 'main', run: () => publish(s) }, ...(some ? [{ label: 'هالصفحة بس', run: () => publish(s, here) }] : []), { label: 'أكمل شغلي' }] });
@@ -361,6 +366,10 @@ async function publish(s, page) {
   const mine = () => mineDrafts(true).filter((d) => (!page || d.page === page) && !d.stuck && !shutLock(d)), safe = async () => (await settled()) || (toast('باقي ما انحفظ كله. تأكد من النت وجرّب مرة ثانية.'), false); if (!(await safe())) return false;
   let ds = mine(), j; const holes = ds.map((d) => [d, gapsIn([d.now, d.en], d.was)]).filter(([, g]) => g.length); // [عدد] كتبها الـAI مكان معلومة ما يعرفها
   if (holes.length) { const at1 = await ask(s, [h('p', { text: 'فيه كلام ناقص بين قوسين، وبيشوفه الزوار كذا:' }), h('ul', {}, holes.map(([d, g]) => h('li', { text: `${g.join(' و')} في «${cut(tell(d).now, 50)}»` })))], [['أكمّلها أول', 'go', true], ['انشرها كذا', 'on']]); if (at1 === 'go') { s.close(); visit(holes[0][0]); return true; } }
+  const small = tinyIn(ds); if (small.length) { // صغّره لين صار ما ينقرا، وما قال «خله كذا»
+    const one = small.length === 1, back1 = await ask(s, [h('p', { text: one ? 'هذا صار صغير، وما ينقرا على الجوال:' : 'هذي صارت صغيرة، وما تنقرا على الجوال:' }), h('ul', {}, small.map((d) => h('li', {}, styleLines(d))))], [[one ? 'رجّع حجمه' : 'رجّع حجمها', true, true], ['خله كذا', false]]);
+    if (back1) { small.forEach((d) => restyle({ aid: d.aid, page: d.page, block: d.block, at: d.at }, { s: null })); if (!(await safe())) return false; ds = mine(); if (!ds.length) { toast('رجع حجمه، وما باقي شي تنشره.'); return true; } } else tinyOk(small);
+  }
   const fresh = (d) => imgs(d.now).filter((i) => !imgs(d.was).includes(i) && !yes().ids.includes(i)); let pics = ds.filter((d) => fresh(d).length); const shown = mineDrafts().filter((d) => pics.includes(d));
   if (pics.length) {
     if (await ask(s, h('p', { text: 'اللي في الصور موافقين تنزل في الموقع؟' }), [['إيه', true, true], ['لا', false]])) agree(true, pics.flatMap(fresh));
@@ -377,19 +386,19 @@ async function publish(s, page) {
 }
 import { conflict as conflictOf, DEPTS } from './core.js';
 const states = new Map();
-function watch() { for (const b of S.batches ?? []) { const old = states.get(b.id); if (b.by === S.me.id && old && old !== 'on' && b.state === 'on') toast('يبان للكل الحين.'); states.set(b.id, b.state); } }
+function watch() { for (const b of S.batches ?? []) { const old = states.get(b.id); if (b.by === S.me.id && old && old !== 'on' && old !== 'wait' && b.state === 'on') toast('يبان للكل الحين.'); states.set(b.id, b.state); } }
 
 export function start() {
   addEventListener('pagehide', () => finish()); on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch); on('state', halt); on('stuck', jammed); on('seo', (p) => (p && p !== S.page ? go(p).then(seo) : seo()));
-  addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: (r) => editable(r) && (!isImg(r) || hasBack(r)), off: (r) => !hasBack(r), run: (r) => { if (!r.item) return back(r.aid).catch((e) => toast(why(e))); const { start, kept } = ed ?? {}; finish(true); if (kept !== undefined) writeNew(r, start); reselect(); } });
-  addButton('bar', { id: 'swap', label: 'بدّلها', order: 11, when: (r) => isImg(r) && editable(r), run: (r) => (r.item ? swapNew(r) : swap(r)) });
+  addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: (r) => editable(r) && (hasBack(r) || (!isImg(r) && !canMove(r))), off: (r) => !hasBack(r), run: (r) => { if (!r.item) return back(r.aid).catch((e) => toast(why(e))); const { start, kept } = ed ?? {}; finish(true); if (kept !== undefined) writeNew(r, start); reselect(); } });
+  addButton('bar', { id: 'swap', label: 'بدّلها', order: 9.5, when: (r) => isImg(r) && editable(r), run: (r) => (r.item ? swapNew(r) : swap(r)) });
   addButton('bar', { id: 'clip', label: (r) => (swapped(r)?.now.clip ? 'شيل المقطع' : 'رجّع المقطع'), order: 12, when: (r) => !!swapped(r) && editable(r), run: keepClip });
   addButton('bar', { id: 'newpic', label: 'حط صورة', order: 14, when: (r) => { const e = r.item && r.t !== 'image' && r.mine && !S.frozen && newOf(r), f = e?.t === 'item' && S.map.pages[r.page]?.blocks.find((b) => b.k === r.block)?.add?.find((x) => x.type === 'image'); return !!f && !e.now?.add?.[f.k]; }, run: swapNew });
   addButton('bar', { id: 'pos', label: 'حرّكها', order: 11.5, when: (r) => isImg(r) && !r.item && editable(r) && covers(r.el), run: move });
   if (Rec) addButton('bar', { id: 'mic', label: () => (rec ? 'أسمعك…' : 'قلها بصوتك'), order: 25, must: () => !!rec, icon: 'mic', when: () => !!ed, run: mic });
   addButton('bar', { id: 'en', label: 'الإنجليزي', order: 50, when: (r) => r.t === 'text' && !r.item && editable(r) && !r.auto && S.map.pages[r.page]?.en !== false && ar(r.base ?? ''), run: (r) => { enOpen = !lineX().querySelector('.en'); if (enOpen) { english(r); lineX().querySelector('.en .st-in').focus(); } else lineX().querySelector('.en').remove(); } });
   addButton('bar', { id: 'fields', label: (r) => ({ events: 'التاريخ والمكان', news: 'التاريخ والرابط' })[fieldsOf(r).split('/')[0]] ?? 'كل خاناتها', order: 45, when: (r) => !!fieldsOf(r), run: fields });
-  addButton('bar', { id: 'link', label: 'الرابط', order: 55, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });
+  addButton('bar', { id: 'link', label: 'الرابط', order: 55, at: (r) => (isLink(r) ? 11.75 : 55), must: isLink, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });
   addButton('bar', { id: 'open', label: 'افتحها', order: 60, when: (r) => !!opens(r), run: open });
   addButton('more', { id: 'find', group: 'page', label: 'دوّر وبدّل', hint: 'كلمة أو اسم في كل صفحاتك، مرة وحدة', order: 20, run: () => findSheet() });
   addButton('more', { id: 'seo', group: 'page', label: 'عنوان الصفحة في قوقل', hint: 'السطرين اللي يشوفهم اللي يدوّر', order: 70, run: seo });

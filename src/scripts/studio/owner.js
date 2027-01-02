@@ -1,6 +1,6 @@
 // القائد وأصحاب الموقع: خريطة الموقع بالألوان، والروابط الخاصة ورسالة البداية، وقاعدة النشر، وقفل الإطلاق وفحصه الأخير، وملف التسليم.
 // ومعها اللي للكل داخل «المزيد»: «خل أحد يشوفها» و«اسأل».
-import { S, api, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet, few } from './core.js';
+import { emit, S, api, on, h, go, sheet, toast, why, addButton, nameOf, allMine, refresh, closeSheet, few } from './core.js';
 import { newCard, dropCard, hasCards } from './order.js';
 import { DEPTS, deptOfPage } from '../../lib/studio-depts.js';
 import { btn, kids, count, copy, ago, who, from, waButton, checks, screens, asked, probe, openMarks, openList, lookAgain, LAST } from './marks.js';
@@ -45,7 +45,7 @@ function team(d = dept ?? (S.dept === 'all' ? 'events' : S.dept)) {
     h('form', { class: 'st-set', onsubmit: (e) => { e.preventDefault(); const n = name.value.trim(); if (!n) return name.focus(); newLink({ name: n, role, dept: d }, { name: n, role, dept: d }); } }, h('label', { class: 'st-f' }, 'رابط لواحد جديد', name),
       isOwner() && d !== 'all' && h('fieldset', { class: 'st-pick' }, h('legend', {}, 'هو'), pick('st-role', 'lead', 'القائد', role, () => { role = 'lead'; }), pick('st-role', 'member', 'عضو', role, () => { role = 'member'; })), h('button', { type: 'submit', class: 'st-btn main' }, 'سوّ رابطه')),
     h('ul', { class: 'st-list st-people' }, mine.map(row)),
-    d !== 'all' && h('fieldset', { class: 'st-pick st-rule' }, h('legend', {}, 'لما ينشر عضو'), pick('st-rule', 'direct', 'ينزل على طول', rule, () => act('rule', { v: 'direct', dept: d }, 'صار ينزل على طول.')), pick('st-rule', 'lead', 'يمر على القائد أول', rule, () => act('rule', { v: 'lead', dept: d }, 'صار يمر على القائد أول.'))),
+    d !== 'all' && h('fieldset', { class: 'st-pick st-rule' }, h('legend', {}, 'لما عضو يضغط «انشر»'), pick('st-rule', 'direct', 'يوصل للزوار مباشرة، بدون موافقة القائد', rule, () => act('rule', { v: 'direct', dept: d }, 'صار ينشر بدون موافقة القائد.')), pick('st-rule', 'lead', 'ما يوصل للزوار إلا بعد موافقة القائد', rule, () => act('rule', { v: 'lead', dept: d }, 'صار ما ينشر إلا بموافقة القائد.'))),
   ) });
 }
 
@@ -63,7 +63,7 @@ export function readNeeds(text) {
     (out[m[1]] ??= []).push(...[...m[2].matchAll(/"((?:[^"\\]|\\.)*)"|'([^']*)'/g)].map((x) => (x[1]?.replace(/\\(.)/g, '$1') ?? x[2]).trim()));
   } return Object.keys(out).length ? out : null;
 }
-const BADNEED = { page: () => 'ما فيه صفحة بهذا الاسم', many: (e) => (e.page ? 'أكثر من 5 أسطر' : 'القائمة أطول من اللي تاخذه'), long: () => 'السطر طويل، اختصره', empty: () => 'فيه سطر فاضي', used: () => 'السطر مكرر' };
+const BADNEED = { page: () => 'ما فيه صفحة بهذا الاسم', many: (e) => (e.page ? 'أكثر من 40 سطر' : 'القائمة أطول من اللي تاخذه'), long: () => 'السطر طويل، اختصره', empty: () => 'فيه سطر فاضي', used: () => 'السطر مكرر' };
 const needErr = (e) => `المطلوب${e.page ? ` من «${S.map.pages[e.page] ? nameOf(e.page) : e.page}»` : ''}${e.i !== undefined ? `، السطر ${e.i + 1}` : ''}: ${BADNEED[e.why]?.(e) ?? 'فيه شي ناقص'}. ما انحفظ شي.`;
 function asksSheet() {
   const box = h('textarea', { class: 'st-in', rows: '8', 'aria-label': 'الأسئلة', placeholder: 'الصق القائمة هنا' }), say = h('p', { class: 'st-err', role: 'alert' });
@@ -129,11 +129,12 @@ function askMe() {
   const box = h('input', { class: 'st-in', type: 'search', 'aria-label': 'سؤالك', placeholder: 'اكتب سؤالك', oninput: () => draw() }), list = h('div', { class: 'st-faq' }), lead = leadOf();
   const send = async () => { const text = box.value.trim(); if (!text) { box.focus(); return toast('اكتب سؤالك فوق أول.'); } const aid = `p:${S.page}`; if (await act('note', { page: S.page, aid, text, ...(lead && { to: lead.id }) })) sentSheet(lead?.id, text, aid, 'وصل سؤالك'); };
   const draw = () => { const hit = search(box.value, { ai: S.ai, has: hasCards }), asked1 = !!box.value.trim();
-    list.replaceChildren(...few(hit.map(({ q, a, go: b }, i) => h('details', { open: asked1 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); (b[2] === 'add' ? newCard : dropCard)(b[1]); }, 'main')))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
+    list.replaceChildren(...few(hit.map(({ q, a, go: b, at }, i) => h('details', { open: asked1 && i === 0 }, h('summary', {}, q), h('p', {}, a), at && btn('ورّني وين', () => emit('where', at)), b && btn(b[0], () => { closeSheet(); (b[2] === 'add' ? newCard : dropCard)(b[1]); }, 'main')))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
   draw(); sheet({ title: 'اسأل', body: kids(box, list) });
 }
 
 export function start() {
+  on('someone', someone); // من «المعايير» (needs.js)
   addButton('more', { id: 'someone', group: 'page', label: 'خل أحد يشوفها', hint: 'صديق، أو الـAI كأنه زائر', order: 20, run: someone });
   addButton('more', { id: 'team', group: 'team', label: 'الفريق وروابطه', hint: 'رابط لكل واحد، ومتى ينزل شغلهم', order: 70, when: () => boss() && S.dept !== 'all', run: () => team() });
   addButton('more', { id: 'map', group: 'team', label: 'خريطة الموقع', hint: 'كل صفحة وين وصلت، والفريق، وقفل الإطلاق', order: 5, when: () => S.dept === 'all', run: siteMap });

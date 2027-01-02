@@ -34,7 +34,7 @@ if (step === 'build') {
   const [built, log] = run('npm', 'run', 'build'); if (!built) { console.log(log.split('\n').slice(-25).join('\n').replace(/[\u0600-\u06FF][\u0600-\u06FF\s]*/g, '… ')); fail('الموقع ما انبنى بعد هالتعديل. جرّبه مرة ثانية، ولو رجع نفس الشي غيّر التعديل.'); }
   const [fine] = run('node', 'scripts/audit.mjs', 'origin/main'); if (!fine) fail('الفحص وقف التعديل:\n' + [...readFileSync('audit-report.md', 'utf8').matchAll(/^- ✗ (.+)$/gm)].slice(0, 5).map((m) => '- ' + m[1].replace(/^فحص الموقع: /, '')).join('\n'));
   // كلام في التصميم انشال من الموقع قبل ما يوصل تعديله: يرجع لصاحبه
-  const lost = new Set(JSON.parse(readFileSync('dist/studio-map.json', 'utf8')).lost ?? []); for (const e of data.edits) if (lost.has(e.aid)) skip.set(e.id, 'changed');
+  const lost = new Set(JSON.parse(readFileSync('dist/studio-map.json', 'utf8')).lost ?? []); for (const e of data.edits) if (lost.has((e.t === 'style' ? 'style|' : '') + e.aid)) skip.set(e.id, 'changed');
   done();
 }
 

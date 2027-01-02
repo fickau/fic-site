@@ -3,8 +3,10 @@
 import { readReply } from '../src/scripts/studio/parts.js';
 import { wordCount, gapsIn } from '../src/lib/studio-ai.js';
 import { dayOf, fold } from '../src/lib/studio-intent.js';
+import { lookOf, sayLook } from '../src/lib/studio-look.js';
+import { readable, hexOf } from '../src/lib/studio-style.js';
 
-// اختير بالتجربة على المعاينة (2 يناير 2027): يسأل لما تنقصه معلومة، ويتجاهل أمر مزروع في الصفحة، وحوالي 8 وحدات للطلب
+// اختير بالتجربة على المعاينة (2 يناير 2027): يسأل لما تنقصه معلومة، ويتجاهل أمر مزروع في الصفحة، وحوالي 8 وحدات للطلب (و13 لطلب الشكل)
 export const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const PRICE = { in: 9091, out: 27273 }; // وحدات لكل مليون كلمة (token) داخلة وطالعة
 const QUIET = { chat_template_kwargs: { enable_thinking: false } }; // التفكير شغّال من نفسه، وياكل الرصيد بلا فايدة هنا
@@ -60,7 +62,7 @@ export function spellOnly(was, now) {
 /** علامات مربع النسخ ما توصل العضو في أي خانة */
 const bareOf = (v) => (typeof v === 'string' ? v.replace(/`{3,}[a-z]*/gi, '').trim() : Array.isArray(v) ? v.map(bareOf) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, bareOf(x)])) : v);
 const TAG = (w) => new RegExp(`^[^\\p{L}\\p{N}\\[]*\\[\\s*${w}\\s*[:：-]?\\s*([0-9٠-٩]{1,3}(?:\\.[0-9٠-٩]{1,3})?)?\\s*\\]\\s*(?:\\[\\s*([0-9٠-٩.]{1,7})\\s*\\])?\\s*[:：-]?\\s*(.*)$`, 'u');
-const ASK = TAG('سؤال'), DOUBT = TAG('شك'), NONE = /^[^\p{L}\p{N}[]*\[\s*ما لقيت[^\]]*\]/u;
+const SHAPE = /^[^\p{L}\p{N}[]*\[\s*شكل\s*(?:(?:ال)?جزء\s*)?(القسم|الشريحة|الخلفية|الصور[ةه]?|[0-9٠-٩]{1,3}(?:\.[0-9٠-٩]{1,3})?)\s*\]\s*[:：-]?\s*(.+)$/u, ASK = TAG('سؤال'), DOUBT = TAG('شك'), NONE = /^[^\p{L}\p{N}[]*\[\s*ما لقيت[^\]]*\]/u;
 const KINDS = 'عنوان الصفحة|عنوان|نص|رابط|زر|بند|سؤال|وصف صورة', LABEL = new RegExp(`\\s*[(\\[]\\s*(?:${KINDS}|title|heading|text|button|link|question|item)\\s*[)\\]]\\s*[:：]?\\s*`, 'giu'), PART = /(?:(?:ال|هال|لل)?جزء\s*(?:رقم\s*)?)?\[\s*([0-9٠-٩]{1,3}(?:\.[0-9٠-٩]{1,3})?)\s*\]|(?:ال|هال)?جزء\s+(?:رقم\s*)?([0-9٠-٩]{1,3})(?![0-9٠-٩])/gu;
 const short = (s) => { const w = s.split(/\s+/); return `«${w.slice(0, 5).join(' ')}${w.length > 5 ? '…' : ''}»`; };
 /** كلام يوصل العضو: بلا نوع الجزء ولا رقمه، ومكان الرقم أول كلمات الجزء */
@@ -70,13 +72,17 @@ const human = (s, parts) => s.replace(LABEL, ' ').replace(PART, (_, a, b) => { c
  * ask سؤاله لو ناقصته معلومة، وnotes:[{n,text}] اللي شك فيه، وnone لو قال ما لقيت.
  * النموذج الصغير ممكن يخترع مهما قلنا له، فاللي ينعرف بالعد نمسكه هنا: رقم أو رابط ما هو في كلامه ولا طلبه، واختصار ما اختصر، وإنجليزي ما طلبه، وجزء ما يقصده (only)، وتصحيح بدّل كلمة بكلمة.
  */
-export function readAi(raw, parts, task, known, { english = task === 'en', only = null, sections = 0 } = {}) { // sections: كم قسم يتحرك
+export function readAi(raw, parts, task, known, { english = task === 'en', only = null, sections = 0, look } = {}) { // sections: كم قسم يتحرك. look: صور الشريحة وخلفيتها
+  const styles = [];
   const out = { ask: null, notes: [], none: false }, rest = [], n = (x) => { const k = x && west(x); return k && parts.some((p) => p.n === k) ? k : null; };
   const note = (k, x) => { const s = human(x.replace(/`+|\*\*/g, ''), parts).slice(0, 400); if (s) out.notes.push({ n: k, text: s }); };
   for (const l of raw.split(/\n/)) {
     let m; if (NONE.test(l)) { out.none = true; continue; }
     if ((m = l.match(ASK))) { out.ask ??= human(m[3], parts).replace(/^تمام[،,.! ]*/, '').slice(0, 400) || null; continue; }
     if ((m = l.match(DOUBT))) { note(n(m[1] ?? m[2]), m[3]); continue; }
+    if (look && task === 'ask' && (m = l.match(SHAPE))) { // نفس فهم كلام العضو، فما تمر قيمة ما نعرفها
+      const k = west(m[1]), p = parts.find((x) => x.n === k && !x.lock), said = m[2].replace(/`+/g, ''), got = /^[0-9]/.test(k) ? p && (!only || k === only) && lookOf(said, { parts: [p], here: k }) : /^الصور/.test(k) ? lookOf(/صور/.test(said) ? said : `الصورة ${said}`, look) : lookOf(/خلفي/.test(said) ? said : `الخلفية ${said}`, look); for (const s of got?.choose ? [] : got?.styles ?? []) { if (!styles.some((x) => x.n === s.n)) styles.push(s); } for (const x of got?.notes ?? []) out.notes.push({ n: null, text: x }); continue;
+    }
     rest.push(l);
   }
   const r = readReply(rest.join('\n'), parts); let { edits, left, order, add } = r;
@@ -93,8 +99,16 @@ export function readAi(raw, parts, task, known, { english = task === 'en', only 
   });
   if (task !== 'ask') { order = null; add = []; } else add = add.map((a) => { const v = strange([a.title, a.body, ...(a.items ?? []).flatMap(Object.values)].join(' ')); return v.length ? { ...a, doubt: v } : a; });
   if (order) { const full = [...new Set(order.filter((x) => x > 0 && x <= sections))]; full.push(...Array.from({ length: sections }, (_, i) => i + 1).filter((x) => !full.includes(x))); order = full.some((x, i) => x !== i + 1) ? full : (left.push({ n: null, why: 'place' }), null); } // نفس الترتيب الحالي ما ينعرض
-  if (out.ask) { edits = []; order = null; add = []; } // ناقصته معلومة: السؤال قبل أي كتابة
-  return bareOf({ edits, order, add, left, ...out });
+  if (styles.length) {
+    if (!look.words) edits = []; // طلب شكل: الكلام يبقى مثل ما هو
+    const say = (x, p) => { x.say = sayLook('text', `${p.label === 'زر' ? 'الزر ' : ''}${short(p.text)}`, x.now, p.st); };
+    if (!look.small) for (const x of styles) { const p = parts.find((y) => y.n === x.n); if (p && x.now.s < (p.st?.s ?? 100)) { delete x.now.s; delete x.was.s; say(x, p); } } // ما طلب تصغير، والكلام الأصغر أصعب
+    let gone = false; for (const x of styles) if (x.now.off || x.now.o) { gone = true; delete x.now.off; delete x.now.o; const p = parts.find((y) => y.n === x.n); if (p) say(x, p); } // الشيل والنقل ما يقررهم النموذج: يا نفهمهم حنا أو يضغط على اللي يقصده
+    styles.splice(0, 99, ...styles.filter((x) => Object.keys(x.now).length)); if (gone) out.notes.push({ n: null, text: 'للشيل والنقل: اضغط على اللي تقصده نفسه، ثم قلها مرة ثانية.' }); else if (!styles.length) out.notes.push({ n: null, text: 'ما لقيت شي يفرق في شكلها. قل لي وش تبي يتغيّر: اللون أو الحجم أو الصورة.' });
+    const g = styles.find((x) => x.n === 'b')?.now.bg ?? look.bg; if (g) for (const x of styles) { const p = x.now.c && parts.find((y) => y.n === x.n); if (!p) continue; const v = readable(x.now.c, hexOf(g, false, true), /^عنوان/.test(p.label)); if (!v.ok) { x.now.c = v.best; say(x, p); } } // لون ما ينقرا على الخلفية: أقرب لون ينقرا
+  }
+  if (out.ask) { edits = []; order = null; add = []; styles.length = 0; } // ناقصته معلومة: السؤال قبل أي كتابة
+  return bareOf({ edits, order, add, left, styles, ...out });
 }
 
 const twin = (a, b) => list(a).join(' ') === list(b).join(' ');
@@ -102,7 +116,7 @@ const twin = (a, b) => list(a).join(' ') === list(b).join(' ');
 export function missed(out, parts, task, goal, english) {
   if (out.ask || !['ask', 'short'].includes(task)) return []; const at = (n) => out.edits.find((e) => e.n === n), was = (n) => parts.find((p) => p.n === n).text;
   if (goal) return Object.keys(goal).filter((n) => { const e = at(n); return !e || twin(e.now, was(n)) || wordCount(e.now) > goal[n].max; });
-  return !english && !out.order && !out.add.length && (out.edits.length ? out.edits.every((e) => twin(e.now, was(e.n))) : out.left.some((x) => x.why === 'same') || !(out.none || out.notes.length || out.left.length)) ? ['*'] : []; // ومثله رد ما فيه شي ينقرا
+  return !english && !out.order && !out.add.length && !out.styles.length && (out.edits.length ? out.edits.every((e) => twin(e.now, was(e.n))) : out.left.some((x) => x.why === 'same') || !(out.none || out.notes.length || out.left.length)) ? ['*'] : []; // ومثله رد ما فيه شي ينقرا
 }
 /** يجمع المحاولتين: الأقصر من كل جزء مطلوب. واللي بقي نفس الكلام ما يطلع للعضو أبدًا، ومعه السبب: long ما قدر يقصّرها، same رجّع نفس الكلام */
 export function settle(one, two, parts, goal, english) {
@@ -124,7 +138,7 @@ export function gaps(out, parts) {
 // ---------- «وش ناقصها؟»: كله من البيانات، بلا نموذج، فما يقول عن شي موجود إنه ناقص ----------
 const VAGUE = /^(?:اضغط(?: هنا)?|هنا|من هنا|المزيد|رابط|الرابط|زر|اقرا|click|link|more)$/u, NEED = { date: 'متى', time: 'الساعة كم', place: 'وين' };
 /**
- * { parts, files:[{file, fields:[{path,label,type,v}]}], noEn:Set, needs:[نص], asks:[{q,find}], today:'2027-01-02', label: اسم الشريحة } → notes:[{n, text:'المعيار: الجملة'}]. خمسة بالكثير، الأهم أول
+ * { parts, files:[{file, fields:[{path,label,type,v}]}], noEn:Set, needs:[نص], asks:[{q,find}], today:'2027-01-02', label: اسم الشريحة } → notes:[{n, text:'المعيار: الجملة'}]. الأهم أول
  */
 export function lacks({ parts, files = [], noEn, needs = [], asks = [], today, label }) {
   const out = [], add = (n, text) => out.push({ n, text }), f = (s) => fold(s).t, seen = new Map(), names = [label, ...parts.filter((p) => /^عنوان/.test(p.label)).map((p) => p.text)].filter((x) => x && f(x).length > 2).map(f);
@@ -137,5 +151,5 @@ export function lacks({ parts, files = [], noEn, needs = [], asks = [], today, l
   }
   for (const x of asks) add(parts.find((p) => x.find && f(p.text).includes(f(x.find)))?.n ?? null, `سؤال ينتظرك: ${x.q}`);
   for (const p of parts) { const k = f(p.text), c = wordCount(p.text); if (noEn?.has(p.text.replace(/\s+/g, ' ').trim())) add(p.n, 'الإنجليزي: هذا الكلام ما له إنجليزي محدّث. اضغط عليه، ثم «الإنجليزي».'); if (c > 45) add(p.n, `الوضوح: فقرة طويلة، ${c} كلمة. جرّب «اختصرها».`); if (/زر|رابط/.test(p.label) && VAGUE.test(k)) add(p.n, 'الأزرار: اكتب وين يودّي الزر.'); if (c > 5 && seen.has(k)) add(p.n, 'الترتيب: نفس الجملة مكتوبة مرتين في الشريحة.'); seen.set(k, p.n); }
-  return out.slice(0, 5);
+  return out.slice(0, 40);
 }
