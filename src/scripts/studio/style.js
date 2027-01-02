@@ -37,8 +37,6 @@ function shades({ pic, at }, v) {
 const picNow = (img) => { const u = currentLayer().idx.at.get(img)?.find((x) => x.kind === 'image'); return { ...baseOf(img, DOM, 'image'), ...(u && (tmp?.aid === u.aid ? tmp.now : styleOf(u.aid))) }; };
 const grounds = (b) => (!b ? [] : b.hex ? [b.hex] : shades(b, picNow(b.pic)) ?? []);
 const large = (el) => { const s = cs(el), px = parseFloat(s.fontSize) * (parseFloat(s.zoom) || 1); return px >= 24 || (px >= 18.6 && +s.fontWeight >= 600); };
-/** كم كلمة في القسم ما تنقرا أبدًا على اللي وراها */
-function unread(box) { let n = 0; for (const u of currentLayer().idx.units) { if (u.kind !== 'text' || !box.contains(u.el) || !u.el.getClientRects().length) continue; const b = behind(u.el); if (b?.hex && contrast(hex(nums(cs(u.el).color)), b.hex) < 3) n++; } return n; }
 
 // ---------- أصله، عشان الأزرار تعرف وين واقف ----------
 const nearest = (x) => COLORS.map((p) => [p, Math.min(...[p.light, p.dark].map((c) => c.match(/\w\w/g).reduce((n, v, i) => n + (parseInt(v, 16) - parseInt(x.slice(1 + i * 2, 3 + i * 2), 16)) ** 2, 0)))]).sort((a, b) => a[1] - b[1])[0][0];
@@ -48,7 +46,7 @@ function origin(p) {
   const L = currentLayer(), old = tmp; hold({ aid: p.aid, now: null }); repaint();
   try {
     if (p.kind === 'image') return baseOf(p.el, DOM, 'image');
-    if (FILL.has(p.kind)) return { bg: inMode(L.doc, false, () => behind(p.el))?.hex ?? null, now: behind(p.el)?.hex ?? null, bad: unread(p.el) };
+    if (FILL.has(p.kind)) return { bg: inMode(L.doc, false, () => behind(p.el))?.hex ?? null, now: behind(p.el)?.hex ?? null };
     const s = cs(p.el), fam = s.fontFamily.toLowerCase(), w = +s.fontWeight, rtl = s.direction === 'rtl', al = s.textAlign, light = inMode(L.doc, false, () => ({ c: hex(nums(cs(p.el).color)), g: behind(p.el) })), fill = p.btn && behind(p.el)?.hex;
     return { px: parseFloat(cs(hostOf(p.el, DOM, 'text')).fontSize), c: light.c, now: hex(nums(s.color)), light: light.g, fill, big: large(p.el), f: /^"?handicrafts/.test(fam) ? 'hand' : /^"?montserrat/.test(fam) ? 'mont' : 'din', w: w < 450 ? 'reg' : w < 600 ? 'med' : 'bold', a: al === 'center' ? 'center' : al === 'end' || al === (rtl ? 'left' : 'right') ? 'end' : 'start' };
   } finally { hold(old); repaint(); }
@@ -175,7 +173,6 @@ function troubles(v) {
     const g = v.bg && pane.btn ? [hexOf(v.bg, false, true)] : grounds(o.light), bad = g.map((x) => readable(v.c, x, o.big)).find((x) => !x.ok), ok = (p) => g.every((x) => readable(p.k, x, o.big).ok), best = bad && (COLORS.find((p) => p.k === bad.best && ok(p)) ?? COLORS.find(ok));
     if (bad) add(`read:${v.c}:${v.bg ?? ''}`, `ما ينقرا ${o.light?.pic && !v.bg ? 'فوق هالصورة' : 'على هالخلفية'}.`, best && `حط ${best.name}`, () => set(withDark(pane.el, best.k)));
   }
-  if (FILL.has(pane.kind) && v.bg && unread(pane.el) > o.bad) add(`read:${v.bg}`, 'فيها كلام ما ينقرا على هاللون.', 'رجّع لونها', () => set({ bg: null }));
   for (const k of ['c', 'bg']) if (v[k]?.startsWith('#')) { const p = nearest(v[k]); add(`own:${v[k]}`, 'برّا ألوان النادي، متأكد؟', `حط ${p.name}`, () => (k === 'c' ? set(withDark(pane.el, p.k)) : pane.btn ? paintBg(p.k) : set({ bg: p.k }))); }
   if (v.f === 'hand' && o.f !== 'hand' && pane.el.tagName !== 'H1') add('hand', 'هذا الخط للعنوان الكبير بس، متأكد؟', 'رجّع خطه', () => set({ f: null }));
   if (o.px && v.s && (o.px * v.s) / 100 < 12) add(`tiny:${v.s}`, 'صار صغير، وما ينقرا على الجوال. متأكد؟', 'رجّع حجمه', () => set({ s: null }));

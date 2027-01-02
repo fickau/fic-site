@@ -34,7 +34,7 @@ const AT = {
   dim: ['اضغط الصورة، ثم «الشكل»: التعتيم والأخضر والإضاءة.', on1('image', 'look', canStyle)],
   place: ['اضغط الشي، ثم «مكانه»: فوق أو تحت، يمين أو يسار.', on1('text', 'place', (r) => canMove(r) && spoken(r))],
   drop: ['اضغط الشي، ثم «شيله». ويرجع لو ندمت.', on1('text', 'off', (r) => canDrop(r) && spoken(r))],
-  undo: ['اضغط المكان اللي غيّرته، ثم «رجّعه».', async () => { const e = edits().find((x) => x.page === S.page && ['text', 'style'].includes(x.t) && find(x.aid)), r = e && resolve(find(e.aid)); return hold(r ?? sample('text', spoken)) ? tool('undo') : null; }],
+  undo: ['اضغط المكان اللي غيّرته، ثم «رجّعه».', async () => { const e = edits().find((x) => x.page === S.page && ['text', 'style'].includes(x.t) && /^[ty]:/.test(x.aid) && find(x.aid)), r = e && resolve(find(e.aid)); return hold(r ?? sample('text', spoken)) ? tool('undo') : null; }],
   swap: ['اضغط الصورة، ثم «بدّلها».', on1('image', 'swap')],
   link: ['اضغط الزر، ثم «الرابط».', on1('text', 'link', (r) => !!linkAid(r)?.mine)],
   english: ['اضغط الكلام، ثم «الإنجليزي».', on1('text', 'en', (r) => ar(r.base) && spoken(r))],

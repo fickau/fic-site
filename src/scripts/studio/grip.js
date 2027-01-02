@@ -14,9 +14,9 @@ addStyle(`.st-g{position:absolute;inset:0 auto auto 0;width:0;height:0;pointer-e
 .st-g .mv{cursor:grab}.st-g .mv i{left:50%;top:50%;width:38px;height:22px;margin:-11px 0 0 -19px;border:0;border-radius:11px;background:#017F55 radial-gradient(circle,#fff 1.6px,transparent 2px) 50% 50%/8px 8px}
 .st-g .mv i{background-clip:content-box;padding:3px 7px;box-shadow:0 0 0 11px #017F55 inset,0 1px 6px rgba(3,40,23,.5)}
 .st-g .mv i::after{content:"";position:absolute;inset:4px 8px;background:radial-gradient(circle,#fff 1.5px,transparent 2px) 50% 50%/7px 7px}
-.st-g button:focus-visible i{outline:3px solid #86C242;outline-offset:2px}.st-g b{position:absolute;padding:2px 12px;border-radius:99px;background:#03381F;color:#fff;font:700 1rem/1.7 var(--latin);white-space:nowrap;transform:translate(-50%,0);box-shadow:0 2px 10px rgba(3,40,23,.4)}
+.st-ov .st-g button:focus-visible{outline:none}.st-g button:focus-visible i{outline:3px solid #86C242;outline-offset:2px}.st-g b{position:absolute;padding:2px 12px;border-radius:99px;background:#03381F;color:#fff;font:700 1rem/1.7 var(--latin);white-space:nowrap;transform:translate(-50%,0);box-shadow:0 2px 10px rgba(3,40,23,.4)}
 .st-g.go :is(u,button){opacity:0}.st-g s{position:absolute;border-radius:3px;background:#86C242;box-shadow:0 0 0 1.5px #03381F}
-.st-grips .st-sel{outline-color:transparent!important}.st-drags,.st-drags *{cursor:grabbing!important}.st-mv{opacity:.6;position:relative;z-index:50;pointer-events:none!important}`);
+.st-going{opacity:.28!important;outline:3px dashed #B8372A!important;outline-offset:3px}.st-grips .st-sel{outline-color:transparent!important}.st-drags,.st-drags *{cursor:grabbing!important}.st-mv{opacity:.6;position:relative;z-index:50;pointer-events:none!important}`);
 
 const TIP = { size: 'غيّر الحجم. السهم فوق يكبّر، وتحت يصغّر', move: 'انقله. السهم فوق أو تحت' };
 let g = null, busy = null; // g: { t, o, box, … } الظاهر. busy: يسحب الحين

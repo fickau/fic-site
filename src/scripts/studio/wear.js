@@ -40,7 +40,7 @@ function paint(L, es) {
   const list = [], put = (el, cls, vars = {}) => { if (!cls.length) return; el.classList.add(...cls); for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v); list.push([el, cls, Object.keys(vars)]); }, want = wanted(L, es), moves = new Map(); worn.set(L, list);
   for (const [aid, now] of want) for (const el of targets(L, aid)) {
     const kind = kindOf(aid), l = look(kind, now, baseOf(el, DOM, kind)); put(hostOf(el, DOM, kind), l.cls, l.vars); if (l.box) put(hostOf(el, DOM, 'box'), l.box.cls, l.box.vars); if (l.align) put(hostOf(el, DOM, 'align'), [l.align]);
-    if (!now.o && !now.off) continue; const p = pieceFor(el, kind, L); if (now.off && p.off) put(p.el, ['sx-off']); if (now.o && p.i >= 0) { const up = p.el.parentElement; if (!moves.get(up)?.some(([i]) => i === p.i)) moves.set(up, [...(moves.get(up) ?? []), [p.i, now.o]]); }
+    if (!now.o && !now.off) continue; const p = pieceFor(el, kind, L); if (now.off && p.off) put(p.el, [trial.get(aid)?.off ? 'st-going' : 'sx-off']); /* رد الـAI: يبهت لين ياخذه، فيشوف وش بينشال */ if (now.o && p.i >= 0) { const up = p.el.parentElement; if (!moves.get(up)?.some(([i]) => i === p.i)) moves.set(up, [...(moves.get(up) ?? []), [p.i, now.o]]); }
   }
   for (const [up, l] of groups.get(L)) if (l.every((x) => x.parentElement === up)) seat(reorder(l.length, moves.get(up) ?? []).map((i) => l[i]));
   if (L !== currentLayer()) return; const old = sigs.get(L), now = new Map([...want].map(([a, v]) => [a, JSON.stringify(v)])), diff = [...new Set([...old.keys(), ...now.keys()])].filter((a) => old.get(a) !== now.get(a)); sigs.set(L, now);
