@@ -6,14 +6,12 @@ import PageHead from './PageHead.astro';
 import { getCollection } from 'astro:content';
 import { asset, page } from '../lib/url';
 import { anchor } from '../lib/anchor';
-import { trackCta } from '../lib/cta';
 import PersonDialog from './PersonDialog.astro';
 interface Props { code: 'EXP' | 'ALM'; stretched: string }
 const { code, stretched } = Astro.props;
 const path = Astro.url.pathname;
 const b = (await getCollection('boards')).map((e) => ({ ...e.data, file: e.id })).find((x) => x.code === code)!;
-// التقديم مفتوح: الرابط يفتح نموذج العضوية مباشرة. مغلق: يودّي لمكانها في صفحة العضويات
-const cta = await trackCta(code);
+const tier = (await getCollection('membership')).map((m) => m.data).find((t) => t.code === code);
 // البطاقات تنضغط وتفتح النبذة والشهادات (src/components/PersonDialog.astro)
 ---
 <Base title={b.title} description={`${b.title} في نادي التمويل والاستثمار بجامعة الملك عبدالعزيز.`}>
@@ -32,7 +30,7 @@ const cta = await trackCta(code);
           ))}
         </ul>
       ) : <p class="bd-none">تُضاف أسماء الأعضاء هنا بعد اعتمادها.</p>}
-      {cta && <p class="bd-more"><a href={cta.form ?? page('membership', path) + cta.to} rel={cta.form && 'noopener'}>{cta.label}</a></p>}
+      <p class="bd-more"><a href={page('membership', path)}>عن {tier?.name ?? 'العضويات'}</a></p>
     </div>
   </section>
   {b.members.length > 0 && <PersonDialog people={b.members.map((m, i) => ({ ...m, sc: `boards/${b.file}#members[${i}]`, group: b.title }))} label={b.title} />}
