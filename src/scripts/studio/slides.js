@@ -8,6 +8,7 @@ import { noun } from './names.js';
 import { LOOK_CSS } from './page.js';
 import { marks } from './marks.js';
 import { sendTo } from './team.js';
+import { openStyle, canStyle } from './style.js';
 
 const $ = (q, r = document) => r.querySelector(q), app = () => $('.st-app');
 const PLAY = 'M8 5.5v13l10.5-6.5z', EYE = 'M4 4l16 16M9.9 5.2A9.6 9.6 0 0 1 12 5c5 0 8.5 4 9.5 7a13 13 0 0 1-2.6 4M6.5 7.4A12.6 12.6 0 0 0 2.5 12c1 3 4.5 7 9.5 7a9.7 9.7 0 0 0 4.5-1.1', LOCK = 'M6.5 10.5h11v9h-11zM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5', DOTS = 'M5.5 12h.01M12 12h.01M18.5 12h.01';
@@ -72,10 +73,14 @@ function addAfter(it) { if (!may() || !it) return; deselect(); const at = it.el.
 function acts(it) {
   const list = may() && !it.el.dataset.stOff ? mates(it.el) : null, i = list?.indexOf(it.el) ?? -1, r = asBlock(it.el), e = newOf(it.el), b = addable(r), one = b && noun(b.src)?.one, go = (d) => { const want = [...list]; want.splice(i, 1); want.splice(i + d, 0, it.el); put(it, want); };
   if (it.el.dataset.stOff) return !may() ? [] : it.el.dataset.stOff === 'back' ? [['خلها مخفية', () => hide(it, true)]] : [['ارجعها', () => hide(it, false)]];
-  return [i > 0 && ['انقلها فوق', () => go(-1)], i >= 0 && i < list.length - 1 && ['انقلها تحت', () => go(1)], b && [`زد ${one ?? 'بطاقة'}`, () => { deselect(); openAdd(b.k, { b }); }], cardsIn(it.k) && ['رتّب اللي داخلها', () => arrows(it.k)], e?.t === 'add' ? may() && ['شيلها', () => { deselect(); dropNew(e); }] : canHide(it) && ['اخفها', () => hide(it, true)], !e && !S.frozen && ['أرسلها لواحد', () => sendTo(r)]].filter(Boolean);
+  return [i > 0 && ['انقلها فوق', () => go(-1)], i >= 0 && i < list.length - 1 && ['انقلها تحت', () => go(1)], canStyle(r) && !filled(it.el) && ['لون الخلفية', () => { select(r); openStyle(r); }], b && [`زد ${one ?? 'بطاقة'}`, () => { deselect(); openAdd(b.k, { b }); }], cardsIn(it.k) && ['رتّب اللي داخلها', () => arrows(it.k)], e?.t === 'add' ? may() && ['شيلها', () => { deselect(); dropNew(e); }] : canHide(it) && ['اخفها', () => hide(it, true)], !e && !S.frozen && ['أرسلها لواحد', () => sendTo(r)]].filter(Boolean);
 }
+/** صورة أو مقطع ملو الشريحة: خلفيتها ما تبان، فما نعرض لونها */
+const filled = (el) => { const r = el.getBoundingClientRect(), a = r.width * r.height; return [...el.querySelectorAll('img,video')].some((i) => { const b = i.getBoundingClientRect(); return b.width * b.height > a * 0.6; }); };
+/** «فوق» و«تحت» في سطر واحد */
+const rows = (l) => { const up = l.filter((b) => /^انقلها/.test(b.textContent)); return up.length < 2 ? l : [h('div', { class: 'st-pair' }, up), ...l.filter((b) => !up.includes(b))]; };
 function menu(it) {
-  const l = acts(it); if (!l.length) return; const s = sheet({ title: `الشريحة ${items.indexOf(it) + 1}: ${it.name}`, cls: 'st-slm', body: h('div', { class: 'st-more' }, few(l.map(([t, run]) => h('button', { type: 'button', class: 'st-more-i', onclick: () => { s.close(); run(); } }, h('span', { text: t }))))), onclose: () => { off(); } });
+  const l = acts(it); if (!l.length) return; const s = sheet({ title: `الشريحة ${items.indexOf(it) + 1}: ${it.name}`, cls: 'st-slm', body: h('div', { class: 'st-more' }, few(rows(l.map(([t, run]) => h('button', { type: 'button', class: 'st-more-i', onclick: () => { s.close(); run(); } }, h('span', { text: t })))))), onclose: () => { off(); } });
   const L = currentLayer(), out = (e) => { if (!s.el.contains(e.target)) s.close(); }, off = () => { removeEventListener('pointerdown', out, true); L.win.removeEventListener('pointerdown', out, true); }; addEventListener('pointerdown', out, true); L.win.addEventListener('pointerdown', out, true);
   if (wide()) { const r = it.b.getBoundingClientRect(); s.el.style.top = Math.max(8, Math.min(r.top, innerHeight - s.el.offsetHeight - 8)) + 'px'; s.el.style.right = innerWidth - r.left + 8 + 'px'; }
 }
@@ -202,7 +207,7 @@ export function start() {
   let t = 0; const soon = (ms = 60) => { clearTimeout(t); t = setTimeout(build, ms); };
   shot.addEventListener('load', () => { styled = ''; layout(); }); for (const k of ['pointerdown', 'wheel', 'touchmove']) view.addEventListener(k, () => { hands = Date.now(); }, { passive: true });
   on('page', ({ doc }) => { cur = null; seen?.disconnect(); seen = new MutationObserver(dirty); seen.observe(doc.getElementById('main'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src', 'data-sz', 'open', 'hidden'] }); new MutationObserver(() => { const was = paper()?.documentElement.className; if (dress() && paper().documentElement.className !== was) { items.forEach((x) => { x.dirty = true; }); pump(); } }).observe(doc.documentElement, { attributeFilter: ['class'] }); view.scrollTo(0, 0); build(); soon(900); });
-  on('leave', () => { if (on1) { on1(); on1 = null; } }); on('drafts', () => soon()); on('state', () => soon()); on('marks', () => items.length && currentLayer() && tell()); on('scroll', scrolled);
+  on('leave', () => { if (on1) { on1(); on1 = null; } }); on('drafts', () => soon()); on('state', () => soon()); on('marks', () => items.length && currentLayer() && tell()); on('scroll', scrolled); on('restyled', (els) => dirty(els.map((target) => ({ target }))));
   on('select', (r) => { app().classList.toggle('word', r.t !== 'block'); follow(); }); on('deselect', () => app().classList.remove('word'));
   let w = 0; new ResizeObserver(() => { clearTimeout(w); w = setTimeout(() => { if (!drag) layout(); }, 120); }).observe(inner); addEventListener('resize', () => { clearTimeout(w); w = setTimeout(() => { if (!on1 && styled && currentLayer() && currentLayer().win.innerWidth !== W) { dress(); } layout(); }, 300); });
 }

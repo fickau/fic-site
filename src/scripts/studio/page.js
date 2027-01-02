@@ -2,7 +2,7 @@
 import { norm, words, unstretch, srcKey } from '../../lib/studio-aid.js';
 import { indexPage, textOf as walkText } from '../../lib/studio-walk.js';
 
-const DOM = { kids: (n) => [...n.childNodes].filter((k) => k.nodeType === 1 || k.nodeType === 3), text: (n) => (n.nodeType === 3 ? n.data : null), tag: (n) => n.localName ?? '', attr: (n, k) => n.getAttribute?.(k) ?? null, up: (n) => n.parentElement };
+export const DOM = { kids: (n) => [...n.childNodes].filter((k) => k.nodeType === 1 || k.nodeType === 3), text: (n) => (n.nodeType === 3 ? n.data : null), tag: (n) => n.localName ?? '', attr: (n, k) => n.getAttribute?.(k) ?? null, up: (n) => n.parentElement };
 // الكلام المحفوظ بحروفه: من الملف نفسه لو له ملف، وإلا من الصفحة. norm للمقارنة بس، فـ«1448هـ» تبقى مثل ما هي
 const raws = new WeakMap();
 function letters(u, text, map) {

@@ -5,6 +5,7 @@ import { enKey, enFill } from '../../lib/en-key.js';
 import { peek, open as openDevices, english as enUrl } from './devices.js';
 import { tell } from './names.js';
 import { copy } from './marks.js';
+import { styleLines } from './change.js';
 export { tell };
 
 // المتغير الوحيد بين طريقتين: false الكتابة في مكانها، وtrue خانة فوق الكيبورد والكلام يتغير في مكانه (لو الآيفون ما فتح الكيبورد داخل الصفحة)
@@ -92,6 +93,7 @@ on('sit', () => above(true));
 
 // ---------- الضغط ----------
 function picked(r) {
+  if ($('.st-app.fmt')) return; // لوح «الشكل» مفتوح: الضغطة تنقله للمكان الجديد، وما تفتح الكتابة
   if (r.el.closest?.('a.lang')) return setTimeout(() => { deselect(); enUrl() ? openDevices({ en: true }) : toast('هذي الصفحة بالعربي بس.'); }, 0); // زر EN: نسختها الإنجليزية
   lineX().replaceChildren();
   if (r.t === 'block' || (r.t === 'item' && !S.frozen)) return;
@@ -144,7 +146,7 @@ export async function back(aid) {
   const mine = mineDrafts().filter((d) => d.aid === aid); if (mine.length) { mine.forEach((d) => undraft(d.id)); return toast('رجع مثل ما كان.'); }
   if (typing) return; const w = waiting(aid), l = liveOf(aid); if (!l && !w) return; const t = l && !w ? tell({ ...l, now: l.was, was: l.now }) : null;
   sheet({ title: w ? 'تسحبه من عند قائدك؟' : 'ترجّعه مثل ما كان؟', body: [h('p', { text: w ? 'للحين ما نزل. لو سحبته ما يوصل للزوار.' : toLead() ? 'هذا منشور. طلبك يروح لقائدك، وإذا وافق يرجع.' : 'هذا منشور، فيرجع عند الزوار على طول.' }), t && l.t === 'text' ? h('p', { class: 'st-note', text: t.now }) : ''], actions: [
-    { label: w ? 'اسحبه' : toLead() ? 'اطلبها من قائدك' : 'رجّعه', kind: 'main', run: async () => { const j = await api('revert', { aid }); await refresh(); reverted(j); } }, { label: 'خله' }] });
+    { label: w ? 'اسحبه' : toLead() ? 'اطلبها من قائدك' : 'رجّعه', kind: 'main', run: async () => { const j = await api('revert', { aid, ...(l?.t === 'style' && !w && { t: 'style', page: l.page }) }); await refresh(); reverted(j); } }, { label: 'خله' }] });
 }
 /** بعد أي رجوع لشي منشور: يقول وش صار فعلًا */
 export function reverted(j) { toast(j.batches?.some((b) => b.state === 'wait') ? 'وصلت لقائدك. إذا وافق يرجع، والحين ما تغيّر شي عند الزوار.' : j.batches?.length ? (S.demo ? 'رجع في نسخة التجربة.' : 'رجع. يبان للزوار خلال 10 دقايق.') : 'انسحب، وما نزل للزوار.'); }
@@ -341,7 +343,7 @@ async function visit(d) { const ok = await go(d.page, d.t === 'item' || d.t === 
 export function publishSheet() {
   finish(); const every = mineDrafts(), shut = every.filter(shutLock), ds = every.filter((d) => !shutLock(d)); if (!every.length) return toast('ما فيه شي جديد تنشره.');
   const pages = [...new Set(ds.map((d) => d.page))], lead = toLead(), here = S.page, count = (p) => mineDrafts().filter((d) => !shutLock(d) && (!p || d.page === p)).length;
-  const row = (d) => { const t = tell(d); return h('li', {}, h('button', { type: 'button', class: 'tx', onclick: () => { s.close(); visit(d).then(() => shutLock(d) && stuckSheet([d])); } }, h('b', { text: t.now }), t.was ? (t.same ? h('small', { text: t.was }) : h('del', { text: t.was })) : ''), h('button', { type: 'button', class: 'st-chip', onclick: (e) => { undraft(d.id); const li = e.currentTarget.closest('li'), sec = li.closest('section'); li.remove(); if (!sec.querySelector('li')) sec.remove(); if (!mineDrafts().length) s.close(); else label(); } }, h('span', { text: 'رجّعه' }))); };
+  const row = (d) => { const t = tell(d); return h('li', {}, h('button', { type: 'button', class: 'tx', onclick: () => { s.close(); visit(d).then(() => shutLock(d) && stuckSheet([d])); } }, d.t === 'style' ? styleLines(d) : h('b', { text: t.now }), t.was ? (t.same ? h('small', { text: t.was }) : h('del', { text: t.was })) : ''), h('button', { type: 'button', class: 'st-chip', onclick: (e) => { undraft(d.id); const li = e.currentTarget.closest('li'), sec = li.closest('section'); li.remove(); if (!sec.querySelector('li')) sec.remove(); if (!mineDrafts().length) s.close(); else label(); } }, h('span', { text: 'رجّعه' }))); };
   const some = pages.length > 1 && pages.includes(here), send = lead ? 'أرسلها لقائدك' : 'انشر', each = lead ? 'أرسل' : 'انشر';
   const locked = shut.length ? h('section', {}, h('small', { text: 'مقفولة، تبقى عندك وما تنزل الحين' }), h('ul', { class: 'st-list' }, shut.map(row))) : '';
   const s = sheet({ title: !ds.length ? 'ما تنزل الحين' : lead ? 'تروح لقائدك' : 'بينزل للزوار', cls: 'pub', body: [...pages.map((p) => h('section', {}, h('small', { text: nameOf(p) }), h('ul', { class: 'st-list' }, ds.filter((d) => d.page === p).map(row)))), locked], actions: !ds.length ? [{ label: 'طيب' }] : [{ label: send, kind: 'main', run: () => publish(s) }, ...(some ? [{ label: 'هالصفحة بس', run: () => publish(s, here) }] : []), { label: 'أكمل شغلي' }] });
