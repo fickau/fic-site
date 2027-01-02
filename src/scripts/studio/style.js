@@ -120,12 +120,14 @@ const paintBg = (v) => { const c = full().c; tryOn(pane, { bg: v }); const more 
 const reset = () => set(Object.fromEntries(KEYS[pane.kind].map((k) => [k, null])));
 
 function swatches(key) {
-  const dark = currentLayer().doc.documentElement.classList.contains('dm'), bg = key === 'bg', o = pane.base, g = bg ? [] : grounds(o.light), fits = (c) => g.every((x) => readable(c, x, o.big).ok), put = (v) => (!bg ? set(withDark(pane.el, v)) : pane.kind === 'text' ? paintBg(v) : set({ bg: v }));
+  const bg = key === 'bg', o = pane.base, g = bg ? [] : grounds(o.light), fits = (c) => g.every((x) => readable(c, x, o.big).ok), put = (v) => (!bg ? set(withDark(pane.el, v)) : pane.kind === 'text' ? paintBg(v) : set({ bg: v }));
   const dot = (v, name, c) => h('button', { type: 'button', class: 'st-col', 'data-v': v, onclick: () => put(v || null) }, h('i', { style: `--c:${c ?? 'transparent'}` }), h('span', { text: name }));
   const any = h('input', { type: 'color', 'aria-label': 'لون ثاني', value: '#017F55', oninput: () => live(bg ? { bg: any.value.toUpperCase() } : { c: any.value.toUpperCase(), d: null }), onchange: () => put(any.value.toUpperCase()) });
   const list = COLORS.map((p) => [p, fits(p.k)]).sort((a, b) => b[1] - a[1]); // اللي ينقرا هنا أول
-  return group(bg ? 'لون الخلفية' : 'اللون', 'st-cols', dot('', 'الأصلي', bg ? (pane.kind === 'text' ? o.fill : o.now) : o.now), list.map(([p]) => dot(p.k, p.name, hexOf(p.k, dark, bg))), h('label', { class: 'st-col any' }, h('i', {}, icon('plus')), h('span', { text: 'لون ثاني' }), any));
+  return group(bg ? 'لون الخلفية' : 'اللون', 'st-cols', dot('', 'الأصلي', bg ? (pane.kind === 'text' ? o.fill : o.now) : o.now), list.map(([p]) => dot(p.k, p.name, hexOf(p.k, false, bg))), h('label', { class: 'st-col any' }, h('i', {}, icon('plus')), h('span', { text: 'لون ثاني' }), any));
 }
+/** الدوائر بلونها في الفاتح حتى وهو يشتغل بالغامق، فاسم اللون يطابقه */
+const nightNote = () => currentLayer().doc.documentElement.classList.contains('dm') && h('p', { class: 'st-go-w st-night' }, 'هذي ألوانها في الفاتح. وفي الغامق نعدّلها لحالنا عشان تنقرا.');
 const pick = (k, v) => set({ [k]: v === pane.base[k] ? null : v });
 const seg = (label, list, k) => group(label, 'st-seg', list.map(([v, name, path, style]) => h('button', { type: 'button', [`data-${k}`]: v, style, onclick: () => pick(k, v) }, path ? icon(path) : '', h('span', { text: name }))));
 /** رقم الحجم: الكلام بحجم خطه على هالشاشة، وغيره بالمية من أصله */
@@ -199,7 +201,7 @@ export function openStyle(r0 = selected(), tab, lv) {
   b.setAttribute('aria-label', TITLE[type]); b.dataset.kind = kind;
   b.replaceChildren(h('header', {}, head, pickLv, h('button', { type: 'button', class: 'st-fmt-0', onclick: (e) => { if (e.currentTarget.getAttribute('aria-disabled') !== 'true') reset(); } }, HER.has(kind) ? 'رجّعها لأصلها' : 'رجّعه لأصله'), h('button', { type: 'button', class: 'st-done', onclick: () => close() }, 'تم')),
     list.length > 1 ? h('div', { class: 'st-seg st-fmt-t', role: 'group', 'aria-label': 'وش تغيّر' }, list.map(([k, n]) => h('button', { type: 'button', 'data-tab': k, text: n, onclick: () => { turn(k); sit(); } }))) : '',
-    h('div', { class: 'st-fmt-b' }, list.map(([k, n, f]) => h('section', { 'data-t': k }, h('h3', { text: n }), f()))), h('div', { class: 'st-fmt-n', role: 'status', hidden: true }));
+    h('div', { class: 'st-fmt-b' }, list.map(([k, n, f]) => h('section', { 'data-t': k }, h('h3', { text: n }), f(), /^[cb]$/.test(k) && nightNote()))), h('div', { class: 'st-fmt-n', role: 'status', hidden: true }));
   turn(now); if (fresh) { app().append(b); app().classList.add('fmt'); b.onkeydown = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }; if (!calm()) b.animate([{ opacity: 0, transform: wide() ? 'translateX(-14px)' : 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' }); head.focus({ preventScroll: true }); }
   sync(); sit(); emit('fmt:at', r); if (tab && wide()) b.querySelector(`[data-t="${now}"]`)?.scrollIntoView({ block: 'nearest' });
 }

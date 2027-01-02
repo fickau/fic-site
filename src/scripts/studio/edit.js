@@ -384,7 +384,7 @@ function watch() { for (const b of S.batches ?? []) { const old = states.get(b.i
 export function start() {
   addEventListener('pagehide', () => finish()); on('select', picked); on('deselect', () => { finish(); lineX().replaceChildren(); }); on('leave', () => finish()); on('state', watch); on('state', halt); on('stuck', jammed); on('seo', (p) => (p && p !== S.page ? go(p).then(seo) : seo()));
   addButton('bar', { id: 'undo', label: 'رجّعه', order: 10, icon: 'undo', when: (r) => editable(r) && (!isImg(r) || hasBack(r)), off: (r) => !hasBack(r), run: (r) => { if (!r.item) return back(r.aid).catch((e) => toast(why(e))); const { start, kept } = ed ?? {}; finish(true); if (kept !== undefined) writeNew(r, start); reselect(); } });
-  addButton('bar', { id: 'swap', label: 'بدّلها', order: 11, when: (r) => isImg(r) && editable(r), run: (r) => (r.item ? swapNew(r) : swap(r)) });
+  addButton('bar', { id: 'swap', label: 'بدّلها', order: 9.5, when: (r) => isImg(r) && editable(r), run: (r) => (r.item ? swapNew(r) : swap(r)) });
   addButton('bar', { id: 'clip', label: (r) => (swapped(r)?.now.clip ? 'شيل المقطع' : 'رجّع المقطع'), order: 12, when: (r) => !!swapped(r) && editable(r), run: keepClip });
   addButton('bar', { id: 'newpic', label: 'حط صورة', order: 14, when: (r) => { const e = r.item && r.t !== 'image' && r.mine && !S.frozen && newOf(r), f = e?.t === 'item' && S.map.pages[r.page]?.blocks.find((b) => b.k === r.block)?.add?.find((x) => x.type === 'image'); return !!f && !e.now?.add?.[f.k]; }, run: swapNew });
   addButton('bar', { id: 'pos', label: 'حرّكها', order: 11.5, when: (r) => isImg(r) && !r.item && editable(r) && covers(r.el), run: move });
