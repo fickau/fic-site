@@ -234,6 +234,7 @@
     var thTick = false, thLast = '';
     var tFill = function () {
       thTick = false;
+      if (thread.closest('[data-m]')) return;
       var r = thread.getBoundingClientRect();
       var p = Math.min(1, Math.max(0, (window.innerHeight * 0.65 - r.top) / r.height));
       var pc = (Math.round(p * 200) / 2) + '%'; if (pc !== thLast) { thLast = pc; thread.style.setProperty('--lx-thread', pc); }
@@ -270,7 +271,7 @@
       if (Math.abs(d) < 0.002) cur = want; else { cur += d * 0.14; raf = requestAnimationFrame(tick); }
       paint();
     };
-    var go = function () { want = target(); if (reduce) want = Math.round(want); if (reduce) { cur = want; paint(); } else if (!raf) raf = requestAnimationFrame(tick); };
+    var go = function () { if (saga.hasAttribute('data-m')) return; want = target(); if (reduce) want = Math.round(want); if (reduce) { cur = want; paint(); } else if (!raf) raf = requestAnimationFrame(tick); };
     var again = function () { measure(); go(); };
     measure(); cur = want = reduce ? Math.round(target()) : target(); paint();
     window.addEventListener('scroll', go, { passive: true }); window.addEventListener('resize', again); window.addEventListener('load', again);

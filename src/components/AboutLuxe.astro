@@ -11,6 +11,7 @@ import JumpLuxe from './JumpLuxe.astro';
 import Photos from './Photos.astro';
 import TeamCrowd from './TeamCrowd.astro';
 import StoryScene from './StoryScene.astro';
+import StoryFive from './StoryFive.astro';
 import ValueArt from './ValueArt.astro';
 const path = Astro.url.pathname;
 const a = (await getEntry('about', 'index'))!.data;
@@ -48,6 +49,8 @@ const id = [
       const photos = Object.fromEntries((a.storyPhotos ?? []).map((x) => [body.findIndex((t) => t.includes(x.find)), asset(x.photo, path)]));
       const mark = (t: string) => markText(t, a.storyMarks);
       const q = (first ?? '').split(/[:：]\s*/);
+      // صورة الشخص جنب فقرته في الأشكال الخمسة (StoryFive.astro)، ومخفية في الشكل الحالي لأنها في المشهد
+      const face = (i: number) => (photos[i] ? `<img class="f5-pt" src="${photos[i]}" alt="" width="800" height="1000" loading="lazy" />` : '');
       // جنب القصة مشهد مرسوم يحكي نفس القصة بلغة المال، ويمشي مع النزول من أول فقرة لآخرها (ملاحظة حازم وعبدالرحمن، 31 ديسمبر). StoryScene.astro وsrc/scripts/luxe.js
       return (
         <div class="lx-saga">
@@ -64,7 +67,7 @@ const id = [
                 {body.map((t, i) => (
                   <li data-lx-rv data-lx-step>
                     {labels[i] && <span class="ch">{labels[i]}</span>}
-                    <p set:html={mark(t)} />
+                    <p set:html={face(i) + mark(t)} />
                   </li>
                 ))}
               </ol>
@@ -78,6 +81,7 @@ const id = [
               <a class="lx-more" href={page('story', path)}>معنى شعارنا ومؤسسو النادي</a>
             </div>
           )}
+          <StoryFive />
         </div>
       );
     })() : (
