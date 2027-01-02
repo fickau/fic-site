@@ -3,7 +3,7 @@ import { S, h, sheet, toast, attach, loaded, track, urlOf, nameOf, myLink, pick,
 
 export const SIZE = { phone: ['جوال', 390, 844], pad: ['آيباد', 820, 1180], lap: ['لابتوب', 1440, 900] };
 const shade = (doc, dark) => { doc.documentElement.classList.toggle('dm', dark); doc.defaultView.dispatchEvent(new Event('lx:mode')); };
-async function fill(frame, page, dark) { frame.src = urlOf(page); const doc = await loaded(frame, null), L = attach(doc, page); if (dark !== undefined) shade(doc, dark); return L; }
+async function fill(frame, page, dark) { frame.src = urlOf(page); const doc = await loaded(frame, null), L = attach(doc, page, true); if (dark !== undefined) shade(doc, dark); return L; }
 /** يفتح الصفحة مخفية بعرض ثاني، ويعطي fn طبقتها، ثم يشيلها (لقياس مكان الصورة في الجهاز الثاني) */
 export async function peek(page, width, fn) {
   const f = h('iframe', { title: '', 'aria-hidden': 'true', tabindex: '-1' }); f.style.cssText = `position:absolute;left:-9999px;top:0;width:${width}px;height:900px;visibility:hidden`; document.querySelector('.st-app').append(f);

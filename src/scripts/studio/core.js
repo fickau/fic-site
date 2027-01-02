@@ -3,7 +3,7 @@
 import { DEPTS, SYSTEM, deptOfPage, canPage, canFile } from '../../lib/studio-depts.js';
 import { aid as A, norm, parseAid } from '../../lib/studio-aid.js';
 import { MONTHS } from '../../lib/en-key.js';
-import { index as scan, FRAME_CSS, showText, showImage, showPos, showLink, restore } from './page.js';
+import { index as scan, FRAME_CSS, LOOK_CSS, showText, showImage, showPos, showLink, restore } from './page.js';
 
 export const S = {
   me: null, dept: null, page: null, map: null, en: {}, token: null,
@@ -132,8 +132,8 @@ export function loaded(frame, old, ms = 20000) {
   }; look(); });
 }
 /** طبقة على مستند: فهرس أماكنه، والمسودات والمنشور مرسومة فوقه. يستعملها الإطار الرئيسي وإطارات «الأجهزة» */
-export function attach(doc, page) {
-  const style = doc.createElement('style'); style.dataset.st = ''; style.textContent = FRAME_CSS + extraCss; doc.head.append(style);
+export function attach(doc, page, look) {
+  const style = doc.createElement('style'); style.dataset.st = ''; style.textContent = look ? LOOK_CSS : FRAME_CSS + extraCss; doc.head.append(style);
   const L = { doc, page, win: doc.defaultView, idx: scan(doc, page, S.map), painted: new Set(), tmp: new Map() };
   paintAll(L); return L;
 }
@@ -471,6 +471,7 @@ export async function start(mods = []) {
   S.token = keep.get('k');
   $('[data-do="more"]').onclick = more;
   const v = window.visualViewport; v?.addEventListener('resize', sit); v?.addEventListener('scroll', sit); addEventListener('resize', () => { sit(); place(); });
+  new ResizeObserver(([e]) => $('.st-app').style.setProperty('--lh', Math.round(e.target.offsetHeight) + 'px')).observe($('.st-line')); // التنبيه يطلع فوق السطر مهما طال
   addEventListener('online', push); addEventListener('offline', () => saved('محفوظ في جهازك', 'wait'));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.me) { if (ws?.readyState !== 1) wire(); refresh().catch(() => {}); } });
   addEventListener('hashchange', () => { const n = new URLSearchParams(location.hash.slice(1)).get('k'); if (n) location.reload(); });
