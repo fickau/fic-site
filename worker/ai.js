@@ -1,6 +1,7 @@
 // الـAI داخل صفحة الشغل (POST /api/studio/ai): Workers AI المجاني، بلا مفتاح وبلا خدمة خارجية. الكلام اللي يروح له في src/lib/studio-ai.js.
 // المجاني 10,000 وحدة باليوم للحساب كله، ويتصفّر 00:00 UTC (3 الفجر في جدة). نوقف قبله، فما يندفع ريال.
 import { readReply } from '../src/scripts/studio/parts.js';
+import { wordCount, gapsIn } from '../src/lib/studio-ai.js';
 
 // اختير بالتجربة على المعاينة (2 يناير 2027): يسأل لما تنقصه معلومة، ويتجاهل أمر مزروع في الصفحة، وحوالي 8 وحدات للطلب
 export const MODEL = '@cf/google/gemma-4-26b-a4b-it';
@@ -60,7 +61,7 @@ export function readAi(raw, parts, task, known) {
     edits = edits.flatMap((e) => {
       const p = parts.find((x) => x.n === e.n); if (p.text.includes('\n') && !p.text.includes(' / ')) for (const k of ['now', 'en']) if (e[k]) e[k] = e[k].replace(/ ?\/ /g, '\n');
       if (e.en) e.en = e.en.replace(/^\((?:title|heading|text|button|link|question|item)\)\s*/i, ''); // يترجم اسم الجزء ويحطه قبل الكلام
-      const v = strange(`${e.now} ${e.en ?? ''}`), why = task !== 'ask' && v.length ? 'number' : task === 'fix' && kept(p.text, e.now) < 0.6 ? 'much' : task === 'short' && e.now.length >= p.text.length ? 'long' : task === 'en' && !e.en ? 'same' : null;
+      const v = strange(`${e.now} ${e.en ?? ''}`), why = task !== 'ask' && v.length ? 'number' : task === 'fix' && kept(p.text, e.now) < 0.6 ? 'much' : task === 'short' && wordCount(e.now) >= wordCount(p.text) ? 'long' : task === 'en' && !e.en ? 'same' : null;
       if (why) { left.push({ n: e.n, why, ...(why === 'number' && { v }) }); return []; }
       return [{ ...e, ...(v.length && { doubt: v }) }];
     });
@@ -68,4 +69,28 @@ export function readAi(raw, parts, task, known) {
     if (out.ask) { edits = []; order = null; add = []; } // ناقصته معلومة: السؤال قبل أي كتابة
   }
   return bareOf({ edits, order, add, left, ...out });
+}
+
+const twin = (a, b) => list(a).join(' ') === list(b).join(' ');
+/** وش ما نفّذه: أجزاء ما قصّرها، أو رجّع نفس الكلام وهو طلب تغيير. فاضي = نفّذ */
+export function missed(out, parts, task, goal, english) {
+  if (out.ask || !['ask', 'short'].includes(task)) return []; const at = (n) => out.edits.find((e) => e.n === n), was = (n) => parts.find((p) => p.n === n).text;
+  if (goal) return Object.keys(goal).filter((n) => { const e = at(n); return !e || twin(e.now, was(n)) || wordCount(e.now) > goal[n].max; });
+  return !english && !out.order && !out.add.length && (out.edits.length ? out.edits.every((e) => twin(e.now, was(e.n))) : out.left.some((x) => x.why === 'same')) ? ['*'] : [];
+}
+/** يجمع المحاولتين: الأقصر من كل جزء مطلوب. واللي بقي نفس الكلام ما يطلع للعضو أبدًا، ومعه السبب: long ما قدر يقصّرها، same رجّع نفس الكلام */
+export function settle(one, two, parts, goal, english) {
+  const out = { ...(two ?? one), left: [...(two ?? one).left] }, was = (n) => parts.find((p) => p.n === n).text, drop = (n, why) => { out.left = [...out.left.filter((x) => x.n !== n), { n, why }]; };
+  if (two?.ask) return out; let edits = [...out.edits];
+  for (const n of Object.keys(goal ?? {})) {
+    const best = [one, two].flatMap((r) => r?.edits.filter((e) => e.n === n) ?? []).filter((e) => !twin(e.now, was(n))).sort((a, b) => wordCount(a.now) - wordCount(b.now))[0]; edits = edits.filter((e) => e.n !== n);
+    if (best && wordCount(best.now) <= Math.max(goal[n].max + 2, Math.floor(goal[n].was * 0.75))) { edits.push(best); out.left = out.left.filter((x) => x.n !== n); } else drop(n, 'long');
+  }
+  if (!english) edits = edits.filter((e) => !twin(e.now, was(e.n)) || (drop(e.n, 'same'), false));
+  return { ...out, edits: edits.sort((a, b) => a.n - b.n) };
+}
+/** [عدد] وأخواتها: ما اخترع، بس العضو لازم يكمّلها */
+export function gaps(out, parts) {
+  const notes = [], mark = (x, was, n) => { const g = gapsIn([x.now, x.title, x.body, x.items], was); if (!g.length) return x; notes.push({ n, text: `ناقصها ${g.join(' و')}. كمّلها أنت قبل ما تنشر.` }); return { ...x, gaps: g }; };
+  const edits = out.edits.map((e) => mark(e, parts.find((p) => p.n === e.n).text, e.n)), add = out.add.map((a) => mark(a, '', null)); return { ...out, edits, add, notes: [...notes, ...out.notes] };
 }

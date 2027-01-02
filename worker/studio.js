@@ -9,8 +9,8 @@
 import { DurableObject } from 'cloudflare:workers';
 import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/studio-depts.js';
 import { norm, words as letters, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
-import { aiMessages, TASKS } from '../src/lib/studio-ai.js';
-import { LIMITS, units, guess, room, run, spent, readAi } from './ai.js';
+import { aiMessages, againMessages, brevity, goals, gapsIn, TASKS } from '../src/lib/studio-ai.js';
+import { LIMITS, units, guess, room, run, spent, readAi, missed, settle, gaps } from './ai.js';
 
 const REPO = 'fickau/fic-site';
 const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./#[\]-]{1,140}$/;
@@ -302,12 +302,14 @@ export class Studio extends DurableObject {
   // ——— النشر ———
   rule(dept) { return this.meta('rule:' + dept) === 'lead' ? 'lead' : 'direct'; }
   /** POST publish {page?|ids?, consent?} → {ok, batches:[{id,page,n,state}]}. بلا الاثنين ينشر كل مسوداته. consent لازم لو فيها صور */
-  $publish(me, { page, ids, consent }) {
+  $publish(me, { page, ids, consent, gaps: known }) {
     const list = this.all("SELECT * FROM edits WHERE by=? AND state='draft' ORDER BY at, rowid", me.id).filter((r) => (Array.isArray(ids) ? ids.includes(r.id) : !page || r.page === page)).map((r) => ({ ...r, loc: J(r.loc), was: J(r.was), now: J(r.now) }));
     for (const e of list) if (!this.reach(me.dept, e.aid) || !this.sees(me.dept, e.page)) no(403, 'perm', { id: e.id });
     const shut = list.map((e) => { const l = this.locked(me, e); return l && { id: e.id, aid: e.aid, lock: l.aid, by: l.by, at: l.at }; }).filter(Boolean); if (shut.length) no(423, 'locked', { ...shut[0], items: shut });
     const items = list.map((e) => this.clash(e, me.id)).filter(Boolean); if (items.length) no(409, 'conflict', { ...items[0], items });
     if (consent !== true && list.some((e) => pics(S(e.now)).length)) bad('consent');
+    // [عدد] وأخواتها ما تنزل بالغلط: لازم يقول إنه شافها (gaps:true)
+    const holes = known === true ? [] : list.map((e) => ({ id: e.id, aid: e.aid, gaps: gapsIn([e.now, J(e.en)], e.was) })).filter((x) => x.gaps.length); if (holes.length) bad('gaps', 'gaps', { items: holes });
     return { ok: true, batches: this.ctx.storage.transactionSync(() => [...new Set(list.map((e) => e.page))].map((p) => this.push(me, p, list.filter((e) => e.page === p)))) };
   }
   /** دفعة جديدة من تعديلات محفوظة: تنتظر القائد، أو تدخل الدور على طول */
@@ -537,24 +539,33 @@ export class Studio extends DurableObject {
     const size = parts.reduce((n, p) => n + p.text.length, 0); if (size > LIMITS.chars) bad('parts', 'long', { max: LIMITS.chars, n: size }); if (!parts.some((p) => b.task === 'check' || !p.lock)) bad('parts', 'empty');
     const ask = b.task === 'ask' ? words(b.ask, LIMITS.ask, 'ask', true) || bad('ask', 'empty') : '', here = parts.find((p) => p.n === String(b.here ?? '') && !p.lock)?.n, sections = (Array.isArray(b.sections) ? b.sections.slice(0, 30) : []).map((x) => words(x, 120, 'sections'));
     const title = b.page === '*' ? 'القائمة وآخر الصفحة' : info?.title ?? b.page, q = this.one('SELECT q FROM pages WHERE page=?', b.page)?.q ?? '';
-    const msgs = aiMessages({ task: b.task, page: title, q, parts, here, ask, sections }), max = room(b.task, parts), held = units(guess(msgs.map((m) => m.content).join('')), max);
+    // طلب اختصار: له حد بالكلمات لكل جزء، وما نقبل نفس الكلام
+    const kind = b.task === 'short' ? 'line' : b.task === 'ask' ? brevity(ask) : null, want = kind ? goals(kind, parts, here) : {}, goal = Object.keys(want).length ? want : null, english = b.task === 'en' || /[اإ]نجليزي|english|ترجم/i.test(ask);
+    if (b.task === 'short' && !goal) return { ok: true, task: b.task, edits: [], order: null, add: [], left: [], ask: null, notes: [], none: true, today: null }; // كلها قصيرة: ما يحتاج نسأله
+    const msgs = aiMessages({ task: b.task, page: title, q, parts, here, ask, sections, goal }), max = room(b.task, parts), size1 = (m) => guess(m.map((x) => x.content).join('')), held = units(size1(msgs), max), cap = this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day;
     if (this.busy.has(me.id)) no(429, 'ai-busy'); this.busy.add(me.id);
     try {
       // نحجز أعلى تكلفة ممكنة قبل الطلب، وبعده نرجّع الزايد. فلو طلبوا كلهم سوا ما يتعدون الحد
-      const box = this.env.STUDIO.get(this.env.STUDIO.idFromName('ai')), got = await box.spend(me.id, held, this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day), full = (why) => no(429, 'ai-full', { why, at: iso(Math.ceil((Date.now() + 1) / DAY) * DAY) }); if (got.full) full(got.full);
+      const box = this.env.STUDIO.get(this.env.STUDIO.idFromName('ai')), got = await box.spend(me.id, held, cap), full = (why) => no(429, 'ai-full', { why, at: iso(Math.ceil((Date.now() + 1) / DAY) * DAY) }); if (got.full) full(got.full);
       let r; try { r = await run(ai, msgs, max); } catch (e) {
         if (spent(e)) { await box.refund(got.day, me.id, 0, -1); await box.drain(got.day); full('day'); }
         console.error('studio ai', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(got.day, me.id, -held, -1); no(502, 'ai-down'); // المهلة ممكن انحسبت علينا، فحجزها يبقى
       }
       await box.refund(got.day, me.id, units(r.tin, r.tout) - held, 0);
-      return { ok: true, task: b.task, ...readAi(tidy(r.text, true), parts, b.task, [ask, q, title, ...sections]), today: got.left };
+      const read1 = (x) => readAi(tidy(x.text, true), parts, b.task, [ask, q, title, ...sections]); let out = read1(r), two = null;
+      if (missed(out, parts, b.task, goal, english).length) { // مرة ثانية وحدة بكلام أقوى. وحداتها من رصيد اليوم، وما تنحسب طلب ثاني على العضو. لو ما كفى الرصيد أو تعطّل نكمّل بالأول
+        const more = againMessages(msgs, r.text || '[ما لقيت]', goal), held2 = units(size1(more), max), ok = await box.spend(me.id, held2, cap, 0);
+        if (!ok.full) try { const r2 = await run(ai, more, max); await box.refund(ok.day, me.id, units(r2.tin, r2.tout) - held2, 0); two = read1(r2); } catch (e) { console.error('studio ai 2', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(ok.day, me.id, -held2, 0); }
+      }
+      if (['ask', 'short'].includes(b.task)) out = settle(out, two, parts, goal, english);
+      return { ok: true, task: b.task, ...(b.task === 'check' ? out : gaps(out, parts)), today: got.left };
     } finally { this.busy.delete(me.id); }
   }
   // العدّاد: نسخة وحدة (ai) للفريق والتجربة سوا، ليوم UTC الحالي بس. فيها أرقام الأعضاء بلا أسماء
-  async spend(who, cost, cap) {
+  async spend(who, cost, cap, count = 1) {
     const day = iso().slice(0, 10); this.sql.exec('DELETE FROM spend WHERE day<?', day); const n = this.one('SELECT n FROM spend WHERE day=? AND who=?', day, who)?.n ?? 0;
-    if (n >= LIMITS.perMember) return { full: 'me' }; if (this.one('SELECT COALESCE(SUM(units),0) u FROM spend WHERE day=?', day).u + cost > cap) return { full: 'day' };
-    this.add(day, who, cost, 1); return { day, left: LIMITS.perMember - n - 1 };
+    if (count && n >= LIMITS.perMember) return { full: 'me' }; if (this.one('SELECT COALESCE(SUM(units),0) u FROM spend WHERE day=?', day).u + cost > cap) return { full: 'day' };
+    this.add(day, who, cost, count); return { day, left: LIMITS.perMember - n - count };
   }
   add(day, who, u, n) { this.sql.exec('INSERT INTO spend (day, who, n, units) VALUES (?,?,MAX(0,?),MAX(0,?)) ON CONFLICT (day, who) DO UPDATE SET n=MAX(0,n+?), units=MAX(0,units+?)', day, who, n, u, n, u); }
   async refund(day, who, u, n) { if (day === iso().slice(0, 10)) this.add(day, who, u, n); }

@@ -1,4 +1,5 @@
 // التعديل نفسه: يضغط الكلام ويكتب فوقه، والرابط، والتاريخ والمكان، والإنجليزي، والصورة ومكانها، والمايك، ورجّعه، ودوّر وبدّل، وانشر.
+import { gapsIn } from '../../lib/studio-ai.js';
 import { S, api, on, emit, has, h, icon, sheet, toast, addButton, redraw, draft, undraft, go, show, select, deselect, selected, resolve, press, pageOf, nameOf, allMine, pageDoc, mineAid, ownerOf, draftOf, liveOf, lockOf, mineDrafts, valueFor, settled, refresh, paint, paintAll, keep, why, frame, currentLayer, place, linkAid, atOf, parseAid, cut, closeSheet, reveal, shutLock, sawLock, firstId, newSet, redraft, edits, reselect, few } from './core.js';
 import { enKey, enFill } from '../../lib/en-key.js';
 import { peek } from './devices.js';
@@ -355,7 +356,9 @@ function noPics(ds) {
 }
 async function publish(s, page) {
   const mine = () => mineDrafts(true).filter((d) => (!page || d.page === page) && !d.stuck && !shutLock(d)), safe = async () => (await settled()) || (toast('باقي ما انحفظ كله. تأكد من النت وجرّب مرة ثانية.'), false); if (!(await safe())) return false;
-  let ds = mine(), pics = ds.filter(hasPic), j; const shown = mineDrafts().filter((d) => pics.includes(d));
+  let ds = mine(), j; const holes = ds.map((d) => [d, gapsIn([d.now, d.en], d.was)]).filter(([, g]) => g.length); // [عدد] كتبها الـAI مكان معلومة ما يعرفها
+  if (holes.length) { const at1 = await ask(s, [h('p', { text: 'فيه كلام ناقص بين قوسين، وبيشوفه الزوار كذا:' }), h('ul', {}, holes.map(([d, g]) => h('li', { text: `${g.join(' و')} في «${cut(tell(d).now, 50)}»` })))], [['أكمّلها أول', 'go', true], ['انشرها كذا', 'on']]); if (at1 === 'go') { s.close(); visit(holes[0][0]); return true; } }
+  let pics = ds.filter(hasPic); const shown = mineDrafts().filter((d) => pics.includes(d));
   if (pics.length && !agreed) {
     if (await ask(s, h('p', { text: 'اللي في الصور موافقين تنزل في الموقع؟' }), [['إيه', true, true], ['لا', false]])) agreed = true;
     else {
@@ -364,7 +367,7 @@ async function publish(s, page) {
       if (!go1) return true; noPics(ds); if (!(await safe())) return false; ds = mine(); pics = []; if (!ds.length) { toast('انشالت، وما باقي شي تنشره.'); return true; }
     }
   }
-  try { j = await api('publish', { ids: ds.map((d) => d.id), ...(ds.some((d) => imgs(d.now).length) && { consent: true }) }); } catch (e) { const d = e.status === 409 && S.drafts.find((x) => x.id === e.id); if (d) { s.close(); conflictOf(d, e); return true; }
+  try { j = await api('publish', { ids: ds.map((d) => d.id), ...(ds.some((d) => imgs(d.now).length) && { consent: true }), ...(holes.length && { gaps: true }) }); } catch (e) { const d = e.status === 409 && S.drafts.find((x) => x.id === e.id); if (d) { s.close(); conflictOf(d, e); return true; }
     if (e.status === 423 && e.items?.length) { e.items.forEach((x) => sawLock(x.id, x)); if (mine().length) return publish(s, page); s.close(); publishSheet(); return true; } throw e; } // المقفول يبقى مسودة عنده، والباقي ينزل
   agreed = false; await refresh(); emit('published', j); const st = j.batches?.[0]?.state, shut = mineDrafts().filter((d) => shutLock(d) && (!page || d.page === page)), left = mineDrafts().filter((d) => !shutLock(d)).length, t1 = shut[0] && tell(shut[0]).now;
   toast((st === 'wait' ? 'وصلت لقائدك. إذا اعتمدها تنزل لحالها.' : S.demo ? 'نزل في نسخة التجربة.' : !S.canPublish ? 'انحفظت. تنزل لحالها أول ما يرجع النشر.' : 'وصل. يبان للزوار خلال 10 دقايق.') + (left ? ` وباقي ${word(left)}.` : '') + (!shut.length ? '' : shut.length === 1 ? ` وباقي عندك ${shut[0].t === 'text' ? `«${cut(t1, 36)}»` : cut(t1, 46)}، لأن مكانه مقفول.` : ` وباقي عندك ${word(shut.length)} أماكنها مقفولة.`), shut.length ? { label: 'شوفها', run: () => (shut.length === 1 ? stuckSheet(shut) : publishSheet()) } : {});

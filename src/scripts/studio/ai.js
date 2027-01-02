@@ -189,7 +189,7 @@ function busy1(v, c) { if (!talk) return; talk.busy = v; ask.classList.toggle('b
 const mine1 = (r) => h('button', { type: 'button', class: 'st-alt', onclick: () => aiSheet(r) }, 'انسخها للذكاء حقك');
 function spent(w) { const r = talk.r; quiet.replaceChildren(w === 'me' ? 'خلصت طلباتك من الـAI اليوم، وترجع بكرة. ' : 'خلص رصيد الـAI اليوم، ويرجع بكرة. ', r.item ? '' : mine1(r)); ask.classList.add('full'); }
 const NONE = { fix: 'ما لقيت غلط إملائي. هذا اللي أقدر أشوفه، واقراها أنت مرة.', short: 'ما لقيت شي ينختصر.', ask: 'ما ضبطت. قلها بطريقة ثانية.' };
-const LEFT = { number: 'الـAI زاد رقم ما كتبته أنت، فما أخذته. جرّب مرة ثانية.', much: 'غيّر كلامك أكثر من الإملاء، فما أخذته. جرّب مرة ثانية.', long: 'ما قدر يختصرها أكثر.', lock: 'هذا قلت «لا تلمسه»، فخليته.' }; // اللي الخادم ما أخذه
+const LEFT = { number: 'الـAI زاد رقم ما كتبته أنت، فما أخذته. جرّب مرة ثانية.', much: 'غيّر كلامك أكثر من الإملاء، فما أخذته. جرّب مرة ثانية.', long: 'ما قدرت أقصّرها أكثر بلا ما يضيع معناها. قل لي وش أهم شي فيها، وأكتبها لك من جديد.', same: 'رجّع لي نفس الكلام، فما غيّرت شي. قلها بطريقة ثانية.', lock: 'هذا قلت «لا تلمسه»، فخليته.' }; // اللي الخادم ما أخذه
 async function run(task, text, back) {
   const t = talk; if (!t || t.busy) return; stopHear(); const r = selected() ?? t.r, c = partsFor(r), now = back ?? (t.said ? `${t.said}\nجوابي: ${text}` : text ?? ''), from = S.page; quiet.replaceChildren(); busy1(true);
   const body = { page: c.page, task, parts: c.parts.map(({ n, label, text: x, lock }) => ({ n, label, text: x, lock: !!lock })), ...(c.here && r.t !== 'block' && { here: c.here }), ...(task === 'ask' && { ask: now.slice(-590), sections: c.sections.map((s) => s.label) }) };
