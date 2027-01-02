@@ -105,7 +105,7 @@ export async function apply(batch, imgDir) {
       في صور الألبوم يبقى '' مو محذوف، لأن Photos.astro ياخذ مقطع اللقاء لو الخانة مو موجودة */
   const reel = (f, now, keep) => {
     const m = f.match(/^(events|photos)\/([\w-]+)\.yaml$/), cur = content[f].clip; if (!m) return;
-    if (typeof now === 'string' && now.startsWith(`images/${m[1]}/${m[2]}/`)) { const old = [`images/${m[1]}/${m[2]}/clip.mp4`, `images/events/${m[2]}/clip.mp4`].find((p) => existsSync(join('public', p))); if (old && !cur) save(f, setValue(src(f), ['clip'], old)); return; }
+    if (typeof now === 'string' && now.startsWith(`images/${m[1]}/${m[2]}/`)) { const old = [`images/${m[1]}/${m[2]}/clip.mp4`, `images/events/${m[2]}/clip.mp4`].find((p) => existsSync(join('public', p))); if (old && !cur) { const t = src(f), l = /^clip: ""$/m; save(f, l.test(t) ? t.replace(l, `clip: ${old}`) : setValue(t, ['clip'], old)); } return; }
     if (cur && !keep) save(f, m[1] === 'photos' ? setValue(src(f), ['clip'], '') : dropValue(src(f), ['clip']));
   };
   /** خانة في ملف محتوى */
