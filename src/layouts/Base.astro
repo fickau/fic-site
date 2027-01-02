@@ -54,6 +54,8 @@ const T = { aff: 'جامعة الملك عبدالعزيز، عمادة شؤون
 // الفاتح والداكن: زر في الرأس وزر في القائمة (luxe.css وluxe-ideas.js). الفاتح هو تصميم ربى الأصلي، والداكن نفس المشاهد بألوان داكنة.
 // قائمة «فخم» مختصرة بطلب ربى: الفريق داخل «من نحن»، والأخبار مع الفعاليات، و«المعرفة» اسمها «الأبحاث». نفس القائمة في التذييل.
 // «مجلس الخبراء» و«شبكة الخريجين» تحت «الفريق» (عبدالرحمن، 31 ديسمبر)، ولمن يتابع الصفحتين أن يشيلهما.
+// محتوى القسمين بالعربي، فالقائمة الإنجليزية تقولها قبل الضغط: Research (Arabic) (حازم، 31 ديسمبر). الخانة فاضية في العربية، ونصها يضيفه make-en من data-en
+const inArabic = (t: string) => t === 'knowledge' || t === 'newsletter';
 const luxeNav: { t: string; l: string; sub?: { t: string; l: string }[] }[] = [
   { t: '', l: 'الرئيسية' },
   { t: 'about', l: 'من نحن', sub: [{ t: 'team', l: 'الفريق' }, { t: 'experts', l: 'مجلس الخبراء' }, { t: 'alumni', l: 'شبكة الخريجين' }] },
@@ -158,7 +160,7 @@ const fontCss = `
             <ul>
               {luxeNav.map((n) => (
                 <li class:list={[n.sub && n.sub.length > 0 && 'has']}>
-                  <a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}>{n.l}</a>
+                  <a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}>{n.l}{inArabic(n.t) && <small class="in-ar" data-en=" (Arabic)"></small>}</a>
                   {n.sub && n.sub.length > 0 && <ul class="dd">{n.sub.map((x) => <li><a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a></li>)}</ul>}
                 </li>
               ))}
@@ -179,7 +181,7 @@ const fontCss = `
           <button class="srch-m" type="button" aria-haspopup="dialog" data-srch-open hidden><Icon name="search" /><span>{T.search}</span></button>
           <nav aria-label={T.navLabel}>
             <ol>
-              {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
+              {luxeNav.map((n, i) => <li style={`--i:${i}`}><a href={page(n.t, path)} aria-current={(n.t === '' ? isCurrent('', path) : inGroup(n, path)) ? 'page' : undefined}><span class="lx-n">{String(i + 1).padStart(2, '0')}</span><span class="lx-t">{n.l}{inArabic(n.t) && <small class="in-ar" data-en=" (Arabic)"></small>}</span></a>{n.sub && n.sub.length > 0 && <span class="lx-sub">{n.sub.map((x) => <a href={page(x.t, path)} aria-current={isCurrent(x.t, path) ? 'page' : undefined}>{x.l}</a>)}</span>}</li>)}
             </ol>
           </nav>
           <div class="lx-nav-foot">

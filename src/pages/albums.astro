@@ -16,8 +16,8 @@ const past = (await loadEvents()).filter((e) => +e.date < t)
   // التي لها صور أولًا، ثم الأحدث
   .sort((a, b) => Number(count(b) > 0) - Number(count(a) > 0) || +b.date - +a.date);
 ---
-<Base title="الألبومات" description="صور فعاليات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز. اختر فعالية لتفتح صورها.">
-  <PageHead text="الألبومات" stretched="الألبومات" lead="صور فعاليات النادي. اختر فعالية لتفتح صورها." />
+<Base title="الألبومات" description="صور فعاليات نادي التمويل والاستثمار بجامعة الملك عبدالعزيز، ألبوم لكل فعالية.">
+  <PageHead text="الألبومات" stretched="الألبومات" lead="صور فعاليات النادي، ألبوم لكل فعالية." />
   <section class="band">
     <div class="wrap">
       <div class="albs pk-albs">
