@@ -10,7 +10,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/studio-depts.js';
 import { norm, words as letters, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
 import { aiMessages, againMessages, brevity, goals, gapsIn, TASKS } from '../src/lib/studio-ai.js';
-import { LIMITS, units, guess, room, run, spent, readAi, missed, settle, gaps } from './ai.js';
+import { intent, target, button, wantsEnglish, dayOf } from '../src/lib/studio-intent.js';
+import { LIMITS, units, guess, room, run, spent, readAi, missed, settle, gaps, lacks } from './ai.js';
 
 const REPO = 'fickau/fic-site';
 const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./#[\]-]{1,140}$/;
@@ -531,18 +532,37 @@ export class Studio extends DurableObject {
   // ——— الـAI داخل الصفحة ———
   /** STUDIO_AI_API: ذكاء وهمي للاختبار المحلي بس (الحقيقي ما يشتغل بلا حساب)، وoff كأنه مو موجود */
   get brain() { const u = this.env.STUDIO_DEMO === '1' && this.env.STUDIO_AI_API; return !u ? this.env.AI ?? null : u === 'off' ? null : { run: async (model, b) => { const r = await fetch(u, { method: 'POST', body: S({ model, ...b }) }); if (!r.ok) throw new Error(await r.text()); return r.json(); } }; }
-  /** POST ai {page, task:'ask'|'fix'|'short'|'en'|'check', ask?, parts:[{n,label,text,lock}], here?, sections?} → {edits, order, add, left, ask, notes, none, today}. ما يحفظ شي: اللي ياخذه العضو يمر على draft مثل أي تعديل */
+  /** خانات البطاقات اللي في الشريحة بقيمتها الحين: التاريخ والضيف يطلعون منها، مو من كلام الصفحة. now: اللي غيّره وما انتشر {aid: القيمة} */
+  factsOf(me, x) {
+    const files = (Array.isArray(x?.files) ? x.files.slice(0, 12) : []).filter((f) => typeof f === 'string' && this.map?.fields?.[f]?.length && this.reach(me.dept, `y:${f}#${this.map.fields[f][0].path}`)), now = x?.now && typeof x.now === 'object' ? x.now : {};
+    return [...new Set(files)].map((file) => ({ file, fields: this.map.fields[file].filter((f) => f.type !== 'image').map((f) => { const aid = `y:${file}#${f.path}`, v = now[aid]; return { aid, path: f.path, label: f.label, type: f.type, v: typeof v === 'string' ? tidy(v, true).slice(0, 4000) : typeof v === 'boolean' ? v : f.value }; }) }));
+  }
+  /** «وش ناقصها؟» من البيانات، بلا ذكاء: المطلوب من الصفحة، وأسئلتها اللي بلا جواب، وخانات بطاقاتها، وإنجليزيها */
+  lacking(me, page, parts, files, label) {
+    const info = this.map?.pages?.[page], done = new Set(this.all('SELECT id FROM asks WHERE page=?', page).map((x) => x.id)), aids = new Set(files.flatMap((f) => f.fields.map((x) => x.aid))), texts = parts.map((p) => norm(p.text));
+    return lacks({ parts, files, label, today: iso().slice(0, 10), noEn: new Set(info?.en === false ? [] : [...(info?.noEn ?? []), ...(info?.oldEn ?? [])].map(norm)), needs: this.all('SELECT t FROM needs WHERE page=? AND doneAt IS NULL ORDER BY i', page).map((x) => x.t),
+      asks: this.all('SELECT id, data FROM questions WHERE page=?', page).filter((x) => !done.has(x.id)).map((x) => J(x.data)).filter((x) => (x.find ? texts.some((t) => t.includes(norm(x.find))) : aids.has(x.aid))) });
+  }
+  /**
+   * POST ai {page, task:'ask'|'fix'|'short'|'en'|'check', ask?, parts:[{n,label,text,lock}], here?, sections?, spot?, facts?:{files:[], now:{aid:قيمة}}} → {edits, order, add, facts, go, left, ask, notes, none, today}
+   * ما يحفظ شي: اللي ياخذه العضو يمر على draft مثل أي تعديل. اللي ينفهم بلا ذكاء (studio-intent.js) يرجع قبل الرصيد، وtoday فيه null.
+   */
   async $ai(me, b) {
-    const ai = this.brain; if (!ai) no(503, 'ai-off'); this.need(me, b.page); if (!TASKS.includes(b.task)) bad('task'); if (this.meta('frozen') && b.task !== 'check') no(423, 'frozen');
-    const info = this.map?.pages?.[b.page], bald = new Set(b.task === 'check' ? info?.noEn ?? [] : []), seen = new Set(); if (!Array.isArray(b.parts) || !b.parts.length || b.parts.length > LIMITS.parts) bad('parts', b.parts?.length ? 'many' : 'empty', { max: LIMITS.parts });
-    const parts = b.parts.map((p) => { const n = String(p?.n ?? ''); if (!/^\d{1,3}(\.\d{1,3})?$/.test(n) || seen.has(n)) bad('parts', 'n'); seen.add(n); const text = words(p.text, 4000, 'parts', true), label = words(p.label, 40, 'parts'); return { n, label: bald.has(norm(text)) ? `${label || 'نص'}، بلا إنجليزي` : label, text, lock: !!p.lock }; }).filter((p) => p.text);
+    const ai = this.brain; if (!ai) no(503, 'ai-off'); this.need(me, b.page); if (!TASKS.includes(b.task)) bad('task'); if (this.meta('frozen') && b.task !== 'check') no(423, 'frozen'); if (!this.allow('ai:' + me.id, 30)) no(429, 'slow');
+    const info = this.map?.pages?.[b.page], seen = new Set(); if (!Array.isArray(b.parts) || !b.parts.length || b.parts.length > LIMITS.parts) bad('parts', b.parts?.length ? 'many' : 'empty', { max: LIMITS.parts });
+    const parts = b.parts.map((p) => { const n = String(p?.n ?? ''); if (!/^\d{1,3}(\.\d{1,3})?$/.test(n) || seen.has(n)) bad('parts', 'n'); seen.add(n); return { n, label: words(p.label, 40, 'parts'), text: words(p.text, 4000, 'parts', true), lock: !!p.lock }; }).filter((p) => p.text);
     const size = parts.reduce((n, p) => n + p.text.length, 0); if (size > LIMITS.chars) bad('parts', 'long', { max: LIMITS.chars, n: size }); if (!parts.some((p) => b.task === 'check' || !p.lock)) bad('parts', 'empty');
-    const ask = b.task === 'ask' ? words(b.ask, LIMITS.ask, 'ask', true) || bad('ask', 'empty') : '', here = parts.find((p) => p.n === String(b.here ?? '') && !p.lock)?.n, sections = (Array.isArray(b.sections) ? b.sections.slice(0, 30) : []).map((x) => words(x, 120, 'sections'));
-    const title = b.page === '*' ? 'القائمة وآخر الصفحة' : info?.title ?? b.page, q = this.one('SELECT q FROM pages WHERE page=?', b.page)?.q ?? '';
+    const ask = b.task === 'ask' ? words(b.ask, LIMITS.ask, 'ask', true) || bad('ask', 'empty') : '', task = (ask && button(ask)) || b.task, here = parts.find((p) => p.n === String(b.here ?? '') && !p.lock)?.n, sections = (Array.isArray(b.sections) ? b.sections.slice(0, 30) : []).map((x) => words(x, 120, 'sections')), spot = Number.isInteger(b.spot) && b.spot >= 0 && b.spot <= sections.length ? b.spot : undefined;
+    const files = this.factsOf(me, b.facts), fields = files.flatMap((f) => f.fields), reply = (o) => ({ ok: true, task, edits: [], order: null, add: [], facts: [], left: [], ask: null, notes: [], none: false, today: null, ...o }), tell = (text, o) => reply({ notes: [{ n: null, text }], ...o });
+    if (task === 'check') { const notes = this.lacking(me, b.page, parts, files, sections[spot - 1]); return reply({ notes, none: !notes.length }); }
+    const plan = task === 'ask' ? intent(ask, { parts, facts: fields, sections, spot, here }) : null;
+    if (plan?.say) return tell(plan.say, { go: plan.go }); if (plan?.locked) return reply({ left: plan.locked.map((n) => ({ n, why: 'lock' })) }); if (plan?.literal) return tell('اضغط على الكلام اللي تبيه يتغيّر، ثم قلها مرة ثانية.'); if (plan?.order) return reply({ order: plan.order }); if (plan?.edits) return reply(plan);
+    const title = b.page === '*' ? 'القائمة وآخر الصفحة' : info?.title ?? b.page, q = this.one('SELECT q FROM pages WHERE page=?', b.page)?.q ?? '', english = task === 'en' || (!!ask && wantsEnglish(ask));
+    const one = task === 'ask' ? target(ask, parts.filter((p) => !p.lock), here)?.n ?? null : here ?? null; // ما يغيّر جزء ما طلبه
     // طلب اختصار: له حد بالكلمات لكل جزء، وما نقبل نفس الكلام
-    const kind = b.task === 'short' ? 'line' : b.task === 'ask' ? brevity(ask) : null, want = kind ? goals(kind, parts, here) : {}, goal = Object.keys(want).length ? want : null, english = b.task === 'en' || /[اإ]نجليزي|english|ترجم/i.test(ask);
-    if (b.task === 'short' && !goal) return { ok: true, task: b.task, edits: [], order: null, add: [], left: [], ask: null, notes: [], none: true, today: null }; // كلها قصيرة: ما يحتاج نسأله
-    const msgs = aiMessages({ task: b.task, page: title, q, parts, here, ask, sections, goal }), max = room(b.task, parts), size1 = (m) => guess(m.map((x) => x.content).join('')), held = units(size1(msgs), max), cap = this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day;
+    const kind = task === 'short' ? 'line' : task === 'ask' ? brevity(ask) : null, want = kind ? goals(kind, parts, one) : {}, goal = Object.keys(want).length ? want : null; if (task === 'short' && !goal) return reply({ none: true }); // كلها قصيرة: ما يحتاج نسأله
+    const shown = fields.filter((f) => ['title', 'date', 'endDate', 'time', 'place', 'speaker'].includes(f.path) && f.v && !parts.some((p) => norm(p.text) === norm(f.v))).slice(0, 24).map((f) => `${f.label} ${f.type === 'date' ? dayOf(f.v) : f.v}`);
+    const msgs = aiMessages({ task, page: title, q, parts, here, ask, sections, spot, facts: shown, goal, english, only: one }), max = room(task, parts, english), size1 = (m) => guess(m.map((x) => x.content).join('')), held = units(size1(msgs), max), cap = this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day;
     if (this.busy.has(me.id)) no(429, 'ai-busy'); this.busy.add(me.id);
     try {
       // نحجز أعلى تكلفة ممكنة قبل الطلب، وبعده نرجّع الزايد. فلو طلبوا كلهم سوا ما يتعدون الحد
@@ -552,13 +572,14 @@ export class Studio extends DurableObject {
         console.error('studio ai', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(got.day, me.id, -held, -1); no(502, 'ai-down'); // المهلة ممكن انحسبت علينا، فحجزها يبقى
       }
       await box.refund(got.day, me.id, units(r.tin, r.tout) - held, 0);
-      const read1 = (x) => readAi(tidy(x.text, true), parts, b.task, [ask, q, title, ...sections]); let out = read1(r), two = null;
-      if (missed(out, parts, b.task, goal, english).length) { // مرة ثانية وحدة بكلام أقوى. وحداتها من رصيد اليوم، وما تنحسب طلب ثاني على العضو. لو ما كفى الرصيد أو تعطّل نكمّل بالأول
+      const read1 = (x) => readAi(tidy(x.text, true), parts, task, [ask, q, title, ...sections, ...shown], { english, only: one, sections: sections.length }); let out = read1(r), two = null;
+      if (missed(out, parts, task, goal, english).length) { // مرة ثانية وحدة بكلام أقوى. وحداتها من رصيد اليوم، وما تنحسب طلب ثاني على العضو. لو ما كفى الرصيد أو تعطّل نكمّل بالأول
         const more = againMessages(msgs, r.text || '[ما لقيت]', goal), held2 = units(size1(more), max), ok = await box.spend(me.id, held2, cap, 0);
         if (!ok.full) try { const r2 = await run(ai, more, max); await box.refund(ok.day, me.id, units(r2.tin, r2.tout) - held2, 0); two = read1(r2); } catch (e) { console.error('studio ai 2', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(ok.day, me.id, -held2, 0); }
       }
-      if (['ask', 'short'].includes(b.task)) out = settle(out, two, parts, goal, english);
-      return { ok: true, task: b.task, ...(b.task === 'check' ? out : gaps(out, parts)), today: got.left };
+      if (['ask', 'short'].includes(task)) out = settle(out, two, parts, goal, english); out = gaps(out, parts);
+      if (!out.edits.length && !out.add.length && !out.order && !out.ask && out.left.some((x) => x.why === 'place')) out.notes = [{ n: null, text: 'ما عرفت وين تبيها. اسحب الشريحة لمكانها من الشرائح اللي على الجنب.' }]; if (plan?.also) out.notes = [...out.notes, { n: null, text: plan.also }];
+      return reply({ ...out, today: got.left });
     } finally { this.busy.delete(me.id); }
   }
   // العدّاد: نسخة وحدة (ai) للفريق والتجربة سوا، ليوم UTC الحالي بس. فيها أرقام الأعضاء بلا أسماء

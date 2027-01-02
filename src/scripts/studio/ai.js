@@ -5,7 +5,8 @@ import { DEPTS, canPage } from '../../lib/studio-depts.js';
 import { hash, norm } from '../../lib/studio-aid.js';
 import { unitsIn, copy, btn, kids, count, setMarks, lookAgain, LAST } from './marks.js';
 import { google } from './change.js';
-import { newOf } from './order.js';
+import { newOf, newCard, hasCards, putIn } from './order.js';
+import { openAdd } from './add.js';
 import { readReply, placePrompt, inspirePrompt, googlePrompt, failPrompt, englishPrompt, visitPrompt, fullFile, VISITORS } from './parts.js';
 
 // مواقع وصلت من رئيس النادي والفريق. روابط بس
@@ -33,6 +34,11 @@ const orderNow = (page) => { const all = movable(page).map((b) => b.k), now = ed
 function setOrder(page, want) { const set = new Set(want), was = orderNow(page), it = want.values(); return draft({ aid: `p:${page}`, t: 'move', at: { blocks: true }, page, was, now: was.map((k) => (set.has(k) ? it.next().value : k)) }); }
 const addSection = (page, after, now, id = newId()) => { setTimeout(() => currentLayer()?.doc.querySelector(`[data-add="${id}"]`)?.scrollIntoView({ block: 'center' }), 300); return draft({ id, aid: `b:${page}:${after}`, t: 'add', at: { after }, now, was: null, page, block: after }); };
 function sections(page, block) { const all = movable(page), g = all.find((b) => b.k === block)?.move ?? 1, ks = orderNow(page); return all.filter((b) => b.move === g).sort((x, y) => ks.indexOf(x.k) - ks.indexOf(y.k)).map((b) => ({ k: b.k, label: b.label })); }
+/** خانات البطاقات اللي في الشريحة (التاريخ والضيف): تطلع من بياناتها، فما تجي مع الكلام. لو واقف على بطاقة، خاناتها بس */
+function factsOf(r) {
+  const at = (r.card ?? '').split('#')[0] + '.yaml', all = S.map.fields ?? {}, files = all[at] ? [at] : [...new Set(unitsIn(r.el.closest('[data-sb]') ?? r.el).map((u) => u.aid.match(/^y:([^#]+)#/)?.[1]))].filter((f) => all[f]).slice(0, 12), now = {};
+  for (const f of files) for (const x of all[f]) { const aid = `y:${f}#${x.path}`, v = valueFor(aid, x.value, /^(?:text|long)$/.test(x.type) ? 'text' : 'field'); if (v !== x.value && typeof v !== 'object') now[aid] = v; } return { files, now };
+}
 function placeCtx(r) {
   const parts = around(r), secs = sections(r.page, r.block), block = r.block ?? parts[0]?.block;
   return { kind: 'edit', page: r.page, aid: r.aid, block, here: parts.find((p) => p.aid === r.aid)?.n, place: `قسم «${S.map.pages[r.page]?.blocks?.find((b) => b.k === block)?.label ?? nameOf(r.page)}»`, parts, sections: secs, at: Date.now() };
@@ -107,9 +113,10 @@ export function review(ctx, r, again) {
   const items = r.edits.map((e) => ({ ...ctx.parts.find((p) => p.n === e.n), now: e.now, en: e.en, doubt: e.doubt })), keys = ctx.sections?.map((s) => s.k) ?? [];
   const ord = r.order?.filter((n, i, a) => keys[n - 1] && a.indexOf(n) === i).map((n) => keys[n - 1]);
   if (ord?.length > 1) items.push({ order: [...ord, ...keys.filter((k) => !ord.includes(k))], page: ctx.page, text: 'ترتيب الأقسام' });
+  for (const f of r.facts ?? []) items.push({ fact: f, page: ctx.page, block: ctx.block, text: f.show[0] });
   for (const a of r.add) items.push({ add: a, page: ctx.page, after: ctx.block, text: a.title });
   if (r.left.some((x) => x.why === 'lock')) toast('الرد غيّر شي قلت «لا تلمسه»، فخليته مثل ما هو.');
-  rev = { items, i: 0, took: 0, all: items.length, its: [], again, whole: !!again, notes: (r.notes ?? []).map((x) => ({ ...x, p: ctx.parts.find((p) => p.n === x.n) })) };
+  rev = { items, i: 0, took: 0, all: items.length, its: [], again: again === true ? null : again, whole: !!again, notes: (r.notes ?? []).map((x) => ({ ...x, p: ctx.parts.find((p) => p.n === x.n) })) };
   rev.bar = h('div', { class: 'st-rev', role: 'region', 'aria-label': 'رد الـAI' }); document.querySelector('.st-app').append(rev.bar); document.querySelector('.st-app').classList.add('reviewing'); step2();
 }
 const same = (i) => i.page === S.page;
@@ -126,10 +133,11 @@ async function step2() {
   for (const x of v.items.filter((x) => same(x) && spot(x))) { wear(x); v.its.push(overlay('', { kind: 'new', box: true, find: () => spot(x) })); }
   if (v.whole) return wholeBar(v);
   if (it.item ? (spot(it) && (reveal(spot(it), true), true)) : it.aid && show(it.aid, true)) { const el = h('div', { class: 'st-tk', role: 'group', 'aria-label': 'هذا الجزء' }, h('button', { type: 'button', onclick: () => decide(true) }, 'خذه'), h('button', { type: 'button', onclick: () => decide(false) }, 'لا')); v.its.push(v.tk = overlay('', { el, at: 'free', find: () => spot(it) })); sit(); } else v.tk = null;
-  const big = it.add ? [h('b', {}, `قسم جديد: ${it.add.title || 'بلا عنوان'}`), h('p', {}, (it.add.items ?? []).map((x) => x.q ?? `${x.value} ${x.label}`).join('، ') || it.add.body || '')] : it.order ? [h('b', {}, 'ترتيب جديد للأقسام'), h('p', {}, it.order.map((k) => S.map.pages[it.page].blocks.find((b) => b.k === k)?.label).join('، '))] : [h('small', {}, 'كان'), h('p', {}, it.text)];
+  const big = it.fact ? [h('b', {}, factSay(it.fact))] : it.add ? [h('b', {}, `قسم جديد: ${it.add.title || 'بلا عنوان'}`), h('p', {}, (it.add.items ?? []).map((x) => x.q ?? `${x.value} ${x.label}`).join('، ') || it.add.body || '')] : it.order ? [h('b', {}, 'ترتيب جديد للأقسام'), h('p', {}, it.order.map((k) => S.map.pages[it.page].blocks.find((b) => b.k === k)?.label).join('، '))] : [h('small', {}, 'كان'), h('p', {}, it.text)];
   v.bar.replaceChildren(...kids(h('div', { class: 'st-rev-t' }, big), doubts(it).map((t) => h('p', { class: 'st-rev-d' }, t)), !spot(it) && h('div', { class: 'st-acts' }, btn('خذه', () => decide(true), 'main'), btn('لا', () => decide(false))),
     h('div', { class: 'st-rev-f' }, btn(v.items.length > 1 ? `خذ الكل (${v.items.length})` : 'خذه', takeAll, 'main'), v.items.length > 1 && btn('اللي بعده', () => { v.i = (v.i + 1) % v.items.length; step2(); }), btn(v.items.length > 1 ? 'ولا شي' : 'لا', () => { rev.items.forEach(bare); rev.items = []; step2(); }))));
 }
+const factSay = (f) => `${f.label}: كان ${f.show[0]}، وبيصير ${f.show[1]}`;
 /** رقم أو رابط كتبه الـAI من عنده */
 const doubts = (x) => (x.doubt ?? x.add?.doubt ?? []).map((d) => `«${d}»: هذي معلومة ما كانت مكتوبة، تأكد منها.`);
 /** اللي شك فيه الـAI: وين، وليش بكلامه. ولو ما قال ليش نقولها نحن */
@@ -137,16 +145,17 @@ const because = ({ p, text }) => { const at1 = p && `«${cut(p.text, 36)}»`, ba
 /** الرد كله مرة وحدة: خذه، لا، غيرها */
 function wholeBar(v) {
   const n = v.items.length, [it] = v.items, words1 = v.items.filter((x) => x.aid || x.item), moved = words1.filter((x) => x.now !== x.text), en = words1.filter((x) => x.en && x.now === x.text), sec = (k) => S.map.pages[it.page].blocks.find((b) => b.k === k)?.label;
-  const say = moved.length === 1 && n === 1 ? [h('small', {}, 'كان'), h('p', {}, moved[0].text)] : moved.length ? [h('b', {}, `تغيّر ${count(moved.length, 'مكان', 'مكانين', 'أماكن')}`)] : [], extra = v.items.flatMap((x) => (x.add ? [`قسم جديد: ${x.add.title || 'بلا عنوان'}. ${(x.add.items ?? []).map((y) => y.q ?? `${y.value} ${y.label}`).join('، ') || x.add.body || ''}`] : x.order ? [`ترتيب جديد: ${x.order.map(sec).join('، ')}`] : []));
+  const say = moved.length === 1 && n === 1 ? [h('small', {}, 'كان'), h('p', {}, moved[0].text)] : moved.length ? [h('b', {}, `تغيّر ${count(moved.length, 'مكان', 'مكانين', 'أماكن')}`)] : [], extra = v.items.flatMap((x) => (x.fact ? [factSay(x.fact)] : x.add ? [`قسم جديد: ${x.add.title || 'بلا عنوان'}. ${(x.add.items ?? []).map((y) => y.q ?? `${y.value} ${y.label}`).join('، ') || x.add.body || ''}`] : x.order ? [`ترتيب جديد: ${x.order.map(sec).join('، ')}`] : []));
   const odd = [...v.items.flatMap(doubts), ...v.notes.map(because)].slice(0, 3);
   v.bar.replaceChildren(...kids(!!say.length && h('div', { class: 'st-rev-t' }, say), extra.map((t) => h('p', { class: 'st-rev-p' }, t)), !!en.length && h('ul', { class: 'st-rev-en', dir: 'ltr', lang: 'en' }, en.map((x) => h('li', {}, x.en))), odd.map((t) => h('p', { class: 'st-rev-d' }, t)),
-    h('div', { class: 'st-rev-f' }, btn('خذه', takeAll, 'main'), btn('لا', () => { v.items.forEach(bare); v.items = []; step2(); }), btn('غيرها', () => { const f = v.again; v.items.forEach(bare); v.items = []; stop(); f(); })), n > 1 && h('button', { type: 'button', class: 'st-alt', onclick: () => { v.whole = false; step2(); } }, 'وحدة وحدة')));
+    h('div', { class: 'st-rev-f' }, btn('خذه', takeAll, 'main'), btn('لا', () => { v.items.forEach(bare); v.items = []; step2(); }), v.again && btn('غيرها', () => { const f = v.again; v.items.forEach(bare); v.items = []; stop(); f(); })), n > 1 && h('button', { type: 'button', class: 'st-alt', onclick: () => { v.whole = false; step2(); } }, 'وحدة وحدة')));
   const el = moved.concat(en).map(spot).find(Boolean), L = currentLayer(); if (el) { const r = el.getBoundingClientRect(), low = L.win.innerHeight - v.bar.offsetHeight - 24; if (r.top < 60 || r.top > low - 40) L.win.scrollBy(0, r.top - Math.max(70, low * 0.35)); }
 }
 function sit() { const it = rev?.items[rev.i], el = rev?.tk?.el, t = it && spot(it); if (!el || !t) return; const L = currentLayer(), r = t.getBoundingClientRect(); el.hidden = false; el.style.top = r.bottom + L.win.scrollY + 10 + 'px'; el.style.left = Math.max(r.right + L.win.scrollX, 170) + 'px'; }
 async function take(it) {
   if (it.item) { bare(it); const e = edits().find((x) => firstId(x) === it.item); if (e) await redraft(e, newSet(e, it.f, it.now)); }
   else if (it.aid) { paint(it.aid); await draft({ aid: it.aid, now: it.now, page: it.page, block: it.block, ...(it.en && { en: it.en }) }); }
+  else if (it.fact) await draft({ aid: it.fact.aid, t: it.fact.t, now: it.fact.now, was: it.fact.was, page: it.page, block: it.block });
   else if (it.order) await setOrder(it.page, it.order); else await addSection(it.page, it.after, it.add);
   rev && rev.took++;
 }
@@ -192,14 +201,19 @@ const NONE = { fix: 'ما لقيت غلط إملائي. هذا اللي أقدر
 const LEFT = { number: 'الـAI زاد رقم ما كتبته أنت، فما أخذته. جرّب مرة ثانية.', much: 'غيّر كلامك أكثر من الإملاء، فما أخذته. جرّب مرة ثانية.', long: 'ما قدرت أقصّرها أكثر بلا ما يضيع معناها. قل لي وش أهم شي فيها، وأكتبها لك من جديد.', same: 'رجّع لي نفس الكلام، فما غيّرت شي. قلها بطريقة ثانية.', lock: 'هذا قلت «لا تلمسه»، فخليته.' }; // اللي الخادم ما أخذه
 async function run(task, text, back) {
   const t = talk; if (!t || t.busy) return; stopHear(); const r = selected() ?? t.r, c = partsFor(r), now = back ?? (t.said ? `${t.said}\nجوابي: ${text}` : text ?? ''), from = S.page; quiet.replaceChildren(); busy1(true);
-  const body = { page: c.page, task, parts: c.parts.map(({ n, label, text: x, lock }) => ({ n, label, text: x, lock: !!lock })), ...(c.here && r.t !== 'block' && { here: c.here }), ...(task === 'ask' && { ask: now.slice(-590), sections: c.sections.map((s) => s.label) }) };
+  const body = { page: c.page, task, parts: c.parts.map(({ n, label, text: x, lock }) => ({ n, label, text: x, lock: !!lock })), ...(c.here && r.t !== 'block' && { here: c.here }), ...(task === 'ask' && { ask: now.slice(-590) }), ...(c.sections.length && { sections: c.sections.map((s) => s.label), spot: c.sections.findIndex((s) => s.k === c.block) + 1 }), ...(!r.item && { facts: factsOf(r) }) };
   let j; try { j = await api('ai', body); } catch (e) { if (talk !== t) return; busy1(false); if (e.error === 'ai-off') { S.ai = false; shut(); emit('select', selected() ?? r); return aiSheet(r); } if (e.error === 'ai-full') { keep.set('ai-full', e.at ? +new Date(e.at) : Date.now() + 36e5); return spent(e.why); } quiet.replaceChildren(...(['ai-busy', 'slow'].includes(e.error) ? ['لحظة، باقي يخلص اللي قبله.'] : ['net', 'frozen', 'perm'].includes(e.error) ? [why(e)] : ['الـAI ما رد. جرّب مرة ثانية، أو ', r.item ? 'بعد شوي.' : mine1(r)])); field.value ||= text ?? ''; return tidy1(); }
   if (talk !== t || S.page !== from) return; busy1(false); field.value = '';
   if (task === 'check') return lacks(c, j);
   if (j.ask) { t.said = `${t.said ? now : `طلبي: ${now}`}\nسألتني: ${j.ask}`; quiet.replaceChildren(j.ask); field.placeholder = 'اكتب جوابك…'; return field.focus({ preventScroll: true }); }
-  if (!j.edits.length && !j.order && !j.add?.length) { const w = Object.keys(LEFT).find((k) => j.left?.some((x) => x.why === k)); quiet.replaceChildren(j.notes?.map((x) => x.text).join(' ') || LEFT[w] || (j.none || j.left?.some((x) => x.why === 'same') ? NONE[task] ?? NONE.ask : 'ما ضبطت. قلها بطريقة ثانية.')); t.said = ''; return; }
+  if (!j.edits.length && !j.order && !j.add?.length && !j.facts?.length) { const w = Object.keys(LEFT).find((k) => j.left?.some((x) => x.why === k)); quiet.replaceChildren(j.notes?.map((x) => x.text).join(' ') || LEFT[w] || (j.none || j.left?.some((x) => x.why === 'same') ? NONE[task] ?? NONE.ask : 'ما ضبطت. قلها بطريقة ثانية.')); t.said = ''; if (j.go?.what === 'plus') openPlus(j.go, c); return; }
   const was = j.edits.map((e) => e.en && e.now === c.parts.find((p) => p.n === e.n)?.text ? e.en : e.now).join(' / ').slice(0, 220), want = { ask: now, short: 'اختصرها', en: 'اكتب إنجليزي هالأجزاء، والعربي خله مثل ما هو', fix: 'صحّح الإملاء' }[task].slice(0, 330);
-  review({ ...c, kind: 'in' }, j, async () => { await open2(r); run('ask', null, `${want}\nما عجبه هذا: «${was}». أعطه صياغة ثانية.`); });
+  review({ ...c, kind: 'in' }, j, j.today == null ? true : async () => { await open2(r); run('ask', null, `${want}\nما عجبه هذا: «${was}». أعطه صياغة ثانية.`); }); // today فاضي: انفهم بلا ذكاء، فما فيه «غيرها»
+}
+/** شي جديد («زد سؤال»، «اكتب خبر»): تنفتح «+» وكلامه داخلها */
+async function openPlus({ kind, text }, c) {
+  const cards = kind !== 'section' && kind !== 'faq' && hasCards(kind); if (!cards && (!c.block || S.page !== c.page)) return; if (cards) { if (!(await newCard(kind, text))) return; } else { deselect(); putIn(c.page, c.block, text); openAdd(c.block); }
+  if (text) toast(kind === 'faq' ? 'كلامك داخلها. اكتب جواب كل سؤال تحته.' : 'كلامك داخلها. كمّله، ثم حطه.');
 }
 /** يرجع للمكان نفسه بعد «غيرها» */
 async function open2(r) { const el = r.item ? newEl({ item: r.item, f: r.field }) ?? currentLayer().doc.querySelector(`[data-item="${r.item}"],[data-add="${r.item}"]`) : r.el.isConnected ? r.el : find(r.aid); const now = selected(); if (now?.el !== el) select(r.t === 'block' ? { ...r, el } : r.item ? el : r.aid); openAsk(selected() ?? r); }

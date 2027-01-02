@@ -7,6 +7,7 @@ import { btn, kids, count, copy, ago, who, from, waButton, checks, screens, aske
 import { visit, saveFile } from './ai.js';
 import { act, boss, leadOf, sentSheet } from './team.js';
 import { tally, needPages } from './needs.js';
+import { search } from '../../lib/studio-faq.js';
 
 const isOwner = () => S.me?.role === 'owner';
 const SAYS = { done: 'خلصوها', work: 'شغّالين عليها', new: 'ما بدأت' };
@@ -123,20 +124,12 @@ function someone() {
 }
 
 // ---------- اسأل (42) ----------
-const FAQ = [
-  ['كيف أغيّر كلام؟', 'اضغط عليه واكتب. ينحفظ لحاله.'], ['كيف أزيد شي؟', 'اضغط «+»، واكتب اللي تبيه أو الصقه، أو حط صورة. والصفحة ترتّبه لك.'], ['كيف أبدّل صورة؟', 'اضغط على الصورة، ثم «بدّلها».'], ['وين راح تعديلي؟', 'محفوظ لك. يبان للزوار بعد ما تضغط «انشر».'], ['كيف أرجّع تعديل؟', 'اضغط على المكان، ثم «رجّعه».'], ['كيف أرجّع الصفحة مثل أمس؟', '«المزيد»، ثم «نسخ الصفحة»، واختر اليوم.'],
-  ['متى يبان اللي نشرته؟', 'لك على طول، وللزوار خلال 10 دقايق تقريبًا.'], ['المكان مقفول، وش أسوي؟', 'قائدك اعتمده. اضغط عليه واختر «اطلب فتحه».'], ['كيف أرتّب الصفحة؟', 'اسحب الشريحة لمكانها. وفي الجوال اضغط عليها مطوّل ثم اسحبها.'], ['كيف أخفي قسم؟', 'اضغط على شريحته مرتين، ثم «اخفها». وترجع من نفس المكان.'], ['كيف أشوفها مثل الزائر؟', 'اضغط «اعرضها». والسهم أو السحب يودّيك للشريحة الجاية.'],
-  ['كيف أضيف خبر؟', 'اكتب العنوان أول سطر، وتحته الخبر، وحط صورته لو تبي. وبعدها اضغط أي كلمة فيه وغيّرها.', ['زد خبر', () => newCard('news'), () => hasCards('news')]], ['كيف أحذف خبر؟', 'كل خبر عليه «شيلها»، وترجع لو ندمت.', ['شيل خبر', () => dropCard('news'), () => hasCards('news')]],
-  ['كيف أضيف فعالية؟', 'اكتب اسمها أول سطر، ومتى ووين، وتحته عن وش. والناقص أسألك عنه.', ['زد فعالية', () => newCard('events'), () => hasCards('events')]], ['كيف أضيف صورة؟', 'حط صورة وحدة أو أكثر، واكتب سطر وش فيها.', ['زد صورة', () => newCard('photos'), () => hasCards('photos')]],
-  ['أبي قسم جديد', 'اضغط «+» بين قسمين واكتب. سؤال وتحته جوابه يصير أسئلة وأجوبة، ورقم وكلمة بعده يصير أرقام، والصور تصير معرض.'], ['كيف أحجز مكان لشي بيجي؟', '«المزيد»، ثم «أشياء ثانية»، ثم «أحجز مكان».'], ['ما عندي وقت أكمّل', 'اضغط على المكان، ثم «أشياء ثانية»، ثم «أرسلها لواحد»، واختر «كمّلها عني».'], ['كيف يساعدني الـAI؟', () => S.ai ? 'اضغط على الشريحة، واكتب له وش تبي أو قلها بصوتك. يورّيك على الصفحة، وما ينحط شي إلا لو أخذته. ولو خلص رصيد اليوم: «المزيد»، ثم «أشياء ثانية»، ثم «ملف القسم»، والصقه في الذكاء حقك.' : 'اضغط على المكان، ثم «للـAI». الصقه في الـAI حقك، والصق رده هنا. ولو كتب لك شي جديد، الصقه في «+».'], ['أحد ثاني يشوف شغلي؟', 'لا، لين تنشر. ولو تبي قسمك يشوفه وأنت تكتب: «المزيد»، ثم «أشياء ثانية»، ثم «نشتغل عليها سوا».'],
-  ['العلامة الخضراء على الصفحة وش هي؟', 'سؤال أو ملاحظة أو تغيير. اضغطها. ولو هي سؤال وما فيها مشكلة اختر «لا، خلها».'], ['رابطي ضاع', 'افتحه من الواتساب. ولو ما لقيته قائدك يسوي لك واحد جديد.'],
-];
-const plain = (s) => s.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064b-\u0652«»؟،.]/g, '');
+// الأسئلة وبحثها في src/lib/studio-faq.js
 function askMe() {
   const box = h('input', { class: 'st-in', type: 'search', 'aria-label': 'سؤالك', placeholder: 'اكتب سؤالك', oninput: () => draw() }), list = h('div', { class: 'st-faq' }), lead = leadOf();
   const send = async () => { const text = box.value.trim(); if (!text) { box.focus(); return toast('اكتب سؤالك فوق أول.'); } const aid = `p:${S.page}`; if (await act('note', { page: S.page, aid, text, ...(lead && { to: lead.id }) })) sentSheet(lead?.id, text, aid, 'وصل سؤالك'); };
-  const draw = () => { const words = plain(box.value).split(/\s+/).filter((w) => w.length > 2).map((w) => w.replace(/^(ال|كيف|وش|ابي|ليش)/, '')).filter((w) => w.length > 1), hit = FAQ.filter((f) => !f[2] || f[2][2]()).map((f) => [f, words.filter((w) => plain(f[0] + ' ' + f[1]).includes(w)).length]).filter(([, n]) => !words.length || n).sort((a, b) => b[1] - a[1]);
-    list.replaceChildren(...few(hit.map(([[q, a, b]], i) => h('details', { open: words.length > 0 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); b[1](); }, 'main')))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
+  const draw = () => { const hit = search(box.value, { ai: S.ai, has: hasCards }), asked1 = !!box.value.trim();
+    list.replaceChildren(...few(hit.map(({ q, a, go: b }, i) => h('details', { open: asked1 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); (b[2] === 'add' ? newCard : dropCard)(b[1]); }, 'main')))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
   draw(); sheet({ title: 'اسأل', body: kids(box, list) });
 }
 
