@@ -601,15 +601,15 @@ export class Studio extends DurableObject {
         if (spent(e)) { await box.refund(got.day, me.id, 0, -1); await box.drain(got.day); full('day'); }
         console.error('studio ai', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(got.day, me.id, -held, -1); no(502, 'ai-down'); // المهلة ممكن انحسبت علينا، فحجزها يبقى
       }
-      await box.refund(got.day, me.id, units(r.tin, r.tout) - held, 0); const use = { n: 1, tin: r.tin, tout: r.tout, u: units(r.tin, r.tout), raw: [r.text] };
+      await box.refund(got.day, me.id, units(r.tin, r.tout) - held, 0);
       const read1 = (x) => readAi(tidy(x.text, true), parts, task, [ask, q, title, ...sections, ...shown], { english, only: one, sections: sections.length, look }); let out = read1(r), two = null;
       if (missed(out, parts, task, goal, english).length) { // مرة ثانية وحدة بكلام أقوى. وحداتها من رصيد اليوم، وما تنحسب طلب ثاني على العضو. لو ما كفى الرصيد أو تعطّل نكمّل بالأول
         const more = againMessages(msgs, r.text || '[ما لقيت]', goal), held2 = units(size1(more), max), ok = await box.spend(me.id, held2, cap, 0);
-        if (!ok.full) try { const r2 = await run(ai, more, max); await box.refund(ok.day, me.id, units(r2.tin, r2.tout) - held2, 0); two = read1(r2); use.n++; use.tin += r2.tin; use.tout += r2.tout; use.u += units(r2.tin, r2.tout); use.raw.push(r2.text); } catch (e) { console.error('studio ai 2', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(ok.day, me.id, -held2, 0); }
+        if (!ok.full) try { const r2 = await run(ai, more, max); await box.refund(ok.day, me.id, units(r2.tin, r2.tout) - held2, 0); two = read1(r2); } catch (e) { console.error('studio ai 2', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(ok.day, me.id, -held2, 0); }
       }
       if (['ask', 'short'].includes(task)) out = settle(out, two, parts, goal, english); out = gaps(out, parts);
       if (!out.edits.length && !out.add.length && !out.order && !out.ask && !out.styles.length && out.left.some((x) => x.why === 'place')) out.notes = [{ n: null, text: 'ما عرفت وين تبيها. اسحب الشريحة لمكانها من الشرائح اللي على الجنب.' }]; if (plan?.also) out.notes = [...out.notes, { n: null, text: plan.also }];
-      return reply({ ...out, today: got.left, ...(this.env.STUDIO_DEMO === '1' && { use }) });
+      return reply({ ...out, today: got.left });
     } finally { this.busy.delete(me.id); }
   }
   // العدّاد: نسخة وحدة (ai) للفريق والتجربة سوا، ليوم UTC الحالي بس. فيها أرقام الأعضاء بلا أسماء
@@ -620,7 +620,6 @@ export class Studio extends DurableObject {
   }
   add(day, who, u, n) { this.sql.exec('INSERT INTO spend (day, who, n, units) VALUES (?,?,MAX(0,?),MAX(0,?)) ON CONFLICT (day, who) DO UPDATE SET n=MAX(0,n+?), units=MAX(0,units+?)', day, who, n, u, n, u); }
   async refund(day, who, u, n) { if (day === iso().slice(0, 10)) this.add(day, who, u, n); }
-  async tally() { return this.all('SELECT day, n, units FROM spend ORDER BY rowid').map((x) => ({ day: x.day, n: x.n, u: Math.round(x.units * 10) / 10 })); }
   async drain(day) { this.add(day, '*', LIMITS.day, 0); }
 
   // ——— الصور ———
@@ -816,7 +815,7 @@ export async function studio(req, env, url, ip, { json, foreign, gate }) {
   } else body = Object.fromEntries(url.searchParams);
 
   if (op === 'first' && post) return (await gate(env.STUDIO_KEY || env.ADMIN_KEY)) ?? send(await store('live').first(body.name));
-  if (op === 'demo' && !post) return json({ demo: trial, ...(trial && { tally: await env.STUDIO.get(env.STUDIO.idFromName('ai')).tally() }) }); // الصفحة تعرف منها تعرض باب التجربة أو لا
+  if (op === 'demo' && !post) return json({ demo: trial }); // الصفحة تعرف منها تعرض باب التجربة أو لا
   if (op === 'demo') return trial ? send(await store('x').trial(body, ip)) : json({ error: 'none' }, 404);
   if (op === 'look') { const f = String(body.f ?? ''); if (!TOKEN.test(f) || !store(f)) return json({ error: 'none' }, 404); return send(await store(f).look(f[0] === 'x', ip, f, post ? body : null)); }
   const k = (req.headers.get('authorization') ?? '').replace(/^Bearer /, ''); if (!TOKEN.test(k) || !store(k)) return json({ error: 'key' }, 401);
