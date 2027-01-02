@@ -129,7 +129,7 @@ function askMe() {
   const box = h('input', { class: 'st-in', type: 'search', 'aria-label': 'سؤالك', placeholder: 'اكتب سؤالك', oninput: () => draw() }), list = h('div', { class: 'st-faq' }), lead = leadOf();
   const send = async () => { const text = box.value.trim(); if (!text) { box.focus(); return toast('اكتب سؤالك فوق أول.'); } const aid = `p:${S.page}`; if (await act('note', { page: S.page, aid, text, ...(lead && { to: lead.id }) })) sentSheet(lead?.id, text, aid, 'وصل سؤالك'); };
   const draw = () => { const hit = search(box.value, { ai: S.ai, has: hasCards }), asked1 = !!box.value.trim();
-    list.replaceChildren(...few(hit.map(({ q, a, go: b }, i) => h('details', { open: asked1 && i === 0 }, h('summary', {}, q), h('p', {}, a), b && btn(b[0], () => { closeSheet(); (b[2] === 'add' ? newCard : dropCard)(b[1]); }, 'main')))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
+    list.replaceChildren(...few(hit.map(({ q, a, go: b, at }, i) => h('details', { open: asked1 && i === 0 }, h('summary', {}, q), h('p', {}, a), at && btn('ورّني وين', () => emit('where', at)), b && btn(b[0], () => { closeSheet(); (b[2] === 'add' ? newCard : dropCard)(b[1]); }, 'main')))), h('div', { class: 'st-acts' }, h('p', { class: 'st-why' }, hit.length ? 'ما لقيت جوابك؟' : 'ما عندي جواب له.'), btn(lead ? `اسأل ${who(lead.id)}` : 'اكتبه للقسم', send))); };
   draw(); sheet({ title: 'اسأل', body: kids(box, list) });
 }
 

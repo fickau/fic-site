@@ -93,7 +93,7 @@ on('sit', () => above(true));
 
 // ---------- الضغط ----------
 function picked(r) {
-  if ($('.st-app.fmt')) return; // لوح «الشكل» مفتوح: الضغطة تنقله للمكان الجديد، وما تفتح الكتابة
+  if (r.event?.look || $('.st-app.fmt')) return; // مثال لـ«ورّني وين»، أو لوح «الشكل» مفتوح: الضغطة تنقله للمكان الجديد، وما تفتح الكتابة
   if (r.el.closest?.('a.lang')) return setTimeout(() => { deselect(); enUrl() ? openDevices({ en: true }) : toast('هذي الصفحة بالعربي بس.'); }, 0); // زر EN: نسختها الإنجليزية
   lineX().replaceChildren();
   if (r.t === 'block' || (r.t === 'item' && !S.frozen)) return;

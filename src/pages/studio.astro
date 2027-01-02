@@ -61,8 +61,8 @@ import.meta.glob('../styles/studio-*.css', { eager: true });
       import * as tips from '../scripts/studio/tips.js';
       import * as needs from '../scripts/studio/needs.js';
       import * as history from '../scripts/studio/history.js';
-      const more: Record<string, any> = import.meta.glob('../scripts/studio/{marks,ai,team,owner,slides,style}.js', { eager: true });
-      const rest = ['marks', 'ai', 'team', 'owner', 'slides', 'style'].map((n) => more[`../scripts/studio/${n}.js`]).filter(Boolean);
+      const more: Record<string, any> = import.meta.glob('../scripts/studio/{marks,ai,team,owner,slides,style,where}.js', { eager: true });
+      const rest = ['marks', 'ai', 'team', 'owner', 'slides', 'style', 'where'].map((n) => more[`../scripts/studio/${n}.js`]).filter(Boolean);
       start([edit, order, devices, tips, needs, ...rest, history]); // history آخرها، فتحل محل أي زر بنفس الاسم
     </script>
   </body>
