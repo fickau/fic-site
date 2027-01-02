@@ -29,7 +29,7 @@ function around(r) {
 const movable = (page) => (S.map.pages[page]?.blocks ?? []).filter((b) => b.move);
 const orderNow = (page) => { const all = movable(page).map((b) => b.k), now = edits().find((e) => e.t === 'move' && e.at?.blocks && e.page === page)?.now?.filter((k) => all.includes(k) || k.startsWith('add-')) ?? []; return [...now, ...all.filter((k) => !now.includes(k))]; };
 function setOrder(page, want) { const set = new Set(want), was = orderNow(page), it = want.values(); return draft({ aid: `p:${page}`, t: 'move', at: { blocks: true }, page, was, now: was.map((k) => (set.has(k) ? it.next().value : k)) }); }
-const addSection = (page, after, now) => draft({ id: newId(), aid: `b:${page}:${after}`, t: 'add', at: { after }, now, was: null, page, block: after });
+const addSection = (page, after, now, id = newId()) => { setTimeout(() => currentLayer()?.doc.querySelector(`[data-add="${id}"]`)?.scrollIntoView({ block: 'center' }), 300); return draft({ id, aid: `b:${page}:${after}`, t: 'add', at: { after }, now, was: null, page, block: after }); };
 function sections(page, block) { const all = movable(page), g = all.find((b) => b.k === block)?.move ?? 1, ks = orderNow(page); return all.filter((b) => b.move === g).sort((x, y) => ks.indexOf(x.k) - ks.indexOf(y.k)).map((b) => ({ k: b.k, label: b.label })); }
 function placeCtx(r) {
   const parts = around(r), secs = sections(r.page, r.block), block = r.block ?? parts[0]?.block;
