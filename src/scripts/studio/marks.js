@@ -45,6 +45,8 @@ export async function copy(text, said = 'انتسخ') {
   }
   toast(ok ? said : 'ما قدرت أنسخ. جرّب من المتصفح نفسه'); return ok;
 }
+/** ينسخ كلام يتجهّز بعد الضغطة: المتصفح يقبل الوعد نفسه، وإلا ننسخه أول ما يجهز */
+export async function copyWhen(text, said) { try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })]); toast(said ?? 'انتسخ'); return true; } catch { return copy(await text, said); } }
 /** أجزاء مكان بترتيب الصفحة وبلا تكرار: [{aid, el, kind, block, auto, text}] وtext آخر كلام بعد المسودات */
 export function unitsIn(root, L = currentLayer()) {
   const out = new Map(), last = new Map(edits().filter((e) => (e.t ?? 'text') === 'text').map((e) => [e.aid, e.now]));

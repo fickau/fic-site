@@ -3,7 +3,7 @@
 import { S, api, on, h, icon, keep, newId, go, show, find, sheet, closeSheet, toast, why, addButton, addStyle, overlay, paint, draft, undraft, draftOf, redraft, newGet, newSet, firstId, valueFor, emit, edits, select, selected, deselect, reveal, mineAid, currentLayer, mineDrafts, pageDoc, allMine, nameOf, lockOf, cut, wide } from './core.js';
 import { DEPTS, canPage } from '../../lib/studio-depts.js';
 import { hash, norm } from '../../lib/studio-aid.js';
-import { unitsIn, copy, btn, kids, count, setMarks, lookAgain, LAST } from './marks.js';
+import { unitsIn, copy, copyWhen, btn, kids, count, setMarks, lookAgain, LAST } from './marks.js';
 import { google } from './change.js';
 import { newOf } from './order.js';
 import { readReply, placePrompt, inspirePrompt, googlePrompt, failPrompt, englishPrompt, visitPrompt, fullFile, VISITORS } from './parts.js';
@@ -173,6 +173,8 @@ const quiet = h('p', { class: 'st-ask-q', role: 'status' }), field = h('textarea
 const go1 = h('button', { type: 'submit', class: 'st-ask-b', 'aria-label': 'أرسل' }, icon('up')), ear = h('button', { type: 'button', class: 'st-ask-b', 'aria-label': 'قلها بصوتك', onclick: () => hear() }, icon('mic'));
 const ask = h('form', { class: 'st-ask', hidden: true, onsubmit: (e) => { e.preventDefault(); if (field.value.trim()) run('ask', field.value.trim()); } }, quiet, h('div', { class: 'st-ask-r' }, h('div', { class: 'st-ask-i' }, field, Rec ? ear : '', go1), h('button', { type: 'button', class: 'st-x', 'aria-label': 'إغلاق', onclick: () => (talk?.r.t === 'block' ? deselect() : shut()) }, icon('x'))), chips);
 field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask.requestSubmit(); } }); field.addEventListener('input', () => tidy1());
+// الجوال: سطر واحد فوق الشريط، والأزرار الجاهزة تطلع مع الكيبورد. ما نربطها بالتركيز نفسه، لأن سفاري يشيله قبل ما توصل الضغطة للزر
+field.addEventListener('focus', () => ask.classList.add('open')); field.addEventListener('blur', () => setTimeout(() => { if (!talk?.busy && document.activeElement !== field) ask.classList.remove('open'); }, 300));
 const tidy1 = () => { const has = !!field.value.trim(); go1.hidden = !!Rec && !has; ear.hidden = has && !rec1; };
 function shut() { stopHear(); talk = null; ask.hidden = true; document.querySelector('.st-line').classList.remove('asking'); }
 /** الخانة للمكان r. focus: جا من زر «للـAI» على كلمة */
@@ -185,7 +187,7 @@ function ready(c = partsFor(talk.r)) {
   const only = c.here && c.parts.find((p) => p.n === c.here), long = only ? only.text.length > 60 : c.parts.some((p) => p.text.length > 90);
   const list = [['fix', 'صحّح الإملاء'], bald(c) ? ['en', 'اكتب الإنجليزي'] : long ? ['short', 'اختصرها'] : null, ['check', 'وش ناقصها؟']].filter(Boolean); chips.replaceChildren(...list.map(([t, l]) => h('button', { type: 'button', class: 'st-chip', 'data-ai': t, onclick: () => run(t) }, l)));
 }
-function busy1(v, c) { if (!talk) return; talk.busy = v; ask.classList.toggle('busy', v); field.disabled = v; go1.disabled = v; if (v) { chips.replaceChildren(h('p', { class: 'st-ask-w', role: 'status' }, h('i', { 'aria-hidden': 'true' }), 'يشتغل عليها…')); } else ready(c); tidy1(); }
+function busy1(v, c) { if (!talk) return; talk.busy = v; ask.classList.toggle('busy', v); field.disabled = v; go1.disabled = v; if (v) { chips.replaceChildren(h('p', { class: 'st-ask-w', role: 'status' }, h('i', { 'aria-hidden': 'true' }), 'يشتغل عليها…')); } else { ready(c); if (document.activeElement !== field) ask.classList.remove('open'); } tidy1(); }
 const mine1 = (r) => h('button', { type: 'button', class: 'st-alt', onclick: () => aiSheet(r) }, 'انسخها للذكاء حقك');
 function spent(w) { const r = talk.r; quiet.replaceChildren(w === 'me' ? 'خلصت طلباتك من الـAI اليوم، وترجع بكرة. ' : 'خلص رصيد الـAI اليوم، ويرجع بكرة. ', r.item ? '' : mine1(r)); ask.classList.add('full'); }
 const NONE = { fix: 'ما لقيت غلط إملائي. هذا اللي أقدر أشوفه، واقراها أنت مرة.', short: 'ما لقيت شي ينختصر.', ask: 'ما ضبطت. قلها بطريقة ثانية.' };
@@ -223,15 +225,16 @@ async function deptParts(pages) {
 const save = (name, text) => { const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/plain;charset=utf-8' })), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 export const saveFile = save;
 function bigWork() {
-  const wrap = h('div', { class: 'st-list' }), s = sheet({ title: 'ملف القسم', body: wrap });
+  const wrap = h('div', { class: 'st-list' }), s = sheet({ title: 'ملف القسم', body: wrap }), all = S.dept === 'all' ? [S.page] : allMine(), ready = deptParts(all); ready.catch(() => {}); // يتجهّز من أول ما ينفتح اللوح، فالضغطة تنسخ على طول
   const pick = (check, title) => {
-    const go1 = btn('يجهّز…', () => {}, 'main'), get = btn('نزّله ملف', () => {}); go1.disabled = get.disabled = true; const hold = h('div'); let all = S.dept === 'all' ? [S.page] : allMine();
+    const go1 = btn('يجهّز…', () => {}, 'main'), get = btn('نزّله ملف', () => {}); go1.disabled = get.disabled = true; const hold = h('div'), full1 = ready.then((pages) => fullFile({ dept: DEPTS[S.dept].name, pages, check }));
     wrap.className = 'st-cards'; wrap.replaceChildren(h('p', { class: 'st-why' }, check ? 'الـAI يمر على صفحاتك ويقول لك اللي يبي له نظرة، وليش. اللي يلقاه يطلع علامات على الصفحة.' : 'كل صفحاتك بكلامها، والـAI يمشي معك شي شي.'), step(1, title, h('div', { class: 'st-acts' }, go1, get), openAi()), step(2, 'الصق الرد', hold));
-    deptParts(all).then((pages) => { const text = fullFile({ dept: DEPTS[S.dept].name, pages, check }), ctx = { kind: check ? 'check' : 'full', page: S.page, parts: pages.flatMap((p) => p.parts), sections: [] };
-      go1.disabled = get.disabled = false; go1.textContent = 'انسخه'; go1.onclick = () => { remember(ctx); copy(text); }; get.onclick = () => { remember(ctx); save('صفحاتي.txt', text); };
+    copyWhen(full1, 'انتسخ. الصقه في الذكاء حقك.').catch(() => {});
+    Promise.all([ready, full1]).then(([pages, text]) => { const ctx = { kind: check ? 'check' : 'full', page: S.page, parts: pages.flatMap((p) => p.parts), sections: [] };
+      remember(ctx); go1.disabled = get.disabled = false; go1.textContent = 'انسخه مرة ثانية'; go1.onclick = () => { remember(ctx); copy(text); }; get.onclick = () => { remember(ctx); save('صفحاتي.txt', text); };
       hold.replaceWith(pasteBox(ctx, check && { onmarks: (es) => found(ctx, es, 'check') })); }, (e) => { go1.textContent = why(e); });
   };
-  wrap.append(h('button', { type: 'button', class: 'st-item', onclick: () => pick(true, 'انسخ للفحص') }, h('b', {}, 'افحص صفحاتي'), h('small', {}, 'يقول اللي يبي له نظرة، وما يغيّر شي')), h('button', { type: 'button', class: 'st-item', onclick: () => pick(false, 'انسخ الملف') }, h('b', {}, 'انسخ كلام صفحاتي'), h('small', {}, 'تلصقه في الذكاء حقك، وتشتغل معه')), h('button', { type: 'button', class: 'st-item', onclick: () => { const el = currentLayer().doc.querySelector('#main [data-sb]'), r = selected() ?? { aid: `b:${S.page}:${el.dataset.sb}`, el, page: S.page, block: el.dataset.sb }; inspire(r); } }, h('b', {}, 'أفكار من مواقع ثانية'), h('small', {}, 'وش تدوّر فيها، ووين')));
+  wrap.append(h('button', { type: 'button', class: 'st-item', onclick: () => pick(true, 'انتسخ. الصقه في الذكاء حقك') }, h('b', {}, 'افحص صفحاتي'), h('small', {}, 'يقول اللي يبي له نظرة، وما يغيّر شي')), h('button', { type: 'button', class: 'st-item', onclick: () => pick(false, 'انتسخ. الصقه في الذكاء حقك') }, h('b', {}, 'انسخ كلام صفحاتي'), h('small', {}, 'تلصقه في الذكاء حقك، وتشتغل معه')), h('button', { type: 'button', class: 'st-item', onclick: () => { const el = currentLayer().doc.querySelector('#main [data-sb]'), r = selected() ?? { aid: `b:${S.page}:${el.dataset.sb}`, el, page: S.page, block: el.dataset.sb }; inspire(r); } }, h('b', {}, 'أفكار من مواقع ثانية'), h('small', {}, 'وش تدوّر فيها، ووين')));
   return s;
 }
 
