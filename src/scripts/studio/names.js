@@ -34,18 +34,20 @@ function place(d) {
   const l = block(d.block ?? p?.block, d.page)?.label; return { at: l ? q(l, 40).trim() : `صفحة ${nameOf(d.page)}` };
 }
 const KIND = { faq: 'أسئلة وأجوبة', photos: 'صور', stats: 'أرقام', text: 'كلام', hold: 'مكان محجوز' };
-/** سطر بسيط يوصف أي تعديل باسمه: { now, was?, same? } */
-export function tell(d) {
+const ME = { off: 'شلت', on: 'رجّعت', edit: 'عدّلت', big: 'كبّرت', small: 'صغّرت', hold: 'حجزت' }, ANY = { off: 'شيل', on: 'رجوع', edit: 'تعديل', big: 'تكبير', small: 'تصغير', hold: 'حجز' };
+/** سطر بسيط يوصف أي تعديل باسمه: { now, was?, same? }. any: بلا «شلت» و«عدّلت» (لشغل غيره، أو لشي بيصير) */
+export function tell(d, any) {
+  const V = any ? ANY : ME;
   const f = d.at?.file && S.map.fields?.[d.at.file]?.find((x) => x.path === d.at.path), page = d.page, b = d.at?.cards ?? d.block;
   if (d.t === 'text') return { now: cut(String(d.now), 90), was: d.now === d.was ? 'الإنجليزي حقه' : cut(String(d.was ?? ''), 70), same: d.now === d.was };
   if (d.t === 'field') { const say = (v) => (v === true ? 'إيه' : v === false ? 'لا' : f?.options?.find((o) => o[0] === v)?.[1] ?? (asDay(v) || 'فاضي')), o = place(d).of; return { now: `${f?.label ?? 'خانة'}${o ? ` (${o})` : ''}: ${say(d.now)}`, was: typeof d.was === 'boolean' || d.was === null || d.was === undefined || d.was === '' ? '' : say(d.was) }; }
-  if (d.t === 'add') { const a = d.now ?? d.was, name = q(a?.title) || (KIND[a?.kind] ? `: ${KIND[a.kind]}` : ''); return { now: (!d.now ? 'شلت قسم' : d.was ? 'عدّلت قسم' : a.kind === 'hold' ? 'حجزت مكان' : 'قسم جديد') + name }; }
+  if (d.t === 'add') { const a = d.now ?? d.was, name = q(a?.title) || (KIND[a?.kind] ? `: ${KIND[a.kind]}` : ''); return { now: (!d.now ? V.off + ' قسم' : d.was ? V.edit + ' قسم' : a.kind === 'hold' ? V.hold + ' مكان' : 'قسم جديد') + name }; }
   if (d.t === 'item') {
-    const k = d.now?.off ?? d.now?.on; if (k) return { now: `${d.now.off ? 'شلت' : 'رجّعت'} ${card(k, page, b)}` };
-    const n = noun(block(b, page)?.src) ?? { one: 'بطاقة', f: true }, name = q(addName(d.now?.add ?? d.was?.add)); return { now: !d.now ? `شلت ${n.one}${name}` : d.was?.add ? `عدّلت ${n.one}${name}` : fresh(n) + name };
+    const k = d.now?.off ?? d.now?.on; if (k) return { now: `${d.now.off ? V.off : V.on} ${card(k, page, b)}` };
+    const n = noun(block(b, page)?.src) ?? { one: 'بطاقة', f: true }, name = q(addName(d.now?.add ?? d.was?.add)); return { now: !d.now ? `${V.off} ${n.one}${name}` : d.was?.add ? `${V.edit} ${n.one}${name}` : fresh(n) + name };
   }
   if (d.t === 'image' || d.t === 'pos') { const o = place(d); return { now: d.t === 'image' ? (o.of ? `صورة جديدة ل${o.of}` : `صورة جديدة في ${o.at}`) : o.of ? `مكان صورة ${o.of} داخل إطارها` : `مكان الصورة داخل إطارها في ${o.at}` }; }
-  if (d.t === 'size') return { now: `${d.now === 2 ? 'كبّرت' : 'صغّرت'} ${d.at?.key ? card(d.at.key, page, b) : 'بطاقة'}` };
+  if (d.t === 'size') return { now: `${d.now === 2 ? V.big : V.small} ${d.at?.key ? card(d.at.key, page, b) : 'بطاقة'}` };
   if (d.t === 'move') { const i = d.at?.cards && block(d.at.cards, page); return { now: i ? `ترتيب ${noun(i.src)?.all ?? 'بطاقات' + q(i.label, 30)}` : 'ترتيب أقسام الصفحة' }; }
   if (d.t === 'link') return { now: 'رابط جديد' + (d.at?.text ? q(d.at.text, 40) : q(place(d).of, 60)) };
   return { now: d.t === 'seo' ? 'عنوان الصفحة في قوقل' : 'تعديل' };
