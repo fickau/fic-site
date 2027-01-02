@@ -85,7 +85,14 @@ function picked(r) {
   if (r.locked) { if (!has('locked')) toast('هذا اعتمده قائدك ومقفول.'); return emit('locked', r); }
   if (r.auto === 'fields') return fields(r);
   if (r.auto) return toast('هذا ينحسب لحاله، فما ينكتب باليد.');
+  if (r.unit.attr) return rename(r);
   if (r.t === 'text') { begin(r); if (enOpen) english(r); }
+}
+
+// اسم على مجسم: ما له كلام ينكتب فوقه، فيتعدل من لوح صغير
+function rename(r) {
+  const ar0 = h('input', { class: 'st-in', value: r.value, maxlength: 80, autofocus: true }), en0 = draftOf(r.aid, 'text')?.en ?? enNow(r.base), en = h('input', { class: 'st-in', dir: 'ltr', lang: 'en', value: en0 });
+  sheet({ title: 'الاسم', body: [h('label', { class: 'st-f' }, 'بالعربي', ar0), h('label', { class: 'st-f' }, 'بالإنجليزي، لو تعرفه', en)], actions: [{ label: 'حفظ', kind: 'main', run: () => { const v = one(ar0.value), e = one(en.value); if (!v) { toast('ما ينفع يبقى فاضي.'); return false; } draft({ aid: r.aid, t: 'text', at: r.at, block: r.block, page: r.page, now: v, ...(e && e !== en0 && { en: e }) }); } }] });
 }
 
 // ---------- سطر المكان ----------
@@ -131,7 +138,7 @@ const fieldsOf = (r) => { const f = fileOf(r); return f && S.map.fields?.[f]?.le
 function fields(r) {
   const file = fieldsOf(r); if (!file) return toast('هذا يتحدث لحاله من مكان ثاني.'); finish();
   const only = r.card?.includes('#') ? r.card.split('#')[1] : null; // بطاقة شخص داخل ملف فيه ناس غيره: خاناته بس
-  const rows = S.map.fields[file].filter((f) => f.type !== 'image' && (!only || f.path.startsWith(only + '.'))).map((f) => {
+  const rows = S.map.fields[file].filter((f) => f.type !== 'image' && (!only || f.path === only || f.path.startsWith(only + '.'))).map((f) => {
     const aid = `y:${file}#${f.path}`, words = f.type === 'text' || f.type === 'long', t = words ? 'text' : 'field', base = f.value ?? (f.type === 'bool' ? false : ''), now = valueFor(aid, base, t), lim = limitOf(aid);
     if (f.type === 'url') { const b = linkBox(now || '', f.label); return { f, aid, t, base, el: b.el, get: b.get, bad: (v) => (v ? badLink(v) : '') }; }
     const type = { date: 'date', bool: 'checkbox' }[f.type] ?? 'text', v = type === 'date' ? String(now).slice(0, 10) : now;
@@ -140,10 +147,10 @@ function fields(r) {
     const get = () => (type === 'checkbox' ? inp.checked : f.type === 'long' ? inp.value.replace(/[ \t]+/g, ' ').trim() : one(inp.value)); inp.addEventListener('input', () => { const b = bad(get()); note.textContent = b; note.className = b ? 'over' : ''; });
     return { f, aid, t, base, get, bad, same: v ?? '', el: h('label', { class: 'st-f' + (type === 'checkbox' ? ' sw' : '') }, f.label, inp, note) };
   });
-  sheet({ title: cut(r.card && S.map.fields[file].find((f) => f.path === 'title')?.value || 'التاريخ والمكان والرابط', 44), body: rows.map((x) => x.el), actions: [{ label: 'حفظ', kind: 'main', run: () => {
+  sheet({ title: cut((r.card && S.map.fields[file].find((f) => f.path === (only ? only + '.name' : 'title'))?.value) || (rows.length === 1 ? rows[0].f.label : 'التاريخ والمكان والرابط'), 44), body: rows.map((x) => x.el), actions: [{ label: 'حفظ', kind: 'main', run: () => {
     const wrong = rows.find((x) => x.bad(x.get())); if (wrong) { toast(`${wrong.f.label}: ${wrong.bad(wrong.get())}`); return false; }
     let n = 0; for (const x of rows) { const v = x.get(), before = valueFor(x.aid, x.base, x.t); if (v === before || (x.same !== undefined && v === x.same && String(before).startsWith(String(v)))) continue; if (lockOf(x.aid)) continue; draft({ aid: x.aid, t: x.t, at: { file, path: x.f.path }, now: v, was: x.base, block: r.block }); n++; }
-    toast(n ? 'محفوظ. التاريخ والمكان يترتبون في الصفحة بعد النشر.' : 'ما تغيّر شي.');
+    toast(n ? 'محفوظ. وكل أماكنها تتغيّر بعد النشر.' : 'ما تغيّر شي.');
   } }] }); deselect();
 }
 
@@ -223,6 +230,8 @@ async function move(r) {
   const other = here === 'm' ? 'd' : 'm'; try { await peek(r.page, other === 'm' ? 390 : 1280, (L) => { const x = (L.idx.byAid.get(r.aid) ?? []).map((u) => u.el).find((e) => e.clientWidth); if (x) ratios[other] = x.clientWidth / x.clientHeight; }); fit(); } catch {}
 }
 
+const places = (n, more = '') => (n === 1 ? `${more ? 'مكان ثاني' : 'مكان واحد'}` : n === 2 ? `مكانين${more ? ' ثانيين' : ''}` : n <= 10 ? `${n} أماكن${more ? ' ثانية' : ''}` : `${n} مكان${more ? ' ثاني' : ''}`);
+
 // ---------- دوّر وبدّل ----------
 // نفس الطول دايمًا، فمكان الكلمة نفسه في الأصل: الهمزات والتاء المربوطة ما تفرق في البحث
 const fold = (s) => s.replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase();
@@ -234,19 +243,19 @@ async function findAll(q, tick) {
 function findSheet(q0 = '', to0 = '') {
   finish(); let hits = []; const q = h('input', { class: 'st-in', type: 'search', value: q0, autofocus: !q0, enterkeyhint: 'search', autocomplete: 'off' }), to = h('input', { class: 'st-in', value: to0, autocomplete: 'off' }), list = h('ul', { class: 'st-list' }), note = h('p', { role: 'status' }); let run = 0;
   const look = async () => { const s = one(q.value), my = ++run; hits = []; list.replaceChildren(); if (s.length < 2) { note.textContent = 'اكتب كلمة أو اسم.'; return; } note.textContent = 'أدوّر في صفحاتك…'; try { hits = await findAll(s, () => {}); } catch (e) { note.textContent = why(e); return; } if (my !== run) return;
-    note.textContent = hits.length ? `لقيتها في ${hits.length} ${hits.length > 10 || hits.length < 3 ? 'مكان' : 'أماكن'}.` : 'ما لقيتها في صفحاتك.';
+    note.textContent = hits.length ? `لقيتها في ${places(hits.length)}.` : 'ما لقيتها في صفحاتك.';
     list.replaceChildren(...hits.map((x) => { const i = all(x.v, s)[0], a = Math.max(0, i - 24); x.box = h('input', { type: 'checkbox', checked: true, 'aria-label': 'بدّلها هنا' }); return h('li', {}, x.box, h('button', { type: 'button', class: 'tx', onclick: () => { closeSheet(); go(x.page, x.u.aid).then(() => select(x.u.aid)); } }, h('span', {}, (a ? '…' : '') + x.v.slice(a, i), h('mark', { text: x.v.slice(i, i + s.length) }), cut(x.v.slice(i + s.length), 40)), h('small', { text: nameOf(x.page) }))); })); };
   let t = 0; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(look, 450); });
   sheet({ title: 'دوّر وبدّل', body: [h('label', { class: 'st-f' }, 'دوّر عن', q), h('label', { class: 'st-f' }, 'وبدّلها بـ', to), note, list], actions: [{ label: 'بدّل المختار', kind: 'main', run: () => {
     const s = one(q.value), b = one(to.value), on2 = hits.filter((x) => x.box.checked); if (!on2.length) { toast('اختر مكان واحد على الأقل.'); return false; } if (!b) { toast('اكتب الكلمة الجديدة.'); return false; }
     let n = 0, no = 0; for (const x of on2) { const now = one(swapIn(x.v, s, b)); if (!now || tooMuch(x.u.aid, now)) { no++; continue; } const d = draftOf(x.u.aid, 'text'); draft({ aid: x.u.aid, t: 'text', now, page: x.page, block: x.u.block, at: d?.at ?? atOf(x.u.aid, 'text', x.u), was: d?.was ?? liveOf(x.u.aid, 'text')?.now ?? x.u.base }); n++; }
-    toast(`تبدّلت في ${n} ${n > 10 || n < 3 ? 'مكان' : 'أماكن'}${no ? `، و${no} ما يكفيها مكانها` : ''}.`);
+    toast(`تبدّلت في ${places(n)}${no ? `، و${no} ما يكفيها مكانها` : ''}.`);
   } }] }); if (q0) look(); else note.textContent = 'اكتب كلمة أو اسم.';
 }
 // غيّر اسم وهو موجود في أماكن ثانية من ملفات قسمه: نقوله، وهو يقرر
 function elsewhere(aid, was, now) {
   if (was.length < 6 || was.split(' ').length < 2) return; const n = (S.map.strings ?? []).filter(([f, p, v]) => { const a = `y:${f}#${p}`; return a !== aid && !aid.startsWith(a + '~') && typeof v === 'string' && v.includes(was) && mineAid(a) && String(valueFor(a, v, 'text')).includes(was); }).length;
-  if (n) toast(`«${cut(was, 24)}» مكتوبة في ${n} ${n > 10 || n < 3 ? 'مكان ثاني' : 'أماكن ثانية'}.`, { label: 'شوفها', run: () => findSheet(was, now) });
+  if (n) toast(`«${cut(was, 24)}» مكتوبة في ${places(n, true)}.`, { label: 'شوفها', run: () => findSheet(was, now) });
 }
 
 // ---------- عنوان الصفحة في قوقل ----------
@@ -278,7 +287,7 @@ export function publishSheet() {
 const ask = (text) => new Promise((ok) => { const b = document.querySelector('.st-sheet-b'), box = h('div', { class: 'st-note' }, h('p', { text }), h('div', { class: 'st-two-b' }, h('button', { type: 'button', class: 'st-btn main', text: 'إيه', onclick: () => { box.remove(); agreed = true; ok(true); } }), h('button', { type: 'button', class: 'st-btn', text: 'لا', onclick: () => { box.remove(); ok(false); } }))); b.append(box); box.scrollIntoView({ block: 'nearest' }); });
 async function publish() {
   if (!(await settled())) { toast('باقي ما انحفظ كله. تأكد من النت وجرّب مرة ثانية.'); return false; }
-  const ds = mineDrafts(), pics = ds.some((d) => JSON.stringify(d.now).includes('"img"')); let j;
+  const ds = mineDrafts(true), pics = ds.some((d) => JSON.stringify(d.now).includes('"img"')); let j;
   if (pics && !agreed && !(await ask('اللي في الصور موافقين تنزل في الموقع؟'))) return false;
   try { j = await api('publish', { ids: ds.map((d) => d.id), ...(pics && { consent: true }) }); } catch (e) { const d = e.status === 409 && S.drafts.find((x) => x.id === e.id); if (d) { conflictOf(d, e); return true; } throw e; }
   agreed = false; await refresh(); emit('published', j); const st = j.batches?.[0]?.state, left = mineDrafts().length;
@@ -298,9 +307,9 @@ export function start() {
   addButton('bar', { id: 'fields', label: (r) => ({ events: 'التاريخ والمكان', news: 'التاريخ والرابط' })[fieldsOf(r).split('/')[0]] ?? 'كل خاناتها', order: 45, when: (r) => !!fieldsOf(r), run: fields });
   addButton('bar', { id: 'link', label: 'الرابط', order: 55, when: (r) => editable(r) && !!linkAid(r) && !!linkEl(r), run: linkSheet });
   addButton('bar', { id: 'open', label: 'افتحها', order: 60, when: (r) => !!opens(r), run: open });
-  addButton('more', { id: 'find', label: 'دوّر وبدّل', hint: 'كلمة أو اسم في كل صفحاتك، مرة وحدة', order: 20, run: () => findSheet() });
-  addButton('more', { id: 'seo', label: 'عنوان الصفحة في قوقل', hint: 'السطرين اللي يشوفهم اللي يدوّر', order: 70, run: seo });
-  addButton('more', { id: 'box', label: () => (box() ? 'رجّع الكتابة فوق الكلام نفسه' : 'الكيبورد ما يفتح معك؟'), hint: box() ? '' : 'نحط لك خانة تكتب فيها تحت', order: 95, run: () => { keep.set('box', box() ? null : true); toast(box() ? 'الحين اضغط أي كلام، وتطلع لك خانة تكتب فيها.' : 'رجعت الكتابة فوق الكلام نفسه.'); } });
+  addButton('more', { id: 'find', group: 'page', label: 'دوّر وبدّل', hint: 'كلمة أو اسم في كل صفحاتك، مرة وحدة', order: 20, run: () => findSheet() });
+  addButton('more', { id: 'seo', group: 'page', label: 'عنوان الصفحة في قوقل', hint: 'السطرين اللي يشوفهم اللي يدوّر', order: 70, run: seo });
+  addButton('more', { id: 'box', group: 'help', label: () => (box() ? 'رجّع الكتابة فوق الكلام نفسه' : 'الكيبورد ما يفتح معك؟'), hint: box() ? '' : 'نحط لك خانة تكتب فيها تحت', order: 95, run: () => { keep.set('box', box() ? null : true); toast(box() ? 'الحين اضغط أي كلام، وتطلع لك خانة تكتب فيها.' : 'رجعت الكتابة فوق الكلام نفسه.'); } });
   // الضغط على أزرار السطر ما يقفل الكيبورد
   $('.st-line').addEventListener('pointerdown', (e) => { if (!e.target.closest('input,textarea')) e.preventDefault(); }); $('.st-line').addEventListener('mousedown', (e) => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
   $('.st-done').onclick = () => deselect();
