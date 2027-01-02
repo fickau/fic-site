@@ -2,12 +2,15 @@
 // التخزين نسختان ما تلمس وحدة الثانية: live للفريق، وdemo للتجربة (رموزها وصورها تبدأ بـ x، وتشتغل لو STUDIO_DEMO=1، وما توصل GitHub أبدًا).
 // الأسرار من لوحة Cloudflare، ولا ينكتب منها شي هنا لأن المستودع عام:
 //   STUDIO_KEY  يفتح أول رابط لصاحب الموقع (POST first). لو ما انضبط يكفي ADMIN_KEY. ما ينحفظ ولا ينحط في رابط.
+//   env.AI      الـAI داخل الصفحة (Workers AI المجاني، بلا مفتاح). عدّاده في نسخة ثالثة (ai) مشتركة بين الفريق والتجربة.
 //   STUDIO_GH   مفتاح مستودع الموقع (Contents: read and write، لحساب مدير المستودع). بدونه كل شي يشتغل، والمنشور ينتظر في الدور.
 // طريق النشر: التعديلات والصور blobs، ثم repository_dispatch، ثم ننتظر وسم النتيجة (studio/<id> أو studio-fail/<id>)، ثم نقدّم main بلا force.
 // شكل كل طلب ورد مكتوب عند كل نقطة ($اسمها) في كلاس Studio.
 import { DurableObject } from 'cloudflare:workers';
 import { DEPTS, deptOfPage, deptOfFile, canPage, canFile } from '../src/lib/studio-depts.js';
 import { norm, words as letters, srcKey, parseAid, toPath } from '../src/lib/studio-aid.js';
+import { aiMessages, TASKS } from '../src/lib/studio-ai.js';
+import { LIMITS, units, guess, room, run, spent, readAi } from './ai.js';
 
 const REPO = 'fickau/fic-site';
 const TOKEN = /^x?[0-9a-f]{32}$/, EID = /^e[0-9a-f]{16}$/, IMG = /^x?[0-9a-f]{32}$/, BLOCK = /^[\w.-]{1,60}$/, CARD = /^[\w./#[\]-]{1,140}$/;
@@ -62,19 +65,21 @@ CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT
 CREATE TABLE IF NOT EXISTS locks (aid TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS pages (page TEXT PRIMARY KEY, at TEXT NOT NULL, q TEXT NOT NULL DEFAULT '', doneBy TEXT, doneAt TEXT, makers TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, at TEXT NOT NULL, page TEXT NOT NULL, data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS needs (page TEXT NOT NULL, i INTEGER NOT NULL, at TEXT NOT NULL, t TEXT NOT NULL, by TEXT, doneAt TEXT, PRIMARY KEY (page, i));
 CREATE TABLE IF NOT EXISTS asks (id TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT NOT NULL, page TEXT NOT NULL, v TEXT NOT NULL, h TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS withs (member TEXT NOT NULL, page TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (member, page));
 CREATE TABLE IF NOT EXISTS friends (f TEXT PRIMARY KEY, at TEXT NOT NULL, by TEXT NOT NULL, page TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS answers (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, f TEXT NOT NULL, who TEXT NOT NULL, answer TEXT NOT NULL, marks TEXT NOT NULL);`;
+CREATE TABLE IF NOT EXISTS answers (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, f TEXT NOT NULL, who TEXT NOT NULL, answer TEXT NOT NULL, marks TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS spend (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, units REAL NOT NULL DEFAULT 0, PRIMARY KEY (day, who));`;
 const GETS = ['open', 'history', 'handover'];
-const POSTS = ['draft', 'undraft', 'with', 'publish', 'approve', 'reject', 'revert', 'lock', 'askopen', 'note', 'notedone', 'ask', 'asks', 'question', 'done', 'member', 'member-off', 'member-link', 'rule', 'maker', 'freeze', 'friend'];
+const POSTS = ['draft', 'undraft', 'with', 'publish', 'approve', 'reject', 'revert', 'lock', 'askopen', 'note', 'notedone', 'ask', 'asks', 'need', 'question', 'done', 'member', 'member-off', 'member-link', 'rule', 'maker', 'freeze', 'friend', 'ai'];
 const FROZEN = ['draft', 'publish', 'approve', 'revert', 'maker']; // يوقفها قفل الإطلاق. الملاحظات والأسئلة تكمّل
 const LEFT = { changed: 'المكان تغيّر في الموقع قبل ما يوصل تعديلك. شوف الجديد وعدّل عليه.', image: 'الصورة ما انفتحت. ارفعها مرة ثانية.', link: 'الرابط ما انقبل. تأكد منه وانشره مرة ثانية.' }; // ليش انترك التعديل وقت التطبيق
 class KeyBad extends Error {} class Later extends Error { constructor(ms) { super('later'); this.ms = ms; } }
 
 export class Studio extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.sql = ctx.storage.sql; this.hits = new Map(); this.sql.exec(SCHEMA);
+    super(ctx, env); this.sql = ctx.storage.sql; this.hits = new Map(); this.busy = new Set(); this.sql.exec(SCHEMA);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); // نبض الاتصال بلا ما يصحى التخزين
     // عنوان GitHub البديل والمهل القصيرة للاختبار المحلي بس
     const test = env.STUDIO_DEMO === '1'; this.cfg = { api: (test && env.STUDIO_GH_API) || 'https://api.github.com', tick: (test && +env.STUDIO_TICK) || 20000, wait: (test && +env.STUDIO_WAIT) || 15 * 60000 };
@@ -384,7 +389,7 @@ export class Studio extends DurableObject {
     const notes = this.all('SELECT * FROM notes WHERE re IS NULL AND (done=0 OR at>?) ORDER BY at', iso(Date.now() - 30 * DAY)).filter((n) => sees(n.page)), replies = this.all('SELECT * FROM notes WHERE re IS NOT NULL ORDER BY at');
     const answers = this.all('SELECT * FROM answers ORDER BY at');
     return {
-      me: { id: me.id, name: me.name, role: me.role, dept: me.dept }, dept: me.dept, demo: !!this.demo, canPublish: this.canPublish, ...(me.role === 'owner' && { unsent: this.all("SELECT page, by, COUNT(*) n FROM edits WHERE state='draft' GROUP BY page, by ORDER BY page") }), ...(all && { key: this.demo || this.canPublish ? 'ok' : this.env.STUDIO_GH ? 'old' : 'none' }),
+      me: { id: me.id, name: me.name, role: me.role, dept: me.dept }, dept: me.dept, demo: !!this.demo, canPublish: this.canPublish, ai: !!this.brain, ...(me.role === 'owner' && { unsent: this.all("SELECT page, by, COUNT(*) n FROM edits WHERE state='draft' GROUP BY page, by ORDER BY page") }), ...(all && { key: this.demo || this.canPublish ? 'ok' : this.env.STUDIO_GH ? 'old' : 'none' }),
       members: this.all('SELECT id, name, role, dept, key IS NOT NULL live FROM members ORDER BY at').filter((m) => all || m.dept === me.dept || m.dept === 'all').map(({ live, ...m }) => ({ ...m, on: !!live })),
       rule: this.rule(me.dept), ...(all && { rules: Object.fromEntries(Object.keys(DEPTS).filter((d) => d !== 'all').map((d) => [d, this.rule(d)])) }), frozen: J(this.meta('frozen')) ?? false,
       pages: Object.fromEntries(names.filter((p) => sees(p)).map((p) => { const i = info.get(p); return [p, { state: i?.doneAt ? 'done' : busy.has(p) ? 'work' : 'new', q: i?.q ?? '', doneBy: i?.doneBy ?? null, doneAt: i?.doneAt ?? null, makers: J(i?.makers)?.map((m) => ({ id: m, name: nameOf.get(m) })) ?? [] }]; })),
@@ -395,6 +400,7 @@ export class Studio extends DurableObject {
       locks: this.all('SELECT aid, by, at FROM locks').filter((l) => this.reach(me.dept, l.aid)),
       notes: notes.map((n) => ({ id: n.id, page: n.page, aid: n.aid, text: n.text, by: n.by, to: n.whom, at: n.at, done: !!n.done, ...(n.kind && { kind: n.kind }), replies: replies.filter((r) => r.re === n.id).map((r) => ({ by: r.by, text: r.text, at: r.at })) })),
       ask: this.all('SELECT * FROM questions ORDER BY rowid').filter((q) => sees(q.page)).map((q) => ({ id: q.id, page: q.page, ...J(q.data) })),
+      needs: this.all('SELECT * FROM needs ORDER BY page, i').filter((n) => sees(n.page)).reduce((o, n) => { (o[n.page] ??= []).push({ t: n.t, v: !!n.doneAt, by: n.by, at: n.doneAt }); return o; }, {}),
       asks: Object.fromEntries(this.all('SELECT * FROM asks').filter((a) => sees(a.page)).map((a) => [a.id, { v: a.v, by: a.by, at: a.at, h: a.h }])),
       batches: this.all("SELECT b.*, (SELECT COUNT(*) FROM edits e WHERE e.back=b.id AND e.state='draft') rest FROM batches b WHERE (state IN ('wait','queue','going','out') OR at>?) AND id NOT IN (SELECT batch FROM edits WHERE t='makers' AND batch IS NOT NULL) ORDER BY at DESC LIMIT 150", iso(Date.now() - 14 * DAY)).filter((b) => sees(b.page))
         .map((b) => ({ id: b.id, by: b.by, at: b.at, page: b.page, n: b.n, state: b.state, why: b.why, left: b.rest, ok: b.ok, ...(b.state === 'wait' && { edits: this.all("SELECT * FROM edits WHERE batch=? AND state='wait'", b.id).map((r) => this.out(r)) }) })),
@@ -442,12 +448,28 @@ export class Studio extends DurableObject {
     if (!q && !where(a)) no(404, 'none'); this.need(me, q?.page ?? page); if (a && !this.reach(me.dept, a)) no(403, 'perm');
     if (v) this.sql.exec('INSERT OR REPLACE INTO asks VALUES (?,?,?,?,?,?)', id, iso(), me.id, q?.page ?? page, v, words(h, 80, 'h')); else this.sql.exec('DELETE FROM asks WHERE id=?', id); this.tell('ask', q?.page ?? page, me); return { ok: true };
   }
-  /** POST asks {items:[{id,page,find|aid,q,why,src?}]} → {n}. للمالك: قائمة الأسئلة كاملة بدل القديمة. تنحفظ هنا بس، لأن المستودع عام */
-  $asks(me, { items }) {
-    this.owner(me); if (!Array.isArray(items) || items.length > 300) bad('items');
+  /** POST asks {items:[{id,page,find|aid,q,why,src?}], needs?:{<page>:[نص]}} → {n, needs}. للمالك: القائمتين كاملة بدل القديمة، وبلا needs يبقى المطلوب مثل ما هو. تنحفظ هنا بس، لأن المستودع عام */
+  $asks(me, { items, needs }) {
+    this.owner(me); if (!Array.isArray(items) || items.length > 300) bad('items'); const todo = needs === undefined ? null : this.cleanNeeds(me, needs);
     const rows = items.map((x, i) => { const aid = x?.aid ? (where(x.aid) ? x.aid : bad('aid', '', { i })) : ''; if (!/^[\w-]{1,60}$/.test(x?.id ?? '')) bad('id', '', { i }); if (!this.page(me, x.page)) bad('page', '', { i }); const o = { find: words(x.find, 300, 'find'), ...(aid && { aid }), q: words(x.q, 400, 'q') || bad('q', 'empty', { i }), why: words(x.why, 600, 'why'), ...(x.src && { src: words(x.src, 400, 'src') }) }; if (!o.find && !aid) bad('find', 'empty', { i }); return [x.id, x.page, o]; });
     if (new Set(rows.map((r) => r[0])).size !== rows.length) bad('id', 'used');
-    this.ctx.storage.transactionSync(() => { this.sql.exec('DELETE FROM questions'); rows.forEach(([id, page, o]) => this.sql.exec('INSERT INTO questions VALUES (?,?,?,?)', id, iso(), page, S(o))); }); this.tell('ask', null, me); return { ok: true, n: rows.length };
+    this.ctx.storage.transactionSync(() => { this.sql.exec('DELETE FROM questions'); rows.forEach(([id, page, o]) => this.sql.exec('INSERT INTO questions VALUES (?,?,?,?)', id, iso(), page, S(o)));
+      if (!todo) return; const old = new Map(this.all('SELECT * FROM needs WHERE doneAt IS NOT NULL').map((n) => [n.page + '|' + norm(n.t), n])); this.sql.exec('DELETE FROM needs'); // الصح يبقى على السطر اللي ما تغيّر نصه
+      todo.forEach(([page, i, t]) => { const o = old.get(page + '|' + norm(t)); this.sql.exec('INSERT INTO needs VALUES (?,?,?,?,?,?)', page, i, iso(), t, o?.by ?? null, o?.doneAt ?? null); });
+    }); this.tell('ask', null, me); if (todo) this.tell('need', null, me); return { ok: true, n: rows.length, needs: todo?.length ?? 0 };
+  }
+  /** المطلوب من كل صفحة: 26 صفحة، 5 أسطر، 240 حرف. السطر عنوانه نصه، فما يتكرر في نفس الصفحة */
+  cleanNeeds(me, needs) {
+    if (!needs || typeof needs !== 'object' || Array.isArray(needs)) bad('needs'); const all = Object.entries(needs); if (all.length > 26) bad('needs', 'many', { max: 26 });
+    return all.flatMap(([page, l]) => {
+      if (!this.page(me, page)) bad('needs', 'page', { page }); if (!Array.isArray(l) || l.length > 5) bad('needs', 'many', { page, max: 5 }); const seen = new Set();
+      return l.map((x, i) => { const t = tidy(x), k = norm(t); if (!k) bad('needs', 'empty', { page, i }); if (t.length > 240) bad('needs', 'long', { page, i, max: 240, n: t.length }); if (seen.has(k)) bad('needs', 'used', { page, i }); seen.add(k); return [page, i, t]; });
+    });
+  }
+  /** POST need {page,t,v} → {ok}. يعلّم سطر من المطلوب أو يشيل علامته، وتبان لكل القسم ومعها مين حطها. اللي علّمه واحد قبل يبقى باسمه */
+  $need(me, { page, t, v }) {
+    this.need(me, page); if (typeof v !== 'boolean') bad('v'); const n = this.all('SELECT * FROM needs WHERE page=?', page).find((x) => norm(x.t) === norm(t)); if (!n) no(404, 'none');
+    if (!!n.doneAt !== v) { this.sql.exec('UPDATE needs SET by=?, doneAt=? WHERE page=? AND i=?', v ? me.id : null, v ? iso() : null, page, n.i); this.tell('need', page, me); } return { ok: true };
   }
   setPage(page, sets, ...v) { this.sql.exec('INSERT OR IGNORE INTO pages (page,at) VALUES (?,?)', page, iso()); this.sql.exec(`UPDATE pages SET at=?, ${sets} WHERE page=?`, iso(), ...v, page); }
   /** POST question {page,q} → {ok}. السؤال اللي تجاوبه الصفحة */
@@ -502,6 +524,40 @@ export class Studio extends DurableObject {
       this.sql.exec('INSERT INTO answers (at,f,who,answer,marks) VALUES (?,?,?,?,?)', iso(), f, who, answer, S(marks)); this.tell('friend', r.page); return { s: 200, j: { ok: true } };
     } catch (e) { if (e instanceof No) return { s: e.s, j: e.j }; throw e; }
   }
+
+  // ——— الـAI داخل الصفحة ———
+  /** STUDIO_AI_API: ذكاء وهمي للاختبار المحلي بس (الحقيقي ما يشتغل بلا حساب)، وoff كأنه مو موجود */
+  get brain() { const u = this.env.STUDIO_DEMO === '1' && this.env.STUDIO_AI_API; return !u ? this.env.AI ?? null : u === 'off' ? null : { run: async (model, b) => { const r = await fetch(u, { method: 'POST', body: S({ model, ...b }) }); if (!r.ok) throw new Error(await r.text()); return r.json(); } }; }
+  /** POST ai {page, task:'ask'|'fix'|'short'|'en'|'check', ask?, parts:[{n,label,text,lock}], here?, sections?} → {edits, order, add, left, ask, notes, none, today}. ما يحفظ شي: اللي ياخذه العضو يمر على draft مثل أي تعديل */
+  async $ai(me, b) {
+    const ai = this.brain; if (!ai) no(503, 'ai-off'); this.need(me, b.page); if (!TASKS.includes(b.task)) bad('task'); if (this.meta('frozen') && b.task !== 'check') no(423, 'frozen');
+    const info = this.map?.pages?.[b.page], bald = new Set(b.task === 'check' ? info?.noEn ?? [] : []), seen = new Set(); if (!Array.isArray(b.parts) || !b.parts.length || b.parts.length > LIMITS.parts) bad('parts', b.parts?.length ? 'many' : 'empty', { max: LIMITS.parts });
+    const parts = b.parts.map((p) => { const n = String(p?.n ?? ''); if (!/^\d{1,3}(\.\d{1,3})?$/.test(n) || seen.has(n)) bad('parts', 'n'); seen.add(n); const text = words(p.text, 4000, 'parts', true), label = words(p.label, 40, 'parts'); return { n, label: bald.has(norm(text)) ? `${label || 'نص'}، بلا إنجليزي` : label, text, lock: !!p.lock }; }).filter((p) => p.text);
+    const size = parts.reduce((n, p) => n + p.text.length, 0); if (size > LIMITS.chars) bad('parts', 'long', { max: LIMITS.chars, n: size }); if (!parts.some((p) => b.task === 'check' || !p.lock)) bad('parts', 'empty');
+    const ask = b.task === 'ask' ? words(b.ask, LIMITS.ask, 'ask', true) || bad('ask', 'empty') : '', here = parts.find((p) => p.n === String(b.here ?? '') && !p.lock)?.n, sections = (Array.isArray(b.sections) ? b.sections.slice(0, 30) : []).map((x) => words(x, 120, 'sections'));
+    const title = b.page === '*' ? 'القائمة وآخر الصفحة' : info?.title ?? b.page, q = this.one('SELECT q FROM pages WHERE page=?', b.page)?.q ?? '';
+    const msgs = aiMessages({ task: b.task, page: title, q, parts, here, ask, sections }), max = room(b.task, parts), held = units(guess(msgs.map((m) => m.content).join('')), max);
+    if (this.busy.has(me.id)) no(429, 'ai-busy'); this.busy.add(me.id);
+    try {
+      // نحجز أعلى تكلفة ممكنة قبل الطلب، وبعده نرجّع الزايد. فلو طلبوا كلهم سوا ما يتعدون الحد
+      const box = this.env.STUDIO.get(this.env.STUDIO.idFromName('ai')), got = await box.spend(me.id, held, this.env.STUDIO_DEMO === '1' ? LIMITS.preview : LIMITS.day), full = (why) => no(429, 'ai-full', { why, at: iso(Math.ceil((Date.now() + 1) / DAY) * DAY) }); if (got.full) full(got.full);
+      let r; try { r = await run(ai, msgs, max); } catch (e) {
+        if (spent(e)) { await box.refund(got.day, me.id, 0, -1); await box.drain(got.day); full('day'); }
+        console.error('studio ai', String(e.message).slice(0, 200)); if (e.message !== 'wait') await box.refund(got.day, me.id, -held, -1); no(502, 'ai-down'); // المهلة ممكن انحسبت علينا، فحجزها يبقى
+      }
+      await box.refund(got.day, me.id, units(r.tin, r.tout) - held, 0);
+      return { ok: true, task: b.task, ...readAi(tidy(r.text, true), parts, b.task, [ask, q, title, ...sections]), today: got.left };
+    } finally { this.busy.delete(me.id); }
+  }
+  // العدّاد: نسخة وحدة (ai) للفريق والتجربة سوا، ليوم UTC الحالي بس. فيها أرقام الأعضاء بلا أسماء
+  async spend(who, cost, cap) {
+    const day = iso().slice(0, 10); this.sql.exec('DELETE FROM spend WHERE day<?', day); const n = this.one('SELECT n FROM spend WHERE day=? AND who=?', day, who)?.n ?? 0;
+    if (n >= LIMITS.perMember) return { full: 'me' }; if (this.one('SELECT COALESCE(SUM(units),0) u FROM spend WHERE day=?', day).u + cost > cap) return { full: 'day' };
+    this.add(day, who, cost, 1); return { day, left: LIMITS.perMember - n - 1 };
+  }
+  add(day, who, u, n) { this.sql.exec('INSERT INTO spend (day, who, n, units) VALUES (?,?,MAX(0,?),MAX(0,?)) ON CONFLICT (day, who) DO UPDATE SET n=MAX(0,n+?), units=MAX(0,units+?)', day, who, n, u, n, u); }
+  async refund(day, who, u, n) { if (day === iso().slice(0, 10)) this.add(day, who, u, n); }
+  async drain(day) { this.add(day, '*', LIMITS.day, 0); }
 
   // ——— الصور ———
   /** POST image (الملف نفسه) → {id}. النوع من أول بايتاته، مو من كلام المتصفح */
@@ -645,7 +701,7 @@ export class Studio extends DurableObject {
   // ——— التنظيف اليومي ———
   sweep() {
     if (Date.now() - +(this.meta('swept') || 0) < DAY - 3600000) return; this.meta('swept', Date.now()); const old = (d) => iso(Date.now() - d * DAY);
-    if (this.demo) { for (const t of ['members', 'edits', 'batches', 'images', 'notes', 'locks', 'pages', 'questions', 'asks', 'withs', 'friends', 'answers']) this.sql.exec(`DELETE FROM ${t} WHERE at<?`, old(7)); return; }
+    if (this.demo) { for (const t of ['members', 'edits', 'batches', 'images', 'notes', 'locks', 'pages', 'questions', 'needs', 'asks', 'withs', 'friends', 'answers']) this.sql.exec(`DELETE FROM ${t} WHERE at<?`, old(7)); return; }
     this.orphans(7 * DAY); this.sql.exec("DELETE FROM edits WHERE state='undone' AND at<?", old(30)); this.sql.exec("DELETE FROM jobs WHERE state IN ('on','fail','split') AND at<?", old(60));
     this.sql.exec('DELETE FROM answers WHERE at<?', old(60)); this.sql.exec('DELETE FROM friends WHERE at<? AND f NOT IN (SELECT f FROM answers)', old(14));
   }
